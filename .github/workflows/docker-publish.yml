@@ -19,28 +19,24 @@ on:
         default: false
         type: boolean
 
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
-
 jobs:
   build-keycloak:
     if: ${{ github.event.inputs.build_keycloak == 'true' }}
     uses: ./.github/workflows/docker-build-push.yml
     with:
       context: ./keycloak
-      image_name: ${{ REGISTRY }}/${{ IMAGE_NAME }}-keycloak
+      image_name: ghcr.io/${{ github.repository }}-keycloak
 
   build-backend:
     if: ${{ github.event.inputs.build_backend == 'true' }}
     uses: ./.github/workflows/docker-build-push.yml
     with:
       context: ./backend
-      image_name: ${{ REGISTRY }}/${{ IMAGE_NAME }}-backend
+      image_name: ghcr.io/${{ github.repository }}-backend
 
   build-frontend:
     if: ${{ github.event.inputs.build_frontend == 'true' }}
     uses: ./.github/workflows/docker-build-push.yml
     with:
       context: ./frontend
-      image_name: ${{ REGISTRY }}/${{ IMAGE_NAME }}-frontend
+      image_name: ghcr.io/${{ github.repository }}-frontend
