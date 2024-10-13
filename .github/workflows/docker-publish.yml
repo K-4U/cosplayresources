@@ -29,18 +29,18 @@ jobs:
     uses: ./.github/workflows/docker-build-push.yml
     with:
       context: ./keycloak
-      image_name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-keycloak
+      image_name: ${{ REGISTRY }}/${{ IMAGE_NAME }}-keycloak
 
   build-backend:
     if: ${{ github.event.inputs.build_backend == 'true' }}
     uses: ./.github/workflows/docker-build-push.yml
     with:
       context: ./backend
-      image_name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-backend
+      image_name: ${{ REGISTRY }}/${{ IMAGE_NAME }}-backend
 
   build-frontend:
     if: ${{ github.event.inputs.build_frontend == 'true' }}
     uses: ./.github/workflows/docker-build-push.yml
     with:
       context: ./frontend
-      image_name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-frontend
+      image_name: ${{ REGISTRY }}/${{ IMAGE_NAME }}-frontend
