@@ -10,8 +10,9 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
-    "@josempgon/vue-keycloak": "^3.1.0",
     "@primevue/themes": "^4.1.0",
+    "@sidebase/nuxt-auth": "^0.9.3",
+    "next-auth": "^4.21.1",
     "nuxt": "^3.13.0",
     "primevue": "^4.1.0",
     "vue": "latest",

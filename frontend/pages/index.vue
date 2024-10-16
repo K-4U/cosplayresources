@@ -1,15 +1,31 @@
 <script setup lang="ts">
 
-import {useKeycloak} from "@josempgon/vue-keycloak";
+const {
+  status,
+  data,
+  lastRefreshedAt,
+  getCsrfToken,
+  getProviders,
+  getSession,
+  signIn,
+  signOut
+} = useAuth()
 
-const auth = useKeycloak();
+const session = ref()
 
-console.dir(auth.username.value);
+getSession().then((session) => {
+  // console.log("session got");
+  session.value = session
+})
+
 </script>
 
 <template>
   <div>
-    Hello {{ auth.username }}
+    <button @click="() => signIn('keycloak')">Sign In</button>
+    <button @click="signOut">Sign Out</button>
+    <pre>{{ data }}</pre>
+    <pre>{{ session }}</pre>
   </div>
 </template>
 
