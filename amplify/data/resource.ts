@@ -20,6 +20,7 @@ const schema = a.schema({
     name: a.string(),
     resources: a.hasMany('Resource', 'categoryId'),
   }).authorization(allow => [
+    allow.guest().to(['read']),
     allow.authenticated().to(['read']),
     allow.group('Admin')
   ]),
@@ -33,7 +34,8 @@ const schema = a.schema({
     comments: a.hasMany('Comment', 'resourceId'),
     votes: a.hasMany('Vote', 'resourceId'),
   }).authorization(allow => [
-    allow.authenticated(),
+    allow.guest().to(['read']),
+    allow.authenticated().to(['read', 'create']),
     allow.group('Admin')
   ]),
 
@@ -41,7 +43,8 @@ const schema = a.schema({
     title: a.string(),
     content: a.string(),
   }).authorization(allow => [
-    allow.authenticated(),
+    allow.guest().to(['read']),
+    allow.authenticated().to(['read', 'create']),
     allow.group('Admin')
   ]),
 
@@ -50,7 +53,8 @@ const schema = a.schema({
     resourceId: a.id(),
     resource: a.belongsTo('Resource', 'resourceId'),
   }).authorization(allow => [
-    allow.authenticated(),
+    allow.guest().to(['read']),
+    allow.authenticated().to(['read', 'create']),
     allow.group('Admin')
   ]),
 
@@ -59,7 +63,8 @@ const schema = a.schema({
     resourceId: a.id(),
     resource: a.belongsTo('Resource', 'resourceId'),
   }).authorization(allow => [
-    allow.authenticated(),
+    allow.guest().to(['read']),
+    allow.authenticated().to(['read', 'create']),
     allow.group('Admin')
   ])
 }).authorization(allow => [

@@ -1,0 +1,59 @@
+type Profile @model @auth(rules: [{allow: owner, ownerField: "owner"},
+  {allow: private, operations: [read]},
+  {allow: groups, groups: ["Admin"]}])
+{
+  userId: String
+  name: String
+  pronouns: String
+  bio: String
+  socialLinks: AWSJSON
+  profilePic: String
+  lastLogin: AWSDateTime
+}
+
+type Category @model @auth(rules: [{allow: public, provider: identityPool, operations: [read]},
+  {allow: private, operations: [read]},
+  {allow: groups, groups: ["Admin"]}])
+{
+  name: String
+  resources: [Resource] @hasMany(references: ["categoryId"])
+}
+
+type Resource @model @auth(rules: [{allow: public, provider: identityPool, operations: [read]},
+  {allow: private, operations: [read, create]},
+  {allow: groups, groups: ["Admin"]}])
+{
+  name: String
+  url: String
+  description: String
+  categoryId: ID
+  category: Category @belongsTo(references: ["categoryId"])
+  comments: [Comment] @hasMany(references: ["resourceId"])
+  votes: [Vote] @hasMany(references: ["resourceId"])
+}
+
+type Tip @model @auth(rules: [{allow: public, provider: identityPool, operations: [read]},
+  {allow: private, operations: [read, create]},
+  {allow: groups, groups: ["Admin"]}])
+{
+  title: String
+  content: String
+}
+
+type Comment @model @auth(rules: [{allow: public, provider: identityPool, operations: [read]},
+  {allow: private, operations: [read, create]},
+  {allow: groups, groups: ["Admin"]}])
+{
+  content: String
+  resourceId: ID
+  resource: Resource @belongsTo(references: ["resourceId"])
+}
+
+type Vote @model @auth(rules: [{allow: public, provider: identityPool, operations: [read]},
+  {allow: private, operations: [read, create]},
+  {allow: groups, groups: ["Admin"]}])
+{
+  value: Int
+  resourceId: ID
+  resource: Resource @belongsTo(references: ["resourceId"])
+}

@@ -1,0 +1,76 @@
+{
+  "version": "53.0.0",
+  "files": {
+    "19e36ea9e3e0732ac722278c3ca774e9dd837de941b34f1ce16301d2be116b66": {
+      "displayName": "auth/AmplifySecretFetcherResourceProviderLambda/Code",
+      "source": {
+        "path": "asset.19e36ea9e3e0732ac722278c3ca774e9dd837de941b34f1ce16301d2be116b66",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-c8da575f": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "19e36ea9e3e0732ac722278c3ca774e9dd837de941b34f1ce16301d2be116b66.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "07a90cc3efdfc34da22208dcd9d211f06f5b0e01b21e778edc7c3966b1f61d57": {
+      "displayName": "auth/AmplifySecretFetcherResourceProvider/framework-onEvent/Code",
+      "source": {
+        "path": "asset.07a90cc3efdfc34da22208dcd9d211f06f5b0e01b21e778edc7c3966b1f61d57",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "current_account-current_region-3e934f01": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "07a90cc3efdfc34da22208dcd9d211f06f5b0e01b21e778edc7c3966b1f61d57.zip",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "a72fe55704fc2a5824a9017a77836a9d3b1353ed5066d76f96a35cd0c5eea801": {
+      "displayName": "auth Nested Stack Template",
+      "source": {
+        "path": "amplifycosplayresourceskoensandbox76a7237454authE05EBD7E.nested.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-04c05a68": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "a72fe55704fc2a5824a9017a77836a9d3b1353ed5066d76f96a35cd0c5eea801.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "294675a8861fccda2168236ec4b5023b62d4b4a985ebc3e72f8789aabc6eadc5": {
+      "displayName": "function Nested Stack Template",
+      "source": {
+        "path": "amplifycosplayresourceskoensandbox76a7237454function1048C53A.nested.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-1ea15db7": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "294675a8861fccda2168236ec4b5023b62d4b4a985ebc3e72f8789aabc6eadc5.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    },
+    "84de2255b6ebe42767e046425a49664f220cd267261d5b1b31f3075786e6c15d": {
+      "displayName": "amplify-cosplayresources-koen-sandbox-76a7237454 Template",
+      "source": {
+        "path": "amplify-cosplayresources-koen-sandbox-76a7237454.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "current_account-current_region-ff2542ae": {
+          "bucketName": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}",
+          "objectKey": "84de2255b6ebe42767e046425a49664f220cd267261d5b1b31f3075786e6c15d.json",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

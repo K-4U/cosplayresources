@@ -1,54 +1,38 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { routes } from 'vue-router/auto-routes'
+import { fetchAuthSession } from 'aws-amplify/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/',
-      name: 'home',
-      component: () => import('../views/HomeView.vue'),
-    },
-    {
-      path: '/resources',
-      name: 'resources',
-      component: () => import('../views/ResourcesView.vue'),
-    },
-    {
-      path: '/resources/add',
-      name: 'resources-add',
-      component: () => import('../views/AddResourceView.vue'),
-    },
-    {
-      path: '/resources/:id',
-      name: 'resource-details',
-      component: () => import('../views/ResourceDetailView.vue'),
-    },
-    {
-      path: '/tips',
-      name: 'tips',
-      component: () => import('../views/TipsView.vue'),
-    },
-    {
-      path: '/tips/add',
-      name: 'tips-add',
-      component: () => import('../views/AddTipView.vue'),
-    },
-    {
-      path: '/tips/:id',
-      name: 'tip-details',
-      component: () => import('../views/TipDetailView.vue'),
-    },
-    {
-      path: '/profile',
-      name: 'profile',
-      component: () => import('../views/ProfileView.vue'),
-    },
-    {
-      path: '/admin',
-      name: 'admin',
-      component: () => import('../views/AdminView.vue'),
-    },
-  ],
+  routes,
+})
+
+router.beforeEach(async (to, from, next) => {
+  const protectedPaths = ['/admin', '/profile', '/resources/add', '/tips/add']
+  const needsAuth = protectedPaths.some(path => to.path.startsWith(path))
+
+  if (needsAuth) {
+    try {
+      const session = await fetchAuthSession()
+      const groups = session.tokens?.accessToken.payload['cognito:groups'] as string[] || []
+      
+      if (to.path.startsWith('/admin')) {
+        if (groups.includes('Admin')) {
+          next()
+        } else {
+          next('/')
+        }
+      } else {
+        // Authenticated users can access other protected paths
+        next()
+      }
+    } catch (err) {
+      console.error('Auth guard error:', err)
+      next('/login')
+    }
+  } else {
+    next()
+  }
 })
 
 export default router

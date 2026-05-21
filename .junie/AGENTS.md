@@ -43,18 +43,18 @@ import '@aws-amplify/ui-vue/styles.css'
 </script>
 
 <template>
-&#x20; <authenticator>
-&#x20;   <template v-slot="{ user, signOut }">
-&#x20;     <v-card class="pa-4 text-center mx-auto" max-width="400">
-&#x20;       <v-card-title>Welcome, {{ user?.username }}!</v-card-title>
-&#x20;       <v-card-actions>
-&#x20;         <v-btn block color="error" variant="elevated" @click="signOut">
-&#x20;           Sign Out
-&#x20;         </v-btn>
-&#x20;       </v-card-actions>
-&#x20;     </v-card>
-&#x20;   </template>
-&#x20; </authenticator>
+  <authenticator>
+    <template v-slot="{ user, signOut }">
+      <v-card class="pa-4 text-center mx-auto" max-width="400">
+        <v-card-title>Welcome, {{ user?.username }}!</v-card-title>
+        <v-card-actions>
+          <v-btn block color="error" variant="elevated" @click="signOut">
+            Sign Out
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </template>
+  </authenticator>
 </template>
 
 ```
@@ -75,41 +75,41 @@ const isLoading = ref(true)
 let subscription: any = null
 
 onMounted(() => {
-&#x20; // Establish a real-time reactive subscription to the model
-&#x20; subscription = client.models.Todo.observeQuery().subscribe({
-&#x20;   next: ({ items: newItems }) => {
-&#x20;     items.value = newItems
-&#x20;     isLoading.value = false
-&#x20;   },
-&#x20;   error: (err) => {
-&#x20;     console.error('Subscription error:', err)
-&#x20;     isLoading.value = false
-&#x20;   }
-&#x20; })
+  // Establish a real-time reactive subscription to the model
+  subscription = client.models.Todo.observeQuery().subscribe({
+    next: ({ items: newItems }) => {
+      items.value = newItems
+      isLoading.value = false
+    },
+    error: (err) => {
+      console.error('Subscription error:', err)
+      isLoading.value = false
+    }
+  })
 })
 
 onBeforeUnmount(() => {
-&#x20; // Prevent memory leaks by cleaning up the subscription
-&#x20; if (subscription) {
-&#x20;   subscription.unsubscribe()
-&#x20; }
+  // Prevent memory leaks by cleaning up the subscription
+  if (subscription) {
+    subscription.unsubscribe()
+  }
 })
 </script>
 
 <template>
-&#x20; <v-container>
-&#x20;   <v-progress-linear v-if="isLoading" indeterminate color="primary" class="mb-4" />
-&#x20;   
-&#x20;   <v-row v-else>
-&#x20;     <v-col v-for="item in items" :key="item.id" cols="12" sm="6" md="4">
-&#x20;       <v-card class="mx-auto" variant="outlined">
-&#x20;         <v-card-item>
-&#x20;           <v-card-title>{{ item.content }}</v-card-title>
-&#x20;         </v-card-item>
-&#x20;       </v-card>
-&#x20;     </v-col>
-&#x20;   </v-row>
-&#x20; </v-container>
+  <v-container>
+    <v-progress-linear v-if="isLoading" indeterminate color="primary" class="mb-4" />
+    
+    <v-row v-else>
+      <v-col v-for="item in items" :key="item.id" cols="12" sm="6" md="4">
+        <v-card class="mx-auto" variant="outlined">
+          <v-card-item>
+            <v-card-title>{{ item.content }}</v-card-title>
+          </v-card-item>
+        </v-card>
+      </v-col>
+    </v-row>
+  </v-container>
 </template>
 
 ```
@@ -121,3 +121,11 @@ onBeforeUnmount(() => {
 * Be Concise: Omit general explanations about how JavaScript or basic Vue works. Focus strictly on custom setup details for AWS Amplify Gen 2 or Vuetify 3.
 * Targeted Changes: Do not reprint entire unchanged files. Provide clean code snippets showing only what to alter or insert.
 * Error Handling: Wrap all server-side calls (Amplify Auth or Data client actions) in explicit try/catch blocks and expose helpful states to users via Vuetify alert components (v-alert).
+
+## 5. General Code Standards
+* TypeScript Strictness: Always use explicit types for props, data, and function returns. Avoid any implicit "any" types.
+* Component Modularity: Break down complex UI into smaller, reusable components. Each component should have a single responsibility.
+* Accessibility: Ensure all interactive elements are keyboard accessible and include appropriate ARIA attributes where necessary.
+* Performance: Use lazy loading for components and optimize data fetching strategies to minimize unnecessary re-renders and API calls.
+* Divide modules logically: Keep authentication, data management, and UI components in separate folders for better maintainability and clarity.
+* This also applies to what is defined as a module, e.g. Tips & Tricks, Profiles, Project management, Resources, and any future additions to the application
