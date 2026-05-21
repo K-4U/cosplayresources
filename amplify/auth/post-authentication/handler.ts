@@ -1,17 +1,22 @@
-import type { PostAuthenticationTriggerHandler } from 'aws-lambda';
-import { Amplify } from 'aws-amplify';
-import { generateClient } from 'aws-amplify/api';
-import { Schema } from '../../data/resource';
+import type {PostAuthenticationTriggerHandler} from 'aws-lambda';
+import {Amplify} from 'aws-amplify';
+import {generateClient} from 'aws-amplify/api';
+import type {Schema} from '../../data/resource';
 
-// Access environment variables directly from process.env
-const env = process.env as any;
- 
+const {
+  AMPLIFY_DATA_GRAPHQL_ENDPOINT,
+  AWS_REGION,
+  AWS_ACCESS_KEY_ID,
+  AWS_SECRET_ACCESS_KEY,
+  AWS_SESSION_TOKEN,
+} = process.env;
+
 Amplify.configure(
   {
     API: {
       GraphQL: {
-        endpoint: env.AMPLIFY_DATA_GRAPHQL_ENDPOINT || '',
-        region: env.AWS_REGION || '',
+        endpoint: AMPLIFY_DATA_GRAPHQL_ENDPOINT || '',
+        region: AWS_REGION || '',
         defaultAuthMode: 'iam',
       },
     },
@@ -21,9 +26,9 @@ Amplify.configure(
       credentialsProvider: {
         getCredentialsAndIdentityId: async () => ({
           credentials: {
-            accessKeyId: env.AWS_ACCESS_KEY_ID || '',
-            secretAccessKey: env.AWS_SECRET_ACCESS_KEY || '',
-            sessionToken: env.AWS_SESSION_TOKEN,
+            accessKeyId: AWS_ACCESS_KEY_ID || '',
+            secretAccessKey: AWS_SECRET_ACCESS_KEY || '',
+            sessionToken: AWS_SESSION_TOKEN,
           },
         }),
         clearCredentialsAndIdentityId: () => {},

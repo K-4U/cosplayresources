@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { generateClient } from 'aws-amplify/data'
-import type { Schema } from '../../../amplify/data/resource'
+import {onMounted, ref} from 'vue'
+import {useRoute} from 'vue-router'
+import {generateClient} from 'aws-amplify/data'
+import type {Schema} from '../../../amplify/data/resource'
 
 const client = generateClient<Schema>()
 const route = useRoute()
-const tipId = route.params.id as string
+const tipId = (route.params as any).id as string
 
 const tip = ref<Schema['Tip']['type'] | null>(null)
 const loading = ref(true)

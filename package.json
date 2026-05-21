@@ -6,30 +6,28 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "preinstall": "npx only-allow npm"
   },
   "dependencies": {
-    "@aws-amplify/ui-vue": "^4.2.14",
+    "@aws-amplify/ui-vue": "^4.4.4",
     "@mdi/font": "^7.4.47",
-    "aws-amplify": "^6.13.3",
+    "aws-amplify": "^6.17.0",
     "sass": "^1.85.1",
     "vue": "^3.5.34",
-    "vue-router": "^4.5.0",
+    "vue-router": "^5.0.7",
     "vuetify": "^3.7.13"
   },
   "devDependencies": {
-    "@aws-amplify/backend": "^1.11.0",
-    "@aws-amplify/backend-cli": "^1.4.10",
+    "@aws-amplify/backend": "^1.22.0",
+    "@aws-amplify/backend-cli": "^1.8.2",
     "@types/node": "^22.0.0",
     "@vitejs/plugin-vue": "^5.2.1",
     "@vue/tsconfig": "^0.7.0",
-    "aws-cdk": "^2.173.0",
-    "aws-cdk-lib": "^2.173.0",
-    "constructs": "^10.4.2",
+    "aws-cdk": "^2.1124.1",
     "esbuild": "^0.24.2",
     "tsx": "^4.19.2",
     "typescript": "~5.7.2",
-    "unplugin-vue-router": "^0.19.2",
     "vite": "^6.0.7",
     "vite-plugin-vuetify": "^2.0.4",
     "vue-tsc": "^2.2.0"

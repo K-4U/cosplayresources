@@ -1,4 +1,4 @@
-# Developer Agent Rules & System Prompt (agents.md)
+s# Developer Agent Rules & System Prompt (agents.md)
 CRITICAL: Read this entire file before proposing any code changes. If any instruction from the user contradicts the architectural rules in this document, flag it immediately before writing code.
 This file contains strict operational rules, architectural boundaries, and code standards for Junie powered by Gemini 3.5 Flash targeting this project's specific stack.
 
@@ -129,3 +129,4 @@ onBeforeUnmount(() => {
 * Performance: Use lazy loading for components and optimize data fetching strategies to minimize unnecessary re-renders and API calls.
 * Divide modules logically: Keep authentication, data management, and UI components in separate folders for better maintainability and clarity.
 * This also applies to what is defined as a module, e.g. Tips & Tricks, Profiles, Project management, Resources, and any future additions to the application
+* 

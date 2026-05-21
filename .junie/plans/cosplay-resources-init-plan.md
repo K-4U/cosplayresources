@@ -116,3 +116,11 @@ Enable guest browsing while restricting content creation to authenticated users.
 - Refactor `App.vue` to allow guest access to the main shell.
 - Implement a dedicated `/login` page and update router guards for `/resources/add`, `/tips/add`, `/profile`, and `/admin`.
 - Ensure "Add" buttons are only visible or functional for signed-in users.
+
+###   * Step 10: Fix Backend Deployment & Last Login Tracking
+
+Address bundling errors and ensure last login tracking is fully functional.
+
+- Fix `esbuild` resolution errors in Lambda handlers by using standard environment access.
+- Verify that the `postAuthentication` trigger is correctly registered in `auth/resource.ts`.
+- Ensure proper IAM permissions for the Lambda function to access the Profile table.
