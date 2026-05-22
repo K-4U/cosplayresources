@@ -27,10 +27,18 @@ onMounted(fetchTips)
 <template>
   <v-container>
     <v-row>
-      <v-col cols="12" class="d-flex align-center">
-        <h1 class="text-h4">Tips & Tricks</h1>
+      <v-col cols="12" class="d-flex align-center mb-6">
+        <h1 class="text-h3 font-weight-black">Tips & <span class="text-primary">Tricks</span></h1>
         <v-spacer></v-spacer>
-        <v-btn v-if="user" color="primary" prepend-icon="mdi-plus" to="/tips/add">Add Tip</v-btn>
+        <v-btn
+          v-if="user"
+          color="primary"
+          variant="flat"
+          prepend-icon="mdi-plus"
+          to="/tips/add"
+          rounded="xl"
+          class="text-none font-weight-bold"
+        >Add Tip</v-btn>
       </v-col>
       
       <v-col v-if="loading" cols="12" class="text-center pa-12">
@@ -38,15 +46,18 @@ onMounted(fetchTips)
       </v-col>
 
       <v-col v-else-if="tips.length > 0" v-for="tip in tips" :key="tip.id" cols="12" sm="6" md="4">
-        <v-card variant="outlined" class="h-100" :to="`/tips/${tip.id}`">
-          <v-card-item>
-            <v-card-title>{{ tip.title }}</v-card-title>
+        <v-card variant="flat" class="glass-card h-100 d-flex flex-column" :to="`/tips/${tip.id}`" elevation="0">
+          <v-card-item class="pa-6 pb-2">
+            <v-card-title class="text-h5 font-weight-bold">{{ tip.title }}</v-card-title>
           </v-card-item>
-          <v-card-text>
-            <p class="text-truncate">{{ tip.content }}</p>
+          <v-card-text class="pa-6 pt-0">
+            <p class="text-medium-emphasis line-clamp-3 overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;">
+              {{ tip.content }}
+            </p>
           </v-card-text>
-          <v-card-actions>
-            <v-btn variant="text" color="primary">Read More</v-btn>
+          <v-spacer></v-spacer>
+          <v-card-actions class="pa-6 pt-0">
+            <v-btn variant="tonal" color="primary" rounded="lg" class="text-none font-weight-bold">Read More</v-btn>
           </v-card-actions>
         </v-card>
       </v-col>

@@ -2,8 +2,10 @@
 import { ref, onMounted } from 'vue'
 import { generateClient } from 'aws-amplify/data'
 import type { Schema } from '../../../amplify/data/resource'
+import { useToastStore } from '../../stores/toast'
 
 const client = generateClient<Schema>()
+const toast = useToastStore()
 const categories = ref<Schema['Category']['type'][]>([])
 const newCategoryName = ref('')
 const loading = ref(false)
@@ -24,11 +26,13 @@ async function addCategory() {
   if (!newCategoryName.value) return
   loading.value = true
   try {
-    await client.models.Category.create({ name: newCategoryName.value })
+    await client.models.Category.create({ name: newCategoryName.value }, { authMode: 'userPool' })
     newCategoryName.value = ''
+    toast.success('Category added')
     await fetchCategories()
-  } catch (err) {
+  } catch (err: any) {
     console.error('Add category error:', err)
+    toast.error('Failed to add category: ' + (err.message || 'Unknown error'))
   } finally {
     loading.value = false
   }
@@ -37,10 +41,12 @@ async function addCategory() {
 async function deleteCategory(id: string) {
   if (!confirm('Are you sure? This will not delete resources but they will be uncategorized.')) return
   try {
-    await client.models.Category.delete({ id })
+    await client.models.Category.delete({ id }, { authMode: 'userPool' })
+    toast.success('Category deleted')
     await fetchCategories()
-  } catch (err) {
+  } catch (err: any) {
     console.error('Delete category error:', err)
+    toast.error('Failed to delete category: ' + (err.message || 'Unknown error'))
   }
 }
 

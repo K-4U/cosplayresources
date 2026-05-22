@@ -1,14 +1,20 @@
 <script setup lang="ts">
 import {onMounted, ref} from 'vue'
-import {useRoute} from 'vue-router'
+import {useRoute, useRouter} from 'vue-router'
 import {generateClient} from 'aws-amplify/data'
 import type {Schema} from '../../../amplify/data/resource'
+import {useAuth} from '../../modules/auth/composables/useAuth'
+import {useToastStore} from '../../stores/toast'
 
 const client = generateClient<Schema>()
+const toast = useToastStore()
 const route = useRoute()
+const router = useRouter()
+const { user, isAdmin } = useAuth()
 const tipId = (route.params as any).id as string
 
 const tip = ref<Schema['Tip']['type'] | null>(null)
+const tipOwnerProfile = ref<Schema['Profile']['type'] | null>(null)
 const loading = ref(true)
 
 async function fetchTip() {
@@ -16,12 +22,34 @@ async function fetchTip() {
   try {
     const res = await client.models.Tip.get({ id: tipId })
     tip.value = res.data
+
+    if (res.data?.owner) {
+      const { data: p } = await client.models.Profile.list({
+        filter: { userId: { eq: res.data.owner } }
+      })
+      if (p.length > 0) tipOwnerProfile.value = p[0]
+    }
   } catch (err) {
     console.error(err)
   } finally {
     loading.value = false
   }
 }
+
+async function deleteTip() {
+  if (!confirm('Are you sure you want to delete this tip?')) return
+  try {
+    await client.models.Tip.delete({ id: tipId }, { authMode: 'userPool' })
+    toast.success('Tip deleted successfully')
+    router.push('/tips')
+  } catch (err: any) {
+    console.error(err)
+    toast.error('Failed to delete tip: ' + (err.message || 'Unknown error'))
+  }
+}
+
+const isOwner = (ownerId?: string | null) => user.value && ownerId === user.value.userId
+const canEdit = (ownerId?: string | null) => isAdmin.value || isOwner(ownerId)
 
 onMounted(fetchTip)
 </script>
@@ -34,17 +62,37 @@ onMounted(fetchTip)
 
     <v-row v-else-if="tip" justify="center">
       <v-col cols="12" md="10">
-        <v-card class="pa-6">
-          <v-card-title class="text-h3 mb-4">{{ tip.title }}</v-card-title>
-          <v-card-subtitle class="mb-6">
-            Posted on {{ new Date(tip.createdAt).toLocaleDateString() }}
+        <v-card class="glass-card pa-12" elevation="0">
+          <v-card-title class="text-h2 font-weight-black mb-6 px-0">{{ tip.title }}</v-card-title>
+          <v-card-subtitle class="mb-8 px-0 d-flex align-center flex-wrap gap-4">
+            <div class="d-flex align-center">
+              <v-icon size="small" class="mr-2">mdi-calendar</v-icon>
+              Posted on {{ new Date(tip.createdAt).toLocaleDateString() }}
+            </div>
+            <div v-if="tipOwnerProfile" class="d-flex align-center">
+              <v-icon size="small" class="mr-2">mdi-account</v-icon>
+              By <span class="text-primary font-weight-bold ml-1">{{ tipOwnerProfile.name }}</span>
+            </div>
           </v-card-subtitle>
-          <v-card-text class="text-body-1 whitespace-pre-wrap">
+          <v-card-text class="text-body-1 whitespace-pre-wrap px-0 text-medium-emphasis" style="line-height: 2; font-size: 1.1rem !important;">
             {{ tip.content }}
           </v-card-text>
-          <v-divider class="my-6"></v-divider>
-          <v-card-actions>
-            <v-btn variant="text" to="/tips" prepend-icon="mdi-arrow-left">Back to Tips</v-btn>
+          <v-divider class="my-10 opacity-25"></v-divider>
+          <v-card-actions class="px-0">
+            <v-btn variant="tonal" color="primary" to="/tips" prepend-icon="mdi-arrow-left" rounded="xl" class="text-none px-6">
+              Back to Tips
+            </v-btn>
+            <v-spacer></v-spacer>
+            <template v-if="canEdit(tip.owner)">
+              <v-btn
+                prepend-icon="mdi-delete"
+                color="error"
+                variant="text"
+                rounded="xl"
+                @click="deleteTip"
+                class="text-none px-6"
+              >Delete</v-btn>
+            </template>
           </v-card-actions>
         </v-card>
       </v-col>

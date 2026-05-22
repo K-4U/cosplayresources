@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { generateClient } from 'aws-amplify/data'
-import { getCurrentUser } from 'aws-amplify/auth'
+import { getCurrentUser, fetchAuthSession } from 'aws-amplify/auth'
 import { getUrl, uploadData } from 'aws-amplify/storage'
 import type { Schema } from '../../amplify/data/resource'
+import { useToastStore } from '../stores/toast'
 
 const client = generateClient<Schema>()
+const toast = useToastStore()
 const profile = ref<Schema['Profile']['type'] | null>(null)
 const loading = ref(true)
 const saving = ref(false)
@@ -67,11 +69,11 @@ async function saveProfile() {
       pronouns: profile.value.pronouns,
       bio: profile.value.bio,
       socialLinks: JSON.stringify(socialLinks.value)
-    })
-    success.value = 'Profile updated successfully'
+    }, { authMode: 'userPool' })
+    toast.success('Profile updated successfully')
   } catch (err: any) {
     console.error('Save profile error:', err)
-    error.value = 'Failed to save profile'
+    toast.error('Failed to save profile')
   } finally {
     saving.value = false
   }
@@ -84,7 +86,8 @@ async function onFileChange(e: any) {
   saving.value = true
   try {
     const { userId } = await getCurrentUser()
-    const path = `profile-pics/${userId}/${Date.now()}-${file.name}`
+    const { identityId } = await fetchAuthSession()
+    const path = `profile-pics/${identityId}/${Date.now()}-${file.name}`
     
     await uploadData({
       path,
@@ -94,16 +97,16 @@ async function onFileChange(e: any) {
     await client.models.Profile.update({
       id: profile.value.id,
       profilePic: path
-    })
+    }, { authMode: 'userPool' })
 
     const result = await getUrl({ path })
     profilePicUrl.value = result.url.toString()
     profile.value.profilePic = path
     
-    success.value = 'Profile picture updated'
+    toast.success('Profile picture updated')
   } catch (err: any) {
     console.error('Upload error:', err)
-    error.value = 'Failed to upload image'
+    toast.error('Failed to upload image')
   } finally {
     saving.value = false
   }

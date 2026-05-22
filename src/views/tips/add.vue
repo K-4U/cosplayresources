@@ -3,8 +3,10 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { generateClient } from 'aws-amplify/data'
 import type { Schema } from '../../../amplify/data/resource'
+import { useToastStore } from '../../stores/toast'
 
 const client = generateClient<Schema>()
+const toast = useToastStore()
 const router = useRouter()
 
 const title = ref('')
@@ -25,11 +27,13 @@ async function handleSubmit() {
     await client.models.Tip.create({
       title: title.value,
       content: content.value
-    })
+    }, { authMode: 'userPool' })
+    toast.success('Tip shared successfully!')
     router.push('/tips')
   } catch (err: any) {
     console.error(err)
     error.value = err.message || 'Failed to add tip'
+    toast.error(error.value)
   } finally {
     loading.value = false
   }

@@ -1,7 +1,10 @@
 import type {PostAuthenticationTriggerHandler} from 'aws-lambda';
 import {Amplify} from 'aws-amplify';
 import {generateClient} from 'aws-amplify/api';
+import {CognitoIdentityProviderClient, AdminUpdateUserAttributesCommand} from '@aws-sdk/client-cognito-identity-provider';
 import type {Schema} from '../../data/resource';
+
+const cognitoClient = new CognitoIdentityProviderClient({});
 
 const {
   AMPLIFY_DATA_GRAPHQL_ENDPOINT,
@@ -46,6 +49,19 @@ export const handler: PostAuthenticationTriggerHandler = async (event) => {
   console.log(`Processing post-authentication for user: ${userId}`);
 
   try {
+    // Update Cognito attribute
+    await cognitoClient.send(new AdminUpdateUserAttributesCommand({
+      UserPoolId: event.userPoolId,
+      Username: event.userName,
+      UserAttributes: [
+        {
+          Name: 'custom:lastSeen',
+          Value: now,
+        },
+      ],
+    }));
+    console.log(`Updated custom:lastSeen in Cognito for user: ${userId}`);
+
     const profiles = await client.models.Profile.list({
       filter: {
         userId: { eq: userId }

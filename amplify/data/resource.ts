@@ -10,9 +10,10 @@ const schema = a.schema({
     socialLinks: a.json(), // Instagram, TikTok, etc.
     profilePic: a.string(),
     lastLogin: a.datetime(),
+    owner: a.string(),
   }).authorization(allow => [
-    allow.owner(),
-    allow.authenticated().to(['read']),
+    allow.owner().to(['read', 'update']),
+    allow.authenticated().to(['read', 'create']),
     allow.group('Admin'),
   ]),
 
@@ -33,18 +34,22 @@ const schema = a.schema({
     category: a.belongsTo('Category', 'categoryId'),
     comments: a.hasMany('Comment', 'resourceId'),
     votes: a.hasMany('Vote', 'resourceId'),
+    owner: a.string(),
   }).authorization(allow => [
     allow.guest().to(['read']),
     allow.authenticated().to(['read', 'create']),
+    allow.owner(),
     allow.group('Admin')
   ]),
 
   Tip: a.model({
     title: a.string(),
     content: a.string(),
+    owner: a.string(),
   }).authorization(allow => [
     allow.guest().to(['read']),
     allow.authenticated().to(['read', 'create']),
+    allow.owner(),
     allow.group('Admin')
   ]),
 
@@ -52,9 +57,11 @@ const schema = a.schema({
     content: a.string(),
     resourceId: a.id(),
     resource: a.belongsTo('Resource', 'resourceId'),
+    owner: a.string(),
   }).authorization(allow => [
     allow.guest().to(['read']),
     allow.authenticated().to(['read', 'create']),
+    allow.owner(),
     allow.group('Admin')
   ]),
 
@@ -62,9 +69,11 @@ const schema = a.schema({
     value: a.integer(), // 1 or -1
     resourceId: a.id(),
     resource: a.belongsTo('Resource', 'resourceId'),
+    owner: a.string(),
   }).authorization(allow => [
     allow.guest().to(['read']),
     allow.authenticated().to(['read', 'create']),
+    allow.owner(),
     allow.group('Admin')
   ])
 }).authorization(allow => [

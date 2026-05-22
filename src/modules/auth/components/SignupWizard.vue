@@ -1,16 +1,21 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, watch } from 'vue'
 import { generateClient } from 'aws-amplify/data'
 import type { Schema } from '../../../../amplify/data/resource'
-import { getCurrentUser } from 'aws-amplify/auth'
+import { getCurrentUser, fetchAuthSession, updateUserAttributes } from 'aws-amplify/auth'
 import { uploadData } from 'aws-amplify/storage'
+import { useI18n } from 'vue-i18n'
+import { useToastStore } from '../../../stores/toast'
 
-const client = generateClient<Schema>()
+const { t } = useI18n()
+const toast = useToastStore()
+const client = generateClient<Schema>({ authMode: 'userPool' })
 const step = ref(1)
 const name = ref('')
 const pronouns = ref('')
 const loading = ref(false)
 const error = ref('')
+const avatarPreview = ref('')
 
 const pronounOptions = [
   'he/him',
@@ -19,36 +24,18 @@ const pronounOptions = [
   'other'
 ]
 
-async function generateDefaultAvatar(pronouns: string): Promise<string> {
-  let color = '#757575'
-  let path = ''
-  
-  // Define paths for different shapes based on pronouns
-  // These are simplified MDI-like paths or basic geometric shapes
-  if (pronouns === 'he/him') {
-    color = '#1976D2' // Blue
-    path = '<rect x="25" y="25" width="50" height="50" rx="4" fill="white" />'
-  } else if (pronouns === 'she/her') {
-    color = '#C2185B' // Pink
-    path = '<circle cx="50" cy="50" r="25" fill="white" />'
-  } else if (pronouns === 'they/them') {
-    color = '#7B1FA2' // Purple
-    path = '<path d="M50 20 L80 50 L50 80 L20 50 Z" fill="white" />'
-  } else {
-    color = '#F57C00' // Orange
-    path = '<path d="M50 20 L76 35 L76 65 L50 80 L24 65 L24 35 Z" fill="white" />'
-  }
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-    <rect width="100" height="100" fill="${color}" />
-    <g opacity="0.8">
-      ${path}
-    </g>
-    <text x="50" y="92" font-family="Arial" font-size="8" fill="white" text-anchor="middle" font-weight="bold">${pronouns.toUpperCase()}</text>
-  </svg>`
-  
-  return svg
+const getAvatarUrl = (p: string) => {
+  if (p === 'he/him') return '/avatars/he-him.svg'
+  if (p === 'she/her') return '/avatars/she-her.svg'
+  if (p === 'they/them') return '/avatars/they-them.svg'
+  return '/avatars/other.svg'
 }
+
+watch(pronouns, (val) => {
+  if (val) {
+    avatarPreview.value = getAvatarUrl(val)
+  }
+})
 
 async function finishWizard() {
   if (!name.value || !pronouns.value) {
@@ -61,21 +48,33 @@ async function finishWizard() {
 
   try {
     const { userId } = await getCurrentUser()
-    const svg = await generateDefaultAvatar(pronouns.value)
+    const { identityId } = await fetchAuthSession()
     
-    // Upload SVG to storage
+    // Fetch the pre-built SVG content to copy it to the user's S3 folder
+    const avatarUrl = getAvatarUrl(pronouns.value)
+    const response = await fetch(avatarUrl)
+    const svgContent = await response.text()
+    
     const fileName = `default-avatar.svg`
-    const path = `profile-pics/${userId}/${fileName}`
+    // Use identityId for S3 path to match {entity_id} policy in storage resource
+    const path = `profile-pics/${identityId}/${fileName}`
     
     await uploadData({
       path,
-      data: svg,
+      data: svgContent,
       options: {
         contentType: 'image/svg+xml'
       }
     }).result
 
-    // Create Profile
+    await updateUserAttributes({
+      userAttributes: {
+        nickname: name.value,
+        'custom:pronouns': pronouns.value,
+        'custom:lastSeen': new Date().toISOString()
+      }
+    })
+
     await client.models.Profile.create({
       userId,
       name: name.value,
@@ -84,10 +83,12 @@ async function finishWizard() {
       lastLogin: new Date().toISOString()
     })
 
+    toast.success('Profile created! Welcome to Cosplay Resources.')
     emit('finished')
   } catch (err: any) {
     console.error('Wizard error:', err)
     error.value = err.message || 'An error occurred'
+    toast.error(error.value)
   } finally {
     loading.value = false
   }
@@ -97,67 +98,89 @@ const emit = defineEmits(['finished'])
 </script>
 
 <template>
-  <v-card class="mx-auto" max-width="500">
-    <v-card-title class="text-h5 font-weight-bold pa-6">
-      Welcome! Let's set up your profile
+  <v-card class="glass-card mx-auto" max-width="500" elevation="0">
+    <v-card-title class="text-h5 font-weight-black pa-6 pb-0">
+      {{ t('auth.signupWizard.title') }}
     </v-card-title>
+    
+    <v-card-text class="pa-8 pt-2">
+      <p class="text-h6 text-medium-emphasis mb-8" style="line-height: 1.6;">
+        {{ t('auth.signupWizard.celebration') }} <br/>
+        <span class="text-body-2">We're thrilled to have you join our community. Let's get you set up.</span>
+      </p>
 
-    <v-window v-model="step">
-      <v-window-item :value="1">
-        <v-card-text class="pa-6">
+      <v-window v-model="step">
+        <v-window-item :value="1">
           <v-text-field
             v-model="name"
-            label="What should we call you?"
+            :label="t('auth.signupWizard.nameLabel')"
             variant="outlined"
-            prepend-inner-icon="mdi-account"
+            prepend-inner-icon="mdi-account-edit-outline"
             required
+            color="primary"
+            rounded="xl"
+            class="mt-2"
           ></v-text-field>
-        </v-card-text>
-      </v-window-item>
+        </v-window-item>
 
-      <v-window-item :value="2">
-        <v-card-text class="pa-6">
+        <v-window-item :value="2">
           <v-select
             v-model="pronouns"
             :items="pronounOptions"
-            label="Select your pronouns"
+            :label="t('auth.signupWizard.pronounsLabel')"
             variant="outlined"
-            prepend-inner-icon="mdi-human-male-female"
+            prepend-inner-icon="mdi-account-heart-outline"
             required
+            color="primary"
+            rounded="xl"
+            class="mt-2"
           ></v-select>
-        </v-card-text>
-      </v-window-item>
-    </v-window>
+          
+          <div v-if="pronouns" class="text-center mt-6">
+            <p class="text-caption text-medium-emphasis mb-4 uppercase tracking-widest font-weight-bold">Avatar Preview</p>
+            <div class="d-inline-block glass-card border-opacity-50 overflow-hidden pa-1" style="border-radius: 20px;">
+              <v-img :src="avatarPreview" width="120" height="120" style="border-radius: 16px; overflow: hidden;"></v-img>
+            </div>
+          </div>
+        </v-window-item>
+      </v-window>
+    </v-card-text>
 
-    <v-divider></v-divider>
-
-    <v-card-actions class="pa-4">
+    <v-card-actions class="pa-8 pt-0">
       <v-btn
         v-if="step > 1"
-        variant="text"
+        variant="tonal"
         @click="step--"
+        class="text-none px-6"
+        rounded="xl"
       >
-        Back
+        {{ t('auth.signupWizard.back') }}
       </v-btn>
       <v-spacer></v-spacer>
       <v-btn
         v-if="step < 2"
         color="primary"
-        variant="elevated"
+        variant="flat"
         @click="step++"
         :disabled="!name"
+        class="text-none font-weight-bold px-10"
+        rounded="xl"
+        size="large"
       >
-        Next
+        {{ t('auth.signupWizard.next') }}
       </v-btn>
       <v-btn
         v-else
-        color="success"
-        variant="elevated"
+        color="primary"
+        variant="flat"
         @click="finishWizard"
         :loading="loading"
         :disabled="!pronouns"
+        class="text-none font-weight-bold px-10"
+        rounded="xl"
+        size="large"
       >
-        Complete
+        {{ t('auth.signupWizard.complete') }}
       </v-btn>
     </v-card-actions>
 

@@ -1,0 +1,23 @@
+{
+  "common": {
+    "welcome": "Welcome",
+    "home": "Home",
+    "resources": "Resources",
+    "tips": "Tips & Tricks",
+    "profile": "Profile",
+    "admin": "Admin",
+    "signOut": "Sign Out",
+    "signIn": "Sign In"
+  },
+  "auth": {
+    "signupWizard": {
+      "title": "Welcome! Let's set up your profile",
+      "celebration": "Happy to have you!",
+      "nameLabel": "What should we call you?",
+      "pronounsLabel": "Select your pronouns",
+      "next": "Next",
+      "back": "Back",
+      "complete": "Complete"
+    }
+  }
+}

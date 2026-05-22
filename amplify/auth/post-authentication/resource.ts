@@ -4,4 +4,3 @@ export const postAuthentication = defineFunction({
   name: 'postAuthentication',
   resourceGroupName: 'auth',
 });
-

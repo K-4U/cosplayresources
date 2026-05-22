@@ -59,21 +59,23 @@ onBeforeUnmount(() => {
   <v-container fluid>
     <v-row>
       <v-col cols="12" md="3">
-        <v-card :loading="loading">
-          <v-card-title class="d-flex align-center">
+        <v-card class="glass-card" :loading="loading" elevation="0">
+          <v-card-title class="d-flex align-center pa-4">
             Categories
             <v-spacer></v-spacer>
           </v-card-title>
-          <v-divider></v-divider>
-          <v-list v-if="categories.length > 0">
+          <v-list v-if="categories.length > 0" class="bg-transparent">
             <v-list-item
               v-for="cat in categories"
               :key="cat.id"
               :active="selectedCategory?.id === cat.id"
               @click="selectCategory(cat)"
               link
+              color="primary"
+              rounded="lg"
+              class="mx-2 mb-1"
             >
-              <v-list-item-title>{{ cat.name }}</v-list-item-title>
+              <v-list-item-title class="font-weight-medium">{{ cat.name }}</v-list-item-title>
             </v-list-item>
           </v-list>
           <v-card-text v-else-if="!loading" class="text-center py-8">
@@ -83,39 +85,41 @@ onBeforeUnmount(() => {
       </v-col>
 
       <v-col cols="12" md="9">
-        <v-card :loading="resourcesLoading">
-          <v-card-title class="d-flex align-center pa-4">
-            {{ selectedCategory?.name || 'Select a Category' }}
+        <v-card class="glass-card" :loading="resourcesLoading" elevation="0">
+          <v-card-title class="d-flex align-center pa-6">
+            <span class="text-h5 font-weight-bold">{{ selectedCategory?.name || 'Select a Category' }}</span>
             <v-spacer></v-spacer>
             <v-btn
               v-if="user"
               color="primary"
+              variant="flat"
               prepend-icon="mdi-plus"
               :disabled="!selectedCategory"
               to="/resources/add"
+              class="text-none font-weight-bold"
+              rounded="xl"
             >
               Add Resource
             </v-btn>
           </v-card-title>
-          <v-divider></v-divider>
           
-          <v-container v-if="resources.length > 0">
+          <v-container v-if="resources.length > 0" class="pa-6">
             <v-row>
               <v-col v-for="res in resources" :key="res.id" cols="12" sm="6" lg="4">
-                <v-card variant="outlined" class="h-100">
+                <v-card variant="flat" class="glass-card h-100 border-opacity-25" elevation="0">
                   <v-card-item>
-                    <v-card-title>{{ res.name }}</v-card-title>
-                    <v-card-subtitle>{{ res.url }}</v-card-subtitle>
+                    <v-card-title class="font-weight-bold">{{ res.name }}</v-card-title>
+                    <v-card-subtitle class="text-primary">{{ res.url }}</v-card-subtitle>
                   </v-card-item>
-                  <v-card-text>
+                  <v-card-text class="text-medium-emphasis">
                     {{ res.description }}
                   </v-card-text>
-                  <v-card-actions>
-                    <v-btn variant="text" color="primary" :to="`/resources/${res.id}`">
+                  <v-card-actions class="pa-4 pt-0">
+                    <v-btn variant="tonal" color="primary" size="small" rounded="lg" :to="`/resources/${res.id}`" class="text-none font-weight-bold">
                       Details
                     </v-btn>
                     <v-spacer></v-spacer>
-                    <v-btn icon="mdi-open-in-new" variant="text" :href="res.url || undefined" target="_blank"></v-btn>
+                    <v-btn icon="mdi-open-in-new" variant="text" size="small" :href="res.url || undefined" target="_blank" color="medium-emphasis"></v-btn>
                   </v-card-actions>
                 </v-card>
               </v-col>

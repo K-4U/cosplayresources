@@ -1,6 +1,10 @@
 import {defineAuth} from '@aws-amplify/backend';
 import {postAuthentication} from './post-authentication/resource';
 
+
+export const allGroups = ['Admin', 'User', 'Cosplayer', 'Photographer'];
+export const allReadOnlyGroups = ['User', 'Cosplayer', 'Photographer'];
+
 export const auth = defineAuth({
   loginWith: {
     email: true,
@@ -17,7 +21,21 @@ export const auth = defineAuth({
       callbackUrls: ['http://localhost:5173/', 'https://main.d123456789.amplifyapp.com/'],
     },
   },
-  groups: ['Admin'],
+  userAttributes: {
+    nickname: {
+      required: false,
+      mutable: true,
+    },
+    'custom:pronouns': {
+      dataType: 'String',
+      mutable: true,
+    },
+    'custom:lastSeen': {
+      dataType: 'String',
+      mutable: true,
+    },
+  },
+  groups: allGroups,
   triggers: {
     postAuthentication,
   },

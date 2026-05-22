@@ -3,8 +3,10 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { generateClient } from 'aws-amplify/data'
 import type { Schema } from '../../../amplify/data/resource'
+import { useToastStore } from '../../stores/toast'
 
 const client = generateClient<Schema>()
+const toast = useToastStore()
 const router = useRouter()
 
 const categories = ref<Schema['Category']['type'][]>([])
@@ -39,11 +41,13 @@ async function handleSubmit() {
       url: url.value,
       description: description.value,
       categoryId: categoryId.value
-    })
+    }, { authMode: 'userPool' })
+    toast.success('Resource added successfully!')
     router.push('/resources')
   } catch (err: any) {
     console.error(err)
     error.value = err.message || 'Failed to add resource'
+    toast.error(error.value)
   } finally {
     loading.value = false
   }
