@@ -1,18 +1,19 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { Authenticator } from '@aws-amplify/ui-vue'
-import '@aws-amplify/ui-vue/styles.css'
-import { useAuth } from './modules/auth/composables/useAuth'
+import {computed, onMounted, ref} from 'vue'
+import {signOut} from 'aws-amplify/auth'
+import {useTheme} from 'vuetify'
+import {useI18n} from 'vue-i18n'
+import {useAuth} from './modules/auth/composables/useAuth'
 import SignupWizard from './modules/auth/components/SignupWizard.vue'
-import { signOut } from 'aws-amplify/auth'
-import { useTheme } from 'vuetify'
-import { seedCategories } from './utils/seed'
-import { useToastStore } from './stores/toast'
+import {seedCategories} from './utils/seed'
+import {useToastStore} from './stores/toast'
 
+const {t} = useI18n()
 const { user, isAdmin, needsProfile, loading, checkStatus } = useAuth()
 const theme = useTheme()
 const toast = useToastStore()
 const drawer = ref(false)
+const appTitleSuffix = computed(() => t('common.appTitle').replace(/^Cosplay\s+/, ''))
 
 async function signOutUser() {
   try {
@@ -48,7 +49,6 @@ onMounted(() => {
     </div>
 
     <div v-else class="fill-height bg-background relative overflow-hidden">
-      <!-- Global Background Blobs -->
       <div class="bg-blobs">
         <div class="blob blob-1"></div>
         <div class="blob blob-2"></div>
@@ -58,7 +58,8 @@ onMounted(() => {
       <v-navigation-drawer v-model="drawer" class="glass-nav" elevation="0">
         <v-list nav>
           <v-list-item :title="$t('common.home')" prepend-icon="mdi-home" to="/" value="home" color="primary"></v-list-item>
-          <v-list-item :title="$t('common.resources')" prepend-icon="mdi-web" to="/resources" value="resources" color="primary"></v-list-item>
+          <v-list-item :title="$t('common.stores')" color="primary" prepend-icon="mdi-web" to="/stores"
+                       value="stores"></v-list-item>
           <v-list-item :title="$t('common.tips')" prepend-icon="mdi-lightbulb" to="/tips" value="tips" color="primary"></v-list-item>
           <v-list-item v-if="user" :title="$t('common.profile')" prepend-icon="mdi-account" to="/profile" value="profile" color="primary"></v-list-item>
           <template v-if="isAdmin">
@@ -71,12 +72,12 @@ onMounted(() => {
       <v-app-bar class="glass-app-bar" elevation="0">
         <v-app-bar-nav-icon @click="drawer = !drawer"></v-app-bar-nav-icon>
         <v-app-bar-title class="font-weight-bold">
-          <span class="text-primary font-weight-black">Cosplay</span> Resources
+          <span class="text-primary font-weight-black">Cosplay</span> {{ appTitleSuffix }}
         </v-app-bar-title>
         <v-spacer></v-spacer>
-        
+
         <template v-if="user">
-          <span class="mr-4 hidden-sm-and-down text-body-2">{{ $t('common.welcome') }}, {{ user.username || user.loginId }}</span>
+          <span class="mr-4 hidden-sm-and-down text-body-2">{{ $t('common.welcome') }}, {{ user.nickname }}</span>
           <v-btn icon variant="text" @click="signOutUser" color="error">
             <v-icon>mdi-logout</v-icon>
           </v-btn>
@@ -95,40 +96,39 @@ onMounted(() => {
       </v-main>
     </div>
 
-    <!-- Global Toast / Snackbar -->
-    <v-snackbar
-      v-model="toast.show"
-      :color="toast.type"
-      :timeout="toast.timeout"
+    <v-snackbar-queue
+        v-model="toast.messages"
       location="top right"
       rounded="xl"
       elevation="24"
       class="mt-4"
     >
-      <div class="d-flex align-center">
-        <v-progress-circular
-          v-if="toast.timeout === -1"
-          indeterminate
-          size="20"
-          width="2"
-          class="mr-3"
-        ></v-progress-circular>
-        <v-icon 
-          v-else
-          :icon="toast.type === 'error' ? 'mdi-alert-circle' : 'mdi-check-circle'" 
-          class="mr-3"
-        ></v-icon>
-        <span class="font-weight-bold">{{ toast.message }}</span>
-      </div>
-      <template v-slot:actions>
+      <template #text="{ item }">
+        <div class="d-flex align-center">
+          <v-progress-circular
+              v-if="item.loading"
+              class="mr-3"
+              indeterminate
+              size="20"
+              width="2"
+          ></v-progress-circular>
+          <v-icon
+              v-else
+              :icon="item.color === 'error' ? 'mdi-alert-circle' : 'mdi-check-circle'"
+              class="mr-3"
+          ></v-icon>
+          <span class="font-weight-bold">{{ item.text }}</span>
+        </div>
+      </template>
+      <template #actions="{ props }">
         <v-btn
           variant="text"
-          @click="toast.show = false"
+          v-bind="props"
           icon="mdi-close"
           size="small"
         ></v-btn>
       </template>
-    </v-snackbar>
+    </v-snackbar-queue>
   </v-app>
 </template>
 

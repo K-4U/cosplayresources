@@ -1,15 +1,24 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { generateClient } from 'aws-amplify/data'
-import type { Schema } from '../../../amplify/data/resource'
-import { useToastStore } from '../../stores/toast'
+import {onMounted, ref} from 'vue'
+import {useRouter} from 'vue-router'
+import type {Schema} from '../../../amplify/data/resource'
+import {useToastStore} from '../../stores/toast'
+import {useData} from '../../composables/useData'
+import {useI18n} from 'vue-i18n'
+import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
 
-const client = generateClient<Schema>()
+const {t} = useI18n()
+const client = useData()
 const toast = useToastStore()
 const router = useRouter()
 
-const categories = ref<Schema['Category']['type'][]>([])
+const breadcrumbs = [
+  {title: t('breadcrumbs.home'), to: '/'},
+  {title: t('stores.breadcrumb'), to: '/stores'},
+  {title: t('stores.addBreadcrumb'), disabled: true}
+]
+
+const categories = ref<Schema['StoreCategory']['type'][]>([])
 const name = ref('')
 const url = ref('')
 const description = ref('')
@@ -19,7 +28,7 @@ const error = ref('')
 
 async function fetchCategories() {
   try {
-    const { data } = await client.models.Category.list({})
+    const {data} = await client.models.StoreCategory.list({})
     categories.value = data
   } catch (err) {
     console.error(err)
@@ -28,7 +37,7 @@ async function fetchCategories() {
 
 async function handleSubmit() {
   if (!name.value || !url.value || !categoryId.value) {
-    error.value = 'Please fill in all required fields'
+    error.value = t('stores.validationRequired')
     return
   }
 
@@ -36,17 +45,17 @@ async function handleSubmit() {
   error.value = ''
 
   try {
-    await client.models.Resource.create({
+    await client.models.Store.create({
       name: name.value,
       url: url.value,
       description: description.value,
-      categoryId: categoryId.value
+      storeCategoryId: categoryId.value
     }, { authMode: 'userPool' })
-    toast.success('Resource added successfully!')
-    router.push('/resources')
+    toast.success(t('stores.saveSuccess'))
+    router.push('/stores')
   } catch (err: any) {
     console.error(err)
-    error.value = err.message || 'Failed to add resource'
+    error.value = err.message || t('stores.saveFailed')
     toast.error(error.value)
   } finally {
     loading.value = false
@@ -58,15 +67,16 @@ onMounted(fetchCategories)
 
 <template>
   <v-container>
+    <AppBreadcrumbs :items="breadcrumbs"/>
     <v-row justify="center">
       <v-col cols="12" md="8">
-        <v-card>
-          <v-card-title class="text-h4 pa-6">Add New Resource</v-card-title>
+        <v-card class="glass-card" elevation="0">
+          <v-card-title class="text-h4 pa-6">{{ t('stores.addTitle') }}</v-card-title>
           <v-card-text>
             <v-form @submit.prevent="handleSubmit">
               <v-text-field
                 v-model="name"
-                label="Resource Name"
+                :label="t('stores.fieldName')"
                 variant="outlined"
                 required
                 class="mb-2"
@@ -74,7 +84,7 @@ onMounted(fetchCategories)
 
               <v-text-field
                 v-model="url"
-                label="Website URL"
+                :label="t('stores.fieldUrl')"
                 placeholder="https://"
                 variant="outlined"
                 required
@@ -86,7 +96,7 @@ onMounted(fetchCategories)
                 :items="categories"
                 item-title="name"
                 item-value="id"
-                label="Category"
+                :label="t('stores.fieldCategory')"
                 variant="outlined"
                 required
                 class="mb-2"
@@ -94,32 +104,21 @@ onMounted(fetchCategories)
 
               <v-textarea
                 v-model="description"
-                label="Description"
+                :label="t('stores.fieldDescription')"
                 variant="outlined"
                 auto-grow
                 class="mb-2"
               ></v-textarea>
 
-              <v-alert v-if="error" type="error" variant="tonal" class="mb-4">
-                {{ error }}
-              </v-alert>
+              <v-alert v-if="error" class="mb-4" type="error" variant="tonal">{{ error }}</v-alert>
 
               <v-card-actions class="px-0">
-                <v-btn
-                  color="primary"
-                  variant="elevated"
-                  size="large"
-                  type="submit"
-                  :loading="loading"
-                >
-                  Save Resource
+                <v-btn :loading="loading" class="text-none font-weight-bold" color="primary" rounded="xl" size="large" type="submit"
+                       variant="flat">
+                  {{ t('stores.saveResource') }}
                 </v-btn>
-                <v-btn
-                  variant="text"
-                  size="large"
-                  to="/resources"
-                >
-                  Cancel
+                <v-btn class="text-none" size="large" to="/stores" variant="text">
+                  {{ t('common.cancel') }}
                 </v-btn>
               </v-card-actions>
             </v-form>

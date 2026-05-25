@@ -1,24 +1,32 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { generateClient } from 'aws-amplify/data'
-import type { Schema } from '../../../amplify/data/resource'
-import { useAuth } from '../../modules/auth/composables/useAuth'
+import {onBeforeUnmount, onMounted, ref} from 'vue'
+import type {Schema} from '../../../amplify/data/resource'
+import {useAuth} from '../../modules/auth/composables/useAuth'
+import {useData} from '../../composables/useData'
+import {useI18n} from 'vue-i18n'
+import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
 
-const client = generateClient<Schema>()
+const {t} = useI18n()
+const client = useData()
 const { user } = useAuth()
-const categories = ref<Schema['Category']['type'][]>([])
-const selectedCategory = ref<Schema['Category']['type'] | null>(null)
-const resources = ref<Schema['Resource']['type'][]>([])
+const categories = ref<Schema['StoreCategory']['type'][]>([])
+const selectedCategory = ref<Schema['StoreCategory']['type'] | null>(null)
+const resources = ref<Schema['Store']['type'][]>([])
 const loading = ref(true)
 const resourcesLoading = ref(false)
+
+const breadcrumbs = [
+  {title: t('breadcrumbs.home'), to: '/'},
+  {title: t('stores.breadcrumb'), disabled: true}
+]
 
 let categoriesSubscription: any = null
 
 async function fetchCategories() {
   loading.value = true
   try {
-    categoriesSubscription = client.models.Category.observeQuery().subscribe({
-      next: ({ items }: { items: Schema['Category']['type'][] }) => {
+    categoriesSubscription = client.models.StoreCategory.observeQuery().subscribe({
+      next: ({items}: { items: Schema['StoreCategory']['type'][] }) => {
         categories.value = items
         loading.value = false
         if (!selectedCategory.value && items.length > 0) {
@@ -33,12 +41,12 @@ async function fetchCategories() {
   }
 }
 
-async function selectCategory(category: Schema['Category']['type']) {
+async function selectCategory(category: Schema['StoreCategory']['type']) {
   selectedCategory.value = category
   resourcesLoading.value = true
   try {
-    const { data } = await client.models.Resource.list({
-      filter: { categoryId: { eq: category.id } }
+    const {data} = await client.models.Store.list({
+      filter: {storeCategoryId: {eq: category.id}}
     })
     resources.value = data
   } catch (err) {
@@ -57,11 +65,12 @@ onBeforeUnmount(() => {
 
 <template>
   <v-container fluid>
+    <AppBreadcrumbs :items="breadcrumbs"/>
     <v-row>
       <v-col cols="12" md="3">
         <v-card class="glass-card" :loading="loading" elevation="0">
           <v-card-title class="d-flex align-center pa-4">
-            Categories
+            {{ t('stores.categories') }}
             <v-spacer></v-spacer>
           </v-card-title>
           <v-list v-if="categories.length > 0" class="bg-transparent">
@@ -79,7 +88,7 @@ onBeforeUnmount(() => {
             </v-list-item>
           </v-list>
           <v-card-text v-else-if="!loading" class="text-center py-8">
-            No categories found.
+            {{ t('stores.noCategories') }}
           </v-card-text>
         </v-card>
       </v-col>
@@ -87,7 +96,7 @@ onBeforeUnmount(() => {
       <v-col cols="12" md="9">
         <v-card class="glass-card" :loading="resourcesLoading" elevation="0">
           <v-card-title class="d-flex align-center pa-6">
-            <span class="text-h5 font-weight-bold">{{ selectedCategory?.name || 'Select a Category' }}</span>
+            <span class="text-h5 font-weight-bold">{{ selectedCategory?.name || t('stores.selectCategory') }}</span>
             <v-spacer></v-spacer>
             <v-btn
               v-if="user"
@@ -95,14 +104,14 @@ onBeforeUnmount(() => {
               variant="flat"
               prepend-icon="mdi-plus"
               :disabled="!selectedCategory"
-              to="/resources/add"
+              to="/stores/add"
               class="text-none font-weight-bold"
               rounded="xl"
             >
-              Add Resource
+              {{ t('stores.addResource') }}
             </v-btn>
           </v-card-title>
-          
+
           <v-container v-if="resources.length > 0" class="pa-6">
             <v-row>
               <v-col v-for="res in resources" :key="res.id" cols="12" sm="6" lg="4">
@@ -115,8 +124,9 @@ onBeforeUnmount(() => {
                     {{ res.description }}
                   </v-card-text>
                   <v-card-actions class="pa-4 pt-0">
-                    <v-btn variant="tonal" color="primary" size="small" rounded="lg" :to="`/resources/${res.id}`" class="text-none font-weight-bold">
-                      Details
+                    <v-btn :to="`/stores/${res.id}`" class="text-none font-weight-bold" color="primary" rounded="lg" size="small"
+                           variant="tonal">
+                      {{ t('stores.details') }}
                     </v-btn>
                     <v-spacer></v-spacer>
                     <v-btn icon="mdi-open-in-new" variant="text" size="small" :href="res.url || undefined" target="_blank" color="medium-emphasis"></v-btn>
@@ -125,10 +135,10 @@ onBeforeUnmount(() => {
               </v-col>
             </v-row>
           </v-container>
-          
+
           <v-card-text v-else-if="!resourcesLoading && selectedCategory" class="text-center py-12">
             <v-icon size="64" color="grey-lighten-1">mdi-folder-open</v-icon>
-            <p class="mt-4">No resources in this category yet.</p>
+            <p class="mt-4">{{ t('stores.noResources') }}</p>
           </v-card-text>
         </v-card>
       </v-col>

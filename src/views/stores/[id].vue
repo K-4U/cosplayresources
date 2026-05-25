@@ -1,59 +1,67 @@
 <script setup lang="ts">
 import {onMounted, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
-import {generateClient} from 'aws-amplify/data'
-import type {Schema} from '../../../amplify/data/resource'
+import type {Schema} from '../../../amplify/data/resource.ts'
 import {useAuth} from '../../modules/auth/composables/useAuth'
 import {useToastStore} from '../../stores/toast'
+import {useData} from '../../composables/useData'
+import {useI18n} from 'vue-i18n'
+import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
 
-const client = generateClient<Schema>()
+const {t} = useI18n()
+const client = useData()
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
 const { user, isAdmin } = useAuth()
-const resourceId = (route.params as any).id as string
+const storeId = (route.params as any).id as string
 
-const resource = ref<Schema['Resource']['type'] | null>(null)
-const resourceOwnerProfile = ref<Schema['Profile']['type'] | null>(null)
+const store = ref<Schema['Store']['type'] | null>(null)
+const storeOwnerProfile = ref<Schema['Profile']['type'] | null>(null)
 const comments = ref<(Schema['Comment']['type'] & { profile?: Schema['Profile']['type'] })[]>([])
 const votes = ref<Schema['Vote']['type'][]>([])
 const loading = ref(true)
 const commentContent = ref('')
 const submittingComment = ref(false)
 
+const breadcrumbs = ref([
+  {title: t('breadcrumbs.home'), to: '/'},
+  {title: t('stores.breadcrumb'), to: '/stores'},
+  {title: '...', disabled: true}
+])
+
 async function fetchData() {
   loading.value = true
   try {
-    const res = await client.models.Resource.get({ id: resourceId })
-    resource.value = res.data
+    const res = await client.models.Store.get({id: storeId})
+    store.value = res.data
+
+    if (store.value?.name) {
+      breadcrumbs.value[2].title = store.value.name
+    }
 
     if (res.data?.owner) {
-      const { data: p } = await client.models.Profile.list({
-        filter: { userId: { eq: res.data.owner } }
-      })
-      if (p.length > 0) resourceOwnerProfile.value = p[0]
+      const {data: p} = await client.models.Profile.get({userId: res.data.owner})
+      if (p) storeOwnerProfile.value = p
     }
 
     const { data: comms } = await client.models.Comment.list({
-      filter: { resourceId: { eq: resourceId } }
+      filter: {storeId: {eq: storeId}}
     })
-    
-    // Fetch profiles for comments
+
     const commentsWithProfiles = await Promise.all(comms.map(async (c) => {
       if (c.owner) {
-        const { data: p } = await client.models.Profile.list({
-          filter: { userId: { eq: c.owner } }
-        })
-        return { ...c, profile: p[0] }
+        const {data: p} = await client.models.Profile.get({userId: c.owner})
+        return {...c, profile: p || undefined}
       }
       return c
     }))
-    
-    comments.value = commentsWithProfiles.sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 
-    const { data: vts } = await client.models.Vote.list({
-      filter: { resourceId: { eq: resourceId } }
-    })
+    comments.value = commentsWithProfiles.sort((a: any, b: any) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    )
+
+    const {data: vts} = await client.models.Vote.list({filter: {storeId: {eq: storeId}}})
     votes.value = vts
   } catch (err) {
     console.error(err)
@@ -62,15 +70,15 @@ async function fetchData() {
   }
 }
 
-async function deleteResource() {
-  if (!confirm('Are you sure you want to delete this resource?')) return
+async function deleteStore() {
+  if (!confirm(t('stores.deleteConfirm'))) return
   try {
-    await client.models.Resource.delete({ id: resourceId }, { authMode: 'userPool' })
-    toast.success('Resource deleted successfully')
-    router.push('/resources')
+    await client.models.Store.delete({id: storeId}, {authMode: 'userPool'})
+    toast.success(t('stores.deleteSuccess'))
+    router.push('/stores')
   } catch (err: any) {
     console.error(err)
-    toast.error('Failed to delete resource: ' + (err.message || 'Unknown error'))
+    toast.error(t('stores.deleteFailed') + ': ' + (err.message || ''))
   }
 }
 
@@ -83,14 +91,14 @@ async function addComment() {
   try {
     const { data } = await client.models.Comment.create({
       content: commentContent.value,
-      resourceId: resourceId
+      storeId: storeId
     }, { authMode: 'userPool' })
     if (data) comments.value.unshift(data)
     commentContent.value = ''
-    toast.success('Comment posted!')
+    toast.success(t('comments.postSuccess'))
   } catch (err: any) {
     console.error(err)
-    toast.error('Failed to post comment: ' + (err.message || 'Unknown error'))
+    toast.error(t('comments.postFailed') + ': ' + (err.message || ''))
   } finally {
     submittingComment.value = false
   }
@@ -98,19 +106,13 @@ async function addComment() {
 
 async function vote(value: number) {
   try {
-    await client.models.Vote.create({
-      value,
-      resourceId: resourceId
-    }, { authMode: 'userPool' })
-    // Re-fetch votes or update locally
-    const { data: vts } = await client.models.Vote.list({
-      filter: { resourceId: { eq: resourceId } }
-    })
+    await client.models.Vote.create({value, storeId: storeId}, {authMode: 'userPool'})
+    const {data: vts} = await client.models.Vote.list({filter: {storeId: {eq: storeId}}})
     votes.value = vts
-    toast.success('Vote recorded!')
+    toast.success(t('stores.voteSuccess'))
   } catch (err: any) {
     console.error(err)
-    toast.error('Failed to vote: ' + (err.message || 'Unknown error'))
+    toast.error(t('stores.voteFailed') + ': ' + (err.message || ''))
   }
 }
 
@@ -121,77 +123,71 @@ onMounted(fetchData)
 
 <template>
   <v-container>
+    <AppBreadcrumbs :items="breadcrumbs"/>
+
     <div v-if="loading" class="d-flex justify-center pa-12">
       <v-progress-circular indeterminate color="primary" size="64"></v-progress-circular>
     </div>
 
-    <v-row v-else-if="resource" justify="center">
+    <v-row v-else-if="store" justify="center">
       <v-col cols="12" md="10">
         <v-card class="glass-card mb-8 overflow-hidden" elevation="0">
           <div class="pa-8">
             <div class="d-flex align-center flex-wrap gap-4 mb-2">
-              <h1 class="text-h3 font-weight-black">{{ resource.name }}</h1>
+              <h1 class="text-h3 font-weight-black">{{ store.name }}</h1>
               <v-chip color="primary" variant="tonal" rounded="lg" class="font-weight-bold">
-                {{ voteCount() }} Votes
+                {{ voteCount() }} {{ t('stores.votes') }}
               </v-chip>
             </div>
 
-            <div v-if="resourceOwnerProfile" class="text-subtitle-1 text-medium-emphasis mb-4">
-              Added by <span class="text-primary font-weight-bold">{{ resourceOwnerProfile.name }}</span>
+            <div v-if="storeOwnerProfile" class="text-subtitle-1 text-medium-emphasis mb-4">
+              {{ t('common.addedBy') }} <span class="text-primary font-weight-bold">{{ storeOwnerProfile.name }}</span>
             </div>
-            
-            <a :href="resource.url || undefined" target="_blank" class="text-h6 text-primary text-decoration-none d-flex align-center mb-6">
-              {{ resource.url }}
+
+            <a :href="store.url || undefined" class="text-h6 text-primary text-decoration-none d-flex align-center mb-6"
+               target="_blank">
+              {{ store.url }}
               <v-icon size="small" class="ml-2">mdi-open-in-new</v-icon>
             </a>
 
             <p class="text-body-1 text-medium-emphasis mb-8" style="line-height: 1.8;">
-              {{ resource.description || 'No description provided.' }}
+              {{ store.description || t('common.noDescription') }}
             </p>
 
             <v-divider class="mb-6 opacity-25"></v-divider>
 
             <div class="d-flex align-center gap-4">
-              <v-btn
-                prepend-icon="mdi-thumb-up"
-                color="success"
-                variant="flat"
-                rounded="xl"
-                @click="vote(1)"
-                class="text-none px-6"
-              >Upvote</v-btn>
-              <v-btn
-                prepend-icon="mdi-thumb-down"
-                color="error"
-                variant="tonal"
-                rounded="xl"
-                @click="vote(-1)"
-                class="text-none px-6"
-              >Downvote</v-btn>
+              <v-btn class="text-none px-6" color="success" prepend-icon="mdi-thumb-up" rounded="xl" variant="flat"
+                     @click="vote(1)">
+                {{ t('stores.upvote') }}
+              </v-btn>
+              <v-btn class="text-none px-6" color="error" prepend-icon="mdi-thumb-down" rounded="xl" variant="tonal"
+                     @click="vote(-1)">
+                {{ t('stores.downvote') }}
+              </v-btn>
               <v-spacer></v-spacer>
-              <v-btn variant="text" to="/resources" prepend-icon="mdi-arrow-left" class="text-none">Back to list</v-btn>
-              
-              <template v-if="canEdit(resource.owner)">
+              <v-btn class="text-none" prepend-icon="mdi-arrow-left" to="/stores" variant="text">
+                {{ t('stores.backToList') }}
+              </v-btn>
+              <template v-if="canEdit(store.owner)">
                 <v-divider vertical class="mx-2"></v-divider>
-                <v-btn
-                  prepend-icon="mdi-delete"
-                  color="error"
-                  variant="text"
-                  rounded="xl"
-                  @click="deleteResource"
-                  class="text-none"
-                >Delete</v-btn>
+                <v-btn class="text-none" color="error" prepend-icon="mdi-delete" rounded="xl" variant="text"
+                       @click="deleteStore">
+                  {{ t('common.delete') }}
+                </v-btn>
               </template>
             </div>
           </div>
         </v-card>
 
         <v-card class="glass-card" elevation="0">
-          <v-card-title class="pa-8 pb-4 text-h5 font-weight-bold">Comments ({{ comments.length }})</v-card-title>
+          <v-card-title class="pa-8 pb-4 text-h5 font-weight-bold">
+            {{ t('comments.title') }} ({{ comments.length }})
+          </v-card-title>
           <v-card-text class="pa-8 pt-0">
             <v-textarea
               v-model="commentContent"
-              label="Add your thoughts..."
+              :label="t('comments.placeholder')"
               variant="outlined"
               rows="3"
               rounded="xl"
@@ -206,7 +202,9 @@ onMounted(fetchData)
               :disabled="!commentContent"
               @click="addComment"
               class="text-none px-6"
-            >Post Comment</v-btn>
+            >
+              {{ t('comments.post') }}
+            </v-btn>
 
             <v-list class="mt-8 bg-transparent">
               <v-list-item
@@ -222,17 +220,13 @@ onMounted(fetchData)
                   <span class="font-weight-bold">{{ comment.profile?.name || 'Anonymous' }}</span>
                   <v-spacer></v-spacer>
                   <span class="text-caption text-medium-emphasis">
-                    {{ new Date(comment.createdAt).toLocaleString() }}
+                    {{ new Date(comment.createdAt).toLocaleString('en-GB') }}
                   </span>
                 </div>
-                <div class="text-body-1">
-                  {{ comment.content }}
-                </div>
+                <div class="text-body-1">{{ comment.content }}</div>
               </v-list-item>
               <v-list-item v-if="comments.length === 0" class="text-center py-8">
-                <v-list-item-title class="text-grey">
-                  No comments yet. Be the first!
-                </v-list-item-title>
+                <v-list-item-title class="text-grey">{{ t('comments.noComments') }}</v-list-item-title>
               </v-list-item>
             </v-list>
           </v-card-text>
@@ -240,6 +234,6 @@ onMounted(fetchData)
       </v-col>
     </v-row>
 
-    <v-alert v-else type="error" variant="tonal">Resource not found.</v-alert>
+    <v-alert v-else type="error" variant="tonal">{{ t('stores.notFound') }}</v-alert>
   </v-container>
 </template>

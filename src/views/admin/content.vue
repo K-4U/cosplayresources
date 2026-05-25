@@ -1,19 +1,28 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { generateClient } from 'aws-amplify/data'
-import type { Schema } from '../../../amplify/data/resource'
-import { useToastStore } from '../../stores/toast'
+import {onMounted, ref} from 'vue'
+import type {Schema} from '../../../amplify/data/resource.ts'
+import {useToastStore} from '../../stores/toast'
+import {useData} from '../../composables/useData'
+import {useI18n} from 'vue-i18n'
+import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
 
-const client = generateClient<Schema>()
+const {t} = useI18n()
+const client = useData()
 const toast = useToastStore()
-const categories = ref<Schema['Category']['type'][]>([])
+const categories = ref<Schema['StoreCategory']['type'][]>([])
 const newCategoryName = ref('')
 const loading = ref(false)
+
+const breadcrumbs = [
+  {title: t('breadcrumbs.home'), to: '/'},
+  {title: t('admin.breadcrumb'), to: '/admin'},
+  {title: t('admin.content.breadcrumb'), disabled: true}
+]
 
 async function fetchCategories() {
   loading.value = true
   try {
-    const { data } = await client.models.Category.list({})
+    const {data} = await client.models.StoreCategory.list({})
     categories.value = data
   } catch (err) {
     console.error('Fetch categories error:', err)
@@ -26,27 +35,27 @@ async function addCategory() {
   if (!newCategoryName.value) return
   loading.value = true
   try {
-    await client.models.Category.create({ name: newCategoryName.value }, { authMode: 'userPool' })
+    await client.models.StoreCategory.create({name: newCategoryName.value}, {authMode: 'userPool'})
     newCategoryName.value = ''
-    toast.success('Category added')
+    toast.success(t('admin.content.addSuccess'))
     await fetchCategories()
   } catch (err: any) {
     console.error('Add category error:', err)
-    toast.error('Failed to add category: ' + (err.message || 'Unknown error'))
+    toast.error(t('admin.content.addFailed') + ': ' + (err.message || ''))
   } finally {
     loading.value = false
   }
 }
 
 async function deleteCategory(id: string) {
-  if (!confirm('Are you sure? This will not delete resources but they will be uncategorized.')) return
+  if (!confirm(t('admin.content.deleteConfirm'))) return
   try {
-    await client.models.Category.delete({ id }, { authMode: 'userPool' })
-    toast.success('Category deleted')
+    await client.models.StoreCategory.delete({id}, {authMode: 'userPool'})
+    toast.success(t('admin.content.deleteSuccess'))
     await fetchCategories()
   } catch (err: any) {
     console.error('Delete category error:', err)
-    toast.error('Failed to delete category: ' + (err.message || 'Unknown error'))
+    toast.error(t('admin.content.deleteFailed') + ': ' + (err.message || ''))
   }
 }
 
@@ -55,31 +64,35 @@ onMounted(fetchCategories)
 
 <template>
   <v-container>
+    <AppBreadcrumbs :items="breadcrumbs"/>
     <v-row>
       <v-col cols="12">
-        <h1 class="text-h4 mb-6">Content Management</h1>
-        
+        <h1 class="text-h4 mb-6">{{ t('admin.content.title') }}</h1>
+
         <v-row>
           <v-col cols="12" md="6">
-            <v-card :loading="loading">
-              <v-card-title>Categories</v-card-title>
+            <v-card :loading="loading" class="glass-card" elevation="0">
+              <v-card-title class="pa-4">{{ t('admin.content.categories') }}</v-card-title>
               <v-card-text>
                 <v-row class="mb-4">
                   <v-col>
                     <v-text-field
                       v-model="newCategoryName"
-                      label="New Category"
+                      :label="t('admin.content.newCategory')"
                       variant="outlined"
                       density="compact"
                       hide-details
                     ></v-text-field>
                   </v-col>
                   <v-col cols="auto">
-                    <v-btn color="primary" @click="addCategory">Add</v-btn>
+                    <v-btn color="primary" rounded="lg" @click="addCategory">{{
+                        t('admin.content.addCategory')
+                      }}
+                    </v-btn>
                   </v-col>
                 </v-row>
-                
-                <v-list border>
+
+                <v-list border rounded="lg">
                   <v-list-item v-for="cat in categories" :key="cat.id">
                     <v-list-item-title>{{ cat.name }}</v-list-item-title>
                     <template v-slot:append>

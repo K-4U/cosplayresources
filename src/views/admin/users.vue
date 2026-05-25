@@ -1,11 +1,20 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { generateClient } from 'aws-amplify/data'
-import type { Schema } from '../../../amplify/data/resource'
+import {onMounted, ref} from 'vue'
+import type {Schema} from '../../../amplify/data/resource'
+import {useData} from '../../composables/useData'
+import {useI18n} from 'vue-i18n'
+import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
 
-const client = generateClient<Schema>()
+const {t} = useI18n()
+const client = useData()
 const users = ref<Schema['Profile']['type'][]>([])
 const loading = ref(true)
+
+const breadcrumbs = [
+  {title: t('breadcrumbs.home'), to: '/'},
+  {title: t('admin.breadcrumb'), to: '/admin'},
+  {title: t('admin.users.breadcrumb'), disabled: true}
+]
 
 async function fetchUsers() {
   loading.value = true
@@ -24,28 +33,33 @@ onMounted(fetchUsers)
 
 <template>
   <v-container>
+    <AppBreadcrumbs :items="breadcrumbs"/>
     <v-row>
       <v-col cols="12">
-        <h1 class="text-h4 mb-6">User Management</h1>
-        
-        <v-card :loading="loading">
+        <h1 class="text-h4 mb-6">{{ t('admin.users.title') }}</h1>
+
+        <v-card :loading="loading" class="glass-card" elevation="0">
           <v-table>
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Pronouns</th>
-                <th>Last Login</th>
-                <th>Actions</th>
+                <th>{{ t('admin.users.columnName') }}</th>
+                <th>{{ t('admin.users.columnPronouns') }}</th>
+                <th>{{ t('admin.users.columnLastLogin') }}</th>
+                <th>{{ t('admin.users.columnActions') }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="user in users" :key="user.id">
+            <tr v-for="user in users" :key="user.userId">
                 <td>{{ user.name }}</td>
                 <td>{{ user.pronouns }}</td>
-                <td>{{ user.lastLogin ? new Date(user.lastLogin).toLocaleString() : 'Never' }}</td>
+              <td>{{
+                  user.lastLogin ? new Date(user.lastLogin).toLocaleString('en-GB') : t('admin.users.neverLoggedIn')
+                }}
+              </td>
                 <td>
-                  <v-btn icon="mdi-block-helper" variant="text" color="error" title="Ban User"></v-btn>
-                  <v-btn icon="mdi-account-edit" variant="text" color="primary" title="Edit Permissions"></v-btn>
+                  <v-btn :title="t('admin.users.banUser')" color="error" icon="mdi-block-helper" variant="text"></v-btn>
+                  <v-btn :title="t('admin.users.editPermissions')" color="primary" icon="mdi-account-edit"
+                         variant="text"></v-btn>
                 </td>
               </tr>
             </tbody>

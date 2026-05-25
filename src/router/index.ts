@@ -1,6 +1,6 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import { routes } from 'vue-router/auto-routes'
-import { fetchAuthSession } from 'aws-amplify/auth'
+import {createRouter, createWebHistory} from 'vue-router'
+import {routes} from 'vue-router/auto-routes'
+import {fetchAuthSession} from 'aws-amplify/auth'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -8,14 +8,14 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to, from, next) => {
-  const protectedPaths = ['/admin', '/profile', '/resources/add', '/tips/add']
+  const protectedPaths = ['/admin', '/profile', '/stores/add', '/tips/add']
   const needsAuth = protectedPaths.some(path => to.path.startsWith(path))
 
   if (needsAuth) {
     try {
       const session = await fetchAuthSession()
       const groups = session.tokens?.accessToken.payload['cognito:groups'] as string[] || []
-      
+
       if (to.path.startsWith('/admin')) {
         if (groups.includes('Admin')) {
           next()
@@ -23,7 +23,6 @@ router.beforeEach(async (to, from, next) => {
           next('/')
         }
       } else {
-        // Authenticated users can access other protected paths
         next()
       }
     } catch (err) {

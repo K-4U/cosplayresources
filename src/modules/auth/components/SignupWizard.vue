@@ -1,28 +1,23 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import { generateClient } from 'aws-amplify/data'
-import type { Schema } from '../../../../amplify/data/resource'
-import { getCurrentUser, fetchAuthSession, updateUserAttributes } from 'aws-amplify/auth'
-import { uploadData } from 'aws-amplify/storage'
-import { useI18n } from 'vue-i18n'
-import { useToastStore } from '../../../stores/toast'
+import {computed, ref, watch} from 'vue'
+import {fetchAuthSession, getCurrentUser, updateUserAttributes} from 'aws-amplify/auth'
+import {uploadData} from 'aws-amplify/storage'
+import {useI18n} from 'vue-i18n'
+import {useToastStore} from '../../../stores/toast'
+import {useAuth} from '../composables/useAuth'
+import {useData} from '../../../composables/useData'
 
-const { t } = useI18n()
+const {t, tm} = useI18n()
 const toast = useToastStore()
-const client = generateClient<Schema>({ authMode: 'userPool' })
+const {isAdmin} = useAuth()
+const client = useData({authMode: 'userPool'})
 const step = ref(1)
 const name = ref('')
 const pronouns = ref('')
 const loading = ref(false)
 const error = ref('')
 const avatarPreview = ref('')
-
-const pronounOptions = [
-  'he/him',
-  'she/her',
-  'they/them',
-  'other'
-]
+const pronounOptions = computed(() => tm('profile.pronounOptions') as string[])
 
 const getAvatarUrl = (p: string) => {
   if (p === 'he/him') return '/avatars/he-him.svg'
@@ -39,7 +34,7 @@ watch(pronouns, (val) => {
 
 async function finishWizard() {
   if (!name.value || !pronouns.value) {
-    error.value = 'Please fill in all fields'
+    error.value = t('auth.signupWizard.validationRequired')
     return
   }
 
@@ -47,43 +42,70 @@ async function finishWizard() {
   error.value = ''
 
   try {
-    const { userId } = await getCurrentUser()
-    const { identityId } = await fetchAuthSession()
-    
-    // Fetch the pre-built SVG content to copy it to the user's S3 folder
+    const {userId} = await toast.debug(isAdmin.value, getCurrentUser(), {
+      loading: 'Debug: Fetching current user...',
+      success: 'Debug: User found',
+      error: 'Debug: Failed to get user'
+    })
+
+    const {identityId} = await toast.debug(isAdmin.value, fetchAuthSession(), {
+      loading: 'Debug: Fetching auth session...',
+      success: 'Debug: Session fetched',
+      error: 'Debug: Failed to fetch session'
+    })
+
     const avatarUrl = getAvatarUrl(pronouns.value)
-    const response = await fetch(avatarUrl)
-    const svgContent = await response.text()
-    
-    const fileName = `default-avatar.svg`
-    // Use identityId for S3 path to match {entity_id} policy in storage resource
+    const response = await toast.debug(isAdmin.value, fetch(avatarUrl), {
+      loading: 'Debug: Fetching avatar SVG...',
+      success: 'Debug: Avatar SVG fetched',
+      error: 'Debug: Failed to fetch avatar SVG'
+    })
+    const svgContent = await toast.debug(isAdmin.value, response.text(), {
+      loading: 'Debug: Reading SVG content...',
+      success: 'Debug: SVG content read',
+      error: 'Debug: Failed to read SVG content'
+    })
+
+    const fileName = 'default-avatar.svg'
     const path = `profile-pics/${identityId}/${fileName}`
-    
-    await uploadData({
+
+    await toast.debug(isAdmin.value, uploadData({
       path,
       data: svgContent,
       options: {
         contentType: 'image/svg+xml'
       }
-    }).result
+    }).result, {
+      loading: 'Debug: Uploading avatar to S3...',
+      success: 'Debug: Avatar uploaded',
+      error: 'Debug: Upload failed'
+    })
 
-    await updateUserAttributes({
+    await toast.debug(isAdmin.value, updateUserAttributes({
       userAttributes: {
         nickname: name.value,
         'custom:pronouns': pronouns.value,
         'custom:lastSeen': new Date().toISOString()
       }
+    }), {
+      loading: 'Debug: Updating Cognito attributes...',
+      success: 'Debug: Cognito updated',
+      error: 'Debug: Cognito update failed'
     })
 
-    await client.models.Profile.create({
+    await toast.debug(isAdmin.value, client.models.Profile.create({
       userId,
       name: name.value,
       pronouns: pronouns.value,
       profilePic: path,
       lastLogin: new Date().toISOString()
+    }), {
+      loading: 'Debug: Creating Profile record...',
+      success: 'Debug: Profile created',
+      error: 'Debug: Profile creation failed'
     })
 
-    toast.success('Profile created! Welcome to Cosplay Resources.')
+    toast.success(`Profile created! ${t('common.welcome')} to ${t('common.appTitle')}.`)
     emit('finished')
   } catch (err: any) {
     console.error('Wizard error:', err)
@@ -102,11 +124,11 @@ const emit = defineEmits(['finished'])
     <v-card-title class="text-h5 font-weight-black pa-6 pb-0">
       {{ t('auth.signupWizard.title') }}
     </v-card-title>
-    
+
     <v-card-text class="pa-8 pt-2">
       <p class="text-h6 text-medium-emphasis mb-8" style="line-height: 1.6;">
         {{ t('auth.signupWizard.celebration') }} <br/>
-        <span class="text-body-2">We're thrilled to have you join our community. Let's get you set up.</span>
+        <span class="text-body-2">{{ t('auth.signupWizard.subtitle') }}</span>
       </p>
 
       <v-window v-model="step">
@@ -135,9 +157,10 @@ const emit = defineEmits(['finished'])
             rounded="xl"
             class="mt-2"
           ></v-select>
-          
+
           <div v-if="pronouns" class="text-center mt-6">
-            <p class="text-caption text-medium-emphasis mb-4 uppercase tracking-widest font-weight-bold">Avatar Preview</p>
+            <p class="text-caption text-medium-emphasis mb-4 uppercase tracking-widest font-weight-bold">
+              {{ t('auth.signupWizard.avatarPreview') }}</p>
             <div class="d-inline-block glass-card border-opacity-50 overflow-hidden pa-1" style="border-radius: 20px;">
               <v-img :src="avatarPreview" width="120" height="120" style="border-radius: 16px; overflow: hidden;"></v-img>
             </div>

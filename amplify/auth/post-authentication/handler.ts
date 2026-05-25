@@ -1,7 +1,10 @@
 import type {PostAuthenticationTriggerHandler} from 'aws-lambda';
 import {Amplify} from 'aws-amplify';
 import {generateClient} from 'aws-amplify/api';
-import {CognitoIdentityProviderClient, AdminUpdateUserAttributesCommand} from '@aws-sdk/client-cognito-identity-provider';
+import {
+  AdminUpdateUserAttributesCommand,
+  CognitoIdentityProviderClient
+} from '@aws-sdk/client-cognito-identity-provider';
 import type {Schema} from '../../data/resource';
 
 const cognitoClient = new CognitoIdentityProviderClient({});
@@ -62,19 +65,16 @@ export const handler: PostAuthenticationTriggerHandler = async (event) => {
     }));
     console.log(`Updated custom:lastSeen in Cognito for user: ${userId}`);
 
-    const profiles = await client.models.Profile.list({
-      filter: {
-        userId: { eq: userId }
-      }
+    const {data: profile} = await client.models.Profile.get({
+      userId: userId
     });
 
-    if (profiles.data.length > 0) {
-      const profile = profiles.data[0];
+    if (profile) {
       await client.models.Profile.update({
-        id: profile.id,
+        userId: userId,
         lastLogin: now,
       });
-      console.log(`Updated lastLogin for profile: ${profile.id}`);
+      console.log(`Updated lastLogin for profile: ${userId}`);
     } else {
       console.log(`No profile found for userId: ${userId}`);
     }

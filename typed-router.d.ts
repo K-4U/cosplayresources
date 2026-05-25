@@ -8,15 +8,13 @@
 // Make sure to add this file to your tsconfig.json file as an "includes" or "files" entry.
 
 import type {
-  RouteRecordInfo,
   ParamValue,
   ParamValueOneOrMore,
   ParamValueZeroOrMore,
   ParamValueZeroOrOne,
+  RouteRecordInfo,
 } from 'vue-router'
-import type {
-  _ExtractParamParserType,
-} from 'vue-router/experimental'
+import type {_ExtractParamParserType,} from 'vue-router/experimental'
 
 declare module 'vue-router' {
   interface TypesConfig {
@@ -73,23 +71,23 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/resources/': RouteRecordInfo<
-      '/resources/',
-      '/resources',
+      '/stores/': RouteRecordInfo<
+          '/stores/',
+          '/stores',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
-    '/resources/[id]': RouteRecordInfo<
-      '/resources/[id]',
-      '/resources/:id',
+      '/stores/[id]': RouteRecordInfo<
+          '/stores/[id]',
+          '/stores/:id',
       { id: ParamValue<true> },
       { id: ParamValue<false> },
       | never
     >,
-    '/resources/add': RouteRecordInfo<
-      '/resources/add',
-      '/resources/add',
+      '/stores/add': RouteRecordInfo<
+          '/stores/add',
+          '/stores/add',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -164,21 +162,21 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
-    'src/views/resources/index.vue': {
+      'src/views/stores/index.vue': {
       routes:
-        | '/resources/'
+          | '/stores/'
       views:
         | never
     }
-    'src/views/resources/[id].vue': {
+      'src/views/stores/[id].vue': {
       routes:
-        | '/resources/[id]'
+          | '/stores/[id]'
       views:
         | never
     }
-    'src/views/resources/add.vue': {
+      'src/views/stores/add.vue': {
       routes:
-        | '/resources/add'
+          | '/stores/add'
       views:
         | never
     }

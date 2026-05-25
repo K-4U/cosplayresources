@@ -1,9 +1,9 @@
-import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
-import { postAuthentication } from '../auth/post-authentication/resource';
+import {a, type ClientSchema, defineData} from '@aws-amplify/backend';
+import {postAuthentication} from '../auth/post-authentication/resource';
 
 const schema = a.schema({
   Profile: a.model({
-    userId: a.string(),
+    userId: a.string().required(),
     name: a.string(),
     pronouns: a.string(),
     bio: a.string(),
@@ -11,32 +11,33 @@ const schema = a.schema({
     profilePic: a.string(),
     lastLogin: a.datetime(),
     owner: a.string(),
-  }).authorization(allow => [
+  }).identifier(['userId']).authorization(allow => [
+    allow.publicApiKey().to(['read']),
     allow.owner().to(['read', 'update']),
     allow.authenticated().to(['read', 'create']),
     allow.group('Admin'),
   ]),
 
-  Category: a.model({
+  StoreCategory: a.model({
     name: a.string(),
-    resources: a.hasMany('Resource', 'categoryId'),
+    stores: a.hasMany('Store', 'storeCategoryId'),
   }).authorization(allow => [
-    allow.guest().to(['read']),
+    allow.publicApiKey().to(['read']),
     allow.authenticated().to(['read']),
     allow.group('Admin')
   ]),
 
-  Resource: a.model({
+  Store: a.model({
     name: a.string(),
     url: a.string(),
     description: a.string(),
-    categoryId: a.id(),
-    category: a.belongsTo('Category', 'categoryId'),
-    comments: a.hasMany('Comment', 'resourceId'),
-    votes: a.hasMany('Vote', 'resourceId'),
+    storeCategoryId: a.id(),
+    storeCategory: a.belongsTo('StoreCategory', 'storeCategoryId'),
+    comments: a.hasMany('Comment', 'storeId'),
+    votes: a.hasMany('Vote', 'storeId'),
     owner: a.string(),
   }).authorization(allow => [
-    allow.guest().to(['read']),
+    allow.publicApiKey().to(['read']),
     allow.authenticated().to(['read', 'create']),
     allow.owner(),
     allow.group('Admin')
@@ -47,7 +48,7 @@ const schema = a.schema({
     content: a.string(),
     owner: a.string(),
   }).authorization(allow => [
-    allow.guest().to(['read']),
+    allow.publicApiKey().to(['read']),
     allow.authenticated().to(['read', 'create']),
     allow.owner(),
     allow.group('Admin')
@@ -55,11 +56,11 @@ const schema = a.schema({
 
   Comment: a.model({
     content: a.string(),
-    resourceId: a.id(),
-    resource: a.belongsTo('Resource', 'resourceId'),
+    storeId: a.id(),
+    store: a.belongsTo('Store', 'storeId'),
     owner: a.string(),
   }).authorization(allow => [
-    allow.guest().to(['read']),
+    allow.publicApiKey().to(['read']),
     allow.authenticated().to(['read', 'create']),
     allow.owner(),
     allow.group('Admin')
@@ -67,11 +68,11 @@ const schema = a.schema({
 
   Vote: a.model({
     value: a.integer(), // 1 or -1
-    resourceId: a.id(),
-    resource: a.belongsTo('Resource', 'resourceId'),
+    storeId: a.id(),
+    store: a.belongsTo('Store', 'storeId'),
     owner: a.string(),
   }).authorization(allow => [
-    allow.guest().to(['read']),
+    allow.publicApiKey().to(['read']),
     allow.authenticated().to(['read', 'create']),
     allow.owner(),
     allow.group('Admin')

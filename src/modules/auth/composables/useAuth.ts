@@ -1,13 +1,24 @@
-import { ref } from 'vue'
-import { getCurrentUser, fetchAuthSession } from 'aws-amplify/auth'
-import { generateClient } from 'aws-amplify/data'
-import { Hub } from 'aws-amplify/utils'
-import type { Schema } from '../../../../amplify/data/resource'
+import {ref} from 'vue'
+import {fetchAuthSession, fetchUserAttributes, getCurrentUser} from 'aws-amplify/auth'
+import {Hub} from 'aws-amplify/utils'
+import type {Schema} from '../../../../amplify/data/resource'
+import {useData} from '../../../composables/useData'
 
-const client = generateClient<Schema>()
+export interface AuthUser {
+  userId: string
+  username: string
+  nickname?: string
+  pronouns?: string
+  lastSeen?: string
+  email?: string
+
+  [key: string]: any
+}
 
 export function useAuth() {
-  const user = ref<any>(null)
+  const client = useData()
+  const user = ref<AuthUser | null>(null)
+  const profile = ref<Schema['Profile']['type'] | null>(null)
   const isAdmin = ref(false)
   const needsProfile = ref(false)
   const loading = ref(true)
@@ -16,13 +27,33 @@ export function useAuth() {
     loading.value = true
     try {
       const currentUser = await getCurrentUser()
-      user.value = currentUser
+      const attributes = await fetchUserAttributes()
+
+      user.value = {
+        ...currentUser,
+        nickname: attributes.nickname,
+        pronouns: attributes['custom:pronouns'],
+        lastSeen: attributes['custom:lastSeen'],
+        email: attributes.email
+      }
+      console.log('Current user with attributes:', user.value)
 
       // Check Profile
-      const { data: profiles } = await client.models.Profile.list({
-        filter: { userId: { eq: currentUser.userId } }
-      })
-      needsProfile.value = profiles.length === 0
+      let profileResponse = await client.models.Profile.get({
+        userId: currentUser.userId
+      }, {authMode: 'userPool'});
+      console.log('Profile response:', profileResponse);
+      const {data: profileData} = profileResponse
+
+      console.log('Profile data:', profileData);
+
+      if (profileData) {
+        profile.value = profileData
+        needsProfile.value = false
+      } else {
+        profile.value = null
+        needsProfile.value = true
+      }
 
       // Check Admin Group
       const session = await fetchAuthSession()
@@ -31,6 +62,7 @@ export function useAuth() {
 
     } catch (err) {
       user.value = null
+      profile.value = null
       isAdmin.value = false
       needsProfile.value = false
     } finally {
@@ -44,6 +76,7 @@ export function useAuth() {
       checkStatus()
     } else if (payload.event === 'signedOut') {
       user.value = null
+      profile.value = null
       isAdmin.value = false
       needsProfile.value = false
       loading.value = false
@@ -52,6 +85,7 @@ export function useAuth() {
 
   return {
     user,
+    profile,
     isAdmin,
     needsProfile,
     loading,

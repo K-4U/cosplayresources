@@ -1,11 +1,11 @@
-import { createI18n } from 'vue-i18n'
+import {createI18n} from 'vue-i18n'
 import en from '../locales/en.json'
 
 export default createI18n({
   legacy: false,
-  locale: 'en',
-  fallbackLocale: 'en',
+  locale: 'en-GB',
+  fallbackLocale: 'en-GB',
   messages: {
-    en
+    'en-GB': en
   }
 })

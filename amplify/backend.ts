@@ -12,12 +12,6 @@ const backend = defineBackend({
   postAuthentication,
 });
 
-// Rename DynamoDB tables to clear names without hashes
-const { amplifyDynamoDbTables } = backend.data.resources.cfnResources;
-for (const table of Object.values(amplifyDynamoDbTables)) {
-  table.tableName = table.logicalId.replace('Table', '');
-}
-
 // Grant postAuthentication Lambda permission to update Cognito user attributes
 backend.postAuthentication.resources.lambda.addToRolePolicy(
   new PolicyStatement({
