@@ -1,21 +1,32 @@
 import {a, type ClientSchema, defineData} from '@aws-amplify/backend';
+import {type AmplifyModule} from '../AmplifyModule';
 import {postAuthentication} from '../auth/post-authentication/resource';
 
 const schema = a.schema({
   Profile: a.model({
     userId: a.string().required(),
+    username: a.string(),          // Read-only copy of the Cognito username for public lookup queries
     name: a.string(),
     pronouns: a.string(),
     bio: a.string(),
-    socialLinks: a.json(), // Instagram, TikTok, etc.
+    socialLinks: a.json(),         // { instagram, facebook, tiktok, bluesky, mastodon, discord }
     profilePic: a.string(),
-    lastLogin: a.datetime(),
     owner: a.string(),
   }).identifier(['userId']).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.owner().to(['read', 'update']),
     allow.authenticated().to(['read', 'create']),
     allow.group('Admin'),
+  ]),
+
+  UserSettings: a.model({
+    userId: a.string().required(),
+    themeMode: a.string(),
+    defaultPage: a.string(),
+    tipsViewMode: a.string(),
+    storesViewMode: a.string(),
+  }).identifier(['userId']).authorization(allow => [
+    allow.owner().to(['read', 'create', 'update']),
   ]),
 
   StoreCategory: a.model({
@@ -78,17 +89,22 @@ const schema = a.schema({
     allow.group('Admin')
   ])
 }).authorization(allow => [
-  allow.resource(postAuthentication)
+  allow.resource(postAuthentication.resource)
 ]);
 
 export type Schema = ClientSchema<typeof schema>;
 
-export const data = defineData({
-  schema,
-  authorizationModes: {
-    defaultAuthorizationMode: 'apiKey',
-    apiKeyAuthorizationMode: {
-      expiresInDays: 30,
+type DataResource = ReturnType<typeof defineData>;
+
+export const data: AmplifyModule<DataResource> = {
+  name: 'data',
+  resource: defineData({
+    schema,
+    authorizationModes: {
+      defaultAuthorizationMode: 'apiKey',
+      apiKeyAuthorizationMode: {
+        expiresInDays: 30,
+      },
     },
-  },
-});
+  }),
+};

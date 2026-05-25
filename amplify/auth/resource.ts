@@ -1,42 +1,73 @@
 import {defineAuth} from '@aws-amplify/backend';
+import {type AmplifyModule} from '../AmplifyModule';
 import {postAuthentication} from './post-authentication/resource';
+import {preSignUp} from './pre-signup/resource';
 
+type AuthResource = ReturnType<typeof defineAuth>;
 
 export const allGroups = ['Admin', 'User', 'Cosplayer', 'Photographer'];
 export const allReadOnlyGroups = ['User', 'Cosplayer', 'Photographer'];
 
-export const auth = defineAuth({
-  loginWith: {
-    email: true,
-    externalProviders: {
-      /*google: {
-        clientId: secret('GOOGLE_CLIENT_ID'),
-        clientSecret: secret('GOOGLE_CLIENT_SECRET'),
+export const auth: AmplifyModule<AuthResource> = {
+  name: 'auth',
+  resource: defineAuth({
+    loginWith: {
+      email: true,
+      externalProviders: {
+        /*google: {
+          clientId: secret('GOOGLE_CLIENT_ID'),
+          clientSecret: secret('GOOGLE_CLIENT_SECRET'),
+        },
+        facebook: {
+          clientId: secret('FACEBOOK_CLIENT_ID'),
+          clientSecret: secret('FACEBOOK_CLIENT_SECRET'),
+        },*/
+        logoutUrls: ['http://localhost:5173/', 'https://main.d123456789.amplifyapp.com/'],
+        callbackUrls: ['http://localhost:5173/', 'https://main.d123456789.amplifyapp.com/'],
       },
-      facebook: {
-        clientId: secret('FACEBOOK_CLIENT_ID'),
-        clientSecret: secret('FACEBOOK_CLIENT_SECRET'),
-      },*/
-      logoutUrls: ['http://localhost:5173/', 'https://main.d123456789.amplifyapp.com/'],
-      callbackUrls: ['http://localhost:5173/', 'https://main.d123456789.amplifyapp.com/'],
     },
+    userAttributes: {
+      nickname: {
+        required: false,
+        mutable: true,
+      },
+      'custom:pronouns': {
+        dataType: 'String',
+        mutable: true,
+      },
+      'custom:lastSeen': {
+        dataType: 'String',
+        mutable: true,
+      },
+      'custom:passwordSetAt': {
+        dataType: 'String',
+        mutable: true,
+      },
+    },
+    groups: allGroups,
+    triggers: {
+      postAuthentication: postAuthentication.resource,
+      preSignUp: preSignUp.resource,
+    },
+  }),
+
+  postInit(backend) {
+    const {cfnUserPool} = backend.auth.resources.cfnResources;
+
+    // Allow sign-in with either username OR email.
+    // Amplify Gen 2's defineAuth does not support this directly — requires CDK escape hatch.
+    // usernameAttributes=[] means the Cognito native username is the primary ID.
+    // aliasAttributes=['email'] makes email a valid secondary sign-in identifier.
+    cfnUserPool.usernameAttributes = [];
+    cfnUserPool.aliasAttributes = ['email'];
+
+    /*// Use SES for transactional emails (verification codes, password reset, etc.)
+    const accountId = Stack.of(backend.auth.resources.userPool).account;
+    cfnUserPool.emailConfiguration = {
+      emailSendingAccount: 'DEVELOPER',
+      sourceArn: `arn:aws:ses:eu-central-1:${accountId}:identity/no-reply@cosplayresources.nl`,
+      from: 'Koen van CosplayResources.nl <no-reply@cosplayresources.nl>',
+    };*/
   },
-  userAttributes: {
-    nickname: {
-      required: false,
-      mutable: true,
-    },
-    'custom:pronouns': {
-      dataType: 'String',
-      mutable: true,
-    },
-    'custom:lastSeen': {
-      dataType: 'String',
-      mutable: true,
-    },
-  },
-  groups: allGroups,
-  triggers: {
-    postAuthentication,
-  },
-});
+};
+

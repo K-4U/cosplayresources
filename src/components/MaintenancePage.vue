@@ -1,0 +1,69 @@
+<template>
+  <div class="maintenance-shell">
+    <div aria-hidden="true" class="bg-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+
+    <div class="d-flex align-center justify-center" style="min-height: 100vh;">
+      <v-card
+          class="glass-card text-center pa-12"
+          elevation="0"
+          max-width="520"
+          rounded="xl"
+          width="100%"
+      >
+        <div class="mb-6">
+          <v-icon
+              class="maintenance-icon"
+              color="primary"
+              icon="mdi-wrench-clock"
+              size="72"
+          />
+        </div>
+
+        <div class="text-h4 font-weight-black mb-2">
+          <span class="text-primary">Cosplay</span> Resources
+        </div>
+
+        <v-divider class="my-6"/>
+
+        <div class="text-h6 font-weight-bold mb-3">
+          Still in progress
+        </div>
+        <div class="text-body-1 text-medium-emphasis">
+          We're working hard behind the scenes.<br>
+          Please check back later!
+        </div>
+
+        <div class="mt-8 text-caption text-medium-emphasis">
+          <v-icon class="mr-1" color="primary" icon="mdi-heart" size="12"/>
+          Thank you for your patience
+        </div>
+      </v-card>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.maintenance-shell {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.maintenance-icon {
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+</style>

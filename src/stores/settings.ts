@@ -1,0 +1,129 @@
+import {defineStore} from 'pinia'
+import {ref, watch} from 'vue'
+import {useData} from '../composables/useData'
+
+export type ThemeMode = 'light' | 'dark' | 'auto'
+export type DefaultPage = 'home' | 'stores' | 'tips'
+export type ViewMode = 'grid' | 'list'
+
+const STORAGE_KEY = 'cosplay-settings'
+
+export const useSettingsStore = defineStore('settings', () => {
+    const themeMode = ref<ThemeMode>('auto')
+    const defaultPage = ref<DefaultPage>('home')
+    const tipsViewMode = ref<ViewMode>('grid')
+    const storesViewMode = ref<ViewMode>('grid')
+    const sessionThemeOverride = ref<'light' | 'dark' | null>(null)
+
+    let cloudUserId: string | null = null
+    let cloudSaveTimeout: number | null = null
+    let hydratingFromCloud = false
+
+    function load() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY)
+            if (saved) {
+                const parsed = JSON.parse(saved)
+                themeMode.value = parsed.themeMode ?? 'auto'
+                defaultPage.value = parsed.defaultPage ?? 'home'
+                tipsViewMode.value = parsed.tipsViewMode ?? 'grid'
+                storesViewMode.value = parsed.storesViewMode ?? 'grid'
+            }
+        } catch {
+        }
+    }
+
+    function persist() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                themeMode: themeMode.value,
+                defaultPage: defaultPage.value,
+                tipsViewMode: tipsViewMode.value,
+                storesViewMode: storesViewMode.value,
+            }))
+        } catch {
+        }
+    }
+
+    async function loadFromCloud(userId: string) {
+        cloudUserId = userId
+
+        try {
+            const client = useData({authMode: 'userPool'})
+            const {data} = await client.models.UserSettings.get({userId}, {authMode: 'userPool'})
+
+            if (data) {
+                hydratingFromCloud = true
+                if (data.themeMode) themeMode.value = data.themeMode as ThemeMode
+                if (data.defaultPage) defaultPage.value = data.defaultPage as DefaultPage
+                if (data.tipsViewMode) tipsViewMode.value = data.tipsViewMode as ViewMode
+                if (data.storesViewMode) storesViewMode.value = data.storesViewMode as ViewMode
+                persist()
+            }
+        } catch {
+        } finally {
+            hydratingFromCloud = false
+        }
+    }
+
+    async function saveToCloud() {
+        if (!cloudUserId) return
+
+        try {
+            const client = useData({authMode: 'userPool'})
+            const payload = {
+                userId: cloudUserId,
+                themeMode: themeMode.value,
+                defaultPage: defaultPage.value,
+                tipsViewMode: tipsViewMode.value,
+                storesViewMode: storesViewMode.value,
+            }
+            const {data: existing} = await client.models.UserSettings.get({userId: cloudUserId}, {authMode: 'userPool'})
+
+            if (existing) {
+                await client.models.UserSettings.update(payload, {authMode: 'userPool'})
+            } else {
+                await client.models.UserSettings.create(payload, {authMode: 'userPool'})
+            }
+        } catch {
+        }
+    }
+
+    function queueCloudSave() {
+        if (!cloudUserId || hydratingFromCloud) return
+
+        if (cloudSaveTimeout !== null) {
+            window.clearTimeout(cloudSaveTimeout)
+        }
+
+        cloudSaveTimeout = window.setTimeout(() => {
+            cloudSaveTimeout = null
+            void saveToCloud()
+        }, 500)
+    }
+
+    function clearCloudUser() {
+        cloudUserId = null
+
+        if (cloudSaveTimeout !== null) {
+            window.clearTimeout(cloudSaveTimeout)
+            cloudSaveTimeout = null
+        }
+    }
+
+    watch([themeMode, defaultPage, tipsViewMode, storesViewMode], () => {
+        persist()
+        queueCloudSave()
+    })
+
+    return {
+        themeMode,
+        defaultPage,
+        tipsViewMode,
+        storesViewMode,
+        sessionThemeOverride,
+        load,
+        loadFromCloud,
+        clearCloudUser,
+    }
+})

@@ -1,0 +1,441 @@
+<script lang="ts" setup>
+import {computed, onMounted, reactive, ref} from 'vue'
+import {fetchAuthSession, getCurrentUser} from 'aws-amplify/auth'
+import {getUrl, uploadData} from 'aws-amplify/storage'
+import {useRoute, useRouter} from 'vue-router'
+import type {Schema} from '../../../../amplify/data/resource'
+import {useToastStore} from '../../../stores/toast'
+import {useData} from '../../../composables/useData'
+import {useI18n} from 'vue-i18n'
+import AppBreadcrumbs from '../../../components/AppBreadcrumbs.vue'
+
+interface SocialLinks {
+  instagram: string
+  facebook: string
+  tiktok: string
+  bluesky: string
+  mastodon: string
+  discord: string
+}
+
+const socialPlatformConfig = [
+  {key: 'instagram', labelKey: 'profile.fieldInstagram', icon: 'mdi-instagram', prefix: 'instagram.com/'},
+  {key: 'facebook', labelKey: 'profile.fieldFacebook', icon: 'mdi-facebook', prefix: 'facebook.com/'},
+  {key: 'tiktok', labelKey: 'profile.fieldTikTok', icon: 'mdi-music-note', prefix: 'tiktok.com/@'},
+  {key: 'bluesky', labelKey: 'profile.fieldBluesky', icon: 'mdi-butterfly', prefix: ''},
+  {key: 'mastodon', labelKey: 'profile.fieldMastodon', icon: 'mdi-mastodon', prefix: ''},
+  {key: 'discord', labelKey: 'profile.fieldDiscord', icon: 'mdi-discord', prefix: ''}
+] as const satisfies Array<{
+  key: keyof SocialLinks
+  labelKey: string
+  icon: string
+  prefix: string
+}>
+
+const avatarPalette = ['#7c3aed', '#2563eb', '#0891b2', '#059669', '#db2777', '#ea580c']
+
+const {t, tm} = useI18n()
+const client = useData()
+const toast = useToastStore()
+const router = useRouter()
+const route = useRoute()
+
+const routeUsername = computed(() => {
+  const username = (route.params as { username?: string }).username
+  if (typeof username !== 'string') return ''
+  return username.replace(/^@+/, '')
+})
+
+const loading = ref(true)
+const saving = ref(false)
+const uploadingAvatar = ref(false)
+const uploadProgress = ref(0)
+const error = ref('')
+const currentUserId = ref('')
+const hasProfile = ref(false)
+const profilePicUrl = ref('')
+const fileInput = ref<HTMLInputElement | null>(null)
+const pronounOptions = computed(() => tm('profile.pronounOptions') as string[])
+
+const form = reactive({
+  username: '',
+  name: '',
+  pronouns: '',
+  bio: '',
+  profilePic: ''
+})
+
+const socialLinks = reactive<SocialLinks>(createEmptySocialLinks())
+
+const breadcrumbs = computed(() => [
+  {title: t('breadcrumbs.home'), to: '/'},
+  {title: `@${routeUsername.value}`, to: `/profile/@${routeUsername.value}`},
+  {title: t('profile.editBreadcrumb'), disabled: true}
+])
+
+const avatarLabel = computed(() => form.name || form.username || 'Profile')
+const avatarInitials = computed(() => {
+  const source = avatarLabel.value.trim()
+  if (!source) return 'CR'
+  const parts = source.split(/\s+/).filter(Boolean)
+  if (parts.length === 1) return parts[0].replace(/^@/, '').slice(0, 2).toUpperCase()
+  return parts.slice(0, 2).map(part => part[0]).join('').toUpperCase()
+})
+const avatarColor = computed(() => {
+  const source = avatarLabel.value || 'profile'
+  const hash = [...source].reduce((total, character) => total + character.charCodeAt(0), 0)
+  return avatarPalette[hash % avatarPalette.length]
+})
+
+function createEmptySocialLinks(): SocialLinks {
+  return {instagram: '', facebook: '', tiktok: '', bluesky: '', mastodon: '', discord: ''}
+}
+
+function resetForm() {
+  form.username = ''
+  form.name = ''
+  form.pronouns = ''
+  form.bio = ''
+  form.profilePic = ''
+  profilePicUrl.value = ''
+  Object.assign(socialLinks, createEmptySocialLinks())
+}
+
+function parseSocialLinks(value: Schema['Profile']['type']['socialLinks']) {
+  const fallback = createEmptySocialLinks()
+  if (!value) return fallback
+  try {
+    const parsed = typeof value === 'string' ? JSON.parse(value) : value
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return fallback
+    return {
+      ...fallback,
+      ...Object.fromEntries(
+          Object.entries(parsed)
+              .filter(([key]) => key in fallback)
+              .map(([key, link]) => [key, typeof link === 'string' ? link : ''])
+      )
+    }
+  } catch {
+    return fallback
+  }
+}
+
+function serializedSocialLinks() {
+  return JSON.stringify({
+    instagram: socialLinks.instagram.trim(),
+    facebook: socialLinks.facebook.trim(),
+    tiktok: socialLinks.tiktok.trim(),
+    bluesky: socialLinks.bluesky.trim(),
+    mastodon: socialLinks.mastodon.trim(),
+    discord: socialLinks.discord.trim()
+  })
+}
+
+function buildProfilePayload(overrides: Partial<Record<'profilePic', string>> = {}) {
+  return {
+    userId: currentUserId.value,
+    name: form.name.trim(),
+    pronouns: form.pronouns,
+    bio: form.bio.trim(),
+    socialLinks: serializedSocialLinks(),
+    ...(form.profilePic ? {profilePic: form.profilePic} : {}),
+    ...overrides
+  }
+}
+
+async function refreshProfilePic(path?: string | null) {
+  profilePicUrl.value = ''
+  if (!path) return
+  try {
+    const {url} = await getUrl({path})
+    profilePicUrl.value = url.toString()
+  } catch (err) {
+    console.error('Failed to resolve profile picture URL:', err)
+  }
+}
+
+async function fetchProfile() {
+  loading.value = true
+  error.value = ''
+  try {
+    const {userId} = await getCurrentUser()
+    currentUserId.value = userId
+
+    const {data} = await client.models.Profile.get({userId}, {authMode: 'userPool'})
+    resetForm()
+
+    if (!data) {
+      hasProfile.value = false
+      return
+    }
+
+    const ownUsername = data.username ?? ''
+    if (ownUsername && routeUsername.value && ownUsername !== routeUsername.value) {
+      await router.replace(`/profile/@${routeUsername.value}`)
+      return
+    }
+
+    hasProfile.value = true
+    form.username = data.username ?? ''
+    form.name = data.name ?? ''
+    form.pronouns = data.pronouns ?? ''
+    form.bio = data.bio ?? ''
+    form.profilePic = data.profilePic ?? ''
+    Object.assign(socialLinks, parseSocialLinks(data.socialLinks))
+    await refreshProfilePic(data.profilePic)
+  } catch (err) {
+    console.error('Fetch profile error:', err)
+    error.value = t('profile.loadFailed')
+    toast.error(error.value)
+  } finally {
+    loading.value = false
+  }
+}
+
+async function persistProfile(overrides: Partial<Record<'profilePic', string>> = {}) {
+  const payload = buildProfilePayload(overrides)
+  if (hasProfile.value) {
+    await client.models.Profile.update(payload, {authMode: 'userPool'})
+  } else {
+    await client.models.Profile.create(payload, {authMode: 'userPool'})
+    hasProfile.value = true
+  }
+}
+
+async function saveProfile() {
+  if (!currentUserId.value) return
+  saving.value = true
+  error.value = ''
+  try {
+    await persistProfile()
+    toast.success(t('profile.saveSuccess'))
+  } catch (err) {
+    console.error('Save profile error:', err)
+    error.value = t('profile.saveFailed')
+    toast.error(error.value)
+  } finally {
+    saving.value = false
+  }
+}
+
+function openFilePicker() {
+  if (!uploadingAvatar.value) {
+    fileInput.value?.click()
+  }
+}
+
+async function onFileChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file || !currentUserId.value) return
+
+  uploadingAvatar.value = true
+  uploadProgress.value = 0
+
+  try {
+    const {identityId} = await fetchAuthSession()
+    if (!identityId) throw new Error('Missing identityId for upload path')
+
+    const sanitizedFileName = file.name.replace(/\s+/g, '-')
+    const path = `profile-pics/${identityId}/${Date.now()}-${sanitizedFileName}`
+
+    await uploadData({
+      path,
+      data: file,
+      options: {
+        contentType: file.type,
+        onProgress: ({transferredBytes, totalBytes}) => {
+          if (!totalBytes) return
+          uploadProgress.value = Math.min(100, Math.round((transferredBytes / totalBytes) * 100))
+        }
+      }
+    }).result
+
+    form.profilePic = path
+    uploadProgress.value = 100
+    await refreshProfilePic(path)
+    await persistProfile({profilePic: path})
+    toast.success(t('profile.avatarSuccess'))
+  } catch (err) {
+    console.error('Upload error:', err)
+    toast.error(t('profile.avatarFailed'))
+  } finally {
+    uploadingAvatar.value = false
+    input.value = ''
+  }
+}
+
+onMounted(fetchProfile)
+</script>
+
+<template>
+  <v-container class="py-8">
+    <AppBreadcrumbs :items="breadcrumbs"/>
+
+    <div class="mb-8">
+      <h1 class="text-h3 font-weight-bold">{{ t('profile.title') }}</h1>
+      <p class="text-body-1 text-medium-emphasis mt-2">{{ t('profile.subtitle') }}</p>
+    </div>
+
+    <v-row justify="center">
+      <v-col cols="12" lg="10" xl="8">
+        <v-card class="glass-card mb-6" elevation="0">
+          <v-card-text class="pa-6 pa-md-8">
+            <v-row class="align-center" dense>
+              <v-col class="text-center" cols="12" md="4">
+                <input
+                    ref="fileInput"
+                    accept="image/*"
+                    class="d-none"
+                    type="file"
+                    @change="onFileChange"
+                />
+
+                <div class="avatar-uploader mx-auto" @click="openFilePicker">
+                  <v-avatar :color="avatarColor" :image="profilePicUrl || undefined" size="120">
+                    <span v-if="!profilePicUrl" class="text-h4 font-weight-bold text-white">{{ avatarInitials }}</span>
+                  </v-avatar>
+                  <div class="avatar-overlay">
+                    <v-progress-circular v-if="uploadingAvatar" color="white" indeterminate size="36" width="3"/>
+                    <v-icon v-else color="white" size="30">mdi-camera</v-icon>
+                  </div>
+                </div>
+
+                <div class="text-subtitle-1 font-weight-medium mt-4">{{ avatarLabel }}</div>
+                <div class="text-body-2 text-medium-emphasis">@{{ form.username || 'username' }}</div>
+                <div class="text-caption text-medium-emphasis mt-2">{{ t('profile.changeAvatar') }}</div>
+
+                <v-progress-linear
+                    v-if="uploadingAvatar || uploadProgress > 0"
+                    :model-value="uploadProgress"
+                    class="mt-4"
+                    color="primary"
+                    height="8"
+                    rounded
+                />
+              </v-col>
+
+              <v-col cols="12" md="8">
+                <v-row>
+                  <v-col cols="12" sm="6">
+                    <div class="d-flex align-center pa-3 rounded-xl" style="border: 1px solid rgba(128,128,128,0.3);">
+                      <v-icon class="mr-2" size="20">mdi-at</v-icon>
+                      <div>
+                        <div class="text-caption text-medium-emphasis">{{ t('profile.fieldUsername') }}</div>
+                        <div class="text-body-1 font-weight-medium">@{{ form.username }}</div>
+                      </div>
+                      <v-spacer/>
+                      <v-icon color="grey" size="16">mdi-lock</v-icon>
+                    </div>
+                  </v-col>
+
+                  <v-col cols="12" sm="6">
+                    <v-text-field
+                        v-model="form.name"
+                        :disabled="loading"
+                        :label="t('profile.fieldName')"
+                        prepend-inner-icon="mdi-account-outline"
+                        rounded="xl"
+                        variant="outlined"
+                    />
+                  </v-col>
+
+                  <v-col cols="12" sm="6">
+                    <v-select
+                        v-model="form.pronouns"
+                        :disabled="loading"
+                        :items="pronounOptions"
+                        :label="t('profile.fieldPronouns')"
+                        prepend-inner-icon="mdi-account-heart-outline"
+                        rounded="xl"
+                        variant="outlined"
+                    />
+                  </v-col>
+
+                  <v-col cols="12">
+                    <v-textarea
+                        v-model="form.bio"
+                        :disabled="loading"
+                        :label="t('profile.fieldBio')"
+                        auto-grow
+                        min-rows="4"
+                        prepend-inner-icon="mdi-card-text-outline"
+                        rounded="xl"
+                        variant="outlined"
+                    />
+                  </v-col>
+                </v-row>
+              </v-col>
+            </v-row>
+          </v-card-text>
+        </v-card>
+
+        <v-card class="glass-card mb-6" elevation="0">
+          <v-card-text class="pa-6 pa-md-8">
+            <div class="d-flex align-center mb-6">
+              <v-icon color="primary" size="24" start>mdi-link-variant</v-icon>
+              <div>
+                <div class="text-h6 font-weight-bold">{{ t('profile.socialMedia') }}</div>
+                <div class="text-body-2 text-medium-emphasis">{{ t('profile.socialMediaHint') }}</div>
+              </div>
+            </div>
+
+            <v-row>
+              <v-col v-for="platform in socialPlatformConfig" :key="platform.key" cols="12" md="6">
+                <v-text-field
+                    v-model="socialLinks[platform.key]"
+                    :disabled="loading"
+                    :label="t(platform.labelKey)"
+                    :prefix="platform.prefix"
+                    :prepend-inner-icon="platform.icon"
+                    rounded="xl"
+                    variant="outlined"
+                />
+              </v-col>
+            </v-row>
+          </v-card-text>
+        </v-card>
+
+        <v-alert v-if="error" class="mb-6" type="error" variant="tonal">{{ error }}</v-alert>
+
+        <v-btn
+            :disabled="loading || uploadingAvatar"
+            :loading="saving"
+            block
+            color="primary"
+            rounded="xl"
+            size="x-large"
+            variant="flat"
+            @click="saveProfile"
+        >
+          {{ t('profile.saveChanges') }}
+        </v-btn>
+      </v-col>
+    </v-row>
+  </v-container>
+</template>
+
+<style scoped>
+.avatar-uploader {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.avatar-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.42);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.avatar-uploader:hover .avatar-overlay,
+.avatar-uploader:focus-within .avatar-overlay {
+  opacity: 1;
+}
+</style>

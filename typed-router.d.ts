@@ -64,9 +64,30 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/profile': RouteRecordInfo<
-      '/profile',
-      '/profile',
+    '/profile/[username]': RouteRecordInfo<
+        '/profile/[username]',
+        '/profile/:username',
+        { username: ParamValue<true> },
+        { username: ParamValue<false> },
+        | '/profile/[username]/edit'
+    >,
+    '/profile/[username]/edit': RouteRecordInfo<
+        '/profile/[username]/edit',
+        '/profile/:username/edit',
+        { username: ParamValue<true> },
+        { username: ParamValue<false> },
+        | never
+    >,
+    '/settings': RouteRecordInfo<
+        '/settings',
+        '/settings',
+        Record<never, never>,
+        Record<never, never>,
+        | never
+    >,
+    '/signup': RouteRecordInfo<
+        '/signup',
+        '/signup',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -156,9 +177,28 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
-    'src/views/profile.vue': {
+    'src/views/profile/[username].vue': {
       routes:
-        | '/profile'
+          | '/profile/[username]'
+          | '/profile/[username]/edit'
+      views:
+          | 'default'
+    }
+    'src/views/profile/[username]/edit.vue': {
+      routes:
+          | '/profile/[username]/edit'
+      views:
+          | never
+    }
+    'src/views/settings.vue': {
+      routes:
+          | '/settings'
+      views:
+          | never
+    }
+    'src/views/signup.vue': {
+      routes:
+          | '/signup'
       views:
         | never
     }

@@ -20,11 +20,12 @@ export function useAuth() {
   const user = ref<AuthUser | null>(null)
   const profile = ref<Schema['Profile']['type'] | null>(null)
   const isAdmin = ref(false)
-  const needsProfile = ref(false)
+  /** null = complete; 5 = authenticated + passwordSetAt but no Profile yet */
+  const signupResume = ref<number | null>(null)
   const loading = ref(true)
 
-  async function checkStatus() {
-    loading.value = true
+  async function checkStatus({background = false} = {}) {
+    if (!background) loading.value = true
     try {
       const currentUser = await getCurrentUser()
       const attributes = await fetchUserAttributes()
@@ -49,10 +50,12 @@ export function useAuth() {
 
       if (profileData) {
         profile.value = profileData
-        needsProfile.value = false
+        signupResume.value = null
       } else {
         profile.value = null
-        needsProfile.value = true
+        // Only prompt resume if they already set a real password (mid-signup crash between step 4 and 6).
+        // Users with no passwordSetAt are still in the wizard flow — leave them alone.
+        signupResume.value = attributes['custom:passwordSetAt'] ? 5 : null
       }
 
       // Check Admin Group
@@ -64,21 +67,21 @@ export function useAuth() {
       user.value = null
       profile.value = null
       isAdmin.value = false
-      needsProfile.value = false
+      signupResume.value = null
     } finally {
       loading.value = false
     }
   }
 
-  // Set up Hub listener
+  // Set up Hub listener — background=true so we never unmount the router-view mid-wizard
   Hub.listen('auth', ({ payload }) => {
     if (payload.event === 'signedIn') {
-      checkStatus()
+      checkStatus({background: true})
     } else if (payload.event === 'signedOut') {
       user.value = null
       profile.value = null
       isAdmin.value = false
-      needsProfile.value = false
+      signupResume.value = null
       loading.value = false
     }
   })
@@ -87,7 +90,7 @@ export function useAuth() {
     user,
     profile,
     isAdmin,
-    needsProfile,
+    signupResume,
     loading,
     checkStatus
   }

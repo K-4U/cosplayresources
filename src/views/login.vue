@@ -35,7 +35,7 @@ onBeforeUnmount(() => {
     <v-row justify="center" align="center">
       <v-col cols="12" sm="8" md="6" lg="4">
         <AppBreadcrumbs :items="breadcrumbs"/>
-        <authenticator>
+        <authenticator :hide-sign-up="true">
           <template v-slot="{ user }">
             <v-card v-if="user" class="glass-card pa-4 text-center" elevation="0">
               <v-card-title>{{ t('auth.alreadySignedIn') }}</v-card-title>
@@ -45,6 +45,13 @@ onBeforeUnmount(() => {
             </v-card>
           </template>
         </authenticator>
+
+        <div class="text-center mt-6 text-body-2 text-medium-emphasis">
+          {{ t('auth.login.noAccount') }}
+          <router-link class="text-primary font-weight-bold text-decoration-none ml-1" to="/signup">
+            {{ t('auth.login.signUpLink') }}
+          </router-link>
+        </div>
       </v-col>
     </v-row>
   </v-container>

@@ -44,7 +44,6 @@ onMounted(fetchUsers)
               <tr>
                 <th>{{ t('admin.users.columnName') }}</th>
                 <th>{{ t('admin.users.columnPronouns') }}</th>
-                <th>{{ t('admin.users.columnLastLogin') }}</th>
                 <th>{{ t('admin.users.columnActions') }}</th>
               </tr>
             </thead>
@@ -52,10 +51,6 @@ onMounted(fetchUsers)
             <tr v-for="user in users" :key="user.userId">
                 <td>{{ user.name }}</td>
                 <td>{{ user.pronouns }}</td>
-              <td>{{
-                  user.lastLogin ? new Date(user.lastLogin).toLocaleString('en-GB') : t('admin.users.neverLoggedIn')
-                }}
-              </td>
                 <td>
                   <v-btn :title="t('admin.users.banUser')" color="error" icon="mdi-block-helper" variant="text"></v-btn>
                   <v-btn :title="t('admin.users.editPermissions')" color="primary" icon="mdi-account-edit"

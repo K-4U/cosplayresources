@@ -4,11 +4,15 @@ import type {Schema} from '../../../amplify/data/resource'
 import {useAuth} from '../../modules/auth/composables/useAuth'
 import {useData} from '../../composables/useData'
 import {useI18n} from 'vue-i18n'
+import {useSettingsStore} from '../../stores/settings'
 import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
+import StoreGridView from '../../modules/resources/components/StoreGridView.vue'
+import StoreListView from '../../modules/resources/components/StoreListView.vue'
 
 const {t} = useI18n()
 const client = useData()
-const { user } = useAuth()
+const {user} = useAuth()
+const settings = useSettingsStore()
 const categories = ref<Schema['StoreCategory']['type'][]>([])
 const selectedCategory = ref<Schema['StoreCategory']['type'] | null>(null)
 const resources = ref<Schema['Store']['type'][]>([])
@@ -67,11 +71,11 @@ onBeforeUnmount(() => {
   <v-container fluid>
     <AppBreadcrumbs :items="breadcrumbs"/>
     <v-row>
+      <!-- Sidebar: categories -->
       <v-col cols="12" md="3">
         <v-card class="glass-card" :loading="loading" elevation="0">
           <v-card-title class="d-flex align-center pa-4">
             {{ t('stores.categories') }}
-            <v-spacer></v-spacer>
           </v-card-title>
           <v-list v-if="categories.length > 0" class="bg-transparent">
             <v-list-item
@@ -93,11 +97,28 @@ onBeforeUnmount(() => {
         </v-card>
       </v-col>
 
+      <!-- Main content -->
       <v-col cols="12" md="9">
         <v-card class="glass-card" :loading="resourcesLoading" elevation="0">
-          <v-card-title class="d-flex align-center pa-6">
-            <span class="text-h5 font-weight-bold">{{ selectedCategory?.name || t('stores.selectCategory') }}</span>
+          <v-card-title class="d-flex align-center pa-6 flex-wrap gap-2">
+            <span class="text-h5 font-weight-bold">
+              {{ selectedCategory?.name || t('stores.selectCategory') }}
+            </span>
             <v-spacer></v-spacer>
+
+            <!-- View mode toggle -->
+            <v-btn-toggle
+                v-model="settings.storesViewMode"
+                color="primary"
+                density="compact"
+                mandatory
+                rounded="lg"
+                variant="outlined"
+            >
+              <v-btn icon="mdi-view-grid" size="small" value="grid"></v-btn>
+              <v-btn icon="mdi-view-list" size="small" value="list"></v-btn>
+            </v-btn-toggle>
+
             <v-btn
               v-if="user"
               color="primary"
@@ -113,27 +134,8 @@ onBeforeUnmount(() => {
           </v-card-title>
 
           <v-container v-if="resources.length > 0" class="pa-6">
-            <v-row>
-              <v-col v-for="res in resources" :key="res.id" cols="12" sm="6" lg="4">
-                <v-card variant="flat" class="glass-card h-100 border-opacity-25" elevation="0">
-                  <v-card-item>
-                    <v-card-title class="font-weight-bold">{{ res.name }}</v-card-title>
-                    <v-card-subtitle class="text-primary">{{ res.url }}</v-card-subtitle>
-                  </v-card-item>
-                  <v-card-text class="text-medium-emphasis">
-                    {{ res.description }}
-                  </v-card-text>
-                  <v-card-actions class="pa-4 pt-0">
-                    <v-btn :to="`/stores/${res.id}`" class="text-none font-weight-bold" color="primary" rounded="lg" size="small"
-                           variant="tonal">
-                      {{ t('stores.details') }}
-                    </v-btn>
-                    <v-spacer></v-spacer>
-                    <v-btn icon="mdi-open-in-new" variant="text" size="small" :href="res.url || undefined" target="_blank" color="medium-emphasis"></v-btn>
-                  </v-card-actions>
-                </v-card>
-              </v-col>
-            </v-row>
+            <StoreGridView v-if="settings.storesViewMode === 'grid'" :stores="resources"/>
+            <StoreListView v-else :stores="resources"/>
           </v-container>
 
           <v-card-text v-else-if="!resourcesLoading && selectedCategory" class="text-center py-12">
