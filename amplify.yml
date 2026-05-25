@@ -1,0 +1,21 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci
+        # Inject public Turnstile site key from SSM into the Vite build
+        - export VITE_TURNSTILE_SITE_KEY=$(aws ssm get-parameter --name /turnstile/SITE_KEY --query Parameter.Value --output text)
+        # Map Amplify console env var to Vite-accessible prefix
+        - export VITE_MAINTENANCE_MODE=$MAINTENANCE_MODE
+    build:
+      commands:
+        - npx ampx generate outputs --branch $AWS_BRANCH --app-id $AWS_APP_ID
+        - npm run build
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
