@@ -7,6 +7,8 @@ import {useToastStore} from '../../stores/toast'
 import {useData} from '../../composables/useData'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
+import CenteredSpinner from '../../components/CenteredSpinner.vue'
+import ConfirmDialog from '../../components/ConfirmDialog.vue'
 
 const {t} = useI18n()
 const client = useData()
@@ -48,7 +50,6 @@ async function fetchTip() {
 }
 
 async function deleteTip() {
-  if (!confirm(t('tips.deleteConfirm'))) return
   try {
     await client.models.Tip.delete({ id: tipId }, { authMode: 'userPool' })
     toast.success(t('tips.deleteSuccess'))
@@ -69,9 +70,7 @@ onMounted(fetchTip)
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div v-if="loading" class="d-flex justify-center pa-12">
-      <v-progress-circular indeterminate color="primary" size="64"></v-progress-circular>
-    </div>
+    <CenteredSpinner v-if="loading" :size="64"/>
 
     <v-row v-else-if="tip" justify="center">
       <v-col cols="12" md="10">
@@ -100,10 +99,13 @@ onMounted(fetchTip)
             </v-btn>
             <v-spacer></v-spacer>
             <template v-if="canEdit(tip.owner)">
-              <v-btn class="text-none px-6" color="error" prepend-icon="mdi-delete" rounded="xl" variant="text"
-                     @click="deleteTip">
-                {{ t('common.delete') }}
-              </v-btn>
+              <ConfirmDialog :message="t('tips.deleteConfirm')" @confirm="deleteTip">
+                <template #activator="{props: dp}">
+                  <v-btn v-bind="dp" class="text-none px-6" color="error" prepend-icon="mdi-delete" rounded="xl" variant="text">
+                    {{ t('common.delete') }}
+                  </v-btn>
+                </template>
+              </ConfirmDialog>
             </template>
           </v-card-actions>
         </v-card>

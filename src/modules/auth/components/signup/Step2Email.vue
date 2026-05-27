@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {computed, onMounted, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
-import TurnstileWidget from '../../../../components/TurnstileWidget.vue';
+import TurnstileWidget from '../TurnstileWidget.vue';
 
 const props = defineProps<{
   email: string;

@@ -7,6 +7,10 @@ import {useToastStore} from '../../stores/toast'
 import {useData} from '../../composables/useData'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
+import CenteredSpinner from '../../components/CenteredSpinner.vue'
+import UserAvatar from '../../modules/auth/components/UserAvatar.vue'
+import ConfirmDialog from '../../components/ConfirmDialog.vue'
+import EmptyState from '../../components/EmptyState.vue'
 
 const {t} = useI18n()
 const client = useData()
@@ -71,7 +75,6 @@ async function fetchData() {
 }
 
 async function deleteStore() {
-  if (!confirm(t('stores.deleteConfirm'))) return
   try {
     await client.models.Store.delete({id: storeId}, {authMode: 'userPool'})
     toast.success(t('stores.deleteSuccess'))
@@ -125,9 +128,7 @@ onMounted(fetchData)
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div v-if="loading" class="d-flex justify-center pa-12">
-      <v-progress-circular indeterminate color="primary" size="64"></v-progress-circular>
-    </div>
+    <CenteredSpinner v-if="loading" :size="64"/>
 
     <v-row v-else-if="store" justify="center">
       <v-col cols="12" md="10">
@@ -171,10 +172,13 @@ onMounted(fetchData)
               </v-btn>
               <template v-if="canEdit(store.owner)">
                 <v-divider vertical class="mx-2"></v-divider>
-                <v-btn class="text-none" color="error" prepend-icon="mdi-delete" rounded="xl" variant="text"
-                       @click="deleteStore">
-                  {{ t('common.delete') }}
-                </v-btn>
+                <ConfirmDialog :message="t('stores.deleteConfirm')" @confirm="deleteStore">
+                  <template #activator="{props: dp}">
+                    <v-btn v-bind="dp" class="text-none" color="error" prepend-icon="mdi-delete" rounded="xl" variant="text">
+                      {{ t('common.delete') }}
+                    </v-btn>
+                  </template>
+                </ConfirmDialog>
               </template>
             </div>
           </div>
@@ -214,9 +218,7 @@ onMounted(fetchData)
                 rounded="xl"
               >
                 <div class="d-flex align-center mb-2">
-                  <v-avatar size="32" color="primary" variant="tonal" class="mr-2">
-                    <span class="text-caption">{{ comment.profile?.nickname?.[0] || '?' }}</span>
-                  </v-avatar>
+                  <UserAvatar :name="comment.profile?.nickname" size="32" class="mr-2"/>
                   <span class="font-weight-bold">{{ comment.profile?.nickname || 'Anonymous' }}</span>
                   <v-spacer></v-spacer>
                   <span class="text-caption text-medium-emphasis">
@@ -225,9 +227,7 @@ onMounted(fetchData)
                 </div>
                 <div class="text-body-1">{{ comment.content }}</div>
               </v-list-item>
-              <v-list-item v-if="comments.length === 0" class="text-center py-8">
-                <v-list-item-title class="text-grey">{{ t('comments.noComments') }}</v-list-item-title>
-              </v-list-item>
+              <EmptyState v-if="comments.length === 0" icon="mdi-comment-off-outline" :title="t('comments.noComments')"/>
             </v-list>
           </v-card-text>
         </v-card>

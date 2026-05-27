@@ -5,6 +5,7 @@ import {useToastStore} from '../../stores/toast'
 import {useData} from '../../composables/useData'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
+import ConfirmDialog from '../../components/ConfirmDialog.vue'
 
 const {t} = useI18n()
 const client = useData()
@@ -48,7 +49,6 @@ async function addCategory() {
 }
 
 async function deleteCategory(id: string) {
-  if (!confirm(t('admin.content.deleteConfirm'))) return
   try {
     await client.models.StoreCategory.delete({id}, {authMode: 'userPool'})
     toast.success(t('admin.content.deleteSuccess'))
@@ -96,7 +96,11 @@ onMounted(fetchCategories)
                   <v-list-item v-for="cat in categories" :key="cat.id">
                     <v-list-item-title>{{ cat.name }}</v-list-item-title>
                     <template v-slot:append>
-                      <v-btn icon="mdi-delete" variant="text" color="error" @click="deleteCategory(cat.id)"></v-btn>
+                      <ConfirmDialog :message="t('admin.content.deleteConfirm')" @confirm="deleteCategory(cat.id)">
+                        <template #activator="{props: dp}">
+                          <v-btn v-bind="dp" icon="mdi-delete" variant="text" color="error"/>
+                        </template>
+                      </ConfirmDialog>
                     </template>
                   </v-list-item>
                 </v-list>

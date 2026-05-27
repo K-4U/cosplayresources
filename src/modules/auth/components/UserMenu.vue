@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import type {AuthUser} from '../modules/auth/composables/useAuth'
+import type {AuthUser} from '../composables/useAuth'
+import UserAvatar from './UserAvatar.vue'
 
 const props = defineProps<{
   user: AuthUser
@@ -19,10 +20,7 @@ const emit = defineEmits<{
 const {t} = useI18n()
 const menuOpen = ref(false)
 
-const userInitials = computed(() => {
-  const name = props.nickname || props.profileUsername || props.user?.username || ''
-  return name.replace(/^@/, '').slice(0, 2).toUpperCase()
-})
+const displayName = computed(() => props.nickname || props.profileUsername || props.user?.username || '')
 
 const profileLink = computed(() =>
     props.profileUsername ? `/profile/@${props.profileUsername}` : '/profile'
@@ -44,19 +42,13 @@ const profileLink = computed(() =>
           v-bind="menuProps"
           variant="text"
       >
-        <v-avatar color="primary" size="36">
-          <v-img v-if="avatarUrl" :src="avatarUrl" cover/>
-          <span v-else class="text-caption font-weight-bold text-white">{{ userInitials }}</span>
-        </v-avatar>
+        <UserAvatar :src="avatarUrl || null" :name="displayName" size="36"/>
       </v-btn>
     </template>
 
     <v-card class="glass-card user-menu" elevation="0" min-width="240">
       <div class="px-4 pt-4 pb-3 d-flex align-center ga-3">
-        <v-avatar color="primary" size="48">
-          <v-img v-if="avatarUrl" :src="avatarUrl" cover/>
-          <span v-else class="text-body-2 font-weight-bold text-white">{{ userInitials }}</span>
-        </v-avatar>
+        <UserAvatar :src="avatarUrl || null" :name="displayName" size="48"/>
         <div class="overflow-hidden">
           <div class="font-weight-bold text-body-2 text-truncate">{{ nickname || profileUsername || user.username }}</div>
           <div class="text-caption text-medium-emphasis text-truncate">@{{ profileUsername || user.username }}</div>

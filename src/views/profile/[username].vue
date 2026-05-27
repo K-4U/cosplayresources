@@ -7,6 +7,9 @@ import {useI18n} from 'vue-i18n'
 import {useData} from '../../composables/useData'
 import {useAuth} from '../../modules/auth/composables/useAuth'
 import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
+import CenteredSpinner from '../../components/CenteredSpinner.vue'
+import EmptyState from '../../components/EmptyState.vue'
+import ProfileInfoCard from '../../modules/profile/components/ProfileInfoCard.vue'
 
 interface SocialLinks {
   instagram?: string
@@ -50,23 +53,6 @@ const breadcrumbs = computed(() => [
   {title: usernameLabel.value || t('publicProfile.title'), disabled: true}
 ])
 
-const avatarInitials = computed(() => {
-  const source = profile.value?.nickname || routeUsername.value
-  const parts = source
-      .split(/\s+/)
-      .map((part: string) => part.trim())
-      .filter(Boolean)
-
-  if (parts.length === 0) {
-    return '??'
-  }
-
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase()
-  }
-
-  return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase()
-})
 
 function parseSocialLinks(value: unknown): SocialLinks {
   if (!value) {
@@ -220,83 +206,28 @@ onMounted(() => {
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div v-if="profileLoading" class="d-flex justify-center py-12">
-      <v-progress-circular color="primary" indeterminate size="56"></v-progress-circular>
-    </div>
+    <CenteredSpinner v-if="profileLoading" :size="56"/>
 
     <v-alert v-else-if="loadError" type="error" variant="tonal">
       {{ loadError }}
     </v-alert>
 
-    <v-card v-else-if="profileNotFound" class="glass-card text-center pa-12" elevation="0">
-      <v-icon color="grey" size="64">mdi-account-search</v-icon>
-      <div class="text-h5 font-weight-bold mt-4">{{ t('publicProfile.notFoundTitle') }}</div>
-      <p class="text-medium-emphasis mt-2 mb-0">{{ t('publicProfile.notFoundText') }}</p>
+    <v-card v-else-if="profileNotFound" class="glass-card" elevation="0">
+      <EmptyState icon="mdi-account-search" :title="t('publicProfile.notFoundTitle')" :text="t('publicProfile.notFoundText')"/>
     </v-card>
 
     <v-row v-else-if="profile" class="align-start">
       <v-col cols="12" md="4">
-        <v-card class="glass-card" elevation="0">
-          <v-card-text class="pa-6">
-            <div class="d-flex flex-column align-center text-center">
-              <v-avatar color="primary" size="96">
-                <v-img v-if="profilePicUrl" :alt="displayName" :src="profilePicUrl" cover/>
-                <span v-else class="text-h5 font-weight-bold text-white">{{ avatarInitials }}</span>
-              </v-avatar>
-              <h1 class="text-h4 font-weight-bold mt-4">{{ displayName }}</h1>
-              <div class="text-primary text-subtitle-1 font-weight-medium mt-1">{{ usernameLabel }}</div>
-              <v-btn
-                  v-if="isOwner"
-                  :to="`/profile/@${routeUsername}/edit`"
-                  class="mt-4"
-                  color="primary"
-                  prepend-icon="mdi-pencil"
-                  rounded="xl"
-                  variant="tonal"
-              >
-                {{ $t('publicProfile.editProfile') }}
-              </v-btn>
-            </div>
-
-            <div v-if="profile.pronouns" class="text-medium-emphasis text-body-1 text-center mt-4">
-              {{ profile.pronouns }}
-            </div>
-
-            <p v-if="profile.bio" class="text-body-1 text-medium-emphasis text-center mt-4 mb-0"
-               style="white-space: pre-wrap;">
-              {{ profile.bio }}
-            </p>
-
-            <div v-if="externalSocialLinks.length || textSocialLinks.length" class="mt-6">
-              <div class="text-subtitle-2 font-weight-bold mb-3">{{ t('publicProfile.social.title') }}</div>
-
-              <div v-if="externalSocialLinks.length" class="d-flex flex-wrap ga-2">
-                <v-btn
-                    v-for="link in externalSocialLinks"
-                    :key="link.key"
-                    :aria-label="link.label"
-                    :href="link.url"
-                    color="primary"
-                    icon
-                    rel="noopener noreferrer"
-                    target="_blank"
-                    variant="tonal"
-                >
-                  <v-icon>{{ link.icon }}</v-icon>
-                </v-btn>
-              </div>
-
-              <div v-if="textSocialLinks.length" class="d-flex flex-column ga-2 mt-4">
-                <div v-for="link in textSocialLinks" :key="link.key" class="d-flex align-center text-body-2">
-                  <v-icon class="mr-2" size="18">{{ link.icon }}</v-icon>
-                  <span class="text-medium-emphasis mr-2">{{ link.label }}:</span>
-                  <span>{{ link.value }}</span>
-                </div>
-              </div>
-            </div>
-
-          </v-card-text>
-        </v-card>
+        <ProfileInfoCard
+            :profile="profile"
+            :profile-pic-url="profilePicUrl"
+            :display-name="displayName"
+            :username-label="usernameLabel"
+            :is-owner="isOwner"
+            :route-username="routeUsername"
+            :external-links="externalSocialLinks"
+            :text-links="textSocialLinks"
+        />
       </v-col>
 
       <v-col cols="12" md="8">
@@ -335,11 +266,7 @@ onMounted(() => {
                     </v-card-actions>
                   </v-card>
                 </template>
-                <div v-else class="text-center py-12">
-                  <v-icon color="grey" size="48">mdi-lightbulb-off</v-icon>
-                  <div class="text-h6 font-weight-bold mt-4">{{ t('publicProfile.empty.tipsTitle') }}</div>
-                  <div class="text-medium-emphasis mt-2">{{ t('publicProfile.empty.tipsText') }}</div>
-                </div>
+                <EmptyState v-else icon="mdi-lightbulb-off-outline" :title="t('publicProfile.empty.tipsTitle')" :text="t('publicProfile.empty.tipsText')"/>
               </v-card-text>
             </v-window-item>
 
@@ -362,11 +289,7 @@ onMounted(() => {
                     </v-card-text>
                   </v-card>
                 </template>
-                <div v-else class="text-center py-12">
-                  <v-icon color="grey" size="48">mdi-store-off</v-icon>
-                  <div class="text-h6 font-weight-bold mt-4">{{ t('publicProfile.empty.storesTitle') }}</div>
-                  <div class="text-medium-emphasis mt-2">{{ t('publicProfile.empty.storesText') }}</div>
-                </div>
+                <EmptyState v-else icon="mdi-store-off" :title="t('publicProfile.empty.storesTitle')" :text="t('publicProfile.empty.storesText')"/>
               </v-card-text>
             </v-window-item>
 
@@ -385,11 +308,7 @@ onMounted(() => {
                     </v-card-actions>
                   </v-card>
                 </template>
-                <div v-else class="text-center py-12">
-                  <v-icon color="grey" size="48">mdi-comment-off</v-icon>
-                  <div class="text-h6 font-weight-bold mt-4">{{ t('publicProfile.empty.commentsTitle') }}</div>
-                  <div class="text-medium-emphasis mt-2">{{ t('publicProfile.empty.commentsText') }}</div>
-                </div>
+                <EmptyState v-else icon="mdi-comment-off-outline" :title="t('publicProfile.empty.commentsTitle')" :text="t('publicProfile.empty.commentsText')"/>
               </v-card-text>
             </v-window-item>
           </v-window>

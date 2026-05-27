@@ -4,14 +4,14 @@ import {defineAsyncComponent, onMounted} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
 import {useData} from '../composables/useData';
-import {useSignupFlow} from '../modules/auth/signup/useSignupFlow';
+import {useSignupFlow} from '../modules/auth/composables/useSignupFlow';
 
-const Step1Username = defineAsyncComponent(() => import('../modules/auth/signup/steps/Step1Username.vue'));
-const Step2Email = defineAsyncComponent(() => import('../modules/auth/signup/steps/Step2Email.vue'));
-const Step3Verify = defineAsyncComponent(() => import('../modules/auth/signup/steps/Step3Verify.vue'));
-const Step4Password = defineAsyncComponent(() => import('../modules/auth/signup/steps/Step4Password.vue'));
-const Step5Identity = defineAsyncComponent(() => import('../modules/auth/signup/steps/Step5Identity.vue'));
-const Step6Avatar = defineAsyncComponent(() => import('../modules/auth/signup/steps/Step6Avatar.vue'));
+const Step1Username = defineAsyncComponent(() => import('../modules/auth/components/signup/Step1Username.vue'));
+const Step2Email = defineAsyncComponent(() => import('../modules/auth/components/signup/Step2Email.vue'));
+const Step3Verify = defineAsyncComponent(() => import('../modules/auth/components/signup/Step3Verify.vue'));
+const Step4Password = defineAsyncComponent(() => import('../modules/auth/components/signup/Step4Password.vue'));
+const Step5Identity = defineAsyncComponent(() => import('../modules/auth/components/signup/Step5Identity.vue'));
+const Step6Avatar = defineAsyncComponent(() => import('../modules/auth/components/signup/Step6Avatar.vue'));
 
 const {t} = useI18n();
 const route = useRoute();

@@ -6,6 +6,9 @@ import {useData} from '../../composables/useData'
 import {useI18n} from 'vue-i18n'
 import {useSettingsStore} from '../../stores/settings'
 import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
+import ViewModeToggle from '../../components/ViewModeToggle.vue'
+import EmptyState from '../../components/EmptyState.vue'
+import CenteredSpinner from '../../components/CenteredSpinner.vue'
 import TipGridView from '../../modules/tips/components/TipGridView.vue'
 import TipListView from '../../modules/tips/components/TipListView.vue'
 
@@ -48,17 +51,7 @@ onMounted(fetchTips)
         <v-spacer></v-spacer>
 
         <!-- View toggle -->
-        <v-btn-toggle
-            v-model="settings.tipsViewMode"
-            color="primary"
-            density="compact"
-            mandatory
-            rounded="lg"
-            variant="outlined"
-        >
-          <v-btn icon="mdi-view-grid" size="small" value="grid"></v-btn>
-          <v-btn icon="mdi-view-list" size="small" value="list"></v-btn>
-        </v-btn-toggle>
+        <ViewModeToggle v-model="settings.tipsViewMode"/>
 
         <v-btn
           v-if="user"
@@ -73,8 +66,8 @@ onMounted(fetchTips)
         </v-btn>
       </v-col>
 
-      <v-col v-if="loading" cols="12" class="text-center pa-12">
-        <v-progress-circular indeterminate color="primary"></v-progress-circular>
+      <v-col v-if="loading" cols="12">
+        <CenteredSpinner/>
       </v-col>
 
       <v-col v-else-if="tips.length > 0" cols="12">
@@ -82,9 +75,11 @@ onMounted(fetchTips)
         <TipListView v-else :tips="tips"/>
       </v-col>
 
-      <v-col v-else cols="12" class="text-center pa-12">
-        <v-icon size="64" color="grey">mdi-lightbulb-off</v-icon>
-        <p class="mt-4">{{ t('tips.noTips') }}</p>
+      <v-col v-else cols="12">
+        <EmptyState
+            icon="mdi-lightbulb-off-outline"
+            :title="t('tips.noTips')"
+        />
       </v-col>
     </v-row>
   </v-container>

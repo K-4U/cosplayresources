@@ -85,7 +85,50 @@ toast.promise(myPromise, {loading: '...', success: 'Done', error: 'Failed'})
 // toast.debug(isAdmin, promise, msgs) — only shows toast if condition is true
 ```
 
-## Key Conventions
+## Component-First Development
+
+**Always extract UI into components aggressively.** Before writing any template code in a view, ask: "Does this pattern already exist as a component, or should it be one?"
+
+Rules:
+- Any pattern that appears **more than once** anywhere in the codebase **must** be a component.
+- Any self-contained UI block longer than ~20 lines should be a component even if used once.
+- **Global components** (used across features, no user/auth context) → `src/components/`
+- **Feature components** (used within one feature) → `src/modules/<feature>/components/`
+- **User/auth components** (`UserAvatar`, `UserMenu`) → `src/modules/auth/components/`
+- **Never** inline the same loading spinner, empty state, avatar+initials logic, section card header, or confirmation dialog — use the shared components below.
+
+### Available shared components (`src/components/`)
+
+| Component | Purpose | Key props |
+|---|---|---|
+| `SectionCard` | Glass card with icon + title header | `icon`, `title` |
+| `SelectableOptionCard` | Hoverable glass card with active border | `selected`, `icon`, `title`, `subtitle?` |
+| `ViewModeToggle` | Grid / list btn-toggle | `v-model` |
+| `EmptyState` | Centered icon + title + body text | `icon`, `title`, `text?`, `actionLabel?`, `actionTo?` |
+| `CenteredSpinner` | Full-height loading spinner | `size?`, `color?` |
+| `ConfirmDialog` | Destructive-action confirmation dialog | `message`, `loading?`, activator slot |
+| `AppBreadcrumbs` | Page breadcrumb trail | `items` |
+| `MaintenancePage` | Full-screen maintenance overlay | — |
+
+### Available auth/user components (`src/modules/auth/components/`)
+
+| Component | Purpose | Key props |
+|---|---|---|
+| `UserAvatar` | Avatar with initials fallback | `src?`, `name?`, `size?`, `color?` |
+| `UserMenu` | User dropdown menu with settings | `user`, `nickname`, `profileUsername`, `avatarUrl`, `isDark` |
+| `TurnstileWidget` | Cloudflare Turnstile CAPTCHA | `siteKey` |
+
+### Available profile components (`src/modules/profile/components/`)
+
+| Component | Purpose | Key props |
+|---|---|---|
+| `ProfileInfoCard` | Full left-sidebar profile card | `profile`, `profilePicUrl`, `displayName`, `usernameLabel`, `isOwner`, `routeUsername`, `externalLinks`, `textLinks` |
+| `ProfileSocialLinks` | Social links display (icons + text) | `externalLinks`, `textLinks` |
+
+### Signup step components (`src/modules/auth/components/signup/`)
+
+`Step1Username`, `Step2Email`, `Step3Verify`, `Step4Password`, `Step5Identity`, `Step6Avatar` — used exclusively in `src/views/signup.vue`.
+
 
 - **Never use Amplify CLI v1** commands (`amplify push`, `amplify add`, `aws-exports.js`). Amplify Gen 2 is code-first
   only.

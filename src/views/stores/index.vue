@@ -6,6 +6,9 @@ import {useData} from '../../composables/useData'
 import {useI18n} from 'vue-i18n'
 import {useSettingsStore} from '../../stores/settings'
 import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
+import ViewModeToggle from '../../components/ViewModeToggle.vue'
+import EmptyState from '../../components/EmptyState.vue'
+import CenteredSpinner from '../../components/CenteredSpinner.vue'
 import StoreGridView from '../../modules/resources/components/StoreGridView.vue'
 import StoreListView from '../../modules/resources/components/StoreListView.vue'
 
@@ -107,17 +110,7 @@ onBeforeUnmount(() => {
             <v-spacer></v-spacer>
 
             <!-- View mode toggle -->
-            <v-btn-toggle
-                v-model="settings.storesViewMode"
-                color="primary"
-                density="compact"
-                mandatory
-                rounded="lg"
-                variant="outlined"
-            >
-              <v-btn icon="mdi-view-grid" size="small" value="grid"></v-btn>
-              <v-btn icon="mdi-view-list" size="small" value="list"></v-btn>
-            </v-btn-toggle>
+            <ViewModeToggle v-model="settings.storesViewMode"/>
 
             <v-btn
               v-if="user"
@@ -133,15 +126,16 @@ onBeforeUnmount(() => {
             </v-btn>
           </v-card-title>
 
-          <v-container v-if="resources.length > 0" class="pa-6">
+          <CenteredSpinner v-if="resourcesLoading"/>
+          <template v-else-if="resources.length > 0">
             <StoreGridView v-if="settings.storesViewMode === 'grid'" :stores="resources"/>
             <StoreListView v-else :stores="resources"/>
-          </v-container>
-
-          <v-card-text v-else-if="!resourcesLoading && selectedCategory" class="text-center py-12">
-            <v-icon size="64" color="grey-lighten-1">mdi-folder-open</v-icon>
-            <p class="mt-4">{{ t('stores.noResources') }}</p>
-          </v-card-text>
+          </template>
+          <EmptyState
+              v-else-if="selectedCategory"
+              icon="mdi-folder-open-outline"
+              :title="t('stores.noResources')"
+          />
         </v-card>
       </v-col>
     </v-row>
