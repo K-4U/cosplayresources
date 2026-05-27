@@ -8,6 +8,8 @@ import {useToastStore} from '../../../stores/toast'
 import {useData} from '../../../composables/useData'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '../../../components/AppBreadcrumbs.vue'
+import BioEditor from '../../../modules/profile/components/BioEditor.vue'
+import UserAvatar from '../../../modules/auth/components/UserAvatar.vue'
 
 interface SocialLinks {
   instagram: string
@@ -24,7 +26,7 @@ const socialPlatformConfig = [
   {key: 'tiktok', labelKey: 'profile.fieldTikTok', icon: 'mdi-music-note', prefix: 'tiktok.com/@'},
   {key: 'bluesky', labelKey: 'profile.fieldBluesky', icon: 'mdi-butterfly', prefix: ''},
   {key: 'mastodon', labelKey: 'profile.fieldMastodon', icon: 'mdi-mastodon', prefix: ''},
-  {key: 'discord', labelKey: 'profile.fieldDiscord', icon: 'mdi-discord', prefix: ''}
+  {key: 'discord', labelKey: 'profile.fieldDiscord', icon: 'mdi-message-text', prefix: ''}
 ] as const satisfies Array<{
   key: keyof SocialLinks
   labelKey: string
@@ -74,15 +76,8 @@ const breadcrumbs = computed(() => [
 ])
 
 const avatarLabel = computed(() => form.nickname || form.username || 'Profile')
-const avatarInitials = computed(() => {
-  const source = avatarLabel.value.trim()
-  if (!source) return 'CR'
-  const parts = source.split(/\s+/).filter(Boolean)
-  if (parts.length === 1) return parts[0].replace(/^@/, '').slice(0, 2).toUpperCase()
-  return parts.slice(0, 2).map(part => part[0]).join('').toUpperCase()
-})
 const avatarColor = computed(() => {
-  const source = avatarLabel.value || 'profile'
+  const source = form.username || 'profile'
   const hash = [...source].reduce((total, character) => total + character.charCodeAt(0), 0)
   return avatarPalette[hash % avatarPalette.length]
 })
@@ -254,7 +249,6 @@ async function onFileChange(event: Event) {
     form.profilePic = path
     uploadProgress.value = 100
     await refreshProfilePic(path)
-    await persistProfile({profilePic: path})
     toast.success(t('profile.avatarSuccess'))
   } catch (err) {
     console.error('Upload error:', err)
@@ -281,8 +275,8 @@ onMounted(fetchProfile)
       <v-col cols="12" lg="10" xl="8">
         <v-card class="glass-card mb-6" elevation="0">
           <v-card-text class="pa-6 pa-md-8">
-            <v-row class="align-center" dense>
-              <v-col class="text-center" cols="12" md="4">
+            <v-row class="align-start" dense>
+              <v-col class="text-center pt-4" cols="12" md="4">
                 <input
                     ref="fileInput"
                     accept="image/*"
@@ -292,9 +286,7 @@ onMounted(fetchProfile)
                 />
 
                 <div class="avatar-uploader mx-auto" @click="openFilePicker">
-                  <v-avatar :color="avatarColor" :image="profilePicUrl || undefined" size="120">
-                    <span v-if="!profilePicUrl" class="text-h4 font-weight-bold text-white">{{ avatarInitials }}</span>
-                  </v-avatar>
+                  <UserAvatar :src="profilePicUrl || null" :name="avatarLabel" :color="avatarColor" size="120"/>
                   <div class="avatar-overlay">
                     <v-progress-circular v-if="uploadingAvatar" color="white" indeterminate size="36" width="3"/>
                     <v-icon v-else color="white" size="30">mdi-camera</v-icon>
@@ -303,7 +295,6 @@ onMounted(fetchProfile)
 
                 <div class="text-subtitle-1 font-weight-medium mt-4">{{ avatarLabel }}</div>
                 <div class="text-body-2 text-medium-emphasis">@{{ form.username || 'username' }}</div>
-                <div class="text-caption text-medium-emphasis mt-2">{{ t('profile.changeAvatar') }}</div>
 
                 <v-progress-linear
                     v-if="uploadingAvatar || uploadProgress > 0"
@@ -353,15 +344,10 @@ onMounted(fetchProfile)
                   </v-col>
 
                   <v-col cols="12">
-                    <v-textarea
+                    <BioEditor
                         v-model="form.bio"
                         :disabled="loading"
-                        :label="t('profile.fieldBio')"
-                        auto-grow
-                        min-rows="4"
-                        prepend-inner-icon="mdi-card-text-outline"
-                        rounded="xl"
-                        variant="outlined"
+                        :placeholder="t('profile.bioPlaceholder')"
                     />
                   </v-col>
                 </v-row>

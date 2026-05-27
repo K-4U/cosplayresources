@@ -66,12 +66,12 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/profile/[username]': RouteRecordInfo<
-      '/profile/[username]',
+    '/profile/[username]/': RouteRecordInfo<
+      '/profile/[username]/',
       '/profile/:username',
       { username: ParamValue<true> },
       { username: ParamValue<false> },
-      | '/profile/[username]/edit'
+      | never
     >,
     '/profile/[username]/edit': RouteRecordInfo<
       '/profile/[username]/edit',
@@ -179,12 +179,11 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
-    'src/views/profile/[username].vue': {
+    'src/views/profile/[username]/index.vue': {
       routes:
-        | '/profile/[username]'
-        | '/profile/[username]/edit'
+        | '/profile/[username]/'
       views:
-        | 'default'
+        | never
     }
     'src/views/profile/[username]/edit.vue': {
       routes:

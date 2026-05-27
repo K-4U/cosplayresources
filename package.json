@@ -17,6 +17,7 @@
     "@tailwindcss/postcss": "^4.3.0",
     "autoprefixer": "^10.5.0",
     "aws-amplify": "^6.17.0",
+    "marked": "^18.0.4",
     "pinia": "^3.0.4",
     "postcss": "^8.5.15",
     "sass": "^1.85.1",

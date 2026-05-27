@@ -101,6 +101,7 @@
     "fieldLastLogin": "Last Login",
     "firstLogin": "First login",
     "fieldBio": "Bio",
+    "bioPlaceholder": "Tell us something about yourself!",
     "socialMedia": "Social Media",
     "socialMediaHint": "Add your social media handles to let others find you",
     "fieldInstagram": "Instagram",
@@ -149,6 +150,8 @@
       "viewTip": "View tip",
       "viewStore": "View store"
     },
+    "commentOn": "Comment on",
+    "aStore": "a store",
     "empty": {
       "tipsTitle": "No tips yet",
       "tipsText": "This user hasn't shared any tips yet.",
