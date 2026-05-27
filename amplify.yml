@@ -4,8 +4,13 @@ frontend:
     preBuild:
       commands:
         - npm ci
-        # Inject public Turnstile site key from SSM into the Vite build
-        - export VITE_TURNSTILE_SITE_KEY=$(aws ssm get-parameter --name /turnstile/SITE_KEY --query Parameter.Value --output text)
+        # Inject public Turnstile site key: real key on main, test key on all other branches/sandboxes
+        - |
+          if [ "$AWS_BRANCH" = "main" ]; then
+            export VITE_TURNSTILE_SITE_KEY=$(aws ssm get-parameter --name /turnstile/SITE_KEY --query Parameter.Value --output text)
+          else
+            export VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+          fi
         # Map Amplify console env var to Vite-accessible prefix
         - export VITE_MAINTENANCE_MODE=$MAINTENANCE_MODE
     build:

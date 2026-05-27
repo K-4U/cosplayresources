@@ -4,7 +4,12 @@ import {GetParameterCommand, SSMClient} from '@aws-sdk/client-ssm';
 const ssm = new SSMClient({});
 let cachedSecretKey: string | undefined;
 
+const TURNSTILE_TEST_SECRET = '1x0000000000000000000000000000000AA';
+
 async function getSecretKey(): Promise<string> {
+    if (process.env.TURNSTILE_USE_REAL_KEY !== 'true') {
+        return TURNSTILE_TEST_SECRET;
+    }
     if (cachedSecretKey) return cachedSecretKey;
     const result = await ssm.send(new GetParameterCommand({
         Name: '/turnstile/SECRET_KEY',

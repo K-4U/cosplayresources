@@ -17,6 +17,7 @@
     "addedBy": "Added by",
     "postedOn": "Posted on",
     "noDescription": "No description provided.",
+    "orContinueWith": "or continue with",
     "appTitle": "Cosplay Resources"
   },
   "home": {
@@ -162,8 +163,21 @@
     "alreadySignedIn": "You are already signed in!",
     "goHome": "Go Home",
     "login": {
+      "subtitle": "Sign in to your account",
+      "welcomeSubtitle": "Your account is ready 🎉",
+      "welcomeAlert": "Welcome aboard! Sign in to get started.",
+      "usernameOrEmail": "Username or email",
+      "password": "Password",
+      "signIn": "Sign in",
       "noAccount": "New here?",
-      "signUpLink": "Create an account"
+      "signUpLink": "Create an account",
+      "errorGeneric": "Something went wrong. Please try again.",
+      "continueWith": {
+        "google": "Continue with Google",
+        "facebook": "Continue with Facebook",
+        "sign_in_with_apple": "Continue with Apple",
+        "login_with_amazon": "Continue with Amazon"
+      }
     },
     "signup": {
       "subtitle": "Join the cosplay community",

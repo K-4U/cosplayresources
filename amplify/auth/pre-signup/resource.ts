@@ -9,6 +9,10 @@ export const preSignUp: AmplifyModule<FunctionResource> = {
     resource: defineFunction({
         name: 'pre-signup',
         resourceGroupName: 'auth',
+        // AWS_BRANCH is set by Amplify CI; undefined means local sandbox
+        environment: {
+            TURNSTILE_USE_REAL_KEY: process.env.AWS_BRANCH === 'main' ? 'true' : 'false',
+        },
     }),
     postInit(backend) {
         backend.preSignUp.resources.lambda.addToRolePolicy(

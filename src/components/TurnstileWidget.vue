@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {onBeforeUnmount, onMounted, ref} from 'vue';
+import {onBeforeUnmount, onMounted, ref, watch} from 'vue';
 import {useTheme} from 'vuetify';
 
 const props = defineProps<{
@@ -40,14 +40,30 @@ function loadScript(): Promise<void> {
   });
 }
 
-onMounted(async () => {
-  await loadScript();
+function renderWidget() {
+  if (!container.value || !(window as any).turnstile) return;
+  if (widgetId !== undefined) {
+    (window as any).turnstile.remove(widgetId);
+    // Any previously issued token is now invalid
+    emit('expired');
+  }
   widgetId = (window as any).turnstile.render(container.value, {
     sitekey: props.siteKey,
     theme: theme.global.current.value.dark ? 'dark' : 'light',
+    appearance: 'interaction-only',
     callback: (token: string) => emit('token', token),
     'expired-callback': () => emit('expired'),
   });
+}
+
+onMounted(async () => {
+  await loadScript();
+  renderWidget();
+});
+
+// Re-render with the correct theme whenever the user switches dark/light mode
+watch(() => theme.global.current.value.dark, () => {
+  if (widgetId !== undefined) renderWidget();
 });
 
 onBeforeUnmount(() => {

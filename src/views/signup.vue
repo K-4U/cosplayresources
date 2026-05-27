@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {getCurrentUser} from 'aws-amplify/auth';
+import {getCurrentUser, signOut} from 'aws-amplify/auth';
 import {defineAsyncComponent, onMounted} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
@@ -61,7 +61,8 @@ function onEnterKey(e: KeyboardEvent) {
 async function handleFinish(skipCustomAvatar = false) {
   const isComplete = await finishSetup(skipCustomAvatar);
   if (isComplete) {
-    await router.push('/');
+    await signOut();
+    await router.push('/login?welcome=1');
   }
 }
 

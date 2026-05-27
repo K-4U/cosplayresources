@@ -54,11 +54,6 @@ const emailHint = computed(() => {
         @expired="emit('update:turnstileToken', '')"
         @token="emit('update:turnstileToken', $event)"
     />
-
-    <div v-if="turnstileToken" class="d-flex align-center justify-center ga-1 mt-3 text-caption text-success">
-      <v-icon icon="mdi-shield-check" size="14"/>
-      {{ t('auth.signup.captchaVerified') }}
-    </div>
   </div>
 </template>
 
