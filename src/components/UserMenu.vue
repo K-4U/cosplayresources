@@ -5,6 +5,7 @@ import type {AuthUser} from '../modules/auth/composables/useAuth'
 
 const props = defineProps<{
   user: AuthUser
+  nickname: string | null | undefined
   profileUsername: string | null | undefined
   avatarUrl: string
   isDark: boolean
@@ -19,8 +20,8 @@ const {t} = useI18n()
 const menuOpen = ref(false)
 
 const userInitials = computed(() => {
-  const name = props.user?.nickname || props.user?.username || ''
-  return name.slice(0, 2).toUpperCase()
+  const name = props.nickname || props.profileUsername || props.user?.username || ''
+  return name.replace(/^@/, '').slice(0, 2).toUpperCase()
 })
 
 const profileLink = computed(() =>
@@ -51,14 +52,14 @@ const profileLink = computed(() =>
     </template>
 
     <v-card class="glass-card user-menu" elevation="0" min-width="240">
-      <div class="pa-4 d-flex align-center gap-3">
-        <v-avatar color="primary" size="44">
+      <div class="px-4 pt-4 pb-3 d-flex align-center ga-3">
+        <v-avatar color="primary" size="48">
           <v-img v-if="avatarUrl" :src="avatarUrl" cover/>
           <span v-else class="text-body-2 font-weight-bold text-white">{{ userInitials }}</span>
         </v-avatar>
-        <div>
-          <div class="font-weight-bold text-body-2">{{ user.nickname || user.username }}</div>
-          <div v-if="profileUsername" class="text-caption text-medium-emphasis">@{{ profileUsername }}</div>
+        <div class="overflow-hidden">
+          <div class="font-weight-bold text-body-2 text-truncate">{{ nickname || profileUsername || user.username }}</div>
+          <div class="text-caption text-medium-emphasis text-truncate">@{{ profileUsername || user.username }}</div>
         </div>
       </div>
       <v-divider></v-divider>

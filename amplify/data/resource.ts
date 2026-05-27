@@ -6,7 +6,7 @@ const schema = a.schema({
   Profile: a.model({
     userId: a.string().required(),
     username: a.string(),          // Read-only copy of the Cognito username for public lookup queries
-    name: a.string(),
+    nickname: a.string(),
     pronouns: a.string(),
     bio: a.string(),
     socialLinks: a.json(),         // { instagram, facebook, tiktok, bluesky, mastodon, discord }

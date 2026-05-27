@@ -28,7 +28,7 @@ const {
   verificationCode,
   password,
   confirmPassword,
-  cosplayName,
+  nickname,
   pronouns,
   customAvatarFile,
   defaultAvatarPreview,
@@ -152,9 +152,9 @@ onMounted(async () => {
           <v-stepper-window-item :value="5">
             <Suspense>
               <Step5Identity
-                  :cosplay-name="cosplayName"
+                  :nickname="nickname"
                   :pronouns="pronouns"
-                  @update:cosplayName="cosplayName = $event"
+                  @update:nickname="nickname = $event"
                   @update:pronouns="pronouns = $event"
               />
             </Suspense>

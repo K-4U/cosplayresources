@@ -59,7 +59,7 @@ const pronounOptions = computed(() => tm('profile.pronounOptions') as string[])
 
 const form = reactive({
   username: '',
-  name: '',
+  nickname: '',
   pronouns: '',
   bio: '',
   profilePic: ''
@@ -73,7 +73,7 @@ const breadcrumbs = computed(() => [
   {title: t('profile.editBreadcrumb'), disabled: true}
 ])
 
-const avatarLabel = computed(() => form.name || form.username || 'Profile')
+const avatarLabel = computed(() => form.nickname || form.username || 'Profile')
 const avatarInitials = computed(() => {
   const source = avatarLabel.value.trim()
   if (!source) return 'CR'
@@ -93,7 +93,7 @@ function createEmptySocialLinks(): SocialLinks {
 
 function resetForm() {
   form.username = ''
-  form.name = ''
+  form.nickname = ''
   form.pronouns = ''
   form.bio = ''
   form.profilePic = ''
@@ -134,7 +134,7 @@ function serializedSocialLinks() {
 function buildProfilePayload(overrides: Partial<Record<'profilePic', string>> = {}) {
   return {
     userId: currentUserId.value,
-    name: form.name.trim(),
+    nickname: form.nickname.trim(),
     pronouns: form.pronouns,
     bio: form.bio.trim(),
     socialLinks: serializedSocialLinks(),
@@ -177,7 +177,7 @@ async function fetchProfile() {
 
     hasProfile.value = true
     form.username = data.username ?? ''
-    form.name = data.name ?? ''
+      form.nickname = data.nickname ?? ''
     form.pronouns = data.pronouns ?? ''
     form.bio = data.bio ?? ''
     form.profilePic = data.profilePic ?? ''
@@ -331,9 +331,9 @@ onMounted(fetchProfile)
 
                   <v-col cols="12" sm="6">
                     <v-text-field
-                        v-model="form.name"
+                       v-model="form.nickname"
                         :disabled="loading"
-                        :label="t('profile.fieldName')"
+                       :label="t('profile.fieldNickname')"
                         prepend-inner-icon="mdi-account-outline"
                         rounded="xl"
                         variant="outlined"

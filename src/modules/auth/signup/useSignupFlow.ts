@@ -72,7 +72,7 @@ export function useSignupFlow() {
     const confirmPassword = ref('');
     const passwordsMatch = computed(() => password.value === confirmPassword.value);
 
-    const cosplayName = ref('');
+    const nickname = ref('');
     const pronouns = ref('');
 
     const customAvatarFile = ref<File | null>(null);
@@ -85,7 +85,7 @@ export function useSignupFlow() {
         if (step.value === 2) return emailPattern.test(email.value.trim()) && !!turnstileToken.value;
         if (step.value === 3) return verificationCode.value.length === 6;
         if (step.value === 4) return password.value.length >= 8 && passwordsMatch.value;
-        if (step.value === 5) return !!cosplayName.value.trim() && !!pronouns.value;
+        if (step.value === 5) return !!nickname.value.trim() && !!pronouns.value;
         return step.value === 6;
 
     });
@@ -192,7 +192,7 @@ export function useSignupFlow() {
                 userAttributes: {'custom:passwordSetAt': new Date().toISOString()},
             });
             // Prefill cosplay name with their username as a starting point
-            if (!cosplayName.value) cosplayName.value = normalizedUsername.value;
+            if (!nickname.value) nickname.value = normalizedUsername.value;
             step.value = 5;
         } catch (err: any) {
             error.value = err.message || t('auth.signup.errorGeneric');
@@ -236,7 +236,7 @@ export function useSignupFlow() {
             await authClient.models.Profile.create({
                 userId,
                 username: normalizedUsername.value,
-                name: cosplayName.value.trim(),
+                nickname: nickname.value.trim(),
                 pronouns: pronouns.value,
                 profilePic: profilePicPath,
             });
@@ -295,7 +295,7 @@ export function useSignupFlow() {
         verificationCode,
         password,
         confirmPassword,
-        cosplayName,
+        nickname,
         pronouns,
         customAvatarFile,
         defaultAvatarPreview,

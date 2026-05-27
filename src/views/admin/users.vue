@@ -49,7 +49,7 @@ onMounted(fetchUsers)
             </thead>
             <tbody>
             <tr v-for="user in users" :key="user.userId">
-                <td>{{ user.name }}</td>
+                <td>{{ user.nickname }}</td>
                 <td>{{ user.pronouns }}</td>
                 <td>
                   <v-btn :title="t('admin.users.banUser')" color="error" icon="mdi-block-helper" variant="text"></v-btn>

@@ -85,7 +85,7 @@ onMounted(fetchTip)
             <div v-if="tipOwnerProfile" class="d-flex align-center">
               <v-icon size="small" class="mr-2">mdi-account</v-icon>
               {{ t('common.addedBy') }} <span class="text-primary font-weight-bold ml-1">{{
-                tipOwnerProfile.name
+                tipOwnerProfile.nickname
               }}</span>
             </div>
           </v-card-subtitle>

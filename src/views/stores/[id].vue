@@ -141,7 +141,7 @@ onMounted(fetchData)
             </div>
 
             <div v-if="storeOwnerProfile" class="text-subtitle-1 text-medium-emphasis mb-4">
-              {{ t('common.addedBy') }} <span class="text-primary font-weight-bold">{{ storeOwnerProfile.name }}</span>
+              {{ t('common.addedBy') }} <span class="text-primary font-weight-bold">{{ storeOwnerProfile.nickname }}</span>
             </div>
 
             <a :href="store.url || undefined" class="text-h6 text-primary text-decoration-none d-flex align-center mb-6"
@@ -215,9 +215,9 @@ onMounted(fetchData)
               >
                 <div class="d-flex align-center mb-2">
                   <v-avatar size="32" color="primary" variant="tonal" class="mr-2">
-                    <span class="text-caption">{{ comment.profile?.name?.[0] || '?' }}</span>
+                    <span class="text-caption">{{ comment.profile?.nickname?.[0] || '?' }}</span>
                   </v-avatar>
-                  <span class="font-weight-bold">{{ comment.profile?.name || 'Anonymous' }}</span>
+                  <span class="font-weight-bold">{{ comment.profile?.nickname || 'Anonymous' }}</span>
                   <v-spacer></v-spacer>
                   <span class="text-caption text-medium-emphasis">
                     {{ new Date(comment.createdAt).toLocaleString('en-GB') }}

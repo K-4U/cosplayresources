@@ -40,7 +40,7 @@ const routeUsername = computed(() => {
   return username.replace(/^@+/, '')
 })
 const usernameLabel = computed(() => routeUsername.value ? `@${routeUsername.value}` : '')
-const displayName = computed(() => profile.value?.name || routeUsername.value)
+const displayName = computed(() => profile.value?.nickname || routeUsername.value)
 const isOwner = computed(() =>
     !!currentUserProfile.value?.username &&
     currentUserProfile.value.username === routeUsername.value
@@ -51,7 +51,7 @@ const breadcrumbs = computed(() => [
 ])
 
 const avatarInitials = computed(() => {
-  const source = profile.value?.name || routeUsername.value
+  const source = profile.value?.nickname || routeUsername.value
   const parts = source
       .split(/\s+/)
       .map((part: string) => part.trim())

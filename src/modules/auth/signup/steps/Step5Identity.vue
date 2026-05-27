@@ -3,12 +3,12 @@ import {computed, onMounted, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
 
 defineProps<{
-  cosplayName: string;
+  nickname: string;
   pronouns: string;
 }>();
 
 const emit = defineEmits<{
-  'update:cosplayName': [value: string];
+  'update:nickname': [value: string];
   'update:pronouns': [value: string];
 }>();
 
@@ -28,13 +28,13 @@ onMounted(() => fieldRef.value?.focus());
 
     <v-text-field
         ref="fieldRef"
-        :label="t('auth.signupWizard.nameLabel')"
-        :model-value="cosplayName"
+        :label="t('auth.signupWizard.nicknameLabel')"
+        :model-value="nickname"
         class="mb-4"
         prepend-inner-icon="mdi-account-edit-outline"
         rounded="xl"
         variant="outlined"
-        @update:model-value="emit('update:cosplayName', String($event ?? ''))"
+        @update:model-value="emit('update:nickname', String($event ?? ''))"
     />
 
     <v-select

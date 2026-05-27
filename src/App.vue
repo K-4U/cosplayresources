@@ -268,6 +268,7 @@ onMounted(async () => {
               v-if="user"
               :avatar-url="avatarUrl"
               :is-dark="isDark"
+              :nickname="profile?.nickname"
               :profile-username="profile?.username"
               :user="user"
               @toggle-dark-mode="toggleDarkMode"

@@ -7,7 +7,6 @@ import {useData} from '../../../composables/useData'
 export interface AuthUser {
   userId: string
   username: string
-  nickname?: string
   pronouns?: string
   lastSeen?: string
   email?: string
@@ -32,7 +31,6 @@ export function useAuth() {
 
       user.value = {
         ...currentUser,
-        nickname: attributes.nickname,
         pronouns: attributes['custom:pronouns'],
         lastSeen: attributes['custom:lastSeen'],
         email: attributes.email

@@ -8,13 +8,15 @@
 // Make sure to add this file to your tsconfig.json file as an "includes" or "files" entry.
 
 import type {
+  RouteRecordInfo,
   ParamValue,
   ParamValueOneOrMore,
   ParamValueZeroOrMore,
   ParamValueZeroOrOne,
-  RouteRecordInfo,
 } from 'vue-router'
-import type {_ExtractParamParserType,} from 'vue-router/experimental'
+import type {
+  _ExtractParamParserType,
+} from 'vue-router/experimental'
 
 declare module 'vue-router' {
   interface TypesConfig {
@@ -65,50 +67,50 @@ declare module 'vue-router/auto-routes' {
       | never
     >,
     '/profile/[username]': RouteRecordInfo<
-        '/profile/[username]',
-        '/profile/:username',
-        { username: ParamValue<true> },
-        { username: ParamValue<false> },
-        | '/profile/[username]/edit'
+      '/profile/[username]',
+      '/profile/:username',
+      { username: ParamValue<true> },
+      { username: ParamValue<false> },
+      | '/profile/[username]/edit'
     >,
     '/profile/[username]/edit': RouteRecordInfo<
-        '/profile/[username]/edit',
-        '/profile/:username/edit',
-        { username: ParamValue<true> },
-        { username: ParamValue<false> },
-        | never
+      '/profile/[username]/edit',
+      '/profile/:username/edit',
+      { username: ParamValue<true> },
+      { username: ParamValue<false> },
+      | never
     >,
     '/settings': RouteRecordInfo<
-        '/settings',
-        '/settings',
-        Record<never, never>,
-        Record<never, never>,
-        | never
+      '/settings',
+      '/settings',
+      Record<never, never>,
+      Record<never, never>,
+      | never
     >,
     '/signup': RouteRecordInfo<
-        '/signup',
-        '/signup',
+      '/signup',
+      '/signup',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     '/stores/': RouteRecordInfo<
-        '/stores/',
-        '/stores',
+      '/stores/',
+      '/stores',
       Record<never, never>,
       Record<never, never>,
       | never
     >,
     '/stores/[id]': RouteRecordInfo<
-        '/stores/[id]',
-        '/stores/:id',
+      '/stores/[id]',
+      '/stores/:id',
       { id: ParamValue<true> },
       { id: ParamValue<false> },
       | never
     >,
     '/stores/add': RouteRecordInfo<
-        '/stores/add',
-        '/stores/add',
+      '/stores/add',
+      '/stores/add',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -179,44 +181,44 @@ declare module 'vue-router/auto-routes' {
     }
     'src/views/profile/[username].vue': {
       routes:
-          | '/profile/[username]'
-          | '/profile/[username]/edit'
+        | '/profile/[username]'
+        | '/profile/[username]/edit'
       views:
-          | 'default'
+        | 'default'
     }
     'src/views/profile/[username]/edit.vue': {
       routes:
-          | '/profile/[username]/edit'
+        | '/profile/[username]/edit'
       views:
-          | never
+        | never
     }
     'src/views/settings.vue': {
       routes:
-          | '/settings'
+        | '/settings'
       views:
-          | never
+        | never
     }
     'src/views/signup.vue': {
       routes:
-          | '/signup'
+        | '/signup'
       views:
         | never
     }
     'src/views/stores/index.vue': {
       routes:
-          | '/stores/'
+        | '/stores/'
       views:
         | never
     }
     'src/views/stores/[id].vue': {
       routes:
-          | '/stores/[id]'
+        | '/stores/[id]'
       views:
         | never
     }
     'src/views/stores/add.vue': {
       routes:
-          | '/stores/add'
+        | '/stores/add'
       views:
         | never
     }
