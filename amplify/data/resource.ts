@@ -14,7 +14,7 @@ const schema = a.schema({
     owner: a.string(),
   }).identifier(['userId']).authorization(allow => [
     allow.publicApiKey().to(['read']),
-    allow.owner().to(['read', 'update']),
+    allow.ownerDefinedIn('userId').identityClaim('sub').to(['read', 'update']),
     allow.authenticated().to(['read', 'create']),
     allow.group('Admin'),
   ]),
