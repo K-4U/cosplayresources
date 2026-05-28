@@ -21,7 +21,6 @@
     "appTitle": "Cosplay Resources"
   },
   "home": {
-    "tagline": "Trusted by 5,000+ Cosplayers",
     "heroTitle": "Elevate Your",
     "heroHighlight": "Cosplay",
     "heroSubtitle": "Your centralised hub for tools, materials, and community wisdom. Find everything you need for your next masterpiece.",
@@ -35,7 +34,18 @@
     "featureTipsCta": "Read guides",
     "featureCommunityTitle": "Community Driven",
     "featureCommunityDesc": "Voted and reviewed by cosplayers like you to ensure the best quality information.",
-    "featureCommunityCta": "Join community"
+    "featureCommunityCta": "Join community",
+    "dashboard": {
+      "title": "Welcome back!",
+      "subtitle": "Here's what's been happening lately.",
+      "recentStores": "Recent Stores",
+      "recentTips": "Recent Tips",
+      "recentComments": "Recent Comments",
+      "noStores": "No stores added yet.",
+      "noTips": "No tips shared yet.",
+      "noComments": "No comments posted yet.",
+      "onAStore": "on a store"
+    }
   },
   "stores": {
     "title": "Stores",
@@ -43,8 +53,8 @@
     "categories": "Categories",
     "noCategories": "No categories found.",
     "selectCategory": "Select a Category",
-    "addResource": "Add Resource",
-    "noResources": "No resources in this category yet.",
+    "addStore": "Add Store",
+    "noStores": "No stores in this category yet.",
     "details": "Details",
     "votes": "Votes",
     "upvote": "Upvote",

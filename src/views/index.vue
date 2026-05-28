@@ -1,82 +1,243 @@
 <script setup lang="ts">
+import {onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
+import type {Schema} from '../../amplify/data/resource'
+import {useAuth} from '../modules/auth/composables/useAuth'
+import {useData} from '../composables/useData'
 
 const {t} = useI18n()
+const {user} = useAuth()
+const client = useData()
+
+const recentStores = ref<Schema['Store']['type'][]>([])
+const recentTips = ref<Schema['Tip']['type'][]>([])
+const recentComments = ref<Schema['Comment']['type'][]>([])
+const dashboardLoading = ref(false)
+
+async function loadDashboard() {
+  dashboardLoading.value = true
+  try {
+    const [storesRes, tipsRes, commentsRes] = await Promise.all([
+      client.models.Store.list(),
+      client.models.Tip.list(),
+      client.models.Comment.list(),
+    ])
+    const byDate = (a: { createdAt?: string | null }, b: { createdAt?: string | null }) =>
+        (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
+    recentStores.value = [...storesRes.data].sort(byDate).slice(0, 5)
+    recentTips.value = [...tipsRes.data].sort(byDate).slice(0, 5)
+    recentComments.value = [...commentsRes.data].sort(byDate).slice(0, 5)
+  } finally {
+    dashboardLoading.value = false
+  }
+}
+
+onMounted(() => {
+  if (user.value) void loadDashboard()
+})
 </script>
 
 <template>
-  <div class="min-h-screen relative">
-    <v-container fluid class="pa-0 relative z-10">
-      <div class="hero-content py-16 px-4 text-center">
-        <v-container>
-          <v-chip color="primary" variant="tonal" class="mb-6 animate-fade-in" size="small">
-            {{ t('home.tagline') }}
-          </v-chip>
-          <h1 class="text-h2 font-weight-black mb-4 animate-fade-in tracking-tight">
-            {{ t('home.heroTitle') }} <span class="text-primary">{{ t('home.heroHighlight') }}</span>
-          </h1>
-          <p class="text-h6 text-medium-emphasis mb-8 mx-auto animate-fade-in-delay" style="max-width: 600px;">
-            {{ t('home.heroSubtitle') }}
-          </p>
-          <div class="d-flex justify-center flex-wrap gap-4 animate-fade-in-delay-2">
-            <v-btn class="text-none font-weight-bold mb-2 px-8" color="primary" elevation="8" rounded="xl" size="large"
-                   to="/stores">
-              {{ t('home.exploreStores') }}
-            </v-btn>
-            <v-btn variant="outlined" size="large" to="/tips" class="text-none font-weight-bold ml-sm-4 mb-2 px-8" rounded="xl">
-              {{ t('home.getTips') }}
-            </v-btn>
-          </div>
-        </v-container>
-      </div>
-    </v-container>
+  <!-- ── LOGGED-IN DASHBOARD ─────────────────────────────────────── -->
+  <template v-if="user">
+    <v-container class="py-8">
+      <h1 class="text-h4 font-weight-black mb-2">{{ t('home.dashboard.title') }}</h1>
+      <p class="text-medium-emphasis mb-8">{{ t('home.dashboard.subtitle') }}</p>
 
-    <v-container class="py-16 relative z-10">
       <v-row>
+        <!-- Recent Stores -->
         <v-col cols="12" md="4">
-          <v-card class="glass-card pa-8 h-100 d-flex flex-column" elevation="0">
-            <div class="feature-icon-wrapper mb-6">
-              <v-icon color="primary" size="36">mdi-web</v-icon>
-            </div>
-            <h2 class="text-h5 font-weight-bold mb-3">{{ t('home.featureStoresTitle') }}</h2>
-            <p class="text-medium-emphasis mb-4">{{ t('home.featureStoresDesc') }}</p>
-            <v-spacer></v-spacer>
-            <v-btn append-icon="mdi-arrow-right" class="px-0 text-none font-weight-bold" color="primary" to="/stores"
-                   variant="text">
-              {{ t('home.featureStoresCta') }}
-            </v-btn>
+          <v-card class="glass-card h-100" elevation="0">
+            <v-card-text class="pa-6">
+              <div class="d-flex align-center ga-2 mb-4">
+                <v-icon color="primary">mdi-store-outline</v-icon>
+                <span class="text-h6 font-weight-bold">{{ t('home.dashboard.recentStores') }}</span>
+              </div>
+              <template v-if="dashboardLoading">
+                <v-skeleton-loader v-for="i in 3" :key="`ss-${i}`" class="mb-3" type="list-item-two-line"/>
+              </template>
+              <template v-else-if="recentStores.length">
+                <v-list class="bg-transparent pa-0">
+                  <v-list-item
+                      v-for="store in recentStores"
+                      :key="store.id"
+                      :subtitle="store.description ? store.description.slice(0, 60) + (store.description.length > 60 ? '…' : '') : undefined"
+                      :title="store.name ?? ''"
+                      :to="`/stores/${store.id}`"
+                      class="px-2 mb-1"
+                      rounded="lg"
+                  >
+                    <template #prepend>
+                      <v-icon color="primary" size="20">mdi-store</v-icon>
+                    </template>
+                  </v-list-item>
+                </v-list>
+              </template>
+              <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('home.dashboard.noStores') }}</p>
+            </v-card-text>
+            <v-card-actions class="px-6 pb-4">
+              <v-btn append-icon="mdi-arrow-right" class="text-none font-weight-bold px-0" color="primary" to="/stores"
+                     variant="text">
+                {{ t('home.exploreStores') }}
+              </v-btn>
+            </v-card-actions>
           </v-card>
         </v-col>
+
+        <!-- Recent Tips -->
         <v-col cols="12" md="4">
-          <v-card class="glass-card pa-8 h-100 d-flex flex-column" elevation="0">
-            <div class="feature-icon-wrapper mb-6 secondary">
-              <v-icon color="secondary" size="36">mdi-lightbulb</v-icon>
-            </div>
-            <h2 class="text-h5 font-weight-bold mb-3">{{ t('home.featureTipsTitle') }}</h2>
-            <p class="text-medium-emphasis mb-4">{{ t('home.featureTipsDesc') }}</p>
-            <v-spacer></v-spacer>
-            <v-btn append-icon="mdi-arrow-right" class="px-0 text-none font-weight-bold" color="secondary" to="/tips"
-                   variant="text">
-              {{ t('home.featureTipsCta') }}
-            </v-btn>
+          <v-card class="glass-card h-100" elevation="0">
+            <v-card-text class="pa-6">
+              <div class="d-flex align-center ga-2 mb-4">
+                <v-icon color="secondary">mdi-lightbulb-outline</v-icon>
+                <span class="text-h6 font-weight-bold">{{ t('home.dashboard.recentTips') }}</span>
+              </div>
+              <template v-if="dashboardLoading">
+                <v-skeleton-loader v-for="i in 3" :key="`ts-${i}`" class="mb-3" type="list-item-two-line"/>
+              </template>
+              <template v-else-if="recentTips.length">
+                <v-list class="bg-transparent pa-0">
+                  <v-list-item
+                      v-for="tip in recentTips"
+                      :key="tip.id"
+                      :subtitle="tip.content ? tip.content.slice(0, 60) + (tip.content.length > 60 ? '…' : '') : undefined"
+                      :title="tip.title ?? ''"
+                      :to="`/tips/${tip.id}`"
+                      class="px-2 mb-1"
+                      rounded="lg"
+                  >
+                    <template #prepend>
+                      <v-icon color="secondary" size="20">mdi-lightbulb</v-icon>
+                    </template>
+                  </v-list-item>
+                </v-list>
+              </template>
+              <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('home.dashboard.noTips') }}</p>
+            </v-card-text>
+            <v-card-actions class="px-6 pb-4">
+              <v-btn append-icon="mdi-arrow-right" class="text-none font-weight-bold px-0" color="secondary" to="/tips"
+                     variant="text">
+                {{ t('home.getTips') }}
+              </v-btn>
+            </v-card-actions>
           </v-card>
         </v-col>
+
+        <!-- Recent Comments -->
         <v-col cols="12" md="4">
-          <v-card class="glass-card pa-8 h-100 d-flex flex-column" elevation="0">
-            <div class="feature-icon-wrapper mb-6 success">
-              <v-icon color="success" size="36">mdi-account-group</v-icon>
-            </div>
-            <h2 class="text-h5 font-weight-bold mb-3">{{ t('home.featureCommunityTitle') }}</h2>
-            <p class="text-medium-emphasis mb-4">{{ t('home.featureCommunityDesc') }}</p>
-            <v-spacer></v-spacer>
-            <v-btn variant="text" color="success" append-icon="mdi-arrow-right" class="px-0 text-none font-weight-bold">
-              {{ t('home.featureCommunityCta') }}
-            </v-btn>
+          <v-card class="glass-card h-100" elevation="0">
+            <v-card-text class="pa-6">
+              <div class="d-flex align-center ga-2 mb-4">
+                <v-icon color="success">mdi-comment-outline</v-icon>
+                <span class="text-h6 font-weight-bold">{{ t('home.dashboard.recentComments') }}</span>
+              </div>
+              <template v-if="dashboardLoading">
+                <v-skeleton-loader v-for="i in 3" :key="`cs-${i}`" class="mb-3" type="list-item-two-line"/>
+              </template>
+              <template v-else-if="recentComments.length">
+                <v-list class="bg-transparent pa-0">
+                  <v-list-item
+                      v-for="comment in recentComments"
+                      :key="comment.id"
+                      :subtitle="comment.storeId ? t('home.dashboard.onAStore') : undefined"
+                      :to="comment.storeId ? `/stores/${comment.storeId}` : undefined"
+                      class="px-2 mb-1"
+                      rounded="lg"
+                  >
+                    <template #prepend>
+                      <v-icon color="success" size="20">mdi-comment</v-icon>
+                    </template>
+                    <template #title>
+                      <span class="text-body-2">{{
+                          comment.content ? comment.content.slice(0, 80) + (comment.content.length > 80 ? '…' : '') : ''
+                        }}</span>
+                    </template>
+                  </v-list-item>
+                </v-list>
+              </template>
+              <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('home.dashboard.noComments') }}</p>
+            </v-card-text>
           </v-card>
         </v-col>
       </v-row>
     </v-container>
-  </div>
+  </template>
+
+  <!-- ── GUEST LANDING PAGE ─────────────────────────────────────── -->
+  <template v-else>
+    <div class="min-h-screen relative">
+      <v-container class="pa-0 relative z-10" fluid>
+        <div class="hero-content py-16 px-4 text-center">
+          <v-container>
+            <h1 class="text-h2 font-weight-black mb-4 animate-fade-in tracking-tight">
+              {{ t('home.heroTitle') }} <span class="text-primary">{{ t('home.heroHighlight') }}</span>
+            </h1>
+            <p class="text-h6 text-medium-emphasis mb-8 mx-auto animate-fade-in-delay" style="max-width: 600px;">
+              {{ t('home.heroSubtitle') }}
+            </p>
+            <div class="d-flex justify-center flex-wrap gap-4 animate-fade-in-delay-2">
+              <v-btn class="text-none font-weight-bold mb-2 px-8" color="primary" elevation="8" rounded="xl"
+                     size="large"
+                     to="/stores">
+                {{ t('home.exploreStores') }}
+              </v-btn>
+              <v-btn class="text-none font-weight-bold ml-sm-4 mb-2 px-8" rounded="xl" size="large" to="/tips"
+                     variant="outlined">
+                {{ t('home.getTips') }}
+              </v-btn>
+            </div>
+          </v-container>
+        </div>
+      </v-container>
+
+      <v-container class="py-16 relative z-10">
+        <v-row>
+          <v-col cols="12" md="4">
+            <v-card class="glass-card pa-8 h-100 d-flex flex-column" elevation="0">
+              <div class="feature-icon-wrapper mb-6">
+                <v-icon color="primary" size="36">mdi-web</v-icon>
+              </div>
+              <h2 class="text-h5 font-weight-bold mb-3">{{ t('home.featureStoresTitle') }}</h2>
+              <p class="text-medium-emphasis mb-4">{{ t('home.featureStoresDesc') }}</p>
+              <v-spacer/>
+              <v-btn append-icon="mdi-arrow-right" class="px-0 text-none font-weight-bold" color="primary" to="/stores"
+                     variant="text">
+                {{ t('home.featureStoresCta') }}
+              </v-btn>
+            </v-card>
+          </v-col>
+          <v-col cols="12" md="4">
+            <v-card class="glass-card pa-8 h-100 d-flex flex-column" elevation="0">
+              <div class="feature-icon-wrapper mb-6 secondary">
+                <v-icon color="secondary" size="36">mdi-lightbulb</v-icon>
+              </div>
+              <h2 class="text-h5 font-weight-bold mb-3">{{ t('home.featureTipsTitle') }}</h2>
+              <p class="text-medium-emphasis mb-4">{{ t('home.featureTipsDesc') }}</p>
+              <v-spacer/>
+              <v-btn append-icon="mdi-arrow-right" class="px-0 text-none font-weight-bold" color="secondary" to="/tips"
+                     variant="text">
+                {{ t('home.featureTipsCta') }}
+              </v-btn>
+            </v-card>
+          </v-col>
+          <v-col cols="12" md="4">
+            <v-card class="glass-card pa-8 h-100 d-flex flex-column" elevation="0">
+              <div class="feature-icon-wrapper mb-6 success">
+                <v-icon color="success" size="36">mdi-account-group</v-icon>
+              </div>
+              <h2 class="text-h5 font-weight-bold mb-3">{{ t('home.featureCommunityTitle') }}</h2>
+              <p class="text-medium-emphasis mb-4">{{ t('home.featureCommunityDesc') }}</p>
+              <v-spacer/>
+              <v-btn append-icon="mdi-arrow-right" class="px-0 text-none font-weight-bold" color="success"
+                     variant="text">
+                {{ t('home.featureCommunityCta') }}
+              </v-btn>
+            </v-card>
+          </v-col>
+        </v-row>
+      </v-container>
+    </div>
+  </template>
 </template>
 
 <style scoped>

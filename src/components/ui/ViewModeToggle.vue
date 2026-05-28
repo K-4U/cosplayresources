@@ -12,9 +12,9 @@ defineEmits<{
   <v-btn-toggle
       :model-value="modelValue"
       color="primary"
-      density="compact"
       mandatory
       rounded="lg"
+      variant="outlined"
       @update:model-value="$emit('update:modelValue', $event as string)"
   >
     <v-btn icon="mdi-view-grid" size="small" value="grid"/>
