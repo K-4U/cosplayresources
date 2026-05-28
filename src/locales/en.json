@@ -146,6 +146,8 @@
       "stores": "Stores",
       "comments": "Comments"
     },
+    "aboutMe": "About me",
+    "noBio": "No bio yet.",
     "actions": {
       "viewTip": "View tip",
       "viewStore": "View store"

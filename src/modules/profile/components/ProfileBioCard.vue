@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import {computed} from 'vue'
 import {marked} from 'marked'
+import {useI18n} from 'vue-i18n'
 import type {Schema} from '../../../../amplify/data/resource'
+
+const {t} = useI18n()
 
 const props = defineProps<{
   profile: Schema['Profile']['type']
@@ -17,8 +20,12 @@ const bioHtml = computed(() => {
 <template>
   <v-card class="glass-card h-100" elevation="0">
     <v-card-text class="pa-6">
+      <div class="d-flex align-center ga-2 mb-4">
+        <v-icon color="primary">mdi-text-account</v-icon>
+        <span class="text-h6 font-weight-bold">{{ t('publicProfile.aboutMe') }}</span>
+      </div>
       <div v-if="bioHtml" class="bio-content" v-html="bioHtml"/>
-      <p v-else class="text-body-2 text-medium-emphasis font-italic">No bio yet.</p>
+      <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('publicProfile.noBio') }}</p>
     </v-card-text>
   </v-card>
 </template>

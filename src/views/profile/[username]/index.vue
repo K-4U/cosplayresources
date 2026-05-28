@@ -1,10 +1,9 @@
 <script lang="ts" setup>
-import {computed, onMounted, ref, watch} from 'vue'
+import {computed, ref, watch} from 'vue'
 import {useRoute} from 'vue-router'
 import type {Schema} from '../../../../amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import {useData} from '../../../composables/useData'
-import {useAuth} from '../../../modules/auth/composables/useAuth'
 import {useSettingsStore} from '../../../stores/settings'
 import AppBreadcrumbs from '../../../components/layout/AppBreadcrumbs.vue'
 import CenteredSpinner from '../../../components/feedback/CenteredSpinner.vue'
@@ -17,7 +16,6 @@ const {t} = useI18n()
 const route = useRoute()
 const client = useData()
 const settings = useSettingsStore()
-const {checkStatus} = useAuth()
 
 const profile = ref<Schema['Profile']['type'] | null>(null)
 const tips = ref<Schema['Tip']['type'][]>([])
@@ -90,7 +88,6 @@ async function loadPublicProfile() {
 }
 
 watch(routeUsername, () => { void loadPublicProfile() }, {immediate: true})
-onMounted(() => { void checkStatus() })
 </script>
 
 <template>
