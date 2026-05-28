@@ -92,6 +92,32 @@ toast.promise(myPromise, {loading: '...', success: 'Done', error: 'Failed'})
 Rules:
 - Any pattern that appears **more than once** anywhere in the codebase **must** be a component.
 - Any self-contained UI block longer than ~20 lines should be a component even if used once.
+
+### Components extract their own data
+
+**Components accept raw entities and compute what they need internally.** Parents pass the entity, not pre-derived data.
+
+```ts
+// ✅ Correct — parent passes the raw entity
+<ProfileSocialLinks
+:
+profile = "profile" / >
+
+        // ❌ Wrong — parent prepares data the child should derive itself
+        <ProfileSocialLinks
+:
+external - links = "externalSocialLinks"
+:
+text - links = "textSocialLinks" / >
+```
+
+- A component that needs `profile.socialLinks` formatted into icon-link arrays does that formatting **inside the
+  component**, not in the parent.
+- Props should be the minimum raw inputs needed (e.g., the entity, a route param, a boolean flag from auth context).
+- Derived/computed values (formatted strings, filtered arrays, mapped objects) **always live in the component that
+  displays them**.
+- When refactoring: if a parent is computing something only to pass it straight to one child, move that computation into
+  the child.
 - **Global components** (used across features, no user/auth context) → `src/components/`
 - **Feature components** (used within one feature) → `src/modules/<feature>/components/`
 - **User/auth components** (`UserAvatar`, `UserMenu`) → `src/modules/auth/components/`
@@ -120,10 +146,11 @@ Rules:
 
 ### Available profile components (`src/modules/profile/components/`)
 
-| Component | Purpose | Key props |
-|---|---|---|
-| `ProfileInfoCard` | Full left-sidebar profile card | `profile`, `profilePicUrl`, `displayName`, `usernameLabel`, `isOwner`, `routeUsername`, `externalLinks`, `textLinks` |
-| `ProfileSocialLinks` | Social links display (icons + text) | `externalLinks`, `textLinks` |
+| Component            | Purpose                             | Key props                                              |
+|----------------------|-------------------------------------|--------------------------------------------------------|
+| `ProfileInfoCard`    | Full left-sidebar profile card      | `profile`, `profilePicUrl`, `isOwner`, `routeUsername` |
+| `ProfileBioCard`     | Bio (markdown) + social links card  | `profile`                                              |
+| `ProfileSocialLinks` | Social links display (icons + text) | `profile`                                              |
 
 ### Signup step components (`src/modules/auth/components/signup/`)
 

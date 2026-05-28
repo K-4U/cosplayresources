@@ -6,11 +6,11 @@ import {useAuth} from '../../modules/auth/composables/useAuth'
 import {useToastStore} from '../../stores/toast'
 import {useData} from '../../composables/useData'
 import {useI18n} from 'vue-i18n'
-import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
-import CenteredSpinner from '../../components/CenteredSpinner.vue'
+import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
+import CenteredSpinner from '../../components/feedback/CenteredSpinner.vue'
 import UserAvatar from '../../modules/auth/components/UserAvatar.vue'
-import ConfirmDialog from '../../components/ConfirmDialog.vue'
-import EmptyState from '../../components/EmptyState.vue'
+import ConfirmDialog from '../../components/ui/ConfirmDialog.vue'
+import EmptyState from '../../components/feedback/EmptyState.vue'
 
 const {t} = useI18n()
 const client = useData()
@@ -218,7 +218,7 @@ onMounted(fetchData)
                 rounded="xl"
               >
                 <div class="d-flex align-center mb-2">
-                  <UserAvatar :name="comment.profile?.nickname" size="32" class="mr-2"/>
+                  <UserAvatar :profile="comment.profile ?? null" class="mr-2" size="32"/>
                   <span class="font-weight-bold">{{ comment.profile?.nickname || 'Anonymous' }}</span>
                   <v-spacer></v-spacer>
                   <span class="text-caption text-medium-emphasis">

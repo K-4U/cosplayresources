@@ -1,30 +1,30 @@
 <script lang="ts" setup>
 import {computed, ref} from 'vue'
+import {signOut} from 'aws-amplify/auth'
+import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
-import type {AuthUser} from '../composables/useAuth'
+import {useAuth} from '../composables/useAuth'
+import {useSettingsStore} from '../../../stores/settings'
 import UserAvatar from './UserAvatar.vue'
 
-const props = defineProps<{
-  user: AuthUser
-  nickname: string | null | undefined
-  profileUsername: string | null | undefined
-  avatarUrl: string
-  isDark: boolean
-}>()
-
-const emit = defineEmits<{
-  toggleDarkMode: []
-  signOut: []
-}>()
-
 const {t} = useI18n()
+const {profile} = useAuth()
+const settings = useSettingsStore()
+const router = useRouter()
 const menuOpen = ref(false)
 
-const displayName = computed(() => props.nickname || props.profileUsername || props.user?.username || '')
+const displayName = computed(() => profile.value?.nickname || profile.value?.username || '')
+const profileLink = computed(() => profile.value?.username ? `/profile/@${profile.value.username}` : '/profile')
 
-const profileLink = computed(() =>
-    props.profileUsername ? `/profile/@${props.profileUsername}` : '/profile'
-)
+async function handleSignOut() {
+  try {
+    await signOut()
+    settings.clearCloudUser()
+    router.push('/login')
+  } catch (err) {
+    console.error('Sign out error:', err)
+  }
+}
 </script>
 
 <template>
@@ -42,19 +42,22 @@ const profileLink = computed(() =>
           v-bind="menuProps"
           variant="text"
       >
-        <UserAvatar :src="avatarUrl || null" :name="displayName" size="36"/>
+        <UserAvatar :profile="profile" size="36"/>
       </v-btn>
     </template>
 
     <v-card class="glass-card user-menu" elevation="0" min-width="240">
       <div class="px-4 pt-4 pb-3 d-flex align-center ga-3">
-        <UserAvatar :src="avatarUrl || null" :name="displayName" size="48"/>
+        <UserAvatar :profile="profile" size="48"/>
         <div class="overflow-hidden">
-          <div class="font-weight-bold text-body-2 text-truncate">{{ nickname || profileUsername || user.username }}</div>
-          <div class="text-caption text-medium-emphasis text-truncate">@{{ profileUsername || user.username }}</div>
+          <div class="font-weight-bold text-body-2 text-truncate">{{ displayName }}</div>
+          <div v-if="profile?.username" class="text-caption text-medium-emphasis text-truncate">@{{
+              profile.username
+            }}
+          </div>
         </div>
       </div>
-      <v-divider></v-divider>
+      <v-divider/>
 
       <v-list class="bg-transparent py-2" density="compact">
         <v-list-item
@@ -64,7 +67,7 @@ const profileLink = computed(() =>
             color="primary"
             prepend-icon="mdi-account-circle"
             rounded="lg"
-        ></v-list-item>
+        />
         <v-list-item
             :title="t('userMenu.settings')"
             class="mx-2 mb-1"
@@ -72,28 +75,27 @@ const profileLink = computed(() =>
             prepend-icon="mdi-cog"
             rounded="lg"
             to="/settings"
-        ></v-list-item>
-
+        />
         <v-list-item
             :title="t('userMenu.darkMode')"
             class="mx-2 mb-1"
             prepend-icon="mdi-theme-light-dark"
             rounded="lg"
-            @click.stop="emit('toggleDarkMode')"
+            @click.stop="settings.toggleTheme()"
         >
           <template #append>
             <v-switch
-                :model-value="isDark"
+                :model-value="settings.isDark"
                 color="primary"
                 density="compact"
                 hide-details
-                @click.stop="emit('toggleDarkMode')"
-            ></v-switch>
+                @click.stop="settings.toggleTheme()"
+            />
           </template>
         </v-list-item>
       </v-list>
 
-      <v-divider></v-divider>
+      <v-divider/>
       <div class="pa-2">
         <v-btn
             block
@@ -102,7 +104,7 @@ const profileLink = computed(() =>
             prepend-icon="mdi-logout"
             rounded="lg"
             variant="tonal"
-            @click="emit('signOut')"
+            @click="handleSignOut"
         >
           {{ t('common.signOut') }}
         </v-btn>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {useI18n} from 'vue-i18n'
-import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
+import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
 
 const {t} = useI18n()
 

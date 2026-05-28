@@ -5,7 +5,7 @@ import type {Schema} from '../../../amplify/data/resource'
 import {useToastStore} from '../../stores/toast'
 import {useData} from '../../composables/useData'
 import {useI18n} from 'vue-i18n'
-import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
+import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
 
 const {t} = useI18n()
 const client = useData()

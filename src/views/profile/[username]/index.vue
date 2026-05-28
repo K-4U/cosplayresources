@@ -1,36 +1,25 @@
 <script lang="ts" setup>
 import {computed, onMounted, ref, watch} from 'vue'
 import {useRoute} from 'vue-router'
-import {getUrl} from 'aws-amplify/storage'
 import type {Schema} from '../../../../amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import {useData} from '../../../composables/useData'
 import {useAuth} from '../../../modules/auth/composables/useAuth'
 import {useSettingsStore} from '../../../stores/settings'
-import AppBreadcrumbs from '../../../components/AppBreadcrumbs.vue'
-import CenteredSpinner from '../../../components/CenteredSpinner.vue'
-import EmptyState from '../../../components/EmptyState.vue'
-import ViewModeToggle from '../../../components/ViewModeToggle.vue'
+import AppBreadcrumbs from '../../../components/layout/AppBreadcrumbs.vue'
+import CenteredSpinner from '../../../components/feedback/CenteredSpinner.vue'
+import EmptyState from '../../../components/feedback/EmptyState.vue'
+import ViewModeToggle from '../../../components/ui/ViewModeToggle.vue'
 import ProfileInfoCard from '../../../modules/profile/components/ProfileInfoCard.vue'
 import ProfileBioCard from '../../../modules/profile/components/ProfileBioCard.vue'
-
-interface SocialLinks {
-  instagram?: string
-  facebook?: string
-  tiktok?: string
-  bluesky?: string
-  mastodon?: string
-  discord?: string
-}
 
 const {t} = useI18n()
 const route = useRoute()
 const client = useData()
 const settings = useSettingsStore()
-const {profile: currentUserProfile, checkStatus} = useAuth()
+const {checkStatus} = useAuth()
 
 const profile = ref<Schema['Profile']['type'] | null>(null)
-const profilePicUrl = ref('')
 const tips = ref<Schema['Tip']['type'][]>([])
 const stores = ref<Schema['Store']['type'][]>([])
 const comments = ref<Schema['Comment']['type'][]>([])
@@ -44,49 +33,11 @@ const routeUsername = computed(() => {
   if (typeof username !== 'string') return ''
   return username.replace(/^@+/, '')
 })
-const usernameLabel = computed(() => routeUsername.value ? `@${routeUsername.value}` : '')
-const displayName = computed(() => profile.value?.nickname || routeUsername.value)
-const isOwner = computed(() =>
-    !!currentUserProfile.value?.username &&
-    currentUserProfile.value.username === routeUsername.value
-)
+
 const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},
-  {title: usernameLabel.value || t('publicProfile.title'), disabled: true}
+  {title: routeUsername.value ? `@${routeUsername.value}` : t('publicProfile.title'), disabled: true}
 ])
-
-function parseSocialLinks(value: unknown): SocialLinks {
-  if (!value) return {}
-  if (typeof value === 'string') {
-    try {
-      const parsed = JSON.parse(value) as SocialLinks
-      return typeof parsed === 'object' && parsed !== null ? parsed : {}
-    } catch {
-      return {}
-    }
-  }
-  return typeof value === 'object' && value !== null ? value as SocialLinks : {}
-}
-
-const socialLinks = computed(() => parseSocialLinks(profile.value?.socialLinks))
-
-const externalSocialLinks = computed(() => {
-  const links = socialLinks.value
-  return [
-    {key: 'instagram', label: t('publicProfile.social.instagram'), icon: 'mdi-instagram', url: links.instagram ? `https://instagram.com/${links.instagram}` : ''},
-    {key: 'facebook', label: t('publicProfile.social.facebook'), icon: 'mdi-facebook', url: links.facebook ? `https://facebook.com/${links.facebook}` : ''},
-    {key: 'tiktok', label: t('publicProfile.social.tiktok'), icon: 'mdi-music-note', url: links.tiktok ? `https://tiktok.com/@${links.tiktok}` : ''},
-    {key: 'bluesky', label: t('publicProfile.social.bluesky'), icon: 'mdi-butterfly', url: links.bluesky ? `https://${links.bluesky}` : ''},
-  ].filter(l => l.url)
-})
-
-const textSocialLinks = computed(() => {
-  const links = socialLinks.value
-  return [
-    {key: 'mastodon', label: t('publicProfile.social.mastodon'), icon: 'mdi-mastodon', value: links.mastodon || ''},
-    {key: 'discord', label: t('publicProfile.social.discord'), icon: 'mdi-message-text', value: links.discord || ''},
-  ].filter(l => l.value)
-})
 
 function truncate(text?: string | null, limit = 200) {
   if (!text) return ''
@@ -100,7 +51,6 @@ async function loadPublicProfile() {
   profileNotFound.value = false
   loadError.value = ''
   profile.value = null
-  profilePicUrl.value = ''
   tips.value = []
   stores.value = []
   comments.value = []
@@ -119,15 +69,6 @@ async function loadPublicProfile() {
     if (!foundProfile) {
       profileNotFound.value = true
       return
-    }
-
-    if (foundProfile.profilePic) {
-      try {
-        const result = await getUrl({path: foundProfile.profilePic})
-        profilePicUrl.value = result.url.toString()
-      } catch {
-        profilePicUrl.value = ''
-      }
     }
 
     resourcesLoading.value = true
@@ -168,21 +109,10 @@ onMounted(() => { void checkStatus() })
       <!-- Top row: identity left, bio+socials right -->
       <v-row class="align-stretch mb-4">
         <v-col cols="12" md="4">
-          <ProfileInfoCard
-              :profile="profile"
-              :profile-pic-url="profilePicUrl"
-              :display-name="displayName"
-              :username-label="usernameLabel"
-              :is-owner="isOwner"
-              :route-username="routeUsername"
-          />
+          <ProfileInfoCard :profile="profile"/>
         </v-col>
         <v-col cols="12" md="8">
-          <ProfileBioCard
-              :profile="profile"
-              :external-links="externalSocialLinks"
-              :text-links="textSocialLinks"
-          />
+          <ProfileBioCard :profile="profile"/>
         </v-col>
       </v-row>
 

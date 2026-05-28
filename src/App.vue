@@ -1,35 +1,28 @@
 <script setup lang="ts">
 import {computed, onMounted, ref, watch} from 'vue'
-import {signOut} from 'aws-amplify/auth'
-import {getUrl} from 'aws-amplify/storage'
 import {useDisplay, useTheme} from 'vuetify'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import {useAuth} from './modules/auth/composables/useAuth'
 import UserMenu from './modules/auth/components/UserMenu.vue'
-import MaintenancePage from './components/MaintenancePage.vue'
+import MaintenancePage from './components/feedback/MaintenancePage.vue'
+import AppToastQueue from './components/toast/AppToastQueue.vue'
 import {seedCategories} from './utils/seed'
-import {useToastStore} from './stores/toast'
 import {useSettingsStore} from './stores/settings'
 import {useRouterLoadingStore} from './stores/routerLoading'
 
 const isMaintenance = import.meta.env.VITE_MAINTENANCE_MODE === 'true'
 
 const {t} = useI18n()
-const {user, profile, isAdmin, signupResume, loading, checkStatus} = useAuth()
+const {user, isAdmin, signupResume, loading, checkStatus} = useAuth()
 const theme = useTheme()
 const {mobile} = useDisplay()
-const toast = useToastStore()
 const settings = useSettingsStore()
 const routerLoading = useRouterLoadingStore()
 const router = useRouter()
 
-// Desktop: rail=true means collapsed (icons only), rail=false means expanded
 const drawerRail = ref(true)
-// Mobile: controls whether the temporary drawer is open
 const mobileDrawerOpen = ref(false)
-
-const avatarUrl = ref('')
 
 const appTitleSuffix = computed(() => t('common.appTitle').replace(/^Cosplay\s+/, ''))
 
@@ -41,72 +34,22 @@ function toggleNav() {
   }
 }
 
-// Compute the effective dark/light mode
-const isDark = computed(() => {
-  if (settings.sessionThemeOverride !== null) {
-    return settings.sessionThemeOverride === 'dark'
-  }
-  if (settings.themeMode === 'auto') {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-  }
-  return settings.themeMode === 'dark'
-})
-
-// Sync Vuetify theme whenever isDark changes
-watch(isDark, (val) => {
+// Sync Vuetify theme whenever settings.isDark changes
+watch(() => settings.isDark, (val) => {
   theme.global.name.value = val ? 'dark' : 'light'
 }, {immediate: true})
-
-function toggleDarkMode() {
-  if (settings.themeMode === 'auto') {
-    // Temporary override only — not persisted
-    settings.sessionThemeOverride = isDark.value ? 'light' : 'dark'
-  } else {
-    // Persist the toggle
-    settings.themeMode = isDark.value ? 'light' : 'dark'
-    settings.sessionThemeOverride = null
-  }
-}
-
-async function signOutUser() {
-  try {
-    await signOut()
-    settings.clearCloudUser()
-    router.push('/login')
-  } catch (err) {
-    console.error('Sign out error:', err)
-  }
-}
-
-// Load avatar URL when profile picture path is available
-watch(() => profile.value?.profilePic, async (path) => {
-  if (path) {
-    try {
-      const result = await getUrl({path})
-      avatarUrl.value = result.url.toString()
-    } catch {
-      avatarUrl.value = ''
-    }
-  } else {
-    avatarUrl.value = ''
-  }
-})
 
 let authInitialized = false
 
 watch(() => user.value?.userId, (userId) => {
   if (!authInitialized) return
-
   if (userId) {
     void settings.loadFromCloud(userId)
     return
   }
-
   settings.clearCloudUser()
 })
 
-// If a user is authenticated but has an incomplete signup, resume at the correct step.
-// Skip if already on /signup to avoid interrupting an in-progress wizard.
 watch(signupResume, (step) => {
   if (step !== null && router.currentRoute.value.path !== '/signup') {
     router.replace(`/signup?resume=${step}`)
@@ -115,15 +58,7 @@ watch(signupResume, (step) => {
 
 onMounted(async () => {
   settings.load()
-
-  // Listen for system theme changes when in auto mode
-  const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-  mediaQuery.addEventListener('change', () => {
-    // Trigger recompute by re-reading — isDark computed will handle it
-    if (settings.themeMode === 'auto' && settings.sessionThemeOverride === null) {
-      theme.global.name.value = mediaQuery.matches ? 'dark' : 'light'
-    }
-  })
+  settings.setupThemeListener()
 
   await checkStatus()
   authInitialized = true
@@ -264,16 +199,7 @@ onMounted(async () => {
         <v-spacer></v-spacer>
 
           <!-- Logged-in user menu -->
-          <UserMenu
-              v-if="user"
-              :avatar-url="avatarUrl"
-              :is-dark="isDark"
-              :nickname="profile?.nickname"
-              :profile-username="profile?.username"
-              :user="user"
-              @toggle-dark-mode="toggleDarkMode"
-              @sign-out="signOutUser"
-          />
+          <UserMenu v-if="user"/>
 
           <!-- Sign in button for guests -->
           <v-btn
@@ -298,34 +224,7 @@ onMounted(async () => {
     </div>
 
       <!-- Toast notifications -->
-    <v-snackbar-queue
-        v-model="toast.messages"
-      location="top right"
-      rounded="xl"
-      elevation="24"
-      class="mt-4"
-    >
-      <template #text="{ item }">
-        <div class="d-flex align-center">
-          <v-progress-circular
-              v-if="item.loading"
-              class="mr-3"
-              indeterminate
-              size="20"
-              width="2"
-          ></v-progress-circular>
-          <v-icon
-              v-else
-              :icon="item.color === 'error' ? 'mdi-alert-circle' : 'mdi-check-circle'"
-              class="mr-3"
-          ></v-icon>
-          <span class="font-weight-bold">{{ item.text }}</span>
-        </div>
-      </template>
-      <template #actions="{ props }">
-        <v-btn icon="mdi-close" size="small" v-bind="props" variant="text"></v-btn>
-      </template>
-    </v-snackbar-queue>
+      <AppToastQueue/>
     </template>
   </v-app>
 </template>

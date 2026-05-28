@@ -1,5 +1,5 @@
 import {defineStore} from 'pinia'
-import {ref, watch} from 'vue'
+import {computed, ref, watch} from 'vue'
 import {useData} from '../composables/useData'
 
 export type ThemeMode = 'light' | 'dark' | 'auto'
@@ -14,6 +14,31 @@ export const useSettingsStore = defineStore('settings', () => {
     const tipsViewMode = ref<ViewMode>('grid')
     const storesViewMode = ref<ViewMode>('grid')
     const sessionThemeOverride = ref<'light' | 'dark' | null>(null)
+    const systemPrefersDark = ref(
+        typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: dark)').matches : false
+    )
+
+    const isDark = computed(() => {
+        if (sessionThemeOverride.value !== null) return sessionThemeOverride.value === 'dark'
+        if (themeMode.value === 'auto') return systemPrefersDark.value
+        return themeMode.value === 'dark'
+    })
+
+    function setupThemeListener() {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)')
+        mq.addEventListener('change', (e) => {
+            systemPrefersDark.value = e.matches
+        })
+    }
+
+    function toggleTheme() {
+        if (themeMode.value === 'auto') {
+            sessionThemeOverride.value = isDark.value ? 'light' : 'dark'
+        } else {
+            themeMode.value = isDark.value ? 'light' : 'dark'
+            sessionThemeOverride.value = null
+        }
+    }
 
     let cloudUserId: string | null = null
     let cloudSaveTimeout: number | null = null
@@ -122,6 +147,9 @@ export const useSettingsStore = defineStore('settings', () => {
         tipsViewMode,
         storesViewMode,
         sessionThemeOverride,
+        isDark,
+        setupThemeListener,
+        toggleTheme,
         load,
         loadFromCloud,
         clearCloudUser,

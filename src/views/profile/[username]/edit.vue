@@ -7,7 +7,7 @@ import type {Schema} from '../../../../amplify/data/resource'
 import {useToastStore} from '../../../stores/toast'
 import {useData} from '../../../composables/useData'
 import {useI18n} from 'vue-i18n'
-import AppBreadcrumbs from '../../../components/AppBreadcrumbs.vue'
+import AppBreadcrumbs from '../../../components/layout/AppBreadcrumbs.vue'
 import BioEditor from '../../../modules/profile/components/BioEditor.vue'
 import UserAvatar from '../../../modules/auth/components/UserAvatar.vue'
 
@@ -33,8 +33,6 @@ const socialPlatformConfig = [
   icon: string
   prefix: string
 }>
-
-const avatarPalette = ['#7c3aed', '#2563eb', '#0891b2', '#059669', '#db2777', '#ea580c']
 
 const {t, tm} = useI18n()
 const client = useData()
@@ -75,12 +73,7 @@ const breadcrumbs = computed(() => [
   {title: t('profile.editBreadcrumb'), disabled: true}
 ])
 
-const avatarLabel = computed(() => form.nickname || form.username || 'Profile')
-const avatarColor = computed(() => {
-  const source = form.username || 'profile'
-  const hash = [...source].reduce((total, character) => total + character.charCodeAt(0), 0)
-  return avatarPalette[hash % avatarPalette.length]
-})
+
 
 function createEmptySocialLinks(): SocialLinks {
   return {instagram: '', facebook: '', tiktok: '', bluesky: '', mastodon: '', discord: ''}
@@ -286,14 +279,17 @@ onMounted(fetchProfile)
                 />
 
                 <div class="avatar-uploader mx-auto" @click="openFilePicker">
-                  <UserAvatar :src="profilePicUrl || null" :name="avatarLabel" :color="avatarColor" size="120"/>
+                  <UserAvatar :src="profilePicUrl || null" size="120"/>
                   <div class="avatar-overlay">
                     <v-progress-circular v-if="uploadingAvatar" color="white" indeterminate size="36" width="3"/>
                     <v-icon v-else color="white" size="30">mdi-camera</v-icon>
                   </div>
                 </div>
 
-                <div class="text-subtitle-1 font-weight-medium mt-4">{{ avatarLabel }}</div>
+                <div class="text-subtitle-1 font-weight-medium mt-4">{{
+                    form.nickname || form.username || 'Profile'
+                  }}
+                </div>
                 <div class="text-body-2 text-medium-emphasis">@{{ form.username || 'username' }}</div>
 
                 <v-progress-linear

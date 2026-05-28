@@ -2,12 +2,9 @@
 import {computed} from 'vue'
 import {marked} from 'marked'
 import type {Schema} from '../../../../amplify/data/resource'
-import ProfileSocialLinks from './ProfileSocialLinks.vue'
 
 const props = defineProps<{
   profile: Schema['Profile']['type']
-  externalLinks: Array<{ key: string; label: string; icon: string; url: string }>
-  textLinks: Array<{ key: string; label: string; icon: string; value: string }>
 }>()
 
 const bioHtml = computed(() => {
@@ -20,14 +17,8 @@ const bioHtml = computed(() => {
 <template>
   <v-card class="glass-card h-100" elevation="0">
     <v-card-text class="pa-6">
-      <div v-if="bioHtml" class="bio-content mb-4" v-html="bioHtml"/>
-      <p v-else class="text-body-2 text-medium-emphasis mb-4 font-italic">No bio yet.</p>
-
-      <ProfileSocialLinks
-          v-if="externalLinks.length || textLinks.length"
-          :external-links="externalLinks"
-          :text-links="textLinks"
-      />
+      <div v-if="bioHtml" class="bio-content" v-html="bioHtml"/>
+      <p v-else class="text-body-2 text-medium-emphasis font-italic">No bio yet.</p>
     </v-card-text>
   </v-card>
 </template>

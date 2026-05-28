@@ -129,4 +129,29 @@ onBeforeUnmount(() => {
 * Performance: Use lazy loading for components and optimize data fetching strategies to minimize unnecessary re-renders and API calls.
 * Divide modules logically: Keep authentication, data management, and UI components in separate folders for better maintainability and clarity.
 * This also applies to what is defined as a module, e.g. Tips & Tricks, Profiles, Project management, Resources, and any future additions to the application
-* 
+
+## 6. Component Self-Extraction Rule
+
+**Components accept raw entities and compute what they need internally. Parents pass entities, not pre-derived data.**
+
+```ts
+// ✅ Correct — parent passes the raw entity
+<ProfileSocialLinks
+:
+profile = "profile" / >
+
+    // ❌ Wrong — parent prepares data the child should derive itself
+    <ProfileSocialLinks
+:
+external - links = "externalSocialLinks"
+:
+text - links = "textSocialLinks" / >
+```
+
+- A component that needs `profile.socialLinks` formatted into icon-link arrays does that formatting **inside the
+  component**, not in the parent.
+- Props should be the minimum raw inputs needed (e.g., the entity, a route param, a boolean flag from auth context).
+- Derived/computed values (formatted strings, filtered arrays, mapped objects) **always live in the component that
+  displays them**.
+- When refactoring: if a parent is computing something only to pass it straight to one child, move that computation into
+  the child.

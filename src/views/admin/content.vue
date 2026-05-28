@@ -4,8 +4,8 @@ import type {Schema} from '../../../amplify/data/resource.ts'
 import {useToastStore} from '../../stores/toast'
 import {useData} from '../../composables/useData'
 import {useI18n} from 'vue-i18n'
-import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
-import ConfirmDialog from '../../components/ConfirmDialog.vue'
+import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
+import ConfirmDialog from '../../components/ui/ConfirmDialog.vue'
 
 const {t} = useI18n()
 const client = useData()

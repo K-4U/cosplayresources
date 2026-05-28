@@ -6,9 +6,9 @@ import {useAuth} from '../../modules/auth/composables/useAuth'
 import {useToastStore} from '../../stores/toast'
 import {useData} from '../../composables/useData'
 import {useI18n} from 'vue-i18n'
-import AppBreadcrumbs from '../../components/AppBreadcrumbs.vue'
-import CenteredSpinner from '../../components/CenteredSpinner.vue'
-import ConfirmDialog from '../../components/ConfirmDialog.vue'
+import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
+import CenteredSpinner from '../../components/feedback/CenteredSpinner.vue'
+import ConfirmDialog from '../../components/ui/ConfirmDialog.vue'
 
 const {t} = useI18n()
 const client = useData()

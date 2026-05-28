@@ -2,10 +2,10 @@
 import {useI18n} from 'vue-i18n'
 import {useSettingsStore} from '../stores/settings'
 import {useToastStore} from '../stores/toast'
-import AppBreadcrumbs from '../components/AppBreadcrumbs.vue'
-import SectionCard from '../components/SectionCard.vue'
-import SelectableOptionCard from '../components/SelectableOptionCard.vue'
-import ViewModeToggle from '../components/ViewModeToggle.vue'
+import AppBreadcrumbs from '../components/layout/AppBreadcrumbs.vue'
+import SectionCard from '../components/layout/SectionCard.vue'
+import SelectableOptionCard from '../components/ui/SelectableOptionCard.vue'
+import ViewModeToggle from '../components/ui/ViewModeToggle.vue'
 
 const {t} = useI18n()
 const settings = useSettingsStore()
