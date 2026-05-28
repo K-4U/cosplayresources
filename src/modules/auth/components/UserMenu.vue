@@ -8,7 +8,7 @@ import {useSettingsStore} from '../../../stores/settings'
 import UserAvatar from './UserAvatar.vue'
 
 const {t} = useI18n()
-const {profile} = useAuth()
+const {profile, isAdmin} = useAuth()
 const settings = useSettingsStore()
 const router = useRouter()
 const menuOpen = ref(false)
@@ -75,6 +75,15 @@ async function handleSignOut() {
             prepend-icon="mdi-cog"
             rounded="lg"
             to="/settings"
+        />
+        <v-list-item
+            v-if="isAdmin"
+            :title="t('userMenu.admin')"
+            class="mx-2 mb-1"
+            color="warning"
+            prepend-icon="mdi-shield-crown"
+            rounded="lg"
+            to="/admin"
         />
         <v-list-item
             :title="t('userMenu.darkMode')"

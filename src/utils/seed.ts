@@ -2,22 +2,29 @@ import {useData} from '../composables/useData'
 
 export async function seedCategories() {
   const client = useData()
-  const DEFAULT_CATEGORIES = ['Wigs', 'Lenses', 'Foam', 'Filament']
+    const DEFAULT_TAGS = [
+        {name: 'Wigs', slug: 'wigs', color: '#8b5cf6'},
+        {name: 'Lenses', slug: 'lenses', color: '#06b6d4'},
+        {name: 'Foam', slug: 'foam', color: '#f59e0b'},
+        {name: 'Filament', slug: 'filament', color: '#10b981'}
+    ]
+
   try {
-    const {data: existingCategories} = await client.models.StoreCategory.list()
+      const {data: existingTags} = await client.models.Tag.list()
 
-    if (existingCategories.length === 0) {
-      console.log('No categories found. Seeding defaults...')
+      if (existingTags.length === 0) {
+          console.log('No tags found. Seeding defaults...')
 
-      for (const name of DEFAULT_CATEGORIES) {
-        await client.models.StoreCategory.create({name}, {authMode: 'userPool'})
-        console.log(`Created category: ${name}`)
+          for (const tag of DEFAULT_TAGS) {
+              await client.models.Tag.create(tag, {authMode: 'userPool'})
+              console.log(`Created tag: ${tag.name}`)
       }
 
       return true
     }
   } catch (error) {
-    console.error('Error seeding categories:', error)
+      console.error('Error seeding tags:', error)
   }
-  return false
+
+    return false
 }

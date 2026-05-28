@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import {ref} from 'vue'
+import {onMounted, ref} from 'vue'
 import {useRouter} from 'vue-router'
-import {useToastStore} from '../../stores/toast'
+import type {Schema} from '../../../amplify/data/resource'
+import TagSelector from '../../components/ui/TagSelector.vue'
+import MarkdownEditor from '../../components/ui/MarkdownEditor.vue'
 import {useData} from '../../composables/useData'
+import {useToastStore} from '../../stores/toast'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
 
@@ -19,8 +22,19 @@ const breadcrumbs = [
 
 const title = ref('')
 const content = ref('')
+const tags = ref<Schema['Tag']['type'][]>([])
+const selectedTagIds = ref<string[]>([])
 const loading = ref(false)
 const error = ref('')
+
+async function fetchTags() {
+  try {
+    const {data} = await client.models.Tag.list()
+    tags.value = [...data].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
+  } catch (err) {
+    console.error('Fetch tags error:', err)
+  }
+}
 
 async function handleSubmit() {
   if (!title.value || !content.value) {
@@ -34,8 +48,9 @@ async function handleSubmit() {
   try {
     await client.models.Tip.create({
       title: title.value,
-      content: content.value
-    }, { authMode: 'userPool' })
+      content: content.value,
+      tagIds: selectedTagIds.value
+    }, {authMode: 'userPool'})
     toast.success(t('tips.shareSuccess'))
     router.push('/tips')
   } catch (err: any) {
@@ -46,6 +61,8 @@ async function handleSubmit() {
     loading.value = false
   }
 }
+
+onMounted(fetchTags)
 </script>
 
 <template>
@@ -62,27 +79,30 @@ async function handleSubmit() {
                 :label="t('tips.fieldTitle')"
                 variant="outlined"
                 required
-                class="mb-2"
-              ></v-text-field>
+                class="mb-4"
+              />
 
-              <v-textarea
-                v-model="content"
-                :label="t('tips.fieldContent')"
-                variant="outlined"
-                rows="10"
-                required
-                class="mb-2"
-              ></v-textarea>
+              <TagSelector v-model="selectedTagIds" :tags="tags" class="mb-4"/>
+
+              <div class="mb-4">
+                <div class="text-caption text-medium-emphasis mb-1 ml-1">{{ t('tips.fieldContent') }}</div>
+                <MarkdownEditor
+                    v-model="content"
+                    :disabled="loading"
+                    :placeholder="t('tips.fieldContent')"
+                />
+              </div>
 
               <v-alert v-if="error" class="mb-4" type="error" variant="tonal">{{ error }}</v-alert>
 
               <v-card-actions class="px-0">
-                <v-btn :loading="loading" class="text-none font-weight-bold" color="primary" rounded="xl" size="large" type="submit"
-                       variant="flat">
-                  {{ t('tips.postTip') }}
-                </v-btn>
-                <v-btn class="text-none" size="large" to="/tips" variant="text">
+                <v-btn class="text-none" color="error" size="large" to="/tips" variant="tonal">
                   {{ t('common.cancel') }}
+                </v-btn>
+                <v-spacer/>
+                <v-btn :loading="loading" class="text-none font-weight-bold" color="primary" rounded="xl" size="large"
+                       type="submit" variant="flat">
+                  {{ t('tips.postTip') }}
                 </v-btn>
               </v-card-actions>
             </v-form>

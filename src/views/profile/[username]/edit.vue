@@ -1,14 +1,14 @@
 <script lang="ts" setup>
 import {computed, onMounted, reactive, ref} from 'vue'
 import {fetchAuthSession, getCurrentUser} from 'aws-amplify/auth'
-import {getUrl, uploadData} from 'aws-amplify/storage'
+import {uploadData} from 'aws-amplify/storage'
 import {useRoute, useRouter} from 'vue-router'
 import type {Schema} from '../../../../amplify/data/resource'
 import {useToastStore} from '../../../stores/toast'
 import {useData} from '../../../composables/useData'
 import {useI18n} from 'vue-i18n'
-import AppBreadcrumbs from '../../../components/layout/AppBreadcrumbs.vue'
-import BioEditor from '../../../modules/profile/components/BioEditor.vue'
+import {getAssetUrl} from '../../../utils/assetUrl'
+import MarkdownEditor from '../../../components/ui/MarkdownEditor.vue'
 import UserAvatar from '../../../modules/auth/components/UserAvatar.vue'
 
 interface SocialLinks {
@@ -131,15 +131,8 @@ function buildProfilePayload(overrides: Partial<Record<'profilePic', string>> = 
   }
 }
 
-async function refreshProfilePic(path?: string | null) {
-  profilePicUrl.value = ''
-  if (!path) return
-  try {
-    const {url} = await getUrl({path})
-    profilePicUrl.value = url.toString()
-  } catch (err) {
-    console.error('Failed to resolve profile picture URL:', err)
-  }
+function refreshProfilePic(path?: string | null) {
+  profilePicUrl.value = getAssetUrl(path) || ''
 }
 
 async function fetchProfile() {
@@ -170,7 +163,7 @@ async function fetchProfile() {
     form.bio = data.bio ?? ''
     form.profilePic = data.profilePic ?? ''
     Object.assign(socialLinks, parseSocialLinks(data.socialLinks))
-    await refreshProfilePic(data.profilePic)
+    refreshProfilePic(data.profilePic)
   } catch (err) {
     console.error('Fetch profile error:', err)
     error.value = t('profile.loadFailed')
@@ -241,7 +234,7 @@ async function onFileChange(event: Event) {
 
     form.profilePic = path
     uploadProgress.value = 100
-    await refreshProfilePic(path)
+    refreshProfilePic(path)
     toast.success(t('profile.avatarSuccess'))
   } catch (err) {
     console.error('Upload error:', err)
@@ -340,7 +333,7 @@ onMounted(fetchProfile)
                   </v-col>
 
                   <v-col cols="12">
-                    <BioEditor
+                    <MarkdownEditor
                         v-model="form.bio"
                         :disabled="loading"
                         :placeholder="t('profile.bioPlaceholder')"
@@ -380,18 +373,29 @@ onMounted(fetchProfile)
 
         <v-alert v-if="error" class="mb-6" type="error" variant="tonal">{{ error }}</v-alert>
 
-        <v-btn
-            :disabled="loading || uploadingAvatar"
-            :loading="saving"
-            block
-            color="primary"
-            rounded="xl"
-            size="x-large"
-            variant="flat"
-            @click="saveProfile"
-        >
-          {{ t('profile.saveChanges') }}
-        </v-btn>
+        <div class="d-flex ga-3 mb-6">
+          <v-btn
+              :to="`/profile/@${routeUsername}`"
+              color="error"
+              rounded="xl"
+              size="x-large"
+              variant="tonal"
+          >
+            {{ t('common.cancel') }}
+          </v-btn>
+          <v-spacer/>
+          <v-btn
+              :disabled="loading || uploadingAvatar"
+              :loading="saving"
+              color="primary"
+              rounded="xl"
+              size="x-large"
+              variant="flat"
+              @click="saveProfile"
+          >
+            {{ t('profile.saveChanges') }}
+          </v-btn>
+        </div>
       </v-col>
     </v-row>
   </v-container>

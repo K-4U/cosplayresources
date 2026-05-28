@@ -31,9 +31,10 @@ const schema = a.schema({
     allow.group('Admin'),
   ]),
 
-  StoreCategory: a.model({
-    name: a.string(),
-    stores: a.hasMany('Store', 'storeCategoryId'),
+  Tag: a.model({
+    name: a.string().required(),
+    slug: a.string().required(),
+    color: a.string(),
     owner: a.string(),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
@@ -45,8 +46,8 @@ const schema = a.schema({
     name: a.string(),
     url: a.string(),
     description: a.string(),
-    storeCategoryId: a.id(),
-    storeCategory: a.belongsTo('StoreCategory', 'storeCategoryId'),
+    tagIds: a.string().array(),
+    screenshotKey: a.string(),
     comments: a.hasMany('Comment', 'storeId'),
     votes: a.hasMany('Vote', 'storeId'),
     owner: a.string(),
@@ -59,6 +60,7 @@ const schema = a.schema({
   Tip: a.model({
     title: a.string(),
     content: a.string(),
+    tagIds: a.string().array(),
     owner: a.string(),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),

@@ -18,6 +18,9 @@
     "postedOn": "Posted on",
     "noDescription": "No description provided.",
     "orContinueWith": "or continue with",
+    "write": "Write",
+    "preview": "Preview",
+    "previewEmpty": "Nothing to preview yet.",
     "appTitle": "Cosplay Resources"
   },
   "home": {
@@ -50,11 +53,9 @@
   "stores": {
     "title": "Stores",
     "breadcrumb": "Stores",
-    "categories": "Categories",
-    "noCategories": "No categories found.",
-    "selectCategory": "Select a Category",
+    "filterAll": "All",
     "addStore": "Add Store",
-    "noStores": "No stores in this category yet.",
+    "noStores": "No stores found.",
     "details": "Details",
     "votes": "Votes",
     "upvote": "Upvote",
@@ -66,15 +67,15 @@
     "deleteFailed": "Failed to delete store",
     "voteSuccess": "Vote recorded!",
     "voteFailed": "Failed to vote",
-    "addTitle": "Add New Resource",
-    "addBreadcrumb": "Add Resource",
-    "fieldName": "Resource Name",
+    "addTitle": "Add New Store",
+    "addBreadcrumb": "Add Store",
+    "fieldName": "Store Name",
     "fieldUrl": "Website URL",
-    "fieldCategory": "Category",
+    "fieldTags": "Tags",
     "fieldDescription": "Description",
-    "saveResource": "Save Resource",
-    "saveSuccess": "Resource added successfully!",
-    "saveFailed": "Failed to add resource",
+    "saveStore": "Save Store",
+    "saveSuccess": "Store added successfully!",
+    "saveFailed": "Failed to add store",
     "validationRequired": "Please fill in all required fields."
   },
   "tips": {
@@ -92,6 +93,8 @@
     "shareBreadcrumb": "Share a Tip",
     "fieldTitle": "Title",
     "fieldContent": "Content",
+    "fieldTags": "Tags",
+    "filterAll": "All",
     "postTip": "Post Tip",
     "shareSuccess": "Tip shared successfully!",
     "shareFailed": "Failed to add tip",
@@ -174,6 +177,7 @@
     }
   },
   "auth": {
+    "loginRequired": "You must be signed in to do that.",
     "breadcrumb": "Sign In",
     "alreadySignedIn": "You are already signed in!",
     "goHome": "Go Home",
@@ -279,20 +283,26 @@
     "content": {
       "title": "Content Management",
       "breadcrumb": "Content Management",
-      "description": "Manage categories and store entries.",
-      "categories": "Categories",
-      "newCategory": "New Category",
-      "addCategory": "Add",
-      "addSuccess": "Category added",
-      "addFailed": "Failed to add category",
-      "deleteConfirm": "Are you sure? This will not delete stores but they will be uncategorised.",
-      "deleteSuccess": "Category deleted",
-      "deleteFailed": "Failed to delete category"
+      "description": "Manage store entries.",
+      "tags": "Tags",
+      "newTag": "New Tag",
+      "tagColor": "Tag Color",
+      "addTag": "Add",
+      "addTagSuccess": "Tag added",
+      "addTagFailed": "Failed to add tag",
+      "deleteTagConfirm": "Are you sure you want to delete this tag?",
+      "deleteTagSuccess": "Tag deleted",
+      "deleteTagFailed": "Failed to delete tag"
+    },
+    "tags": {
+      "title": "Tag Management",
+      "description": "Manage the pre-defined tag list used across stores and tips."
     }
   },
   "userMenu": {
     "yourProfile": "Your Profile",
     "settings": "Settings",
+    "admin": "Admin Dashboard",
     "darkMode": "Dark Mode"
   },
   "settings": {
@@ -316,6 +326,7 @@
     "post": "Post Comment",
     "noComments": "No comments yet. Be the first!",
     "postSuccess": "Comment posted!",
-    "postFailed": "Failed to post comment"
+    "postFailed": "Failed to post comment",
+    "anonymous": "Anonymous"
   }
 }

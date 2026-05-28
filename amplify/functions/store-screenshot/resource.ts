@@ -39,6 +39,7 @@ export const storeScreenshot: AmplifyModule<FunctionResource> = {
         const tableWrapper = new AmplifyDynamoDbTableWrapper(storeTableResource);
         tableWrapper.streamSpecification = {streamViewType: StreamViewType.NEW_AND_OLD_IMAGES};
 
+
         // Stream ARN is exposed as 'TableStreamArn' on the custom resource
         // (the handler returns LatestStreamArn from DynamoDB DescribeTable under this key)
         const streamArn = storeTableResource.getAtt('TableStreamArn').toString();

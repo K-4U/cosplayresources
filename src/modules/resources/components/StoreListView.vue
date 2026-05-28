@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type {Schema} from '../../../../amplify/data/resource'
 import {useI18n} from 'vue-i18n'
+import {getAssetUrl} from '../../../utils/assetUrl'
 
 const {t} = useI18n()
 
@@ -18,11 +19,27 @@ defineProps<{
         elevation="0"
         variant="flat"
     >
-      <div class="d-flex align-center pa-4 gap-4">
-        <div class="store-icon-square flex-shrink-0">
-          <v-icon color="primary" size="20">mdi-web</v-icon>
+      <div class="d-flex align-center gap-4">
+        <!-- Screenshot thumbnail or icon fallback -->
+        <div class="store-thumb flex-shrink-0">
+          <v-img
+              v-if="store.screenshotKey"
+              :src="getAssetUrl(store.screenshotKey)"
+              class="h-100 w-100"
+              cover
+          >
+            <template #error>
+              <div class="d-flex align-center justify-center fill-height">
+                <v-icon color="primary" size="20">mdi-web</v-icon>
+              </div>
+            </template>
+          </v-img>
+          <div v-else class="d-flex align-center justify-center fill-height">
+            <v-icon color="primary" size="20">mdi-web</v-icon>
+          </div>
         </div>
-        <div class="flex-grow-1 min-w-0">
+
+        <div class="flex-grow-1 min-w-0 py-3 pr-1">
           <div class="font-weight-bold text-body-1">{{ store.name }}</div>
           <a
               v-if="store.url"
@@ -37,7 +54,8 @@ defineProps<{
             {{ store.description }}
           </p>
         </div>
-        <div class="d-flex gap-2 flex-shrink-0">
+
+        <div class="d-flex gap-2 flex-shrink-0 pr-4">
           <v-btn
               :to="`/stores/${store.id}`"
               class="text-none font-weight-bold"
@@ -56,7 +74,7 @@ defineProps<{
               size="small"
               target="_blank"
               variant="text"
-          ></v-btn>
+          />
         </div>
       </div>
     </v-card>
@@ -71,18 +89,18 @@ defineProps<{
   overflow: hidden;
 }
 
-.store-icon-square {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-primary), 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.store-thumb {
+  width: 96px;
+  height: 72px;
+  background: rgba(var(--v-theme-primary), 0.08);
+  border-radius: 8px 0 0 8px;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .store-list-item {
   transition: transform 0.15s ease;
+  overflow: hidden;
 }
 
 .store-list-item:hover {

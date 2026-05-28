@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import {computed, ref, watch} from 'vue'
-import {getUrl} from 'aws-amplify/storage'
+import {computed} from 'vue'
 import type {Schema} from '../../../../amplify/data/resource'
+import {getAssetUrl} from '../../../utils/assetUrl'
 
 const props = defineProps<{
   profile?: Schema['Profile']['type'] | null
@@ -28,28 +28,10 @@ const initials = computed(() => {
   return parts.slice(0, 2).map(p => p[0]).join('').toUpperCase()
 })
 
-const resolvedSrc = ref<string | null>(null)
-
-watch(
-    () => [props.src, props.profile?.profilePic] as const,
-    async ([src, picPath]) => {
-      if (src) {
-        resolvedSrc.value = src
-        return
-      }
-      if (!picPath) {
-        resolvedSrc.value = null
-        return
-      }
-      try {
-        const {url} = await getUrl({path: picPath})
-        resolvedSrc.value = url.toString()
-      } catch {
-        resolvedSrc.value = null
-      }
-    },
-    {immediate: true}
-)
+const resolvedSrc = computed(() => {
+  if (props.src) return props.src
+  return getAssetUrl(props.profile?.profilePic) || null
+})
 </script>
 
 <template>

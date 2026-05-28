@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import {onMounted, ref} from 'vue'
-import type {Schema} from '../../../amplify/data/resource.ts'
-import {useToastStore} from '../../stores/toast'
-import {useData} from '../../composables/useData'
 import {useI18n} from 'vue-i18n'
+import type {Schema} from '../../../amplify/data/resource'
 import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
 import ConfirmDialog from '../../components/ui/ConfirmDialog.vue'
+import {useData} from '../../composables/useData'
+import {useToastStore} from '../../stores/toast'
 
 const {t} = useI18n()
 const client = useData()
 const toast = useToastStore()
-const categories = ref<Schema['StoreCategory']['type'][]>([])
-const newCategoryName = ref('')
+
+const tags = ref<Schema['Tag']['type'][]>([])
+const newTagName = ref('')
+const newTagColor = ref('#6366f1')
 const loading = ref(false)
 
 const breadcrumbs = [
@@ -20,46 +22,62 @@ const breadcrumbs = [
   {title: t('admin.content.breadcrumb'), disabled: true}
 ]
 
-async function fetchCategories() {
+function slugify(value: string) {
+  return value
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+}
+
+async function fetchTags() {
   loading.value = true
+
   try {
-    const {data} = await client.models.StoreCategory.list({})
-    categories.value = data
+    const {data} = await client.models.Tag.list({})
+    tags.value = data
   } catch (err) {
-    console.error('Fetch categories error:', err)
+    console.error('Fetch tags error:', err)
   } finally {
     loading.value = false
   }
 }
 
-async function addCategory() {
-  if (!newCategoryName.value) return
+async function addTag() {
+  if (!newTagName.value.trim()) return
+
   loading.value = true
+
   try {
-    await client.models.StoreCategory.create({name: newCategoryName.value}, {authMode: 'userPool'})
-    newCategoryName.value = ''
-    toast.success(t('admin.content.addSuccess'))
-    await fetchCategories()
+    await client.models.Tag.create({
+      name: newTagName.value.trim(),
+      slug: slugify(newTagName.value),
+      color: newTagColor.value || undefined
+    }, {authMode: 'userPool'})
+    newTagName.value = ''
+    newTagColor.value = '#6366f1'
+    toast.success(t('admin.content.addTagSuccess'))
+    await fetchTags()
   } catch (err: any) {
-    console.error('Add category error:', err)
-    toast.error(t('admin.content.addFailed') + ': ' + (err.message || ''))
+    console.error('Add tag error:', err)
+    toast.error(t('admin.content.addTagFailed') + ': ' + (err.message || ''))
   } finally {
     loading.value = false
   }
 }
 
-async function deleteCategory(id: string) {
+async function deleteTag(id: string) {
   try {
-    await client.models.StoreCategory.delete({id}, {authMode: 'userPool'})
-    toast.success(t('admin.content.deleteSuccess'))
-    await fetchCategories()
+    await client.models.Tag.delete({id}, {authMode: 'userPool'})
+    toast.success(t('admin.content.deleteTagSuccess'))
+    await fetchTags()
   } catch (err: any) {
-    console.error('Delete category error:', err)
-    toast.error(t('admin.content.deleteFailed') + ': ' + (err.message || ''))
+    console.error('Delete tag error:', err)
+    toast.error(t('admin.content.deleteTagFailed') + ': ' + (err.message || ''))
   }
 }
 
-onMounted(fetchCategories)
+onMounted(fetchTags)
 </script>
 
 <template>
@@ -70,33 +88,47 @@ onMounted(fetchCategories)
         <h1 class="text-h4 mb-6">{{ t('admin.content.title') }}</h1>
 
         <v-row>
-          <v-col cols="12" md="6">
+          <v-col cols="12" md="7">
             <v-card :loading="loading" class="glass-card" elevation="0">
-              <v-card-title class="pa-4">{{ t('admin.content.categories') }}</v-card-title>
+              <v-card-title class="pa-4">{{ t('admin.content.tags') }}</v-card-title>
               <v-card-text>
                 <v-row class="mb-4">
-                  <v-col>
+                  <v-col cols="12" md="6">
                     <v-text-field
-                      v-model="newCategoryName"
-                      :label="t('admin.content.newCategory')"
+                        v-model="newTagName"
+                        :label="t('admin.content.newTag')"
                       variant="outlined"
                       density="compact"
                       hide-details
-                    ></v-text-field>
+                    />
                   </v-col>
-                  <v-col cols="auto">
-                    <v-btn color="primary" rounded="lg" @click="addCategory">{{
-                        t('admin.content.addCategory')
-                      }}
+                  <v-col cols="12" md="4">
+                    <v-text-field
+                        v-model="newTagColor"
+                        :label="t('admin.content.tagColor')"
+                        density="compact"
+                        hide-details
+                        variant="outlined"
+                    />
+                  </v-col>
+                  <v-col cols="12" md="2">
+                    <v-btn block color="primary" rounded="lg" @click="addTag">
+                      {{ t('admin.content.addTag') }}
                     </v-btn>
                   </v-col>
                 </v-row>
 
                 <v-list border rounded="lg">
-                  <v-list-item v-for="cat in categories" :key="cat.id">
-                    <v-list-item-title>{{ cat.name }}</v-list-item-title>
-                    <template v-slot:append>
-                      <ConfirmDialog :message="t('admin.content.deleteConfirm')" @confirm="deleteCategory(cat.id)">
+                  <v-list-item v-for="tag in tags" :key="tag.id">
+                    <template #prepend>
+                      <v-chip :color="tag.color || 'primary'" size="small" variant="tonal">
+                        {{ tag.name }}
+                      </v-chip>
+                    </template>
+                    <v-list-item-title class="font-weight-medium">{{ tag.name }}</v-list-item-title>
+                    <v-list-item-subtitle>{{ tag.slug }}</v-list-item-subtitle>
+                    <template #append>
+                      <ConfirmDialog :message="t('admin.content.deleteTagConfirm')" @confirm="deleteTag(tag.id)">
                         <template #activator="{props: dp}">
                           <v-btn v-bind="dp" icon="mdi-delete" variant="text" color="error"/>
                         </template>

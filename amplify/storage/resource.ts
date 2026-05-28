@@ -9,6 +9,11 @@ export const storage: AmplifyModule<StorageResource> = {
   resource: defineStorage({
     name: 'cosplayResourcesDrive',
     access: (allow) => ({
+      'screenshots/*': [
+        allow.guest.to(['read']),
+        allow.authenticated.to(['read']),
+        allow.groups(['Admin']).to(['read', 'write', 'delete']),
+      ],
       'profile-pics/{entity_id}/*': [
         allow.authenticated.to(['read', 'write']),
         allow.guest.to(['read']),

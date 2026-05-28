@@ -15,16 +15,28 @@ const breadcrumbs = [
     <AppBreadcrumbs :items="breadcrumbs"/>
     <h1 class="text-h4 mb-6">{{ t('admin.title') }}</h1>
     <v-row>
-      <v-col cols="12" md="6">
+      <v-col cols="12" md="4">
         <v-card :title="t('admin.users.title')" class="glass-card" elevation="0" prepend-icon="mdi-account-group"
                 to="/admin/users">
           <v-card-text>{{ t('admin.users.description') }}</v-card-text>
         </v-card>
       </v-col>
-      <v-col cols="12" md="6">
+      <v-col cols="12" md="4">
         <v-card :title="t('admin.content.title')" class="glass-card" elevation="0" prepend-icon="mdi-folder-cog"
                 to="/admin/content">
           <v-card-text>{{ t('admin.content.description') }}</v-card-text>
+        </v-card>
+      </v-col>
+      <v-col cols="12" md="6">
+        <v-card :title="t('admin.tags.title')" class="glass-card" elevation="0" prepend-icon="mdi-tag-multiple"
+                to="/admin/tags">
+          <v-card-text>{{ t('admin.tags.description') }}</v-card-text>
+        </v-card>
+      </v-col>
+      <v-col cols="12" md="4">
+        <v-card :title="t('admin.content.tags')" class="glass-card" elevation="0" prepend-icon="mdi-tag-multiple"
+                to="/admin/content">
+          <v-card-text>{{ t('admin.content.tagsDescription') }}</v-card-text>
         </v-card>
       </v-col>
     </v-row>

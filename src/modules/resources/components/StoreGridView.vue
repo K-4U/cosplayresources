@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type {Schema} from '../../../../amplify/data/resource'
 import {useI18n} from 'vue-i18n'
+import {getAssetUrl} from '../../../utils/assetUrl'
 
 const {t} = useI18n()
 
@@ -21,16 +22,33 @@ defineProps<{
           elevation="0"
           variant="flat"
       >
-        <v-card-item class="pa-5 pb-2">
-          <template #prepend>
-            <div class="store-icon-square mr-3">
-              <v-icon color="primary" size="22">mdi-web</v-icon>
+        <v-img
+            v-if="store.screenshotKey"
+            :src="getAssetUrl(store.screenshotKey)"
+            aspect-ratio="16/9"
+            class="store-screenshot"
+            cover
+        >
+          <template #placeholder>
+            <div class="d-flex align-center justify-center fill-height">
+              <v-progress-circular color="primary" indeterminate size="24"/>
             </div>
           </template>
+          <template #error>
+            <div class="screenshot-placeholder d-flex align-center justify-center">
+              <v-icon color="primary" size="28">mdi-web</v-icon>
+            </div>
+          </template>
+        </v-img>
+        <div v-else class="screenshot-placeholder d-flex align-center justify-center">
+          <v-icon color="primary" size="28">mdi-web</v-icon>
+        </div>
+
+        <v-card-item class="pa-4 pb-2">
           <v-card-title class="font-weight-bold text-body-1">{{ store.name }}</v-card-title>
           <v-card-subtitle class="text-primary text-caption">{{ store.url }}</v-card-subtitle>
         </v-card-item>
-        <v-card-text class="pa-5 pt-0 flex-grow-1 text-medium-emphasis text-body-2 store-desc-clamp">
+        <v-card-text class="pa-4 pt-0 flex-grow-1 text-medium-emphasis text-body-2 store-desc-clamp">
           {{ store.description || t('common.noDescription') }}
         </v-card-text>
         <v-card-actions class="pa-4 pt-0">
@@ -44,7 +62,7 @@ defineProps<{
           >
             {{ t('stores.details') }}
           </v-btn>
-          <v-spacer></v-spacer>
+          <v-spacer/>
           <v-btn
               :href="store.url || undefined"
               color="medium-emphasis"
@@ -52,7 +70,7 @@ defineProps<{
               size="small"
               target="_blank"
               variant="text"
-          ></v-btn>
+          />
         </v-card-actions>
       </v-card>
     </v-col>
@@ -60,22 +78,22 @@ defineProps<{
 </template>
 
 <style scoped>
+.store-screenshot {
+  border-radius: 0;
+  flex-shrink: 0;
+}
+
+.screenshot-placeholder {
+  height: 140px;
+  background: rgba(var(--v-theme-primary), 0.06);
+  flex-shrink: 0;
+}
+
 .store-desc-clamp {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.store-icon-square {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-primary), 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 }
 
 .store-card {
