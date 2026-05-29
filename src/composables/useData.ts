@@ -28,10 +28,10 @@ export function useData(options?: any) {
 
     const shouldShowToast = () => isDevelopment || isAdmin.value
 
-    const wrapMethod = (modelName: string, methodName: string, method: Function) => {
+    const wrapMethod = (modelName: string, methodName: string, method: Function, thisArg: unknown) => {
         return async (...args: any[]) => {
             try {
-                const result = await method.apply(null, args)
+                const result = await method.apply(thisArg, args)
 
                 if (result && result.errors && result.errors.length > 0) {
                     const errorMsg = result.errors[0].message
@@ -72,7 +72,7 @@ export function useData(options?: any) {
                                     if (typeof method === 'function' && typeof methodName === 'string') {
                                         const asyncMethods = ['list', 'get', 'create', 'update', 'delete']
                                         if (asyncMethods.includes(methodName)) {
-                                            return wrapMethod(modelName, methodName, method)
+                                            return wrapMethod(modelName, methodName, method, modelTarget)
                                         }
                                     }
 

@@ -56,7 +56,7 @@ onMounted(async () => {
 async function loadLogs() {
   loading.value = true
   try {
-    const {data} = await (client as any).models.AuditLog.list({}, {authMode: 'userPool'})
+    const {data} = await (client as any).models.AuditLog.list({authMode: 'userPool'})
     logs.value = [...(data ?? [])].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
   } catch (err) {
     console.error('Failed to load audit logs:', err)

@@ -46,7 +46,7 @@ const badgeColor = computed(() => {
 })
 
 const badgeIcon = computed(() => {
-  if (role.value === 'admin') return 'mdi-shield-crown'
+  if (role.value === 'admin') return 'mdi-crown'
   if (role.value === 'moderator') return 'mdi-shield'
   return undefined
 })
