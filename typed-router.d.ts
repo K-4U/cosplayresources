@@ -8,13 +8,15 @@
 // Make sure to add this file to your tsconfig.json file as an "includes" or "files" entry.
 
 import type {
+  RouteRecordInfo,
   ParamValue,
   ParamValueOneOrMore,
   ParamValueZeroOrMore,
   ParamValueZeroOrOne,
-  RouteRecordInfo,
 } from 'vue-router'
-import type {_ExtractParamParserType,} from 'vue-router/experimental'
+import type {
+  _ExtractParamParserType,
+} from 'vue-router/experimental'
 
 declare module 'vue-router' {
   interface TypesConfig {
@@ -51,11 +53,11 @@ declare module 'vue-router/auto-routes' {
       | never
     >,
     '/admin/tags': RouteRecordInfo<
-        '/admin/tags',
-        '/admin/tags',
-        Record<never, never>,
-        Record<never, never>,
-        | never
+      '/admin/tags',
+      '/admin/tags',
+      Record<never, never>,
+      Record<never, never>,
+      | never
     >,
     '/admin/users': RouteRecordInfo<
       '/admin/users',
@@ -174,9 +176,9 @@ declare module 'vue-router/auto-routes' {
     }
     'src/views/admin/tags.vue': {
       routes:
-          | '/admin/tags'
+        | '/admin/tags'
       views:
-          | never
+        | never
     }
     'src/views/admin/users.vue': {
       routes:

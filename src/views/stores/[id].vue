@@ -309,37 +309,39 @@ onMounted(fetchData)
 
               <!-- Main content -->
               <div class="flex-grow-1 pa-6 pl-4 min-w-0">
-                <!-- URL with favicon -->
-                <a
-                    :href="store.url || undefined"
-                    class="d-flex align-center text-primary text-decoration-none mb-3"
-                    style="gap: 12px"
-                    target="_blank"
-                >
-                  <span class="d-flex align-center gap-2">
-                    <img
-                        v-if="store.faviconUrl"
-                        :alt="store.name ?? ''"
-                        :src="store.faviconUrl"
-                        style="width:16px;height:16px;object-fit:contain;border-radius:3px;flex-shrink:0"
-                        @error="($event.target as HTMLImageElement).style.display = 'none'"
-                    />
-                    <v-icon v-else color="primary" size="16">mdi-web</v-icon>
-                    <span class="text-body-2">{{ store.url }}</span>
-                  </span>
-                  <v-icon class="ml-1" size="13">mdi-open-in-new</v-icon>
-                </a>
+                <!-- URL row + "Added by" on right -->
+                <div class="d-flex align-center flex-wrap gap-3 mb-4">
+                  <a
+                      :href="store.url || undefined"
+                      class="d-flex align-center text-primary text-decoration-none"
+                      style="gap: 8px; min-width: 0; flex: 1"
+                      target="_blank"
+                  >
+                    <span class="d-flex align-center gap-2" style="min-width:0">
+                      <img
+                          v-if="store.faviconUrl"
+                          :alt="store.name ?? ''"
+                          :src="store.faviconUrl"
+                          style="width:16px;height:16px;object-fit:contain;border-radius:3px;flex-shrink:0"
+                          @error="($event.target as HTMLImageElement).style.display = 'none'"
+                      />
+                      <v-icon v-else color="primary" size="16">mdi-web</v-icon>
+                      <span class="text-body-2 text-truncate">{{ store.url }}</span>
+                    </span>
+                    <v-icon size="13" style="flex-shrink:0">mdi-open-in-new</v-icon>
+                  </a>
 
-                <!-- Added by -->
-                <div v-if="storeOwnerProfile" class="text-body-2 text-medium-emphasis mb-4">
-                  {{ t('common.addedBy') }}
-                  <router-link
-                      v-if="storeOwnerProfile.username"
-                      :to="`/profile/@${storeOwnerProfile.username}`"
-                      class="text-primary font-weight-bold text-decoration-none"
-                  >{{ storeOwnerProfile.nickname }}
-                  </router-link>
-                  <span v-else class="font-weight-bold">{{ storeOwnerProfile.nickname }}</span>
+                  <!-- Added by — right-aligned -->
+                  <div v-if="storeOwnerProfile" class="text-caption text-medium-emphasis ml-auto" style="white-space:nowrap">
+                    {{ t('common.addedBy') }}
+                    <router-link
+                        v-if="storeOwnerProfile.username"
+                        :to="`/profile/@${storeOwnerProfile.username}`"
+                        class="text-primary font-weight-medium text-decoration-none"
+                    >{{ storeOwnerProfile.nickname }}
+                    </router-link>
+                    <span v-else class="font-weight-medium">{{ storeOwnerProfile.nickname }}</span>
+                  </div>
                 </div>
 
                 <!-- Description -->
@@ -393,7 +395,7 @@ onMounted(fetchData)
                 </router-link>
               </div>
 
-              <div class="d-flex flex-column gap-3 mt-2">
+              <div class="d-flex flex-column gap-4 mt-4">
                 <CommentThread
                     v-for="root in commentRoots"
                     :key="root.id"

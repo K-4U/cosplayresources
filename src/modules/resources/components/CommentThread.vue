@@ -61,39 +61,42 @@ async function handleReplySubmit(parentId: string, content: string) {
 <template>
   <div :class="['comment-node', depth > 0 && 'comment-node--reply']">
     <!-- Comment body -->
-    <div class="comment-body glass-card pa-4 rounded-xl mb-1">
+    <div class="comment-body glass-card rounded-xl mb-1" style="padding: 16px 20px">
       <!-- Header: avatar + author + date -->
-      <div class="d-flex align-center gap-2 mb-2">
+      <div class="d-flex align-center gap-3 mb-3">
         <component
             :is="comment.profile?.username ? 'router-link' : 'span'"
             :to="comment.profile?.username ? `/profile/@${comment.profile.username}` : undefined"
-            class="d-flex align-center gap-2 text-decoration-none"
+            class="d-flex align-center gap-3 text-decoration-none"
         >
-          <UserAvatar :profile="comment.profile ?? null" size="28"/>
-          <span :class="comment.profile?.username ? 'text-primary' : ''" class="font-weight-medium text-body-2">
+          <UserAvatar :profile="comment.profile ?? null" size="32"/>
+          <span :class="comment.profile?.username ? 'text-primary' : ''" class="font-weight-semibold text-body-2">
             {{ authorLabel(comment) }}
           </span>
         </component>
-        <span class="text-caption text-medium-emphasis ml-1">{{ formatDate(comment.createdAt) }}</span>
+        <span class="text-caption text-medium-emphasis">{{ formatDate(comment.createdAt) }}</span>
       </div>
 
       <!-- Content rendered as markdown -->
-      <MarkdownRenderer :content="comment.content ?? ''" class="text-body-2 mb-2" compact/>
+      <MarkdownRenderer :content="comment.content ?? ''" class="text-body-2" compact/>
+
+      <!-- Divider before action buttons -->
+      <v-divider class="mt-4 mb-2" opacity="0.25"/>
 
       <!-- Action buttons -->
-      <div class="d-flex align-center gap-3 mt-1">
+      <div class="d-flex align-center gap-4">
         <v-btn
-            class="text-none pa-0"
+            class="text-none"
             density="compact"
             prepend-icon="mdi-reply"
             size="x-small"
             variant="text"
             @click="openReply(comment)"
         >
-          {{ activeReplyId === comment.id ? 'Cancel' : 'Reply' }}
+          {{ activeReplyId === comment.id ? 'Cancel reply' : 'Reply' }}
         </v-btn>
         <v-btn
-            class="text-none pa-0"
+            class="text-none"
             density="compact"
             prepend-icon="mdi-format-quote-open"
             size="x-small"
