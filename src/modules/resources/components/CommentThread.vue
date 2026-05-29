@@ -62,19 +62,20 @@ async function handleReplySubmit(parentId: string, content: string) {
   <div :class="['comment-node', depth > 0 && 'comment-node--reply']">
     <!-- Comment body -->
     <div class="comment-body glass-card rounded-xl mb-1" style="padding: 16px 20px">
-      <!-- Header: avatar + author + date -->
-      <div class="d-flex align-center gap-3 mb-3">
+      <!-- Header: avatar | name (link) | date pushed right -->
+      <div class="d-flex align-center mb-3" style="gap: 10px">
+        <UserAvatar :profile="comment.profile ?? null" size="32" style="flex-shrink: 0"/>
         <component
             :is="comment.profile?.username ? 'router-link' : 'span'"
             :to="comment.profile?.username ? `/profile/@${comment.profile.username}` : undefined"
-            class="d-flex align-center gap-3 text-decoration-none"
+            :class="comment.profile?.username ? 'text-primary' : ''"
+            class="font-weight-semibold text-body-2 text-decoration-none"
         >
-          <UserAvatar :profile="comment.profile ?? null" size="32"/>
-          <span :class="comment.profile?.username ? 'text-primary' : ''" class="font-weight-semibold text-body-2">
-            {{ authorLabel(comment) }}
-          </span>
+          {{ authorLabel(comment) }}
         </component>
-        <span class="text-caption text-medium-emphasis">{{ formatDate(comment.createdAt) }}</span>
+        <span class="text-caption text-medium-emphasis" style="margin-left: auto; white-space: nowrap">
+          {{ formatDate(comment.createdAt) }}
+        </span>
       </div>
 
       <!-- Content rendered as markdown -->
