@@ -13,15 +13,13 @@ import {
     StartingPosition
 } from 'aws-cdk-lib/aws-lambda';
 import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
-import {type AmplifyModule} from '../../AmplifyModule';
+import {defineModule} from '../../AmplifyModule';
 import {join} from 'path';
 import {fileURLToPath} from 'url';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
-type FunctionResource = ReturnType<typeof defineFunction>;
-
-export const storeScreenshot: AmplifyModule<FunctionResource> = {
+export const storeScreenshot = defineModule({
     name: 'storeScreenshot',
     resource: defineFunction({
         name: 'store-screenshot',
@@ -98,4 +96,4 @@ export const storeScreenshot: AmplifyModule<FunctionResource> = {
         lambda.addEnvironment('BUCKET_NAME', bucket.bucketName);
         lambda.addEnvironment('STORE_TABLE', storeTable.tableName);
     },
-};
+});

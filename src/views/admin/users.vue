@@ -3,12 +3,18 @@ import {onMounted, ref} from 'vue'
 import type {Schema} from '../../../amplify/data/resource'
 import {useData} from '../../composables/useData'
 import {useI18n} from 'vue-i18n'
+import {useToastStore} from '../../stores/toast'
 import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
 
 const {t} = useI18n()
 const client = useData()
+const toast = useToastStore()
 const users = ref<Schema['Profile']['type'][]>([])
 const loading = ref(true)
+const togglingId = ref<string | null>(null)
+
+// Group membership sets keyed by groupName, values are sets of userId (Cognito sub)
+const groupMembers = ref<Record<string, Set<string>>>({Moderator: new Set()})
 
 const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},
@@ -19,12 +25,44 @@ const breadcrumbs = [
 async function fetchUsers() {
   loading.value = true
   try {
-    const { data } = await client.models.Profile.list({})
-    users.value = data
+    const [{data: profiles}, moderators] = await Promise.all([
+      client.models.Profile.list({}),
+      (client as any).queries.listGroupMembers({groupName: 'Moderator'}, {authMode: 'userPool'}),
+    ])
+    users.value = profiles
+    groupMembers.value.Moderator = new Set(moderators.data ?? [])
   } catch (err) {
     console.error('Fetch users error:', err)
   } finally {
     loading.value = false
+  }
+}
+
+function isInGroup(userId: string, groupName: string): boolean {
+  return groupMembers.value[groupName]?.has(userId) ?? false
+}
+
+async function setGroup(user: Schema['Profile']['type'], groupName: string, inGroup: boolean) {
+  togglingId.value = `${user.userId}-${groupName}`
+  try {
+    await (client as any).mutations.setUserGroup(
+        {userId: user.userId, groupName, inGroup},
+        {authMode: 'userPool'}
+    )
+    // Update local state
+    const members = groupMembers.value[groupName] ?? new Set<string>()
+    if (inGroup) members.add(user.userId); else members.delete(user.userId)
+    groupMembers.value[groupName] = members
+
+    const label = user.nickname || user.username || user.userId
+    toast.success(inGroup
+        ? `${label} added to ${groupName}`
+        : `${label} removed from ${groupName}`)
+  } catch (err: any) {
+    console.error(err)
+    toast.error(`Failed to update ${groupName}: ` + (err.message || ''))
+  } finally {
+    togglingId.value = null
   }
 }
 
@@ -44,17 +82,34 @@ onMounted(fetchUsers)
               <tr>
                 <th>{{ t('admin.users.columnName') }}</th>
                 <th>{{ t('admin.users.columnPronouns') }}</th>
+                <th>Moderator</th>
                 <th>{{ t('admin.users.columnActions') }}</th>
               </tr>
             </thead>
             <tbody>
             <tr v-for="user in users" :key="user.userId">
-                <td>{{ user.nickname }}</td>
+              <td>
+                <router-link
+                    v-if="user.username"
+                    :to="`/profile/@${user.username}`"
+                    class="text-primary text-decoration-none font-weight-medium"
+                >{{ user.nickname || user.username }}
+                </router-link>
+                <span v-else>{{ user.nickname }}</span>
+              </td>
                 <td>{{ user.pronouns }}</td>
                 <td>
-                  <v-btn :title="t('admin.users.banUser')" color="error" icon="mdi-block-helper" variant="text"></v-btn>
-                  <v-btn :title="t('admin.users.editPermissions')" color="primary" icon="mdi-account-edit"
-                         variant="text"></v-btn>
+                  <v-switch
+                      :loading="togglingId === `${user.userId}-Moderator`"
+                      :model-value="isInGroup(user.userId, 'Moderator')"
+                      color="primary"
+                      density="compact"
+                      hide-details
+                      @update:model-value="val => setGroup(user, 'Moderator', !!val)"
+                  />
+                </td>
+              <td>
+                <v-btn :title="t('admin.users.banUser')" color="error" icon="mdi-block-helper" variant="text"/>
                 </td>
               </tr>
             </tbody>

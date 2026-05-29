@@ -4,6 +4,10 @@ import type {Schema} from '../../../../amplify/data/resource'
 import UserAvatar from '../../auth/components/UserAvatar.vue'
 import MarkdownRenderer from '../../../components/ui/MarkdownRenderer.vue'
 import CommentEditor from './CommentEditor.vue'
+import ConfirmDialog from '../../../components/ui/ConfirmDialog.vue'
+import {useAuth} from '../../auth/composables/useAuth'
+import {useData} from '../../../composables/useData'
+import {useToastStore} from '../../../stores/toast'
 
 export type CommentWithMeta = Schema['Comment']['type'] & {
   profile?: Schema['Profile']['type'] | null
@@ -15,7 +19,11 @@ const props = defineProps<{
   depth?: number
 }>()
 
-// Injected from the page — avoids prop-drilling callbacks down N levels
+const {user, isAdmin, isModerator} = useAuth()
+const client = useData()
+const toast = useToastStore()
+
+// Injected from the store detail page
 const submitReply = inject<(parentId: string, content: string) => Promise<void>>('submitReply')!
 const activeReplyId = inject<ReturnType<typeof ref<string | null>>>('activeReplyId')!
 const activeReplyContent = inject<ReturnType<typeof ref<string>>>('activeReplyContent')!
@@ -24,15 +32,34 @@ const submittingReply = inject<ReturnType<typeof ref<boolean>>>('submittingReply
 const depth = props.depth ?? 0
 const MAX_INDENT = 4
 
+// Edit state — local to this comment node
+const editing = ref(false)
+const savingEdit = ref(false)
+const deletingId = ref<string | null>(null)
+
+function isOwner(comment: CommentWithMeta) {
+  if (!user.value) return false
+  const candidates = [comment.owner ?? '', ...(comment.owner?.split('::') ?? [])].filter(Boolean)
+  return candidates.some(c => c === user.value!.userId || c === user.value!.username)
+}
+
+function canModify(comment: CommentWithMeta) {
+  return !comment.deleted && (isOwner(comment) || isAdmin.value || isModerator.value)
+}
+
 function authorLabel(comment: CommentWithMeta) {
   return comment.profile?.nickname || comment.profile?.username || 'Anonymous'
 }
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleString('en-GB', {day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'})
+  return new Date(iso).toLocaleString('en-GB', {
+    day: '2-digit', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit'
+  })
 }
 
 function openReply(comment: CommentWithMeta) {
+  editing.value = false
   if (activeReplyId.value === comment.id) {
     activeReplyId.value = null
     activeReplyContent.value = ''
@@ -43,9 +70,9 @@ function openReply(comment: CommentWithMeta) {
 }
 
 function openQuote(comment: CommentWithMeta) {
+  editing.value = false
   const author = authorLabel(comment)
   const lines = comment.content?.split('\n') ?? []
-  // Prefix every line with > (including blanks) for proper blockquote
   const quoted = lines.map(l => `> ${l}`).join('\n')
   activeReplyId.value = comment.id
   activeReplyContent.value = `> **${author}** wrote:\n${quoted}\n\n`
@@ -56,6 +83,52 @@ async function handleReplySubmit(parentId: string, content: string) {
   activeReplyId.value = null
   activeReplyContent.value = ''
 }
+
+function startEdit() {
+  activeReplyId.value = null
+  editing.value = true
+}
+
+async function saveEdit(content: string) {
+  savingEdit.value = true
+  try {
+    await client.models.Comment.update({id: props.comment.id, content}, {authMode: 'userPool'})
+    props.comment.content = content
+    editing.value = false
+    toast.success('Comment updated')
+  } catch (err: any) {
+    toast.error('Failed to update: ' + (err.message || ''))
+  } finally {
+    savingEdit.value = false
+  }
+}
+
+async function deleteComment() {
+  deletingId.value = props.comment.id
+  try {
+    if (props.comment.replies.length > 0) {
+      // Soft delete — keep in tree so replies still have context
+      await client.models.Comment.update(
+          {id: props.comment.id, content: '', deleted: true},
+          {authMode: 'userPool'}
+      )
+      props.comment.content = ''
+      props.comment.deleted = true
+    } else {
+      await client.models.Comment.delete({id: props.comment.id}, {authMode: 'userPool'})
+      // Signal parent to remove from tree — use a custom event via provide/inject
+      onDeleted?.(props.comment.id)
+    }
+    toast.success('Comment deleted')
+  } catch (err: any) {
+    toast.error('Failed to delete: ' + (err.message || ''))
+  } finally {
+    deletingId.value = null
+  }
+}
+
+// Optional inject — parent can provide a callback to remove the node from the list
+const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted', undefined)
 </script>
 
 <template>
@@ -68,45 +141,99 @@ async function handleReplySubmit(parentId: string, content: string) {
         <component
             :is="comment.profile?.username ? 'router-link' : 'span'"
             :to="comment.profile?.username ? `/profile/@${comment.profile.username}` : undefined"
-            :class="comment.profile?.username ? 'text-primary' : ''"
+            :class="[comment.profile?.username ? 'text-primary' : '', comment.deleted ? 'text-medium-emphasis' : '']"
             class="font-weight-semibold text-body-2 text-decoration-none"
         >
-          {{ authorLabel(comment) }}
+          {{ comment.deleted ? '[deleted]' : authorLabel(comment) }}
         </component>
         <span class="text-caption text-medium-emphasis" style="margin-left: auto; white-space: nowrap">
           {{ formatDate(comment.createdAt) }}
         </span>
       </div>
 
-      <!-- Content rendered as markdown -->
-      <MarkdownRenderer :content="comment.content ?? ''" class="text-body-2" compact/>
+      <!-- Deleted placeholder -->
+      <template v-if="comment.deleted">
+        <p class="text-body-2 text-medium-emphasis font-italic">[This comment was deleted]</p>
+      </template>
 
-      <!-- Divider before action buttons -->
-      <v-divider class="mt-4 mb-2" opacity="0.25"/>
+      <!-- Inline edit mode -->
+      <template v-else-if="editing">
+        <CommentEditor
+            :initial-content="comment.content ?? ''"
+            :loading="savingEdit"
+            placeholder="Edit your comment…"
+            show-cancel
+            submit-label="Save"
+            @cancel="editing = false"
+            @submit="saveEdit"
+        />
+      </template>
 
-      <!-- Action buttons -->
-      <div class="d-flex align-center gap-4">
-        <v-btn
-            class="text-none"
-            density="compact"
-            prepend-icon="mdi-reply"
-            size="x-small"
-            variant="text"
-            @click="openReply(comment)"
-        >
-          {{ activeReplyId === comment.id ? 'Cancel reply' : 'Reply' }}
-        </v-btn>
-        <v-btn
-            class="text-none"
-            density="compact"
-            prepend-icon="mdi-format-quote-open"
-            size="x-small"
-            variant="text"
-            @click="openQuote(comment)"
-        >
-          Quote
-        </v-btn>
-      </div>
+      <!-- Normal content -->
+      <template v-else>
+        <MarkdownRenderer :content="comment.content ?? ''" class="text-body-2" compact/>
+      </template>
+
+      <!-- Divider + action buttons — hidden when editing or deleted -->
+      <template v-if="!editing">
+        <v-divider class="mt-4 mb-2" opacity="0.25"/>
+
+        <div class="d-flex align-center gap-4">
+          <!-- Reply & Quote — not available on deleted comments -->
+          <template v-if="!comment.deleted">
+            <v-btn
+                class="text-none"
+                density="compact"
+                prepend-icon="mdi-reply"
+                size="x-small"
+                variant="text"
+                @click="openReply(comment)"
+            >
+              {{ activeReplyId === comment.id ? 'Cancel reply' : 'Reply' }}
+            </v-btn>
+            <v-btn
+                class="text-none"
+                density="compact"
+                prepend-icon="mdi-format-quote-open"
+                size="x-small"
+                variant="text"
+                @click="openQuote(comment)"
+            >
+              Quote
+            </v-btn>
+          </template>
+
+          <!-- Edit & Delete — for owner/mod/admin on non-deleted comments -->
+          <template v-if="canModify(comment)">
+            <v-btn
+                class="text-none"
+                density="compact"
+                prepend-icon="mdi-pencil-outline"
+                size="x-small"
+                variant="text"
+                @click="startEdit"
+            >
+              Edit
+            </v-btn>
+            <ConfirmDialog message="Delete this comment? This cannot be undone." @confirm="deleteComment">
+              <template #activator="{props: dp}">
+                <v-btn
+                    :loading="deletingId === comment.id"
+                    class="text-none"
+                    color="error"
+                    density="compact"
+                    prepend-icon="mdi-delete-outline"
+                    size="x-small"
+                    v-bind="dp"
+                    variant="text"
+                >
+                  Delete
+                </v-btn>
+              </template>
+            </ConfirmDialog>
+          </template>
+        </div>
+      </template>
     </div>
 
     <!-- Inline reply editor -->

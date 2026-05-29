@@ -1,10 +1,8 @@
 import {defineFunction} from '@aws-amplify/backend';
 import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
-import {type AmplifyModule} from '../../AmplifyModule';
+import {defineModule} from '../../AmplifyModule';
 
-type FunctionResource = ReturnType<typeof defineFunction>;
-
-export const postAuthentication: AmplifyModule<FunctionResource> = {
+export const postAuthentication = defineModule({
     name: 'postAuthentication',
     resource: defineFunction({
         name: 'postAuthentication',
@@ -18,4 +16,4 @@ export const postAuthentication: AmplifyModule<FunctionResource> = {
             })
         );
     },
-};
+});

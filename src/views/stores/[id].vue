@@ -12,8 +12,8 @@ import CenteredSpinner from '../../components/feedback/CenteredSpinner.vue'
 import ConfirmDialog from '../../components/ui/ConfirmDialog.vue'
 import EmptyState from '../../components/feedback/EmptyState.vue'
 import CommentEditor from '../../modules/resources/components/CommentEditor.vue'
-import CommentThread from '../../modules/resources/components/CommentThread.vue'
 import type {CommentWithMeta} from '../../modules/resources/components/CommentThread.vue'
+import CommentThread from '../../modules/resources/components/CommentThread.vue'
 
 const {t} = useI18n()
 const client = useData()
@@ -40,6 +40,10 @@ provide('submitReply', submitReply)
 provide('activeReplyId', activeReplyId)
 provide('activeReplyContent', activeReplyContent)
 provide('submittingReply', submittingReply)
+provide('onCommentDeleted', (id: string) => {
+  removeFromTree(commentRoots.value, id)
+  totalComments.value = Math.max(0, totalComments.value - 1)
+})
 
 const breadcrumbs = ref([
   {title: t('breadcrumbs.home'), to: '/'},
@@ -205,6 +209,15 @@ async function submitReply(parentId: string, content: string) {
   } finally {
     submittingReply.value = false
   }
+}
+
+function removeFromTree(nodes: CommentWithMeta[], id: string): boolean {
+  const idx = nodes.findIndex(n => n.id === id)
+  if (idx !== -1) {
+    nodes.splice(idx, 1);
+    return true
+  }
+  return nodes.some(n => removeFromTree(n.replies, id))
 }
 
 function insertReplyInTree(nodes: CommentWithMeta[], parentId: string, reply: CommentWithMeta): boolean {

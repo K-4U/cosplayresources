@@ -1,10 +1,8 @@
 import {defineStorage} from '@aws-amplify/backend';
-import {type AmplifyModule} from '../AmplifyModule';
+import {defineModule} from '../AmplifyModule';
 import {allReadOnlyGroups} from '../auth/resource';
 
-type StorageResource = ReturnType<typeof defineStorage>;
-
-export const storage: AmplifyModule<StorageResource> = {
+export const storage = defineModule({
   name: 'storage',
   resource: defineStorage({
     name: 'cosplayResourcesDrive',
@@ -28,5 +26,5 @@ export const storage: AmplifyModule<StorageResource> = {
       ],
     }),
   })
-};
+});
 

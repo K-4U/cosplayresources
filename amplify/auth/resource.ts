@@ -1,14 +1,12 @@
 import {defineAuth} from '@aws-amplify/backend';
-import {type AmplifyModule} from '../AmplifyModule';
+import {defineModule} from '../AmplifyModule';
 import {postAuthentication} from './post-authentication/resource';
 import {preSignUp} from './pre-signup/resource';
-
-type AuthResource = ReturnType<typeof defineAuth>;
 
 export const allGroups = ['Admin', 'User', 'Cosplayer', 'Photographer'];
 export const allReadOnlyGroups = ['User', 'Cosplayer', 'Photographer'];
 
-export const auth: AmplifyModule<AuthResource> = {
+export const auth = defineModule({
   name: 'auth',
   resource: defineAuth({
     loginWith: {
@@ -69,5 +67,5 @@ export const auth: AmplifyModule<AuthResource> = {
       from: 'Koen van CosplayResources.nl <no-reply@cosplayresources.nl>',
     };*/
   },
-};
+});
 

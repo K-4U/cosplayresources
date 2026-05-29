@@ -1,10 +1,8 @@
 import {defineFunction} from '@aws-amplify/backend';
 import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
-import {type AmplifyModule} from '../../AmplifyModule';
+import {defineModule} from '../../AmplifyModule';
 
-type FunctionResource = ReturnType<typeof defineFunction>;
-
-export const cleanupUnfinishedSignups: AmplifyModule<FunctionResource> = {
+export const cleanupUnfinishedSignups = defineModule({
     name: 'cleanupUnfinishedSignups',
     resource: defineFunction({
         name: 'cleanupUnfinishedSignups',
@@ -29,4 +27,4 @@ export const cleanupUnfinishedSignups: AmplifyModule<FunctionResource> = {
         );
         // profileTable.grantWriteData(backend.cleanupUnfinishedSignups.resources.lambda);
     },
-};
+});

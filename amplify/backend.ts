@@ -1,6 +1,6 @@
 import {defineBackend} from '@aws-amplify/backend';
 import {Stack} from 'aws-cdk-lib';
-import {type AmplifyModule} from './AmplifyModule';
+import {type AmplifyModule, getModule, registerModules} from './AmplifyModule';
 import {auth} from './auth/resource';
 import {data} from './data/resource';
 import {storage} from './storage/resource';
@@ -8,9 +8,13 @@ import {postAuthentication} from './auth/post-authentication/resource';
 import {preSignUp} from './auth/pre-signup/resource';
 import {cleanupUnfinishedSignups} from './jobs/cleanup-unfinished-signups/resource';
 import {storeScreenshot} from './functions/store-screenshot/resource';
+import {setUserGroup} from './functions/set-user-group/resource';
 import {CustomCdn} from './custom/cdn';
 
-const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, preSignUp, cleanupUnfinishedSignups, storeScreenshot];
+const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, preSignUp, cleanupUnfinishedSignups, storeScreenshot, setUserGroup];
+
+// Populate the global registry so getModule() works in postInit callbacks and elsewhere.
+registerModules(modules);
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const backend = defineBackend(Object.fromEntries(modules.map(m => [m.name, m.resource])) as any);
@@ -32,3 +36,6 @@ backend.addOutput({
         cdnDomain: cdnConstruct.distributionDomainName,
     },
 });
+
+// Re-export getModule so callers can import it from either location.
+export {getModule};

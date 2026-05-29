@@ -1,7 +1,8 @@
 import {a, type ClientSchema, defineData} from '@aws-amplify/backend';
-import {type AmplifyModule} from '../AmplifyModule';
+import {defineModule} from '../AmplifyModule';
 import {postAuthentication} from '../auth/post-authentication/resource';
 import {fetchUrlMetadataFn} from '../functions/fetch-url-metadata/resource';
+import {setUserGroup} from '../functions/set-user-group/resource';
 
 const schema = a.schema({
   Profile: a.model({
@@ -75,10 +76,12 @@ const schema = a.schema({
     storeId: a.id(),
     store: a.belongsTo('Store', 'storeId'),
     parentCommentId: a.id(),
+    deleted: a.boolean(),
     owner: a.string(),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.owner(),
+    allow.group('Moderator').to(['read', 'update', 'delete']),
     allow.group('Admin'),
   ]),
 
@@ -103,15 +106,25 @@ const schema = a.schema({
       .handler(a.handler.function(fetchUrlMetadataFn))
       .authorization(allow => [allow.authenticated()]),
 
+  setUserGroup: a.mutation()
+      .arguments({userId: a.string().required(), groupName: a.string().required(), inGroup: a.boolean().required()})
+      .returns(a.boolean())
+      .handler(a.handler.function(setUserGroup.getResource()))
+      .authorization(allow => [allow.group('Admin')]),
+
+  listGroupMembers: a.query()
+      .arguments({groupName: a.string().required()})
+      .returns(a.string().array())
+      .handler(a.handler.function(setUserGroup.getResource()))
+      .authorization(allow => [allow.group('Admin')]),
+
 }).authorization(allow => [
   allow.resource(postAuthentication.resource)
 ]);
 
 export type Schema = ClientSchema<typeof schema>;
 
-type DataResource = ReturnType<typeof defineData>;
-
-export const data: AmplifyModule<DataResource> = {
+export const data = defineModule({
   name: 'data',
   resource: defineData({
     schema,
@@ -122,4 +135,4 @@ export const data: AmplifyModule<DataResource> = {
       },
     },
   }),
-};
+});

@@ -1,10 +1,8 @@
 import {defineFunction} from '@aws-amplify/backend';
 import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
-import type {AmplifyModule} from '../../AmplifyModule';
+import {defineModule} from '../../AmplifyModule';
 
-type FunctionResource = ReturnType<typeof defineFunction>;
-
-export const preSignUp: AmplifyModule<FunctionResource> = {
+export const preSignUp = defineModule({
     name: 'preSignUp',
     resource: defineFunction({
         name: 'pre-signup',
@@ -22,4 +20,4 @@ export const preSignUp: AmplifyModule<FunctionResource> = {
             })
         );
     },
-};
+});

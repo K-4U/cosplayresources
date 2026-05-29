@@ -18,6 +18,7 @@ export interface AuthUser {
 const user = ref<AuthUser | null>(null)
 const profile = ref<Schema['Profile']['type'] | null>(null)
 const isAdmin = ref(false)
+const isModerator = ref(false)
 const signupResume = ref<number | null>(null)
 const loading = ref(true)
 let hubListenerRegistered = false
@@ -51,15 +52,17 @@ export function useAuth() {
         signupResume.value = attributes['custom:passwordSetAt'] ? 5 : null
       }
 
-      // Check Admin Group
+        // Check Admin/Moderator Groups
       const session = await fetchAuthSession()
       const groups = session.tokens?.accessToken.payload['cognito:groups'] as string[] || []
       isAdmin.value = groups.includes('Admin')
+        isModerator.value = groups.includes('Moderator')
 
     } catch {
       user.value = null
       profile.value = null
       isAdmin.value = false
+        isModerator.value = false
       signupResume.value = null
     } finally {
       loading.value = false
@@ -75,8 +78,9 @@ export function useAuth() {
         user.value = null
         profile.value = null
         isAdmin.value = false
-        signupResume.value = null
-        loading.value = false
+          isModerator.value = false
+          signupResume.value = null
+          loading.value = false
       }
     })
   }
@@ -85,6 +89,7 @@ export function useAuth() {
     user,
     profile,
     isAdmin,
+      isModerator,
     signupResume,
     loading,
     checkStatus
