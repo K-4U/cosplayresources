@@ -1,26 +1,30 @@
 <script lang="ts" setup>
 import type {Schema} from '../../../../amplify/data/resource'
-import {useI18n} from 'vue-i18n'
+import {useRouter} from 'vue-router'
 import {getAssetUrl} from '../../../utils/assetUrl'
 
-const {t} = useI18n()
+const router = useRouter()
 
 defineProps<{
   stores: Schema['Store']['type'][]
+  voteCounts: Record<string, number>
+  commentCounts: Record<string, number>
 }>()
 </script>
 
 <template>
-  <div class="d-flex flex-column gap-2">
+  <div class="d-flex flex-column gap-4">
     <v-card
         v-for="store in stores"
         :key="store.id"
         class="glass-card store-list-item"
         elevation="0"
+        style="cursor: pointer"
         variant="flat"
+        @click="router.push(`/stores/${store.id}`)"
     >
-      <div class="d-flex align-center gap-4">
-        <!-- Screenshot thumbnail or icon fallback -->
+      <div class="d-flex align-stretch">
+        <!-- Screenshot thumbnail -->
         <div class="store-thumb flex-shrink-0">
           <v-img
               v-if="store.screenshotKey"
@@ -30,51 +34,63 @@ defineProps<{
           >
             <template #error>
               <div class="d-flex align-center justify-center fill-height">
-                <v-icon color="primary" size="20">mdi-web</v-icon>
+                <v-icon color="primary" size="24">mdi-web</v-icon>
               </div>
             </template>
           </v-img>
           <div v-else class="d-flex align-center justify-center fill-height">
-            <v-icon color="primary" size="20">mdi-web</v-icon>
+            <v-icon color="primary" size="24">mdi-web</v-icon>
           </div>
         </div>
 
-        <div class="flex-grow-1 min-w-0 py-3 pr-1">
-          <div class="font-weight-bold text-body-1">{{ store.name }}</div>
-          <div v-if="store.url" class="d-flex align-center gap-1 mt-1">
-            <img
-                v-if="store.faviconUrl"
-                :src="store.faviconUrl"
-                :alt="store.name ?? ''"
-                class="favicon-img"
-                @error="($event.target as HTMLImageElement).style.display = 'none'"
-            />
-            <v-icon v-else size="12" color="medium-emphasis">mdi-web</v-icon>
-            <a
-                :href="store.url"
-                class="text-primary text-caption text-decoration-none hover-underline"
-                target="_blank"
-                @click.stop
+        <!-- Content -->
+        <div class="flex-grow-1 min-w-0 pa-5 d-flex flex-column justify-space-between">
+          <div>
+            <div class="font-weight-bold text-subtitle-1 mb-1">{{ store.name }}</div>
+            <div v-if="store.url" class="d-flex align-center gap-1 mb-2">
+              <img
+                  v-if="store.faviconUrl"
+                  :alt="store.name ?? ''"
+                  :src="store.faviconUrl"
+                  class="favicon-img"
+                  @error="($event.target as HTMLImageElement).style.display = 'none'"
+              />
+              <v-icon v-else color="medium-emphasis" size="13">mdi-web</v-icon>
+              <span class="text-primary text-caption">{{ store.url }}</span>
+            </div>
+            <p v-if="store.description" class="text-medium-emphasis text-body-2 store-desc-clamp">
+              {{ store.description }}
+            </p>
+          </div>
+
+          <!-- Stats row -->
+          <div class="d-flex align-center gap-4 mt-3">
+            <v-chip
+                :color="(voteCounts[store.id] ?? 0) > 0 ? 'success' : (voteCounts[store.id] ?? 0) < 0 ? 'error' : undefined"
+                density="comfortable"
+                size="small"
+                variant="tonal"
             >
-              {{ store.url }}
-            </a>
+              <template #prepend>
+                <v-icon size="13" style="margin-inline-end: 5px">mdi-arrow-up-bold</v-icon>
+              </template>
+              {{ voteCounts[store.id] ?? 0 }}
+            </v-chip>
+            <v-chip
+                density="comfortable"
+                size="small"
+                variant="tonal"
+            >
+              <template #prepend>
+                <v-icon size="13" style="margin-inline-end: 5px; vertical-align: middle">mdi-comment-outline</v-icon>
+              </template>
+              {{ commentCounts[store.id] ?? 0 }}
+            </v-chip>
           </div>
-          <p v-if="store.description" class="text-medium-emphasis text-body-2 mt-1 store-desc-clamp">
-            {{ store.description }}
-          </p>
         </div>
 
-        <div class="d-flex gap-2 flex-shrink-0 pr-4">
-          <v-btn
-              :to="`/stores/${store.id}`"
-              class="text-none font-weight-bold"
-              color="primary"
-              rounded="lg"
-              size="small"
-              variant="tonal"
-          >
-            {{ t('stores.details') }}
-          </v-btn>
+        <!-- External link — stops propagation so it does not navigate to detail -->
+        <div class="d-flex align-center pr-4 flex-shrink-0">
           <v-btn
               v-if="store.url"
               :href="store.url"
@@ -83,6 +99,7 @@ defineProps<{
               size="small"
               target="_blank"
               variant="text"
+              @click.stop
           />
         </div>
       </div>
@@ -93,16 +110,16 @@ defineProps<{
 <style scoped>
 .store-desc-clamp {
   display: -webkit-box;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
 .store-thumb {
-  width: 96px;
-  height: 72px;
+  width: 180px;
+  min-height: 120px;
   background: rgba(var(--v-theme-primary), 0.08);
-  border-radius: 8px 0 0 8px;
+  border-radius: 12px 0 0 12px;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -116,13 +133,9 @@ defineProps<{
   transform: translateX(4px);
 }
 
-.hover-underline:hover {
-  text-decoration: underline !important;
-}
-
 .favicon-img {
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   object-fit: contain;
   border-radius: 2px;
   flex-shrink: 0;

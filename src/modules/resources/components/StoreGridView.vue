@@ -1,12 +1,16 @@
 <script lang="ts" setup>
 import type {Schema} from '../../../../amplify/data/resource'
-import {useI18n} from 'vue-i18n'
+import {useRouter} from 'vue-router'
 import {getAssetUrl} from '../../../utils/assetUrl'
+import {useI18n} from 'vue-i18n'
 
 const {t} = useI18n()
+const router = useRouter()
 
 defineProps<{
   stores: Schema['Store']['type'][]
+  voteCounts: Record<string, number>
+  commentCounts: Record<string, number>
 }>()
 </script>
 
@@ -20,7 +24,9 @@ defineProps<{
       <v-card
           class="glass-card h-100 d-flex flex-column store-card"
           elevation="0"
+          style="cursor: pointer"
           variant="flat"
+          @click="router.push(`/stores/${store.id}`)"
       >
         <v-img
             v-if="store.screenshotKey"
@@ -57,28 +63,44 @@ defineProps<{
           </v-card-title>
           <v-card-subtitle class="text-primary text-caption">{{ store.url }}</v-card-subtitle>
         </v-card-item>
+
         <v-card-text class="pa-4 pt-0 flex-grow-1 text-medium-emphasis text-body-2 store-desc-clamp">
           {{ store.description || t('common.noDescription') }}
         </v-card-text>
-        <v-card-actions class="pa-4 pt-0">
-          <v-btn
-              :to="`/stores/${store.id}`"
-              class="text-none font-weight-bold"
-              color="primary"
-              rounded="lg"
+
+        <!-- Stats + external link -->
+        <v-card-actions class="pa-4 pt-0 gap-3">
+          <v-chip
+              :color="(voteCounts[store.id] ?? 0) > 0 ? 'success' : (voteCounts[store.id] ?? 0) < 0 ? 'error' : undefined"
+              density="comfortable"
               size="small"
               variant="tonal"
           >
-            {{ t('stores.details') }}
-          </v-btn>
+            <template #prepend>
+              <v-icon size="13" style="margin-inline-end: 5px">mdi-arrow-up-bold</v-icon>
+            </template>
+            {{ voteCounts[store.id] ?? 0 }}
+          </v-chip>
+          <v-chip
+              density="comfortable"
+              size="small"
+              variant="tonal"
+          >
+            <template #prepend>
+              <v-icon size="13" style="margin-inline-end: 5px; vertical-align: middle">mdi-comment-outline</v-icon>
+            </template>
+            {{ commentCounts[store.id] ?? 0 }}
+          </v-chip>
           <v-spacer/>
           <v-btn
+              v-if="store.url"
               :href="store.url || undefined"
               color="medium-emphasis"
               icon="mdi-open-in-new"
               size="small"
               target="_blank"
               variant="text"
+              @click.stop
           />
         </v-card-actions>
       </v-card>

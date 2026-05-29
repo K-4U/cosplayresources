@@ -27,6 +27,6 @@ export const storage: AmplifyModule<StorageResource> = {
         allow.groups(allReadOnlyGroups).to(['read']),
       ],
     }),
-  }),
+  })
 };
 

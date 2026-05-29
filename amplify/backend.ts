@@ -19,8 +19,16 @@ for (const mod of modules) mod.postInit?.(backend);
 
 // Place the CDN construct inside the storage stack — it only depends on the bucket,
 // so no cross-stack reference is needed and no circular dependency can form.
-new CustomCdn(
+const cdnConstruct = new CustomCdn(
     Stack.of(backend.storage.resources.bucket),
   'CustomCdn',
     {bucket: backend.storage.resources.bucket}
 );
+
+// Expose the CloudFront domain in amplify_outputs.json so the frontend can use it
+// directly in dev/sandbox (no custom domain setup required).
+backend.addOutput({
+    custom: {
+        cdnDomain: cdnConstruct.distributionDomainName,
+    },
+});

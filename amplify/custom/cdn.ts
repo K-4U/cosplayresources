@@ -21,6 +21,8 @@ const CUSTOM_DOMAIN = 'cdn.cosplayresources.nl';
  *     double-proxying breaks CloudFront's SSL certificate validation.
  */
 export class CustomCdn extends Construct {
+    readonly distributionDomainName: string;
+
     constructor(scope: Construct, id: string, props: { bucket: s3.IBucket }) {
         super(scope, id);
 
@@ -40,6 +42,8 @@ export class CustomCdn extends Construct {
             } : {}),
             comment: 'CDN for Cosplay Resources assets',
         });
+
+        this.distributionDomainName = distribution.distributionDomainName;
 
         new CfnOutput(this, 'CdnDomain', {
             value: distribution.distributionDomainName,

@@ -50,13 +50,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-      '/admin/tags': RouteRecordInfo<
-          '/admin/tags',
-          '/admin/tags',
-          Record<never, never>,
-          Record<never, never>,
-          | never
-      >,
+    '/admin/tags': RouteRecordInfo<
+        '/admin/tags',
+        '/admin/tags',
+        Record<never, never>,
+        Record<never, never>,
+        | never
+    >,
     '/admin/users': RouteRecordInfo<
       '/admin/users',
       '/admin/users',
@@ -172,11 +172,11 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
-      'src/views/admin/tags.vue': {
-          routes:
-              | '/admin/tags'
-          views:
-              | never
+    'src/views/admin/tags.vue': {
+      routes:
+          | '/admin/tags'
+      views:
+          | never
     }
     'src/views/admin/users.vue': {
       routes:

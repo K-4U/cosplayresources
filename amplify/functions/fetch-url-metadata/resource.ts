@@ -5,4 +5,5 @@ export const fetchUrlMetadataFn = defineFunction({
     timeoutSeconds: 15,
     memoryMB: 256,
     runtime: 20,
+    resourceGroupName: 'data',
 });

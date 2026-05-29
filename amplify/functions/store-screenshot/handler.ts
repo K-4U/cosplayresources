@@ -2,7 +2,6 @@ import {DynamoDBClient, UpdateItemCommand} from '@aws-sdk/client-dynamodb';
 import {PutObjectCommand, S3Client} from '@aws-sdk/client-s3';
 import {unmarshall} from '@aws-sdk/util-dynamodb';
 import type {DynamoDBRecord, DynamoDBStreamEvent} from 'aws-lambda';
-import chromium from '@sparticuz/chromium';
 import puppeteer from 'puppeteer-core';
 
 const s3 = new S3Client({});
@@ -10,6 +9,12 @@ const dynamo = new DynamoDBClient({});
 
 const BUCKET_NAME = process.env.BUCKET_NAME!;
 const STORE_TABLE = process.env.STORE_TABLE!;
+
+// Load @sparticuz/chromium from the Lambda layer at runtime.
+// new Function() prevents esbuild from statically resolving this import and bundling the module.
+// The layer places the package at /opt/nodejs/node_modules/@sparticuz/chromium/
+const _dynImport = new Function('path', 'return import(path)');
+const {default: chromium} = await _dynImport('/opt/nodejs/node_modules/@sparticuz/chromium/build/index.js');
 
 async function screenshotStore(record: DynamoDBRecord): Promise<void> {
     if (record.eventName !== 'INSERT' || !record.dynamodb?.NewImage) return;
@@ -26,7 +31,7 @@ async function screenshotStore(record: DynamoDBRecord): Promise<void> {
 
     const browser = await puppeteer.launch({
         args: chromium.args,
-        defaultViewport: {width: 1280, height: 720},
+        defaultViewport: chromium.defaultViewport,
         executablePath: await chromium.executablePath(),
         headless: chromium.headless,
     });
@@ -35,8 +40,7 @@ async function screenshotStore(record: DynamoDBRecord): Promise<void> {
 
     try {
         const page = await browser.newPage();
-        await page.setViewport({width: 1280, height: 720});
-        await page.setUserAgent('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36');
+        await page.setUserAgent('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/133 Safari/537.36');
 
         try {
             await page.goto(url, {waitUntil: 'networkidle2', timeout: 20_000});
@@ -75,7 +79,6 @@ export const handler = async (event: DynamoDBStreamEvent): Promise<void> => {
         try {
             await screenshotStore(record);
         } catch (err) {
-            // Log but don't rethrow — prevent stream position from being held back
             console.error(`Failed to screenshot store:`, err);
         }
     }
