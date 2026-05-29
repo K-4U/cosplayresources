@@ -26,7 +26,7 @@ const breadcrumbs = [
 const step = ref(1)
 
 // Tags list
-const tags = ref<Schema['Tag']['type'][]>([])
+const tags = ref<Schema['StoreTag']['type'][]>([])
 
 // Form fields
 const url = ref('')
@@ -43,7 +43,7 @@ const submitError = ref('')
 
 async function fetchTags() {
   try {
-    const {data} = await client.models.Tag.list({})
+    const {data} = await client.models.StoreTag.list({})
     tags.value = data
   } catch (err) {
     console.error(err)

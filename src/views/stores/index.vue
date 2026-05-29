@@ -20,7 +20,7 @@ const {user} = useAuth()
 const settings = useSettingsStore()
 
 const stores = ref<Schema['Store']['type'][]>([])
-const tags = ref<Schema['Tag']['type'][]>([])
+const tags = ref<Schema['StoreTag']['type'][]>([])
 const voteCounts = ref<Record<string, number>>({})
 const commentCounts = ref<Record<string, number>>({})
 const selectedTagId = ref<string | null>(null)
@@ -53,7 +53,7 @@ const sortedStores = computed(() => {
 async function loadTags() {
   tagsLoading.value = true
   try {
-    const result = await client.models.Tag.list()
+    const result = await client.models.StoreTag.list()
     tags.value = result.data
   } catch (error) {
     console.error('Failed to load tags:', error)

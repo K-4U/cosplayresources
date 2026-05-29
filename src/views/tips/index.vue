@@ -11,13 +11,29 @@ import EmptyState from '../../components/feedback/EmptyState.vue'
 import TipGridView from '../../modules/tips/components/TipGridView.vue'
 import TipListView from '../../modules/tips/components/TipListView.vue'
 
+type Tip = Schema['Tip']['type'] & {
+  tagIds?: string[] | null
+  published?: boolean | null
+  skillLevel?: number | null
+  timeRequired?: string | null
+  budgetImpact?: string | null
+  safetyWarnings?: string[] | null
+}
+
+type TipTag = {
+  id: string
+  name: string
+  slug: string
+  color?: string | null
+}
+
 const {t} = useI18n()
 const client = useData()
 const {user} = useAuth()
 const settings = useSettingsStore()
 
-const tips = ref<Schema['Tip']['type'][]>([])
-const tags = ref<Schema['Tag']['type'][]>([])
+const tips = ref<Tip[]>([])
+const tags = ref<TipTag[]>([])
 const selectedTagId = ref<string | null>(null)
 const nextToken = ref<string | null>(null)
 const initialLoading = ref(true)
@@ -34,8 +50,8 @@ const activeTagName = computed(() => tags.value.find(tag => tag.id === selectedT
 
 async function fetchTags() {
   try {
-    const {data} = await client.models.Tag.list()
-    tags.value = [...data].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
+    const {data} = await (client.models as any).TipTag.list()
+    tags.value = [...((data ?? []) as TipTag[])].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
   } catch (err) {
     console.error('Fetch tags error:', err)
   }
@@ -45,13 +61,18 @@ async function loadMore({done}: { done: (status: 'ok' | 'empty' | 'error') => vo
   if (loadError.value) loadError.value = false
 
   try {
+    const filter = {
+      published: {eq: true},
+      ...(selectedTagId.value ? {tagIds: {contains: selectedTagId.value}} : {}),
+    }
+
     const result = await client.models.Tip.list({
       limit: 12,
       nextToken: nextToken.value ?? undefined,
-      filter: selectedTagId.value ? {tagIds: {contains: selectedTagId.value}} : undefined
+      filter: filter as any,
     })
 
-    const newItems = result.data ?? []
+    const newItems = (result.data ?? []) as Tip[]
     tips.value = [...tips.value, ...newItems]
     nextToken.value = result.nextToken ?? null
     hasLoadedOnce.value = true
@@ -117,13 +138,7 @@ onMounted(fetchTags)
         icon="mdi:lightbulb-off-outline"
     />
 
-    <v-infinite-scroll
-        v-else
-        :key="listKey"
-        :items="tips"
-        :onLoad="loadMore"
-        empty-text=""
-    >
+    <v-infinite-scroll v-else :key="listKey" :items="tips" :onLoad="loadMore" empty-text="">
       <template #default>
         <TipGridView v-if="tips.length > 0 && settings.tipsViewMode === 'grid'" :tips="tips"/>
         <TipListView v-else-if="tips.length > 0" :tips="tips"/>

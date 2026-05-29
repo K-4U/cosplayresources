@@ -11,7 +11,7 @@ const {t} = useI18n()
 const client = useData()
 const toast = useToastStore()
 
-const tags = ref<Schema['Tag']['type'][]>([])
+const tags = ref<Schema['StoreTag']['type'][]>([])
 const newTagName = ref('')
 const newTagColor = ref('#6366f1')
 const loading = ref(false)
@@ -34,7 +34,7 @@ async function fetchTags() {
   loading.value = true
 
   try {
-    const {data} = await client.models.Tag.list({})
+    const {data} = await client.models.StoreTag.list({})
     tags.value = data
   } catch (err) {
     console.error('Fetch tags error:', err)
@@ -49,7 +49,7 @@ async function addTag() {
   loading.value = true
 
   try {
-    await client.models.Tag.create({
+    await client.models.StoreTag.create({
       name: newTagName.value.trim(),
       slug: slugify(newTagName.value),
       color: newTagColor.value || undefined
@@ -68,7 +68,7 @@ async function addTag() {
 
 async function deleteTag(id: string) {
   try {
-    await client.models.Tag.delete({id}, {authMode: 'userPool'})
+    await client.models.StoreTag.delete({id}, {authMode: 'userPool'})
     toast.success(t('admin.content.deleteTagSuccess'))
     await fetchTags()
   } catch (err: any) {

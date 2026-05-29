@@ -57,6 +57,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/admin/materials': RouteRecordInfo<
+        '/admin/materials',
+        '/admin/materials',
+        Record<never, never>,
+        Record<never, never>,
+        | never
+    >,
     '/admin/news/': RouteRecordInfo<
         '/admin/news/',
         '/admin/news',
@@ -85,6 +92,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/admin/tip-tags': RouteRecordInfo<
+        '/admin/tip-tags',
+        '/admin/tip-tags',
+        Record<never, never>,
+        Record<never, never>,
+        | never
+    >,
     '/admin/users': RouteRecordInfo<
       '/admin/users',
       '/admin/users',
@@ -98,6 +112,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       Record<never, never>,
       | never
+    >,
+    '/my-tips': RouteRecordInfo<
+        '/my-tips',
+        '/my-tips',
+        Record<never, never>,
+        Record<never, never>,
+        | never
     >,
     '/news/': RouteRecordInfo<
         '/news/',
@@ -174,6 +195,13 @@ declare module 'vue-router/auto-routes' {
       '/tips/:id',
       { id: ParamValue<true> },
       { id: ParamValue<false> },
+        | '/tips/[id]/edit'
+    >,
+    '/tips/[id]/edit': RouteRecordInfo<
+        '/tips/[id]/edit',
+        '/tips/:id/edit',
+        { id: ParamValue<true> },
+        { id: ParamValue<false> },
       | never
     >,
     '/tips/add': RouteRecordInfo<
@@ -220,6 +248,12 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
+    'src/views/admin/materials.vue': {
+      routes:
+          | '/admin/materials'
+      views:
+          | never
+    }
     'src/views/admin/news/index.vue': {
       routes:
           | '/admin/news/'
@@ -244,6 +278,12 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
+    'src/views/admin/tip-tags.vue': {
+      routes:
+          | '/admin/tip-tags'
+      views:
+          | never
+    }
     'src/views/admin/users.vue': {
       routes:
         | '/admin/users'
@@ -253,6 +293,12 @@ declare module 'vue-router/auto-routes' {
     'src/views/login.vue': {
       routes:
         | '/login'
+      views:
+          | never
+    }
+    'src/views/my-tips.vue': {
+      routes:
+          | '/my-tips'
       views:
           | never
     }
@@ -319,6 +365,13 @@ declare module 'vue-router/auto-routes' {
     'src/views/tips/[id].vue': {
       routes:
         | '/tips/[id]'
+          | '/tips/[id]/edit'
+      views:
+          | 'default'
+    }
+    'src/views/tips/[id]/edit.vue': {
+      routes:
+          | '/tips/[id]/edit'
       views:
         | never
     }

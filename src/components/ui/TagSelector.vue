@@ -3,7 +3,7 @@ import type {Schema} from '../../../amplify/data/resource'
 
 const props = defineProps<{
   modelValue: string[]
-  tags: Schema['Tag']['type'][]
+  tags: Schema['StoreTag']['type'][]
   label?: string
 }>()
 

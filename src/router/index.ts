@@ -33,7 +33,7 @@ router.beforeEach(async (to, _from, next) => {
   }
 
   // Auth guards
-  const protectedPaths = ['/admin', '/stores/add', '/tips/add', '/settings']
+  const protectedPaths = ['/admin', '/stores/add', '/tips/add', '/settings', '/my-tips']
   const isProfileEdit = to.path.startsWith('/profile/') && to.path.endsWith('/edit')
   const needsAuth = isProfileEdit || protectedPaths.some(path => to.path.startsWith(path))
 

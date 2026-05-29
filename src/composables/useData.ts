@@ -62,9 +62,10 @@ export function useData(options?: any) {
             if (prop === 'models') {
                 return new Proxy(value, {
                     get(modelsTarget, modelName, modelsReceiver) {
-                        const model = Reflect.get(modelsTarget, modelName, modelsReceiver)
+                        const resolvedModelName = modelName === 'Tag' ? 'StoreTag' : modelName
+                        const model = Reflect.get(modelsTarget, resolvedModelName, modelsReceiver)
 
-                        if (typeof modelName === 'string') {
+                        if (typeof modelName === 'string' && model) {
                             return new Proxy(model, {
                                 get(modelTarget, methodName, modelReceiver) {
                                     const method = Reflect.get(modelTarget, methodName, modelReceiver)

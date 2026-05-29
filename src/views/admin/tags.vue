@@ -11,7 +11,7 @@ const {t} = useI18n()
 const client = useData()
 const toast = useToastStore()
 
-const tags = ref<Schema['Tag']['type'][]>([])
+const tags = ref<Schema['StoreTag']['type'][]>([])
 const newTagName = ref('')
 const newTagColor = ref(randomColor())
 const loading = ref(false)
@@ -47,7 +47,7 @@ function slugify(value: string) {
 async function fetchTags() {
   loading.value = true
   try {
-    const {data} = await client.models.Tag.list({})
+    const {data} = await client.models.StoreTag.list({})
     tags.value = [...data].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
   } catch (err) {
     console.error('Fetch tags error:', err)
@@ -60,7 +60,7 @@ async function addTag() {
   if (!newTagName.value.trim()) return
   loading.value = true
   try {
-    await client.models.Tag.create({
+    await client.models.StoreTag.create({
       name: newTagName.value.trim(),
       slug: slugify(newTagName.value),
       color: newTagColor.value || undefined
@@ -77,7 +77,7 @@ async function addTag() {
   }
 }
 
-function startEdit(tag: Schema['Tag']['type']) {
+function startEdit(tag: Schema['StoreTag']['type']) {
   editingId.value = tag.id
   editName.value = tag.name ?? ''
   editColor.value = tag.color ?? randomColor()
@@ -87,10 +87,10 @@ function cancelEdit() {
   editingId.value = null
 }
 
-async function saveEdit(tag: Schema['Tag']['type']) {
+async function saveEdit(tag: Schema['StoreTag']['type']) {
   if (!editName.value.trim()) return
   try {
-    await client.models.Tag.update({
+    await client.models.StoreTag.update({
       id: tag.id,
       name: editName.value.trim(),
       slug: slugify(editName.value),
@@ -107,7 +107,7 @@ async function saveEdit(tag: Schema['Tag']['type']) {
 
 async function deleteTag(id: string) {
   try {
-    await client.models.Tag.delete({id}, {authMode: 'userPool'})
+    await client.models.StoreTag.delete({id}, {authMode: 'userPool'})
     toast.success(t('admin.content.deleteTagSuccess'))
     await fetchTags()
   } catch (err: any) {

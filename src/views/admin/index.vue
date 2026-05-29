@@ -51,6 +51,18 @@ const breadcrumbs = [
           <v-card-text>{{ t('admin.content.tagsDescription') }}</v-card-text>
         </v-card>
       </v-col>
+      <v-col cols="12" md="4">
+        <v-card :title="t('admin.tipTags.title')" class="glass-card" elevation="0"
+                prepend-icon="mdi:tag-multiple-outline" to="/admin/tip-tags">
+          <v-card-text>{{ t('admin.tipTags.description') }}</v-card-text>
+        </v-card>
+      </v-col>
+      <v-col cols="12" md="4">
+        <v-card :title="t('admin.materials.title')" class="glass-card" elevation="0"
+                prepend-icon="mdi:package-variant-closed" to="/admin/materials">
+          <v-card-text>{{ t('admin.materials.description') }}</v-card-text>
+        </v-card>
+      </v-col>
     </v-row>
   </v-container>
 </template>

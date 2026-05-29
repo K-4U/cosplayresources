@@ -10,13 +10,13 @@ export async function seedCategories() {
     ]
 
   try {
-      const {data: existingTags} = await client.models.Tag.list()
+      const {data: existingTags} = await client.models.StoreTag.list()
 
       if (existingTags.length === 0) {
           console.log('No tags found. Seeding defaults...')
 
           for (const tag of DEFAULT_TAGS) {
-              await client.models.Tag.create(tag, {authMode: 'userPool'})
+              await client.models.StoreTag.create(tag, {authMode: 'userPool'})
               console.log(`Created tag: ${tag.name}`)
       }
 

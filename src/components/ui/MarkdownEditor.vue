@@ -4,11 +4,15 @@ import {useTheme} from 'vuetify'
 import {marked} from 'marked'
 import DOMPurify from 'dompurify'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   modelValue: string
   disabled?: boolean
   placeholder?: string
-}>()
+  allowImages?: boolean
+  onImageUpload?: (file: File) => Promise<string>
+}>(), {
+  allowImages: false,
+})
 
 const emit = defineEmits<{
   'update:modelValue': [string]
@@ -18,14 +22,6 @@ const theme = useTheme()
 const isDark = computed(() => theme.current.value.dark)
 
 type Mode = 'write' | 'preview'
-const mode = ref<Mode>('write')
-const textareaRef = ref<HTMLTextAreaElement | null>(null)
-
-const previewHtml = computed(() => {
-  if (!props.modelValue.trim()) return ''
-  const raw = marked.parse(props.modelValue) as string
-  return DOMPurify.sanitize(raw.replace(/<img[^>]*>/gi, ''))
-})
 
 type FormatAction = {
   icon: string
@@ -34,6 +30,19 @@ type FormatAction = {
   after: string
   linePrefix?: boolean
 }
+
+const mode = ref<Mode>('write')
+const textareaRef = ref<HTMLTextAreaElement | null>(null)
+const imageFileInput = ref<HTMLInputElement | null>(null)
+const uploadingImage = ref(false)
+const imageTooLarge = ref(false)
+
+const previewHtml = computed(() => {
+  if (!props.modelValue.trim()) return ''
+  const raw = marked.parse(props.modelValue) as string
+  const sanitized = props.allowImages ? raw : raw.replace(/<img[^>]*>/gi, '')
+  return DOMPurify.sanitize(sanitized)
+})
 
 const toolbarActions: (FormatAction | null)[] = [
   {icon: 'mdi:format-bold', title: 'Bold', before: '**', after: '**'},
@@ -52,6 +61,7 @@ const toolbarActions: (FormatAction | null)[] = [
 function applyFormat(action: FormatAction) {
   const el = textareaRef.value
   if (!el || props.disabled) return
+
   const start = el.selectionStart
   const end = el.selectionEnd
   const value = props.modelValue
@@ -81,6 +91,57 @@ function applyFormat(action: FormatAction) {
     el.setSelectionRange(newCursorStart, newCursorEnd)
   })
 }
+
+function insertText(text: string) {
+  const el = textareaRef.value
+  if (!el || props.disabled) return
+
+  const start = el.selectionStart
+  const end = el.selectionEnd
+  const value = props.modelValue
+  const newValue = value.slice(0, start) + text + value.slice(end)
+  const cursor = start + text.length
+
+  emit('update:modelValue', newValue)
+  nextTick(() => {
+    el.focus()
+    el.setSelectionRange(cursor, cursor)
+  })
+}
+
+function triggerImageUpload() {
+  if (!props.allowImages || !props.onImageUpload || props.disabled) return
+  imageFileInput.value?.click()
+}
+
+async function handleImageSelection(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file || !props.onImageUpload) {
+    input.value = ''
+    return
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    imageTooLarge.value = true
+    input.value = ''
+    setTimeout(() => {
+      imageTooLarge.value = false
+    }, 1500)
+    return
+  }
+
+  uploadingImage.value = true
+  imageTooLarge.value = false
+
+  try {
+    const url = await props.onImageUpload(file)
+    insertText(`![](${url})`)
+  } finally {
+    uploadingImage.value = false
+    input.value = ''
+  }
+}
 </script>
 
 <template>
@@ -102,6 +163,21 @@ function applyFormat(action: FormatAction) {
         </v-btn>
       </template>
 
+      <template v-if="allowImages">
+        <div class="bio-editor__sep"/>
+        <v-btn
+            :disabled="disabled || mode === 'preview' || uploadingImage || imageTooLarge"
+            :title="imageTooLarge ? 'Image must be 5MB or smaller' : 'Upload image'"
+            density="compact"
+            icon
+            size="small"
+            variant="text"
+            @click="triggerImageUpload"
+        >
+          <v-icon size="18">mdi:image-plus</v-icon>
+        </v-btn>
+      </template>
+
       <v-spacer/>
 
       <v-btn-toggle v-model="mode" density="compact" mandatory rounded="pill" variant="outlined">
@@ -117,6 +193,15 @@ function applyFormat(action: FormatAction) {
     </div>
 
     <v-divider/>
+
+    <input
+        v-if="allowImages"
+        ref="imageFileInput"
+        accept="image/*"
+        style="display:none"
+        type="file"
+        @change="handleImageSelection"
+    >
 
     <textarea
         v-show="mode === 'write'"
@@ -236,6 +321,12 @@ function applyFormat(action: FormatAction) {
 .bio-preview-content :deep(a) {
   color: rgb(var(--v-theme-primary));
   text-decoration: underline;
+}
+
+.bio-preview-content :deep(img) {
+  max-width: 100%;
+  border-radius: 12px;
+  margin: 0.8rem 0;
 }
 
 .bio-preview-content :deep(hr) {

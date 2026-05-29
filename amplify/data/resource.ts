@@ -35,7 +35,16 @@ const schema = a.schema({
     allow.group('Admin'),
   ]),
 
-  Tag: a.model({
+  StoreTag: a.model({
+    name: a.string().required(),
+    slug: a.string().required(),
+    color: a.string(),
+  }).authorization(allow => [
+    allow.publicApiKey().to(['read']),
+    allow.group('Admin'),
+  ]),
+
+  TipTag: a.model({
     name: a.string().required(),
     slug: a.string().required(),
     color: a.string(),
@@ -63,8 +72,17 @@ const schema = a.schema({
   Tip: a.model({
     title: a.string(),
     content: a.string(),
+    imageKeys: a.string().array(),
     tagIds: a.string().array(),
+    skillLevel: a.integer(),
+    timeRequired: a.string(),
+    budgetImpact: a.string(),
+    requiredMaterials: a.string().array(),
+    safetyWarnings: a.string().array(),
+    published: a.boolean(),
     owner: a.string(),
+    comments: a.hasMany('Comment', 'tipId'),
+    votes: a.hasMany('Vote', 'tipId'),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.owner().identityClaim('sub'),
@@ -87,8 +105,11 @@ const schema = a.schema({
     content: a.string(),
     storeId: a.id(),
     store: a.belongsTo('Store', 'storeId'),
+    tipId: a.id(),
+    tip: a.belongsTo('Tip', 'tipId'),
     newsItemId: a.id(),
     newsItem: a.belongsTo('NewsItem', 'newsItemId'),
+    commentType: a.string(),
     parentCommentId: a.id(),
     deleted: a.boolean(),
     owner: a.string(),
@@ -103,10 +124,20 @@ const schema = a.schema({
     value: a.integer(),
     storeId: a.id(),
     store: a.belongsTo('Store', 'storeId'),
+    tipId: a.id(),
+    tip: a.belongsTo('Tip', 'tipId'),
     owner: a.string(),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.owner().identityClaim('sub'),
+    allow.group('Admin'),
+  ]),
+
+  MaterialMapping: a.model({
+    materialName: a.string().required(),
+    tagId: a.id(),
+  }).authorization(allow => [
+    allow.publicApiKey().to(['read']),
     allow.group('Admin'),
   ]),
 
@@ -169,7 +200,11 @@ const schema = a.schema({
   allow.resource(postAuthentication.resource)
 ]);
 
-export type Schema = ClientSchema<typeof schema>;
+type GeneratedSchema = ClientSchema<typeof schema>;
+
+export type Schema = GeneratedSchema & {
+  Tag: GeneratedSchema['StoreTag'];
+};
 
 export const data = defineModule({
   name: 'data',
