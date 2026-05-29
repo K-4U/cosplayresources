@@ -36,17 +36,17 @@ type FormatAction = {
 }
 
 const toolbarActions: (FormatAction | null)[] = [
-  {icon: 'mdi-format-bold', title: 'Bold', before: '**', after: '**'},
-  {icon: 'mdi-format-italic', title: 'Italic', before: '_', after: '_'},
-  {icon: 'mdi-format-strikethrough', title: 'Strikethrough', before: '~~', after: '~~'},
+  {icon: 'mdi:format-bold', title: 'Bold', before: '**', after: '**'},
+  {icon: 'mdi:format-italic', title: 'Italic', before: '_', after: '_'},
+  {icon: 'mdi:format-strikethrough', title: 'Strikethrough', before: '~~', after: '~~'},
   null,
-  {icon: 'mdi-format-header-2', title: 'Heading', before: '## ', after: '', linePrefix: true},
-  {icon: 'mdi-format-list-bulleted', title: 'Bullet list', before: '- ', after: '', linePrefix: true},
-  {icon: 'mdi-format-list-numbered', title: 'Numbered list', before: '1. ', after: '', linePrefix: true},
-  {icon: 'mdi-format-quote-close', title: 'Quote', before: '> ', after: '', linePrefix: true},
+  {icon: 'mdi:format-header-2', title: 'Heading', before: '## ', after: '', linePrefix: true},
+  {icon: 'mdi:format-list-bulleted', title: 'Bullet list', before: '- ', after: '', linePrefix: true},
+  {icon: 'mdi:format-list-numbered', title: 'Numbered list', before: '1. ', after: '', linePrefix: true},
+  {icon: 'mdi:format-quote-close', title: 'Quote', before: '> ', after: '', linePrefix: true},
   null,
-  {icon: 'mdi-code-tags', title: 'Inline code', before: '`', after: '`'},
-  {icon: 'mdi-link-variant', title: 'Link', before: '[', after: '](url)'},
+  {icon: 'mdi:code-tags', title: 'Inline code', before: '`', after: '`'},
+  {icon: 'mdi:link-variant', title: 'Link', before: '[', after: '](url)'},
 ]
 
 function applyFormat(action: FormatAction) {
@@ -106,11 +106,11 @@ function applyFormat(action: FormatAction) {
 
       <v-btn-toggle v-model="mode" density="compact" mandatory rounded="pill" variant="outlined">
         <v-btn size="x-small" value="write">
-          <v-icon size="14" start>mdi-pencil</v-icon>
+          <v-icon size="14" start>mdi:pencil</v-icon>
           Write
         </v-btn>
         <v-btn size="x-small" value="preview">
-          <v-icon size="14" start>mdi-eye</v-icon>
+          <v-icon size="14" start>mdi:eye</v-icon>
           Preview
         </v-btn>
       </v-btn-toggle>

@@ -18,8 +18,8 @@ const fieldRef = ref();
 onMounted(() => fieldRef.value?.focus());
 
 const appendIcon = computed(() => {
-  if (props.status === 'available') return 'mdi-check-circle';
-  if (props.status === 'taken' || props.status === 'invalid') return 'mdi-close-circle';
+  if (props.status === 'available') return 'mdi:check-circle';
+  if (props.status === 'taken' || props.status === 'invalid') return 'mdi:close-circle';
   return undefined;
 });
 
@@ -41,7 +41,7 @@ const hint = computed(() => {
 <template>
   <div>
     <div class="mb-6 text-center">
-      <v-icon class="mb-4" color="primary" icon="mdi-at" size="56"/>
+      <v-icon class="mb-4" color="primary" icon="mdi:at" size="56"/>
       <div class="text-h5 font-weight-bold">{{ t('auth.signup.step1Title') }}</div>
       <div class="text-body-2 text-medium-emphasis mt-1">{{ t('auth.signup.step1Subtitle') }}</div>
     </div>
@@ -55,7 +55,7 @@ const hint = computed(() => {
         :label="t('auth.signupWizard.usernameLabel')"
         :model-value="username"
         persistent-hint
-        prepend-inner-icon="mdi-at"
+        prepend-inner-icon="mdi:at"
         rounded="xl"
         variant="outlined"
         @update:model-value="emit('update:username', String($event ?? ''))"

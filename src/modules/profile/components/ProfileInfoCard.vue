@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
-import {useRoute} from 'vue-router'
 import type {Schema} from '../../../../amplify/data/resource'
 import {useAuth} from '../../auth/composables/useAuth'
 import UserAvatar from '../../auth/components/UserAvatar.vue'
@@ -8,19 +7,15 @@ import ProfileSocialLinks from './ProfileSocialLinks.vue'
 
 const props = defineProps<{
   profile: Schema['Profile']['type']
+  showEditButton?: boolean
 }>()
 
 const {user} = useAuth()
-const route = useRoute()
-
-const routeUsername = computed(() => {
-  const raw = (route.params as { username?: string }).username ?? ''
-  return raw.replace(/^@+/, '')
-})
 
 const isOwner = computed(() => !!user.value && user.value.userId === props.profile.userId)
-const displayName = computed(() => props.profile.nickname || routeUsername.value)
-const usernameLabel = computed(() => routeUsername.value ? `@${routeUsername.value}` : '')
+const username = computed(() => props.profile.username ?? '')
+const displayName = computed(() => props.profile.nickname || username.value)
+const usernameLabel = computed(() => username.value ? `@${username.value}` : '')
 </script>
 
 <template>
@@ -32,11 +27,11 @@ const usernameLabel = computed(() => routeUsername.value ? `@${routeUsername.val
         <div class="text-primary text-subtitle-1 font-weight-medium mt-1">{{ usernameLabel }}</div>
         <div v-if="profile.pronouns" class="text-medium-emphasis text-body-2 mt-2">{{ profile.pronouns }}</div>
         <v-btn
-            v-if="isOwner"
-            :to="`/profile/@${routeUsername}/edit`"
+            v-if="isOwner && showEditButton !== false"
+            :to="`/profile/@${username}/edit`"
             class="mt-4"
             color="primary"
-            prepend-icon="mdi-pencil"
+            prepend-icon="mdi:pencil"
             rounded="xl"
             variant="tonal"
         >

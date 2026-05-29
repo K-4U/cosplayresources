@@ -15,7 +15,7 @@ defineProps<{
 <template>
   <v-breadcrumbs :items="items" class="pa-0 mb-6">
     <template #divider>
-      <v-icon color="medium-emphasis" size="x-small">mdi-chevron-right</v-icon>
+      <v-icon color="medium-emphasis" size="x-small">mdi:chevron-right</v-icon>
     </template>
     <template #title="{ item }">
       <router-link

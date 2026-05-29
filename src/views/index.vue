@@ -12,21 +12,24 @@ const client = useData()
 const recentStores = ref<Schema['Store']['type'][]>([])
 const recentTips = ref<Schema['Tip']['type'][]>([])
 const recentComments = ref<Schema['Comment']['type'][]>([])
+const recentNews = ref<Schema['NewsItem']['type'][]>([])
 const dashboardLoading = ref(false)
 
 async function loadDashboard() {
   dashboardLoading.value = true
   try {
-    const [storesRes, tipsRes, commentsRes] = await Promise.all([
+    const [storesRes, tipsRes, commentsRes, newsRes] = await Promise.all([
       client.models.Store.list(),
       client.models.Tip.list(),
       client.models.Comment.list(),
+      client.models.NewsItem.list({filter: {published: {eq: true}}}),
     ])
     const byDate = (a: { createdAt?: string | null }, b: { createdAt?: string | null }) =>
         (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
     recentStores.value = [...storesRes.data].sort(byDate).slice(0, 5)
     recentTips.value = [...tipsRes.data].sort(byDate).slice(0, 5)
     recentComments.value = [...commentsRes.data].sort(byDate).slice(0, 5)
+    recentNews.value = [...newsRes.data].sort(byDate).slice(0, 5)
   } finally {
     dashboardLoading.value = false
   }
@@ -46,11 +49,11 @@ onMounted(() => {
 
       <v-row>
         <!-- Recent Stores -->
-        <v-col cols="12" md="4">
+        <v-col cols="12" md="3">
           <v-card class="glass-card h-100" elevation="0">
             <v-card-text class="pa-6">
               <div class="d-flex align-center ga-2 mb-4">
-                <v-icon color="primary">mdi-store-outline</v-icon>
+                <v-icon color="primary">mdi:store-outline</v-icon>
                 <span class="text-h6 font-weight-bold">{{ t('home.dashboard.recentStores') }}</span>
               </div>
               <template v-if="dashboardLoading">
@@ -68,7 +71,7 @@ onMounted(() => {
                       rounded="lg"
                   >
                     <template #prepend>
-                      <v-icon color="primary" size="20">mdi-store</v-icon>
+                      <v-icon color="primary" size="20">mdi:store</v-icon>
                     </template>
                   </v-list-item>
                 </v-list>
@@ -76,7 +79,7 @@ onMounted(() => {
               <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('home.dashboard.noStores') }}</p>
             </v-card-text>
             <v-card-actions class="px-6 pb-4">
-              <v-btn append-icon="mdi-arrow-right" class="text-none font-weight-bold px-0" color="primary" to="/stores"
+              <v-btn append-icon="mdi:arrow-right" class="text-none font-weight-bold px-0" color="primary" to="/stores"
                      variant="text">
                 {{ t('home.exploreStores') }}
               </v-btn>
@@ -85,11 +88,11 @@ onMounted(() => {
         </v-col>
 
         <!-- Recent Tips -->
-        <v-col cols="12" md="4">
+        <v-col cols="12" md="3">
           <v-card class="glass-card h-100" elevation="0">
             <v-card-text class="pa-6">
               <div class="d-flex align-center ga-2 mb-4">
-                <v-icon color="secondary">mdi-lightbulb-outline</v-icon>
+                <v-icon color="secondary">mdi:lightbulb-outline</v-icon>
                 <span class="text-h6 font-weight-bold">{{ t('home.dashboard.recentTips') }}</span>
               </div>
               <template v-if="dashboardLoading">
@@ -107,7 +110,7 @@ onMounted(() => {
                       rounded="lg"
                   >
                     <template #prepend>
-                      <v-icon color="secondary" size="20">mdi-lightbulb</v-icon>
+                      <v-icon color="secondary" size="20">mdi:lightbulb</v-icon>
                     </template>
                   </v-list-item>
                 </v-list>
@@ -115,7 +118,7 @@ onMounted(() => {
               <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('home.dashboard.noTips') }}</p>
             </v-card-text>
             <v-card-actions class="px-6 pb-4">
-              <v-btn append-icon="mdi-arrow-right" class="text-none font-weight-bold px-0" color="secondary" to="/tips"
+              <v-btn append-icon="mdi:arrow-right" class="text-none font-weight-bold px-0" color="secondary" to="/tips"
                      variant="text">
                 {{ t('home.getTips') }}
               </v-btn>
@@ -124,11 +127,11 @@ onMounted(() => {
         </v-col>
 
         <!-- Recent Comments -->
-        <v-col cols="12" md="4">
+        <v-col cols="12" md="3">
           <v-card class="glass-card h-100" elevation="0">
             <v-card-text class="pa-6">
               <div class="d-flex align-center ga-2 mb-4">
-                <v-icon color="success">mdi-comment-outline</v-icon>
+                <v-icon color="success">mdi:comment-outline</v-icon>
                 <span class="text-h6 font-weight-bold">{{ t('home.dashboard.recentComments') }}</span>
               </div>
               <template v-if="dashboardLoading">
@@ -139,13 +142,13 @@ onMounted(() => {
                   <v-list-item
                       v-for="comment in recentComments"
                       :key="comment.id"
-                      :subtitle="comment.storeId ? t('home.dashboard.onAStore') : undefined"
-                      :to="comment.storeId ? `/stores/${comment.storeId}` : undefined"
+                      :subtitle="comment.storeId ? t('home.dashboard.onAStore') : comment.newsItemId ? t('home.dashboard.onNews') : undefined"
+                      :to="comment.storeId ? `/stores/${comment.storeId}` : comment.newsItemId ? `/news/${comment.newsItemId}` : undefined"
                       class="px-2 mb-1"
                       rounded="lg"
                   >
                     <template #prepend>
-                      <v-icon color="success" size="20">mdi-comment</v-icon>
+                      <v-icon color="success" size="20">mdi:comment</v-icon>
                     </template>
                     <template #title>
                       <span class="text-body-2">{{
@@ -157,6 +160,45 @@ onMounted(() => {
               </template>
               <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('home.dashboard.noComments') }}</p>
             </v-card-text>
+          </v-card>
+        </v-col>
+
+        <!-- Recent News -->
+        <v-col cols="12" md="3">
+          <v-card class="glass-card h-100" elevation="0">
+            <v-card-text class="pa-6">
+              <div class="d-flex align-center ga-2 mb-4">
+                <v-icon color="warning">mdi:newspaper-variant-outline</v-icon>
+                <span class="text-h6 font-weight-bold">{{ t('home.dashboard.recentNews') }}</span>
+              </div>
+              <template v-if="dashboardLoading">
+                <v-skeleton-loader v-for="i in 3" :key="`ns-${i}`" class="mb-3" type="list-item-two-line"/>
+              </template>
+              <template v-else-if="recentNews.length">
+                <v-list class="bg-transparent pa-0">
+                  <v-list-item
+                      v-for="item in recentNews"
+                      :key="item.id"
+                      :subtitle="item.summary ? item.summary.slice(0, 60) + (item.summary.length > 60 ? '…' : '') : undefined"
+                      :title="item.title"
+                      :to="`/news/${item.id}`"
+                      class="px-2 mb-1"
+                      rounded="lg"
+                  >
+                    <template #prepend>
+                      <v-icon color="warning" size="20">mdi:newspaper-variant</v-icon>
+                    </template>
+                  </v-list-item>
+                </v-list>
+              </template>
+              <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('home.dashboard.noNews') }}</p>
+            </v-card-text>
+            <v-card-actions class="px-6 pb-4">
+              <v-btn append-icon="mdi:arrow-right" class="text-none font-weight-bold px-0" color="warning" to="/news"
+                     variant="text">
+                {{ t('home.readNews') }}
+              </v-btn>
+            </v-card-actions>
           </v-card>
         </v-col>
       </v-row>
@@ -192,43 +234,57 @@ onMounted(() => {
 
       <v-container class="py-16 relative z-10">
         <v-row>
-          <v-col cols="12" md="4">
+          <v-col cols="12" md="3">
             <v-card class="glass-card pa-8 h-100 d-flex flex-column" elevation="0">
               <div class="feature-icon-wrapper mb-6">
-                <v-icon color="primary" size="36">mdi-web</v-icon>
+                <v-icon color="primary" size="36">mdi:web</v-icon>
               </div>
               <h2 class="text-h5 font-weight-bold mb-3">{{ t('home.featureStoresTitle') }}</h2>
               <p class="text-medium-emphasis mb-4">{{ t('home.featureStoresDesc') }}</p>
               <v-spacer/>
-              <v-btn append-icon="mdi-arrow-right" class="px-0 text-none font-weight-bold" color="primary" to="/stores"
+              <v-btn append-icon="mdi:arrow-right" class="px-0 text-none font-weight-bold" color="primary" to="/stores"
                      variant="text">
                 {{ t('home.featureStoresCta') }}
               </v-btn>
             </v-card>
           </v-col>
-          <v-col cols="12" md="4">
+          <v-col cols="12" md="3">
             <v-card class="glass-card pa-8 h-100 d-flex flex-column" elevation="0">
               <div class="feature-icon-wrapper mb-6 secondary">
-                <v-icon color="secondary" size="36">mdi-lightbulb</v-icon>
+                <v-icon color="secondary" size="36">mdi:lightbulb</v-icon>
               </div>
               <h2 class="text-h5 font-weight-bold mb-3">{{ t('home.featureTipsTitle') }}</h2>
               <p class="text-medium-emphasis mb-4">{{ t('home.featureTipsDesc') }}</p>
               <v-spacer/>
-              <v-btn append-icon="mdi-arrow-right" class="px-0 text-none font-weight-bold" color="secondary" to="/tips"
+              <v-btn append-icon="mdi:arrow-right" class="px-0 text-none font-weight-bold" color="secondary" to="/tips"
                      variant="text">
                 {{ t('home.featureTipsCta') }}
               </v-btn>
             </v-card>
           </v-col>
-          <v-col cols="12" md="4">
+          <v-col cols="12" md="3">
+            <v-card class="glass-card pa-8 h-100 d-flex flex-column" elevation="0">
+              <div class="feature-icon-wrapper mb-6 warning">
+                <v-icon color="warning" size="36">mdi:newspaper-variant-outline</v-icon>
+              </div>
+              <h2 class="text-h5 font-weight-bold mb-3">{{ t('home.featureNewsTitle') }}</h2>
+              <p class="text-medium-emphasis mb-4">{{ t('home.featureNewsDesc') }}</p>
+              <v-spacer/>
+              <v-btn append-icon="mdi:arrow-right" class="px-0 text-none font-weight-bold" color="warning" to="/news"
+                     variant="text">
+                {{ t('home.featureNewsCta') }}
+              </v-btn>
+            </v-card>
+          </v-col>
+          <v-col cols="12" md="3">
             <v-card class="glass-card pa-8 h-100 d-flex flex-column" elevation="0">
               <div class="feature-icon-wrapper mb-6 success">
-                <v-icon color="success" size="36">mdi-account-group</v-icon>
+                <v-icon color="success" size="36">mdi:account-group</v-icon>
               </div>
               <h2 class="text-h5 font-weight-bold mb-3">{{ t('home.featureCommunityTitle') }}</h2>
               <p class="text-medium-emphasis mb-4">{{ t('home.featureCommunityDesc') }}</p>
               <v-spacer/>
-              <v-btn append-icon="mdi-arrow-right" class="px-0 text-none font-weight-bold" color="success"
+              <v-btn append-icon="mdi:arrow-right" class="px-0 text-none font-weight-bold" color="success"
                      variant="text">
                 {{ t('home.featureCommunityCta') }}
               </v-btn>
@@ -278,6 +334,11 @@ onMounted(() => {
 .feature-icon-wrapper.secondary {
   background: rgba(var(--v-theme-secondary), 0.1);
   border: 1px solid rgba(var(--v-theme-secondary), 0.2);
+}
+
+.feature-icon-wrapper.warning {
+  background: rgba(var(--v-theme-warning), 0.1);
+  border: 1px solid rgba(var(--v-theme-warning), 0.2);
 }
 
 .feature-icon-wrapper.success {

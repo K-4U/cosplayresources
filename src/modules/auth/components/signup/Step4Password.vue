@@ -117,19 +117,19 @@ watch(() => props.password, (val) => {
 <template>
   <div>
     <div class="mb-6 text-center">
-      <v-icon class="mb-4" color="primary" icon="mdi-lock-outline" size="56"/>
+      <v-icon class="mb-4" color="primary" icon="mdi:lock-outline" size="56"/>
       <div class="text-h5 font-weight-bold">{{ t('auth.signup.step4Title') }}</div>
       <div class="text-body-2 text-medium-emphasis mt-1">{{ t('auth.signup.step4Subtitle') }}</div>
     </div>
 
     <v-text-field
         ref="fieldRef"
-        :append-inner-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
+        :append-inner-icon="showPassword ? 'mdi:eye-off' : 'mdi:eye'"
         :label="t('auth.signup.passwordLabel')"
         :model-value="password"
         :type="showPassword ? 'text' : 'password'"
         class="mb-2"
-        prepend-inner-icon="mdi-lock-outline"
+        prepend-inner-icon="mdi:lock-outline"
         rounded="xl"
         variant="outlined"
         @click:append-inner="showPassword = !showPassword"
@@ -156,7 +156,7 @@ watch(() => props.password, (val) => {
           >
             <v-icon
                 :color="req.met ? 'success' : undefined"
-                :icon="req.met ? 'mdi-check-circle' : 'mdi-circle-outline'"
+                :icon="req.met ? 'mdi:check-circle' : 'mdi:circle-outline'"
                 size="14"
             />
             {{ req.label }}
@@ -180,15 +180,15 @@ watch(() => props.password, (val) => {
           <span class="text-medium-emphasis">{{ t('auth.signup.pwnedChecking') }}</span>
         </template>
         <template v-else-if="pwnedCount === null">
-          <v-icon class="text-medium-emphasis" icon="mdi-shield-search" size="14"/>
+          <v-icon class="text-medium-emphasis" icon="mdi:shield-search" size="14"/>
           <span class="text-medium-emphasis">{{ t('auth.signup.pwnedPending') }}</span>
         </template>
         <template v-else-if="pwnedCount === 0">
-          <v-icon color="success" icon="mdi-shield-check" size="14"/>
+          <v-icon color="success" icon="mdi:shield-check" size="14"/>
           <span class="text-success">{{ t('auth.signup.pwnedClean') }}</span>
         </template>
         <template v-else>
-          <v-icon color="error" icon="mdi-shield-alert" size="14"/>
+          <v-icon color="error" icon="mdi:shield-alert" size="14"/>
           <span class="text-error font-weight-bold">
             {{ t('auth.signup.pwnedFound', {count: pwnedCount.toLocaleString()}) }}
           </span>
@@ -203,7 +203,7 @@ watch(() => props.password, (val) => {
         :model-value="confirmPassword"
         :type="showPassword ? 'text' : 'password'"
         persistent-hint
-        prepend-inner-icon="mdi-lock-check-outline"
+        prepend-inner-icon="mdi:lock-check-outline"
         rounded="xl"
         variant="outlined"
         @update:model-value="emit('update:confirmPassword', String($event ?? ''))"

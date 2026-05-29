@@ -21,7 +21,7 @@ const bioHtml = computed(() => {
   <v-card class="glass-card h-100" elevation="0">
     <v-card-text class="pa-6">
       <div class="d-flex align-center ga-2 mb-4">
-        <v-icon color="primary">mdi-text-account</v-icon>
+        <v-icon color="primary">mdi:text-account</v-icon>
         <span class="text-h6 font-weight-bold">{{ t('publicProfile.aboutMe') }}</span>
       </div>
       <div v-if="bioHtml" class="bio-content" v-html="bioHtml"/>

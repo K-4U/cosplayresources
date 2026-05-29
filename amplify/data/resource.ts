@@ -27,6 +27,7 @@ const schema = a.schema({
     defaultPage: a.string(),
     tipsViewMode: a.string(),
     storesViewMode: a.string(),
+    newsViewMode: a.string(),
     owner: a.string(),
   }).identifier(['userId']).authorization(allow => [
     allow.publicApiKey().to(['read']),
@@ -70,10 +71,24 @@ const schema = a.schema({
     allow.group('Admin'),
   ]),
 
+  NewsItem: a.model({
+    title: a.string().required(),
+    content: a.string(),
+    summary: a.string(),
+    published: a.boolean(),
+    owner: a.string(),
+    comments: a.hasMany('Comment', 'newsItemId'),
+  }).authorization(allow => [
+    allow.publicApiKey().to(['read']),
+    allow.group('Admin'),
+  ]),
+
   Comment: a.model({
     content: a.string(),
     storeId: a.id(),
     store: a.belongsTo('Store', 'storeId'),
+    newsItemId: a.id(),
+    newsItem: a.belongsTo('NewsItem', 'newsItemId'),
     parentCommentId: a.id(),
     deleted: a.boolean(),
     owner: a.string(),

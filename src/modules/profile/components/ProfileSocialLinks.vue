@@ -37,35 +37,35 @@ const externalLinks = computed(() => [
   {
     key: 'instagram',
     label: t('publicProfile.social.instagram'),
-    icon: 'mdi-instagram',
+    icon: 'mdi:instagram',
     url: links.value.instagram ? `https://instagram.com/${links.value.instagram}` : ''
   },
   {
     key: 'facebook',
     label: t('publicProfile.social.facebook'),
-    icon: 'mdi-facebook',
+    icon: 'mdi:facebook',
     url: links.value.facebook ? `https://facebook.com/${links.value.facebook}` : ''
   },
   {
     key: 'tiktok',
     label: t('publicProfile.social.tiktok'),
-    icon: 'mdi-music-note',
+    icon: 'simple-icons:tiktok',
     url: links.value.tiktok ? `https://tiktok.com/@${links.value.tiktok}` : ''
   },
   {
     key: 'bluesky',
     label: t('publicProfile.social.bluesky'),
-    icon: 'mdi-butterfly',
-    url: links.value.bluesky ? `https://${links.value.bluesky}` : ''
+    icon: 'simple-icons:bluesky',
+    url: links.value.bluesky ? `https://bsky.app/profile/${links.value.bluesky}` : ''
   },
 ].filter(l => l.url))
 
 const textLinks = computed(() => [
-  {key: 'mastodon', label: t('publicProfile.social.mastodon'), icon: 'mdi-mastodon', value: links.value.mastodon || ''},
+  {key: 'mastodon', label: t('publicProfile.social.mastodon'), icon: 'mdi:mastodon', value: links.value.mastodon || ''},
   {
     key: 'discord',
     label: t('publicProfile.social.discord'),
-    icon: 'mdi-message-text',
+    icon: 'simple-icons:discord',
     value: links.value.discord || ''
   },
 ].filter(l => l.value))

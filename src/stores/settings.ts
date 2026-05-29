@@ -13,6 +13,7 @@ export const useSettingsStore = defineStore('settings', () => {
     const defaultPage = ref<DefaultPage>('home')
     const tipsViewMode = ref<ViewMode>('grid')
     const storesViewMode = ref<ViewMode>('grid')
+    const newsViewMode = ref<ViewMode>('list')
     const sessionThemeOverride = ref<'light' | 'dark' | null>(null)
     const systemPrefersDark = ref(
         typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: dark)').matches : false
@@ -53,6 +54,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 defaultPage.value = parsed.defaultPage ?? 'home'
                 tipsViewMode.value = parsed.tipsViewMode ?? 'grid'
                 storesViewMode.value = parsed.storesViewMode ?? 'grid'
+                newsViewMode.value = parsed.newsViewMode ?? 'list'
             }
         } catch {
         }
@@ -65,6 +67,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 defaultPage: defaultPage.value,
                 tipsViewMode: tipsViewMode.value,
                 storesViewMode: storesViewMode.value,
+                newsViewMode: newsViewMode.value,
             }))
         } catch {
         }
@@ -83,6 +86,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 if (data.defaultPage) defaultPage.value = data.defaultPage as DefaultPage
                 if (data.tipsViewMode) tipsViewMode.value = data.tipsViewMode as ViewMode
                 if (data.storesViewMode) storesViewMode.value = data.storesViewMode as ViewMode
+                if (data.newsViewMode) newsViewMode.value = data.newsViewMode as ViewMode
                 persist()
             }
         } catch {
@@ -102,6 +106,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 defaultPage: defaultPage.value,
                 tipsViewMode: tipsViewMode.value,
                 storesViewMode: storesViewMode.value,
+                newsViewMode: newsViewMode.value,
             }
             const {data: existing} = await client.models.UserSettings.get({userId: cloudUserId}, {authMode: 'userPool'})
 
@@ -136,7 +141,7 @@ export const useSettingsStore = defineStore('settings', () => {
         }
     }
 
-    watch([themeMode, defaultPage, tipsViewMode, storesViewMode], () => {
+    watch([themeMode, defaultPage, tipsViewMode, storesViewMode, newsViewMode], () => {
         persist()
         queueCloudSave()
     })
@@ -146,6 +151,7 @@ export const useSettingsStore = defineStore('settings', () => {
         defaultPage,
         tipsViewMode,
         storesViewMode,
+        newsViewMode,
         sessionThemeOverride,
         isDark,
         setupThemeListener,

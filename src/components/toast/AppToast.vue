@@ -17,7 +17,7 @@ defineProps<{
     />
     <v-icon
         v-else
-        :icon="item.color === 'error' ? 'mdi-alert-circle' : item.color === 'warning' ? 'mdi-alert' : 'mdi-check-circle'"
+        :icon="item.color === 'error' ? 'mdi:alert-circle' : item.color === 'warning' ? 'mdi:alert' : 'mdi:check-circle'"
         class="mr-3"
     />
     <span class="font-weight-bold">{{ item.text }}</span>

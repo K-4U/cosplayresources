@@ -18,7 +18,7 @@
           <v-icon
               class="maintenance-icon"
               color="primary"
-              icon="mdi-wrench-clock"
+              icon="mdi:wrench-clock"
               size="72"
           />
         </div>
@@ -38,7 +38,7 @@
         </div>
 
         <div class="mt-8 text-caption text-medium-emphasis">
-          <v-icon class="mr-1" color="primary" icon="mdi-heart" size="12"/>
+          <v-icon class="mr-1" color="primary" icon="mdi:heart" size="12"/>
           Thank you for your patience
         </div>
       </v-card>

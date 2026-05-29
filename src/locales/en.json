@@ -5,6 +5,7 @@
   "common": {
     "welcome": "Welcome",
     "home": "Home",
+    "news": "News",
     "stores": "Stores",
     "tips": "Tips & Tricks",
     "profile": "Profile",
@@ -29,12 +30,16 @@
     "heroSubtitle": "Your centralised hub for tools, materials, and community wisdom. Find everything you need for your next masterpiece.",
     "exploreStores": "Explore Stores",
     "getTips": "Get Tips",
+    "readNews": "Read News",
     "featureStoresTitle": "Store Database",
     "featureStoresDesc": "A curated list of stores for wigs, lenses, fabrics, and specialised tools.",
     "featureStoresCta": "Browse stores",
     "featureTipsTitle": "Tips & Tricks",
     "featureTipsDesc": "Expert advice and community guides to help you overcome any crafting challenge.",
     "featureTipsCta": "Read guides",
+    "featureNewsTitle": "Community News",
+    "featureNewsDesc": "Stay up to date with announcements, events, and highlights from the community.",
+    "featureNewsCta": "Read news",
     "featureCommunityTitle": "Community Driven",
     "featureCommunityDesc": "Voted and reviewed by cosplayers like you to ensure the best quality information.",
     "featureCommunityCta": "Join community",
@@ -44,10 +49,13 @@
       "recentStores": "Recent Stores",
       "recentTips": "Recent Tips",
       "recentComments": "Recent Comments",
+      "recentNews": "Recent News",
       "noStores": "No stores added yet.",
       "noTips": "No tips shared yet.",
       "noComments": "No comments posted yet.",
-      "onAStore": "on a store"
+      "noNews": "No news posted yet.",
+      "onAStore": "on a store",
+      "onNews": "on a news post"
     }
   },
   "stores": {
@@ -114,6 +122,31 @@
     "shareSuccess": "Tip shared successfully!",
     "shareFailed": "Failed to add tip",
     "validationRequired": "Please fill in all fields."
+  },
+  "news": {
+    "title": "News",
+    "breadcrumb": "News",
+    "noNews": "No news posted yet.",
+    "readMore": "Read More",
+    "notFound": "News item not found.",
+    "backToNews": "Back to News",
+    "published": "Published",
+    "draft": "Draft",
+    "deleteConfirm": "Are you sure you want to delete this news item?",
+    "deleteSuccess": "News item deleted",
+    "deleteFailed": "Failed to delete news item",
+    "addTitle": "Write News",
+    "addBreadcrumb": "Write News",
+    "editBreadcrumb": "Edit News",
+    "fieldTitle": "Title",
+    "fieldSummary": "Summary",
+    "fieldSummaryHint": "A short excerpt shown in the news list",
+    "fieldContent": "Content",
+    "fieldPublished": "Published",
+    "saveNews": "Save",
+    "saveSuccess": "News item saved!",
+    "saveFailed": "Failed to save news item",
+    "validationRequired": "Please fill in title and content."
   },
   "profile": {
     "title": "My Profile",
@@ -313,6 +346,11 @@
     "tags": {
       "title": "Tag Management",
       "description": "Manage the pre-defined tag list used across stores and tips."
+    },
+    "news": {
+      "title": "News Management",
+      "description": "Write and manage news posts for the community.",
+      "breadcrumb": "News Management"
     }
   },
   "userMenu": {
@@ -334,7 +372,8 @@
     "defaultPage": "Default Page",
     "defaultPageHint": "Where to land when you open the site",
     "viewPreferences": "View Preferences",
-    "viewModeHint": "Default display style"
+    "viewModeHint": "Default display style",
+    "newsViewMode": "News View Mode"
   },
   "comments": {
     "title": "Comments",

@@ -65,14 +65,14 @@ async function handleSignOut() {
             :to="profileLink"
             class="mx-2 mb-1"
             color="primary"
-            prepend-icon="mdi-account-circle"
+            prepend-icon="mdi:account-circle"
             rounded="lg"
         />
         <v-list-item
             :title="t('userMenu.settings')"
             class="mx-2 mb-1"
             color="primary"
-            prepend-icon="mdi-cog"
+            prepend-icon="mdi:cog"
             rounded="lg"
             to="/settings"
         />
@@ -81,14 +81,14 @@ async function handleSignOut() {
             :title="t('userMenu.admin')"
             class="mx-2 mb-1"
             color="warning"
-            prepend-icon="mdi-shield-crown"
+            prepend-icon="mdi:shield-crown"
             rounded="lg"
             to="/admin"
         />
         <v-list-item
             :title="t('userMenu.darkMode')"
             class="mx-2 mb-1"
-            prepend-icon="mdi-theme-light-dark"
+            prepend-icon="mdi:theme-light-dark"
             rounded="lg"
             @click.stop="settings.toggleTheme()"
         >
@@ -110,7 +110,7 @@ async function handleSignOut() {
             block
             class="text-none font-weight-bold"
             color="error"
-            prepend-icon="mdi-logout"
+            prepend-icon="mdi:logout"
             rounded="lg"
             variant="tonal"
             @click="handleSignOut"

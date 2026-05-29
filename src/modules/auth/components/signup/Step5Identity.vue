@@ -21,7 +21,7 @@ onMounted(() => fieldRef.value?.focus());
 <template>
   <div>
     <div class="mb-6 text-center">
-      <v-icon class="mb-4" color="primary" icon="mdi-account-star-outline" size="56"/>
+      <v-icon class="mb-4" color="primary" icon="mdi:account-star-outline" size="56"/>
       <div class="text-h5 font-weight-bold">{{ t('auth.signup.step5Title') }}</div>
       <div class="text-body-2 text-medium-emphasis mt-1">{{ t('auth.signup.step5Subtitle') }}</div>
     </div>
@@ -31,7 +31,7 @@ onMounted(() => fieldRef.value?.focus());
         :label="t('auth.signupWizard.nicknameLabel')"
         :model-value="nickname"
         class="mb-4"
-        prepend-inner-icon="mdi-account-edit-outline"
+        prepend-inner-icon="mdi:account-edit-outline"
         rounded="xl"
         variant="outlined"
         @update:model-value="emit('update:nickname', String($event ?? ''))"
@@ -41,7 +41,7 @@ onMounted(() => fieldRef.value?.focus());
         :items="pronounOptions"
         :label="t('auth.signupWizard.pronounsLabel')"
         :model-value="pronouns"
-        prepend-inner-icon="mdi-account-heart-outline"
+        prepend-inner-icon="mdi:account-heart-outline"
         rounded="xl"
         variant="outlined"
         @update:model-value="emit('update:pronouns', String($event ?? ''))"

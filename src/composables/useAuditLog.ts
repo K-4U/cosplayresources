@@ -1,6 +1,6 @@
 import {useData} from './useData'
 
-type EntityType = 'Store' | 'Comment' | 'Tip' | 'Profile' | 'UserGroup'
+type EntityType = 'Store' | 'Comment' | 'Tip' | 'NewsItem' | 'Profile' | 'UserGroup'
 type Action = 'create' | 'update' | 'delete' | 'soft_delete'
 
 export interface AuditEntry {

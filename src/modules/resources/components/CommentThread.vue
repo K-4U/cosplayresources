@@ -162,7 +162,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
       <!-- Header: avatar | name (link) | date pushed right -->
       <div class="d-flex align-center mb-3" style="gap: 10px">
         <template v-if="comment.deleted">
-          <v-icon color="medium-emphasis" size="32" style="flex-shrink: 0">mdi-account-off-outline</v-icon>
+          <v-icon color="medium-emphasis" size="32" style="flex-shrink: 0">mdi:account-off-outline</v-icon>
           <span class="font-weight-semibold text-body-2 text-medium-emphasis">[deleted]</span>
         </template>
         <template v-else>
@@ -214,7 +214,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
             <v-btn
                 class="text-none"
                 density="compact"
-                prepend-icon="mdi-reply"
+                prepend-icon="mdi:reply"
                 size="x-small"
                 variant="text"
                 @click="openReply(comment)"
@@ -224,7 +224,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
             <v-btn
                 class="text-none"
                 density="compact"
-                prepend-icon="mdi-format-quote-open"
+                prepend-icon="mdi:format-quote-open"
                 size="x-small"
                 variant="text"
                 @click="openQuote(comment)"
@@ -238,7 +238,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
             <v-btn
                 class="text-none"
                 density="compact"
-                prepend-icon="mdi-pencil-outline"
+                prepend-icon="mdi:pencil-outline"
                 size="x-small"
                 variant="text"
                 @click="startEdit"
@@ -252,7 +252,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
                     class="text-none"
                     color="error"
                     density="compact"
-                    prepend-icon="mdi-delete-outline"
+                    prepend-icon="mdi:delete-outline"
                     size="x-small"
                     v-bind="dp"
                     variant="text"

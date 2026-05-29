@@ -22,12 +22,12 @@ interface SocialLinks {
 }
 
 const socialPlatformConfig = [
-  {key: 'instagram', labelKey: 'profile.fieldInstagram', icon: 'mdi-instagram', prefix: 'instagram.com/'},
-  {key: 'facebook', labelKey: 'profile.fieldFacebook', icon: 'mdi-facebook', prefix: 'facebook.com/'},
-  {key: 'tiktok', labelKey: 'profile.fieldTikTok', icon: 'mdi-music-note', prefix: 'tiktok.com/@'},
-  {key: 'bluesky', labelKey: 'profile.fieldBluesky', icon: 'mdi-butterfly', prefix: ''},
-  {key: 'mastodon', labelKey: 'profile.fieldMastodon', icon: 'mdi-mastodon', prefix: ''},
-  {key: 'discord', labelKey: 'profile.fieldDiscord', icon: 'mdi-message-text', prefix: ''}
+  {key: 'instagram', labelKey: 'profile.fieldInstagram', icon: 'mdi:instagram', prefix: 'instagram.com/'},
+  {key: 'facebook', labelKey: 'profile.fieldFacebook', icon: 'mdi:facebook', prefix: 'facebook.com/'},
+  {key: 'tiktok', labelKey: 'profile.fieldTikTok', icon: 'simple-icons:tiktok', prefix: 'tiktok.com/@'},
+  {key: 'bluesky', labelKey: 'profile.fieldBluesky', icon: 'simple-icons:bluesky', prefix: 'bsky.app/profile/'},
+  {key: 'mastodon', labelKey: 'profile.fieldMastodon', icon: 'mdi:mastodon', prefix: ''},
+  {key: 'discord', labelKey: 'profile.fieldDiscord', icon: 'simple-icons:discord', prefix: ''}
 ] as const satisfies Array<{
   key: keyof SocialLinks
   labelKey: string
@@ -296,7 +296,7 @@ onMounted(fetchProfile)
         <v-card class="glass-card mb-6" elevation="0">
           <v-card-text class="pa-6 pa-md-8">
             <v-row class="align-start" dense>
-              <v-col class="text-center pt-4" cols="12" md="4">
+              <v-col class="text-center pt-4" cols="6" md="2">
                 <input
                     ref="fileInput"
                     accept="image/*"
@@ -309,7 +309,7 @@ onMounted(fetchProfile)
                   <UserAvatar :src="profilePicUrl || null" size="120"/>
                   <div class="avatar-overlay">
                     <v-progress-circular v-if="uploadingAvatar" color="white" indeterminate size="36" width="3"/>
-                    <v-icon v-else color="white" size="30">mdi-camera</v-icon>
+                    <v-icon v-else color="white" size="30">mdi:camera</v-icon>
                   </div>
                 </div>
 
@@ -329,26 +329,14 @@ onMounted(fetchProfile)
                 />
               </v-col>
 
-              <v-col cols="12" md="8">
+              <v-col cols="12" md="10">
                 <v-row>
-                  <v-col cols="12" sm="6">
-                    <div class="d-flex align-center pa-3 rounded-xl" style="border: 1px solid rgba(128,128,128,0.3);">
-                      <v-icon class="mr-2" size="20">mdi-at</v-icon>
-                      <div>
-                        <div class="text-caption text-medium-emphasis">{{ t('profile.fieldUsername') }}</div>
-                        <div class="text-body-1 font-weight-medium">@{{ form.username }}</div>
-                      </div>
-                      <v-spacer/>
-                      <v-icon color="grey" size="16">mdi-lock</v-icon>
-                    </div>
-                  </v-col>
-
                   <v-col cols="12" sm="6">
                     <v-text-field
                        v-model="form.nickname"
                         :disabled="loading"
                        :label="t('profile.fieldNickname')"
-                        prepend-inner-icon="mdi-account-outline"
+                       prepend-inner-icon="mdi:account-outline"
                         rounded="xl"
                         variant="outlined"
                     />
@@ -360,7 +348,7 @@ onMounted(fetchProfile)
                         :disabled="loading"
                         :items="pronounOptions"
                         :label="t('profile.fieldPronouns')"
-                        prepend-inner-icon="mdi-account-heart-outline"
+                        prepend-inner-icon="mdi:account-heart-outline"
                         rounded="xl"
                         variant="outlined"
                     />
@@ -382,7 +370,7 @@ onMounted(fetchProfile)
         <v-card class="glass-card mb-6" elevation="0">
           <v-card-text class="pa-6 pa-md-8">
             <div class="d-flex align-center mb-6">
-              <v-icon color="primary" size="24" start>mdi-link-variant</v-icon>
+              <v-icon color="primary" size="24" start>mdi:link-variant</v-icon>
               <div>
                 <div class="text-h6 font-weight-bold">{{ t('profile.socialMedia') }}</div>
                 <div class="text-body-2 text-medium-emphasis">{{ t('profile.socialMediaHint') }}</div>

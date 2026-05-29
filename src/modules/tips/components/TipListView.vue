@@ -21,7 +21,7 @@ defineProps<{
     >
       <div class="d-flex align-center pa-5 gap-4">
         <div class="tip-icon-circle flex-shrink-0">
-          <v-icon color="primary" size="24">mdi-lightbulb</v-icon>
+          <v-icon color="primary" size="24">mdi:lightbulb</v-icon>
         </div>
         <div class="flex-grow-1 min-w-0">
           <div class="text-h6 font-weight-bold mb-1">{{ tip.title }}</div>
@@ -30,7 +30,7 @@ defineProps<{
           </p>
         </div>
         <v-btn
-            append-icon="mdi-arrow-right"
+            append-icon="mdi:arrow-right"
             class="text-none font-weight-bold flex-shrink-0"
             color="primary"
             rounded="lg"

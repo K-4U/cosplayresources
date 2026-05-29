@@ -78,11 +78,11 @@ onMounted(fetchTip)
           <v-card-title class="text-h2 font-weight-black mb-6 px-0">{{ tip.title }}</v-card-title>
           <v-card-subtitle class="mb-8 px-0 d-flex align-center flex-wrap gap-4">
             <div class="d-flex align-center">
-              <v-icon size="small" class="mr-2">mdi-calendar</v-icon>
+              <v-icon class="mr-2" size="small">mdi:calendar</v-icon>
               {{ t('common.postedOn') }} {{ new Date(tip.createdAt).toLocaleDateString('en-GB') }}
             </div>
             <div v-if="tipOwnerProfile" class="d-flex align-center">
-              <v-icon size="small" class="mr-2">mdi-account</v-icon>
+              <v-icon class="mr-2" size="small">mdi:account</v-icon>
               {{ t('common.addedBy') }} <span class="text-primary font-weight-bold ml-1">{{
                 tipOwnerProfile.nickname
               }}</span>
@@ -94,14 +94,16 @@ onMounted(fetchTip)
           </v-card-text>
           <v-divider class="my-10 opacity-25"></v-divider>
           <v-card-actions class="px-0">
-            <v-btn variant="tonal" color="primary" to="/tips" prepend-icon="mdi-arrow-left" rounded="xl" class="text-none px-6">
+            <v-btn class="text-none px-6" color="primary" prepend-icon="mdi:arrow-left" rounded="xl" to="/tips"
+                   variant="tonal">
               {{ t('tips.backToTips') }}
             </v-btn>
             <v-spacer></v-spacer>
             <template v-if="canEdit(tip.owner)">
               <ConfirmDialog :message="t('tips.deleteConfirm')" @confirm="deleteTip">
                 <template #activator="{props: dp}">
-                  <v-btn v-bind="dp" class="text-none px-6" color="error" prepend-icon="mdi-delete" rounded="xl" variant="text">
+                  <v-btn class="text-none px-6" color="error" prepend-icon="mdi:delete" rounded="xl" v-bind="dp"
+                         variant="text">
                     {{ t('common.delete') }}
                   </v-btn>
                 </template>

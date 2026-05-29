@@ -121,7 +121,7 @@ onMounted(fetchUsers)
                   />
                 </td>
               <td>
-                <v-btn :title="t('admin.users.banUser')" color="error" icon="mdi-block-helper" variant="text"/>
+                <v-btn :title="t('admin.users.banUser')" color="error" icon="mdi:block-helper" variant="text"/>
                 </td>
               </tr>
             </tbody>

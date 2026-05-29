@@ -42,12 +42,12 @@ defineProps<{
           </template>
           <template #error>
             <div class="screenshot-placeholder d-flex align-center justify-center">
-              <v-icon color="primary" size="28">mdi-web</v-icon>
+              <v-icon color="primary" size="28">mdi:web</v-icon>
             </div>
           </template>
         </v-img>
         <div v-else class="screenshot-placeholder d-flex align-center justify-center">
-          <v-icon color="primary" size="28">mdi-web</v-icon>
+          <v-icon color="primary" size="28">mdi:web</v-icon>
         </div>
 
         <v-card-item class="pa-4 pb-2">
@@ -77,7 +77,7 @@ defineProps<{
               variant="tonal"
           >
             <template #prepend>
-              <v-icon size="13" style="margin-inline-end: 5px">mdi-arrow-up-bold</v-icon>
+              <v-icon size="13" style="margin-inline-end: 5px">mdi:arrow-up-bold</v-icon>
             </template>
             {{ voteCounts[store.id] ?? 0 }}
           </v-chip>
@@ -87,7 +87,7 @@ defineProps<{
               variant="tonal"
           >
             <template #prepend>
-              <v-icon size="13" style="margin-inline-end: 5px; vertical-align: middle">mdi-comment-outline</v-icon>
+              <v-icon size="13" style="margin-inline-end: 5px; vertical-align: middle">mdi:comment-outline</v-icon>
             </template>
             {{ commentCounts[store.id] ?? 0 }}
           </v-chip>
@@ -96,7 +96,7 @@ defineProps<{
               v-if="store.url"
               :href="store.url || undefined"
               color="medium-emphasis"
-              icon="mdi-open-in-new"
+              icon="mdi:open-in-new"
               size="small"
               target="_blank"
               variant="text"

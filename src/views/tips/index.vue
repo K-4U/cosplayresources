@@ -114,7 +114,7 @@ onMounted(fetchTags)
     <EmptyState
         v-if="!initialLoading && hasLoadedOnce && tips.length === 0 && !loadError"
         :title="selectedTagId ? `${activeTagName}: ${t('tips.noTips')}` : t('tips.noTips')"
-        icon="mdi-lightbulb-off-outline"
+        icon="mdi:lightbulb-off-outline"
     />
 
     <v-infinite-scroll
@@ -151,7 +151,7 @@ onMounted(fetchTags)
         v-if="user"
         color="primary"
         elevation="4"
-        icon="mdi-plus"
+        icon="mdi:plus"
         location="bottom end"
         position="fixed"
         rounded="xl"

@@ -28,7 +28,7 @@ const emailHint = computed(() => {
 <template>
   <div>
     <div class="mb-6 text-center">
-      <v-icon class="mb-4" color="primary" icon="mdi-email-outline" size="56"/>
+      <v-icon class="mb-4" color="primary" icon="mdi:email-outline" size="56"/>
       <div class="text-h5 font-weight-bold">{{ t('auth.signup.step2Title') }}</div>
       <div class="text-body-2 text-medium-emphasis mt-1">{{ t('auth.signup.step2Subtitle') }}</div>
     </div>
@@ -41,7 +41,7 @@ const emailHint = computed(() => {
         :model-value="email"
         class="mb-6"
         persistent-hint
-        prepend-inner-icon="mdi-email-outline"
+        prepend-inner-icon="mdi:email-outline"
         rounded="xl"
         type="email"
         variant="outlined"

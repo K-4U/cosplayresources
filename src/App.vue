@@ -109,7 +109,7 @@ onMounted(async () => {
               class="d-flex px-2 pt-2"
           >
             <v-btn
-                :icon="drawerRail ? 'mdi-chevron-right' : 'mdi-chevron-left'"
+                :icon="drawerRail ? 'mdi:chevron-right' : 'mdi:chevron-left'"
                 variant="text"
                 @click="drawerRail = !drawerRail"
             ></v-btn>
@@ -130,11 +130,25 @@ onMounted(async () => {
                     :title="$t('common.home')"
                     class="mb-1"
                     color="primary"
-                    prepend-icon="mdi-home"
+                    prepend-icon="mdi:home"
                     rounded="lg"
                     to="/"
                     v-bind="props"
                     value="home"
+                ></v-list-item>
+              </template>
+            </v-tooltip>
+            <v-tooltip :disabled="!drawerRail || mobile" :text="$t('common.news')" location="end">
+              <template #activator="{ props }">
+                <v-list-item
+                    :title="$t('common.news')"
+                    class="mb-1"
+                    color="primary"
+                    prepend-icon="mdi:newspaper-variant-outline"
+                    rounded="lg"
+                    to="/news"
+                    v-bind="props"
+                    value="news"
                 ></v-list-item>
               </template>
             </v-tooltip>
@@ -144,7 +158,7 @@ onMounted(async () => {
                     :title="$t('common.stores')"
                     class="mb-1"
                     color="primary"
-                    prepend-icon="mdi-web"
+                    prepend-icon="mdi:web"
                     rounded="lg"
                     to="/stores"
                     v-bind="props"
@@ -158,7 +172,7 @@ onMounted(async () => {
                     :title="$t('common.tips')"
                     class="mb-1"
                     color="primary"
-                    prepend-icon="mdi-lightbulb"
+                    prepend-icon="mdi:lightbulb"
                     rounded="lg"
                     to="/tips"
                     v-bind="props"
@@ -173,7 +187,7 @@ onMounted(async () => {
                 <v-list-item
                     :title="$t('common.admin')"
                     color="warning"
-                    prepend-icon="mdi-shield-account"
+                    prepend-icon="mdi:shield-account"
                     rounded="lg"
                     to="/admin"
                     v-bind="props"

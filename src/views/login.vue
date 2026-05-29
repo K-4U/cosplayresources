@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref, onMounted, onBeforeUnmount} from 'vue';
+import {onBeforeUnmount, onMounted, ref} from 'vue';
 import {Hub} from 'aws-amplify/utils';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
@@ -47,7 +47,7 @@ onBeforeUnmount(() => {
           <v-alert
               v-if="isWelcome"
               class="mb-5"
-              icon="mdi-party-popper"
+              icon="mdi:party-popper"
               rounded="xl"
               type="success"
               variant="tonal"
@@ -63,19 +63,19 @@ onBeforeUnmount(() => {
                 autocomplete="username"
                 autofocus
                 class="mb-2"
-                prepend-inner-icon="mdi-account-outline"
+                prepend-inner-icon="mdi:account-outline"
                 rounded="xl"
                 variant="outlined"
             />
 
             <v-text-field
                 v-model="password"
-                :append-inner-icon="showPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
+                :append-inner-icon="showPassword ? 'mdi:eye-off-outline' : 'mdi:eye-outline'"
                 :label="t('auth.login.password')"
                 :type="showPassword ? 'text' : 'password'"
                 autocomplete="current-password"
                 class="mb-5"
-                prepend-inner-icon="mdi-lock-outline"
+                prepend-inner-icon="mdi:lock-outline"
                 rounded="xl"
                 variant="outlined"
                 @click:append-inner="showPassword = !showPassword"

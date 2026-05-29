@@ -17,20 +17,21 @@ const breadcrumbs = [
 ]
 
 const defaultPageOptions = [
-  {value: 'home', title: t('common.home'), icon: 'mdi-home'},
-  {value: 'stores', title: t('common.stores'), icon: 'mdi-web'},
-  {value: 'tips', title: t('common.tips'), icon: 'mdi-lightbulb'},
+  {value: 'home', title: t('common.home'), icon: 'mdi:home'},
+  {value: 'stores', title: t('common.stores'), icon: 'mdi:web'},
+  {value: 'tips', title: t('common.tips'), icon: 'mdi:lightbulb'},
 ]
 
 const themeModeOptions = [
-  {value: 'auto', title: t('settings.themeAuto'), icon: 'mdi-theme-light-dark', subtitle: t('settings.themeAutoHint')},
-  {value: 'light', title: t('settings.themeLight'), icon: 'mdi-white-balance-sunny', subtitle: ''},
-  {value: 'dark', title: t('settings.themeDark'), icon: 'mdi-moon-waning-crescent', subtitle: ''},
+  {value: 'auto', title: t('settings.themeAuto'), icon: 'mdi:theme-light-dark', subtitle: t('settings.themeAutoHint')},
+  {value: 'light', title: t('settings.themeLight'), icon: 'mdi:white-balance-sunny', subtitle: ''},
+  {value: 'dark', title: t('settings.themeDark'), icon: 'mdi:moon-waning-crescent', subtitle: ''},
 ]
 
 const viewPrefOptions = [
-  {key: 'tipsViewMode' as const, label: t('common.tips'), icon: 'mdi-lightbulb'},
-  {key: 'storesViewMode' as const, label: t('common.stores'), icon: 'mdi-web'},
+  {key: 'tipsViewMode' as const, label: t('common.tips'), icon: 'mdi:lightbulb'},
+  {key: 'storesViewMode' as const, label: t('common.stores'), icon: 'mdi:web'},
+  {key: 'newsViewMode' as const, label: t('settings.newsViewMode'), icon: 'mdi:newspaper-variant-outline'},
 ]
 
 function setTheme(value: string) {
@@ -49,7 +50,7 @@ function setTheme(value: string) {
 
         <!-- Appearance -->
         <div class="mb-6">
-          <SectionCard icon="mdi-palette" :title="t('settings.appearance')">
+          <SectionCard :title="t('settings.appearance')" icon="mdi:palette">
             <div class="text-subtitle-2 text-medium-emphasis mb-4">{{ t('settings.themeLabel') }}</div>
             <v-row>
               <v-col v-for="opt in themeModeOptions" :key="opt.value" cols="12" sm="4">
@@ -67,7 +68,7 @@ function setTheme(value: string) {
 
         <!-- Default Page -->
         <div class="mb-6">
-          <SectionCard icon="mdi-home-circle" :title="t('settings.defaultPage')">
+          <SectionCard :title="t('settings.defaultPage')" icon="mdi:home-circle">
             <div class="text-subtitle-2 text-medium-emphasis mb-4">{{ t('settings.defaultPageHint') }}</div>
             <v-row>
               <v-col v-for="opt in defaultPageOptions" :key="opt.value" cols="12" sm="4">
@@ -83,7 +84,7 @@ function setTheme(value: string) {
         </div>
 
         <!-- View Preferences -->
-        <SectionCard icon="mdi-view-dashboard" :title="t('settings.viewPreferences')">
+        <SectionCard :title="t('settings.viewPreferences')" icon="mdi:view-dashboard">
           <div class="d-flex flex-column ga-3">
             <div
                 v-for="opt in viewPrefOptions"

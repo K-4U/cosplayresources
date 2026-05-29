@@ -50,7 +50,7 @@ onBeforeUnmount(() => {
 <template>
   <div>
     <div class="mb-6 text-center">
-      <v-icon class="mb-4" color="primary" icon="mdi-camera-account" size="56"/>
+      <v-icon class="mb-4" color="primary" icon="mdi:camera-account" size="56"/>
       <div class="text-h5 font-weight-bold">{{ t('auth.signup.step6Title') }}</div>
       <div class="text-body-2 text-medium-emphasis mt-1">{{ t('auth.signup.step6Subtitle') }}</div>
     </div>
@@ -75,7 +75,7 @@ onBeforeUnmount(() => {
         block
         class="mb-3 text-none"
         color="primary"
-        prepend-icon="mdi-upload"
+        prepend-icon="mdi:upload"
         rounded="xl"
         variant="tonal"
         @click="fileInputRef?.click()"

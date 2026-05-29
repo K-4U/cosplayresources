@@ -178,13 +178,13 @@ onMounted(() => {
       />
     </template>
 
-    <EmptyState v-else :title="t('stores.noStores')" icon="mdi-store-off"/>
+    <EmptyState v-else :title="t('stores.noStores')" icon="mdi:store-off"/>
 
     <v-btn
         v-if="user"
         color="primary"
         elevation="4"
-        icon="mdi-plus"
+        icon="mdi:plus"
         location="bottom end"
         position="fixed"
         rounded="xl"

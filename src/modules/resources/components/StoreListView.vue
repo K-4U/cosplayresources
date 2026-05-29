@@ -34,12 +34,12 @@ defineProps<{
           >
             <template #error>
               <div class="d-flex align-center justify-center fill-height">
-                <v-icon color="primary" size="24">mdi-web</v-icon>
+                <v-icon color="primary" size="24">mdi:web</v-icon>
               </div>
             </template>
           </v-img>
           <div v-else class="d-flex align-center justify-center fill-height">
-            <v-icon color="primary" size="24">mdi-web</v-icon>
+            <v-icon color="primary" size="24">mdi:web</v-icon>
           </div>
         </div>
 
@@ -55,7 +55,7 @@ defineProps<{
                   class="favicon-img"
                   @error="($event.target as HTMLImageElement).style.display = 'none'"
               />
-              <v-icon v-else color="medium-emphasis" size="13">mdi-web</v-icon>
+              <v-icon v-else color="medium-emphasis" size="13">mdi:web</v-icon>
               <span class="text-primary text-caption">{{ store.url }}</span>
             </div>
             <p v-if="store.description" class="text-medium-emphasis text-body-2 store-desc-clamp">
@@ -72,7 +72,7 @@ defineProps<{
                 variant="tonal"
             >
               <template #prepend>
-                <v-icon size="13" style="margin-inline-end: 5px">mdi-arrow-up-bold</v-icon>
+                <v-icon size="13" style="margin-inline-end: 5px">mdi:arrow-up-bold</v-icon>
               </template>
               {{ voteCounts[store.id] ?? 0 }}
             </v-chip>
@@ -82,7 +82,7 @@ defineProps<{
                 variant="tonal"
             >
               <template #prepend>
-                <v-icon size="13" style="margin-inline-end: 5px; vertical-align: middle">mdi-comment-outline</v-icon>
+                <v-icon size="13" style="margin-inline-end: 5px; vertical-align: middle">mdi:comment-outline</v-icon>
               </template>
               {{ commentCounts[store.id] ?? 0 }}
             </v-chip>
@@ -95,7 +95,7 @@ defineProps<{
               v-if="store.url"
               :href="store.url"
               color="medium-emphasis"
-              icon="mdi-open-in-new"
+              icon="mdi:open-in-new"
               size="small"
               target="_blank"
               variant="text"

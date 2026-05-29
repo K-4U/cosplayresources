@@ -12,10 +12,10 @@ interface ProviderConfig {
 }
 
 const PROVIDER_META: Record<string, Omit<ProviderConfig, 'label'>> = {
-    GOOGLE: {icon: 'mdi-google', amplifyName: 'Google'},
-    FACEBOOK: {icon: 'mdi-facebook', amplifyName: 'Facebook'},
-    SIGN_IN_WITH_APPLE: {icon: 'mdi-apple', amplifyName: 'Apple'},
-    LOGIN_WITH_AMAZON: {icon: 'mdi-package-variant-closed', amplifyName: 'Amazon'},
+    GOOGLE: {icon: 'mdi:google', amplifyName: 'Google'},
+    FACEBOOK: {icon: 'mdi:facebook', amplifyName: 'Facebook'},
+    SIGN_IN_WITH_APPLE: {icon: 'mdi:apple', amplifyName: 'Apple'},
+    LOGIN_WITH_AMAZON: {icon: 'mdi:package-variant-closed', amplifyName: 'Amazon'},
 };
 
 export function useLogin() {

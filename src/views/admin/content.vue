@@ -130,7 +130,7 @@ onMounted(fetchTags)
                     <template #append>
                       <ConfirmDialog :message="t('admin.content.deleteTagConfirm')" @confirm="deleteTag(tag.id)">
                         <template #activator="{props: dp}">
-                          <v-btn v-bind="dp" icon="mdi-delete" variant="text" color="error"/>
+                          <v-btn color="error" icon="mdi:delete" v-bind="dp" variant="text"/>
                         </template>
                       </ConfirmDialog>
                     </template>

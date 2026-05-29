@@ -259,7 +259,7 @@ onMounted(fetchData)
         <v-btn
             class="mr-1"
             density="comfortable"
-            icon="mdi-arrow-left"
+            icon="mdi:arrow-left"
             to="/stores"
             variant="text"
         />
@@ -267,7 +267,7 @@ onMounted(fetchData)
         <template v-if="canEdit(store.owner)">
           <ConfirmDialog :message="t('stores.deleteConfirm')" @confirm="deleteStore">
             <template #activator="{props: dp}">
-              <v-btn class="text-none" color="error" prepend-icon="mdi-delete" rounded="xl" v-bind="dp" variant="text">
+              <v-btn class="text-none" color="error" prepend-icon="mdi:delete" rounded="xl" v-bind="dp" variant="text">
                 {{ t('common.delete') }}
               </v-btn>
             </template>
@@ -291,7 +291,7 @@ onMounted(fetchData)
                     icon
                     @click="vote(1)"
                 >
-                  <v-icon size="22">mdi-arrow-up-bold</v-icon>
+                  <v-icon size="22">mdi:arrow-up-bold</v-icon>
                 </v-btn>
                 <span
                     :class="voteCount > 0 ? 'text-success' : voteCount < 0 ? 'text-error' : 'text-medium-emphasis'"
@@ -304,7 +304,7 @@ onMounted(fetchData)
                     icon
                     @click="vote(-1)"
                 >
-                  <v-icon size="22">mdi-arrow-down-bold</v-icon>
+                  <v-icon size="22">mdi:arrow-down-bold</v-icon>
                 </v-btn>
               </div>
 
@@ -326,10 +326,10 @@ onMounted(fetchData)
                           style="width:16px;height:16px;object-fit:contain;border-radius:3px;flex-shrink:0"
                           @error="($event.target as HTMLImageElement).style.display = 'none'"
                       />
-                      <v-icon v-else color="primary" size="16">mdi-web</v-icon>
+                      <v-icon v-else color="primary" size="16">mdi:web</v-icon>
                       <span class="text-body-2 text-truncate">{{ store.url }}</span>
                     </span>
-                    <v-icon size="13" style="flex-shrink:0">mdi-open-in-new</v-icon>
+                    <v-icon size="13" style="flex-shrink:0">mdi:open-in-new</v-icon>
                   </a>
 
                   <!-- Added by — right-aligned -->
@@ -355,7 +355,7 @@ onMounted(fetchData)
                 <!-- Screenshot preview — shown small, below description -->
                 <div v-if="store.screenshotKey" class="mt-2">
                   <div class="text-caption text-medium-emphasis mb-1 d-flex align-center gap-1">
-                    <v-icon size="12">mdi-image-outline</v-icon>
+                    <v-icon size="12">mdi:image-outline</v-icon>
                     Website preview
                   </div>
                   <v-img
@@ -368,7 +368,7 @@ onMounted(fetchData)
                     <template #error>
                       <div class="d-flex align-center justify-center fill-height text-medium-emphasis pa-6"
                            style="height: 80px">
-                        <v-icon class="mr-2" size="18">mdi-image-broken-variant</v-icon>
+                        <v-icon class="mr-2" size="18">mdi:image-broken-variant</v-icon>
                         Preview unavailable
                       </div>
                     </template>
@@ -405,7 +405,7 @@ onMounted(fetchData)
                     :comment="root"
                 />
                 <EmptyState v-if="commentRoots.length === 0" :title="t('comments.noComments')"
-                            icon="mdi-comment-off-outline"/>
+                            icon="mdi:comment-off-outline"/>
               </div>
             </v-card-text>
           </v-card>

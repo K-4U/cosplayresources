@@ -99,14 +99,15 @@ watch(routeUsername, () => { void loadPublicProfile() }, {immediate: true})
     <v-alert v-else-if="loadError" type="error" variant="tonal">{{ loadError }}</v-alert>
 
     <v-card v-else-if="profileNotFound" class="glass-card" elevation="0">
-      <EmptyState icon="mdi-account-search" :title="t('publicProfile.notFoundTitle')" :text="t('publicProfile.notFoundText')"/>
+      <EmptyState :text="t('publicProfile.notFoundText')" :title="t('publicProfile.notFoundTitle')"
+                  icon="mdi:account-search"/>
     </v-card>
 
     <template v-else-if="profile">
       <!-- Top row: identity left, bio+socials right -->
       <v-row class="align-stretch mb-4">
         <v-col cols="12" md="4">
-          <ProfileInfoCard :profile="profile"/>
+          <ProfileInfoCard :profile="profile" :show-edit-button="true"/>
         </v-col>
         <v-col cols="12" md="8">
           <ProfileBioCard :profile="profile"/>
@@ -117,7 +118,7 @@ watch(routeUsername, () => { void loadPublicProfile() }, {immediate: true})
       <v-card class="glass-card mb-4" elevation="0">
         <v-card-text class="pa-6">
           <div class="d-flex align-center ga-2 mb-4">
-            <v-icon color="primary">mdi-comment-outline</v-icon>
+            <v-icon color="primary">mdi:comment-outline</v-icon>
             <span class="text-h6 font-weight-bold">{{ t('publicProfile.tabs.comments') }}</span>
             <v-chip v-if="!resourcesLoading" color="primary" size="small" variant="tonal">{{ comments.length }}</v-chip>
           </div>
@@ -137,7 +138,8 @@ watch(routeUsername, () => { void loadPublicProfile() }, {immediate: true})
               </v-card-text>
             </v-card>
           </template>
-          <EmptyState v-else icon="mdi-comment-off-outline" :title="t('publicProfile.empty.commentsTitle')" :text="t('publicProfile.empty.commentsText')"/>
+          <EmptyState v-else :text="t('publicProfile.empty.commentsText')" :title="t('publicProfile.empty.commentsTitle')"
+                      icon="mdi:comment-off-outline"/>
         </v-card-text>
       </v-card>
 
@@ -145,7 +147,7 @@ watch(routeUsername, () => { void loadPublicProfile() }, {immediate: true})
       <v-card class="glass-card mb-4" elevation="0">
         <v-card-text class="pa-6">
           <div class="d-flex align-center ga-2 mb-4">
-            <v-icon color="primary">mdi-lightbulb-outline</v-icon>
+            <v-icon color="primary">mdi:lightbulb-outline</v-icon>
             <span class="text-h6 font-weight-bold">{{ t('publicProfile.tabs.tips') }}</span>
             <v-chip v-if="!resourcesLoading" color="primary" size="small" variant="tonal">{{ tips.length }}</v-chip>
             <v-spacer/>
@@ -176,7 +178,8 @@ watch(routeUsername, () => { void loadPublicProfile() }, {immediate: true})
               </v-card>
             </template>
           </template>
-          <EmptyState v-else icon="mdi-lightbulb-off-outline" :title="t('publicProfile.empty.tipsTitle')" :text="t('publicProfile.empty.tipsText')"/>
+          <EmptyState v-else :text="t('publicProfile.empty.tipsText')" :title="t('publicProfile.empty.tipsTitle')"
+                      icon="mdi:lightbulb-off-outline"/>
         </v-card-text>
       </v-card>
 
@@ -184,7 +187,7 @@ watch(routeUsername, () => { void loadPublicProfile() }, {immediate: true})
       <v-card class="glass-card" elevation="0">
         <v-card-text class="pa-6">
           <div class="d-flex align-center ga-2 mb-4">
-            <v-icon color="primary">mdi-store-outline</v-icon>
+            <v-icon color="primary">mdi:store-outline</v-icon>
             <span class="text-h6 font-weight-bold">{{ t('publicProfile.tabs.stores') }}</span>
             <v-chip v-if="!resourcesLoading" color="primary" size="small" variant="tonal">{{ stores.length }}</v-chip>
             <v-spacer/>
@@ -215,7 +218,8 @@ watch(routeUsername, () => { void loadPublicProfile() }, {immediate: true})
               </v-card>
             </template>
           </template>
-          <EmptyState v-else icon="mdi-store-off" :title="t('publicProfile.empty.storesTitle')" :text="t('publicProfile.empty.storesText')"/>
+          <EmptyState v-else :text="t('publicProfile.empty.storesText')" :title="t('publicProfile.empty.storesTitle')"
+                      icon="mdi:store-off"/>
         </v-card-text>
       </v-card>
     </template>

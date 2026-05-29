@@ -38,12 +38,12 @@ const {
 } = useSignupFlow();
 
 const stepIcons = [
-  'mdi-at',
-  'mdi-email-outline',
-  'mdi-shield-key-outline',
-  'mdi-lock-outline',
-  'mdi-account-star-outline',
-  'mdi-camera-account',
+  'mdi:at',
+  'mdi:email-outline',
+  'mdi:shield-key-outline',
+  'mdi:lock-outline',
+  'mdi:account-star-outline',
+  'mdi:camera-account',
 ];
 
 function onEnterKey(e: KeyboardEvent) {

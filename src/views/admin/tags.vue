@@ -174,10 +174,10 @@ onMounted(fetchTags)
               </template>
               <v-list-item-subtitle class="text-caption">{{ tag.slug }}</v-list-item-subtitle>
               <template #append>
-                <v-btn color="primary" icon="mdi-pencil" variant="text" @click="startEdit(tag)"/>
+                <v-btn color="primary" icon="mdi:pencil" variant="text" @click="startEdit(tag)"/>
                 <ConfirmDialog :message="t('admin.content.deleteTagConfirm')" @confirm="deleteTag(tag.id)">
                   <template #activator="{props: dp}">
-                    <v-btn color="error" icon="mdi-delete" v-bind="dp" variant="text"/>
+                    <v-btn color="error" icon="mdi:delete" v-bind="dp" variant="text"/>
                   </template>
                 </ConfirmDialog>
               </template>
@@ -215,8 +215,8 @@ onMounted(fetchTags)
                   <span class="text-caption text-medium-emphasis text-uppercase">{{ editColor }}</span>
                 </v-col>
                 <v-col class="ml-auto d-flex ga-1" cols="auto">
-                  <v-btn color="success" icon="mdi-check" size="small" variant="tonal" @click="saveEdit(tag)"/>
-                  <v-btn icon="mdi-close" size="small" variant="text" @click="cancelEdit"/>
+                  <v-btn color="success" icon="mdi:check" size="small" variant="tonal" @click="saveEdit(tag)"/>
+                  <v-btn icon="mdi:close" size="small" variant="text" @click="cancelEdit"/>
                 </v-col>
               </v-row>
             </v-list-item>

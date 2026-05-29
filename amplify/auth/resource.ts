@@ -3,7 +3,7 @@ import {defineModule} from '../AmplifyModule';
 import {postAuthentication} from './post-authentication/resource';
 import {preSignUp} from './pre-signup/resource';
 
-export const allGroups = ['Admin', 'User', 'Cosplayer', 'Photographer'];
+export const allGroups = ['Admin', 'Moderator', 'User', 'Cosplayer', 'Photographer'];
 export const allReadOnlyGroups = ['User', 'Cosplayer', 'Photographer'];
 
 export const auth = defineModule({

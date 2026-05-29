@@ -157,7 +157,7 @@ onMounted(fetchTags)
                     :error-messages="urlError"
                     placeholder="https://example.com"
                     variant="outlined"
-                    prepend-inner-icon="mdi-web"
+                    prepend-inner-icon="mdi:web"
                     clearable
                     autofocus
                     class="mb-2"
@@ -180,7 +180,7 @@ onMounted(fetchTags)
                       rounded="xl"
                       size="large"
                       variant="flat"
-                      prepend-icon="mdi-magnify"
+                      prepend-icon="mdi:magnify"
                       @click="fetchMetadata"
                   >
                     {{ t('stores.fetchInfo') }}
@@ -201,11 +201,11 @@ onMounted(fetchTags)
                       class="favicon-img"
                       @error="($event.target as HTMLImageElement).style.display = 'none'"
                   />
-                  <v-icon v-else size="18" color="primary">mdi-web</v-icon>
+                  <v-icon v-else color="primary" size="18">mdi:web</v-icon>
                   <span class="text-body-2 text-medium-emphasis text-truncate">{{ url }}</span>
                   <v-btn
                       density="compact"
-                      icon="mdi-pencil"
+                      icon="mdi:pencil"
                       size="x-small"
                       variant="text"
                       color="medium-emphasis"
@@ -246,7 +246,7 @@ onMounted(fetchTags)
                       color="medium-emphasis"
                       size="large"
                       variant="tonal"
-                      prepend-icon="mdi-arrow-left"
+                      prepend-icon="mdi:arrow-left"
                       @click="step = 1"
                   >
                     {{ t('common.back') }}
@@ -258,7 +258,7 @@ onMounted(fetchTags)
                       rounded="xl"
                       size="large"
                       variant="flat"
-                      prepend-icon="mdi-store-plus"
+                      prepend-icon="mdi:store-plus"
                       @click="handleSubmit"
                   >
                     {{ t('stores.saveStore') }}

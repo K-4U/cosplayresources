@@ -57,6 +57,27 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/admin/news/': RouteRecordInfo<
+        '/admin/news/',
+        '/admin/news',
+        Record<never, never>,
+        Record<never, never>,
+        | never
+    >,
+    '/admin/news/[id]': RouteRecordInfo<
+        '/admin/news/[id]',
+        '/admin/news/:id',
+        { id: ParamValue<true> },
+        { id: ParamValue<false> },
+        | never
+    >,
+    '/admin/news/add': RouteRecordInfo<
+        '/admin/news/add',
+        '/admin/news/add',
+        Record<never, never>,
+        Record<never, never>,
+        | never
+    >,
     '/admin/tags': RouteRecordInfo<
       '/admin/tags',
       '/admin/tags',
@@ -77,6 +98,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       Record<never, never>,
       | never
+    >,
+    '/news/': RouteRecordInfo<
+        '/news/',
+        '/news',
+        Record<never, never>,
+        Record<never, never>,
+        | never
+    >,
+    '/news/[id]': RouteRecordInfo<
+        '/news/[id]',
+        '/news/:id',
+        { id: ParamValue<true> },
+        { id: ParamValue<false> },
+        | never
     >,
     '/profile/[username]/': RouteRecordInfo<
       '/profile/[username]/',
@@ -185,6 +220,24 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
+    'src/views/admin/news/index.vue': {
+      routes:
+          | '/admin/news/'
+      views:
+          | never
+    }
+    'src/views/admin/news/[id].vue': {
+      routes:
+          | '/admin/news/[id]'
+      views:
+          | never
+    }
+    'src/views/admin/news/add.vue': {
+      routes:
+          | '/admin/news/add'
+      views:
+          | never
+    }
     'src/views/admin/tags.vue': {
       routes:
         | '/admin/tags'
@@ -200,6 +253,18 @@ declare module 'vue-router/auto-routes' {
     'src/views/login.vue': {
       routes:
         | '/login'
+      views:
+          | never
+    }
+    'src/views/news/index.vue': {
+      routes:
+          | '/news/'
+      views:
+          | never
+    }
+    'src/views/news/[id].vue': {
+      routes:
+          | '/news/[id]'
       views:
         | never
     }

@@ -1,7 +1,7 @@
 import 'vuetify/styles'
-import { createVuetify } from 'vuetify'
-import { aliases, mdi } from 'vuetify/iconsets/mdi'
-import '@mdi/font/css/materialdesignicons.css'
+import {createVuetify} from 'vuetify'
+import {markRaw} from 'vue'
+import {Icon} from '@iconify/vue'
 
 const myCustomLightTheme = {
   dark: false,
@@ -44,10 +44,63 @@ export default createVuetify({
     },
   },
   icons: {
-    defaultSet: 'mdi',
-    aliases,
+      defaultSet: 'custom',
+      aliases: {
+          collapse: 'mdi:chevron-up',
+          complete: 'mdi:check',
+          cancel: 'mdi:close-circle',
+          close: 'mdi:close',
+          delete: 'mdi:close-circle',
+          clear: 'mdi:close-circle',
+          success: 'mdi:check-circle',
+          info: 'mdi:information',
+          warning: 'mdi:alert-circle',
+          error: 'mdi:close-circle',
+          prev: 'mdi:chevron-left',
+          next: 'mdi:chevron-right',
+          checkboxOn: 'mdi:checkbox-marked',
+          checkboxOff: 'mdi:checkbox-blank-outline',
+          checkboxIndeterminate: 'mdi:minus-box',
+          delimiter: 'mdi:circle',
+          sortAsc: 'mdi:arrow-up',
+          sortDesc: 'mdi:arrow-down',
+          loading: 'mdi:cached',
+          first: 'mdi:page-first',
+          last: 'mdi:page-last',
+          unfold: 'mdi:unfold-more-horizontal',
+          file: 'mdi:paperclip',
+          plus: 'mdi:plus',
+          minus: 'mdi:minus',
+          calendar: 'mdi:calendar',
+          treeviewCollapse: 'mdi:menu-down',
+          treeviewExpand: 'mdi:menu-right',
+          eyeDropper: 'mdi:eyedropper',
+          edit: 'mdi:pencil',
+          ratingEmpty: 'mdi:star-outline',
+          ratingFull: 'mdi:star',
+          ratingHalf: 'mdi:star-half-full',
+          subgroup: 'mdi:menu-down',
+          dropdown: 'mdi:menu-down',
+          radioOn: 'mdi:radiobox-marked',
+          radioOff: 'mdi:radiobox-blank',
+          input: 'mdi:checkbox-blank-circle',
+          play: 'mdi:play',
+          pause: 'mdi:pause',
+          filler: 'mdi:circle',
+          volume: 'mdi:volume-high',
+          volumeMute: 'mdi:volume-mute',
+          fullscreen: 'mdi:fullscreen',
+          fullscreenExit: 'mdi:fullscreen-exit',
+          expand: 'mdi:chevron-down',
+          menu: 'mdi:menu',
+          subheader: 'mdi:menu-down',
+          next2: 'mdi:chevron-right',
+          prev2: 'mdi:chevron-left',
+      },
     sets: {
-      mdi,
+        custom: {
+            component: markRaw(Icon) as any,
+        },
     },
   },
 })

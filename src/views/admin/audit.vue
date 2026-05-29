@@ -141,7 +141,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
 
     <div class="d-flex align-center mb-6 gap-4">
       <h1 class="text-h4 font-weight-bold">Audit Log</h1>
-      <v-btn :loading="loading" icon="mdi-refresh" variant="text" @click="loadLogs"/>
+      <v-btn :loading="loading" icon="mdi:refresh" variant="text" @click="loadLogs"/>
     </div>
 
     <v-row class="mb-4" dense>
@@ -174,7 +174,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
             density="compact"
             hide-details
             label="Search actor, entity, value…"
-            prepend-inner-icon="mdi-magnify"
+            prepend-inner-icon="mdi:magnify"
             variant="outlined"
         />
       </v-col>
