@@ -148,7 +148,7 @@ const schema = a.schema({
       .arguments({groupName: a.string().required()})
       .returns(a.string().array())
       .handler(a.handler.function(setUserGroup.getResource()))
-      .authorization(allow => [allow.authenticated()]),
+      .authorization(allow => [allow.publicApiKey()]),
 
 }).authorization(allow => [
   allow.resource(postAuthentication.resource)

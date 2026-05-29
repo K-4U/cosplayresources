@@ -1,6 +1,5 @@
-import {ref, watch} from 'vue'
+import {ref} from 'vue'
 import {useData} from './useData'
-import {useAuth} from '../modules/auth/composables/useAuth'
 
 // Module-level — one fetch, shared across all UserAvatar instances
 const adminIds = ref(new Set<string>())
@@ -11,8 +10,8 @@ function load(client: ReturnType<typeof useData>) {
     if (fetchState !== 'idle') return
     fetchState = 'loading'
     Promise.all([
-        (client as any).queries.listGroupMembers({groupName: 'Admin'}, {authMode: 'userPool'}),
-        (client as any).queries.listGroupMembers({groupName: 'Moderator'}, {authMode: 'userPool'}),
+        (client as any).queries.listGroupMembers({groupName: 'Admin'}),
+        (client as any).queries.listGroupMembers({groupName: 'Moderator'}),
     ]).then(([admins, mods]) => {
         adminIds.value = new Set(admins.data ?? [])
         moderatorIds.value = new Set(mods.data ?? [])
@@ -23,16 +22,10 @@ function load(client: ReturnType<typeof useData>) {
 }
 
 export function useGroupCache() {
-    const {user} = useAuth()
     const client = useData()
 
-    if (user.value) {
-        load(client)
-    } else {
-        watch(user, u => {
-            if (u) load(client)
-        }, {once: true})
-    }
+    // Load immediately — uses public apiKey, no auth required
+    load(client)
 
     function getRole(userId: string | null | undefined): 'admin' | 'moderator' | null {
         if (!userId) return null
@@ -43,3 +36,4 @@ export function useGroupCache() {
 
     return {getRole}
 }
+
