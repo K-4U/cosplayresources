@@ -2,6 +2,7 @@ import {a, type ClientSchema, defineData} from '@aws-amplify/backend';
 import {defineModule} from '../AmplifyModule';
 import {postAuthentication} from '../auth/post-authentication/resource';
 import {fetchUrlMetadataFn} from '../functions/fetch-url-metadata/resource';
+import {logAuditEvent} from '../functions/log-audit-event/resource';
 import {setUserGroup} from '../functions/set-user-group/resource';
 
 const schema = a.schema({
@@ -16,7 +17,7 @@ const schema = a.schema({
     owner: a.string(),
   }).identifier(['userId']).authorization(allow => [
     allow.publicApiKey().to(['read']),
-    allow.owner(),
+    allow.owner().identityClaim('sub'),
     allow.group('Admin'),
   ]),
 
@@ -29,7 +30,7 @@ const schema = a.schema({
     owner: a.string(),
   }).identifier(['userId']).authorization(allow => [
     allow.publicApiKey().to(['read']),
-    allow.owner(),
+    allow.owner().identityClaim('sub'),
     allow.group('Admin'),
   ]),
 
@@ -37,10 +38,8 @@ const schema = a.schema({
     name: a.string().required(),
     slug: a.string().required(),
     color: a.string(),
-    owner: a.string(),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
-    allow.owner(),
     allow.group('Admin'),
   ]),
 
@@ -56,7 +55,7 @@ const schema = a.schema({
     owner: a.string(),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
-    allow.owner(),
+    allow.owner().identityClaim('sub'),
     allow.group('Admin'),
   ]),
 
@@ -67,7 +66,7 @@ const schema = a.schema({
     owner: a.string(),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
-    allow.owner(),
+    allow.owner().identityClaim('sub'),
     allow.group('Admin'),
   ]),
 
@@ -80,7 +79,7 @@ const schema = a.schema({
     owner: a.string(),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
-    allow.owner(),
+    allow.owner().identityClaim('sub'),
     allow.group('Moderator').to(['read', 'update', 'delete']),
     allow.group('Admin'),
   ]),
@@ -92,8 +91,27 @@ const schema = a.schema({
     owner: a.string(),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
-    allow.owner(),
+    allow.owner().identityClaim('sub'),
     allow.group('Admin'),
+  ]),
+
+  AuditLog: a.model({
+    actorId: a.string().required(),
+    actorName: a.string(),
+    entityType: a.string().required(),
+    entityId: a.string().required(),
+    entityLabel: a.string(),
+    action: a.string().required(),
+    field: a.string(),
+    oldValue: a.string(),
+    newValue: a.string(),
+  }).secondaryIndexes(index => [
+    index('entityType'),
+    index('actorId'),
+    index('entityId'),
+  ]).authorization(allow => [
+    allow.group('Admin'),
+    allow.group('Moderator').to(['read']),
   ]),
 
   fetchUrlMetadata: a.query()
@@ -112,11 +130,25 @@ const schema = a.schema({
       .handler(a.handler.function(setUserGroup.getResource()))
       .authorization(allow => [allow.group('Admin')]),
 
+  logAuditEvent: a.mutation()
+      .arguments({
+        entityType: a.string().required(),
+        entityId: a.string().required(),
+        entityLabel: a.string(),
+        action: a.string().required(),
+        field: a.string(),
+        oldValue: a.string(),
+        newValue: a.string(),
+      })
+      .returns(a.boolean())
+      .handler(a.handler.function(logAuditEvent.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
   listGroupMembers: a.query()
       .arguments({groupName: a.string().required()})
       .returns(a.string().array())
       .handler(a.handler.function(setUserGroup.getResource()))
-      .authorization(allow => [allow.group('Admin')]),
+      .authorization(allow => [allow.authenticated()]),
 
 }).authorization(allow => [
   allow.resource(postAuthentication.resource)

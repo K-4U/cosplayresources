@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {inject, ref} from 'vue'
+import {computed, inject, ref} from 'vue'
 import type {Schema} from '../../../../amplify/data/resource'
 import UserAvatar from '../../auth/components/UserAvatar.vue'
 import MarkdownRenderer from '../../../components/ui/MarkdownRenderer.vue'
@@ -7,10 +7,11 @@ import CommentEditor from './CommentEditor.vue'
 import ConfirmDialog from '../../../components/ui/ConfirmDialog.vue'
 import {useAuth} from '../../auth/composables/useAuth'
 import {useData} from '../../../composables/useData'
+import {useAuditLog} from '../../../composables/useAuditLog'
 import {useToastStore} from '../../../stores/toast'
+import {useProfileCache} from '../../../composables/useProfileCache'
 
 export type CommentWithMeta = Schema['Comment']['type'] & {
-  profile?: Schema['Profile']['type'] | null
   replies: CommentWithMeta[]
 }
 
@@ -21,6 +22,7 @@ const props = defineProps<{
 
 const {user, isAdmin, isModerator} = useAuth()
 const client = useData()
+const audit = useAuditLog()
 const toast = useToastStore()
 
 // Injected from the store detail page
@@ -28,6 +30,12 @@ const submitReply = inject<(parentId: string, content: string) => Promise<void>>
 const activeReplyId = inject<ReturnType<typeof ref<string | null>>>('activeReplyId')!
 const activeReplyContent = inject<ReturnType<typeof ref<string>>>('activeReplyContent')!
 const submittingReply = inject<ReturnType<typeof ref<boolean>>>('submittingReply')!
+
+// Self-fetching author profile — used for display name and link only
+const {profile: authorProfile} = useProfileCache(() => props.comment.owner)
+
+const authorLabel = computed(() => authorProfile.value?.nickname || authorProfile.value?.username || 'Anonymous')
+const authorUsername = computed(() => authorProfile.value?.username ?? null)
 
 const depth = props.depth ?? 0
 const MAX_INDENT = 4
@@ -45,10 +53,6 @@ function isOwner(comment: CommentWithMeta) {
 
 function canModify(comment: CommentWithMeta) {
   return !comment.deleted && (isOwner(comment) || isAdmin.value || isModerator.value)
-}
-
-function authorLabel(comment: CommentWithMeta) {
-  return comment.profile?.nickname || comment.profile?.username || 'Anonymous'
 }
 
 function formatDate(iso: string) {
@@ -71,7 +75,7 @@ function openReply(comment: CommentWithMeta) {
 
 function openQuote(comment: CommentWithMeta) {
   editing.value = false
-  const author = authorLabel(comment)
+  const author = authorLabel.value
   const lines = comment.content?.split('\n') ?? []
   const quoted = lines.map(l => `> ${l}`).join('\n')
   activeReplyId.value = comment.id
@@ -93,6 +97,14 @@ async function saveEdit(content: string) {
   savingEdit.value = true
   try {
     await client.models.Comment.update({id: props.comment.id, content}, {authMode: 'userPool'})
+    await audit.log({
+      entityType: 'Comment',
+      entityId: props.comment.id,
+      action: 'update',
+      field: 'content',
+      oldValue: (props.comment.content ?? '').slice(0, 500),
+      newValue: content.slice(0, 500)
+    })
     props.comment.content = content
     editing.value = false
     toast.success('Comment updated')
@@ -112,10 +124,22 @@ async function deleteComment() {
           {id: props.comment.id, content: '', deleted: true},
           {authMode: 'userPool'}
       )
+      await audit.log({
+        entityType: 'Comment',
+        entityId: props.comment.id,
+        action: 'soft_delete',
+        oldValue: (props.comment.content ?? '').slice(0, 500)
+      })
       props.comment.content = ''
       props.comment.deleted = true
     } else {
       await client.models.Comment.delete({id: props.comment.id}, {authMode: 'userPool'})
+      await audit.log({
+        entityType: 'Comment',
+        entityId: props.comment.id,
+        action: 'delete',
+        oldValue: (props.comment.content ?? '').slice(0, 500)
+      })
       // Signal parent to remove from tree — use a custom event via provide/inject
       onDeleted?.(props.comment.id)
     }
@@ -137,15 +161,21 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
     <div class="comment-body glass-card rounded-xl mb-1" style="padding: 16px 20px">
       <!-- Header: avatar | name (link) | date pushed right -->
       <div class="d-flex align-center mb-3" style="gap: 10px">
-        <UserAvatar :profile="comment.profile ?? null" size="32" style="flex-shrink: 0"/>
-        <component
-            :is="comment.profile?.username ? 'router-link' : 'span'"
-            :to="comment.profile?.username ? `/profile/@${comment.profile.username}` : undefined"
-            :class="[comment.profile?.username ? 'text-primary' : '', comment.deleted ? 'text-medium-emphasis' : '']"
-            class="font-weight-semibold text-body-2 text-decoration-none"
-        >
-          {{ comment.deleted ? '[deleted]' : authorLabel(comment) }}
-        </component>
+        <template v-if="comment.deleted">
+          <v-icon color="medium-emphasis" size="32" style="flex-shrink: 0">mdi-account-off-outline</v-icon>
+          <span class="font-weight-semibold text-body-2 text-medium-emphasis">[deleted]</span>
+        </template>
+        <template v-else>
+          <UserAvatar :user-id="comment.owner" size="32" style="flex-shrink: 0"/>
+          <component
+              :is="authorUsername ? 'router-link' : 'span'"
+              :class="authorUsername ? 'text-primary' : ''"
+              :to="authorUsername ? `/profile/@${authorUsername}` : undefined"
+              class="font-weight-semibold text-body-2 text-decoration-none"
+          >
+            {{ authorLabel }}
+          </component>
+        </template>
         <span class="text-caption text-medium-emphasis" style="margin-left: auto; white-space: nowrap">
           {{ formatDate(comment.createdAt) }}
         </span>
@@ -179,8 +209,8 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
         <v-divider class="mt-4 mb-2" opacity="0.25"/>
 
         <div class="d-flex align-center gap-4">
-          <!-- Reply & Quote — not available on deleted comments -->
-          <template v-if="!comment.deleted">
+          <!-- Reply & Quote — only for logged-in users on non-deleted comments -->
+          <template v-if="!comment.deleted && !!user">
             <v-btn
                 class="text-none"
                 density="compact"

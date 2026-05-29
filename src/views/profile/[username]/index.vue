@@ -73,7 +73,7 @@ async function loadPublicProfile() {
     const [tipsRes, storesRes, commentsRes] = await Promise.all([
       client.models.Tip.list({filter: {owner: {contains: foundProfile.userId}}}),
       client.models.Store.list({filter: {owner: {contains: foundProfile.userId}}}),
-      client.models.Comment.list({filter: {owner: {contains: foundProfile.userId}}})
+      client.models.Comment.list({filter: {owner: {contains: foundProfile.userId}, deleted: {ne: true}}})
     ])
     tips.value = tipsRes.data
     stores.value = storesRes.data

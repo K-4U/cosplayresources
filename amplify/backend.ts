@@ -9,9 +9,10 @@ import {preSignUp} from './auth/pre-signup/resource';
 import {cleanupUnfinishedSignups} from './jobs/cleanup-unfinished-signups/resource';
 import {storeScreenshot} from './functions/store-screenshot/resource';
 import {setUserGroup} from './functions/set-user-group/resource';
+import {logAuditEvent} from './functions/log-audit-event/resource';
 import {CustomCdn} from './custom/cdn';
 
-const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, preSignUp, cleanupUnfinishedSignups, storeScreenshot, setUserGroup];
+const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, preSignUp, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent];
 
 // Populate the global registry so getModule() works in postInit callbacks and elsewhere.
 registerModules(modules);

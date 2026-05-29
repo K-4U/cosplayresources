@@ -43,7 +43,8 @@ router.beforeEach(async (to, _from, next) => {
       const groups = session.tokens?.accessToken.payload['cognito:groups'] as string[] || []
 
       if (to.path.startsWith('/admin')) {
-        if (groups.includes('Admin')) {
+        const isAuditRoute = to.path === '/admin/audit'
+        if (groups.includes('Admin') || (isAuditRoute && groups.includes('Moderator'))) {
           next()
         } else {
           next('/')

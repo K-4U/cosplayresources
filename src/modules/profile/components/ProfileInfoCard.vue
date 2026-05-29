@@ -27,7 +27,7 @@ const usernameLabel = computed(() => routeUsername.value ? `@${routeUsername.val
   <v-card class="glass-card h-100" elevation="0">
     <v-card-text class="pa-6">
       <div class="d-flex flex-column align-center text-center">
-        <UserAvatar :profile="profile" size="96"/>
+        <UserAvatar :user-id="profile.userId" size="96"/>
         <h1 class="text-h4 font-weight-bold mt-4">{{ displayName }}</h1>
         <div class="text-primary text-subtitle-1 font-weight-medium mt-1">{{ usernameLabel }}</div>
         <div v-if="profile.pronouns" class="text-medium-emphasis text-body-2 mt-2">{{ profile.pronouns }}</div>

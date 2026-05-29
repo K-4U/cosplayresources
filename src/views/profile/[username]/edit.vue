@@ -6,6 +6,7 @@ import {useRoute, useRouter} from 'vue-router'
 import type {Schema} from '../../../../amplify/data/resource'
 import {useToastStore} from '../../../stores/toast'
 import {useData} from '../../../composables/useData'
+import {useAuditLog} from '../../../composables/useAuditLog'
 import {useI18n} from 'vue-i18n'
 import {getAssetUrl} from '../../../utils/assetUrl'
 import MarkdownEditor from '../../../components/ui/MarkdownEditor.vue'
@@ -36,6 +37,7 @@ const socialPlatformConfig = [
 
 const {t, tm} = useI18n()
 const client = useData()
+const audit = useAuditLog()
 const toast = useToastStore()
 const router = useRouter()
 const route = useRoute()
@@ -66,6 +68,7 @@ const form = reactive({
 })
 
 const socialLinks = reactive<SocialLinks>(createEmptySocialLinks())
+const originalProfile = ref<Schema['Profile']['type'] | null>(null)
 
 const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},
@@ -135,6 +138,21 @@ function refreshProfilePic(path?: string | null) {
   profilePicUrl.value = getAssetUrl(path) || ''
 }
 
+function getChangedFields() {
+  if (!originalProfile.value) return {}
+
+  const payload = buildProfilePayload()
+  const changedFields: Record<string, string> = {}
+
+  if ((originalProfile.value.nickname ?? '') !== payload.nickname) changedFields.nickname = payload.nickname
+  if ((originalProfile.value.pronouns ?? '') !== payload.pronouns) changedFields.pronouns = payload.pronouns
+  if ((originalProfile.value.bio ?? '') !== payload.bio) changedFields.bio = payload.bio
+  if ((originalProfile.value.socialLinks ?? '') !== payload.socialLinks) changedFields.socialLinks = payload.socialLinks
+  if ((originalProfile.value.profilePic ?? '') !== (payload.profilePic ?? '')) changedFields.profilePic = payload.profilePic ?? ''
+
+  return changedFields
+}
+
 async function fetchProfile() {
   loading.value = true
   error.value = ''
@@ -147,6 +165,7 @@ async function fetchProfile() {
 
     if (!data) {
       hasProfile.value = false
+      originalProfile.value = null
       return
     }
 
@@ -157,6 +176,7 @@ async function fetchProfile() {
     }
 
     hasProfile.value = true
+    originalProfile.value = data
     form.username = data.username ?? ''
       form.nickname = data.nickname ?? ''
     form.pronouns = data.pronouns ?? ''
@@ -188,7 +208,21 @@ async function saveProfile() {
   saving.value = true
   error.value = ''
   try {
+    const changedFields = getChangedFields()
     await persistProfile()
+    if (hasProfile.value && originalProfile.value && Object.keys(changedFields).length > 0) {
+      await audit.log({
+        entityType: 'Profile',
+        entityId: originalProfile.value.userId,
+        entityLabel: originalProfile.value.username ?? originalProfile.value.userId,
+        action: 'update',
+        newValue: JSON.stringify(changedFields)
+      })
+      originalProfile.value = {
+        ...originalProfile.value,
+        ...buildProfilePayload(),
+      }
+    }
     toast.success(t('profile.saveSuccess'))
   } catch (err) {
     console.error('Save profile error:', err)

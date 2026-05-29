@@ -8,7 +8,7 @@ import {useSettingsStore} from '../../../stores/settings'
 import UserAvatar from './UserAvatar.vue'
 
 const {t} = useI18n()
-const {profile, isAdmin} = useAuth()
+const {user, profile, isAdmin} = useAuth()
 const settings = useSettingsStore()
 const router = useRouter()
 const menuOpen = ref(false)
@@ -42,13 +42,13 @@ async function handleSignOut() {
           v-bind="menuProps"
           variant="text"
       >
-        <UserAvatar :profile="profile" size="36"/>
+        <UserAvatar :user-id="user?.userId" size="36"/>
       </v-btn>
     </template>
 
     <v-card class="glass-card user-menu" elevation="0" min-width="240">
       <div class="px-4 pt-4 pb-3 d-flex align-center ga-3">
-        <UserAvatar :profile="profile" size="48"/>
+        <UserAvatar :user-id="user?.userId" size="48"/>
         <div class="overflow-hidden">
           <div class="font-weight-bold text-body-2 text-truncate">{{ displayName }}</div>
           <div v-if="profile?.username" class="text-caption text-medium-emphasis text-truncate">@{{

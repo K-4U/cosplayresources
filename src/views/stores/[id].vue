@@ -5,8 +5,10 @@ import type {Schema} from '../../../amplify/data/resource.ts'
 import {useAuth} from '../../modules/auth/composables/useAuth'
 import {useToastStore} from '../../stores/toast'
 import {useData} from '../../composables/useData'
+import {useAuditLog} from '../../composables/useAuditLog'
 import {useI18n} from 'vue-i18n'
 import {getAssetUrl} from '../../utils/assetUrl'
+import {useProfileCache} from '../../composables/useProfileCache'
 import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
 import CenteredSpinner from '../../components/feedback/CenteredSpinner.vue'
 import ConfirmDialog from '../../components/ui/ConfirmDialog.vue'
@@ -17,14 +19,16 @@ import CommentThread from '../../modules/resources/components/CommentThread.vue'
 
 const {t} = useI18n()
 const client = useData()
+const audit = useAuditLog()
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
-const {user, profile: currentUserProfile, isAdmin} = useAuth()
+const {user, isAdmin} = useAuth()
 const storeId = (route.params as any).id as string
 
 const store = ref<Schema['Store']['type'] | null>(null)
-const storeOwnerProfile = ref<Schema['Profile']['type'] | null>(null)
+const storeOwnerId = computed(() => store.value?.owner ?? null)
+const {profile: storeOwnerProfile} = useProfileCache(storeOwnerId)
 const commentRoots = ref<CommentWithMeta[]>([])
 const votes = ref<Schema['Vote']['type'][]>([])
 const myVote = ref<Schema['Vote']['type'] | null>(null)
@@ -35,7 +39,6 @@ const activeReplyId = ref<string | null>(null)
 const activeReplyContent = ref('')
 const totalComments = ref(0)
 
-// Provide to all CommentThread descendants
 provide('submitReply', submitReply)
 provide('activeReplyId', activeReplyId)
 provide('activeReplyContent', activeReplyContent)
@@ -54,20 +57,6 @@ const breadcrumbs = ref([
 const voteCount = computed(() =>
     votes.value.reduce((acc: number, v: Schema['Vote']['type']) => acc + (v.value || 0), 0)
 )
-
-async function resolveProfile(owner: string | null | undefined): Promise<Schema['Profile']['type'] | null> {
-  if (!owner) return null
-  const candidates = [owner, ...owner.split('::')].filter(Boolean)
-  for (const id of candidates) {
-    const {data: p} = await client.models.Profile.get({userId: id})
-    if (p) return p
-  }
-  for (const username of candidates) {
-    const {data: found} = await client.models.Profile.list({filter: {username: {eq: username}}})
-    if (found[0]) return found[0]
-  }
-  return null
-}
 
 async function loadAllComments(): Promise<Schema['Comment']['type'][]> {
   const all: Schema['Comment']['type'][] = []
@@ -109,24 +98,10 @@ async function fetchData() {
     store.value = res.data
     if (store.value?.name) breadcrumbs.value[2].title = store.value.name
 
-    storeOwnerProfile.value = await resolveProfile(res.data?.owner)
-
     const rawComments = await loadAllComments()
     totalComments.value = rawComments.length
 
-    // Deduplicate profile lookups — one request per unique owner
-    const uniqueOwners = [...new Set(rawComments.map(c => c.owner).filter(Boolean) as string[])]
-    const profileMap = new Map<string, Schema['Profile']['type'] | null>()
-    await Promise.all(uniqueOwners.map(async (owner) => {
-      profileMap.set(owner, await resolveProfile(owner))
-    }))
-
-    const withMeta: CommentWithMeta[] = rawComments.map(c => ({
-      ...c,
-      profile: c.owner ? (profileMap.get(c.owner) ?? null) : null,
-      replies: [],
-    }))
-
+    const withMeta: CommentWithMeta[] = rawComments.map(c => ({...c, replies: []}))
     commentRoots.value = buildTree(withMeta)
 
     const {data: vts} = await client.models.Vote.list({filter: {storeId: {eq: storeId}}})
@@ -139,6 +114,7 @@ async function fetchData() {
       })
       myVote.value = myVotes[0] ?? null
     }
+
   } catch (err) {
     console.error(err)
   } finally {
@@ -168,11 +144,17 @@ async function addTopComment(content: string) {
     if (data) {
       const withMeta: CommentWithMeta = {
         ...data,
-        profile: currentUserProfile.value ?? null,
         replies: [],
       }
       commentRoots.value.unshift(withMeta)
       totalComments.value++
+      await audit.log({
+        entityType: 'Comment',
+        entityId: data.id,
+        entityLabel: store.value?.name,
+        action: 'create',
+        newValue: content.slice(0, 500)
+      })
     }
     toast.success(t('comments.postSuccess'))
   } catch (err: any) {
@@ -196,11 +178,17 @@ async function submitReply(parentId: string, content: string) {
       // Insert reply in-place into the tree
       const reply: CommentWithMeta = {
         ...data,
-        profile: currentUserProfile.value ?? null,
         replies: [],
       }
       insertReplyInTree(commentRoots.value, parentId, reply)
       totalComments.value++
+      await audit.log({
+        entityType: 'Comment',
+        entityId: data.id,
+        entityLabel: store.value?.name,
+        action: 'create',
+        newValue: content.slice(0, 500)
+      })
     }
     toast.success(t('comments.postSuccess'))
   } catch (err: any) {
@@ -351,9 +339,11 @@ onMounted(fetchData)
                         v-if="storeOwnerProfile.username"
                         :to="`/profile/@${storeOwnerProfile.username}`"
                         class="text-primary font-weight-medium text-decoration-none"
-                    >{{ storeOwnerProfile.nickname }}
+                    >{{ storeOwnerProfile.nickname || storeOwnerProfile.username }}
                     </router-link>
-                    <span v-else class="font-weight-medium">{{ storeOwnerProfile.nickname }}</span>
+                    <span v-else class="font-weight-medium">{{
+                        storeOwnerProfile.nickname || storeOwnerProfile.username
+                      }}</span>
                   </div>
                 </div>
 

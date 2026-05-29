@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref} from 'vue'
+import {onMounted, ref} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
@@ -7,11 +7,12 @@ import MarkdownEditor from '../../components/ui/MarkdownEditor.vue'
 import TagSelector from '../../components/ui/TagSelector.vue'
 import {useData} from '../../composables/useData'
 import {useToastStore} from '../../stores/toast'
-import {onMounted} from 'vue'
 import type {Schema} from '../../../amplify/data/resource'
+import {useAuditLog} from '../../composables/useAuditLog'
 
 const {t} = useI18n()
 const client = useData()
+const audit = useAuditLog()
 const toast = useToastStore()
 const router = useRouter()
 
@@ -98,13 +99,22 @@ async function handleSubmit() {
   submitError.value = ''
 
   try {
-    await client.models.Store.create({
+    const {data: newStore} = await client.models.Store.create({
       name: name.value,
       url: url.value,
       description: description.value,
       faviconUrl: faviconUrl.value || undefined,
       tagIds: selectedTagIds.value,
     }, {authMode: 'userPool'})
+    if (newStore) {
+      await audit.log({
+        entityType: 'Store',
+        entityId: newStore.id,
+        entityLabel: newStore.name,
+        action: 'create',
+        newValue: JSON.stringify({name: newStore.name, url: newStore.url})
+      })
+    }
     toast.success(t('stores.saveSuccess'))
     router.push('/stores')
   } catch (err: any) {

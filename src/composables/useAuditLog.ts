@@ -1,0 +1,28 @@
+import {useData} from './useData'
+
+type EntityType = 'Store' | 'Comment' | 'Tip' | 'Profile' | 'UserGroup'
+type Action = 'create' | 'update' | 'delete' | 'soft_delete'
+
+export interface AuditEntry {
+    entityType: EntityType
+    entityId: string
+    entityLabel?: string | null
+    action: Action
+    field?: string | null
+    oldValue?: string | null
+    newValue?: string | null
+}
+
+export function useAuditLog() {
+    const client = useData()
+
+    async function log(entry: AuditEntry): Promise<void> {
+        try {
+            await (client as any).mutations.logAuditEvent(entry, {authMode: 'userPool'})
+        } catch (err) {
+            console.warn('[audit] log failed (non-fatal):', err)
+        }
+    }
+
+    return {log}
+}

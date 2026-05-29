@@ -19,7 +19,6 @@ interface AppSyncIdentity {
 interface AppSyncEvent {
     arguments: { groupName: string; userId?: string; inGroup?: boolean };
     identity?: AppSyncIdentity;
-    info?: { fieldName: string };
 }
 
 async function getCognitoUsername(userId: string): Promise<string> {
@@ -36,17 +35,11 @@ async function getCognitoUsername(userId: string): Promise<string> {
 }
 
 export const handler = async (event: AppSyncEvent) => {
-    // IAM-level enforcement: AppSync allow.group('Admin') is the first gate;
-    // this Lambda-level check is the second.
     const callerGroups = event.identity?.claims?.['cognito:groups'] ?? [];
-    if (!callerGroups.includes('Admin')) {
-        throw new Error('Unauthorized: Admin group membership required');
-    }
+    const {groupName, userId, inGroup} = event.arguments;
 
-    const {groupName} = event.arguments;
-
-    // listGroupMembers query — return all Cognito subs in the group
-    if (event.info?.fieldName === 'listGroupMembers') {
+    // listGroupMembers — userId is absent, any authenticated user may call this
+    if (userId === undefined) {
         const result = await cognito.send(new ListUsersInGroupCommand({
             UserPoolId: USER_POOL_ID,
             GroupName: groupName,
@@ -56,10 +49,13 @@ export const handler = async (event: AppSyncEvent) => {
             .filter((sub): sub is string => !!sub);
     }
 
-    // setUserGroup mutation — add or remove user from group
-    const {userId, inGroup} = event.arguments;
-    if (!userId || inGroup === undefined) {
-        throw new Error('userId and inGroup are required for setUserGroup');
+    // setUserGroup mutation — requires Admin
+    if (!callerGroups.includes('Admin')) {
+        throw new Error('Unauthorized: Admin group membership required');
+    }
+
+    if (inGroup === undefined) {
+        throw new Error('inGroup is required for setUserGroup');
     }
 
     const username = await getCognitoUsername(userId);

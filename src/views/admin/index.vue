@@ -27,10 +27,16 @@ const breadcrumbs = [
           <v-card-text>{{ t('admin.content.description') }}</v-card-text>
         </v-card>
       </v-col>
-      <v-col cols="12" md="6">
+      <v-col cols="12" md="4">
         <v-card :title="t('admin.tags.title')" class="glass-card" elevation="0" prepend-icon="mdi-tag-multiple"
                 to="/admin/tags">
           <v-card-text>{{ t('admin.tags.description') }}</v-card-text>
+        </v-card>
+      </v-col>
+      <v-col cols="12" md="4">
+        <v-card class="glass-card" elevation="0" prepend-icon="mdi-history" title="Audit Log"
+                to="/admin/audit">
+          <v-card-text>Review audit trail entries for admin and moderation changes.</v-card-text>
         </v-card>
       </v-col>
       <v-col cols="12" md="4">
