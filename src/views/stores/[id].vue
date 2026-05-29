@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onMounted, ref} from 'vue'
+import {computed, onMounted, provide, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import type {Schema} from '../../../amplify/data/resource.ts'
 import {useAuth} from '../../modules/auth/composables/useAuth'
@@ -9,9 +9,11 @@ import {useI18n} from 'vue-i18n'
 import {getAssetUrl} from '../../utils/assetUrl'
 import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
 import CenteredSpinner from '../../components/feedback/CenteredSpinner.vue'
-import UserAvatar from '../../modules/auth/components/UserAvatar.vue'
 import ConfirmDialog from '../../components/ui/ConfirmDialog.vue'
 import EmptyState from '../../components/feedback/EmptyState.vue'
+import CommentEditor from '../../modules/resources/components/CommentEditor.vue'
+import CommentThread from '../../modules/resources/components/CommentThread.vue'
+import type {CommentWithMeta} from '../../modules/resources/components/CommentThread.vue'
 
 const {t} = useI18n()
 const client = useData()
@@ -23,13 +25,21 @@ const storeId = (route.params as any).id as string
 
 const store = ref<Schema['Store']['type'] | null>(null)
 const storeOwnerProfile = ref<Schema['Profile']['type'] | null>(null)
-const comments = ref<(Schema['Comment']['type'] & { profile?: Schema['Profile']['type'] })[]>([])
+const commentRoots = ref<CommentWithMeta[]>([])
 const votes = ref<Schema['Vote']['type'][]>([])
-// Tracks the current user's own vote, loaded separately via userPool auth (owner-restricted)
 const myVote = ref<Schema['Vote']['type'] | null>(null)
 const loading = ref(true)
-const commentContent = ref('')
-const submittingComment = ref(false)
+const submittingTop = ref(false)
+const submittingReply = ref(false)
+const activeReplyId = ref<string | null>(null)
+const activeReplyContent = ref('')
+const totalComments = ref(0)
+
+// Provide to all CommentThread descendants
+provide('submitReply', submitReply)
+provide('activeReplyId', activeReplyId)
+provide('activeReplyContent', activeReplyContent)
+provide('submittingReply', submittingReply)
 
 const breadcrumbs = ref([
   {title: t('breadcrumbs.home'), to: '/'},
@@ -41,84 +51,83 @@ const voteCount = computed(() =>
     votes.value.reduce((acc: number, v: Schema['Vote']['type']) => acc + (v.value || 0), 0)
 )
 
+async function resolveProfile(owner: string | null | undefined): Promise<Schema['Profile']['type'] | null> {
+  if (!owner) return null
+  const candidates = [owner, ...owner.split('::')].filter(Boolean)
+  for (const id of candidates) {
+    const {data: p} = await client.models.Profile.get({userId: id})
+    if (p) return p
+  }
+  for (const username of candidates) {
+    const {data: found} = await client.models.Profile.list({filter: {username: {eq: username}}})
+    if (found[0]) return found[0]
+  }
+  return null
+}
+
+async function loadAllComments(): Promise<Schema['Comment']['type'][]> {
+  const all: Schema['Comment']['type'][] = []
+  let token: string | null | undefined = undefined
+  do {
+    const opts: Record<string, unknown> = {filter: {storeId: {eq: storeId}}}
+    if (token) opts.nextToken = token
+    const {data, nextToken} = await client.models.Comment.list(opts as any)
+    all.push(...data)
+    token = nextToken
+  } while (token)
+  return all
+}
+
+function buildTree(flat: CommentWithMeta[]): CommentWithMeta[] {
+  const map = new Map<string, CommentWithMeta>()
+  flat.forEach(c => map.set(c.id, {...c, replies: []}))
+
+  const roots: CommentWithMeta[] = []
+  map.forEach(c => {
+    if (c.parentCommentId && map.has(c.parentCommentId)) {
+      map.get(c.parentCommentId)!.replies.push(c)
+    } else {
+      roots.push(c)
+    }
+  })
+
+  // Roots: newest first; replies: oldest first (chronological thread order)
+  roots.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+  map.forEach(c => c.replies.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()))
+
+  return roots
+}
+
 async function fetchData() {
   loading.value = true
   try {
     const res = await client.models.Store.get({id: storeId})
     store.value = res.data
+    if (store.value?.name) breadcrumbs.value[2].title = store.value.name
 
-    if (store.value?.name) {
-      breadcrumbs.value[2].title = store.value.name
-    }
+    storeOwnerProfile.value = await resolveProfile(res.data?.owner)
 
-    if (res.data?.owner) {
-      const owner = res.data.owner
-      const candidates = [owner, ...owner.split('::')].filter(Boolean)
-      let ownerProfile: Schema['Profile']['type'] | null = null
-      for (const id of candidates) {
-        const {data: p} = await client.models.Profile.get({userId: id})
-        if (p) {
-          ownerProfile = p;
-          break
-        }
-      }
-      if (!ownerProfile) {
-        for (const username of candidates) {
-          const {data: found} = await client.models.Profile.list({filter: {username: {eq: username}}})
-          if (found[0]) {
-            ownerProfile = found[0];
-            break
-          }
-        }
-      }
-      storeOwnerProfile.value = ownerProfile
-    }
+    const rawComments = await loadAllComments()
+    totalComments.value = rawComments.length
 
-    const {data: comms} = await client.models.Comment.list({
-      filter: {storeId: {eq: storeId}}
-    })
-
-    const commentsWithProfiles = await Promise.all(comms.map(async (c) => {
-      if (c.owner) {
-        // Amplify owner can be Cognito sub OR username — try both routes
-        const candidates = [c.owner, ...c.owner.split('::')].filter(Boolean)
-        let p: Schema['Profile']['type'] | null = null
-
-        // Route 1: owner matches Profile.userId (Cognito sub)
-        for (const id of candidates) {
-          const {data: found} = await client.models.Profile.get({userId: id})
-          if (found) {
-            p = found;
-            break
-          }
-        }
-
-        // Route 2: owner is Cognito username — search Profile.username
-        if (!p) {
-          for (const username of candidates) {
-            const {data: found} = await client.models.Profile.list({
-              filter: {username: {eq: username}}
-            })
-            if (found[0]) {
-              p = found[0];
-              break
-            }
-          }
-        }
-
-        return {...c, profile: p || undefined}
-      }
-      return c
+    // Deduplicate profile lookups — one request per unique owner
+    const uniqueOwners = [...new Set(rawComments.map(c => c.owner).filter(Boolean) as string[])]
+    const profileMap = new Map<string, Schema['Profile']['type'] | null>()
+    await Promise.all(uniqueOwners.map(async (owner) => {
+      profileMap.set(owner, await resolveProfile(owner))
     }))
 
-    comments.value = commentsWithProfiles.sort((a: any, b: any) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    )
+    const withMeta: CommentWithMeta[] = rawComments.map(c => ({
+      ...c,
+      profile: c.owner ? (profileMap.get(c.owner) ?? null) : null,
+      replies: [],
+    }))
+
+    commentRoots.value = buildTree(withMeta)
 
     const {data: vts} = await client.models.Vote.list({filter: {storeId: {eq: storeId}}})
     votes.value = vts
 
-    // Load the current user's own vote via userPool auth (server-side owner restriction — reliable regardless of owner string format)
     if (user.value) {
       const {data: myVotes} = await client.models.Vote.list({
         filter: {storeId: {eq: storeId}},
@@ -147,57 +156,85 @@ async function deleteStore() {
 const isOwner = (ownerId?: string | null) => user.value && ownerId === user.value.userId
 const canEdit = (ownerId?: string | null) => isAdmin.value || isOwner(ownerId)
 
-async function addComment() {
-  if (!commentContent.value) return
-  if (!user.value) {
-    toast.error(t('auth.loginRequired'))
-    return
-  }
-  submittingComment.value = true
+async function addTopComment(content: string) {
+  if (!user.value) { toast.error(t('auth.loginRequired')); return }
+  submittingTop.value = true
   try {
-    const {data} = await client.models.Comment.create({
-      content: commentContent.value,
-      storeId: storeId
-    }, {authMode: 'userPool'})
+    const {data} = await client.models.Comment.create({content, storeId}, {authMode: 'userPool'})
     if (data) {
-      comments.value.unshift({...data, profile: currentUserProfile.value ?? undefined})
+      const withMeta: CommentWithMeta = {
+        ...data,
+        profile: currentUserProfile.value ?? null,
+        replies: [],
+      }
+      commentRoots.value.unshift(withMeta)
+      totalComments.value++
     }
-    commentContent.value = ''
     toast.success(t('comments.postSuccess'))
   } catch (err: any) {
     console.error(err)
     toast.error(t('comments.postFailed') + ': ' + (err.message || ''))
   } finally {
-    submittingComment.value = false
+    submittingTop.value = false
   }
 }
 
-async function vote(value: number) {
-  if (!user.value) {
-    toast.error(t('auth.loginRequired'))
-    return
-  }
+async function submitReply(parentId: string, content: string) {
+  if (!user.value) { toast.error(t('auth.loginRequired')); return }
+  submittingReply.value = true
   try {
-    // Fetch current user's votes via userPool — server guarantees only their own are returned
+    const {data} = await client.models.Comment.create({
+      content,
+      storeId,
+      parentCommentId: parentId,
+    }, {authMode: 'userPool'})
+    if (data) {
+      // Insert reply in-place into the tree
+      const reply: CommentWithMeta = {
+        ...data,
+        profile: currentUserProfile.value ?? null,
+        replies: [],
+      }
+      insertReplyInTree(commentRoots.value, parentId, reply)
+      totalComments.value++
+    }
+    toast.success(t('comments.postSuccess'))
+  } catch (err: any) {
+    console.error(err)
+    toast.error(t('comments.postFailed') + ': ' + (err.message || ''))
+  } finally {
+    submittingReply.value = false
+  }
+}
+
+function insertReplyInTree(nodes: CommentWithMeta[], parentId: string, reply: CommentWithMeta): boolean {
+  for (const node of nodes) {
+    if (node.id === parentId) {
+      node.replies.push(reply)
+      return true
+    }
+    if (insertReplyInTree(node.replies, parentId, reply)) return true
+  }
+  return false
+}
+
+async function vote(value: number) {
+  if (!user.value) { toast.error(t('auth.loginRequired')); return }
+  try {
     const {data: myVotes} = await client.models.Vote.list({
       filter: {storeId: {eq: storeId}},
       authMode: 'userPool'
     })
     const hadSameVote = myVotes.some(v => v.value === value)
-
-    // Delete all existing votes from this user (cleans up any stale duplicates too)
     await Promise.all(myVotes.map(v => client.models.Vote.delete({id: v.id}, {authMode: 'userPool'})))
 
     if (hadSameVote) {
-      // Same direction clicked again = toggle off
       myVote.value = null
     } else {
       const {data: newVote} = await client.models.Vote.create({value, storeId}, {authMode: 'userPool'})
       myVote.value = newVote
-      toast.success(t('stores.voteSuccess'))
     }
 
-    // Refresh the full vote list for an accurate count
     const {data: freshVotes} = await client.models.Vote.list({filter: {storeId: {eq: storeId}}})
     votes.value = freshVotes
   } catch (err: any) {
@@ -339,31 +376,16 @@ onMounted(fetchData)
           <!-- Comments card -->
           <v-card class="glass-card" elevation="0">
             <v-card-title class="pa-8 pb-4 text-h5 font-weight-bold">
-              {{ t('comments.title') }} ({{ comments.length }})
+              {{ t('comments.title') }} ({{ totalComments }})
             </v-card-title>
             <v-card-text class="pa-8 pt-0">
-              <!-- Comment form — only for logged-in users -->
+              <!-- Top-level comment editor — only for logged-in users -->
               <template v-if="user">
-                <v-textarea
-                    v-model="commentContent"
-                    :label="t('comments.placeholder')"
-                    class="mb-4"
-                    hide-details
-                    rounded="xl"
-                    rows="3"
-                    variant="outlined"
+                <CommentEditor
+                    :loading="submittingTop"
+                    class="mb-6"
+                    @submit="addTopComment"
                 />
-                <v-btn
-                    :disabled="!commentContent"
-                    :loading="submittingComment"
-                    class="text-none px-6"
-                    color="primary"
-                    rounded="xl"
-                    variant="flat"
-                    @click="addComment"
-                >
-                  {{ t('comments.post') }}
-                </v-btn>
               </template>
               <div v-else class="text-medium-emphasis text-body-2 mb-6">
                 <router-link class="text-primary font-weight-bold text-decoration-none" to="/login">
@@ -371,34 +393,15 @@ onMounted(fetchData)
                 </router-link>
               </div>
 
-              <v-list class="mt-8 bg-transparent">
-                <v-list-item
-                    v-for="comment in comments"
-                    :key="comment.id"
-                    class="pa-4 mb-4 glass-card border-opacity-25"
-                    rounded="xl"
-                >
-                  <div class="d-flex align-center mb-2">
-                    <component
-                        :is="comment.profile?.username ? 'router-link' : 'span'"
-                        :to="comment.profile?.username ? `/profile/@${comment.profile.username}` : undefined"
-                        class="d-flex align-center text-decoration-none"
-                    >
-                      <UserAvatar :profile="comment.profile ?? null" class="mr-2" size="32"/>
-                      <span :class="comment.profile?.username ? 'text-primary' : ''" class="font-weight-bold">
-                        {{ comment.profile?.nickname || comment.profile?.username || t('comments.anonymous') }}
-                      </span>
-                    </component>
-                    <v-spacer/>
-                    <span class="text-caption text-medium-emphasis">
-                      {{ new Date(comment.createdAt).toLocaleString('en-GB') }}
-                    </span>
-                  </div>
-                  <div class="text-body-1">{{ comment.content }}</div>
-                </v-list-item>
-                <EmptyState v-if="comments.length === 0" :title="t('comments.noComments')"
+              <div class="d-flex flex-column gap-3 mt-2">
+                <CommentThread
+                    v-for="root in commentRoots"
+                    :key="root.id"
+                    :comment="root"
+                />
+                <EmptyState v-if="commentRoots.length === 0" :title="t('comments.noComments')"
                             icon="mdi-comment-off-outline"/>
-              </v-list>
+              </div>
             </v-card-text>
           </v-card>
 

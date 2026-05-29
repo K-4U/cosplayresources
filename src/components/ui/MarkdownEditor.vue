@@ -2,6 +2,7 @@
 import {computed, nextTick, ref} from 'vue'
 import {useTheme} from 'vuetify'
 import {marked} from 'marked'
+import DOMPurify from 'dompurify'
 
 const props = defineProps<{
   modelValue: string
@@ -23,7 +24,7 @@ const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const previewHtml = computed(() => {
   if (!props.modelValue.trim()) return ''
   const raw = marked.parse(props.modelValue) as string
-  return raw.replace(/<img[^>]*>/gi, '')
+  return DOMPurify.sanitize(raw.replace(/<img[^>]*>/gi, ''))
 })
 
 type FormatAction = {

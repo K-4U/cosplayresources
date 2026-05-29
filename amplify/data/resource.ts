@@ -74,6 +74,7 @@ const schema = a.schema({
     content: a.string(),
     storeId: a.id(),
     store: a.belongsTo('Store', 'storeId'),
+    parentCommentId: a.id(),
     owner: a.string(),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
