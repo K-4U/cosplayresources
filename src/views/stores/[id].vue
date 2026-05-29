@@ -181,10 +181,17 @@ onMounted(fetchData)
               <span v-else class="text-primary font-weight-bold">{{ storeOwnerProfile.nickname }}</span>
             </div>
 
-            <a :href="store.url || undefined" class="text-h6 text-primary text-decoration-none d-flex align-center mb-6"
+            <a :href="store.url || undefined" class="text-h6 text-primary text-decoration-none d-flex align-center gap-2 mb-6"
                target="_blank">
+              <img
+                  v-if="store.faviconUrl"
+                  :src="store.faviconUrl"
+                  :alt="store.name ?? ''"
+                  style="width:20px;height:20px;object-fit:contain;border-radius:3px;flex-shrink:0"
+                  @error="($event.target as HTMLImageElement).style.display = 'none'"
+              />
               {{ store.url }}
-              <v-icon size="small" class="ml-2">mdi-open-in-new</v-icon>
+              <v-icon size="small">mdi-open-in-new</v-icon>
             </a>
 
             <p class="text-body-1 text-medium-emphasis mb-8" style="line-height: 1.8;">

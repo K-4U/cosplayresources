@@ -45,7 +45,16 @@ defineProps<{
         </div>
 
         <v-card-item class="pa-4 pb-2">
-          <v-card-title class="font-weight-bold text-body-1">{{ store.name }}</v-card-title>
+          <v-card-title class="d-flex align-center gap-2 font-weight-bold text-body-1">
+            <img
+                v-if="store.faviconUrl"
+                :src="store.faviconUrl"
+                :alt="store.name ?? ''"
+                class="favicon-img"
+                @error="($event.target as HTMLImageElement).style.display = 'none'"
+            />
+            {{ store.name }}
+          </v-card-title>
           <v-card-subtitle class="text-primary text-caption">{{ store.url }}</v-card-subtitle>
         </v-card-item>
         <v-card-text class="pa-4 pt-0 flex-grow-1 text-medium-emphasis text-body-2 store-desc-clamp">
@@ -102,5 +111,13 @@ defineProps<{
 
 .store-card:hover {
   transform: translateY(-4px);
+}
+
+.favicon-img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  border-radius: 2px;
+  flex-shrink: 0;
 }
 </style>

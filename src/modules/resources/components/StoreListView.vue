@@ -41,15 +41,24 @@ defineProps<{
 
         <div class="flex-grow-1 min-w-0 py-3 pr-1">
           <div class="font-weight-bold text-body-1">{{ store.name }}</div>
-          <a
-              v-if="store.url"
-              :href="store.url"
-              class="text-primary text-caption text-decoration-none hover-underline"
-              target="_blank"
-              @click.stop
-          >
-            {{ store.url }}
-          </a>
+          <div v-if="store.url" class="d-flex align-center gap-1 mt-1">
+            <img
+                v-if="store.faviconUrl"
+                :src="store.faviconUrl"
+                :alt="store.name ?? ''"
+                class="favicon-img"
+                @error="($event.target as HTMLImageElement).style.display = 'none'"
+            />
+            <v-icon v-else size="12" color="medium-emphasis">mdi-web</v-icon>
+            <a
+                :href="store.url"
+                class="text-primary text-caption text-decoration-none hover-underline"
+                target="_blank"
+                @click.stop
+            >
+              {{ store.url }}
+            </a>
+          </div>
           <p v-if="store.description" class="text-medium-emphasis text-body-2 mt-1 store-desc-clamp">
             {{ store.description }}
           </p>
@@ -109,5 +118,13 @@ defineProps<{
 
 .hover-underline:hover {
   text-decoration: underline !important;
+}
+
+.favicon-img {
+  width: 12px;
+  height: 12px;
+  object-fit: contain;
+  border-radius: 2px;
+  flex-shrink: 0;
 }
 </style>

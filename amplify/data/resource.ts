@@ -1,6 +1,7 @@
 import {a, type ClientSchema, defineData} from '@aws-amplify/backend';
 import {type AmplifyModule} from '../AmplifyModule';
 import {postAuthentication} from '../auth/post-authentication/resource';
+import {fetchUrlMetadataFn} from '../functions/fetch-url-metadata/resource';
 
 const schema = a.schema({
   Profile: a.model({
@@ -48,6 +49,7 @@ const schema = a.schema({
     description: a.string(),
     tagIds: a.string().array(),
     screenshotKey: a.string(),
+    faviconUrl: a.string(),
     comments: a.hasMany('Comment', 'storeId'),
     votes: a.hasMany('Vote', 'storeId'),
     owner: a.string(),
@@ -89,6 +91,17 @@ const schema = a.schema({
     allow.owner(),
     allow.group('Admin'),
   ]),
+
+  fetchUrlMetadata: a.query()
+      .arguments({url: a.string().required()})
+      .returns(a.customType({
+          title: a.string(),
+          description: a.string(),
+          faviconUrl: a.string(),
+      }))
+      .handler(a.handler.function(fetchUrlMetadataFn))
+      .authorization(allow => [allow.authenticated()]),
+
 }).authorization(allow => [
   allow.resource(postAuthentication.resource)
 ]);
