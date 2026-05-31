@@ -1,42 +1,49 @@
 <script lang="ts" setup>
+import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {useSettingsStore} from '../stores/settings'
-import {useToastStore} from '../stores/toast'
+import LanguageSelect from '../components/ui/LanguageSelect.vue'
 import AppBreadcrumbs from '../components/layout/AppBreadcrumbs.vue'
 import SectionCard from '../components/layout/SectionCard.vue'
 import SelectableOptionCard from '../components/ui/SelectableOptionCard.vue'
 import ViewModeToggle from '../components/ui/ViewModeToggle.vue'
+import {type AppLanguage, useSettingsStore} from '../stores/settings'
+import {useToastStore} from '../stores/toast'
 
 const {t} = useI18n()
 const settings = useSettingsStore()
 const toast = useToastStore()
 
-const breadcrumbs = [
+const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},
   {title: t('settings.breadcrumb'), disabled: true},
-]
+])
 
-const defaultPageOptions = [
+const defaultPageOptions = computed(() => [
   {value: 'home', title: t('common.home'), icon: 'mdi:home'},
-  {value: 'stores', title: t('common.stores'), icon: 'mdi:web'},
+  {value: 'stores', title: t('common.stores'), icon: 'mdi:store-outline'},
   {value: 'tips', title: t('common.tips'), icon: 'mdi:lightbulb'},
-]
+])
 
-const themeModeOptions = [
+const themeModeOptions = computed(() => [
   {value: 'auto', title: t('settings.themeAuto'), icon: 'mdi:theme-light-dark', subtitle: t('settings.themeAutoHint')},
   {value: 'light', title: t('settings.themeLight'), icon: 'mdi:white-balance-sunny', subtitle: ''},
   {value: 'dark', title: t('settings.themeDark'), icon: 'mdi:moon-waning-crescent', subtitle: ''},
-]
+])
 
-const viewPrefOptions = [
+const viewPrefOptions = computed(() => [
   {key: 'tipsViewMode' as const, label: t('common.tips'), icon: 'mdi:lightbulb'},
-  {key: 'storesViewMode' as const, label: t('common.stores'), icon: 'mdi:web'},
+  {key: 'storesViewMode' as const, label: t('common.stores'), icon: 'mdi:store-outline'},
   {key: 'newsViewMode' as const, label: t('settings.newsViewMode'), icon: 'mdi:newspaper-variant-outline'},
-]
+])
 
 function setTheme(value: string) {
   settings.themeMode = value as any
   settings.sessionThemeOverride = null
+  toast.success(t('settings.saved'))
+}
+
+function setLanguage(value: AppLanguage) {
+  settings.language = value
   toast.success(t('settings.saved'))
 }
 </script>
@@ -47,6 +54,17 @@ function setTheme(value: string) {
     <v-row justify="center">
       <v-col cols="12" lg="6" md="8">
         <h1 class="text-h4 font-weight-black mb-6">{{ t('settings.title') }}</h1>
+
+        <div class="mb-6">
+          <SectionCard :title="t('settings.language')" icon="mdi:translate">
+            <div class="text-subtitle-2 text-medium-emphasis mb-4">{{ t('settings.languageHint') }}</div>
+            <LanguageSelect
+                :hint="t('language.selectHint')"
+                :model-value="settings.language"
+                @update:model-value="setLanguage"
+            />
+          </SectionCard>
+        </div>
 
         <!-- Appearance -->
         <div class="mb-6">

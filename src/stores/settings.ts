@@ -1,12 +1,18 @@
 import {defineStore} from 'pinia'
 import {computed, ref, watch} from 'vue'
 import {useData} from '../composables/useData'
+import i18n from '../plugins/i18n'
 
 export type ThemeMode = 'light' | 'dark' | 'auto'
 export type DefaultPage = 'home' | 'stores' | 'tips'
 export type ViewMode = 'grid' | 'list'
+export type AppLanguage = 'en' | 'nl'
 
 const STORAGE_KEY = 'cosplay-settings'
+
+function normalizeLanguage(value: unknown): AppLanguage {
+    return value === 'nl' ? 'nl' : 'en'
+}
 
 export const useSettingsStore = defineStore('settings', () => {
     const themeMode = ref<ThemeMode>('auto')
@@ -14,6 +20,7 @@ export const useSettingsStore = defineStore('settings', () => {
     const tipsViewMode = ref<ViewMode>('grid')
     const storesViewMode = ref<ViewMode>('grid')
     const newsViewMode = ref<ViewMode>('list')
+    const language = ref<AppLanguage>('en')
     const sessionThemeOverride = ref<'light' | 'dark' | null>(null)
     const systemPrefersDark = ref(
         typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: dark)').matches : false
@@ -55,6 +62,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 tipsViewMode.value = parsed.tipsViewMode ?? 'grid'
                 storesViewMode.value = parsed.storesViewMode ?? 'grid'
                 newsViewMode.value = parsed.newsViewMode ?? 'list'
+                language.value = normalizeLanguage(parsed.language)
             }
         } catch {
         }
@@ -68,6 +76,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 tipsViewMode: tipsViewMode.value,
                 storesViewMode: storesViewMode.value,
                 newsViewMode: newsViewMode.value,
+                language: language.value,
             }))
         } catch {
         }
@@ -87,6 +96,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 if (data.tipsViewMode) tipsViewMode.value = data.tipsViewMode as ViewMode
                 if (data.storesViewMode) storesViewMode.value = data.storesViewMode as ViewMode
                 if (data.newsViewMode) newsViewMode.value = data.newsViewMode as ViewMode
+                if (data.language) language.value = normalizeLanguage(data.language)
                 persist()
             }
         } catch {
@@ -107,6 +117,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 tipsViewMode: tipsViewMode.value,
                 storesViewMode: storesViewMode.value,
                 newsViewMode: newsViewMode.value,
+                language: language.value,
             }
             const {data: existing} = await client.models.UserSettings.get({userId: cloudUserId}, {authMode: 'userPool'})
 
@@ -141,7 +152,11 @@ export const useSettingsStore = defineStore('settings', () => {
         }
     }
 
-    watch([themeMode, defaultPage, tipsViewMode, storesViewMode, newsViewMode], () => {
+    watch(language, (newLanguage) => {
+        i18n.global.locale.value = newLanguage
+    }, {immediate: true})
+
+    watch([themeMode, defaultPage, tipsViewMode, storesViewMode, newsViewMode, language], () => {
         persist()
         queueCloudSave()
     })
@@ -152,6 +167,7 @@ export const useSettingsStore = defineStore('settings', () => {
         tipsViewMode,
         storesViewMode,
         newsViewMode,
+        language,
         sessionThemeOverride,
         isDark,
         setupThemeListener,

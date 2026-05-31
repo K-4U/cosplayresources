@@ -12,6 +12,7 @@ const Step3Verify = defineAsyncComponent(() => import('../modules/auth/component
 const Step4Password = defineAsyncComponent(() => import('../modules/auth/components/signup/Step4Password.vue'));
 const Step5Identity = defineAsyncComponent(() => import('../modules/auth/components/signup/Step5Identity.vue'));
 const Step6Avatar = defineAsyncComponent(() => import('../modules/auth/components/signup/Step6Avatar.vue'));
+const Step7Language = defineAsyncComponent(() => import('../modules/auth/components/signup/Step7Language.vue'));
 
 const {t} = useI18n();
 const route = useRoute();
@@ -30,6 +31,7 @@ const {
   confirmPassword,
   nickname,
   pronouns,
+  language,
   customAvatarFile,
   defaultAvatarPreview,
   canProceedCurrent,
@@ -42,6 +44,7 @@ const stepIcons = [
   'mdi:email-outline',
   'mdi:shield-key-outline',
   'mdi:lock-outline',
+  'mdi:translate',
   'mdi:account-star-outline',
   'mdi:camera-account',
 ];
@@ -50,7 +53,7 @@ function onEnterKey(e: KeyboardEvent) {
   if ((e.target as HTMLElement)?.tagName === 'BUTTON') return;
   if (!canProceedCurrent.value || loading.value) return;
 
-  if (step.value === 6) {
+  if (step.value === 7) {
     void handleFinish(false);
     return;
   }
@@ -66,12 +69,17 @@ async function handleFinish(skipCustomAvatar = false) {
   }
 }
 
+function skipAvatarStep() {
+  customAvatarFile.value = null;
+  void nextStep();
+}
+
 onMounted(async () => {
   try {
     const resumeStep = Number(route.query.resume)
     const {userId, username: cognitoUsername} = await getCurrentUser();
 
-    if (resumeStep >= 4 && resumeStep <= 6) {
+    if (resumeStep >= 4 && resumeStep <= 7) {
       // Resuming a partially-completed signup — pre-fill username and jump to the right step
       username.value = cognitoUsername
       step.value = resumeStep
@@ -97,7 +105,7 @@ onMounted(async () => {
 
       <v-stepper v-model="step" class="glass-card" elevation="0" flat>
         <v-stepper-header>
-          <template v-for="n in 6" :key="n">
+          <template v-for="n in 7" :key="n">
             <v-stepper-item
                 :color="step >= n ? 'primary' : undefined"
                 :complete="step > n"
@@ -105,7 +113,7 @@ onMounted(async () => {
                 :icon="stepIcons[n - 1]"
                 :value="n"
             />
-            <v-divider v-if="n < 6"/>
+            <v-divider v-if="n < 7"/>
           </template>
         </v-stepper-header>
 
@@ -151,6 +159,15 @@ onMounted(async () => {
 
           <v-stepper-window-item :value="5">
             <Suspense>
+              <Step7Language
+                  :language="language"
+                  @update:language="language = $event"
+              />
+            </Suspense>
+          </v-stepper-window-item>
+
+          <v-stepper-window-item :value="6">
+            <Suspense>
               <Step5Identity
                   :nickname="nickname"
                   :pronouns="pronouns"
@@ -160,7 +177,7 @@ onMounted(async () => {
             </Suspense>
           </v-stepper-window-item>
 
-          <v-stepper-window-item :value="6">
+          <v-stepper-window-item :value="7">
             <Suspense>
               <Step6Avatar
                   :custom-avatar-file="customAvatarFile"
@@ -179,7 +196,7 @@ onMounted(async () => {
           </v-btn>
           <v-spacer/>
           <v-btn
-              v-if="step === 6"
+              v-if="step === 7"
               :loading="loading"
               class="text-none font-weight-bold px-10"
               color="primary"
@@ -206,13 +223,13 @@ onMounted(async () => {
         </v-card-actions>
       </v-stepper>
 
-      <div v-if="step === 6" class="text-center mt-4">
+      <div v-if="step === 7" class="text-center mt-4">
         <v-btn
             :loading="loading"
             class="text-none text-medium-emphasis"
             size="small"
             variant="text"
-            @click="handleFinish(true)"
+            @click="skipAvatarStep"
         >
           {{ t('auth.signup.skipAvatar') }}
         </v-btn>

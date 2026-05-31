@@ -11,6 +11,8 @@ defineProps<{
   stores: Schema['Store']['type'][]
   voteCounts: Record<string, number>
   commentCounts: Record<string, number>
+  tags?: Schema['StoreTag']['type'][]
+  favouriteIds?: Set<string>
 }>()
 </script>
 
@@ -22,7 +24,7 @@ defineProps<{
         cols="12" lg="3" md="4" sm="6"
     >
       <v-card
-          class="glass-card h-100 d-flex flex-column store-card"
+          :class="['glass-card h-100 d-flex flex-column store-card', favouriteIds?.has(store.id) ? 'store-favourite' : '']"
           elevation="0"
           style="cursor: pointer"
           variant="flat"
@@ -51,7 +53,7 @@ defineProps<{
         </div>
 
         <v-card-item class="pa-4 pb-2">
-          <v-card-title class="d-flex align-center gap-2 font-weight-bold text-body-1">
+          <v-card-title class="d-flex align-center ga-2 font-weight-bold text-body-1">
             <img
                 v-if="store.faviconUrl"
                 :src="store.faviconUrl"
@@ -59,13 +61,26 @@ defineProps<{
                 class="favicon-img"
                 @error="($event.target as HTMLImageElement).style.display = 'none'"
             />
-            {{ store.name }}
+            <span class="flex-grow-1 text-truncate">{{ store.name }}</span>
+            <v-icon v-if="favouriteIds?.has(store.id)" color="error" size="16">mdi:heart</v-icon>
           </v-card-title>
           <v-card-subtitle class="text-primary text-caption">{{ store.url }}</v-card-subtitle>
         </v-card-item>
 
-        <v-card-text class="pa-4 pt-0 flex-grow-1 text-medium-emphasis text-body-2 store-desc-clamp">
-          {{ store.description || t('common.noDescription') }}
+        <v-card-text class="pa-4 pt-0 flex-grow-1">
+          <p class="text-medium-emphasis text-body-2 store-desc-clamp">{{
+              store.description || t('common.noDescription')
+            }}</p>
+          <div v-if="tags?.length && store.tagIds?.length" class="d-flex flex-wrap ga-1 mt-2">
+            <v-chip
+                v-for="(tagId, index) in store.tagIds.filter(Boolean)"
+                :key="tagId || index"
+                :color="tags.find(tag => tag.id === tagId)?.color || undefined"
+                size="x-small"
+                variant="tonal"
+            >{{ tags.find(tag => tag.id === tagId)?.name }}
+            </v-chip>
+          </div>
         </v-card-text>
 
         <!-- Stats + external link -->
@@ -133,6 +148,10 @@ defineProps<{
 
 .store-card:hover {
   transform: translateY(-4px);
+}
+
+.store-favourite {
+  border: 1px solid rgba(var(--v-theme-error), 0.35) !important;
 }
 
 .favicon-img {

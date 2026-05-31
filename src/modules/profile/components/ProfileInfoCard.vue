@@ -23,15 +23,14 @@ const usernameLabel = computed(() => username.value ? `@${username.value}` : '')
     <v-card-text class="pa-6">
       <div class="d-flex flex-column align-center text-center">
         <UserAvatar :user-id="profile.userId" size="96"/>
-        <component :is="username ? 'router-link' : 'h1'" :to="username ? `/profile/@${username}` : undefined"
-                   class="text-h4 font-weight-bold mt-4 text-decoration-none text-on-surface">
-          {{ displayName }}
-        </component>
-        <router-link v-if="username" :to="`/profile/@${username}`"
-                     class="text-primary text-subtitle-1 font-weight-medium mt-1 text-decoration-none">
-          {{ usernameLabel }}
-        </router-link>
-        <div v-if="profile.pronouns" class="text-medium-emphasis text-body-2 mt-2">{{ profile.pronouns }}</div>
+        <div class="d-flex align-baseline justify-center flex-wrap gap-2 mt-4">
+          <component :is="username ? 'router-link' : 'h1'" :to="username ? `/profile/@${username}` : undefined"
+                     class="text-h4 font-weight-bold text-decoration-none text-on-surface">
+            {{ displayName }}
+          </component>
+          <span v-if="profile.pronouns" class="text-medium-emphasis text-body-1">({{ profile.pronouns }})</span>
+        </div>
+        <div v-if="username" class="text-medium-emphasis text-caption mt-1">{{ usernameLabel }}</div>
         <v-btn
             v-if="isOwner && showEditButton !== false"
             :to="`/profile/@${username}/edit`"

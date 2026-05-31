@@ -36,6 +36,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/[...path]': RouteRecordInfo<
+        '/[...path]',
+        '/:path(.*)',
+        { path: ParamValue<true> },
+        { path: ParamValue<false> },
+        | never
+    >,
     '/admin/': RouteRecordInfo<
       '/admin/',
       '/admin',
@@ -169,12 +176,19 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/stores/[id]': RouteRecordInfo<
-      '/stores/[id]',
+    '/stores/[id]/': RouteRecordInfo<
+        '/stores/[id]/',
       '/stores/:id',
       { id: ParamValue<true> },
       { id: ParamValue<false> },
       | never
+    >,
+    '/stores/[id]/edit': RouteRecordInfo<
+        '/stores/[id]/edit',
+        '/stores/:id/edit',
+        { id: ParamValue<true> },
+        { id: ParamValue<false> },
+        | never
     >,
     '/stores/add': RouteRecordInfo<
       '/stores/add',
@@ -227,6 +241,12 @@ declare module 'vue-router/auto-routes' {
     'src/views/index.vue': {
       routes:
         | '/'
+      views:
+          | never
+    }
+    'src/views/[...path].vue': {
+      routes:
+          | '/[...path]'
       views:
         | never
     }
@@ -344,9 +364,15 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
-    'src/views/stores/[id].vue': {
+    'src/views/stores/[id]/index.vue': {
       routes:
-        | '/stores/[id]'
+          | '/stores/[id]/'
+      views:
+          | never
+    }
+    'src/views/stores/[id]/edit.vue': {
+      routes:
+          | '/stores/[id]/edit'
       views:
         | never
     }

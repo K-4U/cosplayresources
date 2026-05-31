@@ -3,8 +3,6 @@ import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '../../../../amplify/data/resource'
 import AppBreadcrumbs from '../../../components/layout/AppBreadcrumbs.vue'
-import CenteredSpinner from '../../../components/feedback/CenteredSpinner.vue'
-import EmptyState from '../../../components/feedback/EmptyState.vue'
 import ConfirmDialog from '../../../components/ui/ConfirmDialog.vue'
 import {useAuditLog} from '../../../composables/useAuditLog'
 import {useData} from '../../../composables/useData'
@@ -91,7 +89,9 @@ onMounted(loadNews)
       </v-btn>
     </div>
 
-    <CenteredSpinner v-if="loading" :size="48"/>
+    <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
+      <v-progress-circular :size="48" color="primary" indeterminate/>
+    </div>
 
     <v-card v-else-if="sortedItems.length" class="glass-card" elevation="0">
       <v-table>
@@ -149,7 +149,7 @@ onMounted(loadNews)
       </v-table>
     </v-card>
 
-    <EmptyState
+    <v-empty-state
         v-else
         :title="t('news.noNews')"
         icon="mdi:newspaper-variant-outline"

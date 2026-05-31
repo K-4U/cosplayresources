@@ -3,8 +3,6 @@ import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '../../../amplify/data/resource'
 import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
-import CenteredSpinner from '../../components/feedback/CenteredSpinner.vue'
-import EmptyState from '../../components/feedback/EmptyState.vue'
 import {useData} from '../../composables/useData'
 import NewsListItem from '../../modules/news/components/NewsListItem.vue'
 
@@ -53,7 +51,9 @@ onMounted(loadNews)
 
     <h1 class="text-h3 font-weight-black mb-6">{{ t('news.title') }}</h1>
 
-    <CenteredSpinner v-if="loading" :size="48"/>
+    <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
+      <v-progress-circular :size="48" color="primary" indeterminate/>
+    </div>
 
     <template v-else-if="sortedItems.length > 0">
       <div class="d-flex flex-column ga-4">
@@ -66,7 +66,7 @@ onMounted(loadNews)
       </div>
     </template>
 
-    <EmptyState
+    <v-empty-state
         v-else
         :title="t('news.noNews')"
         icon="mdi:newspaper-variant-outline"

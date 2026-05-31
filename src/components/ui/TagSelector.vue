@@ -5,6 +5,7 @@ const props = defineProps<{
   modelValue: string[]
   tags: Schema['StoreTag']['type'][]
   label?: string
+  errorMessages?: string | string[]
 }>()
 
 const emit = defineEmits<{
@@ -14,6 +15,7 @@ const emit = defineEmits<{
 
 <template>
   <v-autocomplete
+      :error-messages="errorMessages"
       :items="tags"
       :label="label ?? 'Tags'"
       :model-value="modelValue"

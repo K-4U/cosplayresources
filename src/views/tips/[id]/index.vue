@@ -4,7 +4,6 @@ import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '../../../../amplify/data/resource'
 import AppBreadcrumbs from '../../../components/layout/AppBreadcrumbs.vue'
-import CenteredSpinner from '../../../components/feedback/CenteredSpinner.vue'
 import ConfirmDialog from '../../../components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '../../../components/ui/MarkdownRenderer.vue'
 import {useData} from '../../../composables/useData'
@@ -153,54 +152,62 @@ onMounted(fetchData)
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <CenteredSpinner v-if="loading" :size="64"/>
+    <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
+      <v-progress-circular :size="64" color="primary" indeterminate/>
+    </div>
 
     <template v-else-if="tip">
-      <div class="d-flex align-center flex-wrap ga-4 mb-5">
+      <div class="d-flex align-center ga-2 mb-4">
         <v-btn class="text-none" prepend-icon="mdi:arrow-left" rounded="xl" to="/tips" variant="tonal">
           {{ t('tips.backToTips') }}
         </v-btn>
-        <v-spacer/>
-        <v-btn v-if="canEdit" :to="`/tips/${tip.id}/edit`" class="text-none" prepend-icon="mdi:pencil" rounded="xl"
-               variant="tonal">
-          {{ t('common.edit') }}
-        </v-btn>
-        <ConfirmDialog v-if="canEdit" :message="t('tips.deleteConfirm')" @confirm="deleteTip">
-          <template #activator="{props: dialogProps}">
-            <v-btn :loading="deleting" class="text-none" color="error" prepend-icon="mdi:delete" rounded="xl"
-                   v-bind="dialogProps" variant="text">
-              {{ t('common.delete') }}
-            </v-btn>
-          </template>
-        </ConfirmDialog>
       </div>
 
       <v-row class="mb-6">
         <v-col cols="12" md="9">
           <v-card class="glass-card h-100" elevation="0">
-            <v-card-text class="pa-6">
-              <div class="d-flex align-start justify-space-between mb-4">
-                <div class="flex-grow-1">
-                  <h1 class="text-h4 font-weight-black text-break mb-1">{{ tip.title }}</h1>
-                  <div class="d-flex align-center flex-wrap ga-2 text-caption text-medium-emphasis">
-                    <div class="d-flex align-center ga-1">
-                      <v-icon size="13">mdi:calendar-outline</v-icon>
-                      <span>{{ formatDate(tip.createdAt) }}</span>
-                    </div>
-                    <SkillLevelDisplay :level="tip.skillLevel" compact/>
-                    <div v-if="tip.timeRequired" class="d-flex align-center ga-1">
-                      <v-icon size="13">mdi:clock-outline</v-icon>
-                      <span>{{ timeLabel(tip.timeRequired) }}</span>
-                    </div>
-                    <div v-if="tip.budgetImpact" class="d-flex align-center ga-1">
-                      <v-icon size="13">mdi:currency-eur</v-icon>
-                      <span>{{ budgetLabel(tip.budgetImpact) }}</span>
-                    </div>
-                  </div>
+            <v-card-item class="px-6 pt-4 pb-0">
+              <v-card-title class="text-h4 font-weight-black text-break px-0 py-0 text-wrap">{{
+                  tip.title
+                }}
+              </v-card-title>
+              <v-card-subtitle class="d-flex align-center flex-wrap ga-2 px-0 py-0 mt-1 opacity-100">
+                <div class="d-flex align-center ga-1">
+                  <v-icon size="13">mdi:calendar-outline</v-icon>
+                  <span>{{ formatDate(tip.createdAt) }}</span>
                 </div>
-                <TipFavouriteButton v-if="user" :tip-id="tip.id" class="ml-2 flex-shrink-0" compact/>
-              </div>
+                <SkillLevelDisplay :level="tip.skillLevel" compact/>
+                <div v-if="tip.timeRequired" class="d-flex align-center ga-1">
+                  <v-icon size="13">mdi:clock-outline</v-icon>
+                  <span>{{ timeLabel(tip.timeRequired) }}</span>
+                </div>
+                <div v-if="tip.budgetImpact" class="d-flex align-center ga-1">
+                  <v-icon size="13">mdi:currency-eur</v-icon>
+                  <span>{{ budgetLabel(tip.budgetImpact) }}</span>
+                </div>
+              </v-card-subtitle>
+              <template #append>
+                <div class="d-flex align-center ga-1">
+                  <TipFavouriteButton v-if="user" :tip-id="tip.id" compact/>
+                  <v-menu v-if="canEdit" location="bottom end">
+                    <template #activator="{props: menuProps}">
+                      <v-btn icon="mdi:dots-vertical" size="small" v-bind="menuProps" variant="text"/>
+                    </template>
+                    <v-list density="compact">
+                      <v-list-item :title="t('common.edit')" :to="`/tips/${tip.id}/edit`" prepend-icon="mdi:pencil"/>
+                      <ConfirmDialog :message="t('tips.deleteConfirm')" @confirm="deleteTip">
+                        <template #activator="{props: dialogProps}">
+                          <v-list-item :loading="deleting" :title="t('common.delete')" base-color="error"
+                                       prepend-icon="mdi:delete" v-bind="dialogProps"/>
+                        </template>
+                      </ConfirmDialog>
+                    </v-list>
+                  </v-menu>
+                </div>
+              </template>
+            </v-card-item>
 
+            <v-card-text class="px-6 pt-4 pb-2">
               <v-row v-if="tip.safetyWarnings?.length || tip.requiredMaterials?.length" class="mb-4" dense>
                 <v-col v-if="tip.safetyWarnings?.length" cols="12" sm="6">
                   <div class="text-caption text-medium-emphasis mb-2">{{ t('tips.safetyLabel') }}</div>
@@ -216,23 +223,21 @@ onMounted(fetchData)
                 </v-col>
               </v-row>
 
-              <div v-if="tipTags.length" class="d-flex flex-wrap ga-1 mb-6">
+              <div v-if="tipTags.length" class="d-flex flex-wrap ga-1 mb-4">
                 <v-chip v-for="tag in tipTags" :key="tag.id" :color="tag.color || undefined" size="small"
                         variant="tonal">
                   {{ tag.name }}
                 </v-chip>
               </div>
 
-              <v-divider class="my-4"/>
+              <v-divider class="mb-4"/>
 
               <MarkdownRenderer :content="tip.content ?? ''" class="text-body-1"/>
-
-              <v-divider class="my-6"/>
-
-              <div class="d-flex flex-wrap ga-3">
-                <TipVoteButtons :tip-id="tip.id" class="flex-grow-1"/>
-              </div>
             </v-card-text>
+
+            <v-card-actions class="px-6 pb-4 pt-2">
+              <TipVoteButtons :tip-id="tip.id" class="flex-grow-1"/>
+            </v-card-actions>
           </v-card>
         </v-col>
 

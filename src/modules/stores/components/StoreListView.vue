@@ -9,15 +9,17 @@ defineProps<{
   stores: Schema['Store']['type'][]
   voteCounts: Record<string, number>
   commentCounts: Record<string, number>
+  tags?: Schema['StoreTag']['type'][]
+  favouriteIds?: Set<string>
 }>()
 </script>
 
 <template>
-  <div class="d-flex flex-column gap-4">
+  <div class="d-flex flex-column ga-4">
     <v-card
         v-for="store in stores"
         :key="store.id"
-        class="glass-card store-list-item"
+        :class="['glass-card store-list-item', favouriteIds?.has(store.id) ? 'store-favourite' : '']"
         elevation="0"
         style="cursor: pointer"
         variant="flat"
@@ -46,7 +48,10 @@ defineProps<{
         <!-- Content -->
         <div class="flex-grow-1 min-w-0 pa-5 d-flex flex-column justify-space-between">
           <div>
-            <div class="font-weight-bold text-subtitle-1 mb-1">{{ store.name }}</div>
+            <div class="d-flex align-center ga-2">
+              <span class="font-weight-bold text-subtitle-1 flex-grow-1">{{ store.name }}</span>
+              <v-icon v-if="favouriteIds?.has(store.id)" color="error" size="14">mdi:heart</v-icon>
+            </div>
             <div v-if="store.url" class="d-flex align-center gap-1 mb-2">
               <img
                   v-if="store.faviconUrl"
@@ -63,29 +68,34 @@ defineProps<{
             </p>
           </div>
 
+          <!-- Tags row -->
+          <div v-if="tags?.length && store.tagIds?.length" class="d-flex flex-wrap ga-1 mt-2">
+            <v-chip
+                v-for="(tagId, index) in store.tagIds.filter(Boolean)"
+                :key="tagId || index"
+                :color="tags.find(t => t.id === tagId)?.color || undefined"
+                size="x-small"
+                variant="tonal"
+            >{{ tags.find(t => t.id === tagId)?.name }}
+            </v-chip>
+          </div>
+
           <!-- Stats row -->
-          <div class="d-flex align-center gap-4 mt-3">
-            <v-chip
-                :color="(voteCounts[store.id] ?? 0) > 0 ? 'success' : (voteCounts[store.id] ?? 0) < 0 ? 'error' : undefined"
-                density="comfortable"
-                size="small"
-                variant="tonal"
-            >
-              <template #prepend>
-                <v-icon size="13" style="margin-inline-end: 5px">mdi:arrow-up-bold</v-icon>
-              </template>
-              {{ voteCounts[store.id] ?? 0 }}
-            </v-chip>
-            <v-chip
-                density="comfortable"
-                size="small"
-                variant="tonal"
-            >
-              <template #prepend>
-                <v-icon size="13" style="margin-inline-end: 5px; vertical-align: middle">mdi:comment-outline</v-icon>
-              </template>
-              {{ commentCounts[store.id] ?? 0 }}
-            </v-chip>
+          <div class="d-flex align-center ga-4 mt-3">
+            <div class="d-flex align-center ga-1">
+              <v-icon
+                  :color="(voteCounts[store.id] ?? 0) > 0 ? 'success' : (voteCounts[store.id] ?? 0) < 0 ? 'error' : 'medium-emphasis'"
+                  size="16">mdi:arrow-up-bold
+              </v-icon>
+              <span
+                  :class="(voteCounts[store.id] ?? 0) > 0 ? 'text-success' : (voteCounts[store.id] ?? 0) < 0 ? 'text-error' : 'text-medium-emphasis'"
+                  class="text-h6 font-weight-black"
+              >{{ voteCounts[store.id] ?? 0 }}</span>
+            </div>
+            <div class="d-flex align-center ga-1 text-medium-emphasis">
+              <v-icon size="14">mdi:comment-outline</v-icon>
+              <span class="text-body-2">{{ commentCounts[store.id] ?? 0 }}</span>
+            </div>
           </div>
         </div>
 
@@ -131,6 +141,10 @@ defineProps<{
 
 .store-list-item:hover {
   transform: translateX(4px);
+}
+
+.store-favourite {
+  border: 1px solid rgba(var(--v-theme-error), 0.35) !important;
 }
 
 .favicon-img {

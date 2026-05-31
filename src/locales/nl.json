@@ -1,0 +1,20 @@
+{
+  "language": {
+    "selectLabel": "Taal",
+    "selectHint": "Kies je voorkeurstaal",
+    "options": {
+      "en": "English",
+      "nl": "Nederlands"
+    }
+  },
+  "settings": {
+    "language": "Taal",
+    "languageHint": "Kies de taal die in de app wordt gebruikt"
+  },
+  "auth": {
+    "signup": {
+      "step7Title": "Kies je taal",
+      "step7Subtitle": "Kies de taal die je in Cosplay Resources wilt gebruiken"
+    }
+  }
+}

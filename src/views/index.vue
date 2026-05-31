@@ -4,6 +4,7 @@ import {useI18n} from 'vue-i18n'
 import type {Schema} from '../../amplify/data/resource'
 import {useAuth} from '../modules/auth/composables/useAuth'
 import {useData} from '../composables/useData'
+import MarkdownRenderer from '../components/ui/MarkdownRenderer.vue'
 
 const {t} = useI18n()
 const {user} = useAuth()
@@ -17,6 +18,17 @@ const dashboardLoading = ref(false)
 
 type CommentContext = { title: string; route: string }
 const commentContextMap = ref<Record<string, CommentContext>>({})
+
+function truncateContent(content: string | null | undefined, maxChars = 800): string {
+  if (!content) return ''
+  if (content.length <= maxChars) return content
+  const cut = content.lastIndexOf(' ', maxChars)
+  return content.slice(0, cut > 0 ? cut : maxChars) + '…'
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat('en-GB', {day: '2-digit', month: 'short', year: 'numeric'}).format(new Date(value))
+}
 
 async function enrichComments(comments: Schema['Comment']['type'][]) {
   const storeIds = [...new Set(comments.map(c => c.storeId).filter(Boolean) as string[])]
@@ -59,7 +71,7 @@ async function loadDashboard() {
     recentStores.value = [...storesRes.data].sort(byDate).slice(0, 5)
     recentTips.value = [...tipsRes.data].sort(byDate).slice(0, 5)
     recentComments.value = [...commentsRes.data].sort(byDate).slice(0, 5)
-    recentNews.value = [...newsRes.data].sort(byDate).slice(0, 5)
+    recentNews.value = [...newsRes.data].sort(byDate).slice(0, 3)
     await enrichComments(recentComments.value)
   } finally {
     dashboardLoading.value = false
@@ -76,11 +88,60 @@ onMounted(() => {
   <template v-if="user">
     <v-container class="py-8">
       <h1 class="text-h4 font-weight-black mb-2">{{ t('home.dashboard.title') }}</h1>
-      <p class="text-medium-emphasis mb-8">{{ t('home.dashboard.subtitle') }}</p>
+      <p class="text-medium-emphasis mb-6">{{ t('home.dashboard.subtitle') }}</p>
 
+      <!-- ── RECENT NEWS (featured at top) ── -->
+      <template v-if="dashboardLoading">
+        <v-card class="glass-card mb-8" elevation="0">
+          <v-card-text class="pa-6">
+            <v-skeleton-loader v-for="i in 2" :key="`ns-${i}`" class="mb-3" type="article"/>
+          </v-card-text>
+        </v-card>
+      </template>
+      <v-card v-else class="glass-card mb-8" elevation="0">
+        <v-card-text class="pa-6">
+          <div class="d-flex align-center ga-2 mb-4">
+            <v-icon color="warning">mdi:newspaper-variant-outline</v-icon>
+            <span class="text-h6 font-weight-bold">{{ t('home.dashboard.recentNews') }}</span>
+            <v-spacer/>
+            <v-btn append-icon="mdi:arrow-right" class="text-none font-weight-bold px-0" color="warning" to="/news"
+                   variant="text">
+              {{ t('home.readNews') }}
+            </v-btn>
+          </div>
+
+          <p v-if="!recentNews.length" class="text-body-2 text-medium-emphasis font-italic">
+            {{ t('home.dashboard.noNews') }}</p>
+
+          <template v-for="(item, index) in recentNews" :key="item.id">
+            <v-divider v-if="index > 0" class="my-6"/>
+            <h2 class="text-h5 font-weight-bold mb-1 text-break">{{ item.title }}</h2>
+            <div class="d-flex align-center ga-1 text-caption text-medium-emphasis mb-3">
+              <v-icon size="13">mdi:calendar-outline</v-icon>
+              <span>{{ formatDate(item.createdAt) }}</span>
+            </div>
+            <MarkdownRenderer
+                v-if="item.content"
+                :content="truncateContent(item.content)"
+                class="text-body-2 news-preview-md mb-3"
+            />
+            <p v-else-if="item.summary" class="text-body-2 text-medium-emphasis mb-3">{{ item.summary }}</p>
+            <v-btn
+                :to="`/news/${item.id}`"
+                append-icon="mdi:arrow-right"
+                class="text-none font-weight-bold px-0"
+                color="warning"
+                variant="text"
+            >{{ t('home.dashboard.readMore') }}
+            </v-btn>
+          </template>
+        </v-card-text>
+      </v-card>
+
+      <!-- ── ACTIVITY CARDS ── -->
       <v-row>
         <!-- Recent Stores -->
-        <v-col cols="12" md="3">
+        <v-col cols="12" md="4">
           <v-card class="glass-card h-100" elevation="0">
             <v-card-text class="pa-6">
               <div class="d-flex align-center ga-2 mb-4">
@@ -119,7 +180,7 @@ onMounted(() => {
         </v-col>
 
         <!-- Recent Tips -->
-        <v-col cols="12" md="3">
+        <v-col cols="12" md="4">
           <v-card class="glass-card h-100" elevation="0">
             <v-card-text class="pa-6">
               <div class="d-flex align-center ga-2 mb-4">
@@ -158,7 +219,7 @@ onMounted(() => {
         </v-col>
 
         <!-- Recent Comments -->
-        <v-col cols="12" md="3">
+        <v-col cols="12" md="4">
           <v-card class="glass-card h-100" elevation="0">
             <v-card-text class="pa-6">
               <div class="d-flex align-center ga-2 mb-4">
@@ -196,45 +257,6 @@ onMounted(() => {
               </template>
               <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('home.dashboard.noComments') }}</p>
             </v-card-text>
-          </v-card>
-        </v-col>
-
-        <!-- Recent News -->
-        <v-col cols="12" md="3">
-          <v-card class="glass-card h-100" elevation="0">
-            <v-card-text class="pa-6">
-              <div class="d-flex align-center ga-2 mb-4">
-                <v-icon color="warning">mdi:newspaper-variant-outline</v-icon>
-                <span class="text-h6 font-weight-bold">{{ t('home.dashboard.recentNews') }}</span>
-              </div>
-              <template v-if="dashboardLoading">
-                <v-skeleton-loader v-for="i in 3" :key="`ns-${i}`" class="mb-3" type="list-item-two-line"/>
-              </template>
-              <template v-else-if="recentNews.length">
-                <v-list class="bg-transparent pa-0">
-                  <v-list-item
-                      v-for="item in recentNews"
-                      :key="item.id"
-                      :subtitle="item.summary ? item.summary.slice(0, 60) + (item.summary.length > 60 ? '…' : '') : undefined"
-                      :title="item.title"
-                      :to="`/news/${item.id}`"
-                      class="px-2 mb-1"
-                      rounded="lg"
-                  >
-                    <template #prepend>
-                      <v-icon color="warning" size="20">mdi:newspaper-variant</v-icon>
-                    </template>
-                  </v-list-item>
-                </v-list>
-              </template>
-              <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('home.dashboard.noNews') }}</p>
-            </v-card-text>
-            <v-card-actions class="px-6 pb-4">
-              <v-btn append-icon="mdi:arrow-right" class="text-none font-weight-bold px-0" color="warning" to="/news"
-                     variant="text">
-                {{ t('home.readNews') }}
-              </v-btn>
-            </v-card-actions>
           </v-card>
         </v-col>
       </v-row>
@@ -333,6 +355,24 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.news-preview-md :deep(h1),
+.news-preview-md :deep(h2),
+.news-preview-md :deep(h3) {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.news-preview-md :deep(p) {
+  margin-bottom: 0.5rem;
+}
+
+.news-preview-md :deep(ul),
+.news-preview-md :deep(ol) {
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
 .hero-content {
   position: relative;
 }

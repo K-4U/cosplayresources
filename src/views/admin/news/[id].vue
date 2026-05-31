@@ -4,7 +4,6 @@ import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '../../../../amplify/data/resource'
 import AppBreadcrumbs from '../../../components/layout/AppBreadcrumbs.vue'
-import CenteredSpinner from '../../../components/feedback/CenteredSpinner.vue'
 import {useAuditLog} from '../../../composables/useAuditLog'
 import {useData} from '../../../composables/useData'
 import {useAuth} from '../../../modules/auth/composables/useAuth'
@@ -86,7 +85,9 @@ onMounted(loadNewsItem)
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <CenteredSpinner v-if="loading" :size="48"/>
+    <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
+      <v-progress-circular :size="48" color="primary" indeterminate/>
+    </div>
 
     <v-row v-else-if="newsItem" justify="center">
       <v-col cols="12" lg="8" md="10">

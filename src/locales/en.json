@@ -14,6 +14,7 @@
     "signIn": "Sign In",
     "cancel": "Cancel",
     "delete": "Delete",
+    "edit": "Edit",
     "back": "Back",
     "addedBy": "Added by",
     "postedOn": "Posted on",
@@ -57,7 +58,9 @@
       "onAStore": "a store",
       "onATip": "a tip",
       "onNews": "a news post",
-      "commentOn": "on"
+      "commentOn": "on",
+      "readMore": "Read full article",
+      "contentTruncated": "Article truncated — click to read more"
     }
   },
   "stores": {
@@ -85,6 +88,8 @@
     "voteFailed": "Failed to vote",
     "addTitle": "Add New Store",
     "addBreadcrumb": "Add Store",
+    "editTitle": "Edit Store",
+    "editBreadcrumb": "Edit",
     "stepUrl": "Enter URL",
     "stepDetails": "Store Details",
     "stepUrlHint": "Enter the website address of the store. We'll automatically fetch its name, description, and icon.",
@@ -99,9 +104,22 @@
     "saveStore": "Save Store",
     "saveSuccess": "Store added successfully!",
     "saveFailed": "Failed to add store",
+    "updateSuccess": "Store updated successfully!",
+    "updateFailed": "Failed to update store",
     "validationRequired": "Please enter a store name.",
+    "validationTagRequired": "Please select at least one tag.",
     "urlRequired": "Please enter a URL.",
-    "urlInvalid": "Please enter a valid URL (e.g. https://example.com)."
+    "urlInvalid": "Please enter a valid URL (e.g. https://example.com).",
+    "urlInvalidDomain": "Please enter a valid domain (e.g. example.com).",
+    "urlUnreachableTitle": "Website couldn't be reached",
+    "urlUnreachableText": "We couldn't fetch any info from this address. Is the URL spelled correctly?",
+    "continueAnyway": "Continue anyway",
+    "backToStores": "Back to Stores",
+    "websitePreview": "Website preview",
+    "previewUnavailable": "Preview unavailable",
+    "favourite": "Add to Favourites",
+    "unfavourite": "Remove from Favourites",
+    "myFavourites": "My Favourites"
   },
   "tips": {
     "title": "Tips & Tricks",
@@ -122,6 +140,7 @@
     "fieldTags": "Tags",
     "fieldProblem": "What problem are you solving?",
     "fieldSkillLevel": "Skill Level",
+    "fieldSkillLevelHint": "Select a skill level",
     "skillLevel1": "Beginner",
     "skillLevel2": "Easy",
     "skillLevel3": "Intermediate",
@@ -281,6 +300,12 @@
       "commentsText": "This user hasn't posted any comments yet."
     }
   },
+  "errors": {
+    "notFound": "Page not found",
+    "notFoundDesc": "The page \"{path}\" doesn't exist or has been moved.",
+    "goHome": "Go to home",
+    "goBack": "Go back"
+  },
   "auth": {
     "loginRequired": "You must be signed in to do that.",
     "loginToComment": "Sign in to leave a comment.",
@@ -350,7 +375,9 @@
       "alreadyHaveAccount": "Already have an account?",
       "signInLink": "Sign in",
       "successMessage": "Welcome to Cosplay Resources! 🎉",
-      "errorGeneric": "Something went wrong. Please try again."
+      "errorGeneric": "Something went wrong. Please try again.",
+      "step7Title": "Choose your language",
+      "step7Subtitle": "Pick the language you want to use across Cosplay Resources"
     },
     "signupWizard": {
       "title": "Welcome! Let's set up your profile",
@@ -450,7 +477,9 @@
     "defaultPageHint": "Where to land when you open the site",
     "viewPreferences": "View Preferences",
     "viewModeHint": "Default display style",
-    "newsViewMode": "News View Mode"
+    "newsViewMode": "News View Mode",
+    "language": "Language",
+    "languageHint": "Choose the language used across the app"
   },
   "comments": {
     "title": "Comments",
@@ -465,5 +494,13 @@
     "typeSuggestion": "Suggestion / Variation",
     "typeWarning": "Warning / Heads-up",
     "typePlaceholder": "Comment type (optional)"
+  },
+  "language": {
+    "selectLabel": "Language",
+    "selectHint": "Choose your preferred language",
+    "options": {
+      "en": "English",
+      "nl": "Nederlands"
+    }
   }
 }

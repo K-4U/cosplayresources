@@ -6,7 +6,6 @@ import {useAuditLog} from '../../../composables/useAuditLog'
 import {useData} from '../../../composables/useData'
 import {useAuth} from '../../auth/composables/useAuth'
 import {useToastStore} from '../../../stores/toast'
-import EmptyState from '../../../components/feedback/EmptyState.vue'
 import CommentEditor from './CommentEditor.vue'
 import CommentThread, {type CommentWithMeta} from './CommentThread.vue'
 
@@ -219,7 +218,7 @@ onMounted(loadComments)
 
       <div class="d-flex flex-column ga-4 mt-4">
         <CommentThread v-for="root in commentRoots" :key="root.id" :comment="root"/>
-        <EmptyState
+        <v-empty-state
             v-if="!loading && commentRoots.length === 0"
             :title="t('comments.noComments')"
             icon="mdi:comment-off-outline"

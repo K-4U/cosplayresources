@@ -46,12 +46,6 @@ const breadcrumbs = [
         </v-card>
       </v-col>
       <v-col cols="12" md="4">
-        <v-card :title="t('admin.content.tags')" class="glass-card" elevation="0" prepend-icon="mdi:tag-multiple"
-                to="/admin/content">
-          <v-card-text>{{ t('admin.content.tagsDescription') }}</v-card-text>
-        </v-card>
-      </v-col>
-      <v-col cols="12" md="4">
         <v-card :title="t('admin.tipTags.title')" class="glass-card" elevation="0"
                 prepend-icon="mdi:tag-multiple-outline" to="/admin/tip-tags">
           <v-card-text>{{ t('admin.tipTags.description') }}</v-card-text>

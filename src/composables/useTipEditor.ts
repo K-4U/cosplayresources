@@ -164,7 +164,7 @@ export function useTipEditor() {
         try {
             await persistTip(publishedValue)
             toast.success(publishedValue ? t('tips.shareSuccess') : 'Draft saved')
-            if (publishedValue && savedTipId.value) {
+            if (savedTipId.value) {
                 await router.push(`/tips/${savedTipId.value}`)
             }
         } catch (error) {

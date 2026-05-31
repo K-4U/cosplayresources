@@ -6,8 +6,6 @@ import {useI18n} from 'vue-i18n'
 import {useData} from '../../../composables/useData'
 import {useSettingsStore} from '../../../stores/settings'
 import AppBreadcrumbs from '../../../components/layout/AppBreadcrumbs.vue'
-import CenteredSpinner from '../../../components/feedback/CenteredSpinner.vue'
-import EmptyState from '../../../components/feedback/EmptyState.vue'
 import ViewModeToggle from '../../../components/ui/ViewModeToggle.vue'
 import ProfileInfoCard from '../../../modules/profile/components/ProfileInfoCard.vue'
 import ProfileBioCard from '../../../modules/profile/components/ProfileBioCard.vue'
@@ -125,13 +123,15 @@ watch(routeUsername, () => { void loadPublicProfile() }, {immediate: true})
   <v-container class="py-6">
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <CenteredSpinner v-if="profileLoading" :size="56"/>
+    <div v-if="profileLoading" class="d-flex align-center justify-center" style="min-height: 240px;">
+      <v-progress-circular :size="56" color="primary" indeterminate/>
+    </div>
 
     <v-alert v-else-if="loadError" type="error" variant="tonal">{{ loadError }}</v-alert>
 
     <v-card v-else-if="profileNotFound" class="glass-card" elevation="0">
-      <EmptyState :text="t('publicProfile.notFoundText')" :title="t('publicProfile.notFoundTitle')"
-                  icon="mdi:account-search"/>
+      <v-empty-state :text="t('publicProfile.notFoundText')" :title="t('publicProfile.notFoundTitle')"
+                     icon="mdi:account-search"/>
     </v-card>
 
     <template v-else-if="profile">
@@ -173,8 +173,9 @@ watch(routeUsername, () => { void loadPublicProfile() }, {immediate: true})
               </v-card-text>
             </v-card>
           </template>
-          <EmptyState v-else :text="t('publicProfile.empty.commentsText')" :title="t('publicProfile.empty.commentsTitle')"
-                      icon="mdi:comment-off-outline"/>
+          <v-empty-state v-else :text="t('publicProfile.empty.commentsText')"
+                         :title="t('publicProfile.empty.commentsTitle')"
+                         icon="mdi:comment-off-outline"/>
         </v-card-text>
       </v-card>
 
@@ -213,8 +214,8 @@ watch(routeUsername, () => { void loadPublicProfile() }, {immediate: true})
               </v-card>
             </template>
           </template>
-          <EmptyState v-else :text="t('publicProfile.empty.tipsText')" :title="t('publicProfile.empty.tipsTitle')"
-                      icon="mdi:lightbulb-off-outline"/>
+          <v-empty-state v-else :text="t('publicProfile.empty.tipsText')" :title="t('publicProfile.empty.tipsTitle')"
+                         icon="mdi:lightbulb-off-outline"/>
         </v-card-text>
       </v-card>
 
@@ -253,8 +254,9 @@ watch(routeUsername, () => { void loadPublicProfile() }, {immediate: true})
               </v-card>
             </template>
           </template>
-          <EmptyState v-else :text="t('publicProfile.empty.storesText')" :title="t('publicProfile.empty.storesTitle')"
-                      icon="mdi:store-off"/>
+          <v-empty-state v-else :text="t('publicProfile.empty.storesText')"
+                         :title="t('publicProfile.empty.storesTitle')"
+                         icon="mdi:store-off"/>
         </v-card-text>
       </v-card>
     </template>

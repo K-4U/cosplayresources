@@ -20,18 +20,16 @@ const labels = computed<Record<number, string>>(() => ({
 <template>
   <div>
     <div class="text-caption text-medium-emphasis mb-1">{{ t('tips.fieldSkillLevel') }} *</div>
-    <div class="d-flex align-center ga-1 mb-1">
-      <v-icon
-          v-for="n in 5"
-          :key="n"
-          :color="n <= (modelValue ?? 0) ? 'warning' : 'default'"
-          size="28"
-          style="cursor:pointer"
-          @click="emit('update:modelValue', n)"
-      >{{ n <= (modelValue ?? 0) ? 'mdi:star' : 'mdi:star-outline' }}
-      </v-icon>
-    </div>
+    <v-rating
+        :model-value="modelValue ?? 0"
+        color="warning"
+        density="comfortable"
+        empty-icon="mdi:star-outline"
+        full-icon="mdi:star"
+        size="32"
+        @update:model-value="emit('update:modelValue', Number($event))"
+    />
     <div v-if="modelValue" class="text-caption text-primary font-weight-medium">{{ labels[modelValue] }}</div>
-    <div v-else class="text-caption text-medium-emphasis">Select skill level</div>
+    <div v-else class="text-caption text-medium-emphasis">{{ t('tips.fieldSkillLevelHint') }}</div>
   </div>
 </template>

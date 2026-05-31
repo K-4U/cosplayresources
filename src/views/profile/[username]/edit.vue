@@ -224,6 +224,7 @@ async function saveProfile() {
       }
     }
     toast.success(t('profile.saveSuccess'))
+    await router.push(`/profile/@${routeUsername.value}`)
   } catch (err) {
     console.error('Save profile error:', err)
     error.value = t('profile.saveFailed')

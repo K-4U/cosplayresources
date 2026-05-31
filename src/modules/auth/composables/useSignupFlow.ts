@@ -11,6 +11,7 @@ import {
 import {uploadData} from 'aws-amplify/storage';
 import {useI18n} from 'vue-i18n';
 import {useData} from '../../../composables/useData';
+import {useSettingsStore} from '../../../stores/settings';
 import {useToastStore} from '../../../stores/toast';
 
 type UsernameStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
@@ -48,6 +49,7 @@ export function useSignupFlow() {
     const {t} = useI18n();
     const toast = useToastStore();
     const client = useData();
+    const settings = useSettingsStore();
 
     const step = ref(1);
     const loading = ref(false);
@@ -74,6 +76,12 @@ export function useSignupFlow() {
 
     const nickname = ref('');
     const pronouns = ref('');
+    const language = computed({
+        get: () => settings.language,
+        set: (value) => {
+            settings.language = value;
+        },
+    });
 
     const customAvatarFile = ref<File | null>(null);
     const defaultAvatarPreview = computed(() => {
@@ -85,9 +93,9 @@ export function useSignupFlow() {
         if (step.value === 2) return emailPattern.test(email.value.trim()) && !!turnstileToken.value;
         if (step.value === 3) return verificationCode.value.length === 6;
         if (step.value === 4) return password.value.length >= 8 && passwordsMatch.value;
-        if (step.value === 5) return !!nickname.value.trim() && !!pronouns.value;
-        return step.value === 6;
-
+        if (step.value === 5) return !!language.value;
+        if (step.value === 6) return !!nickname.value.trim() && !!pronouns.value;
+        return true; // step 7 (avatar) is always optional
     });
 
     watch(username, (value) => {
@@ -241,6 +249,19 @@ export function useSignupFlow() {
                 profilePic: profilePicPath,
             });
 
+            const {data: existingSettings} = await authClient.models.UserSettings.get({userId}, {authMode: 'userPool'});
+            if (existingSettings) {
+                await authClient.models.UserSettings.update({
+                    userId,
+                    language: language.value,
+                }, {authMode: 'userPool'});
+            } else {
+                await authClient.models.UserSettings.create({
+                    userId,
+                    language: language.value,
+                }, {authMode: 'userPool'});
+            }
+
             toast.success(t('auth.signup.successMessage'));
             return true;
         } catch (err: any) {
@@ -277,6 +298,11 @@ export function useSignupFlow() {
 
         if (step.value === 5) {
             step.value = 6;
+            return;
+        }
+
+        if (step.value === 6) {
+            step.value = 7;
         }
     }
 
@@ -297,6 +323,7 @@ export function useSignupFlow() {
         confirmPassword,
         nickname,
         pronouns,
+        language,
         customAvatarFile,
         defaultAvatarPreview,
         canProceedCurrent,

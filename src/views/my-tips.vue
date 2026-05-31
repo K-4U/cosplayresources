@@ -3,7 +3,6 @@ import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import type {Schema} from '../../amplify/data/resource'
-import EmptyState from '../components/feedback/EmptyState.vue'
 import AppBreadcrumbs from '../components/layout/AppBreadcrumbs.vue'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import {useData} from '../composables/useData'
@@ -164,13 +163,15 @@ onMounted(async () => {
                   <span>{{ formatDate(tip.createdAt) }}</span>
                 </div>
                 <div class="d-flex align-center ga-1">
-                  <v-icon
-                      v-for="n in 5"
-                      :key="n"
-                      :color="n <= (tip.skillLevel ?? 0) ? 'warning' : 'default'"
+                  <v-rating
+                      :model-value="tip.skillLevel ?? 0"
+                      color="warning"
+                      density="compact"
+                      empty-icon="mdi:star-outline"
+                      full-icon="mdi:star"
+                      readonly
                       size="14"
-                  >{{ n <= (tip.skillLevel ?? 0) ? 'mdi:star' : 'mdi:star-outline' }}
-                  </v-icon>
+                  />
                 </div>
               </div>
             </div>
@@ -210,14 +211,18 @@ onMounted(async () => {
       </v-col>
     </v-row>
 
-    <EmptyState
+    <v-empty-state
         v-else
-        :action-label="t('tips.shareTitle')"
         :text="t('tips.emptyMyTips')"
         :title="t('tips.myTips')"
-        action-to="/tips/add"
         icon="mdi:lightbulb-on-outline"
-    />
+    >
+      <template #actions>
+        <v-btn class="text-none font-weight-bold" color="primary" rounded="xl" to="/tips/add" variant="flat">
+          {{ t('tips.shareTitle') }}
+        </v-btn>
+      </template>
+    </v-empty-state>
 
     <v-btn class="my-tips-fab" color="primary" icon to="/tips/add">
       <v-icon>mdi:plus</v-icon>

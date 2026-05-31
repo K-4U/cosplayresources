@@ -4,7 +4,6 @@ import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '../../../amplify/data/resource'
 import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
-import CenteredSpinner from '../../components/feedback/CenteredSpinner.vue'
 import ConfirmDialog from '../../components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '../../components/ui/MarkdownRenderer.vue'
 import {useAuditLog} from '../../composables/useAuditLog'
@@ -86,10 +85,12 @@ onMounted(fetchData)
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <CenteredSpinner v-if="loading" :size="64"/>
+    <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
+      <v-progress-circular :size="64" color="primary" indeterminate/>
+    </div>
 
     <template v-else-if="newsItem">
-      <div class="d-flex align-center flex-wrap ga-4 mb-5">
+      <div class="d-flex align-center ga-2 mb-4">
         <v-btn
             class="text-none"
             prepend-icon="mdi:arrow-left"
@@ -99,35 +100,32 @@ onMounted(fetchData)
         >
           {{ t('news.backToNews') }}
         </v-btn>
-        <v-spacer/>
-        <ConfirmDialog v-if="isAdmin" :message="t('news.deleteConfirm')" @confirm="deleteNewsItem">
-          <template #activator="{props: dialogProps}">
-            <v-btn
-                class="text-none"
-                color="error"
-                prepend-icon="mdi:delete"
-                rounded="xl"
-                v-bind="dialogProps"
-                variant="text"
-            >
-              {{ t('common.delete') }}
-            </v-btn>
-          </template>
-        </ConfirmDialog>
       </div>
 
       <v-row class="mb-6">
         <!-- Article card: title + date + content -->
         <v-col cols="12" md="9">
           <v-card class="glass-card h-100" elevation="0">
-            <v-card-text class="pa-6 pa-md-8">
-              <h1 class="text-h4 font-weight-black text-break mb-2">{{ newsItem.title }}</h1>
-              <div class="d-flex align-center ga-3 text-caption text-medium-emphasis mb-6 flex-wrap">
+            <v-card-item class="px-6 pt-4 pb-0">
+              <v-card-title class="text-h4 font-weight-black text-break px-0 py-0 text-wrap">{{
+                  newsItem.title
+                }}
+              </v-card-title>
+              <v-card-subtitle class="px-0 py-0 mt-1 opacity-100">
                 <div class="d-flex align-center ga-1">
-                  <v-icon size="16">mdi:calendar-outline</v-icon>
+                  <v-icon size="13">mdi:calendar-outline</v-icon>
                   <span>{{ formatDate(newsItem.createdAt) }}</span>
                 </div>
-              </div>
+              </v-card-subtitle>
+              <template v-if="isAdmin" #append>
+                <ConfirmDialog :message="t('news.deleteConfirm')" @confirm="deleteNewsItem">
+                  <template #activator="{props: dialogProps}">
+                    <v-btn color="error" icon="mdi:delete" size="small" v-bind="dialogProps" variant="text"/>
+                  </template>
+                </ConfirmDialog>
+              </template>
+            </v-card-item>
+            <v-card-text class="px-6 pt-4 pb-8">
               <div v-if="newsItem.summary" class="text-subtitle-1 text-medium-emphasis mb-6">
                 {{ newsItem.summary }}
               </div>

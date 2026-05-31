@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type {Schema} from '../../../../amplify/data/resource'
 import {useI18n} from 'vue-i18n'
+import SkillLevelDisplay from './SkillLevelDisplay.vue'
 
 type Tip = Schema['Tip']['type'] & {
   skillLevel?: number | null
@@ -57,9 +58,7 @@ function budgetLabel(v: string) {
           </div>
           <div class="d-flex flex-wrap align-center ga-2 mb-2">
             <div v-if="tip.skillLevel" class="d-flex ga-0">
-              <v-icon v-for="n in 5" :key="n" :color="n <= tip.skillLevel ? 'warning' : 'default'" size="14">
-                {{ n <= tip.skillLevel ? 'mdi:star' : 'mdi:star-outline' }}
-              </v-icon>
+              <SkillLevelDisplay :level="tip.skillLevel" compact/>
             </div>
             <v-chip v-if="tip.timeRequired" prepend-icon="mdi:clock-outline" size="x-small" variant="tonal">
               {{ timeLabel(tip.timeRequired) }}

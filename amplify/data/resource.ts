@@ -28,6 +28,7 @@ const schema = a.schema({
     tipsViewMode: a.string(),
     storesViewMode: a.string(),
     newsViewMode: a.string(),
+    language: a.string(),
     owner: a.string(),
   }).identifier(['userId']).authorization(allow => [
     allow.publicApiKey().to(['read']),
@@ -135,6 +136,14 @@ const schema = a.schema({
 
   TipFavourite: a.model({
     tipId: a.id().required(),
+    owner: a.string(),
+  }).authorization(allow => [
+    allow.owner().identityClaim('sub'),
+    allow.group('Admin'),
+  ]),
+
+  StoreFavourite: a.model({
+    storeId: a.id().required(),
     owner: a.string(),
   }).authorization(allow => [
     allow.owner().identityClaim('sub'),

@@ -6,9 +6,7 @@ import {useData} from '../../composables/useData'
 import {useI18n} from 'vue-i18n'
 import {useSettingsStore} from '../../stores/settings'
 import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
-import CenteredSpinner from '../../components/feedback/CenteredSpinner.vue'
 import ViewModeToggle from '../../components/ui/ViewModeToggle.vue'
-import EmptyState from '../../components/feedback/EmptyState.vue'
 import TipGridView from '../../modules/tips/components/TipGridView.vue'
 import TipListView from '../../modules/tips/components/TipListView.vue'
 
@@ -251,8 +249,10 @@ onMounted(() => {
 
     <!-- Favourites view -->
     <template v-if="favouritesMode">
-      <CenteredSpinner v-if="loadingFavourites"/>
-      <EmptyState
+      <div v-if="loadingFavourites" class="d-flex align-center justify-center" style="min-height: 240px;">
+        <v-progress-circular :size="48" color="primary" indeterminate/>
+      </div>
+      <v-empty-state
           v-else-if="!favouriteTips.length"
           :title="t('tips.noFavourites')"
           icon="mdi:heart-off-outline"
@@ -264,7 +264,7 @@ onMounted(() => {
     </template>
 
     <template v-if="!favouritesMode">
-      <EmptyState
+      <v-empty-state
           v-if="!initialLoading && hasLoadedOnce && tips.length === 0 && !loadError"
           :title="selectedTagId ? `${activeTagName}: ${t('tips.noTips')}` : t('tips.noTips')"
           icon="mdi:lightbulb-off-outline"
