@@ -190,12 +190,12 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/tips/[id]': RouteRecordInfo<
-      '/tips/[id]',
+    '/tips/[id]/': RouteRecordInfo<
+        '/tips/[id]/',
       '/tips/:id',
       { id: ParamValue<true> },
       { id: ParamValue<false> },
-        | '/tips/[id]/edit'
+        | never
     >,
     '/tips/[id]/edit': RouteRecordInfo<
         '/tips/[id]/edit',
@@ -362,12 +362,11 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
-    'src/views/tips/[id].vue': {
+    'src/views/tips/[id]/index.vue': {
       routes:
-        | '/tips/[id]'
-          | '/tips/[id]/edit'
+          | '/tips/[id]/'
       views:
-          | 'default'
+          | never
     }
     'src/views/tips/[id]/edit.vue': {
       routes:

@@ -54,8 +54,10 @@
       "noTips": "No tips shared yet.",
       "noComments": "No comments posted yet.",
       "noNews": "No news posted yet.",
-      "onAStore": "on a store",
-      "onNews": "on a news post"
+      "onAStore": "a store",
+      "onATip": "a tip",
+      "onNews": "a news post",
+      "commentOn": "on"
     }
   },
   "stores": {
@@ -113,6 +115,7 @@
     "deleteSuccess": "Tip deleted successfully",
     "deleteFailed": "Failed to delete tip",
     "shareTitle": "Share a Tip or Trick",
+    "editTitle": "Edit Tip",
     "shareBreadcrumb": "Share a Tip",
     "fieldTitle": "Title",
     "fieldContent": "Content",
@@ -134,6 +137,7 @@
     "budgetAverage": "Average",
     "budgetInvestment": "Investment",
     "fieldMaterials": "Required Materials",
+    "fieldMaterialsHint": "Separate multiple materials with commas",
     "fieldSafetyWarnings": "Safety Warnings",
     "safetyRespirator": "Respirator required",
     "safetyVentilated": "Well ventilated area",
@@ -141,6 +145,7 @@
     "safetyFireHazard": "Fire hazard",
     "safetyEyeSkin": "Eye/skin protection required",
     "safetySharpTools": "Sharp tools",
+    "safetyLabel": "Safety warnings",
     "safetyOther": "Other",
     "uploadImage": "Upload Image",
     "imageTooBig": "Image must be under 5MB",
@@ -148,6 +153,7 @@
     "published": "Published",
     "draft": "Draft",
     "publishTip": "Publish",
+    "publish": "Publish",
     "saveDraft": "Save Draft",
     "draftSaved": "Draft saved",
     "draftSaving": "Saving...",
@@ -155,9 +161,17 @@
     "editBreadcrumb": "Edit Tip",
     "workedForMe": "Worked for me!",
     "didNotWork": "Didn't work",
+    "favourite": "Add to Favourites",
+    "unfavourite": "Remove from Favourites",
+    "filterFavourites": "My Favourites",
+    "noFavourites": "You haven't saved any tips to your favourites yet.",
+    "relatedStores": "Where to find materials",
     "myTips": "My Tips",
     "myTipsBreadcrumb": "My Tips",
     "noMyTips": "You haven't shared any tips yet.",
+    "draftChip": "Draft",
+    "draftUntitled": "Untitled draft",
+    "draftsSection": "Your unfinished drafts",
     "filterPublished": "Published",
     "filterDrafts": "Drafts",
     "filterAll": "All",
@@ -406,7 +420,9 @@
       "deleteConfirm": "Delete this material mapping?",
       "saveSuccess": "Mapping saved",
       "saveFailed": "Failed to save mapping",
-      "linkTag": "Link to Store Tag"
+      "linkTag": "Link to Store Tag",
+      "unmapped": "Unmapped Materials",
+      "unmappedDescription": "These materials appear in tips but haven't been mapped to a store tag yet. Click one to pre-fill the form above."
     },
     "news": {
       "title": "News Management",

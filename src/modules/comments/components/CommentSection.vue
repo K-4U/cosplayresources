@@ -1,0 +1,230 @@
+<script lang="ts" setup>
+import {onMounted, provide, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import type {Schema} from '../../../../amplify/data/resource'
+import {useAuditLog} from '../../../composables/useAuditLog'
+import {useData} from '../../../composables/useData'
+import {useAuth} from '../../auth/composables/useAuth'
+import {useToastStore} from '../../../stores/toast'
+import EmptyState from '../../../components/feedback/EmptyState.vue'
+import CommentEditor from './CommentEditor.vue'
+import CommentThread, {type CommentWithMeta} from './CommentThread.vue'
+
+type ParentField = 'storeId' | 'tipId' | 'newsItemId'
+
+const props = withDefaults(defineProps<{
+  parentId: string
+  parentField: ParentField
+  // Used as the entityLabel in audit log entries — pass the human-readable parent title
+  parentLabel?: string
+  // When true, comment creates are written to the audit log
+  enableAudit?: boolean
+}>(), {
+  enableAudit: false,
+})
+
+const {t} = useI18n()
+const client = useData()
+const toast = useToastStore()
+const audit = useAuditLog()
+const {user} = useAuth()
+
+const commentRoots = ref<CommentWithMeta[]>([])
+const totalComments = ref(0)
+const loading = ref(false)
+const submittingTop = ref(false)
+const submittingReply = ref(false)
+const activeReplyId = ref<string | null>(null)
+const activeReplyContent = ref('')
+
+// CommentThread deep-injects these without needing explicit prop-drilling
+provide('submitReply', submitReply)
+provide('activeReplyId', activeReplyId)
+provide('activeReplyContent', activeReplyContent)
+provide('submittingReply', submittingReply)
+provide('onCommentDeleted', (id: string) => {
+  if (removeFromTree(commentRoots.value, id)) {
+    totalComments.value = Math.max(0, totalComments.value - 1)
+  }
+})
+
+// --- Tree helpers ---
+
+function buildTree(flat: CommentWithMeta[]): CommentWithMeta[] {
+  const map = new Map<string, CommentWithMeta>()
+  flat.forEach(c => map.set(c.id, {...c, replies: []}))
+
+  const roots: CommentWithMeta[] = []
+  map.forEach(c => {
+    if (c.parentCommentId && map.has(c.parentCommentId)) {
+      map.get(c.parentCommentId)!.replies.push(c)
+    } else {
+      roots.push(c)
+    }
+  })
+
+  // Roots newest-first; replies oldest-first (thread order)
+  roots.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+  map.forEach(c => c.replies.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()))
+  return roots
+}
+
+function removeFromTree(nodes: CommentWithMeta[], id: string): boolean {
+  const idx = nodes.findIndex(n => n.id === id)
+  if (idx !== -1) {
+    nodes.splice(idx, 1)
+    return true
+  }
+  return nodes.some(n => removeFromTree(n.replies, id))
+}
+
+function insertReplyInTree(nodes: CommentWithMeta[], parentId: string, reply: CommentWithMeta): boolean {
+  for (const node of nodes) {
+    if (node.id === parentId) {
+      node.replies.push(reply)
+      return true
+    }
+    if (insertReplyInTree(node.replies, parentId, reply)) return true
+  }
+  return false
+}
+
+// --- Data loading ---
+
+async function loadComments() {
+  loading.value = true
+  try {
+    const all: Schema['Comment']['type'][] = []
+    let token: string | null | undefined = undefined
+    do {
+      const opts: Record<string, unknown> = {filter: {[props.parentField]: {eq: props.parentId}}}
+      if (token) opts.nextToken = token
+      const {data, nextToken} = await client.models.Comment.list(opts as any)
+      all.push(...data)
+      token = nextToken
+    } while (token)
+
+    totalComments.value = all.length
+    commentRoots.value = buildTree(all.map(c => ({...c, replies: []})))
+  } catch (err) {
+    console.error('Failed to load comments:', err)
+  } finally {
+    loading.value = false
+  }
+}
+
+// --- Mutations ---
+
+// commentType is tip-specific (worked / didn't work) — undefined for other contexts
+async function addTopComment(content: string, commentType?: string | null) {
+  if (!user.value) {
+    toast.error(t('auth.loginRequired'))
+    return
+  }
+  submittingTop.value = true
+  try {
+    const payload: Record<string, unknown> = {content, [props.parentField]: props.parentId}
+    if (commentType) payload.commentType = commentType
+
+    const {data} = await client.models.Comment.create(payload as any, {authMode: 'userPool'})
+    if (data) {
+      commentRoots.value.unshift({...data, replies: []} as CommentWithMeta)
+      totalComments.value += 1
+      if (props.enableAudit) {
+        await audit.log({
+          entityType: 'Comment',
+          entityId: data.id,
+          entityLabel: props.parentLabel,
+          action: 'create',
+          newValue: content.slice(0, 500),
+        })
+      }
+    }
+    toast.success(t('comments.postSuccess'))
+  } catch (err: any) {
+    console.error(err)
+    toast.error(`${t('comments.postFailed')}: ${err.message || ''}`)
+  } finally {
+    submittingTop.value = false
+  }
+}
+
+async function submitReply(parentId: string, content: string) {
+  if (!user.value) {
+    toast.error(t('auth.loginRequired'))
+    return
+  }
+  submittingReply.value = true
+  try {
+    const {data} = await client.models.Comment.create({
+      content,
+      [props.parentField]: props.parentId,
+      parentCommentId: parentId,
+    } as any, {authMode: 'userPool'})
+
+    if (data) {
+      insertReplyInTree(commentRoots.value, parentId, {...data, replies: []} as CommentWithMeta)
+      totalComments.value += 1
+      activeReplyId.value = null
+      activeReplyContent.value = ''
+      if (props.enableAudit) {
+        await audit.log({
+          entityType: 'Comment',
+          entityId: data.id,
+          entityLabel: props.parentLabel,
+          action: 'create',
+          newValue: content.slice(0, 500),
+        })
+      }
+    }
+    toast.success(t('comments.postSuccess'))
+  } catch (err: any) {
+    console.error(err)
+    toast.error(`${t('comments.postFailed')}: ${err.message || ''}`)
+  } finally {
+    submittingReply.value = false
+  }
+}
+
+onMounted(loadComments)
+</script>
+
+<template>
+  <v-card class="glass-card" elevation="0">
+    <v-card-title class="pa-6 pb-4 text-h6 font-weight-bold">
+      {{ t('comments.title') }} ({{ totalComments }})
+    </v-card-title>
+    <v-card-text class="pa-6 pt-0">
+      <template v-if="user">
+        <!--
+          Slot: #editor — override the default CommentEditor.
+          Tip detail uses TipCommentEditor which emits (content, commentType).
+          The `submit` binding accepts both signatures.
+        -->
+        <slot :loading="submittingTop" :submit="addTopComment" name="editor">
+          <CommentEditor
+              :loading="submittingTop"
+              class="mb-6"
+              @submit="(content) => addTopComment(content)"
+          />
+        </slot>
+      </template>
+      <div v-else class="text-medium-emphasis text-body-2 mb-6">
+        <router-link class="text-primary font-weight-bold text-decoration-none" to="/login">
+          {{ t('auth.loginToComment') }}
+        </router-link>
+      </div>
+
+      <v-progress-linear v-if="loading" class="mb-4" indeterminate/>
+
+      <div class="d-flex flex-column ga-4 mt-4">
+        <CommentThread v-for="root in commentRoots" :key="root.id" :comment="root"/>
+        <EmptyState
+            v-if="!loading && commentRoots.length === 0"
+            :title="t('comments.noComments')"
+            icon="mdi:comment-off-outline"
+        />
+      </div>
+    </v-card-text>
+  </v-card>
+</template>

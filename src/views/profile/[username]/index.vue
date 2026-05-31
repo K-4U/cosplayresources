@@ -26,6 +26,36 @@ const resourcesLoading = ref(false)
 const profileNotFound = ref(false)
 const loadError = ref('')
 
+type CommentContext = { title: string; route: string }
+const commentContextMap = ref<Record<string, CommentContext>>({})
+
+async function enrichComments(commentList: Schema['Comment']['type'][]) {
+  const storeIds = [...new Set(commentList.map(c => c.storeId).filter(Boolean) as string[])]
+  const tipIds = [...new Set(commentList.map(c => (c as any).tipId).filter(Boolean) as string[])]
+  const newsIds = [...new Set(commentList.map(c => c.newsItemId).filter(Boolean) as string[])]
+
+  const [storeResults, tipResults, newsResults] = await Promise.all([
+    Promise.all(storeIds.map(id => client.models.Store.get({id}).catch(() => null))),
+    Promise.all(tipIds.map(id => (client.models.Tip as any).get({id}).catch(() => null))),
+    Promise.all(newsIds.map(id => (client.models.NewsItem as any).get({id}).catch(() => null))),
+  ])
+
+  const map: Record<string, CommentContext> = {}
+  for (const c of commentList) {
+    if (c.storeId) {
+      const store = storeResults[storeIds.indexOf(c.storeId)]?.data
+      map[c.id] = {title: store?.name ?? t('home.dashboard.onAStore'), route: `/stores/${c.storeId}`}
+    } else if ((c as any).tipId) {
+      const tip = tipResults[tipIds.indexOf((c as any).tipId)]?.data
+      map[c.id] = {title: tip?.title ?? t('home.dashboard.onATip'), route: `/tips/${(c as any).tipId}`}
+    } else if (c.newsItemId) {
+      const news = newsResults[newsIds.indexOf(c.newsItemId)]?.data
+      map[c.id] = {title: news?.title ?? t('home.dashboard.onNews'), route: `/news/${c.newsItemId}`}
+    }
+  }
+  commentContextMap.value = map
+}
+
 const routeUsername = computed(() => {
   const username = (route.params as { username?: string }).username
   if (typeof username !== 'string') return ''
@@ -71,13 +101,14 @@ async function loadPublicProfile() {
 
     resourcesLoading.value = true
     const [tipsRes, storesRes, commentsRes] = await Promise.all([
-      client.models.Tip.list({filter: {owner: {contains: foundProfile.userId}}}),
+      client.models.Tip.list({filter: {owner: {contains: foundProfile.userId}, published: {eq: true}}}),
       client.models.Store.list({filter: {owner: {contains: foundProfile.userId}}}),
       client.models.Comment.list({filter: {owner: {contains: foundProfile.userId}, deleted: {ne: true}}})
     ])
     tips.value = tipsRes.data
     stores.value = storesRes.data
     comments.value = commentsRes.data
+    void enrichComments(commentsRes.data)
   } catch (error) {
     console.error('Failed to load public profile:', error)
     loadError.value = t('publicProfile.loadFailed')
@@ -126,12 +157,16 @@ watch(routeUsername, () => { void loadPublicProfile() }, {immediate: true})
             <v-skeleton-loader v-for="i in 2" :key="`comment-sk-${i}`" class="mb-3" type="article"/>
           </template>
           <template v-else-if="comments.length">
-            <v-card v-for="comment in comments" :key="comment.id" class="mb-3" rounded="xl" variant="tonal">
+            <v-card v-for="comment in comments" :key="comment.id"
+                    :to="commentContextMap[comment.id]?.route"
+                    class="mb-3" rounded="xl" variant="tonal">
               <v-card-text class="pb-2">
-                <div class="text-caption text-medium-emphasis mb-1">
+                <div v-if="commentContextMap[comment.id]" class="text-caption text-medium-emphasis mb-1">
                   {{ t('publicProfile.commentOn') }}
-                  <router-link v-if="comment.storeId" :to="`/stores/${comment.storeId}`" class="text-primary text-decoration-none font-weight-medium">
-                    {{ t('publicProfile.aStore') }}
+                  <router-link :to="commentContextMap[comment.id].route"
+                               class="text-primary text-decoration-none font-weight-medium"
+                               @click.stop>
+                    {{ commentContextMap[comment.id].title }}
                   </router-link>
                 </div>
                 <div class="text-body-2">{{ truncate(comment.content, 200) }}</div>

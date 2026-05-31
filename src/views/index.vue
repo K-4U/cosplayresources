@@ -15,12 +15,42 @@ const recentComments = ref<Schema['Comment']['type'][]>([])
 const recentNews = ref<Schema['NewsItem']['type'][]>([])
 const dashboardLoading = ref(false)
 
+type CommentContext = { title: string; route: string }
+const commentContextMap = ref<Record<string, CommentContext>>({})
+
+async function enrichComments(comments: Schema['Comment']['type'][]) {
+  const storeIds = [...new Set(comments.map(c => c.storeId).filter(Boolean) as string[])]
+  const tipIds = [...new Set(comments.map(c => (c as any).tipId).filter(Boolean) as string[])]
+  const newsIds = [...new Set(comments.map(c => c.newsItemId).filter(Boolean) as string[])]
+
+  const [storeResults, tipResults, newsResults] = await Promise.all([
+    Promise.all(storeIds.map(id => client.models.Store.get({id}).catch(() => null))),
+    Promise.all(tipIds.map(id => (client.models.Tip as any).get({id}).catch(() => null))),
+    Promise.all(newsIds.map(id => (client.models.NewsItem as any).get({id}).catch(() => null))),
+  ])
+
+  const map: Record<string, CommentContext> = {}
+  for (const c of comments) {
+    if (c.storeId) {
+      const store = storeResults[storeIds.indexOf(c.storeId)]?.data
+      map[c.id] = {title: store?.name ?? t('home.dashboard.onAStore'), route: `/stores/${c.storeId}`}
+    } else if ((c as any).tipId) {
+      const tip = tipResults[tipIds.indexOf((c as any).tipId)]?.data
+      map[c.id] = {title: tip?.title ?? t('home.dashboard.onATip'), route: `/tips/${(c as any).tipId}`}
+    } else if (c.newsItemId) {
+      const news = newsResults[newsIds.indexOf(c.newsItemId)]?.data
+      map[c.id] = {title: news?.title ?? t('home.dashboard.onNews'), route: `/news/${c.newsItemId}`}
+    }
+  }
+  commentContextMap.value = map
+}
+
 async function loadDashboard() {
   dashboardLoading.value = true
   try {
     const [storesRes, tipsRes, commentsRes, newsRes] = await Promise.all([
       client.models.Store.list(),
-      client.models.Tip.list(),
+      client.models.Tip.list({filter: {published: {eq: true}}}),
       client.models.Comment.list(),
       client.models.NewsItem.list({filter: {published: {eq: true}}}),
     ])
@@ -30,6 +60,7 @@ async function loadDashboard() {
     recentTips.value = [...tipsRes.data].sort(byDate).slice(0, 5)
     recentComments.value = [...commentsRes.data].sort(byDate).slice(0, 5)
     recentNews.value = [...newsRes.data].sort(byDate).slice(0, 5)
+    await enrichComments(recentComments.value)
   } finally {
     dashboardLoading.value = false
   }
@@ -142,8 +173,7 @@ onMounted(() => {
                   <v-list-item
                       v-for="comment in recentComments"
                       :key="comment.id"
-                      :subtitle="comment.storeId ? t('home.dashboard.onAStore') : comment.newsItemId ? t('home.dashboard.onNews') : undefined"
-                      :to="comment.storeId ? `/stores/${comment.storeId}` : comment.newsItemId ? `/news/${comment.newsItemId}` : undefined"
+                      :to="commentContextMap[comment.id]?.route"
                       class="px-2 mb-1"
                       rounded="lg"
                   >
@@ -154,6 +184,12 @@ onMounted(() => {
                       <span class="text-body-2">{{
                           comment.content ? comment.content.slice(0, 80) + (comment.content.length > 80 ? '…' : '') : ''
                         }}</span>
+                    </template>
+                    <template v-if="commentContextMap[comment.id]" #subtitle>
+                      <span class="text-caption text-medium-emphasis">
+                        {{ t('home.dashboard.commentOn') }}
+                        <span class="text-primary font-weight-medium">{{ commentContextMap[comment.id].title }}</span>
+                      </span>
                     </template>
                   </v-list-item>
                 </v-list>

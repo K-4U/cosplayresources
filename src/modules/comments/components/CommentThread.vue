@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {computed, inject, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
 import type {Schema} from '../../../../amplify/data/resource'
 import UserAvatar from '../../auth/components/UserAvatar.vue'
 import MarkdownRenderer from '../../../components/ui/MarkdownRenderer.vue'
@@ -10,6 +11,15 @@ import {useData} from '../../../composables/useData'
 import {useAuditLog} from '../../../composables/useAuditLog'
 import {useToastStore} from '../../../stores/toast'
 import {useProfileCache} from '../../../composables/useProfileCache'
+
+const {t} = useI18n()
+
+const COMMENT_TYPE_META: Record<string, { icon: string; color: string; labelKey: string }> = {
+  general: {icon: 'mdi:comment-outline', color: 'default', labelKey: 'comments.typeGeneral'},
+  question: {icon: 'mdi:help-circle-outline', color: 'info', labelKey: 'comments.typeQuestion'},
+  suggestion: {icon: 'mdi:lightbulb-outline', color: 'success', labelKey: 'comments.typeSuggestion'},
+  warning: {icon: 'mdi:alert-outline', color: 'warning', labelKey: 'comments.typeWarning'},
+}
 
 export type CommentWithMeta = Schema['Comment']['type'] & {
   replies: CommentWithMeta[]
@@ -175,6 +185,15 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
           >
             {{ authorLabel }}
           </component>
+          <v-chip
+              v-if="comment.commentType && COMMENT_TYPE_META[comment.commentType]"
+              :color="COMMENT_TYPE_META[comment.commentType].color"
+              :prepend-icon="COMMENT_TYPE_META[comment.commentType].icon"
+              size="x-small"
+              variant="tonal"
+          >
+            {{ t(COMMENT_TYPE_META[comment.commentType].labelKey) }}
+          </v-chip>
         </template>
         <span class="text-caption text-medium-emphasis" style="margin-left: auto; white-space: nowrap">
           {{ formatDate(comment.createdAt) }}

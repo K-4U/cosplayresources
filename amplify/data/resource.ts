@@ -133,6 +133,14 @@ const schema = a.schema({
     allow.group('Admin'),
   ]),
 
+  TipFavourite: a.model({
+    tipId: a.id().required(),
+    owner: a.string(),
+  }).authorization(allow => [
+    allow.owner().identityClaim('sub'),
+    allow.group('Admin'),
+  ]),
+
   MaterialMapping: a.model({
     materialName: a.string().required(),
     tagId: a.id(),

@@ -1,0 +1,116 @@
+<script lang="ts" setup>
+import {onMounted, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useData} from '../../../composables/useData'
+import {useAuth} from '../../auth/composables/useAuth'
+import {useToastStore} from '../../../stores/toast'
+
+const props = defineProps<{ tipId: string; compact?: boolean }>()
+
+const {t} = useI18n()
+const client = useData()
+const toast = useToastStore()
+const {user} = useAuth()
+
+const isFavourited = ref(false)
+const favouriteId = ref<string | null>(null)
+const loading = ref(false)
+const submitting = ref(false)
+
+async function loadFavourite() {
+  if (!user.value?.userId) {
+    isFavourited.value = false
+    favouriteId.value = null
+    return
+  }
+  loading.value = true
+  try {
+    // Always include explicit owner filter — admins bypass owner-auth and would
+    // otherwise see all users' favourites for this tip.
+    const {data} = await (client.models.TipFavourite as any).list({
+      filter: {tipId: {eq: props.tipId}, owner: {eq: user.value.userId}},
+      authMode: 'userPool',
+    })
+    const existing = (data ?? [])[0] ?? null
+    favouriteId.value = existing?.id ?? null
+    isFavourited.value = !!existing
+  } catch {
+    isFavourited.value = false
+    favouriteId.value = null
+  } finally {
+    loading.value = false
+  }
+}
+
+async function toggleFavourite() {
+  if (!user.value?.userId || submitting.value) return
+  submitting.value = true
+  try {
+    if (favouriteId.value) {
+      await (client.models.TipFavourite as any).delete({id: favouriteId.value}, {authMode: 'userPool'})
+      favouriteId.value = null
+      isFavourited.value = false
+    } else {
+      // Guard against duplicates if clicked quickly
+      const {data: check} = await (client.models.TipFavourite as any).list({
+        filter: {tipId: {eq: props.tipId}, owner: {eq: user.value.userId}},
+        authMode: 'userPool',
+      })
+      if (check?.length) {
+        favouriteId.value = check[0].id
+        isFavourited.value = true
+        return
+      }
+      const {data} = await (client.models.TipFavourite as any).create(
+          {tipId: props.tipId},
+          {authMode: 'userPool'},
+      )
+      favouriteId.value = (data as any)?.id ?? null
+      isFavourited.value = !!data
+    }
+  } catch (error: any) {
+    console.error(error)
+    toast.error(error?.message ?? t('common.error'))
+  } finally {
+    submitting.value = false
+  }
+}
+
+watch([() => props.tipId, () => user.value?.userId], loadFavourite)
+onMounted(loadFavourite)
+</script>
+
+<template>
+  <!-- Compact: icon-only, for embedding in card headers -->
+  <v-btn
+      v-if="props.compact"
+      :color="isFavourited ? 'error' : undefined"
+      :disabled="!user"
+      :loading="loading || submitting"
+      :variant="isFavourited ? 'flat' : 'text'"
+      icon
+      rounded="lg"
+      size="small"
+      @click="toggleFavourite"
+  >
+    <v-icon>{{ isFavourited ? 'mdi:heart' : 'mdi:heart-outline' }}</v-icon>
+  </v-btn>
+
+  <!-- Full: labelled button for the bottom actions row -->
+  <v-btn
+      v-else
+      :color="isFavourited ? 'error' : undefined"
+      :disabled="!user"
+      :loading="loading || submitting"
+      :variant="isFavourited ? 'flat' : 'tonal'"
+      class="text-none font-weight-bold flex-grow-1"
+      rounded="xl"
+      size="large"
+      @click="toggleFavourite"
+  >
+    <template #prepend>
+      <v-icon>{{ isFavourited ? 'mdi:heart' : 'mdi:heart-outline' }}</v-icon>
+    </template>
+    {{ isFavourited ? t('tips.unfavourite') : t('tips.favourite') }}
+  </v-btn>
+</template>

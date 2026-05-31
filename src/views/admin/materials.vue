@@ -13,6 +13,7 @@ const toast = useToastStore()
 
 const mappings = ref<Schema['MaterialMapping']['type'][]>([])
 const storeTags = ref<Schema['StoreTag']['type'][]>([])
+const unmappedMaterials = ref<string[]>([])
 const loading = ref(false)
 const saving = ref(false)
 const deletingId = ref<string | null>(null)
@@ -33,16 +34,52 @@ const storeTagById = computed(() => storeTags.value.reduce<Record<string, Schema
 async function loadData() {
   loading.value = true
   try {
-    const [{data: mappingData}, {data: storeTagData}] = await Promise.all([
-      client.models.MaterialMapping.list({}),
-      client.models.StoreTag.list({}),
-    ])
+    // Paginate ALL MaterialMapping records to avoid missing mappings in cross-reference
+    const allMappings: Schema['MaterialMapping']['type'][] = []
+    let mappingToken: string | undefined = undefined
+    do {
+      const mappingResult: any = await client.models.MaterialMapping.list({limit: 100, nextToken: mappingToken} as any)
+      allMappings.push(...(mappingResult.data ?? []))
+      mappingToken = mappingResult.nextToken ?? undefined
+    } while (mappingToken)
 
-    mappings.value = mappingData.slice().sort((a: Schema['MaterialMapping']['type'], b: Schema['MaterialMapping']['type']) => a.materialName.localeCompare(b.materialName))
-    storeTags.value = storeTagData.slice().sort((a: Schema['StoreTag']['type'], b: Schema['StoreTag']['type']) => a.name.localeCompare(b.name))
+    const {data: storeTagData} = await client.models.StoreTag.list({})
+
+    mappings.value = allMappings.sort((a, b) => a.materialName.localeCompare(b.materialName))
+    storeTags.value = (storeTagData ?? []).slice().sort((a, b) => a.name.localeCompare(b.name))
+
+    await loadUnmappedMaterials()
   } finally {
     loading.value = false
   }
+}
+
+async function loadUnmappedMaterials() {
+  // Paginate through all tips, collect every unique material name
+  const materialMap = new Map<string, string>() // lowercase → original casing
+  let nextTipToken: string | undefined = undefined
+  do {
+    const tipResult: any = await client.models.Tip.list({limit: 100, nextToken: nextTipToken} as any)
+    for (const tip of tipResult.data ?? []) {
+      for (const m of (tip as any).requiredMaterials ?? []) {
+        if (m?.trim()) {
+          const lower = m.trim().toLowerCase()
+          if (!materialMap.has(lower)) materialMap.set(lower, m.trim())
+        }
+      }
+    }
+    nextTipToken = tipResult.nextToken ?? undefined
+  } while (nextTipToken)
+
+  const mappedNames = new Set(mappings.value.map(m => m.materialName.toLowerCase()))
+  unmappedMaterials.value = [...materialMap.entries()]
+      .filter(([lower]) => !mappedNames.has(lower))
+      .map(([, original]) => original)
+      .sort()
+}
+
+function prefillMaterial(name: string) {
+  newMaterialName.value = name
 }
 
 async function addMapping() {
@@ -126,6 +163,24 @@ onMounted(loadData)
             </v-btn>
           </v-col>
         </v-row>
+      </v-card-text>
+    </v-card>
+
+    <v-card v-if="unmappedMaterials.length > 0" class="glass-card mb-6" elevation="0">
+      <v-card-title>{{ t('admin.materials.unmapped') }}</v-card-title>
+      <v-card-text>
+        <p class="text-body-2 text-medium-emphasis mb-3">{{ t('admin.materials.unmappedDescription') }}</p>
+        <div class="d-flex flex-wrap ga-2">
+          <v-chip
+              v-for="material in unmappedMaterials"
+              :key="material"
+              color="warning"
+              variant="outlined"
+              @click="prefillMaterial(material)"
+          >
+            {{ material }}
+          </v-chip>
+        </div>
       </v-card-text>
     </v-card>
 

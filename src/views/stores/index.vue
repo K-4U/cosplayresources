@@ -9,8 +9,8 @@ import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
 import ViewModeToggle from '../../components/ui/ViewModeToggle.vue'
 import EmptyState from '../../components/feedback/EmptyState.vue'
 import CenteredSpinner from '../../components/feedback/CenteredSpinner.vue'
-import StoreGridView from '../../modules/resources/components/StoreGridView.vue'
-import StoreListView from '../../modules/resources/components/StoreListView.vue'
+import StoreGridView from '../../modules/stores/components/StoreGridView.vue'
+import StoreListView from '../../modules/stores/components/StoreListView.vue'
 
 type SortKey = 'default' | 'name-asc' | 'name-desc' | 'votes-desc' | 'votes-asc'
 

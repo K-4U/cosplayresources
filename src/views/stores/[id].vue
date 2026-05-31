@@ -1,25 +1,20 @@
 <script setup lang="ts">
-import {computed, onMounted, provide, ref} from 'vue'
+import {computed, onMounted, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import type {Schema} from '../../../amplify/data/resource.ts'
 import {useAuth} from '../../modules/auth/composables/useAuth'
 import {useToastStore} from '../../stores/toast'
 import {useData} from '../../composables/useData'
-import {useAuditLog} from '../../composables/useAuditLog'
 import {useI18n} from 'vue-i18n'
 import {getAssetUrl} from '../../utils/assetUrl'
 import {useProfileCache} from '../../composables/useProfileCache'
 import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
 import CenteredSpinner from '../../components/feedback/CenteredSpinner.vue'
 import ConfirmDialog from '../../components/ui/ConfirmDialog.vue'
-import EmptyState from '../../components/feedback/EmptyState.vue'
-import CommentEditor from '../../modules/resources/components/CommentEditor.vue'
-import type {CommentWithMeta} from '../../modules/resources/components/CommentThread.vue'
-import CommentThread from '../../modules/resources/components/CommentThread.vue'
+import CommentSection from '../../modules/comments/components/CommentSection.vue'
 
 const {t} = useI18n()
 const client = useData()
-const audit = useAuditLog()
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
@@ -29,24 +24,9 @@ const storeId = (route.params as any).id as string
 const store = ref<Schema['Store']['type'] | null>(null)
 const storeOwnerId = computed(() => store.value?.owner ?? null)
 const {profile: storeOwnerProfile} = useProfileCache(storeOwnerId)
-const commentRoots = ref<CommentWithMeta[]>([])
 const votes = ref<Schema['Vote']['type'][]>([])
 const myVote = ref<Schema['Vote']['type'] | null>(null)
 const loading = ref(true)
-const submittingTop = ref(false)
-const submittingReply = ref(false)
-const activeReplyId = ref<string | null>(null)
-const activeReplyContent = ref('')
-const totalComments = ref(0)
-
-provide('submitReply', submitReply)
-provide('activeReplyId', activeReplyId)
-provide('activeReplyContent', activeReplyContent)
-provide('submittingReply', submittingReply)
-provide('onCommentDeleted', (id: string) => {
-  removeFromTree(commentRoots.value, id)
-  totalComments.value = Math.max(0, totalComments.value - 1)
-})
 
 const breadcrumbs = ref([
   {title: t('breadcrumbs.home'), to: '/'},
@@ -58,51 +38,12 @@ const voteCount = computed(() =>
     votes.value.reduce((acc: number, v: Schema['Vote']['type']) => acc + (v.value || 0), 0)
 )
 
-async function loadAllComments(): Promise<Schema['Comment']['type'][]> {
-  const all: Schema['Comment']['type'][] = []
-  let token: string | null | undefined = undefined
-  do {
-    const opts: Record<string, unknown> = {filter: {storeId: {eq: storeId}}}
-    if (token) opts.nextToken = token
-    const {data, nextToken} = await client.models.Comment.list(opts as any)
-    all.push(...data)
-    token = nextToken
-  } while (token)
-  return all
-}
-
-function buildTree(flat: CommentWithMeta[]): CommentWithMeta[] {
-  const map = new Map<string, CommentWithMeta>()
-  flat.forEach(c => map.set(c.id, {...c, replies: []}))
-
-  const roots: CommentWithMeta[] = []
-  map.forEach(c => {
-    if (c.parentCommentId && map.has(c.parentCommentId)) {
-      map.get(c.parentCommentId)!.replies.push(c)
-    } else {
-      roots.push(c)
-    }
-  })
-
-  // Roots: newest first; replies: oldest first (chronological thread order)
-  roots.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-  map.forEach(c => c.replies.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()))
-
-  return roots
-}
-
 async function fetchData() {
   loading.value = true
   try {
     const res = await client.models.Store.get({id: storeId})
     store.value = res.data
     if (store.value?.name) breadcrumbs.value[2].title = store.value.name
-
-    const rawComments = await loadAllComments()
-    totalComments.value = rawComments.length
-
-    const withMeta: CommentWithMeta[] = rawComments.map(c => ({...c, replies: []}))
-    commentRoots.value = buildTree(withMeta)
 
     const {data: vts} = await client.models.Vote.list({filter: {storeId: {eq: storeId}}})
     votes.value = vts
@@ -135,89 +76,6 @@ async function deleteStore() {
 
 const isOwner = (ownerId?: string | null) => user.value && ownerId === user.value.userId
 const canEdit = (ownerId?: string | null) => isAdmin.value || isOwner(ownerId)
-
-async function addTopComment(content: string) {
-  if (!user.value) { toast.error(t('auth.loginRequired')); return }
-  submittingTop.value = true
-  try {
-    const {data} = await client.models.Comment.create({content, storeId}, {authMode: 'userPool'})
-    if (data) {
-      const withMeta: CommentWithMeta = {
-        ...data,
-        replies: [],
-      }
-      commentRoots.value.unshift(withMeta)
-      totalComments.value++
-      await audit.log({
-        entityType: 'Comment',
-        entityId: data.id,
-        entityLabel: store.value?.name,
-        action: 'create',
-        newValue: content.slice(0, 500)
-      })
-    }
-    toast.success(t('comments.postSuccess'))
-  } catch (err: any) {
-    console.error(err)
-    toast.error(t('comments.postFailed') + ': ' + (err.message || ''))
-  } finally {
-    submittingTop.value = false
-  }
-}
-
-async function submitReply(parentId: string, content: string) {
-  if (!user.value) { toast.error(t('auth.loginRequired')); return }
-  submittingReply.value = true
-  try {
-    const {data} = await client.models.Comment.create({
-      content,
-      storeId,
-      parentCommentId: parentId,
-    }, {authMode: 'userPool'})
-    if (data) {
-      // Insert reply in-place into the tree
-      const reply: CommentWithMeta = {
-        ...data,
-        replies: [],
-      }
-      insertReplyInTree(commentRoots.value, parentId, reply)
-      totalComments.value++
-      await audit.log({
-        entityType: 'Comment',
-        entityId: data.id,
-        entityLabel: store.value?.name,
-        action: 'create',
-        newValue: content.slice(0, 500)
-      })
-    }
-    toast.success(t('comments.postSuccess'))
-  } catch (err: any) {
-    console.error(err)
-    toast.error(t('comments.postFailed') + ': ' + (err.message || ''))
-  } finally {
-    submittingReply.value = false
-  }
-}
-
-function removeFromTree(nodes: CommentWithMeta[], id: string): boolean {
-  const idx = nodes.findIndex(n => n.id === id)
-  if (idx !== -1) {
-    nodes.splice(idx, 1);
-    return true
-  }
-  return nodes.some(n => removeFromTree(n.replies, id))
-}
-
-function insertReplyInTree(nodes: CommentWithMeta[], parentId: string, reply: CommentWithMeta): boolean {
-  for (const node of nodes) {
-    if (node.id === parentId) {
-      node.replies.push(reply)
-      return true
-    }
-    if (insertReplyInTree(node.replies, parentId, reply)) return true
-  }
-  return false
-}
 
 async function vote(value: number) {
   if (!user.value) { toast.error(t('auth.loginRequired')); return }
@@ -378,37 +236,13 @@ onMounted(fetchData)
             </div>
           </v-card>
 
-          <!-- Comments card -->
-          <v-card class="glass-card" elevation="0">
-            <v-card-title class="pa-8 pb-4 text-h5 font-weight-bold">
-              {{ t('comments.title') }} ({{ totalComments }})
-            </v-card-title>
-            <v-card-text class="pa-8 pt-0">
-              <!-- Top-level comment editor — only for logged-in users -->
-              <template v-if="user">
-                <CommentEditor
-                    :loading="submittingTop"
-                    class="mb-6"
-                    @submit="addTopComment"
-                />
-              </template>
-              <div v-else class="text-medium-emphasis text-body-2 mb-6">
-                <router-link class="text-primary font-weight-bold text-decoration-none" to="/login">
-                  {{ t('auth.loginToComment') }}
-                </router-link>
-              </div>
-
-              <div class="d-flex flex-column gap-4 mt-4">
-                <CommentThread
-                    v-for="root in commentRoots"
-                    :key="root.id"
-                    :comment="root"
-                />
-                <EmptyState v-if="commentRoots.length === 0" :title="t('comments.noComments')"
-                            icon="mdi:comment-off-outline"/>
-              </div>
-            </v-card-text>
-          </v-card>
+          <!-- Comments -->
+          <CommentSection
+              :parent-id="storeId"
+              :parent-label="store?.name ?? undefined"
+              enable-audit
+              parent-field="storeId"
+          />
 
         </v-col>
       </v-row>

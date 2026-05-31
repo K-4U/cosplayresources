@@ -13,6 +13,8 @@ const {t} = useI18n()
 
 defineProps<{
   tips: Tip[]
+  draft?: boolean
+  favouriteIds?: Set<string>
 }>()
 
 function timeLabel(v: string) {
@@ -37,14 +39,22 @@ function budgetLabel(v: string) {
 
 <template>
   <div class="d-flex flex-column ga-3">
-    <v-card v-for="tip in tips" :key="tip.id" :to="`/tips/${tip.id}`" class="glass-card tip-list-item" elevation="0"
-            variant="flat">
+    <v-card v-for="tip in tips" :key="tip.id" :class="['glass-card tip-list-item', {'tip-draft': draft, 'tip-favourite': favouriteIds?.has(tip.id)}]"
+            :to="`/tips/${tip.id}`"
+            elevation="0" variant="flat">
       <div class="d-flex align-start pa-5 ga-4">
-        <div class="tip-icon-circle flex-shrink-0">
-          <v-icon color="primary" size="24">mdi:lightbulb</v-icon>
+        <div :class="['tip-icon-circle flex-shrink-0', draft ? 'tip-icon-circle--draft' : '']">
+          <v-icon :color="draft ? 'medium-emphasis' : 'primary'" size="24">
+            {{ draft ? 'mdi:pencil-outline' : 'mdi:lightbulb' }}
+          </v-icon>
         </div>
         <div class="flex-grow-1 min-w-0">
-          <div class="text-h6 font-weight-bold mb-2">{{ tip.title }}</div>
+          <div class="d-flex align-center ga-2 mb-1">
+            <span class="text-h6 font-weight-bold">{{ tip.title || $t('tips.draftUntitled') }}</span>
+            <v-chip v-if="draft" color="warning" size="x-small" variant="tonal">{{ $t('tips.draftChip') }}</v-chip>
+            <v-icon v-if="favouriteIds?.has(tip.id)" class="ml-auto flex-shrink-0" color="error" size="16">mdi:heart
+            </v-icon>
+          </div>
           <div class="d-flex flex-wrap align-center ga-2 mb-2">
             <div v-if="tip.skillLevel" class="d-flex ga-0">
               <v-icon v-for="n in 5" :key="n" :color="n <= tip.skillLevel ? 'warning' : 'default'" size="14">
@@ -89,6 +99,23 @@ function budgetLabel(v: string) {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.tip-draft {
+  opacity: 0.8;
+  border: 1.5px dashed rgba(var(--v-theme-warning), 0.5) !important;
+}
+
+.tip-draft:hover {
+  opacity: 1;
+}
+
+.tip-favourite {
+  border: 1.5px solid rgba(var(--v-theme-error), 0.35) !important;
+}
+
+.tip-icon-circle--draft {
+  background: rgba(var(--v-theme-on-surface), 0.08);
 }
 
 .tip-list-item {
