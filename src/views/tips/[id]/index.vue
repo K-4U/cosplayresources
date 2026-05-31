@@ -158,7 +158,7 @@ onMounted(fetchData)
 
     <template v-else-if="tip">
       <div class="d-flex align-center ga-2 mb-4">
-        <v-btn class="text-none" prepend-icon="mdi:arrow-left" rounded="xl" to="/tips" variant="tonal">
+        <v-btn prepend-icon="mdi:arrow-left" to="/tips" variant="tonal">
           {{ t('tips.backToTips') }}
         </v-btn>
       </div>

@@ -108,10 +108,9 @@ async function handleSignOut() {
       <div class="pa-2">
         <v-btn
             block
-            class="text-none font-weight-bold"
+
             color="error"
             prepend-icon="mdi:logout"
-            rounded="lg"
             variant="tonal"
             @click="handleSignOut"
         >

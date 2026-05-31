@@ -96,12 +96,15 @@ onMounted(async () => {
 </script>
 
 <template>
-  <v-container class="fill-height d-flex align-center justify-center py-8" @keydown.enter="onEnterKey">
-    <div style="width: 100%; max-width: 720px;">
-      <div class="text-center mb-6">
-        <div class="text-h4 font-weight-black"><span class="text-primary">Cosplay</span> Resources</div>
-        <div class="text-body-1 text-medium-emphasis mt-2">{{ t('auth.signup.subtitle') }}</div>
-      </div>
+  <v-container class="fill-height py-8" @keydown.enter="onEnterKey">
+    <v-row align="center" style="width: 100%;">
+      <!-- Signup form -->
+      <v-col cols="12" lg="8">
+        <div style="max-width: 720px; margin: 0 auto;">
+          <div class="text-center mb-6">
+            <div class="text-h4 font-weight-black"><span class="text-primary">Cosplay</span> Resources</div>
+            <div class="text-body-1 text-medium-emphasis mt-2">{{ t('auth.signup.subtitle') }}</div>
+          </div>
 
       <v-stepper v-model="step" class="glass-card" elevation="0" flat>
         <v-stepper-header>
@@ -191,18 +194,15 @@ onMounted(async () => {
         <v-divider/>
 
         <v-card-actions class="pa-6 ga-3">
-          <v-btn v-if="step === 2" class="text-none px-6" rounded="xl" variant="tonal" @click="step -= 1">
+          <v-btn v-if="step === 2" class="px-6" variant="tonal" @click="step -= 1">
             {{ t('auth.signupWizard.back') }}
           </v-btn>
           <v-spacer/>
           <v-btn
               v-if="step === 7"
               :loading="loading"
-              class="text-none font-weight-bold px-10"
+              class="px-10"
               color="primary"
-              rounded="xl"
-              size="large"
-              variant="flat"
               @click="handleFinish(false)"
           >
             {{ t('auth.signup.finishSetup') }}
@@ -211,11 +211,8 @@ onMounted(async () => {
               v-else
               :disabled="!canProceedCurrent"
               :loading="loading"
-              class="text-none font-weight-bold px-10"
+              class="px-10"
               color="primary"
-              rounded="xl"
-              size="large"
-              variant="flat"
               @click="nextStep"
           >
             {{ step === 3 ? t('auth.signup.verifyAndContinue') : t('auth.signupWizard.next') }}
@@ -226,7 +223,7 @@ onMounted(async () => {
       <div v-if="step === 7" class="text-center mt-4">
         <v-btn
             :loading="loading"
-            class="text-none text-medium-emphasis"
+            class="text-medium-emphasis"
             size="small"
             variant="text"
             @click="skipAvatarStep"
@@ -245,6 +242,22 @@ onMounted(async () => {
       <v-alert v-if="error" class="mt-4" rounded="xl" type="error" variant="tonal">
         {{ error }}
       </v-alert>
-    </div>
+        </div>
+      </v-col>
+
+      <!-- Gale character — desktop only -->
+      <v-col class="d-none d-lg-flex align-end justify-center pa-0" cols="4">
+        <img alt="Gale" class="gale-character" src="/gale.png"/>
+      </v-col>
+    </v-row>
   </v-container>
 </template>
+
+<style scoped>
+.gale-character {
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  object-position: bottom center;
+}
+</style>

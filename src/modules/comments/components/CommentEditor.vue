@@ -41,21 +41,18 @@ function handleSubmit() {
       <v-btn
           :disabled="!content.trim()"
           :loading="loading"
-          class="text-none px-5"
+          class="px-5"
           color="primary"
           density="comfortable"
-          rounded="xl"
           size="small"
-          variant="flat"
           @click="handleSubmit"
       >
         {{ submitLabel ?? 'Post Comment' }}
       </v-btn>
       <v-btn
           v-if="showCancel"
-          class="text-none"
+
           density="comfortable"
-          rounded="xl"
           size="small"
           variant="text"
           @click="emit('cancel')"

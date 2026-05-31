@@ -400,7 +400,6 @@ onMounted(fetchProfile)
           <v-btn
               :to="`/profile/@${routeUsername}`"
               color="error"
-              rounded="xl"
               size="x-large"
               variant="tonal"
           >
@@ -411,9 +410,7 @@ onMounted(fetchProfile)
               :disabled="loading || uploadingAvatar"
               :loading="saving"
               color="primary"
-              rounded="xl"
               size="x-large"
-              variant="flat"
               @click="saveProfile"
           >
             {{ t('profile.saveChanges') }}

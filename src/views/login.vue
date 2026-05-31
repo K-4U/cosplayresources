@@ -85,12 +85,9 @@ onBeforeUnmount(() => {
                 :disabled="!identifier.trim() || !password"
                 :loading="loading"
                 block
-                class="text-none font-weight-bold"
+
                 color="primary"
-                rounded="xl"
-                size="large"
                 type="submit"
-                variant="flat"
             >
               {{ t('auth.login.signIn') }}
             </v-btn>
@@ -111,9 +108,7 @@ onBeforeUnmount(() => {
                   :loading="socialLoading === provider.amplifyName"
                   :prepend-icon="provider.icon"
                   block
-                  class="text-none"
-                  rounded="xl"
-                  size="large"
+
                   variant="tonal"
                   @click="loginWithProvider(provider.amplifyName)"
               >

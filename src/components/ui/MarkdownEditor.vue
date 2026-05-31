@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed, nextTick, ref} from 'vue'
 import {useTheme} from 'vuetify'
+import {useI18n} from 'vue-i18n'
 import {marked} from 'marked'
 import DOMPurify from 'dompurify'
 
@@ -19,7 +20,9 @@ const emit = defineEmits<{
 }>()
 
 const theme = useTheme()
+const {locale, t} = useI18n()
 const isDark = computed(() => theme.current.value.dark)
+const showLanguageWarning = computed(() => locale.value !== 'en')
 
 type Mode = 'write' | 'preview'
 
@@ -181,18 +184,28 @@ async function handleImageSelection(event: Event) {
       <v-spacer/>
 
       <v-btn-toggle v-model="mode" density="compact" mandatory rounded="pill" variant="outlined">
-        <v-btn size="x-small" value="write">
+        <v-btn class="font-weight-regular text-none" size="x-small" value="write">
           <v-icon size="14" start>mdi:pencil</v-icon>
-          Write
+          {{ t('common.write') }}
         </v-btn>
-        <v-btn size="x-small" value="preview">
+        <v-btn class="font-weight-regular text-none" size="x-small" value="preview">
           <v-icon size="14" start>mdi:eye</v-icon>
-          Preview
+          {{ t('common.preview') }}
         </v-btn>
       </v-btn-toggle>
     </div>
 
     <v-divider/>
+
+    <v-alert
+        v-if="showLanguageWarning"
+        :text="t('common.languageWarning')"
+        class="rounded-0"
+        density="compact"
+        icon="mdi:earth"
+        type="info"
+        variant="tonal"
+    />
 
     <input
         v-if="allowImages"
@@ -215,7 +228,7 @@ async function handleImageSelection(event: Event) {
 
     <div v-if="mode === 'preview'" class="bio-editor__preview">
       <div v-if="previewHtml" class="bio-preview-content" v-html="previewHtml"/>
-      <p v-else class="text-medium-emphasis text-body-2 ma-0">Nothing to preview yet.</p>
+      <p v-else class="text-medium-emphasis text-body-2 ma-0">{{ t('common.previewEmpty') }}</p>
     </div>
   </div>
 </template>

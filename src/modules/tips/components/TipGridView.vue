@@ -69,7 +69,7 @@ function budgetLabel(v: string) {
           <p class="text-medium-emphasis text-body-2 tip-content-clamp">{{ tip.content ?? '' }}</p>
         </v-card-text>
         <v-card-actions class="pa-5 pt-0 mt-auto">
-          <v-btn class="text-none font-weight-bold" color="primary" rounded="lg" size="small" variant="tonal">
+          <v-btn color="primary" size="small" variant="tonal">
             {{ t('tips.readMore') }}
           </v-btn>
         </v-card-actions>

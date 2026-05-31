@@ -1,4 +1,7 @@
 {
+  "common": {
+    "languageWarning": "Schrijf je inhoud alsjeblieft in het Engels, zodat iedereen in onze community het kan begrijpen."
+  },
   "language": {
     "selectLabel": "Taal",
     "selectHint": "Kies je voorkeurstaal",

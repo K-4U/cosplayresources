@@ -104,7 +104,7 @@ onMounted(() => {
             <v-icon color="warning">mdi:newspaper-variant-outline</v-icon>
             <span class="text-h6 font-weight-bold">{{ t('home.dashboard.recentNews') }}</span>
             <v-spacer/>
-            <v-btn append-icon="mdi:arrow-right" class="text-none font-weight-bold px-0" color="warning" to="/news"
+            <v-btn append-icon="mdi:arrow-right" class="px-0" color="warning" to="/news"
                    variant="text">
               {{ t('home.readNews') }}
             </v-btn>
@@ -129,7 +129,7 @@ onMounted(() => {
             <v-btn
                 :to="`/news/${item.id}`"
                 append-icon="mdi:arrow-right"
-                class="text-none font-weight-bold px-0"
+                class="px-0"
                 color="warning"
                 variant="text"
             >{{ t('home.dashboard.readMore') }}
@@ -171,7 +171,7 @@ onMounted(() => {
               <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('home.dashboard.noStores') }}</p>
             </v-card-text>
             <v-card-actions class="px-6 pb-4">
-              <v-btn append-icon="mdi:arrow-right" class="text-none font-weight-bold px-0" color="primary" to="/stores"
+              <v-btn append-icon="mdi:arrow-right" class="px-0" color="primary" to="/stores"
                      variant="text">
                 {{ t('home.exploreStores') }}
               </v-btn>
@@ -210,7 +210,7 @@ onMounted(() => {
               <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('home.dashboard.noTips') }}</p>
             </v-card-text>
             <v-card-actions class="px-6 pb-4">
-              <v-btn append-icon="mdi:arrow-right" class="text-none font-weight-bold px-0" color="secondary" to="/tips"
+              <v-btn append-icon="mdi:arrow-right" class="px-0" color="secondary" to="/tips"
                      variant="text">
                 {{ t('home.getTips') }}
               </v-btn>
@@ -276,12 +276,11 @@ onMounted(() => {
               {{ t('home.heroSubtitle') }}
             </p>
             <div class="d-flex justify-center flex-wrap gap-4 animate-fade-in-delay-2">
-              <v-btn class="text-none font-weight-bold mb-2 px-8" color="primary" elevation="8" rounded="xl"
-                     size="large"
+              <v-btn class="mb-2 px-8" color="primary"
                      to="/stores">
                 {{ t('home.exploreStores') }}
               </v-btn>
-              <v-btn class="text-none font-weight-bold ml-sm-4 mb-2 px-8" rounded="xl" size="large" to="/tips"
+              <v-btn class="ml-sm-4 mb-2 px-8" to="/tips"
                      variant="outlined">
                 {{ t('home.getTips') }}
               </v-btn>
@@ -300,7 +299,7 @@ onMounted(() => {
               <h2 class="text-h5 font-weight-bold mb-3">{{ t('home.featureStoresTitle') }}</h2>
               <p class="text-medium-emphasis mb-4">{{ t('home.featureStoresDesc') }}</p>
               <v-spacer/>
-              <v-btn append-icon="mdi:arrow-right" class="px-0 text-none font-weight-bold" color="primary" to="/stores"
+              <v-btn append-icon="mdi:arrow-right" class="px-0" color="primary" to="/stores"
                      variant="text">
                 {{ t('home.featureStoresCta') }}
               </v-btn>
@@ -314,7 +313,7 @@ onMounted(() => {
               <h2 class="text-h5 font-weight-bold mb-3">{{ t('home.featureTipsTitle') }}</h2>
               <p class="text-medium-emphasis mb-4">{{ t('home.featureTipsDesc') }}</p>
               <v-spacer/>
-              <v-btn append-icon="mdi:arrow-right" class="px-0 text-none font-weight-bold" color="secondary" to="/tips"
+              <v-btn append-icon="mdi:arrow-right" class="px-0" color="secondary" to="/tips"
                      variant="text">
                 {{ t('home.featureTipsCta') }}
               </v-btn>
@@ -328,7 +327,7 @@ onMounted(() => {
               <h2 class="text-h5 font-weight-bold mb-3">{{ t('home.featureNewsTitle') }}</h2>
               <p class="text-medium-emphasis mb-4">{{ t('home.featureNewsDesc') }}</p>
               <v-spacer/>
-              <v-btn append-icon="mdi:arrow-right" class="px-0 text-none font-weight-bold" color="warning" to="/news"
+              <v-btn append-icon="mdi:arrow-right" class="px-0" color="warning" to="/news"
                      variant="text">
                 {{ t('home.featureNewsCta') }}
               </v-btn>
@@ -342,7 +341,7 @@ onMounted(() => {
               <h2 class="text-h5 font-weight-bold mb-3">{{ t('home.featureCommunityTitle') }}</h2>
               <p class="text-medium-emphasis mb-4">{{ t('home.featureCommunityDesc') }}</p>
               <v-spacer/>
-              <v-btn append-icon="mdi:arrow-right" class="px-0 text-none font-weight-bold" color="success"
+              <v-btn append-icon="mdi:arrow-right" class="px-0" color="success"
                      variant="text">
                 {{ t('home.featureCommunityCta') }}
               </v-btn>

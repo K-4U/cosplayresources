@@ -220,8 +220,6 @@ onMounted(() => {
         icon="mdi:plus"
         location="bottom end"
         position="fixed"
-        rounded="xl"
-        size="large"
         style="margin: 1.5rem"
         to="/stores/add"
     />

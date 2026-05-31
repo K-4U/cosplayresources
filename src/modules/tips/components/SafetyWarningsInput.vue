@@ -11,12 +11,12 @@ const {t} = useI18n()
 const otherPrefix = 'other:'
 
 const presets = computed(() => [
-  {value: 'respirator_required', label: t('tips.safetyRespirator')},
-  {value: 'well_ventilated', label: t('tips.safetyVentilated')},
-  {value: 'skin_irritant', label: t('tips.safetySkinIrritant')},
-  {value: 'fire_hazard', label: t('tips.safetyFireHazard')},
-  {value: 'eye_skin_protection', label: t('tips.safetyEyeSkin')},
-  {value: 'sharp_tools', label: t('tips.safetySharpTools')},
+  {value: 'respirator_required', label: t('tips.safetyRespirator'), icon: 'mdi:face-mask'},
+  {value: 'well_ventilated', label: t('tips.safetyVentilated'), icon: 'mdi:weather-windy'},
+  {value: 'skin_irritant', label: t('tips.safetySkinIrritant'), icon: 'mdi:alert-decagram-outline'},
+  {value: 'fire_hazard', label: t('tips.safetyFireHazard'), icon: 'mdi:fire'},
+  {value: 'eye_skin_protection', label: t('tips.safetyEyeSkin'), icon: 'mdi:glasses'},
+  {value: 'sharp_tools', label: t('tips.safetySharpTools'), icon: 'mdi:content-cut'},
 ])
 
 const otherEntry = computed(() => props.modelValue.find(value => value.startsWith(otherPrefix)) ?? '')
@@ -50,32 +50,53 @@ function updateOtherText(value: string) {
 <template>
   <div>
     <div class="text-caption text-medium-emphasis mb-2">{{ t('tips.fieldSafetyWarnings') }}</div>
-    <v-row>
+    <v-row dense>
       <v-col v-for="preset in presets" :key="preset.value" cols="12" md="6">
-        <v-checkbox
-            :label="preset.label"
-            :model-value="modelValue.includes(preset.value)"
-            density="compact"
-            hide-details
-            @update:model-value="updatePreset(preset.value, Boolean($event))"
-        />
+        <v-sheet class="d-flex align-center px-4 py-3 rounded-lg glass-row" elevation="0">
+          <v-icon
+              :color="modelValue.includes(preset.value) ? 'warning' : 'medium-emphasis'"
+              class="me-4"
+              size="24"
+          >{{ preset.icon }}
+          </v-icon>
+          <span class="text-body-2 flex-grow-1">{{ preset.label }}</span>
+          <v-switch
+              :model-value="modelValue.includes(preset.value)"
+              color="warning"
+              density="compact"
+              hide-details
+              @update:model-value="updatePreset(preset.value, Boolean($event))"
+          />
+        </v-sheet>
       </v-col>
+
       <v-col cols="12" md="6">
-        <v-checkbox
-            :label="t('common.other')"
-            :model-value="otherChecked"
-            density="compact"
-            hide-details
-            @update:model-value="updateOther(Boolean($event))"
-        />
-        <v-text-field
-            v-if="otherChecked"
-            :model-value="otherText"
-            class="mt-2"
-            hide-details="auto"
-            variant="outlined"
-            @update:model-value="updateOtherText(String($event ?? ''))"
-        />
+        <v-sheet class="px-4 py-3 rounded-lg glass-row" elevation="0">
+          <div class="d-flex align-center">
+            <v-icon
+                :color="otherChecked ? 'warning' : 'medium-emphasis'"
+                class="me-4"
+                size="24"
+            >mdi:dots-horizontal-circle-outline
+            </v-icon>
+            <span class="text-body-2 flex-grow-1">{{ t('common.other') }}</span>
+            <v-switch
+                :model-value="otherChecked"
+                color="warning"
+                density="compact"
+                hide-details
+                @update:model-value="updateOther(Boolean($event))"
+            />
+          </div>
+          <v-text-field
+              v-if="otherChecked"
+              :model-value="otherText"
+              class="mt-2"
+              hide-details="auto"
+              variant="outlined"
+              @update:model-value="updateOtherText(String($event ?? ''))"
+          />
+        </v-sheet>
       </v-col>
     </v-row>
   </div>

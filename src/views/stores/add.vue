@@ -178,8 +178,8 @@ onMounted(fetchTags)
 <template>
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
-    <v-row justify="center">
-      <v-col cols="12" md="8">
+    <v-row align="stretch">
+      <v-col cols="12" lg="8">
         <v-card class="glass-card" elevation="0">
           <v-card-title class="text-h4 pa-6 pb-2">{{ t('stores.addTitle') }}</v-card-title>
 
@@ -227,10 +227,9 @@ onMounted(fetchTags)
                     {{ t('stores.urlUnreachableText') }}
                     <div class="mt-3">
                       <v-btn
-                          class="text-none"
+
                           color="warning"
                           size="small"
-                          variant="flat"
                           @click="continueWithoutMetadata"
                       >
                         {{ t('stores.continueAnyway') }}
@@ -299,9 +298,9 @@ onMounted(fetchTags)
               <template #prev>
                 <v-btn
                     v-if="step === 1"
-                    class="text-none"
+                    :disabled="false"
+                   
                     color="error"
-                    size="large"
                     to="/stores"
                     variant="tonal"
                 >
@@ -309,9 +308,8 @@ onMounted(fetchTags)
                 </v-btn>
                 <v-btn
                     v-else
-                    class="text-none"
+
                     prepend-icon="mdi:arrow-left"
-                    size="large"
                     variant="tonal"
                     @click="step = 1"
                 >
@@ -322,12 +320,9 @@ onMounted(fetchTags)
                 <v-btn
                     v-if="step === 1"
                     :loading="fetchLoading"
-                    class="text-none font-weight-bold"
+
                     color="primary"
                     prepend-icon="mdi:magnify"
-                    rounded="xl"
-                    size="large"
-                    variant="flat"
                     @click="fetchMetadata"
                 >
                   {{ t('stores.fetchInfo') }}
@@ -336,12 +331,9 @@ onMounted(fetchTags)
                     v-else
                     :disabled="false"
                     :loading="submitLoading"
-                    class="text-none font-weight-bold"
+
                     color="primary"
                     prepend-icon="mdi:store-plus"
-                    rounded="xl"
-                    size="large"
-                    variant="flat"
                     @click="handleSubmit"
                 >
                   {{ t('stores.saveStore') }}
@@ -351,11 +343,21 @@ onMounted(fetchTags)
           </v-stepper>
         </v-card>
       </v-col>
+      <v-col class="d-none d-lg-flex align-end justify-center pa-0" cols="4">
+        <img alt="Gale" class="gale-character" src="/gale.png"/>
+      </v-col>
     </v-row>
   </v-container>
 </template>
 
 <style scoped>
+.gale-character {
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
 .url-preview-bar {
   background: rgba(var(--v-theme-primary), 0.06);
   border: 1px solid rgba(var(--v-theme-primary), 0.12);

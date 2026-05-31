@@ -89,7 +89,6 @@ onMounted(loadFavourite)
       :loading="loading || submitting"
       :variant="isFavourited ? 'flat' : 'text'"
       icon
-      rounded="lg"
       size="small"
       @click="toggleFavourite"
   >
@@ -103,9 +102,7 @@ onMounted(loadFavourite)
       :disabled="!user"
       :loading="loading || submitting"
       :variant="isFavourited ? 'flat' : 'tonal'"
-      class="text-none font-weight-bold flex-grow-1"
-      rounded="xl"
-      size="large"
+      class="flex-grow-1"
       @click="toggleFavourite"
   >
     <template #prepend>

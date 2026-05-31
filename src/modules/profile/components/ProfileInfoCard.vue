@@ -37,7 +37,6 @@ const usernameLabel = computed(() => username.value ? `@${username.value}` : '')
             class="mt-4"
             color="primary"
             prepend-icon="mdi:pencil"
-            rounded="xl"
             variant="tonal"
         >
           {{ $t('publicProfile.editProfile') }}

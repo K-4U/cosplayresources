@@ -79,10 +79,9 @@ onMounted(loadNews)
     <div class="d-flex align-center justify-space-between flex-wrap ga-3 mb-6">
       <h1 class="text-h4 font-weight-black">{{ t('admin.news.title') }}</h1>
       <v-btn
-          class="text-none"
+
           color="primary"
           prepend-icon="mdi:plus"
-          rounded="xl"
           to="/admin/news/add"
       >
         {{ t('news.addTitle') }}
@@ -120,9 +119,8 @@ onMounted(loadNews)
             <div class="d-flex justify-end ga-2 py-2">
               <v-btn
                   :to="`/admin/news/${item.id}`"
-                  class="text-none"
+
                   prepend-icon="mdi:pencil"
-                  rounded="lg"
                   variant="text"
               >
                 {{ t('news.editBreadcrumb') }}
@@ -131,10 +129,9 @@ onMounted(loadNews)
                              @confirm="deleteNewsItem(item)">
                 <template #activator="{props: dialogProps}">
                   <v-btn
-                      class="text-none"
+
                       color="error"
                       prepend-icon="mdi:delete-outline"
-                      rounded="lg"
                       v-bind="dialogProps"
                       variant="text"
                   >

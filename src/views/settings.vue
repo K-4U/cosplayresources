@@ -124,6 +124,31 @@ function setLanguage(value: AppLanguage) {
             </div>
           </div>
         </SectionCard>
+
+        <!-- Tips & Tricks -->
+        <div class="mt-6">
+          <SectionCard :title="t('settings.tipCreation')" icon="mdi:lightbulb-on-outline">
+            <div
+                class="d-flex align-center justify-space-between pa-4 rounded-xl"
+                style="border: 1px solid rgba(128,128,128,0.2);"
+            >
+              <div class="d-flex align-center ga-3">
+                <v-icon color="primary" icon="mdi:wizard-hat" size="22"/>
+                <div>
+                  <div class="font-weight-medium text-body-2">{{ t('settings.tipWizardLabel') }}</div>
+                  <div class="text-caption text-medium-emphasis">{{ t('settings.tipWizardHint') }}</div>
+                </div>
+              </div>
+              <v-switch
+                  :model-value="!settings.tipWizardDisabled"
+                  color="primary"
+                  density="compact"
+                  hide-details
+                  @update:model-value="settings.tipWizardDisabled = !$event; toast.success(t('settings.saved'))"
+              />
+            </div>
+          </SectionCard>
+        </div>
       </v-col>
     </v-row>
   </v-container>

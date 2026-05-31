@@ -91,7 +91,7 @@ function handleSubmit() {
     <div class="d-flex justify-end ga-3">
       <v-btn
           :disabled="loading"
-          class="text-none"
+
           variant="tonal"
           @click="emit('cancel')"
       >
@@ -99,10 +99,9 @@ function handleSubmit() {
       </v-btn>
       <v-btn
           :loading="loading"
-          class="text-none"
+
           color="primary"
           prepend-icon="mdi:content-save"
-          rounded="xl"
           @click="handleSubmit"
       >
         {{ t('news.saveNews') }}

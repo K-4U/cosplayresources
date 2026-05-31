@@ -155,7 +155,7 @@ onMounted(fetchTags)
             <span class="text-caption text-medium-emphasis text-uppercase">{{ newTagColor }}</span>
           </v-col>
           <v-col class="ml-sm-auto" cols="12" sm="auto">
-            <v-btn color="primary" rounded="lg" @click="addTag">
+            <v-btn color="primary" @click="addTag">
               {{ t('admin.content.addTag') }}
             </v-btn>
           </v-col>

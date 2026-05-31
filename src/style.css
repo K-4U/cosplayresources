@@ -166,3 +166,61 @@ body {
   position: relative;
   z-index: 1;
 }
+
+/* ===== Glass Buttons (tonal variant) ===== */
+.v-btn--variant-tonal {
+    backdrop-filter: blur(14px) saturate(200%) brightness(1.05);
+    -webkit-backdrop-filter: blur(14px) saturate(200%) brightness(1.05);
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08),
+    0 1px 3px rgba(0, 0, 0, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+
+.v-theme--dark .v-btn--variant-tonal {
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35),
+    0 1px 3px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+.v-btn--variant-tonal:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12),
+    0 2px 6px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+}
+
+.v-theme--dark .v-btn--variant-tonal:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5),
+    0 2px 6px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ===== Glass Chips (tonal variant) ===== */
+.v-chip--variant-tonal {
+    backdrop-filter: blur(10px) saturate(180%);
+    -webkit-backdrop-filter: blur(10px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+    transition: box-shadow 0.2s ease !important;
+}
+
+.v-theme--dark .v-chip--variant-tonal {
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+/* ===== Glass Rows (safety warnings, editor rows) ===== */
+.glass-row {
+    background: rgba(255, 255, 255, 0.12) !important;
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+
+.v-theme--dark .glass-row {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+}

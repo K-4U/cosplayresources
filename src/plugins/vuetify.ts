@@ -36,6 +36,20 @@ const myCustomDarkTheme = {
 }
 
 export default createVuetify({
+    defaults: {
+        VBtn: {
+            class: 'text-none font-weight-bold',
+            rounded: 'xl',
+            size: 'large',
+            variant: 'tonal',
+        },
+        VBtnToggle: {
+            VBtn: {
+                rounded: '0',
+                size: 'default',
+            },
+        },
+    },
   theme: {
     defaultTheme: 'light',
     themes: {

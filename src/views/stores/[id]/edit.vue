@@ -19,6 +19,7 @@ const route = useRoute()
 const router = useRouter()
 const {user, isAdmin, checkStatus} = useAuth()
 const storeId = String((route.params as { id?: string }).id ?? '')
+const fromAdmin = (route.query.from as string) === 'admin'
 
 const store = ref<Schema['Store']['type'] | null>(null)
 const tags = ref<Schema['StoreTag']['type'][]>([])
@@ -126,7 +127,7 @@ async function handleSubmit() {
     })
 
     toast.success(t('stores.updateSuccess'))
-    await router.push(`/stores/${updatedStore.id}`)
+    await router.push(fromAdmin ? '/admin/stores' : `/stores/${updatedStore.id}`)
   } catch (error: any) {
     console.error(error)
     submitError.value = error.message || t('stores.updateFailed')
@@ -199,30 +200,27 @@ onMounted(loadPage)
             </div>
 
             <v-alert v-if="submitError" class="mb-4" type="error" variant="tonal">{{ submitError }}</v-alert>
-
-            <div class="d-flex gap-3 justify-end mt-2">
-              <v-btn
-                  :to="`/stores/${storeId}`"
-                  class="text-none"
-                  size="large"
-                  variant="tonal"
-              >
-                {{ t('common.cancel') }}
-              </v-btn>
-              <v-btn
-                  :loading="submitLoading"
-                  class="text-none font-weight-bold"
-                  color="primary"
-                  prepend-icon="mdi:content-save"
-                  rounded="xl"
-                  size="large"
-                  variant="flat"
-                  @click="handleSubmit"
-              >
-                {{ t('stores.saveStore') }}
-              </v-btn>
-            </div>
           </v-card-text>
+
+          <v-card-actions class="px-6 pb-6 pt-0 gap-3">
+            <v-btn
+                :to="fromAdmin ? '/admin/stores' : `/stores/${storeId}`"
+
+                variant="tonal"
+            >
+              {{ t('common.cancel') }}
+            </v-btn>
+            <v-spacer/>
+            <v-btn
+                :loading="submitLoading"
+
+                color="primary"
+                prepend-icon="mdi:content-save"
+                @click="handleSubmit"
+            >
+              {{ t('stores.saveStore') }}
+            </v-btn>
+          </v-card-actions>
         </v-card>
       </v-col>
     </v-row>

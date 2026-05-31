@@ -16,6 +16,7 @@
     "delete": "Delete",
     "edit": "Edit",
     "back": "Back",
+    "next": "Next",
     "addedBy": "Added by",
     "postedOn": "Posted on",
     "noDescription": "No description provided.",
@@ -23,7 +24,10 @@
     "write": "Write",
     "preview": "Preview",
     "previewEmpty": "Nothing to preview yet.",
-    "appTitle": "Cosplay Resources"
+    "appTitle": "Cosplay Resources",
+    "search": "Search...",
+    "other": "Other",
+    "languageWarning": "Please write your content in English so that everyone in our community can understand it."
   },
   "home": {
     "heroTitle": "Elevate Your",
@@ -175,7 +179,10 @@
     "publish": "Publish",
     "saveDraft": "Save Draft",
     "draftSaved": "Draft saved",
+    "draftSaveFailed": "Failed to save draft",
     "draftSaving": "Saving...",
+    "savedStatus": "Saved ✓",
+    "autoSaveFailed": "Auto-save failed",
     "editTip": "Edit Tip",
     "editBreadcrumb": "Edit Tip",
     "workedForMe": "Worked for me!",
@@ -197,7 +204,32 @@
     "postTip": "Post Tip",
     "shareSuccess": "Tip shared successfully!",
     "shareFailed": "Failed to add tip",
-    "validationRequired": "Please fill in all fields."
+    "validationRequired": "Please fill in all fields.",
+    "wizard": {
+      "skipWizard": "Go straight to editor",
+      "step": "Step {current} of {total}",
+      "step1Question": "What are you trying to share with the community? What problem does your tip solve?",
+      "step2Question": "What category does your tip fall under?",
+      "step3Question": "How difficult is this technique to pull off?",
+      "step4Question": "How long does this take to complete?",
+      "step5Question": "What's the budget impact on the cosplay?",
+      "step6Question": "Are there any safety concerns crafters should be aware of?",
+      "step6Skip": "No safety concerns",
+      "step7Question": "What materials or tools are needed?",
+      "step7Skip": "I'll add this later",
+      "step8Title": "You're all set!",
+      "step8Subtitle": "Here's a summary of your tip. Ready to write the content?",
+      "startWriting": "Start writing",
+      "summaryTitle": "Title",
+      "summaryTags": "Tags",
+      "summarySkillLevel": "Difficulty",
+      "summaryTimeRequired": "Time",
+      "summaryBudget": "Budget",
+      "summarySafety": "Safety",
+      "summaryMaterials": "Materials",
+      "summarySelected": "selected",
+      "noneSpecified": "None specified"
+    }
   },
   "news": {
     "title": "News",
@@ -455,6 +487,63 @@
       "title": "News Management",
       "description": "Write and manage news posts for the community.",
       "breadcrumb": "News Management"
+    },
+    "audit": {
+      "title": "Audit Log",
+      "description": "Review audit trail entries for admin and moderation changes."
+    },
+    "sections": {
+      "security": "Security",
+      "news": "News",
+      "stores": "Stores",
+      "tips": "Tips & Tricks"
+    },
+    "allStores": {
+      "title": "All Stores",
+      "breadcrumb": "All Stores",
+      "description": "Browse, moderate and manage all submitted stores.",
+      "colName": "Name",
+      "colUrl": "URL",
+      "colStatus": "Status",
+      "colAdded": "Added",
+      "showDeleted": "Show deleted",
+      "statusPublished": "Published",
+      "statusUnpublished": "Unpublished",
+      "statusDeleted": "Deleted",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "published": "Store published",
+      "unpublished": "Store unpublished",
+      "deleted": "Store soft-deleted",
+      "restored": "Store restored",
+      "hardDeleted": "Store permanently deleted",
+      "restore": "Restore",
+      "softDeleteConfirm": "Soft-delete this store? It will be hidden but not permanently removed.",
+      "hardDeleteConfirm": "Permanently delete this store? This cannot be undone."
+    },
+    "allTips": {
+      "title": "All Tips",
+      "breadcrumb": "All Tips",
+      "description": "Browse, moderate and manage all submitted tips & tricks.",
+      "colTitle": "Title",
+      "colStatus": "Status",
+      "colSkill": "Skill",
+      "colAdded": "Added",
+      "showDeleted": "Show deleted",
+      "untitled": "(Untitled)",
+      "statusPublished": "Published",
+      "statusDraft": "Draft",
+      "statusDeleted": "Deleted",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "published": "Tip published",
+      "unpublished": "Tip unpublished",
+      "deleted": "Tip soft-deleted",
+      "restored": "Tip restored",
+      "hardDeleted": "Tip permanently deleted",
+      "restore": "Restore",
+      "softDeleteConfirm": "Soft-delete this tip? It will be hidden but not permanently removed.",
+      "hardDeleteConfirm": "Permanently delete this tip? This cannot be undone."
     }
   },
   "userMenu": {
@@ -479,7 +568,12 @@
     "viewModeHint": "Default display style",
     "newsViewMode": "News View Mode",
     "language": "Language",
-    "languageHint": "Choose the language used across the app"
+    "languageHint": "Choose the language used across the app",
+    "tipCreation": "Tips & Tricks",
+    "tipWizardLabel": "Creation wizard",
+    "tipWizardHint": "Guide me step-by-step when adding a tip",
+    "tipWizardEnabled": "Wizard enabled",
+    "tipWizardDisabled": "Always use the editor directly"
   },
   "comments": {
     "title": "Comments",

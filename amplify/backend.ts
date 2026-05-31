@@ -1,5 +1,8 @@
 import {defineBackend} from '@aws-amplify/backend';
-import {Stack} from 'aws-cdk-lib';
+import {Aspects, IAspect, Stack} from 'aws-cdk-lib';
+import {Function as LambdaFunction} from 'aws-cdk-lib/aws-lambda';
+import {LogRetention, RetentionDays} from 'aws-cdk-lib/aws-logs';
+import type {IConstruct} from 'constructs';
 import {type AmplifyModule, getModule, registerModules} from './AmplifyModule';
 import {auth} from './auth/resource';
 import {data} from './data/resource';
@@ -11,6 +14,20 @@ import {storeScreenshot} from './functions/store-screenshot/resource';
 import {setUserGroup} from './functions/set-user-group/resource';
 import {logAuditEvent} from './functions/log-audit-event/resource';
 import {CustomCdn} from './custom/cdn';
+
+/** Automatically sets 1-week retention on every Lambda log group in the app.
+ *  Uses LogRetention (custom resource backed) instead of LogGroup so it works
+ *  on pre-existing log groups without a CloudFormation conflict. */
+class LambdaLogRetention implements IAspect {
+    visit(node: IConstruct): void {
+        if (node instanceof LambdaFunction && !node.node.tryFindChild('LogRetentionGroup')) {
+            new LogRetention(node, 'LogRetentionGroup', {
+                logGroupName: `/aws/lambda/${node.functionName}`,
+                retention: RetentionDays.ONE_WEEK,
+            });
+        }
+    }
+}
 
 const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, preSignUp, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent];
 
@@ -37,6 +54,10 @@ backend.addOutput({
         cdnDomain: cdnConstruct.distributionDomainName,
     },
 });
+
+// Apply 1-week log retention to every Lambda function across all stacks.
+const app = Stack.of(backend.auth.resources.userPool).node.root;
+Aspects.of(app).add(new LambdaLogRetention());
 
 // Re-export getModule so callers can import it from either location.
 export {getModule};

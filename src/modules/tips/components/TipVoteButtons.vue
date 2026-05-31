@@ -82,10 +82,8 @@ watch(() => props.tipId, loadVotes)
         :disabled="!user || submitting"
         :loading="loading || (submitting && myVote?.value === 1)"
         :variant="myVote?.value === 1 ? 'flat' : 'tonal'"
-        class="text-none font-weight-bold flex-grow-1"
+        class="flex-grow-1"
         color="success"
-        rounded="xl"
-        size="large"
         @click="vote(1)"
     >
       <template #prepend>
@@ -98,10 +96,8 @@ watch(() => props.tipId, loadVotes)
         :disabled="!user || submitting"
         :loading="loading || (submitting && myVote?.value === -1)"
         :variant="myVote?.value === -1 ? 'flat' : 'tonal'"
-        class="text-none font-weight-bold flex-grow-1"
+        class="flex-grow-1"
         color="error"
-        rounded="xl"
-        size="large"
         @click="vote(-1)"
     >
       <template #prepend>

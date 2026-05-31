@@ -73,8 +73,7 @@ function budgetLabel(v: string) {
           </div>
           <p class="text-medium-emphasis text-body-2 tip-content-clamp">{{ tip.content ?? '' }}</p>
         </div>
-        <v-btn append-icon="mdi:arrow-right" class="text-none font-weight-bold flex-shrink-0" color="primary"
-               rounded="lg" size="small" variant="tonal">
+        <v-btn append-icon="mdi:arrow-right" class="flex-shrink-0" color="primary" size="small" variant="tonal">
           {{ t('tips.readMore') }}
         </v-btn>
       </div>

@@ -207,14 +207,14 @@ onMounted(() => {
 
     <div class="d-flex flex-wrap ga-2 mb-6 align-center">
       <v-chip :color="selectedTagId === null && !favouritesMode ? 'primary' : undefined"
-              :variant="selectedTagId === null && !favouritesMode ? 'flat' : 'outlined'" @click="selectTag(null)">
+              :variant="selectedTagId === null && !favouritesMode ? 'flat' : 'tonal'" @click="selectTag(null)">
         {{ t('tips.filterAll') }}
       </v-chip>
       <v-chip
           v-for="tag in tags"
           :key="tag.id"
           :color="selectedTagId === tag.id ? 'primary' : (tag.color || undefined)"
-          :variant="selectedTagId === tag.id ? 'flat' : 'outlined'"
+          :variant="selectedTagId === tag.id ? 'flat' : 'tonal'"
           @click="selectTag(tag.id)"
       >
         {{ tag.name }}
@@ -222,14 +222,14 @@ onMounted(() => {
       <v-chip
           v-if="user"
           :color="favouritesMode ? 'error' : undefined"
-          :variant="favouritesMode ? 'flat' : 'outlined'"
+          :variant="favouritesMode ? 'flat' : 'tonal'"
           prepend-icon="mdi:heart-outline"
           @click="toggleFavourites"
       >
         {{ t('tips.filterFavourites') }}
       </v-chip>
       <v-spacer/>
-      <v-btn v-if="user" prepend-icon="mdi:lightbulb-multiple-outline" rounded="lg" size="small" to="/my-tips"
+      <v-btn v-if="user" prepend-icon="mdi:lightbulb-multiple-outline" size="small" to="/my-tips"
              variant="tonal">
         {{ t('tips.myTips') }}
       </v-btn>
@@ -303,8 +303,6 @@ onMounted(() => {
         icon="mdi:plus"
         location="bottom end"
         position="fixed"
-        rounded="xl"
-        size="large"
         style="margin: 1.5rem"
         to="/tips/add"
     />

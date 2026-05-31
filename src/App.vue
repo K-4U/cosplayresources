@@ -218,11 +218,9 @@ onMounted(async () => {
           <!-- Sign in button for guests -->
           <v-btn
               v-else
-              class="text-none mr-2"
+              class="mr-2"
               color="primary"
-              rounded="lg"
               to="/login"
-              variant="flat"
           >
           {{ $t('common.signIn') }}
         </v-btn>

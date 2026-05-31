@@ -192,13 +192,13 @@ onMounted(async () => {
               </v-switch>
 
               <div class="d-flex flex-wrap justify-md-end ga-2">
-                <v-btn :to="`/tips/${tip.id}/edit`" class="text-none" variant="outlined">
+                <v-btn :to="`/tips/${tip.id}/edit`" variant="outlined">
                   {{ t('common.edit') }}
                 </v-btn>
                 <ConfirmDialog :loading="deletingId === tip.id" :message="t('tips.deleteConfirm')"
                                @confirm="deleteTip(tip)">
                   <template #activator="{props}">
-                    <v-btn :loading="deletingId === tip.id" class="text-none" color="error" v-bind="props"
+                    <v-btn :loading="deletingId === tip.id" color="error" v-bind="props"
                            variant="text">
                       {{ t('common.delete') }}
                     </v-btn>
@@ -218,7 +218,7 @@ onMounted(async () => {
         icon="mdi:lightbulb-on-outline"
     >
       <template #actions>
-        <v-btn class="text-none font-weight-bold" color="primary" rounded="xl" to="/tips/add" variant="flat">
+        <v-btn color="primary" to="/tips/add">
           {{ t('tips.shareTitle') }}
         </v-btn>
       </template>

@@ -21,6 +21,7 @@ export const useSettingsStore = defineStore('settings', () => {
     const storesViewMode = ref<ViewMode>('grid')
     const newsViewMode = ref<ViewMode>('list')
     const language = ref<AppLanguage>('en')
+    const tipWizardDisabled = ref(false)
     const sessionThemeOverride = ref<'light' | 'dark' | null>(null)
     const systemPrefersDark = ref(
         typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: dark)').matches : false
@@ -63,6 +64,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 storesViewMode.value = parsed.storesViewMode ?? 'grid'
                 newsViewMode.value = parsed.newsViewMode ?? 'list'
                 language.value = normalizeLanguage(parsed.language)
+                tipWizardDisabled.value = parsed.tipWizardDisabled ?? false
             }
         } catch {
         }
@@ -77,6 +79,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 storesViewMode: storesViewMode.value,
                 newsViewMode: newsViewMode.value,
                 language: language.value,
+                tipWizardDisabled: tipWizardDisabled.value,
             }))
         } catch {
         }
@@ -97,6 +100,9 @@ export const useSettingsStore = defineStore('settings', () => {
                 if (data.storesViewMode) storesViewMode.value = data.storesViewMode as ViewMode
                 if (data.newsViewMode) newsViewMode.value = data.newsViewMode as ViewMode
                 if (data.language) language.value = normalizeLanguage(data.language)
+                if (data.tipWizardDisabled !== null && data.tipWizardDisabled !== undefined) {
+                    tipWizardDisabled.value = data.tipWizardDisabled
+                }
                 persist()
             }
         } catch {
@@ -118,6 +124,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 storesViewMode: storesViewMode.value,
                 newsViewMode: newsViewMode.value,
                 language: language.value,
+                tipWizardDisabled: tipWizardDisabled.value,
             }
             const {data: existing} = await client.models.UserSettings.get({userId: cloudUserId}, {authMode: 'userPool'})
 
@@ -156,7 +163,7 @@ export const useSettingsStore = defineStore('settings', () => {
         i18n.global.locale.value = newLanguage
     }, {immediate: true})
 
-    watch([themeMode, defaultPage, tipsViewMode, storesViewMode, newsViewMode, language], () => {
+    watch([themeMode, defaultPage, tipsViewMode, storesViewMode, newsViewMode, language, tipWizardDisabled], () => {
         persist()
         queueCloudSave()
     })
@@ -168,6 +175,7 @@ export const useSettingsStore = defineStore('settings', () => {
         storesViewMode,
         newsViewMode,
         language,
+        tipWizardDisabled,
         sessionThemeOverride,
         isDark,
         setupThemeListener,

@@ -5,6 +5,9 @@ defineProps<{
   title: string
   subtitle?: string
   iconSize?: number
+  iconText?: string
+  iconColor?: string
+  iconCount?: number
 }>();
 
 defineEmits<{
@@ -20,9 +23,30 @@ defineEmits<{
       @click="$emit('select')"
   >
     <v-card-text class="pa-4 text-center">
-      <v-icon :color="selected ? 'primary' : undefined" :size="iconSize ?? 30" class="mb-2 text-medium-emphasis">
-        {{ icon }}
-      </v-icon>
+      <div class="mb-2">
+        <span
+            v-if="iconText"
+            :class="(!iconColor && selected) ? 'text-primary' : ''"
+            :style="iconColor ? {color: iconColor, fontSize: '26px', fontWeight: 'bold', letterSpacing: '-1px'} : {fontSize: '26px', fontWeight: 'bold', letterSpacing: '-1px'}"
+        >{{ iconText }}</span>
+        <div v-else-if="iconCount && iconCount > 1" class="d-flex justify-center gap-1">
+          <v-icon
+              v-for="n in iconCount"
+              :key="n"
+              :color="iconColor ?? (selected ? 'primary' : undefined)"
+              :size="iconSize ?? 24"
+              class="text-medium-emphasis"
+          >{{ icon }}
+          </v-icon>
+        </div>
+        <v-icon
+            v-else
+            :color="iconColor ?? (selected ? 'primary' : undefined)"
+            :size="iconSize ?? 30"
+            class="text-medium-emphasis"
+        >{{ icon }}
+        </v-icon>
+      </div>
       <div class="font-weight-bold text-body-2">{{ title }}</div>
       <div v-if="subtitle" class="text-caption text-medium-emphasis mt-1">{{ subtitle }}</div>
     </v-card-text>

@@ -10,6 +10,14 @@ import SkillLevelInput from './SkillLevelInput.vue'
 
 type TipTagRecord = Schema['TipTag']['type']
 
+interface ExtendedOption {
+  title: string
+  value: string
+  iconText?: string
+  iconColor?: string
+  iconCount?: number
+}
+
 const {t} = useI18n()
 
 defineProps<{
@@ -18,8 +26,8 @@ defineProps<{
   actionLoading: SaveAction
   canPublish: boolean
   tipTags: TipTagRecord[]
-  timeRequiredOptions: { title: string; value: string }[]
-  budgetImpactOptions: { title: string; value: string }[]
+  timeRequiredOptions: ExtendedOption[]
+  budgetImpactOptions: ExtendedOption[]
   onImageUpload: (file: File) => Promise<string>
 }>()
 
@@ -63,30 +71,49 @@ const safetyWarnings = defineModel<string[]>('safetyWarnings', {default: () => [
           <SkillLevelInput v-model="skillLevel"/>
         </div>
 
-        <v-row>
-          <v-col cols="12" md="6">
-            <v-select
-                v-model="timeRequired"
-                :items="timeRequiredOptions"
-                :label="t('tips.fieldTimeRequired')"
-                clearable
-                item-title="title"
-                item-value="value"
-                variant="outlined"
-            />
-          </v-col>
-          <v-col cols="12" md="6">
-            <v-select
-                v-model="budgetImpact"
-                :items="budgetImpactOptions"
-                :label="t('tips.fieldBudgetImpact')"
-                clearable
-                item-title="title"
-                item-value="value"
-                variant="outlined"
-            />
-          </v-col>
-        </v-row>
+        <div class="mb-2">
+          <div class="text-caption text-medium-emphasis mb-1">{{ t('tips.fieldTimeRequired') }}</div>
+          <v-chip-group
+              :model-value="timeRequired"
+              color="primary"
+              @update:model-value="timeRequired = $event ?? null"
+          >
+            <v-chip
+                v-for="opt in timeRequiredOptions"
+                :key="opt.value"
+                :value="opt.value"
+                filter
+                variant="tonal"
+            >
+              <v-icon v-for="n in (opt.iconCount ?? 1)" :key="n" size="13">mdi:clock-outline</v-icon>
+              <span class="ms-1">{{ opt.title }}</span>
+            </v-chip>
+          </v-chip-group>
+        </div>
+
+        <div class="mb-4">
+          <div class="text-caption text-medium-emphasis mb-1">{{ t('tips.fieldBudgetImpact') }}</div>
+          <v-chip-group
+              :model-value="budgetImpact"
+              color="primary"
+              @update:model-value="budgetImpact = $event ?? null"
+          >
+            <v-chip
+                v-for="opt in budgetImpactOptions"
+                :key="opt.value"
+                :value="opt.value"
+                filter
+                variant="tonal"
+            >
+              <span
+                  v-if="opt.iconText"
+                  :style="opt.iconColor ? {color: opt.iconColor, fontWeight: 'bold'} : {fontWeight: 'bold'}"
+                  class="me-1"
+              >{{ opt.iconText }}</span>
+              {{ opt.title }}
+            </v-chip>
+          </v-chip-group>
+        </div>
 
         <MaterialsInput v-model="requiredMaterials" class="mb-4"/>
         <SafetyWarningsInput v-model="safetyWarnings" class="mb-4"/>

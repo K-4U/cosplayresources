@@ -35,16 +35,21 @@ export function useTipEditor() {
     const readyForAutoSave = ref(false)
 
     const timeRequiredOptions = computed(() => [
-        {title: t('tips.timeShort'), value: 'short'},
-        {title: t('tips.timeMedium'), value: 'medium'},
-        {title: t('tips.timeLong'), value: 'long'},
+        {title: t('tips.timeShort'), value: 'short', iconCount: 1},
+        {title: t('tips.timeMedium'), value: 'medium', iconCount: 2},
+        {title: t('tips.timeLong'), value: 'long', iconCount: 3},
     ])
 
     const budgetImpactOptions = computed(() => [
-        {title: t('tips.budgetSavesMoney'), value: 'saves_money'},
-        {title: t('tips.budgetCheap'), value: 'cheap'},
-        {title: t('tips.budgetAverage'), value: 'average'},
-        {title: t('tips.budgetInvestment'), value: 'investment'},
+        {
+            title: t('tips.budgetSavesMoney'),
+            value: 'saves_money',
+            iconText: '€',
+            iconColor: 'rgb(var(--v-theme-success))'
+        },
+        {title: t('tips.budgetCheap'), value: 'cheap', iconText: '€'},
+        {title: t('tips.budgetAverage'), value: 'average', iconText: '€€'},
+        {title: t('tips.budgetInvestment'), value: 'investment', iconText: '€€€'},
     ])
 
     const canPublish = computed(() =>
@@ -57,21 +62,21 @@ export function useTipEditor() {
 
     const saveStatus = computed(() => {
         if (actionLoading.value && actionLoading.value !== 'delete') {
-            return {icon: 'mdi:content-save-outline', color: 'primary', text: 'Saving...'}
+            return {icon: 'mdi:content-save-outline', color: 'primary', text: t('tips.draftSaving')}
         }
         if (saveState.value === 'saving') {
-            return {icon: 'mdi:content-save-outline', color: 'primary', text: 'Saving...'}
+            return {icon: 'mdi:content-save-outline', color: 'primary', text: t('tips.draftSaving')}
         }
         if (saveState.value === 'saved') {
-            return {icon: 'mdi:check-circle-outline', color: 'success', text: 'Saved ✓'}
+            return {icon: 'mdi:check-circle-outline', color: 'success', text: t('tips.savedStatus')}
         }
         if (saveState.value === 'error') {
-            return {icon: 'mdi:alert-circle-outline', color: 'error', text: 'Auto-save failed'}
+            return {icon: 'mdi:alert-circle-outline', color: 'error', text: t('tips.autoSaveFailed')}
         }
         return {
             icon: 'mdi:clock-outline',
             color: 'medium-emphasis',
-            text: published.value ? 'Published' : 'Draft',
+            text: published.value ? t('tips.published') : t('tips.draft'),
         }
     })
 
@@ -159,17 +164,23 @@ export function useTipEditor() {
         return url
     }
 
-    async function runSave(publishedValue: boolean) {
+    async function runSave(publishedValue: boolean, options?: { draftUrlOnly?: boolean; redirectTo?: string }) {
         actionLoading.value = publishedValue ? 'publish' : 'draft'
         try {
             await persistTip(publishedValue)
-            toast.success(publishedValue ? t('tips.shareSuccess') : 'Draft saved')
+            toast.success(publishedValue ? t('tips.shareSuccess') : t('tips.draftSaved'))
             if (savedTipId.value) {
-                await router.push(`/tips/${savedTipId.value}`)
+                if (!publishedValue && options?.draftUrlOnly) {
+                    // Update the URL bar silently — no navigation, no component swap.
+                    // If the user refreshes, the edit page loads the saved tip by ID.
+                    window.history.replaceState({}, '', `/tips/${savedTipId.value}/edit`)
+                } else {
+                    await router.push(options?.redirectTo ?? `/tips/${savedTipId.value}`)
+                }
             }
         } catch (error) {
             console.error('Failed to save tip:', error)
-            toast.error(publishedValue ? t('tips.shareFailed') : 'Failed to save draft')
+            toast.error(publishedValue ? t('tips.shareFailed') : t('tips.draftSaveFailed'))
         } finally {
             actionLoading.value = null
         }

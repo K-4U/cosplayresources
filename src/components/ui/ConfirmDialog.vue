@@ -31,8 +31,7 @@ const open = ref(false);
       <v-card-actions class="pa-4 pt-0 ga-2">
         <v-spacer/>
         <v-btn
-            class="text-none"
-            rounded="lg"
+
             variant="text"
             @click="open = false"
         >
@@ -41,8 +40,7 @@ const open = ref(false);
         <v-btn
             :color="color ?? 'error'"
             :loading="loading"
-            class="text-none font-weight-bold"
-            rounded="lg"
+
             variant="tonal"
             @click="emit('confirm'); open = false"
         >

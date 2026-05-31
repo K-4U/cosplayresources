@@ -231,7 +231,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
           <!-- Reply & Quote — only for logged-in users on non-deleted comments -->
           <template v-if="!comment.deleted && !!user">
             <v-btn
-                class="text-none"
+
                 density="compact"
                 prepend-icon="mdi:reply"
                 size="x-small"
@@ -241,7 +241,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
               {{ activeReplyId === comment.id ? 'Cancel reply' : 'Reply' }}
             </v-btn>
             <v-btn
-                class="text-none"
+
                 density="compact"
                 prepend-icon="mdi:format-quote-open"
                 size="x-small"
@@ -255,7 +255,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
           <!-- Edit & Delete — for owner/mod/admin on non-deleted comments -->
           <template v-if="canModify(comment)">
             <v-btn
-                class="text-none"
+
                 density="compact"
                 prepend-icon="mdi:pencil-outline"
                 size="x-small"
@@ -268,7 +268,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
               <template #activator="{props: dp}">
                 <v-btn
                     :loading="deletingId === comment.id"
-                    class="text-none"
+
                     color="error"
                     density="compact"
                     prepend-icon="mdi:delete-outline"

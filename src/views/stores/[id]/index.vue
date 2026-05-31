@@ -135,7 +135,7 @@ onMounted(fetchData)
 
     <template v-else-if="store">
       <div class="d-flex align-center ga-2 mb-4">
-        <v-btn class="text-none" prepend-icon="mdi:arrow-left" rounded="xl" to="/stores" variant="tonal">
+        <v-btn prepend-icon="mdi:arrow-left" to="/stores" variant="tonal">
           {{ t('stores.backToStores') }}
         </v-btn>
       </div>

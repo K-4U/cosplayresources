@@ -92,9 +92,8 @@ onMounted(fetchData)
     <template v-else-if="newsItem">
       <div class="d-flex align-center ga-2 mb-4">
         <v-btn
-            class="text-none"
+
             prepend-icon="mdi:arrow-left"
-            rounded="xl"
             to="/news"
             variant="tonal"
         >

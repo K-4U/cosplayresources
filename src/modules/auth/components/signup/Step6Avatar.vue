@@ -73,10 +73,9 @@ onBeforeUnmount(() => {
 
     <v-btn
         block
-        class="mb-3 text-none"
+        class="mb-3"
         color="primary"
         prepend-icon="mdi:upload"
-        rounded="xl"
         variant="tonal"
         @click="fileInputRef?.click()"
     >

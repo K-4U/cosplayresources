@@ -15,6 +15,7 @@ const router = useRouter()
 const {user, isAdmin, checkStatus} = useAuth()
 const client = useData()
 const tipId = String((route.params as { id?: string }).id ?? '')
+const fromAdmin = (route.query.from as string) === 'admin'
 
 const {
   title, content, tagIds, skillLevel, timeRequired, budgetImpact,
@@ -100,21 +101,21 @@ onMounted(async () => {
             <ConfirmDialog :loading="actionLoading === 'delete'" :message="t('tips.deleteConfirm')"
                            @confirm="deleteTip">
               <template #activator="{props}">
-                <v-btn class="text-none" color="error" v-bind="props" variant="text">
+                <v-btn color="error" v-bind="props" variant="text">
                   {{ t('common.delete') }}
                 </v-btn>
               </template>
             </ConfirmDialog>
             <v-spacer/>
-            <v-btn :to="`/tips/${tipId}`" class="text-none" variant="text">
+            <v-btn :to="fromAdmin ? '/admin/tips' : `/tips/${tipId}`" variant="text">
               {{ t('common.cancel') }}
             </v-btn>
-            <v-btn :loading="actionLoading === 'draft'" class="text-none" variant="outlined"
-                   @click="runSave(false)">
+            <v-btn :loading="actionLoading === 'draft'" variant="outlined"
+                   @click="runSave(false, fromAdmin ? {redirectTo: '/admin/tips'} : undefined)">
               {{ t('tips.saveDraft') }}
             </v-btn>
-            <v-btn :disabled="!canPublish" :loading="actionLoading === 'publish'" class="text-none"
-                   color="primary" variant="flat" @click="runSave(true)">
+            <v-btn :disabled="!canPublish" :loading="actionLoading === 'publish'"
+                   color="primary" @click="runSave(true, fromAdmin ? {redirectTo: '/admin/tips'} : undefined)">
               {{ t('tips.publish') }}
             </v-btn>
           </template>

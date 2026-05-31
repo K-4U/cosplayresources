@@ -57,7 +57,8 @@ export const storeScreenshot = defineModule({
                 (c): c is CfnResource =>
                     c instanceof CfnResource &&
                     AmplifyDynamoDbTableWrapper.isAmplifyDynamoDbTableResource(c) &&
-                    c.node.path.includes('Store'),
+                    // Use path-segment match so 'Store' doesn't accidentally match 'StoreTag'
+                    c.node.path.split('/').includes('Store'),
             );
         if (!storeTableResource) {
             throw new Error('Could not find Custom::AmplifyDynamoDBTable resource for Store');
