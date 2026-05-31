@@ -9,6 +9,7 @@ import {useI18n} from 'vue-i18n'
 import {getAssetUrl} from '../../../utils/assetUrl'
 import {useProfileCache} from '../../../composables/useProfileCache'
 import AppBreadcrumbs from '../../../components/layout/AppBreadcrumbs.vue'
+import NotFoundPage from '../../../components/ui/NotFoundPage.vue'
 import ConfirmDialog from '../../../components/ui/ConfirmDialog.vue'
 import CommentSection from '../../../modules/comments/components/CommentSection.vue'
 import StoreFavouriteButton from '../../../modules/stores/components/StoreFavouriteButton.vue'
@@ -293,7 +294,7 @@ onMounted(fetchData)
 
     </template>
 
-    <v-alert v-else type="error" variant="tonal">{{ t('stores.notFound') }}</v-alert>
+    <NotFoundPage v-else/>
   </v-container>
 </template>
 

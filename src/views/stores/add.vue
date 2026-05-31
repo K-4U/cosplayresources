@@ -212,7 +212,7 @@ onMounted(fetchTags)
                       :label="t('stores.fieldUrl')"
                       autofocus
                       clearable
-                      placeholder="https://example.com"
+                      :placeholder="t('stores.urlPlaceholder')"
                       prepend-inner-icon="mdi:web"
                       variant="outlined"
                       @keydown.enter.prevent="handleUrlEnter"
@@ -344,7 +344,7 @@ onMounted(fetchTags)
         </v-card>
       </v-col>
       <v-col class="d-none d-lg-flex align-end justify-center pa-0" cols="4">
-        <img alt="Gale" class="gale-character" src="/gale.png"/>
+        <img :alt="t('common.galeAlt')" class="gale-character" src="/gale.png"/>
       </v-col>
     </v-row>
   </v-container>

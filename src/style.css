@@ -212,6 +212,194 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
 }
 
+/* ===== md-editor-v3 Glass Theme ===== */
+
+/* Light mode — editor only, not MdPreview */
+.md-editor:not(.md-editor-previewOnly) {
+    --md-bk-color: rgba(255, 255, 255, 0.0) !important;
+    --md-bk-color-outstand: rgba(255, 255, 255, 0.35) !important;
+    --md-bk-hover-color: rgba(255, 255, 255, 0.55) !important;
+    --md-border-color: rgba(255, 255, 255, 0.4) !important;
+    --md-border-hover-color: rgba(255, 255, 255, 0.65) !important;
+    --md-border-active-color: rgba(0, 0, 0, 0.45) !important;
+    --md-color: rgba(30, 30, 40, 0.9) !important;
+    --md-hover-color: rgba(10, 10, 20, 1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
+    border-radius: 16px !important;
+    overflow: visible !important; /* must be visible so popovers/dialogs can escape */
+    background: rgba(255, 255, 255, 0.25) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+    /* No backdrop-filter here — parent glass-card provides the blur.
+       backdrop-filter would create a stacking context that traps dialogs. */
+}
+
+/* Toolbar wrapper — must be overflow:visible so popups/dropdowns can escape */
+.md-editor:not(.md-editor-previewOnly) .md-editor-toolbar-wrapper {
+    overflow: visible;
+    position: relative;
+    z-index: 10;
+}
+
+/* Clip rounded bottom corners on content area */
+.md-editor:not(.md-editor-previewOnly) .md-editor-content {
+    border-radius: 0 0 16px 16px;
+    overflow: hidden;
+}
+
+/* Rounded top corners live on the toolbar element (which has the background) */
+.md-editor .md-editor-toolbar {
+    backdrop-filter: blur(20px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+    background: rgba(255, 255, 255, 0.45) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.5) !important;
+    border-radius: 16px 16px 0 0;
+}
+
+.md-editor .md-editor-toolbar-wrapper {
+    background: transparent !important;
+}
+
+.md-editor .md-editor-input-wrapper,
+.md-editor .md-editor-preview-wrapper {
+    background: transparent !important;
+}
+
+.md-editor .md-editor-input {
+    background: transparent !important;
+    caret-color: currentColor;
+}
+
+/* Dark mode */
+.md-editor-dark:not(.md-editor-previewOnly) {
+    --md-bk-color: rgba(0, 0, 0, 0.0) !important;
+    --md-bk-color-outstand: rgba(255, 255, 255, 0.05) !important;
+    --md-bk-hover-color: rgba(255, 255, 255, 0.08) !important;
+    --md-border-color: rgba(255, 255, 255, 0.1) !important;
+    --md-border-hover-color: rgba(255, 255, 255, 0.22) !important;
+    --md-border-active-color: rgba(255, 255, 255, 0.6) !important;
+    --md-color: rgba(220, 225, 240, 0.9) !important;
+    --md-hover-color: rgba(255, 255, 255, 1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: rgba(20, 28, 48, 0.35) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    /* No backdrop-filter — parent glass-card provides blur */
+}
+
+.md-editor-dark .md-editor-toolbar {
+    background: rgba(15, 22, 40, 0.5) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 16px 16px 0 0;
+}
+
+/* Dropdown popups (table grid, image menu, etc.) — need solid background */
+.md-editor .md-editor-dropdown {
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18) !important;
+    overflow: hidden;
+}
+
+/* Light mode: solid white — editor's --md-bk-color is transparent, so override explicitly */
+.md-editor:not(.md-editor-dark) .md-editor-dropdown {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid rgba(0, 0, 0, 0.1) !important;
+    --md-bk-color: rgba(255, 255, 255, 0.95) !important;
+    --md-color: rgba(30, 30, 40, 0.9) !important;
+    --md-bk-hover-color: rgba(0, 0, 0, 0.06) !important;
+    --md-border-color: rgba(0, 0, 0, 0.1) !important;
+    color: rgba(30, 30, 40, 0.9) !important;
+}
+
+/* Dark mode: solid dark */
+.md-editor-dark .md-editor-dropdown {
+    background: rgba(18, 24, 44, 0.97) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    --md-bk-color: rgba(18, 24, 44, 0.97) !important;
+}
+
+/* Table shape cells in light mode */
+.md-editor:not(.md-editor-dark) .md-editor-table-shape-col-default {
+    background-color: rgba(0, 0, 0, 0.12) !important;
+}
+
+.md-editor:not(.md-editor-dark) .md-editor-table-shape-col-include {
+    background-color: rgba(0, 100, 220, 0.5) !important;
+}
+
+/* Toolbar icon buttons */
+.md-editor .md-editor-toolbar-item {
+    border-radius: 8px !important;
+    transition: background 0.15s ease !important;
+}
+
+.md-editor .md-editor-toolbar-item:hover {
+    background: rgba(255, 255, 255, 0.3) !important;
+}
+
+.md-editor-dark .md-editor-toolbar-item:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Split divider between write/preview panes */
+.md-editor .md-editor-resize-operate {
+    background: rgba(255, 255, 255, 0.3) !important;
+}
+
+.md-editor-dark .md-editor-resize-operate {
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Preview rendered content area */
+.md-editor .md-editor-preview {
+    background: transparent !important;
+}
+
+/* MdPreview standalone (MarkdownRenderer) — fully transparent, no box */
+.md-editor-previewOnly {
+    border: none !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    color: inherit !important;
+    /* Override md-editor-v3's own --md-color so preview text inherits page color */
+    --md-color: currentColor !important;
+    --md-bk-color: transparent !important;
+}
+
+.md-editor-previewOnly .md-editor-preview-wrapper,
+.md-editor-previewOnly .md-editor-preview {
+    background: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: inherit !important;
+}
+
+.md-editor-previewOnly .md-editor-preview *:not(code):not(pre):not(mark):not(a) {
+    color: inherit !important;
+}
+
+/* MdPreview standalone */
+.md-editor-preview-wrapper {
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+/* <mark> highlighting from ==text== syntax */
+.md-editor-preview mark {
+    background: rgba(255, 220, 50, 0.45);
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 2px;
+}
+
+.md-editor-dark .md-editor-preview mark {
+    background: rgba(255, 220, 50, 0.25);
+}
+
 /* ===== Glass Rows (safety warnings, editor rows) ===== */
 .glass-row {
     background: rgba(255, 255, 255, 0.12) !important;

@@ -67,12 +67,14 @@ async function setGroup(user: Schema['Profile']['type'], groupName: string, inGr
     })
  
     const label = user.nickname || user.username || user.userId
+    const groupLabel = groupName === 'Moderator' ? t('admin.users.columnModerator') : groupName
     toast.success(inGroup
-        ? `${label} added to ${groupName}`
-        : `${label} removed from ${groupName}`)
+        ? t('admin.users.addedToGroup', {label, groupName: groupLabel})
+        : t('admin.users.removedFromGroup', {label, groupName: groupLabel}))
   } catch (err: any) {
     console.error(err)
-    toast.error(`Failed to update ${groupName}: ` + (err.message || ''))
+    const groupLabel = groupName === 'Moderator' ? t('admin.users.columnModerator') : groupName
+    toast.error(`${t('admin.users.updateFailed', {groupName: groupLabel})}: ${err.message || ''}`)
   } finally {
     togglingId.value = null
   }
@@ -94,7 +96,7 @@ onMounted(fetchUsers)
               <tr>
                 <th>{{ t('admin.users.columnName') }}</th>
                 <th>{{ t('admin.users.columnPronouns') }}</th>
-                <th>Moderator</th>
+                <th>{{ t('admin.users.columnModerator') }}</th>
                 <th>{{ t('admin.users.columnActions') }}</th>
               </tr>
             </thead>

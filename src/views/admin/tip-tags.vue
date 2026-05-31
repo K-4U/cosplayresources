@@ -219,7 +219,10 @@ onMounted(fetchTags)
           </template>
 
           <v-list-item v-if="!loading && tags.length === 0">
-            <v-list-item-title class="text-medium-emphasis font-italic">No tags yet.</v-list-item-title>
+            <v-list-item-title class="text-medium-emphasis font-italic">{{
+                t('admin.content.noTags')
+              }}
+            </v-list-item-title>
           </v-list-item>
         </v-list>
       </v-card-text>

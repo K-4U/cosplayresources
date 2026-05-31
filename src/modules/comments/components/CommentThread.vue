@@ -44,7 +44,7 @@ const submittingReply = inject<ReturnType<typeof ref<boolean>>>('submittingReply
 // Self-fetching author profile — used for display name and link only
 const {profile: authorProfile} = useProfileCache(() => props.comment.owner)
 
-const authorLabel = computed(() => authorProfile.value?.nickname || authorProfile.value?.username || 'Anonymous')
+const authorLabel = computed(() => authorProfile.value?.nickname || authorProfile.value?.username || t('comments.anonymous'))
 const authorUsername = computed(() => authorProfile.value?.username ?? null)
 
 const depth = props.depth ?? 0
@@ -117,9 +117,9 @@ async function saveEdit(content: string) {
     })
     props.comment.content = content
     editing.value = false
-    toast.success('Comment updated')
+    toast.success(t('comments.updateSuccess'))
   } catch (err: any) {
-    toast.error('Failed to update: ' + (err.message || ''))
+    toast.error(`${t('comments.updateFailed')}: ${err.message || ''}`)
   } finally {
     savingEdit.value = false
   }
@@ -153,9 +153,9 @@ async function deleteComment() {
       // Signal parent to remove from tree — use a custom event via provide/inject
       onDeleted?.(props.comment.id)
     }
-    toast.success('Comment deleted')
+    toast.success(t('comments.deleteSuccess'))
   } catch (err: any) {
-    toast.error('Failed to delete: ' + (err.message || ''))
+    toast.error(`${t('comments.deleteFailed')}: ${err.message || ''}`)
   } finally {
     deletingId.value = null
   }
@@ -173,7 +173,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
       <div class="d-flex align-center mb-3" style="gap: 10px">
         <template v-if="comment.deleted">
           <v-icon color="medium-emphasis" size="32" style="flex-shrink: 0">mdi:account-off-outline</v-icon>
-          <span class="font-weight-semibold text-body-2 text-medium-emphasis">[deleted]</span>
+          <span class="font-weight-semibold text-body-2 text-medium-emphasis">{{ t('comments.deletedMarker') }}</span>
         </template>
         <template v-else>
           <UserAvatar :user-id="comment.owner" size="32" style="flex-shrink: 0"/>
@@ -202,7 +202,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
 
       <!-- Deleted placeholder -->
       <template v-if="comment.deleted">
-        <p class="text-body-2 text-medium-emphasis font-italic">[This comment was deleted]</p>
+        <p class="text-body-2 text-medium-emphasis font-italic">{{ t('comments.deletedPlaceholder') }}</p>
       </template>
 
       <!-- Inline edit mode -->
@@ -210,9 +210,9 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
         <CommentEditor
             :initial-content="comment.content ?? ''"
             :loading="savingEdit"
-            placeholder="Edit your comment…"
+            :placeholder="t('comments.editPlaceholder')"
+            :submit-label="t('common.save')"
             show-cancel
-            submit-label="Save"
             @cancel="editing = false"
             @submit="saveEdit"
         />
@@ -238,7 +238,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
                 variant="text"
                 @click="openReply(comment)"
             >
-              {{ activeReplyId === comment.id ? 'Cancel reply' : 'Reply' }}
+              {{ activeReplyId === comment.id ? t('comments.cancelReply') : t('comments.reply') }}
             </v-btn>
             <v-btn
 
@@ -248,7 +248,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
                 variant="text"
                 @click="openQuote(comment)"
             >
-              Quote
+              {{ t('comments.quote') }}
             </v-btn>
           </template>
 
@@ -262,9 +262,9 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
                 variant="text"
                 @click="startEdit"
             >
-              Edit
+              {{ t('common.edit') }}
             </v-btn>
-            <ConfirmDialog message="Delete this comment? This cannot be undone." @confirm="deleteComment">
+            <ConfirmDialog :message="t('comments.deleteConfirm')" @confirm="deleteComment">
               <template #activator="{props: dp}">
                 <v-btn
                     :loading="deletingId === comment.id"
@@ -276,7 +276,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
                     v-bind="dp"
                     variant="text"
                 >
-                  Delete
+                  {{ t('common.delete') }}
                 </v-btn>
               </template>
             </ConfirmDialog>
@@ -290,9 +290,10 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
       <CommentEditor
           :initial-content="activeReplyContent"
           :loading="submittingReply"
-          placeholder="Write a reply…"
+          :placeholder="t('comments.replyPlaceholder')"
+          :submit-label="t('comments.postReply')"
           show-cancel
-          submit-label="Post Reply"
+          start-expanded
           @cancel="activeReplyId = null; activeReplyContent = ''"
           @submit="handleReplySubmit(comment.id, $event)"
       />

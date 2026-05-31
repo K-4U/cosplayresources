@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {onBeforeUnmount, onMounted, ref} from 'vue';
+import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
 import {Hub} from 'aws-amplify/utils';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
@@ -12,6 +12,10 @@ const {identifier, password, loading, socialLoading, error, socialProviders, sub
 
 const showPassword = ref(false);
 const isWelcome = route.query.welcome === '1';
+const appTitleParts = computed(() => {
+  const [primary, ...rest] = t('common.appTitle').split(' ')
+  return {primary, rest: rest.join(' ')}
+})
 
 let hubListener: (() => void) | null = null;
 
@@ -33,7 +37,7 @@ onBeforeUnmount(() => {
       <!-- Branding -->
       <div class="text-center mb-6">
         <div class="text-h4 font-weight-black">
-          <span class="text-primary">Cosplay</span> Resources
+          <span class="text-primary">{{ appTitleParts.primary }}</span> {{ appTitleParts.rest }}
         </div>
         <div class="text-body-1 mt-2" :class="isWelcome ? 'text-success font-weight-medium' : 'text-medium-emphasis'">
           {{ isWelcome ? t('auth.login.welcomeSubtitle') : t('auth.login.subtitle') }}

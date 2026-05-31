@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import {getCurrentUser, signOut} from 'aws-amplify/auth';
-import {defineAsyncComponent, onMounted} from 'vue';
+import {computed, defineAsyncComponent, onMounted} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
 import {useData} from '../composables/useData';
@@ -48,6 +48,10 @@ const stepIcons = [
   'mdi:account-star-outline',
   'mdi:camera-account',
 ];
+const appTitleParts = computed(() => {
+  const [primary, ...rest] = t('common.appTitle').split(' ')
+  return {primary, rest: rest.join(' ')}
+})
 
 function onEnterKey(e: KeyboardEvent) {
   if ((e.target as HTMLElement)?.tagName === 'BUTTON') return;
@@ -102,7 +106,9 @@ onMounted(async () => {
       <v-col cols="12" lg="8">
         <div style="max-width: 720px; margin: 0 auto;">
           <div class="text-center mb-6">
-            <div class="text-h4 font-weight-black"><span class="text-primary">Cosplay</span> Resources</div>
+            <div class="text-h4 font-weight-black"><span class="text-primary">{{ appTitleParts.primary }}</span>
+              {{ appTitleParts.rest }}
+            </div>
             <div class="text-body-1 text-medium-emphasis mt-2">{{ t('auth.signup.subtitle') }}</div>
           </div>
 
@@ -247,7 +253,7 @@ onMounted(async () => {
 
       <!-- Gale character — desktop only -->
       <v-col class="d-none d-lg-flex align-end justify-center pa-0" cols="4">
-        <img alt="Gale" class="gale-character" src="/gale.png"/>
+        <img :alt="t('common.galeAlt')" class="gale-character" src="/gale.png"/>
       </v-col>
     </v-row>
   </v-container>

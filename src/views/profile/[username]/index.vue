@@ -5,6 +5,7 @@ import type {Schema} from '../../../../amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import {useData} from '../../../composables/useData'
 import {useSettingsStore} from '../../../stores/settings'
+import NotFoundPage from '../../../components/ui/NotFoundPage.vue'
 import AppBreadcrumbs from '../../../components/layout/AppBreadcrumbs.vue'
 import ViewModeToggle from '../../../components/ui/ViewModeToggle.vue'
 import ProfileInfoCard from '../../../modules/profile/components/ProfileInfoCard.vue'
@@ -129,10 +130,7 @@ watch(routeUsername, () => { void loadPublicProfile() }, {immediate: true})
 
     <v-alert v-else-if="loadError" type="error" variant="tonal">{{ loadError }}</v-alert>
 
-    <v-card v-else-if="profileNotFound" class="glass-card" elevation="0">
-      <v-empty-state :text="t('publicProfile.notFoundText')" :title="t('publicProfile.notFoundTitle')"
-                     icon="mdi:account-search"/>
-    </v-card>
+    <NotFoundPage v-else-if="profileNotFound"/>
 
     <template v-else-if="profile">
       <!-- Top row: identity left, bio+socials right -->

@@ -24,7 +24,10 @@ const router = useRouter()
 const drawerRail = ref(true)
 const mobileDrawerOpen = ref(false)
 
-const appTitleSuffix = computed(() => t('common.appTitle').replace(/^Cosplay\s+/, ''))
+const appTitleParts = computed(() => {
+  const [primary, ...rest] = t('common.appTitle').split(' ')
+  return {primary, rest: rest.join(' ')}
+})
 
 function toggleNav() {
   if (mobile.value) {
@@ -117,9 +120,9 @@ onMounted(async () => {
           <template v-if="!drawerRail || mobile">
             <div class="px-4 pt-6 pb-2">
               <div class="text-h6 font-weight-black">
-                <span class="text-primary">Cosplay</span> {{ appTitleSuffix }}
+                <span class="text-primary">{{ appTitleParts.primary }}</span> {{ appTitleParts.rest }}
               </div>
-              <div class="text-caption text-medium-emphasis mt-1">Navigation</div>
+              <div class="text-caption text-medium-emphasis mt-1">{{ t('common.navigation') }}</div>
             </div>
             <v-divider class="my-3 mx-4"></v-divider>
           </template>
@@ -205,8 +208,8 @@ onMounted(async () => {
 
           <v-app-bar-title>
             <router-link class="app-title-link" to="/">
-              <span class="text-primary font-weight-black">Cosplay</span>
-              <span class="font-weight-bold"> {{ appTitleSuffix }}</span>
+              <span class="text-primary font-weight-black">{{ appTitleParts.primary }}</span>
+              <span class="font-weight-bold"> {{ appTitleParts.rest }}</span>
             </router-link>
         </v-app-bar-title>
 

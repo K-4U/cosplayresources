@@ -27,7 +27,11 @@
     "appTitle": "Cosplay Resources",
     "search": "Search...",
     "other": "Other",
-    "languageWarning": "Please write your content in English so that everyone in our community can understand it."
+    "languageWarning": "Please write your content in English so that everyone in our community can understand it.",
+    "save": "Save",
+    "navigation": "Navigation",
+    "tags": "Tags",
+    "galeAlt": "Gale"
   },
   "home": {
     "heroTitle": "Elevate Your",
@@ -123,7 +127,8 @@
     "previewUnavailable": "Preview unavailable",
     "favourite": "Add to Favourites",
     "unfavourite": "Remove from Favourites",
-    "myFavourites": "My Favourites"
+    "myFavourites": "My Favourites",
+    "urlPlaceholder": "https://example.com"
   },
   "tips": {
     "title": "Tips & Tricks",
@@ -229,7 +234,8 @@
       "summaryMaterials": "Materials",
       "summarySelected": "selected",
       "noneSpecified": "None specified"
-    }
+    },
+    "loadFailed": "Failed to load tips."
   },
   "news": {
     "title": "News",
@@ -334,7 +340,12 @@
   },
   "errors": {
     "notFound": "Page not found",
-    "notFoundDesc": "The page \"{path}\" doesn't exist or has been moved.",
+    "notFoundMessages": [
+      "Oops! The bobbin ran out of thread!",
+      "I swear I left this page right there!",
+      "Lost like a needle on a carpet.",
+      "Time for a supply run! (Not found)"
+    ],
     "goHome": "Go to home",
     "goBack": "Go back"
   },
@@ -443,7 +454,11 @@
       "columnActions": "Actions",
       "neverLoggedIn": "Never",
       "banUser": "Ban User",
-      "editPermissions": "Edit Permissions"
+      "editPermissions": "Edit Permissions",
+      "columnModerator": "Moderator",
+      "addedToGroup": "{label} added to {groupName}",
+      "removedFromGroup": "{label} removed from {groupName}",
+      "updateFailed": "Failed to update {groupName}"
     },
     "content": {
       "title": "Content Management",
@@ -457,7 +472,8 @@
       "addTagFailed": "Failed to add tag",
       "deleteTagConfirm": "Are you sure you want to delete this tag?",
       "deleteTagSuccess": "Tag deleted",
-      "deleteTagFailed": "Failed to delete tag"
+      "deleteTagFailed": "Failed to delete tag",
+      "noTags": "No tags yet."
     },
     "tags": {
       "title": "Tag Management",
@@ -490,7 +506,35 @@
     },
     "audit": {
       "title": "Audit Log",
-      "description": "Review audit trail entries for admin and moderation changes."
+      "description": "Review audit trail entries for admin and moderation changes.",
+      "filterAll": "All",
+      "filterEntityType": "Entity type",
+      "filterAction": "Action",
+      "searchLabel": "Search actor, entity, value…",
+      "columnWhen": "When",
+      "columnActor": "Actor",
+      "columnType": "Type",
+      "columnEntity": "Entity",
+      "columnAction": "Action",
+      "columnField": "Field",
+      "columnOldValue": "Old value",
+      "columnNewValue": "New value",
+      "noEntries": "No audit entries found",
+      "paginationInfo": "Showing {start}-{end} of {filtered} filtered entries ({total} total)",
+      "rowsPerPage": "Rows",
+      "entityTypes": {
+        "Store": "Store",
+        "Comment": "Comment",
+        "Tip": "Tip",
+        "Profile": "Profile",
+        "UserGroup": "User group"
+      },
+      "actions": {
+        "create": "Create",
+        "update": "Update",
+        "delete": "Delete",
+        "soft_delete": "Soft delete"
+      }
     },
     "sections": {
       "security": "Security",
@@ -550,7 +594,8 @@
     "yourProfile": "Your Profile",
     "settings": "Settings",
     "admin": "Admin Dashboard",
-    "darkMode": "Dark Mode"
+    "darkMode": "Dark Mode",
+    "ariaLabel": "User menu"
   },
   "settings": {
     "title": "Settings",
@@ -587,7 +632,20 @@
     "typeQuestion": "Question",
     "typeSuggestion": "Suggestion / Variation",
     "typeWarning": "Warning / Heads-up",
-    "typePlaceholder": "Comment type (optional)"
+    "typePlaceholder": "Comment type (optional)",
+    "deletedMarker": "[deleted]",
+    "deletedPlaceholder": "[This comment was deleted]",
+    "editPlaceholder": "Edit your comment…",
+    "cancelReply": "Cancel reply",
+    "reply": "Reply",
+    "quote": "Quote",
+    "deleteConfirm": "Delete this comment? This cannot be undone.",
+    "replyPlaceholder": "Write a reply…",
+    "postReply": "Post Reply",
+    "updateSuccess": "Comment updated",
+    "updateFailed": "Failed to update",
+    "deleteSuccess": "Comment deleted",
+    "deleteFailed": "Failed to delete"
   },
   "language": {
     "selectLabel": "Language",
@@ -596,5 +654,10 @@
       "en": "English",
       "nl": "Nederlands"
     }
+  },
+  "maintenance": {
+    "title": "Still in progress",
+    "message": "We're working hard behind the scenes. Please check back later!",
+    "gratitude": "Thank you for your patience"
   }
 }

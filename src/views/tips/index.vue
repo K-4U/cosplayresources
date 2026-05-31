@@ -290,7 +290,7 @@ onMounted(() => {
 
         <template #error>
           <v-alert class="mt-4" type="error" variant="tonal">
-            Failed to load tips.
+            {{ t('tips.loadFailed') }}
           </v-alert>
         </template>
       </v-infinite-scroll>

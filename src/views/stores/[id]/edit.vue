@@ -169,7 +169,7 @@ onMounted(loadPage)
                 v-model="url"
                 :label="t('stores.fieldUrl')"
                 class="mb-4"
-                placeholder="https://example.com"
+                :placeholder="t('stores.urlPlaceholder')"
                 prepend-inner-icon="mdi:web"
                 variant="outlined"
             />

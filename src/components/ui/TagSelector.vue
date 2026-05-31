@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {useI18n} from 'vue-i18n'
 import type {Schema} from '../../../amplify/data/resource'
 
 const props = defineProps<{
@@ -11,13 +12,15 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:modelValue': [string[]]
 }>()
+
+const {t} = useI18n()
 </script>
 
 <template>
   <v-autocomplete
       :error-messages="errorMessages"
       :items="tags"
-      :label="label ?? 'Tags'"
+      :label="label ?? t('common.tags')"
       :model-value="modelValue"
       chips
       clearable

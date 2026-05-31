@@ -4,6 +4,7 @@ import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '../../../amplify/data/resource'
 import AppBreadcrumbs from '../../components/layout/AppBreadcrumbs.vue'
+import NotFoundPage from '../../components/ui/NotFoundPage.vue'
 import ConfirmDialog from '../../components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '../../components/ui/MarkdownRenderer.vue'
 import {useAuditLog} from '../../composables/useAuditLog'
@@ -155,6 +156,6 @@ onMounted(fetchData)
       />
     </template>
 
-    <v-alert v-else type="error" variant="tonal">{{ t('news.notFound') }}</v-alert>
+    <NotFoundPage v-else/>
   </v-container>
 </template>

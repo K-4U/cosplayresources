@@ -1,3 +1,14 @@
+<script lang="ts" setup>
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+
+const {t} = useI18n()
+const appTitleParts = computed(() => {
+  const [primary, ...rest] = t('common.appTitle').split(' ')
+  return {primary, rest: rest.join(' ')}
+})
+</script>
+
 <template>
   <div class="maintenance-shell">
     <div aria-hidden="true" class="bg-blobs">
@@ -24,22 +35,21 @@
         </div>
 
         <div class="text-h4 font-weight-black mb-2">
-          <span class="text-primary">Cosplay</span> Resources
+          <span class="text-primary">{{ appTitleParts.primary }}</span> {{ appTitleParts.rest }}
         </div>
 
         <v-divider class="my-6"/>
 
         <div class="text-h6 font-weight-bold mb-3">
-          Still in progress
+          {{ t('maintenance.title') }}
         </div>
         <div class="text-body-1 text-medium-emphasis">
-          We're working hard behind the scenes.<br>
-          Please check back later!
+          {{ t('maintenance.message') }}
         </div>
 
         <div class="mt-8 text-caption text-medium-emphasis">
           <v-icon class="mr-1" color="primary" icon="mdi:heart" size="12"/>
-          Thank you for your patience
+          {{ t('maintenance.gratitude') }}
         </div>
       </v-card>
     </div>

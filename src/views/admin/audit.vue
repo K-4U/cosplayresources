@@ -34,14 +34,22 @@ const filterEntityType = ref<string>('')
 const filterAction = ref<string>('')
 const filterSearch = ref<string>('')
 
-const entityTypes = ['', 'Store', 'Comment', 'Tip', 'Profile', 'UserGroup']
-const actions = ['', 'create', 'update', 'delete', 'soft_delete']
+const entityTypeValues = ['', 'Store', 'Comment', 'Tip', 'Profile', 'UserGroup']
+const actionValues = ['', 'create', 'update', 'delete', 'soft_delete']
+const entityTypes = computed(() => entityTypeValues.map(value => ({
+  title: value ? t(`admin.audit.entityTypes.${value}`) : t('admin.audit.filterAll'),
+  value,
+})))
+const actions = computed(() => actionValues.map(value => ({
+  title: value ? t(`admin.audit.actions.${value}`) : t('admin.audit.filterAll'),
+  value,
+})))
 const itemsPerPageOptions = [10, 25, 50, 100]
 
 const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},
   {title: t('admin.breadcrumb'), to: '/admin'},
-  {title: 'Audit Log', disabled: true}
+  {title: t('admin.audit.title'), disabled: true}
 ]
 
 onMounted(async () => {
@@ -116,6 +124,14 @@ function actionColor(action: string) {
   }
 }
 
+function formatEntityType(entityType: string) {
+  return t(`admin.audit.entityTypes.${entityType}`)
+}
+
+function formatAction(action: string) {
+  return t(`admin.audit.actions.${action}`)
+}
+
 function entityRoute(log: AuditLogEntry): string | null {
   switch (log.entityType) {
     case 'Store':
@@ -140,7 +156,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
     <AppBreadcrumbs :items="breadcrumbs"/>
 
     <div class="d-flex align-center mb-6 gap-4">
-      <h1 class="text-h4 font-weight-bold">Audit Log</h1>
+      <h1 class="text-h4 font-weight-bold">{{ t('admin.audit.title') }}</h1>
       <v-btn :loading="loading" icon="mdi:refresh" variant="text" @click="loadLogs"/>
     </div>
 
@@ -152,7 +168,9 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
             clearable
             density="compact"
             hide-details
-            label="Entity type"
+            :label="t('admin.audit.filterEntityType')"
+            item-title="title"
+            item-value="value"
             variant="outlined"
         />
       </v-col>
@@ -163,7 +181,9 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
             clearable
             density="compact"
             hide-details
-            label="Action"
+            :label="t('admin.audit.filterAction')"
+            item-title="title"
+            item-value="value"
             variant="outlined"
         />
       </v-col>
@@ -173,7 +193,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
             clearable
             density="compact"
             hide-details
-            label="Search actor, entity, value…"
+            :label="t('admin.audit.searchLabel')"
             prepend-inner-icon="mdi:magnify"
             variant="outlined"
         />
@@ -184,19 +204,19 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
       <v-table density="compact" fixed-header height="600">
         <thead>
         <tr>
-          <th style="width: 160px">When</th>
-          <th style="width: 140px">Actor</th>
-          <th style="width: 100px">Type</th>
-          <th style="width: 200px">Entity</th>
-          <th style="width: 100px">Action</th>
-          <th style="width: 120px">Field</th>
-          <th>Old value</th>
-          <th>New value</th>
+          <th style="width: 160px">{{ t('admin.audit.columnWhen') }}</th>
+          <th style="width: 140px">{{ t('admin.audit.columnActor') }}</th>
+          <th style="width: 100px">{{ t('admin.audit.columnType') }}</th>
+          <th style="width: 200px">{{ t('admin.audit.columnEntity') }}</th>
+          <th style="width: 100px">{{ t('admin.audit.columnAction') }}</th>
+          <th style="width: 120px">{{ t('admin.audit.columnField') }}</th>
+          <th>{{ t('admin.audit.columnOldValue') }}</th>
+          <th>{{ t('admin.audit.columnNewValue') }}</th>
         </tr>
         </thead>
         <tbody>
         <tr v-if="!loading && paginatedLogs.length === 0">
-          <td class="text-center text-medium-emphasis py-8" colspan="8">No audit entries found</td>
+          <td class="text-center text-medium-emphasis py-8" colspan="8">{{ t('admin.audit.noEntries') }}</td>
         </tr>
         <tr v-for="log in paginatedLogs" :key="log.id">
           <td class="text-caption text-no-wrap">{{ formatDate(log.createdAt) }}</td>
@@ -210,7 +230,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
             <span v-else class="text-caption text-medium-emphasis">{{ log.actorId || '—' }}</span>
           </td>
           <td>
-            <v-chip density="compact" size="small" variant="tonal">{{ log.entityType }}</v-chip>
+            <v-chip density="compact" size="small" variant="tonal">{{ formatEntityType(log.entityType) }}</v-chip>
           </td>
           <td>
             <component
@@ -223,7 +243,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
           </td>
           <td>
             <v-chip :color="actionColor(log.action)" density="compact" size="small" variant="tonal">
-              {{ log.action }}
+              {{ formatAction(log.action) }}
             </v-chip>
           </td>
           <td class="text-body-2 text-medium-emphasis">{{ log.field || '—' }}</td>
@@ -245,7 +265,14 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
 
       <v-card-text class="d-flex flex-column flex-md-row align-md-center justify-space-between gap-4">
         <span class="text-caption text-medium-emphasis">
-          Showing {{ showingStart }}-{{ showingEnd }} of {{ filteredLogs.length }} filtered entries ({{ logs.length }} total)
+          {{
+            t('admin.audit.paginationInfo', {
+              start: showingStart,
+              end: showingEnd,
+              filtered: filteredLogs.length,
+              total: logs.length
+            })
+          }}
         </span>
 
         <div class="d-flex align-center gap-4 flex-wrap justify-end">
@@ -254,7 +281,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
               :items="itemsPerPageOptions"
               density="compact"
               hide-details
-              label="Rows"
+              :label="t('admin.audit.rowsPerPage')"
               style="max-width: 100px"
               variant="outlined"
           />

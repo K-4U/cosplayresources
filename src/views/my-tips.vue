@@ -135,9 +135,9 @@ onMounted(async () => {
       </div>
 
       <v-chip-group v-model="filter" mandatory>
-        <v-chip value="all" variant="outlined">All</v-chip>
-        <v-chip value="published" variant="outlined">Published</v-chip>
-        <v-chip value="drafts" variant="outlined">Drafts</v-chip>
+        <v-chip value="all" variant="outlined">{{ t('tips.filterAll') }}</v-chip>
+        <v-chip value="published" variant="outlined">{{ t('tips.filterPublished') }}</v-chip>
+        <v-chip value="drafts" variant="outlined">{{ t('tips.filterDrafts') }}</v-chip>
       </v-chip-group>
     </div>
 
@@ -153,7 +153,7 @@ onMounted(async () => {
               <div class="d-flex align-center flex-wrap ga-2 mb-2">
                 <h2 class="text-h6 font-weight-bold mb-0">{{ tip.title || t('tips.untitled') }}</h2>
                 <v-chip :color="tip.published ? 'success' : 'warning'" size="small" variant="tonal">
-                  {{ tip.published ? 'Published' : 'Draft' }}
+                  {{ tip.published ? t('tips.published') : t('tips.draftChip') }}
                 </v-chip>
               </div>
 
@@ -187,7 +187,7 @@ onMounted(async () => {
                   @update:model-value="togglePublished(tip, Boolean($event))"
               >
                 <template #label>
-                  <span class="text-body-2">Published</span>
+                  <span class="text-body-2">{{ t('tips.published') }}</span>
                 </template>
               </v-switch>
 
@@ -213,7 +213,7 @@ onMounted(async () => {
 
     <v-empty-state
         v-else
-        :text="t('tips.emptyMyTips')"
+        :text="t('tips.noMyTips')"
         :title="t('tips.myTips')"
         icon="mdi:lightbulb-on-outline"
     >

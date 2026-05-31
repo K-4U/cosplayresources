@@ -106,7 +106,7 @@ onMounted(async () => {
         </div>
       </v-col>
       <v-col class="d-none d-lg-flex align-end justify-center pa-0" cols="4">
-        <img alt="Gale" class="gale-character" src="/gale.png"/>
+        <img :alt="t('common.galeAlt')" class="gale-character" src="/gale.png"/>
       </v-col>
     </v-row>
 
