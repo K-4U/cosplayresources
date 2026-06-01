@@ -70,6 +70,7 @@ const schema = a.schema({
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.owner().identityClaim('sub'),
+    allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
     allow.group('Admin'),
   ]),
 
@@ -91,6 +92,7 @@ const schema = a.schema({
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.owner().identityClaim('sub'),
+    allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
     allow.group('Admin'),
   ]),
 
@@ -103,6 +105,7 @@ const schema = a.schema({
     comments: a.hasMany('Comment', 'newsItemId'),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
+    allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
     allow.group('Admin'),
   ]),
 
@@ -121,7 +124,7 @@ const schema = a.schema({
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.owner().identityClaim('sub'),
-    allow.group('Moderator').to(['read', 'update', 'delete']),
+    allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
     allow.group('Admin'),
   ]),
 
@@ -160,6 +163,16 @@ const schema = a.schema({
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.group('Admin'),
+  ]),
+
+  RolePermission: a.model({
+    group: a.string().required(),
+    action: a.string().required(),
+    subject: a.string().required(),
+    enabled: a.boolean().required(),
+  }).authorization(allow => [
+    allow.group('Admin'),
+    allow.authenticated().to(['read']),
   ]),
 
   AuditLog: a.model({

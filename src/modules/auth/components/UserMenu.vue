@@ -3,18 +3,23 @@ import {computed, ref} from 'vue'
 import {signOut} from 'aws-amplify/auth'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
+import {useAbility} from '@casl/vue'
+import {hasAnyAdminAccess} from '../../../plugins/ability'
+import type {AppAbility} from '../../../plugins/ability'
 import {useAuth} from '../composables/useAuth'
 import {useSettingsStore} from '../../../stores/settings'
 import UserAvatar from './UserAvatar.vue'
 
 const {t} = useI18n()
-const {user, profile, isAdmin} = useAuth()
+const {can} = useAbility<AppAbility>()
+const {user, profile} = useAuth()
 const settings = useSettingsStore()
 const router = useRouter()
 const menuOpen = ref(false)
 
 const displayName = computed(() => profile.value?.nickname || profile.value?.username || '')
 const profileLink = computed(() => profile.value?.username ? `/profile/@${profile.value.username}` : '/profile')
+const canAccessAdmin = computed(() => hasAnyAdminAccess(can))
 
 async function handleSignOut() {
   try {
@@ -77,7 +82,7 @@ async function handleSignOut() {
             to="/settings"
         />
         <v-list-item
-            v-if="isAdmin"
+            v-if="canAccessAdmin"
             :title="t('userMenu.admin')"
             class="mx-2 mb-1"
             color="warning"

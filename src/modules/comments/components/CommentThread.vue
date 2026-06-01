@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import {subject} from '@casl/ability'
 import {computed, inject, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {useAbility} from '@casl/vue'
+import type {AppAbility} from '../../../plugins/ability'
 import type {Schema} from '../../../../amplify/data/resource'
 import UserAvatar from '../../auth/components/UserAvatar.vue'
 import MarkdownRenderer from '../../../components/ui/MarkdownRenderer.vue'
@@ -30,7 +33,8 @@ const props = defineProps<{
   depth?: number
 }>()
 
-const {user, isAdmin, isModerator} = useAuth()
+const {can} = useAbility<AppAbility>()
+const {user} = useAuth()
 const client = useData()
 const audit = useAuditLog()
 const toast = useToastStore()
@@ -46,6 +50,7 @@ const {profile: authorProfile} = useProfileCache(() => props.comment.owner)
 
 const authorLabel = computed(() => authorProfile.value?.nickname || authorProfile.value?.username || t('comments.anonymous'))
 const authorUsername = computed(() => authorProfile.value?.username ?? null)
+const commentSubject = (comment: CommentWithMeta) => subject('Comment', comment) as any
 
 const depth = props.depth ?? 0
 const MAX_INDENT = 4
@@ -55,14 +60,12 @@ const editing = ref(false)
 const savingEdit = ref(false)
 const deletingId = ref<string | null>(null)
 
-function isOwner(comment: CommentWithMeta) {
-  if (!user.value) return false
-  const candidates = [comment.owner ?? '', ...(comment.owner?.split('::') ?? [])].filter(Boolean)
-  return candidates.some(c => c === user.value!.userId || c === user.value!.username)
+function canEditComment(comment: CommentWithMeta) {
+  return !comment.deleted && can('update', commentSubject(comment))
 }
 
-function canModify(comment: CommentWithMeta) {
-  return !comment.deleted && (isOwner(comment) || isAdmin.value || isModerator.value)
+function canDeleteComment(comment: CommentWithMeta) {
+  return !comment.deleted && can('delete', commentSubject(comment))
 }
 
 function formatDate(iso: string) {
@@ -253,9 +256,9 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
           </template>
 
           <!-- Edit & Delete — for owner/mod/admin on non-deleted comments -->
-          <template v-if="canModify(comment)">
+          <template v-if="canEditComment(comment) || canDeleteComment(comment)">
             <v-btn
-
+                v-if="canEditComment(comment)"
                 density="compact"
                 prepend-icon="mdi:pencil-outline"
                 size="x-small"
@@ -264,11 +267,10 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
             >
               {{ t('common.edit') }}
             </v-btn>
-            <ConfirmDialog :message="t('comments.deleteConfirm')" @confirm="deleteComment">
+            <ConfirmDialog v-if="canDeleteComment(comment)" :message="t('comments.deleteConfirm')" @confirm="deleteComment">
               <template #activator="{props: dp}">
                 <v-btn
                     :loading="deletingId === comment.id"
-
                     color="error"
                     density="compact"
                     prepend-icon="mdi:delete-outline"

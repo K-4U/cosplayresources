@@ -497,6 +497,30 @@
       "title": "Audit-logboek",
       "description": "Bekijk audit-logboekitems voor admin- en moderatiewijzigingen."
     },
+    "permissions": {
+      "title": "Rechten",
+      "subtitle": "Stel in wat elke groep mag doen",
+      "selectGroup": "Selecteer een groep",
+      "saved": "Recht opgeslagen",
+      "error": "Opslaan mislukt",
+      "lockedOn": "Dit recht is altijd ingeschakeld",
+      "lockedOff": "Dit recht kan niet aan deze groep worden gegeven",
+      "categories": {
+        "content": "Inhoud",
+        "community": "Community",
+        "taxonomy": "Taxonomie",
+        "users": "Gebruikers & Profielen",
+        "system": "Systeem"
+      },
+      "groups": {
+        "Unauthenticated": "Niet ingelogd",
+        "Admin": "Admin",
+        "Moderator": "Moderator",
+        "User": "Gebruiker",
+        "Cosplayer": "Cosplayer",
+        "Photographer": "Fotograaf"
+      }
+    },
     "sections": {
       "security": "Beveiliging",
       "news": "Nieuws",

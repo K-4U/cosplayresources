@@ -2,9 +2,9 @@ import {defineAuth} from '@aws-amplify/backend';
 import {defineModule} from '../AmplifyModule';
 import {postAuthentication} from './post-authentication/resource';
 import {preSignUp} from './pre-signup/resource';
+import {preTokenGeneration} from './pre-token-generation/resource';
 
-export const allGroups = ['Admin', 'Moderator', 'User', 'Cosplayer', 'Photographer'];
-export const allReadOnlyGroups = ['User', 'Cosplayer', 'Photographer'];
+export {allGroups, allReadOnlyGroups} from './groups';
 
 export const auth = defineModule({
   name: 'auth',
@@ -46,11 +46,12 @@ export const auth = defineModule({
     triggers: {
       postAuthentication: postAuthentication.resource,
       preSignUp: preSignUp.resource,
+      preTokenGeneration: preTokenGeneration.resource,
     },
   }),
 
   postInit(backend) {
-    const {cfnUserPool} = backend.auth.resources.cfnResources;
+    const {cfnUserPool, cfnUserPoolClient} = backend.auth.resources.cfnResources;
 
     // Allow sign-in with either username OR email.
     // Amplify Gen 2's defineAuth does not support this directly — requires CDK escape hatch.
@@ -58,6 +59,15 @@ export const auth = defineModule({
     // aliasAttributes=['email'] makes email a valid secondary sign-in identifier.
     cfnUserPool.usernameAttributes = [];
     cfnUserPool.aliasAttributes = ['email'];
+
+    cfnUserPoolClient.accessTokenValidity = 15;
+    cfnUserPoolClient.idTokenValidity = 15;
+    cfnUserPoolClient.refreshTokenValidity = 7;
+    cfnUserPoolClient.tokenValidityUnits = {
+      accessToken: 'minutes',
+      idToken: 'minutes',
+      refreshToken: 'days',
+    };
 
     /*// Use SES for transactional emails (verification codes, password reset, etc.)
     const accountId = Stack.of(backend.auth.resources.userPool).account;

@@ -536,6 +536,30 @@
         "soft_delete": "Soft delete"
       }
     },
+    "permissions": {
+      "title": "Permissions",
+      "subtitle": "Configure what each group can do",
+      "selectGroup": "Select a group",
+      "saved": "Permission saved",
+      "error": "Failed to save",
+      "lockedOn": "This permission is always enabled",
+      "lockedOff": "This permission cannot be granted to this group",
+      "categories": {
+        "content": "Content",
+        "community": "Community",
+        "taxonomy": "Taxonomy",
+        "users": "Users & Profiles",
+        "system": "System"
+      },
+      "groups": {
+        "Unauthenticated": "Unauthenticated",
+        "Admin": "Admin",
+        "Moderator": "Moderator",
+        "User": "User",
+        "Cosplayer": "Cosplayer",
+        "Photographer": "Photographer"
+      }
+    },
     "sections": {
       "security": "Security",
       "news": "News",

@@ -3,6 +3,8 @@ import {fetchAuthSession, fetchUserAttributes, getCurrentUser} from 'aws-amplify
 import {Hub} from 'aws-amplify/utils'
 import type {Schema} from '../../../../amplify/data/resource'
 import {useData} from '../../../composables/useData'
+import {ability} from '../../../plugins/casl'
+import {defineAbilityFor, parseGroupsClaim, parsePermissionsClaim} from '../../../plugins/ability'
 
 export interface AuthUser {
   userId: string
@@ -28,6 +30,7 @@ export function useAuth() {
 
   async function checkStatus({background = false} = {}) {
     if (!background) loading.value = true
+
     try {
       const currentUser = await getCurrentUser()
       const attributes = await fetchUserAttributes()
@@ -39,7 +42,6 @@ export function useAuth() {
         email: attributes.email
       }
 
-      // Check Profile
       const {data: profileData} = await client.models.Profile.get({
         userId: currentUser.userId
       }, {authMode: 'userPool'})
@@ -52,18 +54,20 @@ export function useAuth() {
         signupResume.value = attributes['custom:passwordSetAt'] ? 5 : null
       }
 
-        // Check Admin/Moderator Groups
       const session = await fetchAuthSession()
-      const groups = session.tokens?.accessToken.payload['cognito:groups'] as string[] || []
-      isAdmin.value = groups.includes('Admin')
-        isModerator.value = groups.includes('Moderator')
+      const groups = parseGroupsClaim(session.tokens?.accessToken?.payload['cognito:groups'])
+      const customPermissions = parsePermissionsClaim(session.tokens?.accessToken?.payload['custom:permissions'])
 
+      isAdmin.value = groups.includes('Admin')
+      isModerator.value = groups.includes('Moderator')
+      ability.update(defineAbilityFor(groups, currentUser.userId, customPermissions).rules)
     } catch {
       user.value = null
       profile.value = null
       isAdmin.value = false
-        isModerator.value = false
+      isModerator.value = false
       signupResume.value = null
+      ability.update([])
     } finally {
       loading.value = false
     }
@@ -78,9 +82,10 @@ export function useAuth() {
         user.value = null
         profile.value = null
         isAdmin.value = false
-          isModerator.value = false
-          signupResume.value = null
-          loading.value = false
+        isModerator.value = false
+        signupResume.value = null
+        loading.value = false
+        ability.update([])
       }
     })
   }
@@ -89,7 +94,7 @@ export function useAuth() {
     user,
     profile,
     isAdmin,
-      isModerator,
+    isModerator,
     signupResume,
     loading,
     checkStatus

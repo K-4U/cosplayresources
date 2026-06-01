@@ -1,0 +1,374 @@
+<script setup lang="ts">
+import {onMounted, ref, watch} from 'vue'
+import {useRouter} from 'vue-router'
+import {useI18n} from 'vue-i18n'
+import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
+import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
+import TagSelector from '@/components/ui/TagSelector.vue'
+import {useData} from '@/composables/useData'
+import {useToastStore} from '@/stores/toast'
+import type {Schema} from '../../../../amplify/data/resource'
+import {useAuditLog} from '@/composables/useAuditLog'
+
+const {t} = useI18n()
+const client = useData()
+const audit = useAuditLog()
+const toast = useToastStore()
+const router = useRouter()
+
+const breadcrumbs = [
+  {title: t('breadcrumbs.home'), to: '/'},
+  {title: t('stores.breadcrumb'), to: '/stores'},
+  {title: t('stores.addBreadcrumb'), disabled: true}
+]
+
+// Step tracking
+const step = ref(1)
+
+// Tags list
+const tags = ref<Schema['StoreTag']['type'][]>([])
+
+// Form fields
+const url = ref('')
+const name = ref('')
+const description = ref('')
+const faviconUrl = ref('')
+const selectedTagIds = ref<string[]>([])
+
+// UI state
+const fetchLoading = ref(false)
+const submitLoading = ref(false)
+const urlError = ref('')
+const urlUnreachable = ref(false)
+const submitError = ref('')
+const tagError = ref('')
+
+watch(url, () => {
+  urlUnreachable.value = false
+  urlError.value = ''
+})
+
+watch(selectedTagIds, (value) => {
+  if (value.length > 0) {
+    tagError.value = ''
+  }
+})
+
+async function fetchTags() {
+  try {
+    const {data} = await client.models.StoreTag.list({})
+    tags.value = data
+  } catch (err) {
+    console.error(err)
+  }
+}
+
+async function fetchMetadata() {
+  if (!url.value) {
+    urlError.value = t('stores.urlRequired')
+    return
+  }
+
+  // Prepend https:// if missing protocol
+  let targetUrl = url.value.trim()
+  if (!/^https?:\/\//i.test(targetUrl)) {
+    targetUrl = `https://${targetUrl}`
+    url.value = targetUrl
+  }
+
+  // Client-side domain structure validation
+  try {
+    const parsed = new URL(targetUrl)
+    const parts = parsed.hostname.split('.')
+    const tld = parts[parts.length - 1]
+    if (parts.length < 2 || tld.length < 2 || parts[0] === '') {
+      urlError.value = t('stores.urlInvalidDomain')
+      return
+    }
+  } catch {
+    urlError.value = t('stores.urlInvalid')
+    return
+  }
+
+  urlError.value = ''
+  urlUnreachable.value = false
+  fetchLoading.value = true
+
+  try {
+    const {data} = await client.queries.fetchUrlMetadata({url: targetUrl}, {authMode: 'userPool'})
+
+    if (!data || (!data.title && !data.description)) {
+      // Lambda couldn't reach the site — null response or no metadata retrieved
+      urlUnreachable.value = true
+      return
+    }
+
+    if (data.title) name.value = data.title
+    if (data.description) description.value = data.description
+    if (data.faviconUrl) faviconUrl.value = data.faviconUrl
+    step.value = 2
+  } catch (err) {
+    console.error('Metadata fetch failed:', err)
+    urlUnreachable.value = true
+  } finally {
+    fetchLoading.value = false
+  }
+}
+
+function continueWithoutMetadata() {
+  urlUnreachable.value = false
+  step.value = 2
+}
+
+function handleUrlEnter() {
+  if (urlUnreachable.value) {
+    continueWithoutMetadata()
+  } else {
+    fetchMetadata()
+  }
+}
+
+async function handleSubmit() {
+  submitError.value = ''
+  tagError.value = ''
+
+  if (!name.value) {
+    submitError.value = t('stores.validationRequired')
+    return
+  }
+
+  if (selectedTagIds.value.length === 0) {
+    tagError.value = t('stores.validationTagRequired')
+    return
+  }
+
+  submitLoading.value = true
+
+  try {
+    const {data: newStore} = await client.models.Store.create({
+      name: name.value,
+      url: url.value,
+      description: description.value,
+      faviconUrl: faviconUrl.value || undefined,
+      tagIds: selectedTagIds.value,
+    }, {authMode: 'userPool'})
+    if (newStore) {
+      await audit.log({
+        entityType: 'Store',
+        entityId: newStore.id,
+        entityLabel: newStore.name,
+        action: 'create',
+        newValue: JSON.stringify({name: newStore.name, url: newStore.url})
+      })
+    }
+    toast.success(t('stores.saveSuccess'))
+    router.push(newStore ? `/stores/${newStore.id}` : '/stores')
+  } catch (err: any) {
+    console.error(err)
+    submitError.value = err.message || t('stores.saveFailed')
+    toast.error(submitError.value)
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+onMounted(fetchTags)
+</script>
+
+<template>
+  <v-container>
+    <AppBreadcrumbs :items="breadcrumbs"/>
+    <v-row align="stretch">
+      <v-col cols="12" lg="8">
+        <v-card class="glass-card" elevation="0">
+          <v-card-title class="text-h4 pa-6 pb-2">{{ t('stores.addTitle') }}</v-card-title>
+
+          <v-stepper v-model="step" class="bg-transparent" elevation="0" flat>
+            <v-stepper-header>
+              <v-stepper-item
+                  :complete="step > 1"
+                  :title="t('stores.stepUrl')"
+                  :value="1"
+                  icon="mdi:web"
+              />
+              <v-divider/>
+              <v-stepper-item
+                  :complete="step > 2"
+                  :title="t('stores.stepDetails')"
+                  :value="2"
+                  icon="mdi:store-edit-outline"
+              />
+            </v-stepper-header>
+
+            <v-stepper-window>
+              <v-stepper-window-item :value="1">
+                <div class="pa-4 pa-md-6">
+                  <p class="text-body-2 text-medium-emphasis mb-6">
+                    {{ t('stores.stepUrlHint') }}
+                  </p>
+                  <v-text-field
+                      v-model="url"
+                      :error-messages="urlError"
+                      :label="t('stores.fieldUrl')"
+                      autofocus
+                      clearable
+                      :placeholder="t('stores.urlPlaceholder')"
+                      prepend-inner-icon="mdi:web"
+                      variant="outlined"
+                      @keydown.enter.prevent="handleUrlEnter"
+                  />
+                  <v-alert
+                      v-if="urlUnreachable"
+                      :title="t('stores.urlUnreachableTitle')"
+                      class="mt-4"
+                      type="warning"
+                      variant="tonal"
+                  >
+                    {{ t('stores.urlUnreachableText') }}
+                    <div class="mt-3">
+                      <v-btn
+
+                          color="warning"
+                          size="small"
+                          @click="continueWithoutMetadata"
+                      >
+                        {{ t('stores.continueAnyway') }}
+                      </v-btn>
+                    </div>
+                  </v-alert>
+                </div>
+              </v-stepper-window-item>
+
+              <v-stepper-window-item :value="2">
+                <div class="pa-4 pa-md-6">
+                  <!-- URL + favicon preview bar -->
+                  <div class="d-flex align-center gap-3 mb-6 pa-3 rounded-lg url-preview-bar">
+                    <img
+                        v-if="faviconUrl"
+                        :alt="name"
+                        :src="faviconUrl"
+                        class="favicon-img"
+                        @error="($event.target as HTMLImageElement).style.display = 'none'"
+                    />
+                    <v-icon v-else color="primary" size="18">mdi:web</v-icon>
+                    <span class="text-body-2 text-medium-emphasis text-truncate">{{ url }}</span>
+                    <v-btn
+                        :title="t('stores.changeUrl')"
+                        color="medium-emphasis"
+                        density="compact"
+                        icon="mdi:pencil"
+                        size="x-small"
+                        variant="text"
+                        @click="step = 1"
+                    />
+                  </div>
+
+                  <v-text-field
+                      v-model="name"
+                      :label="t('stores.fieldName')"
+                      class="mb-4"
+                      required
+                      variant="outlined"
+                      @keydown.enter.prevent="handleSubmit"
+                  />
+
+                  <TagSelector
+                      v-model="selectedTagIds"
+                      :error-messages="tagError"
+                      :label="t('stores.fieldTags')"
+                      :tags="tags"
+                      class="mb-4"
+                  />
+
+                  <div class="mb-4">
+                    <div class="text-caption text-medium-emphasis mb-1 ml-1">{{ t('stores.fieldDescription') }}</div>
+                    <MarkdownEditor
+                        v-model="description"
+                        :disabled="submitLoading"
+                        :placeholder="t('stores.fieldDescriptionHint')"
+                    />
+                  </div>
+
+                  <v-alert v-if="submitError" class="mb-4" type="error" variant="tonal">{{ submitError }}</v-alert>
+                </div>
+              </v-stepper-window-item>
+            </v-stepper-window>
+
+            <v-stepper-actions>
+              <template #prev>
+                <v-btn
+                    v-if="step === 1"
+                    :disabled="false"
+                   
+                    color="error"
+                    to="/stores"
+                    variant="tonal"
+                >
+                  {{ t('common.cancel') }}
+                </v-btn>
+                <v-btn
+                    v-else
+
+                    prepend-icon="mdi:arrow-left"
+                    variant="tonal"
+                    @click="step = 1"
+                >
+                  {{ t('common.back') }}
+                </v-btn>
+              </template>
+              <template #next>
+                <v-btn
+                    v-if="step === 1"
+                    :loading="fetchLoading"
+
+                    color="primary"
+                    prepend-icon="mdi:magnify"
+                    @click="fetchMetadata"
+                >
+                  {{ t('stores.fetchInfo') }}
+                </v-btn>
+                <v-btn
+                    v-else
+                    :disabled="false"
+                    :loading="submitLoading"
+
+                    color="primary"
+                    prepend-icon="mdi:store-plus"
+                    @click="handleSubmit"
+                >
+                  {{ t('stores.saveStore') }}
+                </v-btn>
+              </template>
+            </v-stepper-actions>
+          </v-stepper>
+        </v-card>
+      </v-col>
+      <v-col class="d-none d-lg-flex align-end justify-center pa-0" cols="4">
+        <img :alt="t('common.galeAlt')" class="gale-character" src="/gale.png"/>
+      </v-col>
+    </v-row>
+  </v-container>
+</template>
+
+<style scoped>
+.gale-character {
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.url-preview-bar {
+  background: rgba(var(--v-theme-primary), 0.06);
+  border: 1px solid rgba(var(--v-theme-primary), 0.12);
+}
+
+.favicon-img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 2px;
+}
+</style>
+
