@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePage({meta: {requiresAuth: true}})
 import {computed, onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'

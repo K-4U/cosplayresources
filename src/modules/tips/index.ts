@@ -1,4 +1,7 @@
 import type {AppModule} from '../types'
+import TipsDashboardCard from './components/TipsDashboardCard.vue'
+import TipsGuestCard from './components/TipsGuestCard.vue'
+import TipsProfileSection from './components/TipsProfileSection.vue'
 
 export const TipModule = {
   key: 'Tip',
@@ -6,7 +9,9 @@ export const TipModule = {
   category: 'content',
   publicRead: true,
   adminAccess: true,
-  basePermissions: {read: true, create: true, update: true, delete: true},
   enabled: () => true,
   getActions: () => ['read', 'create', 'update', 'delete', 'admin'] as const,
+    frontPageComponent: TipsDashboardCard,
+    guestFrontPageComponent: TipsGuestCard,
+    profileComponent: TipsProfileSection,
 } satisfies AppModule

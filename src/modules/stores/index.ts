@@ -1,4 +1,7 @@
 import type {AppModule} from '../types'
+import StoresDashboardCard from './components/StoresDashboardCard.vue'
+import StoresGuestCard from './components/StoresGuestCard.vue'
+import StoresProfileSection from './components/StoresProfileSection.vue'
 
 export const StoreModule = {
   key: 'Store',
@@ -6,7 +9,9 @@ export const StoreModule = {
   category: 'content',
   publicRead: true,
   adminAccess: true,
-  basePermissions: {read: true, create: true, update: true, delete: true},
   enabled: () => true,
   getActions: () => ['read', 'create', 'update', 'delete', 'admin'] as const,
+    frontPageComponent: StoresDashboardCard,
+    guestFrontPageComponent: StoresGuestCard,
+    profileComponent: StoresProfileSection,
 } satisfies AppModule

@@ -231,8 +231,8 @@ onMounted(async () => {
 
       <v-main>
         <router-view v-slot="{ Component }">
-          <v-fade-transition mode="out-in">
-            <component :is="Component" />
+          <v-fade-transition>
+            <component :is="Component" :key="$route.fullPath"/>
           </v-fade-transition>
         </router-view>
       </v-main>

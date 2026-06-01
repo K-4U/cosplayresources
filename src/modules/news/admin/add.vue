@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+definePage({meta: {requiresAuth: true, action: 'admin', subject: 'News'}})
 import {ref} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'

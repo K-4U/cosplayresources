@@ -1,0 +1,97 @@
+<script lang="ts" setup>
+import {onMounted, ref} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useData} from '@/composables/useData'
+import type {Schema} from '../../../../amplify/data/resource'
+
+const {t} = useI18n()
+const client = useData()
+
+type CommentContext = { title: string; route: string }
+const items = ref<Schema['Comment']['type'][]>([])
+const contextMap = ref<Record<string, CommentContext>>({})
+const loading = ref(true)
+
+async function enrichComments(comments: Schema['Comment']['type'][]) {
+  const storeIds = [...new Set(comments.map(c => c.storeId).filter(Boolean) as string[])]
+  const tipIds = [...new Set(comments.map(c => (c as any).tipId).filter(Boolean) as string[])]
+  const newsIds = [...new Set(comments.map(c => c.newsItemId).filter(Boolean) as string[])]
+
+  const [storeResults, tipResults, newsResults] = await Promise.all([
+    Promise.all(storeIds.map(id => client.models.Store.get({id}).catch(() => null))),
+    Promise.all(tipIds.map(id => (client.models.Tip as any).get({id}).catch(() => null))),
+    Promise.all(newsIds.map(id => (client.models.NewsItem as any).get({id}).catch(() => null))),
+  ])
+
+  const map: Record<string, CommentContext> = {}
+  for (const c of comments) {
+    if (c.storeId) {
+      const store = storeResults[storeIds.indexOf(c.storeId)]?.data
+      map[c.id] = {title: store?.name ?? t('home.dashboard.onAStore'), route: `/stores/${c.storeId}`}
+    } else if ((c as any).tipId) {
+      const tip = tipResults[tipIds.indexOf((c as any).tipId)]?.data
+      map[c.id] = {title: tip?.title ?? t('home.dashboard.onATip'), route: `/tips/${(c as any).tipId}`}
+    } else if (c.newsItemId) {
+      const news = newsResults[newsIds.indexOf(c.newsItemId)]?.data
+      map[c.id] = {title: news?.title ?? t('home.dashboard.onNews'), route: `/news/${c.newsItemId}`}
+    }
+  }
+  contextMap.value = map
+}
+
+onMounted(async () => {
+  try {
+    const res = await client.models.Comment.list()
+    const byDate = (a: { createdAt?: string | null }, b: { createdAt?: string | null }) =>
+        (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
+    const recent = [...res.data].sort(byDate).slice(0, 5)
+    items.value = recent
+    await enrichComments(recent)
+  } finally {
+    loading.value = false
+  }
+})
+</script>
+
+<template>
+  <v-col cols="12" md="4">
+    <v-card class="glass-card h-100" elevation="0">
+      <v-card-text class="pa-6">
+        <div class="d-flex align-center ga-2 mb-4">
+          <v-icon color="success">mdi:comment-outline</v-icon>
+          <span class="text-h6 font-weight-bold">{{ t('home.dashboard.recentComments') }}</span>
+        </div>
+        <template v-if="loading">
+          <v-skeleton-loader v-for="i in 3" :key="`cs-${i}`" class="mb-3" type="list-item-two-line"/>
+        </template>
+        <template v-else-if="items.length">
+          <v-list class="bg-transparent pa-0">
+            <v-list-item
+                v-for="comment in items"
+                :key="comment.id"
+                :to="contextMap[comment.id]?.route"
+                class="px-2 mb-1"
+                rounded="lg"
+            >
+              <template #prepend>
+                <v-icon color="success" size="20">mdi:comment</v-icon>
+              </template>
+              <template #title>
+                <span class="text-body-2">
+                  {{ comment.content ? comment.content.slice(0, 80) + (comment.content.length > 80 ? '…' : '') : '' }}
+                </span>
+              </template>
+              <template v-if="contextMap[comment.id]" #subtitle>
+                <span class="text-caption text-medium-emphasis">
+                  {{ t('home.dashboard.commentOn') }}
+                  <span class="text-primary font-weight-medium">{{ contextMap[comment.id].title }}</span>
+                </span>
+              </template>
+            </v-list-item>
+          </v-list>
+        </template>
+        <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('home.dashboard.noComments') }}</p>
+      </v-card-text>
+    </v-card>
+  </v-col>
+</template>

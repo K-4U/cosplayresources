@@ -1,16 +1,7 @@
+import type {Component} from 'vue'
+
 export type Action = 'create' | 'read' | 'update' | 'delete' | 'admin'
 export type ModuleCategory = 'content' | 'community' | 'taxonomy' | 'users' | 'system'
-
-export interface BasePermissions {
-  /** can('read', subject) — no condition */
-  read?: true
-  /** can('create', subject) — no condition (creator becomes owner) */
-  create?: true
-  /** can('update', subject, { owner: userId }) — own condition */
-  update?: true
-  /** can('delete', subject, { owner: userId }) — own condition */
-  delete?: true
-}
 
 export interface AppModule {
   /** CASL subject name (matches Amplify model name) */
@@ -22,10 +13,15 @@ export interface AppModule {
   readonly publicRead: boolean
   /** Whether this module has admin management access */
   readonly adminAccess: boolean
-  /** Default CASL permissions for any authenticated user (fallback when no JWT perms exist) */
-  readonly basePermissions?: BasePermissions
   /** Whether this module is active in this environment */
   enabled(): boolean
   /** CASL actions configurable for this module (empty = no admin UI) */
   getActions(): readonly Action[]
+
+  /** Component rendered inside the logged-in dashboard <v-row>. Must include its own <v-col> wrapper. Null = not shown. */
+  frontPageComponent?: Component | null
+  /** Component rendered inside the guest landing <v-row>. Must include its own <v-col> wrapper. Null = not shown. */
+  guestFrontPageComponent?: Component | null
+  /** Component shown on a user's public profile page. Receives `userId: string` prop. Null = not shown. */
+  profileComponent?: Component | null
 }

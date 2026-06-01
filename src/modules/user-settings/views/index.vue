@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+definePage({meta: {requiresAuth: true}})
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import LanguageSelect from '@/components/ui/LanguageSelect.vue'

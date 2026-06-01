@@ -6,7 +6,6 @@ export const RolePermissionModule = {
   category: 'system',
   publicRead: false,
   adminAccess: true,
-  basePermissions: undefined,
   enabled: () => true,
   getActions: () => ['admin'] as const,
 } satisfies AppModule

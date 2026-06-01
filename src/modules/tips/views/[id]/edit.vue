@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+definePage({meta: {requiresAuth: true}})
 import {subject} from '@casl/ability'
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'

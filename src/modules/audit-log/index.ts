@@ -6,7 +6,6 @@ export const AuditLogModule = {
   category: 'users',
   publicRead: false,
   adminAccess: true,
-  basePermissions: undefined,
   enabled: () => true,
   getActions: () => ['read', 'admin'] as const,
 } satisfies AppModule

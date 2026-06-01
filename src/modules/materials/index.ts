@@ -6,7 +6,6 @@ export const MaterialModule = {
   category: 'taxonomy',
   publicRead: true,
   adminAccess: true,
-  basePermissions: {read: true},
   enabled: () => true,
   getActions: () => ['read', 'create', 'update', 'delete', 'admin'] as const,
 } satisfies AppModule

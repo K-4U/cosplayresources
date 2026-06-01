@@ -11,9 +11,8 @@ import {UserSettingsModule} from './user-settings'
 import {RolePermissionModule} from './role-permission'
 import {FavouriteModule} from './favourites'
 import {VoteModule} from './votes'
-import type {BasePermissions} from './types'
 
-export type {AppModule, Action, ModuleCategory, BasePermissions} from './types'
+export type {AppModule, Action, ModuleCategory} from './types'
 
 export const MODULES = [
   TipModule,
@@ -40,16 +39,3 @@ export const ADMIN_SUBJECTS: Subject[] = [...MODULES]
 export const PUBLIC_READ_SUBJECTS: Subject[] = [...MODULES]
   .filter(m => m.publicRead)
   .map(m => m.key as Subject)
-
-export function getBaseUserPermissionStrings(): string[] {
-  return [...MODULES].flatMap(m => {
-    const bp = (m as {basePermissions?: BasePermissions}).basePermissions
-    if (!bp) return []
-    const perms: string[] = []
-    if (bp.read) perms.push(`read:${m.key}`)
-    if (bp.create) perms.push(`create:${m.key}`)
-    if (bp.update) perms.push(`update:${m.key}:own`)
-    if (bp.delete) perms.push(`delete:${m.key}:own`)
-    return perms
-  })
-}

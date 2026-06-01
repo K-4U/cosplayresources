@@ -1,6 +1,5 @@
 import {a, type ClientSchema, defineData} from '@aws-amplify/backend';
 import {defineModule} from '../AmplifyModule';
-import {postAuthentication} from '../auth/post-authentication/resource';
 import {fetchUrlMetadataFn} from '../functions/fetch-url-metadata/resource';
 import {logAuditEvent} from '../functions/log-audit-event/resource';
 import {setUserGroup} from '../functions/set-user-group/resource';
@@ -230,9 +229,7 @@ const schema = a.schema({
       .handler(a.handler.function(setUserGroup.getResource()))
       .authorization(allow => [allow.publicApiKey()]),
 
-}).authorization(allow => [
-  allow.resource(postAuthentication.resource)
-]);
+});
 
 type GeneratedSchema = ClientSchema<typeof schema>;
 

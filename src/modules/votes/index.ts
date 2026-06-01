@@ -6,7 +6,6 @@ export const VoteModule = {
   category: 'community',
   publicRead: false,
   adminAccess: false,
-  basePermissions: {create: true, delete: true},
   enabled: () => true,
   getActions: () => [] as const,
 } satisfies AppModule

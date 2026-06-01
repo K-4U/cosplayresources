@@ -1,6 +1,5 @@
 import {DynamoDBClient} from '@aws-sdk/client-dynamodb'
 import {DynamoDBDocumentClient, ScanCommand} from '@aws-sdk/lib-dynamodb'
-import {getBaseUserPermissionStrings} from '../../../src/modules'
 
 const dynamoDbClient = DynamoDBDocumentClient.from(new DynamoDBClient({}))
 
@@ -39,7 +38,7 @@ function getRolePermissionTableName(): string {
 
 export const handler = async (event: PreTokenGenerationV2Event) => {
   const groups = event.request.groupConfiguration?.groupsToOverride ?? []
-  const permissions = new Set<string>(getBaseUserPermissionStrings())
+  const permissions = new Set<string>()
 
   if (groups.length > 0) {
     let exclusiveStartKey: Record<string, unknown> | undefined

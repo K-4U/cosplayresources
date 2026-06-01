@@ -1,6 +1,6 @@
 import {defineConfig} from 'vite'
-import {resolve, join} from 'path'
-import {readdirSync, existsSync} from 'fs'
+import {join, resolve} from 'path'
+import {existsSync, readdirSync} from 'fs'
 import VueRouter from 'vue-router/vite'
 import vue from '@vitejs/plugin-vue'
 import vuetify from 'vite-plugin-vuetify'
@@ -17,7 +17,10 @@ function discoverModuleRoutes() {
       const viewsDir = join(modulesDir, slug, 'views')
       const adminDir = join(modulesDir, slug, 'admin')
       if (existsSync(viewsDir))
-        routes.push({src: `src/modules/${slug}/views`, path: slug === 'auth' ? '/' : `${slug}/`})
+          routes.push({
+              src: `src/modules/${slug}/views`,
+              path: slug === 'auth' ? '/' : slug === 'user-settings' ? 'settings/' : `${slug}/`
+          })
       if (existsSync(adminDir))
         routes.push({src: `src/modules/${slug}/admin`, path: `admin/${slug}/`})
       return routes

@@ -6,7 +6,6 @@ export const ProfileModule = {
   category: 'users',
   publicRead: true,
   adminAccess: true,
-  basePermissions: {read: true},
   enabled: () => true,
   getActions: () => ['read', 'update', 'delete', 'admin'] as const,
 } satisfies AppModule

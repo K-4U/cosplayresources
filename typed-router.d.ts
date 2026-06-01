@@ -38,13 +38,6 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '//settings': RouteRecordInfo<
-      '//settings',
-      '/settings',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '//signup': RouteRecordInfo<
       '//signup',
       '/signup',
@@ -178,6 +171,13 @@ declare module 'vue-router/auto-routes' {
       { username: ParamValue<false> },
       | never
     >,
+    '/settings/': RouteRecordInfo<
+      '/settings/',
+      '/settings',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/stores/': RouteRecordInfo<
       '/stores/',
       '/stores',
@@ -257,12 +257,6 @@ declare module 'vue-router/auto-routes' {
     'src/modules/auth/views/login.vue': {
       routes:
         | '//login'
-      views:
-        | never
-    }
-    'src/modules/auth/views/settings.vue': {
-      routes:
-        | '//settings'
       views:
         | never
     }
@@ -377,6 +371,12 @@ declare module 'vue-router/auto-routes' {
     'src/modules/profile/views/[username]/edit.vue': {
       routes:
         | '/profile/[username]/edit'
+      views:
+        | never
+    }
+    'src/modules/user-settings/views/index.vue': {
+      routes:
+        | '/settings/'
       views:
         | never
     }

@@ -1,4 +1,7 @@
 import type {AppModule} from '../types'
+import CommentsDashboardCard from './components/CommentsDashboardCard.vue'
+import CommunityGuestCard from './components/CommunityGuestCard.vue'
+import CommentsProfileSection from './components/CommentsProfileSection.vue'
 
 export const CommentModule = {
   key: 'Comment',
@@ -6,7 +9,9 @@ export const CommentModule = {
   category: 'community',
   publicRead: true,
   adminAccess: true,
-  basePermissions: {read: true, create: true, update: true, delete: true},
   enabled: () => true,
   getActions: () => ['read', 'create', 'update', 'delete', 'admin'] as const,
+  frontPageComponent: CommentsDashboardCard,
+  guestFrontPageComponent: CommunityGuestCard,
+  profileComponent: CommentsProfileSection,
 } satisfies AppModule

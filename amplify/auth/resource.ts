@@ -1,10 +1,12 @@
 import {defineAuth} from '@aws-amplify/backend';
 import {defineModule} from '../AmplifyModule';
+import {allGroups, allReadOnlyGroups} from './groups';
 import {postAuthentication} from './post-authentication/resource';
+import {postConfirmation} from './post-confirmation/resource';
 import {preSignUp} from './pre-signup/resource';
 import {preTokenGeneration} from './pre-token-generation/resource';
 
-export {allGroups, allReadOnlyGroups} from './groups';
+export {allGroups, allReadOnlyGroups};
 
 export const auth = defineModule({
   name: 'auth',
@@ -45,6 +47,7 @@ export const auth = defineModule({
     groups: allGroups,
     triggers: {
       postAuthentication: postAuthentication.resource,
+      postConfirmation: postConfirmation.resource,
       preSignUp: preSignUp.resource,
       preTokenGeneration: preTokenGeneration.resource,
     },

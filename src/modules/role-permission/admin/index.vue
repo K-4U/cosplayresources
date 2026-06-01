@@ -1,12 +1,13 @@
 <script setup lang="ts">
+definePage({meta: {requiresAuth: true, action: 'admin', subject: 'RolePermission'}})
 import {computed, onMounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
 import type {Schema} from '../../../../amplify/data/resource'
 import {allGroups} from '../../../../amplify/auth/groups'
-import {MODULES} from '@/plugins/ability'
 import type {Action, AppAbility, Subject} from '@/plugins/ability'
+import {MODULES} from '@/plugins/ability'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import SectionCard from '@/components/layout/SectionCard.vue'
 import CenteredSpinner from '@/components/CenteredSpinner.vue'

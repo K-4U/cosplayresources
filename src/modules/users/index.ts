@@ -6,7 +6,6 @@ export const UserModule = {
   category: 'users',
   publicRead: false,
   adminAccess: true,
-  basePermissions: undefined,
   enabled: () => true,
   getActions: () => ['read', 'update', 'delete', 'admin'] as const,
 } satisfies AppModule
