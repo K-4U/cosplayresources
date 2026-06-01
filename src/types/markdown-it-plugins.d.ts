@@ -1,6 +1,9 @@
 declare module 'markdown-it-mark'
+
 declare module 'markdown-it-emoji' {
-    export const bare: import('markdown-it').PluginSimple
-    export const light: import('markdown-it').PluginSimple
-    export const full: import('markdown-it').PluginSimple
+  import type MarkdownIt from 'markdown-it'
+  type EmojiPlugin = (md: MarkdownIt, options?: Record<string, unknown>) => void
+  export const bare: EmojiPlugin
+  export const light: EmojiPlugin
+  export const full: EmojiPlugin
 }

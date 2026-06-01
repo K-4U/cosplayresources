@@ -1,12 +1,13 @@
-import { createApp } from 'vue'
-import { createPinia } from 'pinia'
+import {createApp} from 'vue'
+import {createPinia} from 'pinia'
 import './style.css'
 import App from './App.vue'
 import vuetify from './plugins/vuetify'
 import i18n from './plugins/i18n'
 import router from './router'
-import { Amplify } from 'aws-amplify'
+import {Amplify} from 'aws-amplify'
 import outputs from '../amplify_outputs.json'
+import './plugins/mdEditorLocales'
 
 Amplify.configure(outputs)
 
