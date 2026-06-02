@@ -24,7 +24,9 @@ const {
   error,
   username,
   usernameStatus,
+  usernameSuggestions,
   email,
+  emailStatus,
   turnstileToken,
   verificationCode,
   password,
@@ -34,16 +36,20 @@ const {
   language,
   customAvatarFile,
   defaultAvatarPreview,
+  resendCooldown,
+  isResendEnabled,
   canProceedCurrent,
   nextStep,
   finishSetup,
+  restorePendingSignup,
+  resendCode,
 } = useSignupFlow();
 
 const stepIcons = [
   'mdi:at',
   'mdi:email-outline',
-  'mdi:shield-key-outline',
   'mdi:lock-outline',
+  'mdi:shield-key-outline',
   'mdi:translate',
   'mdi:account-star-outline',
   'mdi:camera-account',
@@ -79,22 +85,29 @@ function skipAvatarStep() {
 }
 
 onMounted(async () => {
+  // Arrived from login page because account is unconfirmed
+  if (route.query.unverified === '1') {
+    restorePendingSignup(true);
+    return;
+  }
+
   try {
     const resumeStep = Number(route.query.resume)
     const {userId, username: cognitoUsername} = await getCurrentUser();
 
-    if (resumeStep >= 4 && resumeStep <= 7) {
-      // Resuming a partially-completed signup — pre-fill username and jump to the right step
+    if (resumeStep >= 5 && resumeStep <= 7) {
+      // Resuming post-verification wizard steps (signed in, no profile yet)
       username.value = cognitoUsername
       step.value = resumeStep
       return
     }
 
-    // Not resuming: redirect away if the user already has a complete profile
+    // Redirect away if the user already has a complete profile
     const {data} = await client.models.Profile.get({userId}, {authMode: 'userPool'});
     if (data) await router.replace('/');
   } catch {
-    // Not signed in — show signup form from step 1
+    // Not signed in — check sessionStorage for page-refresh mid-verification
+    restorePendingSignup(false);
   }
 });
 </script>
@@ -129,7 +142,8 @@ onMounted(async () => {
         <v-stepper-window>
           <v-stepper-window-item :value="1">
             <Suspense>
-              <Step1Username :status="usernameStatus" :username="username" @update:username="username = $event"/>
+              <Step1Username :status="usernameStatus" :suggestions="usernameSuggestions" :username="username"
+                             @update:username="username = $event"/>
             </Suspense>
           </v-stepper-window-item>
 
@@ -137,6 +151,7 @@ onMounted(async () => {
             <Suspense>
               <Step2Email
                   :email="email"
+                  :email-status="emailStatus"
                   :turnstile-token="turnstileToken"
                   @update:email="email = $event"
                   @update:turnstileToken="turnstileToken = $event"
@@ -146,22 +161,26 @@ onMounted(async () => {
 
           <v-stepper-window-item :value="3">
             <Suspense>
-              <Step3Verify
-                  :email="email"
-                  :verification-code="verificationCode"
-                  @finish="nextStep"
-                  @update:verificationCode="verificationCode = $event"
+              <Step4Password
+                  :confirm-password="confirmPassword"
+                  :password="password"
+                  @update:password="password = $event"
+                  @update:confirmPassword="confirmPassword = $event"
               />
             </Suspense>
           </v-stepper-window-item>
 
           <v-stepper-window-item :value="4">
             <Suspense>
-              <Step4Password
-                  :confirm-password="confirmPassword"
-                  :password="password"
-                  @update:password="password = $event"
-                  @update:confirmPassword="confirmPassword = $event"
+              <Step3Verify
+                  :email="email"
+                  :is-resend-enabled="isResendEnabled"
+                  :resend-cooldown="resendCooldown"
+                  :resend-loading="loading"
+                  :verification-code="verificationCode"
+                  @finish="nextStep"
+                  @resend="resendCode"
+                  @update:verificationCode="verificationCode = $event"
               />
             </Suspense>
           </v-stepper-window-item>
@@ -200,7 +219,7 @@ onMounted(async () => {
         <v-divider/>
 
         <v-card-actions class="pa-6 ga-3">
-          <v-btn v-if="step === 2" class="px-6" variant="tonal" @click="step -= 1">
+          <v-btn v-if="step === 2 || step === 3" class="px-6" variant="tonal" @click="step -= 1">
             {{ t('auth.signupWizard.back') }}
           </v-btn>
           <v-spacer/>
@@ -221,7 +240,7 @@ onMounted(async () => {
               color="primary"
               @click="nextStep"
           >
-            {{ step === 3 ? t('auth.signup.verifyAndContinue') : t('auth.signupWizard.next') }}
+            {{ step === 4 ? t('auth.signup.verifyAndContinue') : t('auth.signupWizard.next') }}
           </v-btn>
         </v-card-actions>
       </v-stepper>

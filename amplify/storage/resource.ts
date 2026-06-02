@@ -1,6 +1,6 @@
 import {defineStorage} from '@aws-amplify/backend';
 import {defineModule} from '../AmplifyModule';
-import {allReadOnlyGroups} from '../auth/resource';
+import {allNonAdminGroups, allReadOnlyGroups} from '../auth/resource';
 
 export const storage = defineModule({
   name: 'storage',
@@ -16,7 +16,7 @@ export const storage = defineModule({
         allow.authenticated.to(['read', 'write']),
         allow.guest.to(['read']),
         allow.groups(['Admin']).to(['read', 'write', 'delete']),
-        allow.groups(allReadOnlyGroups).to(['read']),
+        allow.groups(allNonAdminGroups).to(['read', 'write']),
       ],
       'public/*': [
         allow.authenticated.to(['read', 'write']),

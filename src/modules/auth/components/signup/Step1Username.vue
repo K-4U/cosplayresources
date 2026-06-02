@@ -7,6 +7,7 @@ type UsernameStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
 const props = defineProps<{
   username: string;
   status: UsernameStatus;
+  suggestions?: string[];
 }>();
 
 const emit = defineEmits<{
@@ -36,6 +37,8 @@ const hint = computed(() => {
   if (props.status === 'invalid') return t('auth.signupWizard.usernameInvalid');
   return t('auth.signupWizard.usernameHint');
 });
+
+const showSuggestions = computed(() => props.status === 'taken' && props.suggestions && props.suggestions.length > 0);
 </script>
 
 <template>
@@ -58,11 +61,38 @@ const hint = computed(() => {
         prepend-inner-icon="mdi:at"
         rounded="xl"
         variant="outlined"
-        @update:model-value="emit('update:username', String($event ?? ''))"
+        @update:model-value="emit('update:username', String($event ?? '').toLowerCase())"
     >
       <template v-if="status === 'checking'" #append-inner>
         <v-progress-circular color="primary" indeterminate size="18" width="2"/>
       </template>
     </v-text-field>
+
+    <Transition name="fade">
+      <div v-if="showSuggestions" class="mt-4">
+        <div class="text-caption text-medium-emphasis mb-2">{{ t('auth.signupWizard.trySuggestion') }}</div>
+        <v-chip-group>
+          <v-chip
+              v-for="s in suggestions"
+              :key="s"
+              color="primary"
+              variant="tonal"
+              @click="emit('update:username', s)"
+          >
+            @{{ s }}
+          </v-chip>
+        </v-chip-group>
+      </div>
+    </Transition>
   </div>
 </template>
+
+<style scoped>
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
+}
+</style>

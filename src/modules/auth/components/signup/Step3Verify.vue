@@ -4,11 +4,15 @@ import {useI18n} from 'vue-i18n';
 defineProps<{
   verificationCode: string;
   email: string;
+  resendCooldown: number;
+  isResendEnabled: boolean;
+  resendLoading: boolean;
 }>();
 
 const emit = defineEmits<{
   'update:verificationCode': [value: string];
   'finish': [];
+  'resend': [];
 }>();
 
 const {t} = useI18n();
@@ -41,5 +45,21 @@ function onOtpFinish() {
         @finish="onOtpFinish"
         @update:model-value="onOtpUpdate"
     />
+
+    <div class="text-center mt-5">
+      <span class="text-body-2 text-medium-emphasis">{{ t('auth.signup.noEmailReceived') }}</span>
+      <v-btn
+          :disabled="!isResendEnabled || resendLoading"
+          :loading="resendLoading"
+          class="ml-1"
+          density="compact"
+          size="small"
+          variant="text"
+          @click="emit('resend')"
+      >
+        <template v-if="isResendEnabled">{{ t('auth.signup.resendCode') }}</template>
+        <template v-else>{{ t('auth.signup.resendIn', {seconds: resendCooldown}) }}</template>
+      </v-btn>
+    </div>
   </div>
 </template>

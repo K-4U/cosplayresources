@@ -2,6 +2,7 @@ import {a, type ClientSchema, defineData} from '@aws-amplify/backend';
 import {Stack} from 'aws-cdk-lib';
 import {StringParameter} from 'aws-cdk-lib/aws-ssm';
 import {defineModule} from '../AmplifyModule';
+import {checkAvailability} from '../functions/check-availability/resource';
 import {fetchUrlMetadataFn} from '../functions/fetch-url-metadata/resource';
 import {logAuditEvent} from '../functions/log-audit-event/resource';
 import {setUserGroup} from '../functions/set-user-group/resource';
@@ -194,6 +195,15 @@ const schema = a.schema({
     allow.group('Admin'),
     allow.group('Moderator').to(['read']),
   ]),
+
+  checkAvailability: a.query()
+      .arguments({username: a.string(), email: a.string()})
+      .returns(a.customType({
+        usernameAvailable: a.boolean().required(),
+        emailAvailable: a.boolean().required(),
+      }))
+      .handler(a.handler.function(checkAvailability.getResource()))
+      .authorization(allow => [allow.publicApiKey()]),
 
   fetchUrlMetadata: a.query()
       .arguments({url: a.string().required()})

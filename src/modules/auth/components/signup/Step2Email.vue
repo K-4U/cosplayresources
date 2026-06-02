@@ -3,9 +3,12 @@ import {computed, onMounted, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
 import TurnstileWidget from '../TurnstileWidget.vue';
 
+type EmailStatus = 'idle' | 'checking' | 'available' | 'taken';
+
 const props = defineProps<{
   email: string;
   turnstileToken: string;
+  emailStatus: EmailStatus;
 }>();
 
 const emit = defineEmits<{
@@ -18,9 +21,25 @@ const fieldRef = ref();
 onMounted(() => fieldRef.value?.focus());
 
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string;
-const isEmailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(props.email.trim()));
-const emailHint = computed(() => {
-  if (props.email && !isEmailValid.value) return t('auth.signup.invalidEmail');
+const isEmailFormatValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(props.email.trim()));
+
+const appendIcon = computed(() => {
+  if (props.emailStatus === 'available') return 'mdi:check-circle';
+  if (props.emailStatus === 'taken') return 'mdi:close-circle';
+  return undefined;
+});
+
+const fieldColor = computed(() => {
+  if (props.emailStatus === 'available') return 'success';
+  if (props.emailStatus === 'taken') return 'error';
+  return 'primary';
+});
+
+const hint = computed(() => {
+  if (props.emailStatus === 'checking') return t('auth.signupWizard.emailChecking');
+  if (props.emailStatus === 'available') return t('auth.signupWizard.emailAvailable');
+  if (props.emailStatus === 'taken') return t('auth.signupWizard.emailTaken');
+  if (props.email && !isEmailFormatValid.value) return t('auth.signup.invalidEmail');
   return '';
 });
 </script>
@@ -35,8 +54,10 @@ const emailHint = computed(() => {
 
     <v-text-field
         ref="fieldRef"
-        :error="!!email && !isEmailValid"
-        :hint="emailHint"
+        :append-inner-icon="emailStatus === 'checking' ? undefined : appendIcon"
+        :color="fieldColor"
+        :error="emailStatus === 'taken' || (!!email && !isEmailFormatValid)"
+        :hint="hint"
         :label="t('auth.signup.emailLabel')"
         :model-value="email"
         class="mb-6"
@@ -46,7 +67,11 @@ const emailHint = computed(() => {
         type="email"
         variant="outlined"
         @update:model-value="emit('update:email', String($event ?? ''))"
-    />
+    >
+      <template v-if="emailStatus === 'checking'" #append-inner>
+        <v-progress-circular color="primary" indeterminate size="18" width="2"/>
+      </template>
+    </v-text-field>
 
     <TurnstileWidget
         v-if="siteKey"

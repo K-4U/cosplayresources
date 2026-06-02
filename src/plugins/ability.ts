@@ -60,7 +60,9 @@ export function parsePermissionsClaim(claim: unknown): string[] | undefined {
 export function defineAbilityFor(groups: string[], userId: string, customPermissions?: string[]): AppAbility {
   const {can, build} = new AbilityBuilder<AppAbility>(createMongoAbility)
 
-  if (customPermissions && customPermissions.length > 0) {
+    if (groups.includes('Admin')) {
+        can(['create', 'read', 'update', 'delete', 'admin'], 'all')
+    } else if (customPermissions && customPermissions.length > 0) {
     for (const permission of customPermissions) {
       const [action, subject, scope] = permission.split(':') as [string?, string?, string?]
       if (!action || !subject || !isAction(action) || !isSubject(subject)) continue

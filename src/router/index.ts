@@ -69,11 +69,13 @@ router.beforeEach(async (to, _from, next) => {
     ability.update(defineAbilityFor(groups, userId, customPermissions).rules)
 
     if (to.path.startsWith('/admin') && !to.meta.action && !hasAnyAdminAccess(ability)) {
-      return next('/')
+      routerLoading.isLoading = false
+      return next('/403')
     }
 
     if (to.meta.action && to.meta.subject && !ability.can(to.meta.action, to.meta.subject)) {
-      return next('/')
+      routerLoading.isLoading = false
+      return next('/403')
     }
 
     return next()

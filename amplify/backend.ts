@@ -15,6 +15,7 @@ import {cleanupUnfinishedSignups} from './jobs/cleanup-unfinished-signups/resour
 import {storeScreenshot} from './functions/store-screenshot/resource';
 import {setUserGroup} from './functions/set-user-group/resource';
 import {logAuditEvent} from './functions/log-audit-event/resource';
+import {checkAvailability} from './functions/check-availability/resource';
 import {CustomCdn} from './custom/cdn';
 
 /** Automatically sets 1-week retention on every Lambda log group in the app.
@@ -31,7 +32,7 @@ class LambdaLogRetention implements IAspect {
     }
 }
 
-const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, preTokenGeneration, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent];
+const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, preTokenGeneration, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability];
 
 // Populate the global registry so getModule() works in postInit callbacks and elsewhere.
 registerModules(modules);
