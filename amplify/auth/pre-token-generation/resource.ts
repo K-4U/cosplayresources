@@ -1,4 +1,5 @@
-import { defineFunction } from '@aws-amplify/backend'
+import {defineFunction} from '@aws-amplify/backend';
+import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
 import {defineModule} from '../../AmplifyModule';
 
 export const preTokenGeneration = defineModule({
@@ -9,12 +10,16 @@ export const preTokenGeneration = defineModule({
     resourceGroupName: 'auth',
   }),
   postInit(backend) {
-    const rolePermissionsTable = backend.data.resources.tables['RolePermission'];
-    rolePermissionsTable.grantReadData(backend.preTokenGenerationFunction.resources.lambda);
+    const lambda = backend.preTokenGenerationFunction.resources.lambda;
 
-    backend.preTokenGenerationFunction.resources.lambda.addEnvironment(
-        'ROLE_PERMISSION_TABLE_NAME',
-        rolePermissionsTable.tableName
-    )
-  }
-})
+    lambda.addToRolePolicy(new PolicyStatement({
+      actions: ['dynamodb:Scan', 'dynamodb:GetItem', 'dynamodb:Query'],
+      resources: ['arn:aws:dynamodb:*:*:table/RolePermission*'],
+    }));
+
+    lambda.addToRolePolicy(new PolicyStatement({
+      actions: ['ssm:GetParameter'],
+      resources: ['arn:aws:ssm:*:*:parameter/cosplay/data/tables/RolePermission'],
+    }));
+  },
+});

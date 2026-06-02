@@ -25,6 +25,6 @@ export const storage = defineModule({
         allow.groups(allReadOnlyGroups).to(['read']),
       ],
     }),
-  })
+  }),
 });
 

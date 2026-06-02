@@ -9,22 +9,26 @@ export const cleanupUnfinishedSignups = defineModule({
         schedule: 'every day',
     }),
     postInit(backend) {
-        backend.cleanupUnfinishedSignups.resources.lambda.addToRolePolicy(
+        const lambda = backend.cleanupUnfinishedSignups.resources.lambda;
+
+        lambda.addToRolePolicy(
             new PolicyStatement({
                 actions: ['cognito-idp:ListUsers', 'cognito-idp:AdminDeleteUser'],
                 resources: ['*'],
             })
         );
 
-        const profileTable = backend.data.resources.tables['Profile'];
-        backend.cleanupUnfinishedSignups.resources.lambda.addEnvironment(
-            'USER_POOL_ID',
-            backend.auth.resources.userPool.userPoolId
-        );
-        backend.cleanupUnfinishedSignups.resources.lambda.addEnvironment(
-            'PROFILE_TABLE',
-            profileTable.tableName
-        );
-        // profileTable.grantWriteData(backend.cleanupUnfinishedSignups.resources.lambda);
+        lambda.addToRolePolicy(new PolicyStatement({
+            actions: ['ssm:GetParameter'],
+            resources: [
+                'arn:aws:ssm:*:*:parameter/cosplay/auth/userPoolId',
+                'arn:aws:ssm:*:*:parameter/cosplay/data/tables/Profile',
+            ],
+        }));
+
+        lambda.addToRolePolicy(new PolicyStatement({
+            actions: ['dynamodb:DeleteItem'],
+            resources: ['arn:aws:dynamodb:*:*:table/Profile*'],
+        }));
     },
 });

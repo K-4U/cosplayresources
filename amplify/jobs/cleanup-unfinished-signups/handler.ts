@@ -5,17 +5,56 @@ import {
     type UserType,
 } from '@aws-sdk/client-cognito-identity-provider';
 import {DeleteItemCommand, DynamoDBClient} from '@aws-sdk/client-dynamodb';
+import {GetParameterCommand, SSMClient} from '@aws-sdk/client-ssm';
 
 const cognito = new CognitoIdentityProviderClient({});
 const dynamo = new DynamoDBClient({});
-
-const USER_POOL_ID = process.env.USER_POOL_ID!;
-const PROFILE_TABLE = process.env.PROFILE_TABLE!;
+const ssm = new SSMClient({});
+let cachedUserPoolId: string | undefined;
+let cachedProfileTable: string | undefined;
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
+async function getUserPoolId(): Promise<string> {
+    if (cachedUserPoolId) {
+        return cachedUserPoolId;
+    }
+
+    const result = await ssm.send(new GetParameterCommand({
+        Name: '/cosplay/auth/userPoolId',
+    }));
+    const userPoolId = result.Parameter?.Value;
+
+    if (!userPoolId) {
+        throw new Error('User pool id not found in SSM');
+    }
+
+    cachedUserPoolId = userPoolId;
+    return userPoolId;
+}
+
+async function getProfileTable(): Promise<string> {
+    if (cachedProfileTable) {
+        return cachedProfileTable;
+    }
+
+    const result = await ssm.send(new GetParameterCommand({
+        Name: '/cosplay/data/tables/Profile',
+    }));
+    const profileTable = result.Parameter?.Value;
+
+    if (!profileTable) {
+        throw new Error('Profile table name not found in SSM');
+    }
+
+    cachedProfileTable = profileTable;
+    return profileTable;
+}
+
 export const handler = async () => {
     const cutoff = new Date(Date.now() - THIRTY_DAYS_MS);
+    const userPoolId = await getUserPoolId();
+    const profileTable = await getProfileTable();
 
     let paginationToken: string | undefined;
     const toDelete: UserType[] = [];
@@ -23,7 +62,7 @@ export const handler = async () => {
     do {
         const res = await cognito.send(
             new ListUsersCommand({
-                UserPoolId: USER_POOL_ID,
+                UserPoolId: userPoolId,
                 PaginationToken: paginationToken,
             })
         );
@@ -45,14 +84,12 @@ export const handler = async () => {
 
     for (const user of toDelete) {
         const cognitoUsername = user.Username!;
-        // Cognito sub == Profile.userId (the DynamoDB primary key)
         const sub = user.Attributes?.find(a => a.Name === 'sub')?.Value;
 
-        // Delete Cognito user
         try {
             await cognito.send(
                 new AdminDeleteUserCommand({
-                    UserPoolId: USER_POOL_ID,
+                    UserPoolId: userPoolId,
                     Username: cognitoUsername,
                 })
             );
@@ -62,12 +99,11 @@ export const handler = async () => {
             continue;
         }
 
-        // Delete DynamoDB Profile if one exists (sub == Profile.userId primary key)
-        if (PROFILE_TABLE && sub) {
+        if (sub) {
             try {
                 await dynamo.send(
                     new DeleteItemCommand({
-                        TableName: PROFILE_TABLE,
+                        TableName: profileTable,
                         Key: {userId: {S: sub}},
                     })
                 );

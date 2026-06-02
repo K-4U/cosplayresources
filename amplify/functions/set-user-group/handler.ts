@@ -6,9 +6,11 @@ import {
     ListUsersCommand,
     ListUsersInGroupCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
+import {GetParameterCommand, SSMClient} from '@aws-sdk/client-ssm';
 
 const cognito = new CognitoIdentityProviderClient({});
-const USER_POOL_ID = process.env.USER_POOL_ID!;
+const ssm = new SSMClient({});
+let cachedUserPoolId: string | undefined;
 
 interface AppSyncIdentity {
     claims?: {
@@ -21,11 +23,27 @@ interface AppSyncEvent {
     identity?: AppSyncIdentity;
 }
 
+async function getUserPoolId(): Promise<string> {
+    if (cachedUserPoolId) {
+        return cachedUserPoolId;
+    }
+
+    const result = await ssm.send(new GetParameterCommand({
+        Name: '/cosplay/auth/userPoolId',
+    }));
+    const userPoolId = result.Parameter?.Value;
+
+    if (!userPoolId) {
+        throw new Error('User pool id not found in SSM');
+    }
+
+    cachedUserPoolId = userPoolId;
+    return userPoolId;
+}
+
 async function getCognitoUsername(userId: string): Promise<string> {
-    // Look up Cognito username by sub (userId). The sub is stored as an attribute
-    // on the Cognito user object, so we can filter on it.
     const result = await cognito.send(new ListUsersCommand({
-        UserPoolId: USER_POOL_ID,
+        UserPoolId: await getUserPoolId(),
         Filter: `sub = "${userId}"`,
         Limit: 1,
     }));
@@ -37,11 +55,11 @@ async function getCognitoUsername(userId: string): Promise<string> {
 export const handler = async (event: AppSyncEvent) => {
     const callerGroups = event.identity?.claims?.['cognito:groups'] ?? [];
     const {groupName, userId, inGroup} = event.arguments;
+    const userPoolId = await getUserPoolId();
 
-    // listGroupMembers — userId is absent, any authenticated user may call this
     if (userId === undefined) {
         const result = await cognito.send(new ListUsersInGroupCommand({
-            UserPoolId: USER_POOL_ID,
+            UserPoolId: userPoolId,
             GroupName: groupName,
         }));
         return (result.Users ?? [])
@@ -49,7 +67,6 @@ export const handler = async (event: AppSyncEvent) => {
             .filter((sub): sub is string => !!sub);
     }
 
-    // setUserGroup mutation — requires Admin
     if (!callerGroups.includes('Admin')) {
         throw new Error('Unauthorized: Admin group membership required');
     }
@@ -62,19 +79,19 @@ export const handler = async (event: AppSyncEvent) => {
 
     if (inGroup) {
         await cognito.send(new AdminAddUserToGroupCommand({
-            UserPoolId: USER_POOL_ID,
+            UserPoolId: userPoolId,
             Username: username,
             GroupName: groupName,
         }));
     } else {
         const groups = await cognito.send(new AdminListGroupsForUserCommand({
-            UserPoolId: USER_POOL_ID,
+            UserPoolId: userPoolId,
             Username: username,
         }));
         const isInGroup = groups.Groups?.some(g => g.GroupName === groupName);
         if (isInGroup) {
             await cognito.send(new AdminRemoveUserFromGroupCommand({
-                UserPoolId: USER_POOL_ID,
+                UserPoolId: userPoolId,
                 Username: username,
                 GroupName: groupName,
             }));

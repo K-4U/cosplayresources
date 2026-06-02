@@ -33,8 +33,6 @@ export const storeScreenshot = defineModule({
         const storeTable = backend.data.resources.tables['Store'];
         const bucket = backend.storage.resources.bucket;
 
-        // Chromium layer — zip downloaded by `npm run postinstall` (see scripts/download-chromium-layer.mjs)
-        // CDK uploads it as an asset automatically on every deploy, so no manual layer management needed.
         const chromiumLayer = new LayerVersion(Stack.of(lambda), 'ChromiumLayer', {
             code: Code.fromAsset(join(__dirname, '../../layers/chromium-v133.0.0-layer.zip')),
             compatibleRuntimes: [Runtime.NODEJS_20_X],
@@ -42,22 +40,18 @@ export const storeScreenshot = defineModule({
         });
         lambda.addLayers(chromiumLayer);
 
-        // Version + alias — every deploy publishes a new immutable version;
-        // the EventSourceMapping targets the alias so rollback is just a pointer update.
         const version = lambda.currentVersion;
         const alias = new Alias(Stack.of(lambda), 'StoreScreenshotLive', {
             aliasName: 'live',
             version,
         });
 
-        // Amplify Gen 2 tables are Custom::AmplifyDynamoDBTable resources.
         const storeTableResource = backend.data.node
             .findAll()
             .find(
                 (c): c is CfnResource =>
                     c instanceof CfnResource &&
                     AmplifyDynamoDbTableWrapper.isAmplifyDynamoDbTableResource(c) &&
-                    // Use path-segment match so 'Store' doesn't accidentally match 'StoreTag'
                     c.node.path.split('/').includes('Store'),
             );
         if (!storeTableResource) {

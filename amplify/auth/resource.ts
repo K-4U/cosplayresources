@@ -1,4 +1,6 @@
 import {defineAuth} from '@aws-amplify/backend';
+import {Stack} from 'aws-cdk-lib';
+import {StringParameter} from 'aws-cdk-lib/aws-ssm';
 import {defineModule} from '../AmplifyModule';
 import {allGroups, allReadOnlyGroups} from './groups';
 import {postAuthentication} from './post-authentication/resource';
@@ -79,6 +81,11 @@ export const auth = defineModule({
       sourceArn: `arn:aws:ses:eu-central-1:${accountId}:identity/no-reply@cosplayresources.nl`,
       from: 'Koen van CosplayResources.nl <no-reply@cosplayresources.nl>',
     };*/
+
+    new StringParameter(Stack.of(backend.auth.resources.userPool), 'UserPoolIdSsmParam', {
+      parameterName: '/cosplay/auth/userPoolId',
+      stringValue: backend.auth.resources.userPool.userPoolId,
+    });
   },
 });
 

@@ -19,9 +19,11 @@ export const setUserGroup = defineModule({
             })
         );
 
-        backend.setUserGroup.resources.lambda.addEnvironment(
-            'USER_POOL_ID',
-            backend.auth.resources.userPool.userPoolId
+        backend.setUserGroup.resources.lambda.addToRolePolicy(
+            new PolicyStatement({
+                actions: ['ssm:GetParameter'],
+                resources: ['arn:aws:ssm:*:*:parameter/cosplay/auth/userPoolId'],
+            })
         );
     },
 });

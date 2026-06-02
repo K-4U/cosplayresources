@@ -1,4 +1,6 @@
 import {a, type ClientSchema, defineData} from '@aws-amplify/backend';
+import {Stack} from 'aws-cdk-lib';
+import {StringParameter} from 'aws-cdk-lib/aws-ssm';
 import {defineModule} from '../AmplifyModule';
 import {fetchUrlMetadataFn} from '../functions/fetch-url-metadata/resource';
 import {logAuditEvent} from '../functions/log-audit-event/resource';
@@ -248,4 +250,17 @@ export const data = defineModule({
       },
     },
   }),
+  postInit(backend) {
+    const scope = Stack.of(backend.data.resources.tables['RolePermission']);
+
+    new StringParameter(scope, 'RolePermissionTableSsmParam', {
+      parameterName: '/cosplay/data/tables/RolePermission',
+      stringValue: backend.data.resources.tables['RolePermission'].tableName,
+    });
+
+    new StringParameter(scope, 'ProfileTableSsmParam', {
+      parameterName: '/cosplay/data/tables/Profile',
+      stringValue: backend.data.resources.tables['Profile'].tableName,
+    });
+  },
 });
