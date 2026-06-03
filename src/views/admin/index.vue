@@ -38,14 +38,6 @@ const sections = computed(() => ([
           to: '/admin/audit-log'
         }]
         : []),
-      ...(canAdmin('RolePermission')
-        ? [{
-          icon: 'mdi:shield-key-outline',
-          title: t('admin.permissions.title'),
-          description: t('admin.permissions.subtitle'),
-          to: '/admin/role-permission'
-        }]
-        : []),
     ],
   },
   {

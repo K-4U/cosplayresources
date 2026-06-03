@@ -3,9 +3,6 @@ import type {AppModule} from '../types'
 export const FavouriteModule = {
   key: 'Favourite',
   slug: 'favourites',
-  category: 'community',
-  publicRead: false,
-  adminAccess: false,
+    groupActions: {},
   enabled: () => true,
-  getActions: () => [] as const,
 } satisfies AppModule

@@ -8,13 +8,15 @@
 // Make sure to add this file to your tsconfig.json file as an "includes" or "files" entry.
 
 import type {
+  RouteRecordInfo,
   ParamValue,
   ParamValueOneOrMore,
   ParamValueZeroOrMore,
   ParamValueZeroOrOne,
-  RouteRecordInfo,
 } from 'vue-router'
-import type {_ExtractParamParserType,} from 'vue-router/experimental'
+import type {
+  _ExtractParamParserType,
+} from 'vue-router/experimental'
 
 declare module 'vue-router' {
   interface TypesConfig {
@@ -58,11 +60,11 @@ declare module 'vue-router/auto-routes' {
       | never
     >,
     '/403': RouteRecordInfo<
-        '/403',
-        '/403',
-        Record<never, never>,
-        Record<never, never>,
-        | never
+      '/403',
+      '/403',
+      Record<never, never>,
+      Record<never, never>,
+      | never
     >,
     '/admin/': RouteRecordInfo<
       '/admin/',
@@ -102,13 +104,6 @@ declare module 'vue-router/auto-routes' {
     '/admin/news/add': RouteRecordInfo<
       '/admin/news/add',
       '/admin/news/add',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/admin/role-permission/': RouteRecordInfo<
-      '/admin/role-permission/',
-      '/admin/role-permission',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -281,11 +276,11 @@ declare module 'vue-router/auto-routes' {
       routes:
         | '/[...path]'
       views:
-          | never
+        | never
     }
     'src/views/403.vue': {
       routes:
-          | '/403'
+        | '/403'
       views:
         | never
     }
@@ -322,12 +317,6 @@ declare module 'vue-router/auto-routes' {
     'src/modules/news/admin/add.vue': {
       routes:
         | '/admin/news/add'
-      views:
-        | never
-    }
-    'src/modules/role-permission/admin/index.vue': {
-      routes:
-        | '/admin/role-permission/'
       views:
         | never
     }

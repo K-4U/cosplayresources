@@ -8,11 +8,10 @@ import {UserModule} from './users'
 import {ProfileModule} from './profile'
 import {AuditLogModule} from './audit-log'
 import {UserSettingsModule} from './user-settings'
-import {RolePermissionModule} from './role-permission'
 import {FavouriteModule} from './favourites'
 import {VoteModule} from './votes'
 
-export type {AppModule, Action, ModuleCategory} from './types'
+export type {AppModule, Action, AppGroup, ScopedAction} from './types'
 
 export const MODULES = [
   TipModule,
@@ -25,17 +24,8 @@ export const MODULES = [
   ProfileModule,
   AuditLogModule,
   UserSettingsModule,
-  RolePermissionModule,
   FavouriteModule,
   VoteModule,
 ] as const
 
 export type Subject = (typeof MODULES)[number]['key'] | 'all'
-
-export const ADMIN_SUBJECTS: Subject[] = [...MODULES]
-  .filter(m => m.adminAccess)
-  .map(m => m.key as Subject)
-
-export const PUBLIC_READ_SUBJECTS: Subject[] = [...MODULES]
-  .filter(m => m.publicRead)
-  .map(m => m.key as Subject)

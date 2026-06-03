@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type {Schema} from '../../../../amplify/data/resource'
 import {useI18n} from 'vue-i18n'
-import type {SaveAction} from '../../../composables/useTipEditor'
+import type {SaveAction} from '../composables/useTipEditor'
 import MarkdownEditor from '../../../components/ui/MarkdownEditor.vue'
 import TagSelector from '../../../components/ui/TagSelector.vue'
 import MaterialsInput from './MaterialsInput.vue'

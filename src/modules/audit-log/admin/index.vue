@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {requiresAuth: true, action: 'admin', subject: 'AuditLog'}})
+definePage({meta: {action: 'admin', subject: 'AuditLog'}})
 import {computed, onMounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'

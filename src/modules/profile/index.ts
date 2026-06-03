@@ -3,9 +3,9 @@ import type {AppModule} from '../types'
 export const ProfileModule = {
   key: 'Profile',
   slug: 'profile',
-  category: 'users',
-  publicRead: true,
-  adminAccess: true,
+    groupActions: {
+        Unauthenticated: ['read'],
+        User: ['update:own'],
+    },
   enabled: () => true,
-  getActions: () => ['read', 'update', 'delete', 'admin'] as const,
 } satisfies AppModule

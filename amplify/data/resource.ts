@@ -167,16 +167,6 @@ const schema = a.schema({
     allow.group('Admin'),
   ]),
 
-  RolePermission: a.model({
-    group: a.string().required(),
-    action: a.string().required(),
-    subject: a.string().required(),
-    enabled: a.boolean().required(),
-  }).authorization(allow => [
-    allow.group('Admin'),
-    allow.authenticated().to(['read']),
-  ]),
-
   AuditLog: a.model({
     actorId: a.string().required(),
     actorName: a.string(),
@@ -261,14 +251,7 @@ export const data = defineModule({
     },
   }),
   postInit(backend) {
-    const scope = Stack.of(backend.data.resources.tables['RolePermission']);
-
-    new StringParameter(scope, 'RolePermissionTableSsmParam', {
-      parameterName: '/cosplay/data/tables/RolePermission',
-      stringValue: backend.data.resources.tables['RolePermission'].tableName,
-    });
-
-    new StringParameter(scope, 'ProfileTableSsmParam', {
+    new StringParameter(Stack.of(backend.data.resources.tables['Profile']), 'ProfileTableSsmParam', {
       parameterName: '/cosplay/data/tables/Profile',
       stringValue: backend.data.resources.tables['Profile'].tableName,
     });

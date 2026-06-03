@@ -1,12 +1,12 @@
 import {computed, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
-import type {Schema} from '../../amplify/data/resource'
-import {useAutoSave} from './useAutoSave'
-import {useData} from './useData'
-import {useToastStore} from '../stores/toast'
-import {CDN_DOMAIN} from '../utils/assetUrl'
-import {extractImageKeysFromContent, uploadTipImage} from '../utils/tipImageUpload'
+import type {Schema} from '@amplify/data/resource'
+import {useAutoSave} from '@/composables/useAutoSave'
+import {useData} from '@/composables/useData'
+import {useToastStore} from '@/stores/toast'
+import {CDN_DOMAIN} from '@/utils/assetUrl'
+import {extractImageKeysFromContent, uploadTipImage} from '@/utils/tipImageUpload'
 
 export type SaveAction = 'draft' | 'publish' | 'delete' | null
 

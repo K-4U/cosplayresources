@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+definePage({meta: {action: 'read', subject: 'Tip'}})
 import {subject} from '@casl/ability'
 import {computed, onMounted, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'

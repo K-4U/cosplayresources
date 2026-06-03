@@ -5,11 +5,11 @@ import NewsGuestCard from './components/NewsGuestCard.vue'
 export const NewsModule = {
   key: 'News',
   slug: 'news',
-  category: 'content',
-  publicRead: true,
-  adminAccess: true,
+  groupActions: {
+    Unauthenticated: ['read'],
+    Moderator: ['create', 'update', 'delete'],
+  },
   enabled: () => true,
-  getActions: () => ['read', 'create', 'update', 'delete', 'admin'] as const,
   frontPageComponent: NewsDashboardCard,
   guestFrontPageComponent: NewsGuestCard,
 } satisfies AppModule

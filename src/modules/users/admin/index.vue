@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePage({meta: {requiresAuth: true, action: 'admin', subject: 'User'}})
+definePage({meta: {action: 'admin', subject: 'User'}})
 import {onMounted, ref} from 'vue'
 import type {Schema} from '../../../../amplify/data/resource'
 import {useData} from '@/composables/useData'

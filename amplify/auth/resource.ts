@@ -6,7 +6,6 @@ import {allGroups, allNonAdminGroups, allReadOnlyGroups} from './groups';
 import {postAuthentication} from './post-authentication/resource';
 import {postConfirmation} from './post-confirmation/resource';
 import {preSignUp} from './pre-signup/resource';
-import {preTokenGeneration} from './pre-token-generation/resource';
 
 export {allGroups, allNonAdminGroups, allReadOnlyGroups};
 
@@ -51,7 +50,6 @@ export const auth = defineModule({
       postAuthentication: postAuthentication.resource,
       postConfirmation: postConfirmation.resource,
       preSignUp: preSignUp.resource,
-      preTokenGeneration: preTokenGeneration.resource,
     },
   }),
 

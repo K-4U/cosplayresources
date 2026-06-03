@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {requiresAuth: true}})
+definePage({meta: {action: 'update', subject: 'Store'}})
 import {subject} from '@casl/ability'
 import {computed, onMounted, ref, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'

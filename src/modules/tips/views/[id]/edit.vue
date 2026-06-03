@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {requiresAuth: true}})
+definePage({meta: {action: 'update', subject: 'Tip'}})
 import {subject} from '@casl/ability'
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
@@ -9,7 +9,7 @@ import type {AppAbility} from '@/plugins/ability'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import {useData} from '@/composables/useData'
-import {useTipEditor} from '@/composables/useTipEditor'
+import {useTipEditor} from '@/modules/tips/composables/useTipEditor'
 import {useAuth} from '@/modules/auth/composables/useAuth'
 import TipEditorCard from '@/modules/tips/components/TipEditorCard.vue'
 

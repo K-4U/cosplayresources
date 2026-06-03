@@ -1,9 +1,9 @@
 <script setup lang="ts">
-definePage({meta: {requiresAuth: true}})
+definePage({meta: {action: 'create', subject: 'Tip'}})
 import {computed, onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
-import {useTipEditor} from '@/composables/useTipEditor'
+import {useTipEditor} from '@/modules/tips/composables/useTipEditor'
 import {useAuth} from '@/modules/auth/composables/useAuth'
 import {useSettingsStore} from '@/stores/settings'
 import TipEditorCard from '@/modules/tips/components/TipEditorCard.vue'

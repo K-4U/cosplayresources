@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {requiresAuth: true, action: 'admin', subject: 'Store'}})
+definePage({meta: {action: 'admin', subject: 'Store'}})
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '../../../../amplify/data/resource'

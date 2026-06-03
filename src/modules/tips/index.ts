@@ -6,12 +6,13 @@ import TipsProfileSection from './components/TipsProfileSection.vue'
 export const TipModule = {
   key: 'Tip',
   slug: 'tips',
-  category: 'content',
-  publicRead: true,
-  adminAccess: true,
+  groupActions: {
+    Unauthenticated: ['read'],
+    User: ['create', 'update:own', 'delete:own'],
+    Moderator: ['create', 'update', 'delete'],
+  },
   enabled: () => true,
-  getActions: () => ['read', 'create', 'update', 'delete', 'admin'] as const,
-    frontPageComponent: TipsDashboardCard,
-    guestFrontPageComponent: TipsGuestCard,
-    profileComponent: TipsProfileSection,
+  frontPageComponent: TipsDashboardCard,
+  guestFrontPageComponent: TipsGuestCard,
+  profileComponent: TipsProfileSection,
 } satisfies AppModule

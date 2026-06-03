@@ -1,37 +1,15 @@
 import type {MongoAbility} from '@casl/ability'
 import {AbilityBuilder, createMongoAbility} from '@casl/ability'
-import type {Action, Subject} from '../modules'
-import {ADMIN_SUBJECTS, MODULES} from '../modules'
+import type {Action, AppGroup, ScopedAction, Subject} from '../modules'
+import {MODULES} from '../modules'
 
-export type {Action, Subject, AppModule, ModuleCategory} from '../modules'
-export {MODULES, ADMIN_SUBJECTS, PUBLIC_READ_SUBJECTS} from '../modules'
+export type {Action, Subject, AppModule, AppGroup, ScopedAction} from '../modules'
+export {MODULES} from '../modules'
 
 export type AppAbility = MongoAbility<[Action, Subject]>
 export const createAbility = () => createMongoAbility<AppAbility>([])
 
-const ACTIONS: readonly Action[] = ['create', 'read', 'update', 'delete', 'admin']
-const SUBJECT_KEYS = new Set([...MODULES].map(m => m.key))
-
-type CanChecker = Pick<AppAbility, 'can'> | ((action: Action, subject: Subject) => boolean)
-
-function own(userId: string) {
-  return {owner: userId} as const
-}
-
-function isAction(value: string): value is Action {
-  return (ACTIONS as readonly string[]).includes(value)
-}
-
-function isSubject(value: string): value is Subject {
-  return value === 'all' || SUBJECT_KEYS.has(value)
-}
-
-export function hasAnyAdminAccess(abilityOrCan: CanChecker): boolean {
-  const can = typeof abilityOrCan === 'function'
-    ? abilityOrCan
-    : abilityOrCan.can.bind(abilityOrCan)
-  return ADMIN_SUBJECTS.some(subject => can('admin', subject))
-}
+export const ACTIONS: readonly Action[] = ['create', 'read', 'update', 'delete', 'admin']
 
 export function parseGroupsClaim(groupsClaim: unknown): string[] {
   if (Array.isArray(groupsClaim)) return groupsClaim.filter((g): g is string => typeof g === 'string')
@@ -39,38 +17,36 @@ export function parseGroupsClaim(groupsClaim: unknown): string[] {
   return []
 }
 
-export function parsePermissionsClaim(claim: unknown): string[] | undefined {
-  if (Array.isArray(claim)) {
-    const permissions = claim.filter((p): p is string => typeof p === 'string')
-    return permissions.length > 0 ? permissions : undefined
-  }
-  if (typeof claim !== 'string' || !claim.trim()) return undefined
-  try {
-    const parsed = JSON.parse(claim)
-    if (Array.isArray(parsed)) {
-      const permissions = parsed.filter((p): p is string => typeof p === 'string')
-      return permissions.length > 0 ? permissions : undefined
-    }
-  } catch {
-    if (claim.includes(':')) return [claim]
-  }
-  return undefined
-}
-
-export function defineAbilityFor(groups: string[], userId: string, customPermissions?: string[]): AppAbility {
+export function defineAbilityFor(groups: string[], userId: string): AppAbility {
   const {can, build} = new AbilityBuilder<AppAbility>(createMongoAbility)
 
+    if (import.meta.env.DEV) {
+        console.log('[Permissions] defineAbilityFor', {groups, userId})
+    }
+
     if (groups.includes('Admin')) {
-        can(['create', 'read', 'update', 'delete', 'admin'], 'all')
-    } else if (customPermissions && customPermissions.length > 0) {
-    for (const permission of customPermissions) {
-      const [action, subject, scope] = permission.split(':') as [string?, string?, string?]
-      if (!action || !subject || !isAction(action) || !isSubject(subject)) continue
-      if (scope === 'own' && userId) {
-        can(action, subject, own(userId) as any)
-        continue
-      }
-      if (!scope) can(action, subject)
+        can('manage' as Action, 'all')
+        return build()
+    }
+
+    for (const group of ['Unauthenticated', ...groups] as AppGroup[]) {
+        for (const mod of MODULES) {
+            const groupActionsMap = mod.groupActions as Partial<Record<AppGroup, ScopedAction[]>> | undefined
+            const actions = groupActionsMap?.[group] ?? []
+            for (const scopedAction of actions) {
+                const colonIdx = scopedAction.indexOf(':')
+                if (colonIdx === -1) {
+                    can(scopedAction as Action, mod.key as Subject)
+                } else {
+                    const action = scopedAction.slice(0, colonIdx) as Action
+                    const scope = scopedAction.slice(colonIdx + 1)
+                    if (scope === 'own' && userId) {
+                        can(action, mod.key as Subject, {owner: userId} as any)
+                    } else {
+                        can(action, mod.key as Subject)
+                    }
+                }
+            }
     }
   }
 

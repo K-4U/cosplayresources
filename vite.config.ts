@@ -30,7 +30,10 @@ function discoverModuleRoutes() {
 // https://vite.dev/config/
 export default defineConfig({
   resolve: {
-    alias: {'@': resolve(__dirname, 'src')},
+      alias: {
+          '@': resolve(__dirname, 'src'),
+          '@amplify': resolve(__dirname, 'amplify'),
+      },
   },
   plugins: [
     VueRouter({

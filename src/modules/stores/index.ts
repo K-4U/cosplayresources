@@ -6,11 +6,12 @@ import StoresProfileSection from './components/StoresProfileSection.vue'
 export const StoreModule = {
   key: 'Store',
   slug: 'stores',
-  category: 'content',
-  publicRead: true,
-  adminAccess: true,
+    groupActions: {
+        Unauthenticated: ['read'],
+        User: ['create', 'update:own', 'delete:own'],
+        Moderator: ['create', 'update', 'delete'],
+    },
   enabled: () => true,
-  getActions: () => ['read', 'create', 'update', 'delete', 'admin'] as const,
     frontPageComponent: StoresDashboardCard,
     guestFrontPageComponent: StoresGuestCard,
     profileComponent: StoresProfileSection,

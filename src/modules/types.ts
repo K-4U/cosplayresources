@@ -1,22 +1,23 @@
 import type {Component} from 'vue'
+import type {CognitoGroup} from '@amplify/auth/groups'
 
 export type Action = 'create' | 'read' | 'update' | 'delete' | 'admin'
-export type ModuleCategory = 'content' | 'community' | 'taxonomy' | 'users' | 'system'
+
+/** Unauthenticated is the baseline for everyone; CognitoGroup covers the rest. */
+export type AppGroup = 'Unauthenticated' | CognitoGroup
+
+/** An action, optionally scoped to the caller's own resources via the :own suffix. */
+export type ScopedAction = Action | 'create:own' | 'update:own' | 'delete:own'
 
 export interface AppModule {
   /** CASL subject name (matches Amplify model name) */
   readonly key: string
   /** Folder name in src/modules/ and URL segment for auto-routing */
   readonly slug: string
-  readonly category: ModuleCategory
-  /** Whether unauthenticated users may read this module's content */
-  readonly publicRead: boolean
-  /** Whether this module has admin management access */
-  readonly adminAccess: boolean
+  /** Which Cognito groups can perform which actions on this module. Unauthenticated = public baseline. */
+  readonly groupActions?: Partial<Record<AppGroup, ScopedAction[]>>
   /** Whether this module is active in this environment */
   enabled(): boolean
-  /** CASL actions configurable for this module (empty = no admin UI) */
-  getActions(): readonly Action[]
 
   /** Component rendered inside the logged-in dashboard <v-row>. Must include its own <v-col> wrapper. Null = not shown. */
   frontPageComponent?: Component | null

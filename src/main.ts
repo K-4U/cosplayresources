@@ -9,6 +9,7 @@ import router from './router'
 import {Amplify} from 'aws-amplify'
 import outputs from '../amplify_outputs.json'
 import './plugins/mdEditorLocales'
+import {installPermissionsDevtools} from './plugins/devtools'
 
 Amplify.configure(outputs)
 
@@ -19,4 +20,9 @@ app.use(vuetify)
 app.use(i18n)
 app.use(caslPlugin)
 app.use(router)
+
+if (import.meta.env.DEV) {
+    installPermissionsDevtools(app)
+}
+
 app.mount('#app')

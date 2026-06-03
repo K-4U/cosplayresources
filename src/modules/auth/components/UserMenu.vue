@@ -4,7 +4,6 @@ import {signOut} from 'aws-amplify/auth'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
-import {hasAnyAdminAccess} from '../../../plugins/ability'
 import type {AppAbility} from '../../../plugins/ability'
 import {useAuth} from '../composables/useAuth'
 import {useSettingsStore} from '../../../stores/settings'
@@ -19,7 +18,7 @@ const menuOpen = ref(false)
 
 const displayName = computed(() => profile.value?.nickname || profile.value?.username || '')
 const profileLink = computed(() => profile.value?.username ? `/profile/@${profile.value.username}` : '/profile')
-const canAccessAdmin = computed(() => hasAnyAdminAccess(can))
+const canAccessAdmin = computed(() => can('admin', 'all'))
 
 async function handleSignOut() {
   try {

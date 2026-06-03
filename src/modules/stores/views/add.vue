@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePage({meta: {requiresAuth: true}})
+definePage({meta: {action: 'create', subject: 'Store'}})
 import {onMounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'

@@ -4,7 +4,7 @@ import {Hub} from 'aws-amplify/utils'
 import type {Schema} from '../../../../amplify/data/resource'
 import {useData} from '../../../composables/useData'
 import {ability} from '../../../plugins/casl'
-import {defineAbilityFor, parseGroupsClaim, parsePermissionsClaim} from '../../../plugins/ability'
+import {defineAbilityFor, parseGroupsClaim} from '../../../plugins/ability'
 
 export interface AuthUser {
   userId: string
@@ -56,11 +56,10 @@ export function useAuth() {
 
       const session = await fetchAuthSession()
       const groups = parseGroupsClaim(session.tokens?.accessToken?.payload['cognito:groups'])
-      const customPermissions = parsePermissionsClaim(session.tokens?.accessToken?.payload['custom:permissions'])
 
       isAdmin.value = groups.includes('Admin')
       isModerator.value = groups.includes('Moderator')
-      ability.update(defineAbilityFor(groups, currentUser.userId, customPermissions).rules)
+        ability.update(defineAbilityFor(groups, currentUser.userId).rules)
     } catch {
       user.value = null
       profile.value = null

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {requiresAuth: true}})
+definePage({meta: {action: 'update', subject: 'Profile'}})
 import {computed, onMounted, reactive, ref} from 'vue'
 import {fetchAuthSession, getCurrentUser} from 'aws-amplify/auth'
 import {uploadData} from 'aws-amplify/storage'

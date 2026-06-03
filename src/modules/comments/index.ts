@@ -6,11 +6,12 @@ import CommentsProfileSection from './components/CommentsProfileSection.vue'
 export const CommentModule = {
   key: 'Comment',
   slug: 'comments',
-  category: 'community',
-  publicRead: true,
-  adminAccess: true,
+    groupActions: {
+        Unauthenticated: ['read'],
+        User: ['create', 'update:own', 'delete:own'],
+        Moderator: ['update', 'delete'],
+    },
   enabled: () => true,
-  getActions: () => ['read', 'create', 'update', 'delete', 'admin'] as const,
   frontPageComponent: CommentsDashboardCard,
   guestFrontPageComponent: CommunityGuestCard,
   profileComponent: CommentsProfileSection,

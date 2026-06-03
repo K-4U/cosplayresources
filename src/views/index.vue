@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {useAbility} from '@casl/vue'
+import type {AppAbility, Subject} from '@/plugins/ability'
 import type {AppModule} from '@/modules'
 import {MODULES} from '@/modules'
 import {useAuth} from '@/modules/auth/composables/useAuth'
 
 const {t} = useI18n()
 const {user} = useAuth()
+const {can} = useAbility<AppAbility>()
 
 const dashboardModules = computed(() =>
     MODULES.filter(
         (m): m is typeof MODULES[number] & { frontPageComponent: NonNullable<AppModule['frontPageComponent']> } =>
-            'frontPageComponent' in m && !!m.frontPageComponent,
+            'frontPageComponent' in m && !!m.frontPageComponent && can('read', m.key as Subject),
     ),
 )
 

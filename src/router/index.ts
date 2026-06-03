@@ -2,7 +2,7 @@ import {fetchAuthSession} from 'aws-amplify/auth'
 import {createRouter, createWebHistory} from 'vue-router'
 import {routes} from 'vue-router/auto-routes'
 import type {Action, Subject} from '@/plugins/ability'
-import {defineAbilityFor, hasAnyAdminAccess, parseGroupsClaim, parsePermissionsClaim} from '@/plugins/ability'
+import {defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
 import {ability} from '@/plugins/casl'
 import {useRouterLoadingStore} from '@/stores/routerLoading'
 
@@ -13,6 +13,8 @@ declare module 'vue-router' {
     subject?: Exclude<Subject, 'Admin'>
   }
 }
+
+const guestAbility = defineAbilityFor([], '')
 
 
 
@@ -49,41 +51,60 @@ router.beforeEach(async (to, _from, next) => {
     return next()
   }
 
+    // Determine authentication state
+    let isAuthenticated = false
+    let groups: string[] = []
+    let userId = ''
+
   try {
     const session = await fetchAuthSession()
     const accessToken = session.tokens?.accessToken
     const idToken = session.tokens?.idToken
-    const userId = typeof idToken?.payload.sub === 'string'
+      userId = typeof idToken?.payload.sub === 'string'
       ? idToken.payload.sub
       : typeof accessToken?.payload.sub === 'string'
         ? accessToken.payload.sub
         : ''
 
-    if (!userId) {
+      if (userId) {
+          isAuthenticated = true
+          groups = parseGroupsClaim(accessToken?.payload['cognito:groups'])
+          ability.update(defineAbilityFor(groups, userId).rules)
+      } else {
       ability.update([])
-      return next('/login')
+      }
+  } catch (err) {
+      console.error('Auth guard error:', err)
+      ability.update([])
+  }
+
+    // requiresAuth: must be logged in
+    if (to.meta.requiresAuth && !isAuthenticated) {
+        routerLoading.isLoading = false
+        return next('/login')
     }
 
-    const groups = parseGroupsClaim(accessToken?.payload['cognito:groups'])
-    const customPermissions = parsePermissionsClaim(accessToken?.payload['custom:permissions'])
-    ability.update(defineAbilityFor(groups, userId, customPermissions).rules)
-
-    if (to.path.startsWith('/admin') && !to.meta.action && !hasAnyAdminAccess(ability)) {
+    // action+subject: permission check
+    if (to.meta.action && to.meta.subject) {
+        if (!isAuthenticated) {
+            if (!guestAbility.can(to.meta.action, to.meta.subject)) {
+                routerLoading.isLoading = false
+                return next('/login')
+            }
+            // permission granted to guest → allow through
+        } else if (!ability.can(to.meta.action, to.meta.subject)) {
       routerLoading.isLoading = false
       return next('/403')
     }
+    }
 
-    if (to.meta.action && to.meta.subject && !ability.can(to.meta.action, to.meta.subject)) {
-      routerLoading.isLoading = false
-      return next('/403')
+    // Admin section fallback (routes under /admin without explicit action+subject)
+    if (to.path.startsWith('/admin') && !to.meta.action && !ability.can('admin', 'all')) {
+        routerLoading.isLoading = false
+        return next('/403')
     }
 
     return next()
-  } catch (err) {
-    console.error('Auth guard error:', err)
-    ability.update([])
-    return next('/login')
-  }
 })
 
 router.afterEach(() => {

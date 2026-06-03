@@ -1,8 +1,11 @@
 <script lang="ts" setup>
+definePage({meta: {action: 'read', subject: 'Profile'}})
 import {computed, ref, watch} from 'vue'
 import {useRoute} from 'vue-router'
 import type {Schema} from '../../../../../amplify/data/resource'
 import {useI18n} from 'vue-i18n'
+import {useAbility} from '@casl/vue'
+import type {AppAbility, Subject} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
 import type {AppModule} from '@/modules'
 import {MODULES} from '@/modules'
@@ -14,6 +17,7 @@ import ProfileBioCard from '@/modules/profile/components/ProfileBioCard.vue'
 const {t} = useI18n()
 const route = useRoute()
 const client = useData()
+const {can} = useAbility<AppAbility>()
 
 const profile = ref<Schema['Profile']['type'] | null>(null)
 const profileLoading = ref(true)
@@ -34,7 +38,7 @@ const breadcrumbs = computed(() => [
 const profileModules = computed(
     () =>
         (MODULES as readonly AppModule[]).filter(
-            module => Boolean(module.profileComponent)
+            module => Boolean(module.profileComponent) && can('read', module.key as Subject)
         ) as Array<AppModule & { profileComponent: NonNullable<AppModule['profileComponent']> }>
 )
 
