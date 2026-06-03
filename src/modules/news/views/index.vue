@@ -2,7 +2,7 @@
 definePage({meta: {action: 'read', subject: 'News'}})
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import type {Schema} from '../../../../amplify/data/resource'
+import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import {useData} from '@/composables/useData'
 import NewsListItem from '@/modules/news/components/NewsListItem.vue'

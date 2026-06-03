@@ -5,7 +5,7 @@ import {useAbility} from '@casl/vue'
 import type {AppAbility, Subject} from '@/plugins/ability'
 import type {AppModule} from '@/modules'
 import {MODULES} from '@/modules'
-import {useAuth} from '@/modules/auth/composables/useAuth'
+import {useAuth} from '@/modules/users/composables/useAuth'
 
 const {t} = useI18n()
 const {user} = useAuth()

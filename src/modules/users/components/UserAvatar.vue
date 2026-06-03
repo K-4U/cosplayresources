@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
-import {useProfileCache} from '../../../composables/useProfileCache'
-import {useGroupCache} from '../../../composables/useGroupCache'
+import {useProfileCache} from '@/composables/useProfileCache'
+import {useGroupCache} from '@/composables/useGroupCache'
 import {getAssetUrl} from '../../../utils/assetUrl'
 
 const props = defineProps<{

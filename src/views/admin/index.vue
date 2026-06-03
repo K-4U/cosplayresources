@@ -30,12 +30,12 @@ const sections = computed(() => ([
           to: '/admin/users'
         }]
         : []),
-      ...(canAdmin('AuditLog')
+      ...(canAdmin('User')
         ? [{
           icon: 'mdi:history',
           title: t('admin.audit.title'),
           description: t('admin.audit.description'),
-          to: '/admin/audit-log'
+            to: '/admin/users/audit-log'
         }]
         : []),
     ],
@@ -58,12 +58,12 @@ const sections = computed(() => ([
     icon: 'mdi:store',
     label: t('admin.sections.stores'),
     items: [
-      ...(canAdmin('Tag')
+      ...(canAdmin('Tip')
         ? [{
           icon: 'mdi:tag-multiple',
           title: t('admin.tags.title'),
           description: t('admin.tags.description'),
-          to: '/admin/tags'
+            to: '/admin/tips/tags'
         }]
         : []),
       ...(canAdmin('Store')
@@ -81,20 +81,20 @@ const sections = computed(() => ([
     icon: 'mdi:lightbulb-on',
     label: t('admin.sections.tips'),
     items: [
-      ...(canAdmin('Tag')
+      ...(canAdmin('Tip')
         ? [{
           icon: 'mdi:tag-multiple-outline',
           title: t('admin.tipTags.title'),
           description: t('admin.tipTags.description'),
-          to: '/admin/tags/tip-tags'
+            to: '/admin/tips/tip-tags'
         }]
         : []),
-      ...(canAdmin('Material')
+      ...(canAdmin('Tip')
         ? [{
           icon: 'mdi:package-variant-closed',
           title: t('admin.materials.title'),
           description: t('admin.materials.description'),
-          to: '/admin/materials'
+            to: '/admin/tips/materials'
         }]
         : []),
       ...(canAdmin('Tip')

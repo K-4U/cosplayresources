@@ -2,7 +2,7 @@
 import {computed} from 'vue'
 import {marked} from 'marked'
 import {useI18n} from 'vue-i18n'
-import type {Schema} from '../../../../amplify/data/resource'
+import type {Schema} from '@amplify/data/resource'
 
 const {t} = useI18n()
 

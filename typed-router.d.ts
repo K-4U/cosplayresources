@@ -73,20 +73,6 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/admin/audit-log/': RouteRecordInfo<
-      '/admin/audit-log/',
-      '/admin/audit-log',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/admin/materials/': RouteRecordInfo<
-      '/admin/materials/',
-      '/admin/materials',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/admin/news/': RouteRecordInfo<
       '/admin/news/',
       '/admin/news',
@@ -115,20 +101,6 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/admin/tags/': RouteRecordInfo<
-      '/admin/tags/',
-      '/admin/tags',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/admin/tags/tip-tags': RouteRecordInfo<
-      '/admin/tags/tip-tags',
-      '/admin/tags/tip-tags',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/admin/tips/': RouteRecordInfo<
       '/admin/tips/',
       '/admin/tips',
@@ -136,9 +108,37 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/admin/tips/materials': RouteRecordInfo<
+      '/admin/tips/materials',
+      '/admin/tips/materials',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/admin/tips/tags': RouteRecordInfo<
+      '/admin/tips/tags',
+      '/admin/tips/tags',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/admin/tips/tip-tags': RouteRecordInfo<
+      '/admin/tips/tip-tags',
+      '/admin/tips/tip-tags',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/admin/users/': RouteRecordInfo<
       '/admin/users/',
       '/admin/users',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/admin/users/audit-log': RouteRecordInfo<
+      '/admin/users/audit-log',
+      '/admin/users/audit-log',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -254,13 +254,13 @@ declare module 'vue-router/auto-routes' {
    * @internal
    */
   export interface _RouteFileInfoMap {
-    'src/modules/auth/views/login.vue': {
+    'src/modules/users/views/auth/login.vue': {
       routes:
         | '//login'
       views:
         | never
     }
-    'src/modules/auth/views/signup.vue': {
+    'src/modules/users/views/auth/signup.vue': {
       routes:
         | '//signup'
       views:
@@ -290,18 +290,6 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
-    'src/modules/audit-log/admin/index.vue': {
-      routes:
-        | '/admin/audit-log/'
-      views:
-        | never
-    }
-    'src/modules/materials/admin/index.vue': {
-      routes:
-        | '/admin/materials/'
-      views:
-        | never
-    }
     'src/modules/news/admin/index.vue': {
       routes:
         | '/admin/news/'
@@ -326,27 +314,39 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
-    'src/modules/tags/admin/index.vue': {
-      routes:
-        | '/admin/tags/'
-      views:
-        | never
-    }
-    'src/modules/tags/admin/tip-tags.vue': {
-      routes:
-        | '/admin/tags/tip-tags'
-      views:
-        | never
-    }
     'src/modules/tips/admin/index.vue': {
       routes:
         | '/admin/tips/'
       views:
         | never
     }
+    'src/modules/tips/admin/materials.vue': {
+      routes:
+        | '/admin/tips/materials'
+      views:
+        | never
+    }
+    'src/modules/tips/admin/tags.vue': {
+      routes:
+        | '/admin/tips/tags'
+      views:
+        | never
+    }
+    'src/modules/tips/admin/tip-tags.vue': {
+      routes:
+        | '/admin/tips/tip-tags'
+      views:
+        | never
+    }
     'src/modules/users/admin/index.vue': {
       routes:
         | '/admin/users/'
+      views:
+        | never
+    }
+    'src/modules/users/admin/audit-log.vue': {
+      routes:
+        | '/admin/users/audit-log'
       views:
         | never
     }
@@ -362,19 +362,19 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
-    'src/modules/profile/views/[username]/index.vue': {
+    'src/modules/users/views/profile/[username]/index.vue': {
       routes:
         | '/profile/[username]/'
       views:
         | never
     }
-    'src/modules/profile/views/[username]/edit.vue': {
+    'src/modules/users/views/profile/[username]/edit.vue': {
       routes:
         | '/profile/[username]/edit'
       views:
         | never
     }
-    'src/modules/user-settings/views/index.vue': {
+    'src/modules/users/views/settings/index.vue': {
       routes:
         | '/settings/'
       views:

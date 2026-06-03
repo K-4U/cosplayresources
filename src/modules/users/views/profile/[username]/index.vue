@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'read', subject: 'Profile'}})
+definePage({meta: {action: 'read', subject: 'User'}})
 import {computed, ref, watch} from 'vue'
 import {useRoute} from 'vue-router'
-import type {Schema} from '../../../../../amplify/data/resource'
+import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
 import type {AppAbility, Subject} from '@/plugins/ability'
@@ -11,8 +11,8 @@ import type {AppModule} from '@/modules'
 import {MODULES} from '@/modules'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
-import ProfileInfoCard from '@/modules/profile/components/ProfileInfoCard.vue'
-import ProfileBioCard from '@/modules/profile/components/ProfileBioCard.vue'
+import ProfileInfoCard from '@/modules/users/components/ProfileInfoCard.vue'
+import ProfileBioCard from '@/modules/users/components/ProfileBioCard.vue'
 
 const {t} = useI18n()
 const route = useRoute()

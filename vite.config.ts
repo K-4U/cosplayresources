@@ -14,16 +14,28 @@ function discoverModuleRoutes() {
     .filter(d => d.isDirectory())
     .flatMap(({name: slug}) => {
       const routes = []
-      const viewsDir = join(modulesDir, slug, 'views')
-      const adminDir = join(modulesDir, slug, 'admin')
-      if (existsSync(viewsDir))
-          routes.push({
-              src: `src/modules/${slug}/views`,
-              path: slug === 'auth' ? '/' : slug === 'user-settings' ? 'settings/' : `${slug}/`
-          })
+
+        if (slug === 'users') {
+            const subViews: { sub: string; path: string }[] = [
+                {sub: 'auth', path: '/'},
+                {sub: 'profile', path: 'profile/'},
+                {sub: 'settings', path: 'settings/'},
+            ]
+            for (const {sub, path} of subViews) {
+                const dir = join(modulesDir, slug, 'views', sub)
+                if (existsSync(dir)) routes.push({src: `src/modules/${slug}/views/${sub}`, path})
+            }
+        } else {
+            const viewsDir = join(modulesDir, slug, 'views')
+            if (existsSync(viewsDir))
+                routes.push({src: `src/modules/${slug}/views`, path: `${slug}/`})
+        }
+
+        const adminDir = join(modulesDir, slug, 'admin')
       if (existsSync(adminDir))
         routes.push({src: `src/modules/${slug}/admin`, path: `admin/${slug}/`})
-      return routes
+
+        return routes
     })
 }
 

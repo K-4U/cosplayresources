@@ -11,10 +11,10 @@ import {
 import {uploadData} from 'aws-amplify/storage';
 import {useI18n} from 'vue-i18n';
 import {useRouter} from 'vue-router';
-import {useData} from '../../../composables/useData';
-import {useSettingsStore} from '../../../stores/settings';
-import {useToastStore} from '../../../stores/toast';
-import {usePendingVerificationStore} from '../../../stores/pendingVerification';
+import {useData} from '@/composables/useData';
+import {useSettingsStore} from '@/stores/settings';
+import {useToastStore} from '@/stores/toast';
+import {usePendingVerificationStore} from '@/stores/pendingVerification';
 
 /** Only username + email — no passwords ever touch storage */
 const PENDING_SIGNUP_KEY = 'cosplay_pending_signup';

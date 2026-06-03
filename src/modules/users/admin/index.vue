@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePage({meta: {action: 'admin', subject: 'User'}})
 import {onMounted, ref} from 'vue'
-import type {Schema} from '../../../../amplify/data/resource'
+import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useI18n} from 'vue-i18n'

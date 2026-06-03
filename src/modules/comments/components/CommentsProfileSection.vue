@@ -1,13 +1,19 @@
 <script lang="ts" setup>
-import {onMounted, ref} from 'vue'
+import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {Can, useAbility} from '@casl/vue'
+import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
-import type {Schema} from '../../../../amplify/data/resource'
+import type {Schema} from '@amplify/data/resource'
 
 const props = defineProps<{ userId: string }>()
 
 const {t} = useI18n()
+const {can} = useAbility<AppAbility>()
 const client = useData()
+
+const permission = {action: 'read', subject: 'Comment'} as const
+const permitted = computed(() => can(permission.action, permission.subject))
 
 type CommentContext = { title: string; route: string }
 const items = ref<Schema['Comment']['type'][]>([])
@@ -47,6 +53,7 @@ async function enrichComments(comments: Schema['Comment']['type'][]) {
 }
 
 onMounted(async () => {
+  if (!permitted.value) return
   try {
     const res = await client.models.Comment.list({
       filter: {owner: {contains: props.userId}, deleted: {ne: true}}
@@ -60,6 +67,7 @@ onMounted(async () => {
 </script>
 
 <template>
+  <Can :I="permission.action" :a="permission.subject">
   <v-card class="glass-card mb-4" elevation="0">
     <v-card-text class="pa-6">
       <div class="d-flex align-center ga-2 mb-4">
@@ -94,4 +102,5 @@ onMounted(async () => {
                      icon="mdi:comment-off-outline"/>
     </v-card-text>
   </v-card>
+  </Can>
 </template>

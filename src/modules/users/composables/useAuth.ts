@@ -1,10 +1,10 @@
 import {ref} from 'vue'
 import {fetchAuthSession, fetchUserAttributes, getCurrentUser} from 'aws-amplify/auth'
 import {Hub} from 'aws-amplify/utils'
-import type {Schema} from '../../../../amplify/data/resource'
-import {useData} from '../../../composables/useData'
-import {ability} from '../../../plugins/casl'
-import {defineAbilityFor, parseGroupsClaim} from '../../../plugins/ability'
+import type {Schema} from '@amplify/data/resource'
+import {useData} from '@/composables/useData'
+import {ability} from '@/plugins/casl'
+import {defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
 
 export interface AuthUser {
   userId: string

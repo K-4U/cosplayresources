@@ -5,7 +5,7 @@ import SafetyWarningsInput from './SafetyWarningsInput.vue'
 import MaterialsInput from './MaterialsInput.vue'
 import SelectableOptionCard from '../../../components/ui/SelectableOptionCard.vue'
 import TagSelector from '../../../components/ui/TagSelector.vue'
-import type {Schema} from '../../../../amplify/data/resource'
+import type {Schema} from '@amplify/data/resource'
 
 type TipTagRecord = Schema['TipTag']['type']
 

@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'admin', subject: 'AuditLog'}})
+definePage({meta: {action: 'admin', subject: 'User'}})
 import {computed, onMounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
-import {useAuth} from '@/modules/auth/composables/useAuth'
+import {useAuth} from '@/modules/users/composables/useAuth'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 
 interface AuditLogEntry {
@@ -58,7 +58,7 @@ const breadcrumbs = [
 
 onMounted(async () => {
   await checkStatus({background: true})
-  if (!can('admin', 'AuditLog')) {
+  if (!can('admin', 'User')) {
     await router.replace('/admin')
     return
   }

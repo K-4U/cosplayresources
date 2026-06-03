@@ -1,11 +1,17 @@
 <script lang="ts" setup>
-import {onMounted, ref} from 'vue'
+import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {Can, useAbility} from '@casl/vue'
+import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
 import {useSettingsStore} from '@/stores/settings'
-import type {Schema} from '../../../../amplify/data/resource'
+import type {Schema} from '@amplify/data/resource'
 
 const props = defineProps<{ userId: string }>()
+
+const {can} = useAbility<AppAbility>()
+const permission = {action: 'read', subject: 'Store'} as const
+const permitted = computed(() => can(permission.action, permission.subject))
 
 const {t} = useI18n()
 const client = useData()
@@ -20,6 +26,7 @@ function truncate(text?: string | null, limit = 200) {
 }
 
 onMounted(async () => {
+  if (!permitted.value) return
   try {
     const res = await client.models.Store.list({
       filter: {owner: {contains: props.userId}}
@@ -32,6 +39,7 @@ onMounted(async () => {
 </script>
 
 <template>
+  <Can :I="permission.action" :a="permission.subject">
   <v-card class="glass-card mb-4" elevation="0">
     <v-card-text class="pa-6">
       <div class="d-flex align-center ga-2 mb-4">
@@ -80,4 +88,5 @@ onMounted(async () => {
                      icon="mdi:store-off"/>
     </v-card-text>
   </v-card>
+  </Can>
 </template>

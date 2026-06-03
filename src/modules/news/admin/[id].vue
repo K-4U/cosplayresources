@@ -3,11 +3,11 @@ definePage({meta: {action: 'admin', subject: 'News'}})
 import {onMounted, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
-import type {Schema} from '../../../../amplify/data/resource'
+import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
-import {useAuth} from '@/modules/auth/composables/useAuth'
+import {useAuth} from '@/modules/users/composables/useAuth'
 import NewsForm from '@/modules/news/components/NewsForm.vue'
 import {useToastStore} from '@/stores/toast'
 

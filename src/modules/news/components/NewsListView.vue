@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type {Schema} from '../../../../amplify/data/resource'
+import type {Schema} from '@amplify/data/resource'
 import {useRouter} from 'vue-router'
 
 const props = defineProps<{

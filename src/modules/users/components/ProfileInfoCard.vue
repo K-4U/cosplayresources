@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
-import type {Schema} from '../../../../amplify/data/resource'
-import {useAuth} from '../../auth/composables/useAuth'
-import UserAvatar from '../../auth/components/UserAvatar.vue'
+import type {Schema} from '@amplify/data/resource'
+import {useAuth} from '@/modules/users/composables/useAuth'
+import UserAvatar from '@/modules/users/components/UserAvatar.vue'
 import ProfileSocialLinks from './ProfileSocialLinks.vue'
 
 const props = defineProps<{

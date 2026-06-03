@@ -8,7 +8,7 @@ import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 import TagSelector from '@/components/ui/TagSelector.vue'
 import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
-import type {Schema} from '../../../../amplify/data/resource'
+import type {Schema} from '@amplify/data/resource'
 import {useAuditLog} from '@/composables/useAuditLog'
 
 const {t} = useI18n()

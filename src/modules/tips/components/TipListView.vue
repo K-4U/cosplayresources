@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type {Schema} from '../../../../amplify/data/resource'
+import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import SkillLevelDisplay from './SkillLevelDisplay.vue'
 

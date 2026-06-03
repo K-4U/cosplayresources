@@ -6,7 +6,7 @@ import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
-import {useAuth} from '@/modules/auth/composables/useAuth'
+import {useAuth} from '@/modules/users/composables/useAuth'
 import NewsForm from '@/modules/news/components/NewsForm.vue'
 import {useToastStore} from '@/stores/toast'
 

@@ -1,11 +1,13 @@
 <script lang="ts" setup>
-import {onMounted, provide, ref} from 'vue'
+import {computed, onMounted, provide, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import type {Schema} from '../../../../amplify/data/resource'
-import {useAuditLog} from '../../../composables/useAuditLog'
-import {useData} from '../../../composables/useData'
-import {useAuth} from '../../auth/composables/useAuth'
-import {useToastStore} from '../../../stores/toast'
+import {Can, useAbility} from '@casl/vue'
+import type {AppAbility} from '@/plugins/ability'
+import type {Schema} from '@amplify/data/resource'
+import {useAuditLog} from '@/composables/useAuditLog'
+import {useData} from '@/composables/useData'
+import {useAuth} from '@/modules/users/composables/useAuth'
+import {useToastStore} from '@/stores/toast'
 import CommentEditor from './CommentEditor.vue'
 import CommentThread, {type CommentWithMeta} from './CommentThread.vue'
 
@@ -23,10 +25,14 @@ const props = withDefaults(defineProps<{
 })
 
 const {t} = useI18n()
+const {can} = useAbility<AppAbility>()
 const client = useData()
 const toast = useToastStore()
 const audit = useAuditLog()
 const {user} = useAuth()
+
+const permission = {action: 'read', subject: 'Comment'} as const
+const permitted = computed(() => can(permission.action, permission.subject))
 
 const commentRoots = ref<CommentWithMeta[]>([])
 const totalComments = ref(0)
@@ -185,10 +191,13 @@ async function submitReply(parentId: string, content: string) {
   }
 }
 
-onMounted(loadComments)
+onMounted(() => {
+  if (permitted.value) loadComments()
+})
 </script>
 
 <template>
+  <Can :I="permission.action" :a="permission.subject">
   <v-card class="glass-card" elevation="0">
     <v-card-title class="pa-6 pb-4 text-h6 font-weight-bold">
       {{ t('comments.title') }} ({{ totalComments }})
@@ -226,4 +235,5 @@ onMounted(loadComments)
       </div>
     </v-card-text>
   </v-card>
+  </Can>
 </template>

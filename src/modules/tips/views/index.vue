@@ -1,8 +1,8 @@
 <script setup lang="ts">
 definePage({meta: {action: 'read', subject: 'Tip'}})
 import {computed, onMounted, ref, watch} from 'vue'
-import type {Schema} from '../../../../amplify/data/resource'
-import {useAuth} from '@/modules/auth/composables/useAuth'
+import type {Schema} from '@amplify/data/resource'
+import {useAuth} from '@/modules/users/composables/useAuth'
 import {useData} from '@/composables/useData'
 import {useI18n} from 'vue-i18n'
 import {useSettingsStore} from '@/stores/settings'

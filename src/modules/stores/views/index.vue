@@ -2,8 +2,8 @@
 definePage({meta: {action: 'read', subject: 'Store'}})
 import {computed, onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
-import type {Schema} from '../../../../amplify/data/resource'
-import {useAuth} from '@/modules/auth/composables/useAuth'
+import type {Schema} from '@amplify/data/resource'
+import {useAuth} from '@/modules/users/composables/useAuth'
 import {useData} from '@/composables/useData'
 import {useSettingsStore} from '@/stores/settings'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'

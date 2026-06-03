@@ -2,7 +2,7 @@
 definePage({meta: {action: 'admin', subject: 'Tip'}})
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import type {Schema} from '../../../../amplify/data/resource'
+import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import {useData} from '@/composables/useData'

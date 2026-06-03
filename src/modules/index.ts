@@ -2,14 +2,7 @@ import {TipModule} from './tips'
 import {StoreModule} from './stores'
 import {CommentModule} from './comments'
 import {NewsModule} from './news'
-import {TagModule} from './tags'
-import {MaterialModule} from './materials'
-import {UserModule} from './users'
-import {ProfileModule} from './profile'
-import {AuditLogModule} from './audit-log'
-import {UserSettingsModule} from './user-settings'
-import {FavouriteModule} from './favourites'
-import {VoteModule} from './votes'
+import {UsersModule} from './users'
 
 export type {AppModule, Action, AppGroup, ScopedAction} from './types'
 
@@ -18,14 +11,7 @@ export const MODULES = [
   StoreModule,
   CommentModule,
   NewsModule,
-  TagModule,
-  MaterialModule,
-  UserModule,
-  ProfileModule,
-  AuditLogModule,
-  UserSettingsModule,
-  FavouriteModule,
-  VoteModule,
+  UsersModule,
 ] as const
 
 export type Subject = (typeof MODULES)[number]['key'] | 'all'

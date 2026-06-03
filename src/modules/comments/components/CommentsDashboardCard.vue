@@ -1,16 +1,21 @@
 <script lang="ts" setup>
-import {onMounted, ref} from 'vue'
+import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {Can, useAbility} from '@casl/vue'
+import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
-import type {Schema} from '../../../../amplify/data/resource'
+import type {Schema} from '@amplify/data/resource'
 
 const {t} = useI18n()
+const {can} = useAbility<AppAbility>()
 const client = useData()
 
 type CommentContext = { title: string; route: string }
 const items = ref<Schema['Comment']['type'][]>([])
 const contextMap = ref<Record<string, CommentContext>>({})
 const loading = ref(true)
+const permission = {action: 'read', subject: 'Comment'} as const
+const permitted = computed(() => can(permission.action, permission.subject))
 
 async function enrichComments(comments: Schema['Comment']['type'][]) {
   const storeIds = [...new Set(comments.map(c => c.storeId).filter(Boolean) as string[])]
@@ -40,6 +45,7 @@ async function enrichComments(comments: Schema['Comment']['type'][]) {
 }
 
 onMounted(async () => {
+  if (!permitted.value) return
   try {
     const res = await client.models.Comment.list()
     const byDate = (a: { createdAt?: string | null }, b: { createdAt?: string | null }) =>
@@ -54,7 +60,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <v-col cols="12" md="4">
+  <Can :I="permission.action" :a="permission.subject">
+    <v-col cols="12" md="4">
     <v-card class="glass-card h-100" elevation="0">
       <v-card-text class="pa-6">
         <div class="d-flex align-center ga-2 mb-4">
@@ -93,5 +100,6 @@ onMounted(async () => {
         <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('home.dashboard.noComments') }}</p>
       </v-card-text>
     </v-card>
-  </v-col>
+    </v-col>
+  </Can>
 </template>

@@ -3,7 +3,7 @@ import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
 import {Hub} from 'aws-amplify/utils';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
-import {useLogin} from '@/modules/auth/composables/useLogin';
+import {useLogin} from '@/modules/users/composables/useLogin';
 
 const {t} = useI18n();
 const router = useRouter();

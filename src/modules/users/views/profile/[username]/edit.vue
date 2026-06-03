@@ -1,17 +1,17 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'update', subject: 'Profile'}})
+definePage({meta: {action: 'update', subject: 'User'}})
 import {computed, onMounted, reactive, ref} from 'vue'
 import {fetchAuthSession, getCurrentUser} from 'aws-amplify/auth'
 import {uploadData} from 'aws-amplify/storage'
 import {useRoute, useRouter} from 'vue-router'
-import type {Schema} from '../../../../../amplify/data/resource'
+import type {Schema} from '@amplify/data/resource'
 import {useToastStore} from '@/stores/toast'
 import {useData} from '@/composables/useData'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useI18n} from 'vue-i18n'
 import {getAssetUrl} from '@/utils/assetUrl'
 import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
-import UserAvatar from '@/modules/auth/components/UserAvatar.vue'
+import UserAvatar from '@/modules/users/components/UserAvatar.vue'
 
 interface SocialLinks {
   instagram: string

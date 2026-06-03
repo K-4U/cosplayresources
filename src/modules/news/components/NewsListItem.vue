@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
 import {useRouter} from 'vue-router'
-import type {Schema} from '../../../../amplify/data/resource'
-import {useProfileCache} from '../../../composables/useProfileCache'
-import UserAvatar from '../../auth/components/UserAvatar.vue'
+import type {Schema} from '@amplify/data/resource'
+import {useProfileCache} from '@/composables/useProfileCache'
+import UserAvatar from '@/modules/users/components/UserAvatar.vue'
 
 const props = defineProps<{
   item: Schema['NewsItem']['type']

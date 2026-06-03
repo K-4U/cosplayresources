@@ -10,7 +10,7 @@ import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import {useData} from '@/composables/useData'
 import {useTipEditor} from '@/modules/tips/composables/useTipEditor'
-import {useAuth} from '@/modules/auth/composables/useAuth'
+import {useAuth} from '@/modules/users/composables/useAuth'
 import TipEditorCard from '@/modules/tips/components/TipEditorCard.vue'
 
 const {t} = useI18n()

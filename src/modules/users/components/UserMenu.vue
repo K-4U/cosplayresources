@@ -4,9 +4,9 @@ import {signOut} from 'aws-amplify/auth'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
-import type {AppAbility} from '../../../plugins/ability'
+import type {AppAbility} from '@/plugins/ability'
 import {useAuth} from '../composables/useAuth'
-import {useSettingsStore} from '../../../stores/settings'
+import {useSettingsStore} from '@/stores/settings'
 import UserAvatar from './UserAvatar.vue'
 
 const {t} = useI18n()
