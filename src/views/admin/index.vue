@@ -2,112 +2,48 @@
 definePage({meta: {requiresAuth: true}})
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {useRouter} from 'vue-router'
 import {useAbility} from '@casl/vue'
 import type {AppAbility, Subject} from '@/plugins/ability'
+import type {AppModule} from '@/modules'
+import {MODULES} from '@/modules'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
+const router = useRouter()
 
 const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},
   {title: t('admin.breadcrumb'), disabled: true}
 ])
 
-const canAdmin = (subject: Subject) => can('admin', subject)
+const sections = computed(() => {
+  const permitted = router.getRoutes()
+      .filter(r => r.path.startsWith('/admin/') && r.meta.adminCard && r.meta.subject)
+      .filter(r => can('admin', r.meta.subject as Subject))
 
-const sections = computed(() => ([
-  {
-    key: 'security',
-    icon: 'mdi:shield-account',
-    label: t('admin.sections.security'),
-    items: [
-      ...(canAdmin('User')
-        ? [{
-          icon: 'mdi:account-group',
-          title: t('admin.users.title'),
-          description: t('admin.users.description'),
-          to: '/admin/users'
-        }]
-        : []),
-      ...(canAdmin('User')
-        ? [{
-          icon: 'mdi:history',
-          title: t('admin.audit.title'),
-          description: t('admin.audit.description'),
-            to: '/admin/users/audit-log'
-        }]
-        : []),
-    ],
-  },
-  {
-    key: 'news',
-    icon: 'mdi:newspaper-variant',
-    label: t('admin.sections.news'),
-    items: canAdmin('News')
-      ? [{
-        icon: 'mdi:newspaper-variant',
-        title: t('admin.news.title'),
-        description: t('admin.news.description'),
-        to: '/admin/news'
-      }]
-      : [],
-  },
-  {
-    key: 'stores',
-    icon: 'mdi:store',
-    label: t('admin.sections.stores'),
-    items: [
-      ...(canAdmin('Tip')
-        ? [{
-          icon: 'mdi:tag-multiple',
-          title: t('admin.tags.title'),
-          description: t('admin.tags.description'),
-            to: '/admin/tips/tags'
-        }]
-        : []),
-      ...(canAdmin('Store')
-        ? [{
-          icon: 'mdi:store-outline',
-          title: t('admin.allStores.title'),
-          description: t('admin.allStores.description'),
-          to: '/admin/stores'
-        }]
-        : []),
-    ],
-  },
-  {
-    key: 'tips',
-    icon: 'mdi:lightbulb-on',
-    label: t('admin.sections.tips'),
-    items: [
-      ...(canAdmin('Tip')
-        ? [{
-          icon: 'mdi:tag-multiple-outline',
-          title: t('admin.tipTags.title'),
-          description: t('admin.tipTags.description'),
-            to: '/admin/tips/tip-tags'
-        }]
-        : []),
-      ...(canAdmin('Tip')
-        ? [{
-          icon: 'mdi:package-variant-closed',
-          title: t('admin.materials.title'),
-          description: t('admin.materials.description'),
-            to: '/admin/tips/materials'
-        }]
-        : []),
-      ...(canAdmin('Tip')
-        ? [{
-          icon: 'mdi:lightbulb-on-outline',
-          title: t('admin.allTips.title'),
-          description: t('admin.allTips.description'),
-          to: '/admin/tips'
-        }]
-        : []),
-    ],
-  },
-]).filter(section => section.items.length > 0))
+  const grouped = new Map<string, typeof permitted>()
+  for (const route of permitted) {
+    const key = route.meta.subject as string
+    if (!grouped.has(key)) grouped.set(key, [])
+    grouped.get(key)!.push(route)
+  }
+
+  return (MODULES as readonly AppModule[])
+      .filter(mod => grouped.has(mod.key))
+      .map(mod => ({
+        key: mod.slug,
+        icon: mod.icon ?? 'mdi:cog',
+        label: mod.i18nKey ? t(mod.i18nKey) : mod.slug,
+        items: grouped.get(mod.key)!.map(r => ({
+          icon: r.meta.adminCard!.icon,
+          title: r.meta.adminCard!.title,
+          description: r.meta.adminCard!.description,
+          to: r.path,
+        })),
+      }))
+})
 </script>
 
 <template>

@@ -14,10 +14,20 @@ export interface AppModule {
   readonly key: string
   /** Folder name in src/modules/ and URL segment for auto-routing */
   readonly slug: string
+  /** i18n key for the module's display name, e.g. "common.tips" */
+  readonly i18nKey?: string
+  /** MDI icon identifier for this module */
+  readonly icon?: string
   /** Which Cognito groups can perform which actions on this module. Unauthenticated = public baseline. */
   readonly groupActions?: Partial<Record<AppGroup, ScopedAction[]>>
   /** Whether this module is active in this environment */
   enabled(): boolean
+
+  /** If set, this module gets a top-level entry in the side navigation */
+  readonly menuItem?: {
+    /** Router path, e.g. "/tips" */
+    readonly to: string
+  }
 
   /** Component rendered inside the logged-in dashboard <v-row>. Must include its own <v-col> wrapper. Null = not shown. */
   frontPageComponent?: Component | null

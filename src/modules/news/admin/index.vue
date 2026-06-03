@@ -1,5 +1,15 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'admin', subject: 'News'}})
+definePage({
+  meta: {
+    action: 'admin',
+    subject: 'News',
+    adminCard: {
+      icon: 'mdi:newspaper-variant',
+      title: 'All News',
+      description: 'Create and manage community news and announcements'
+    }
+  }
+})
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'

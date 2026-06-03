@@ -1,5 +1,11 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'admin', subject: 'User'}})
+definePage({
+  meta: {
+    action: 'admin',
+    subject: 'User',
+    adminCard: {icon: 'mdi:history', title: 'Audit Log', description: 'Review all admin actions and recorded changes'}
+  }
+})
 import {computed, onMounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'

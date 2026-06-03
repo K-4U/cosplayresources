@@ -6,12 +6,15 @@ import StoresProfileSection from './components/StoresProfileSection.vue'
 export const StoreModule = {
   key: 'Store',
   slug: 'stores',
+    i18nKey: 'common.stores',
+    icon: 'mdi:store',
+    menuItem: {to: '/stores'},
     groupActions: {
         Unauthenticated: ['read'],
         User: ['create', 'update:own', 'delete:own'],
         Moderator: ['create', 'update', 'delete'],
     },
-  enabled: () => true,
+    enabled: () => true,
     frontPageComponent: StoresDashboardCard,
     guestFrontPageComponent: StoresGuestCard,
     profileComponent: StoresProfileSection,

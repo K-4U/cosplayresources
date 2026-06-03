@@ -1,5 +1,15 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'admin', subject: 'Tip'}})
+definePage({
+  meta: {
+    action: 'admin',
+    subject: 'Tip',
+    adminCard: {
+      icon: 'mdi:package-variant-closed',
+      title: 'Materials',
+      description: 'Manage the crafting materials reference database'
+    }
+  }
+})
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'

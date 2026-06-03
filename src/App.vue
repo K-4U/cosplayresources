@@ -10,6 +10,8 @@ import AppToastQueue from './components/toast/AppToastQueue.vue'
 import {seedCategories} from './utils/seed'
 import {useSettingsStore} from './stores/settings'
 import {useRouterLoadingStore} from './stores/routerLoading'
+import type {AppModule} from './modules'
+import {MODULES} from './modules'
 
 const isMaintenance = import.meta.env.VITE_MAINTENANCE_MODE === 'true'
 
@@ -28,6 +30,12 @@ const appTitleParts = computed(() => {
   const [primary, ...rest] = t('common.appTitle').split(' ')
   return {primary, rest: rest.join(' ')}
 })
+
+const navItems = computed(() =>
+    (MODULES as readonly AppModule[])
+        .filter(m => m.menuItem && m.icon && m.i18nKey)
+        .map(m => ({icon: m.icon!, i18nKey: m.i18nKey!, to: m.menuItem!.to}))
+)
 
 function toggleNav() {
   if (mobile.value) {
@@ -141,45 +149,23 @@ onMounted(async () => {
                 ></v-list-item>
               </template>
             </v-tooltip>
-            <v-tooltip :disabled="!drawerRail || mobile" :text="$t('common.news')" location="end">
+            <v-tooltip
+                v-for="item in navItems"
+                :key="item.to"
+                :disabled="!drawerRail || mobile"
+                :text="$t(item.i18nKey)"
+                location="end"
+            >
               <template #activator="{ props }">
                 <v-list-item
-                    :title="$t('common.news')"
+                    :prepend-icon="item.icon"
+                    :title="$t(item.i18nKey)"
+                    :to="item.to"
+                    :value="item.to"
                     class="mb-1"
                     color="primary"
-                    prepend-icon="mdi:newspaper-variant-outline"
                     rounded="lg"
-                    to="/news"
                     v-bind="props"
-                    value="news"
-                ></v-list-item>
-              </template>
-            </v-tooltip>
-            <v-tooltip :disabled="!drawerRail || mobile" :text="$t('common.stores')" location="end">
-              <template #activator="{ props }">
-                <v-list-item
-                    :title="$t('common.stores')"
-                    class="mb-1"
-                    color="primary"
-                    prepend-icon="mdi:store-outline"
-                    rounded="lg"
-                    to="/stores"
-                    v-bind="props"
-                    value="stores"
-                ></v-list-item>
-              </template>
-            </v-tooltip>
-            <v-tooltip :disabled="!drawerRail || mobile" :text="$t('common.tips')" location="end">
-              <template #activator="{ props }">
-                <v-list-item
-                    :title="$t('common.tips')"
-                    class="mb-1"
-                    color="primary"
-                    prepend-icon="mdi:lightbulb"
-                    rounded="lg"
-                    to="/tips"
-                    v-bind="props"
-                    value="tips"
                 ></v-list-item>
               </template>
             </v-tooltip>

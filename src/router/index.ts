@@ -11,6 +11,12 @@ declare module 'vue-router' {
     requiresAuth?: boolean
     action?: Action
     subject?: Exclude<Subject, 'Admin'>
+      /** When present, this route appears as a card on the /admin index page */
+      adminCard?: {
+          icon: string
+          title: string
+          description: string
+      }
   }
 }
 
@@ -71,11 +77,11 @@ router.beforeEach(async (to, _from, next) => {
           groups = parseGroupsClaim(accessToken?.payload['cognito:groups'])
           ability.update(defineAbilityFor(groups, userId).rules)
       } else {
-      ability.update([])
+          ability.update(defineAbilityFor([], '').rules)
       }
   } catch (err) {
       console.error('Auth guard error:', err)
-      ability.update([])
+      ability.update(defineAbilityFor([], '').rules)
   }
 
     // requiresAuth: must be logged in

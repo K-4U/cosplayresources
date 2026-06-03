@@ -1,5 +1,15 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'admin', subject: 'Store'}})
+definePage({
+  meta: {
+    action: 'admin',
+    subject: 'Store',
+    adminCard: {
+      icon: 'mdi:store-outline',
+      title: 'All Stores',
+      description: 'Review and moderate community store listings'
+    }
+  }
+})
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'

@@ -22,7 +22,6 @@ export const storage = defineModule({
         allow.authenticated.to(['read', 'write']),
         allow.guest.to(['read']),
         allow.groups(['Admin']).to(['read', 'write', 'delete']),
-        allow.groups(allGroups.filter(group => ['Admin', 'ReadOnly'].includes(group))).to(['read']),
       ],
     }),
   }),

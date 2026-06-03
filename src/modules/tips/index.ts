@@ -6,6 +6,9 @@ import TipsProfileSection from './components/TipsProfileSection.vue'
 export const TipModule = {
   key: 'Tip',
   slug: 'tips',
+  i18nKey: 'common.tips',
+  icon: 'mdi:lightbulb-on',
+  menuItem: {to: '/tips'},
   groupActions: {
     Unauthenticated: ['read'],
     User: ['create', 'update:own', 'delete:own'],

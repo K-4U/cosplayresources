@@ -1,5 +1,11 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'admin', subject: 'Tip'}})
+definePage({
+  meta: {
+    action: 'admin',
+    subject: 'Tip',
+    adminCard: {icon: 'mdi:tag-multiple', title: 'Store Tags', description: 'Manage tags used to categorise stores'}
+  }
+})
 import {onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'

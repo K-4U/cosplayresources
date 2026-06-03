@@ -66,7 +66,7 @@ export function useAuth() {
       isAdmin.value = false
       isModerator.value = false
       signupResume.value = null
-      ability.update([])
+      ability.update(defineAbilityFor([], '').rules)
     } finally {
       loading.value = false
     }
@@ -84,7 +84,7 @@ export function useAuth() {
         isModerator.value = false
         signupResume.value = null
         loading.value = false
-        ability.update([])
+        ability.update(defineAbilityFor([], '').rules)
       }
     })
   }

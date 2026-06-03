@@ -1,5 +1,15 @@
 <script setup lang="ts">
-definePage({meta: {action: 'admin', subject: 'User'}})
+definePage({
+  meta: {
+    action: 'admin',
+    subject: 'User',
+    adminCard: {
+      icon: 'mdi:account-group',
+      title: 'User Management',
+      description: 'Manage users, roles and group assignments'
+    }
+  }
+})
 import {onMounted, ref} from 'vue'
 import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
