@@ -2,12 +2,12 @@ import {defineAuth} from '@aws-amplify/backend';
 import {Stack} from 'aws-cdk-lib';
 import {StringParameter} from 'aws-cdk-lib/aws-ssm';
 import {defineModule} from '../AmplifyModule';
-import {allGroups, allNonAdminGroups, allReadOnlyGroups} from './groups';
+import {allGroups} from './groups';
 import {postAuthentication} from './post-authentication/resource';
 import {postConfirmation} from './post-confirmation/resource';
 import {preSignUp} from './pre-signup/resource';
 
-export {allGroups, allNonAdminGroups, allReadOnlyGroups};
+export {allGroups};
 
 export const auth = defineModule({
   name: 'auth',
