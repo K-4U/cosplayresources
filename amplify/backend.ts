@@ -16,6 +16,7 @@ import {setUserGroup} from './functions/set-user-group/resource';
 import {logAuditEvent} from './functions/log-audit-event/resource';
 import {checkAvailability} from './functions/check-availability/resource';
 import {CustomCdn} from './custom/cdn';
+import {configureDataSeeding} from './custom-seed/resource';
 
 /** Automatically sets 1-week retention on every Lambda log group in the app.
  *  Uses LogRetention (custom resource backed) instead of LogGroup so it works
@@ -60,6 +61,8 @@ backend.addOutput({
 // Apply 1-week log retention to every Lambda function across all stacks.
 const app = Stack.of(backend.auth.resources.userPool).node.root;
 Aspects.of(app).add(new LambdaLogRetention());
+
+configureDataSeeding(backend);
 
 // Re-export getModule so callers can import it from either location.
 export {getModule};

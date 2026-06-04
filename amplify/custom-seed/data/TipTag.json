@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Fabric",
+    "slug": "fabric",
+    "color": "#4CAF50"
+  },
+  {
+    "name": "Electronics",
+    "slug": "electronics",
+    "color": "#2196F3"
+  },
+  {
+    "name": "Foam",
+    "slug": "foam",
+    "color": "#FF9800"
+  }
+]
