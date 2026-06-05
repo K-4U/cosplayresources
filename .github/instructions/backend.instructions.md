@@ -82,8 +82,12 @@ Post-authentication trigger at `amplify/auth/post-authentication/` — updates `
 Functions defined with `defineFunction`, then registered in `amplify/backend.ts` via `defineBackend()`. IAM grants also
 live in `backend.ts`.
 
-## SSM Parameters
+## Environment Variables (Lambda)
 
-The `postInit` hook in `amplify/data/resource.ts` writes the Profile table name to SSM at
-`/cosplay/data/tables/Profile`. If a sandbox fails with "already exists", delete the stale SSM params with
-`aws ssm delete-parameters --names <param>`.
+Lambdas receive runtime values as **env vars** injected in `postInit` — never via SSM for internal config:
+
+- `USER_POOL_ID` → `backend.auth.resources.userPool.userPoolId` (set on `setUserGroup`, `cleanupUnfinishedSignups`)
+- `PROFILE_TABLE_NAME` → `backend.data.resources.tables['Profile'].tableName` (set on `cleanupUnfinishedSignups`)
+
+Add new env vars in the module's `postInit` with `lambda.addEnvironment(key, value)`. Values are CDK tokens — resolved
+at deploy time, isolated per environment automatically.

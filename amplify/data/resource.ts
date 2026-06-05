@@ -1,6 +1,4 @@
 import {a, type ClientSchema, defineData} from '@aws-amplify/backend';
-import {Stack} from 'aws-cdk-lib';
-import {StringParameter} from 'aws-cdk-lib/aws-ssm';
 import {defineModule} from '../AmplifyModule';
 import {checkAvailability} from '../functions/check-availability/resource';
 import {fetchUrlMetadataFn} from '../functions/fetch-url-metadata/resource';
@@ -251,10 +249,6 @@ export const data = defineModule({
     },
   }),
   postInit(backend) {
-    new StringParameter(Stack.of(backend.data.resources.tables['Profile']), 'ProfileTableSsmParam', {
-      parameterName: '/cosplay/data/tables/Profile',
-      stringValue: backend.data.resources.tables['Profile'].tableName,
-    });
   },
 });
 

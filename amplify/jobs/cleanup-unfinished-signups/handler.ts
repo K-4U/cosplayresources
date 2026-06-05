@@ -5,56 +5,28 @@ import {
     type UserType,
 } from '@aws-sdk/client-cognito-identity-provider';
 import {DeleteItemCommand, DynamoDBClient} from '@aws-sdk/client-dynamodb';
-import {GetParameterCommand, SSMClient} from '@aws-sdk/client-ssm';
 
 const cognito = new CognitoIdentityProviderClient({});
 const dynamo = new DynamoDBClient({});
-const ssm = new SSMClient({});
-let cachedUserPoolId: string | undefined;
-let cachedProfileTable: string | undefined;
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-async function getUserPoolId(): Promise<string> {
-    if (cachedUserPoolId) {
-        return cachedUserPoolId;
-    }
-
-    const result = await ssm.send(new GetParameterCommand({
-        Name: '/cosplay/auth/userPoolId',
-    }));
-    const userPoolId = result.Parameter?.Value;
-
-    if (!userPoolId) {
-        throw new Error('User pool id not found in SSM');
-    }
-
-    cachedUserPoolId = userPoolId;
-    return userPoolId;
+function getUserPoolId(): string {
+    const id = process.env.USER_POOL_ID;
+    if (!id) throw new Error('USER_POOL_ID env var not set');
+    return id;
 }
 
-async function getProfileTable(): Promise<string> {
-    if (cachedProfileTable) {
-        return cachedProfileTable;
-    }
-
-    const result = await ssm.send(new GetParameterCommand({
-        Name: '/cosplay/data/tables/Profile',
-    }));
-    const profileTable = result.Parameter?.Value;
-
-    if (!profileTable) {
-        throw new Error('Profile table name not found in SSM');
-    }
-
-    cachedProfileTable = profileTable;
-    return profileTable;
+function getProfileTable(): string {
+    const name = process.env.PROFILE_TABLE_NAME;
+    if (!name) throw new Error('PROFILE_TABLE_NAME env var not set');
+    return name;
 }
 
 export const handler = async () => {
     const cutoff = new Date(Date.now() - THIRTY_DAYS_MS);
-    const userPoolId = await getUserPoolId();
-    const profileTable = await getProfileTable();
+    const userPoolId = getUserPoolId();
+    const profileTable = getProfileTable();
 
     let paginationToken: string | undefined;
     const toDelete: UserType[] = [];

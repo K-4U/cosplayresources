@@ -6,7 +6,11 @@ export const setUserGroup = defineModule({
     name: 'setUserGroup',
     resource: defineFunction({name: 'setUserGroup', resourceGroupName: 'data'}),
     postInit(backend) {
-        backend.setUserGroup.resources.lambda.addToRolePolicy(
+        const lambda = backend.setUserGroup.resources.lambda;
+
+        lambda.addEnvironment('USER_POOL_ID', backend.auth.resources.userPool.userPoolId);
+
+        lambda.addToRolePolicy(
             new PolicyStatement({
                 actions: [
                     'cognito-idp:ListUsers',
@@ -16,13 +20,6 @@ export const setUserGroup = defineModule({
                     'cognito-idp:AdminListGroupsForUser',
                 ],
                 resources: ['*'],
-            })
-        );
-
-        backend.setUserGroup.resources.lambda.addToRolePolicy(
-            new PolicyStatement({
-                actions: ['ssm:GetParameter'],
-                resources: ['arn:aws:ssm:*:*:parameter/cosplay/auth/userPoolId'],
             })
         );
     },

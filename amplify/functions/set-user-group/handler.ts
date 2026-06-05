@@ -6,11 +6,14 @@ import {
     ListUsersCommand,
     ListUsersInGroupCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
-import {GetParameterCommand, SSMClient} from '@aws-sdk/client-ssm';
 
 const cognito = new CognitoIdentityProviderClient({});
-const ssm = new SSMClient({});
-let cachedUserPoolId: string | undefined;
+
+function getUserPoolId(): string {
+    const id = process.env.USER_POOL_ID;
+    if (!id) throw new Error('USER_POOL_ID env var not set');
+    return id;
+}
 
 interface AppSyncIdentity {
     claims?: {
@@ -23,27 +26,9 @@ interface AppSyncEvent {
     identity?: AppSyncIdentity;
 }
 
-async function getUserPoolId(): Promise<string> {
-    if (cachedUserPoolId) {
-        return cachedUserPoolId;
-    }
-
-    const result = await ssm.send(new GetParameterCommand({
-        Name: '/cosplay/auth/userPoolId',
-    }));
-    const userPoolId = result.Parameter?.Value;
-
-    if (!userPoolId) {
-        throw new Error('User pool id not found in SSM');
-    }
-
-    cachedUserPoolId = userPoolId;
-    return userPoolId;
-}
-
 async function getCognitoUsername(userId: string): Promise<string> {
     const result = await cognito.send(new ListUsersCommand({
-        UserPoolId: await getUserPoolId(),
+        UserPoolId: getUserPoolId(),
         Filter: `sub = "${userId}"`,
         Limit: 1,
     }));
@@ -55,7 +40,7 @@ async function getCognitoUsername(userId: string): Promise<string> {
 export const handler = async (event: AppSyncEvent) => {
     const callerGroups = event.identity?.claims?.['cognito:groups'] ?? [];
     const {groupName, userId, inGroup} = event.arguments;
-    const userPoolId = await getUserPoolId();
+    const userPoolId = getUserPoolId();
 
     if (userId === undefined) {
         const result = await cognito.send(new ListUsersInGroupCommand({
