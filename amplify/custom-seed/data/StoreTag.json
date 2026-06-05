@@ -1,0 +1,164 @@
+[
+  {
+    "id": "storetag-3d-printers",
+    "__typename": "StoreTag",
+    "name": "3D Printers",
+    "slug": "3d-printers",
+    "color": "#00BCD4",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-filament",
+    "__typename": "StoreTag",
+    "name": "Filament",
+    "slug": "filament",
+    "color": "#009688",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-3d-printer-nozzles",
+    "__typename": "StoreTag",
+    "name": "3D Printer Nozzles",
+    "slug": "3d-printer-nozzles",
+    "color": "#4DB6AC",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-eva-foam-rolls",
+    "__typename": "StoreTag",
+    "name": "EVA Foam Rolls",
+    "slug": "eva-foam-rolls",
+    "color": "#FF9800",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-foam-clay",
+    "__typename": "StoreTag",
+    "name": "Foam Clay",
+    "slug": "foam-clay",
+    "color": "#FFB74D",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-worbla",
+    "__typename": "StoreTag",
+    "name": "Worbla",
+    "slug": "worbla",
+    "color": "#FF5722",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-fabric",
+    "__typename": "StoreTag",
+    "name": "Fabric",
+    "slug": "fabric",
+    "color": "#4CAF50",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-sewing-essentials",
+    "__typename": "StoreTag",
+    "name": "Sewing Essentials",
+    "slug": "sewing-essentials",
+    "color": "#009688",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-patterns",
+    "__typename": "StoreTag",
+    "name": "Patterns",
+    "slug": "patterns",
+    "color": "#2E7D32",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-vinyl-pleather",
+    "__typename": "StoreTag",
+    "name": "Vinyl & Pleather",
+    "slug": "vinyl-pleather",
+    "color": "#2E7D32",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-wigs",
+    "__typename": "StoreTag",
+    "name": "Wigs",
+    "slug": "wigs",
+    "color": "#E91E63",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-lenses",
+    "__typename": "StoreTag",
+    "name": "Lenses",
+    "slug": "lenses",
+    "color": "#9C27B0",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-sfx-makeup",
+    "__typename": "StoreTag",
+    "name": "SFX Makeup",
+    "slug": "sfx-makeup",
+    "color": "#BA68C8",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-electronics",
+    "__typename": "StoreTag",
+    "name": "Electronics",
+    "slug": "electronics",
+    "color": "#1E88E5",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-tools",
+    "__typename": "StoreTag",
+    "name": "Tools",
+    "slug": "tools",
+    "color": "#607D8B",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-airbrush-supplies",
+    "__typename": "StoreTag",
+    "name": "Airbrush Supplies",
+    "slug": "airbrush-supplies",
+    "color": "#00E676",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-glues-adhesives",
+    "__typename": "StoreTag",
+    "name": "Glues & Adhesives",
+    "slug": "glues-adhesives",
+    "color": "#795548",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetag-paint",
+    "__typename": "StoreTag",
+    "name": "Paint",
+    "slug": "paint",
+    "color": "#FFEB3B",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  }
+]

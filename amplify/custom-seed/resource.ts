@@ -1,5 +1,6 @@
 import * as fs from 'fs'
 import * as path from 'path'
+import {fileURLToPath} from 'url'
 import {AwsCustomResource, AwsCustomResourcePolicy, PhysicalResourceId} from 'aws-cdk-lib/custom-resources'
 import {Effect, PolicyStatement} from 'aws-cdk-lib/aws-iam'
 
@@ -37,7 +38,7 @@ function toDynamoItem(obj: Record<string, unknown>): DynamoItem {
 
 /**
  * Splits an array into sub-arrays of at most `size` items.
- * DynamoDB batchWriteItem is capped at 25 requests per call.
+ * DynamoDB transactWriteItems is capped at 100 requests per call.
  */
 function chunk<T>(arr: T[], size: number): T[][] {
     const result: T[][] = []
@@ -47,8 +48,8 @@ function chunk<T>(arr: T[], size: number): T[][] {
     return result
 }
 
-const BATCH_SIZE = 25
-const DATA_DIR = path.join(__dirname, 'data')
+const BATCH_SIZE = 100
+const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data')
 
 /**
  * Registers DynamoDB seed data for all JSON files found in `amplify/custom-seed/data/`.
@@ -57,11 +58,15 @@ const DATA_DIR = path.join(__dirname, 'data')
  * the Amplify model name as it appears in `backend.data.resources.tables`.
  * Example: `Store.json` → seeds the `Store` table.
  *
- * Each JSON file must contain a top-level array of flat objects:
- * [{ "id": "abc", "name": "Test", "published": true }, ...]
+ * Each JSON file must contain a top-level array of flat objects.
+ * Items MUST include all required DynamoDB key attributes and Amplify metadata:
+ * [{ "id": "abc", "__typename": "MyModel", "createdAt": "...", "updatedAt": "...", ... }]
  *
- * Both `onCreate` and `onUpdate` fire the same batchWriteItem so that
+ * Both `onCreate` and `onUpdate` fire the same transactWriteItems so that
  * `ampx sandbox` hotswaps re-seed correctly without CloudFormation conflicts.
+ *
+ * Uses transactWriteItems (not batchWriteItem) so the table name is passed as a
+ * VALUE not an object KEY — required for CDK token resolution to work correctly.
  *
  * Call this from `amplify/backend.ts` after `defineBackend()` and all `postInit` hooks:
  *   import { configureDataSeeding } from './custom-seed/resource'
@@ -110,29 +115,30 @@ export function configureDataSeeding(backend: any): void {
         const batches = chunk(items, BATCH_SIZE)
 
         for (let i = 0; i < batches.length; i++) {
-            const writeRequests = batches[i].map(item => ({
-                PutRequest: {Item: toDynamoItem(item)},
+            // transactWriteItems takes TableName as a VALUE (not an object key),
+            // which allows CDK tokens to resolve correctly at deployment time.
+            const transactItems = batches[i].map(item => ({
+                Put: {
+                    TableName: table.tableName,
+                    Item: toDynamoItem(item),
+                },
             }))
 
-            const batchAction = {
+            const seedAction = {
                 service: 'DynamoDB',
-                action: 'batchWriteItem',
-                parameters: {
-                    RequestItems: {
-                        [table.tableName]: writeRequests,
-                    },
-                },
+                action: 'transactWriteItems',
+                parameters: {TransactItems: transactItems},
                 // Static ID per chunk — prevents CloudFormation conflicts on hotswap
                 physicalResourceId: PhysicalResourceId.of(`${modelName}_chunk_${i}`),
             }
 
             new AwsCustomResource(seedStack, `Seed_${modelName}_${i}`, {
-                onCreate: batchAction,
-                onUpdate: batchAction,
+                onCreate: seedAction,
+                onUpdate: seedAction,
                 policy: AwsCustomResourcePolicy.fromStatements([
                     new PolicyStatement({
                         effect: Effect.ALLOW,
-                        actions: ['dynamodb:BatchWriteItem'],
+                        actions: ['dynamodb:PutItem'],
                         resources: [table.tableArn],
                     }),
                 ]),

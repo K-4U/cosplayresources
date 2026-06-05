@@ -1,17 +1,173 @@
 [
   {
-    "name": "Fabric",
-    "slug": "fabric",
-    "color": "#4CAF50"
+    "id": "tiptag-patterns",
+    "__typename": "TipTag",
+    "name": "Patterns",
+    "slug": "patterns",
+    "color": "#4CAF50",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
   },
   {
-    "name": "Electronics",
-    "slug": "electronics",
-    "color": "#2196F3"
-  },
-  {
+    "id": "tiptag-foam",
+    "__typename": "TipTag",
     "name": "Foam",
     "slug": "foam",
-    "color": "#FF9800"
+    "color": "#FF9800",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-sewing",
+    "__typename": "TipTag",
+    "name": "Sewing",
+    "slug": "sewing",
+    "color": "#8BC34A",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-tailoring",
+    "__typename": "TipTag",
+    "name": "Tailoring",
+    "slug": "tailoring",
+    "color": "#2E7D32",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-3d-printing",
+    "__typename": "TipTag",
+    "name": "3D Printing",
+    "slug": "3d-printing",
+    "color": "#00BCD4",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-wigs",
+    "__typename": "TipTag",
+    "name": "Wigs",
+    "slug": "wigs",
+    "color": "#E91E63",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-electronics",
+    "__typename": "TipTag",
+    "name": "Electronics",
+    "slug": "electronics",
+    "color": "#2196F3",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-code",
+    "__typename": "TipTag",
+    "name": "Code",
+    "slug": "code",
+    "color": "#1E88E5",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-finishing",
+    "__typename": "TipTag",
+    "name": "Finishing",
+    "slug": "finishing",
+    "color": "#607D8B",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-painting",
+    "__typename": "TipTag",
+    "name": "Painting",
+    "slug": "painting",
+    "color": "#FFEB3B",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-weathering",
+    "__typename": "TipTag",
+    "name": "Weathering",
+    "slug": "weathering",
+    "color": "#795548",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-makeup",
+    "__typename": "TipTag",
+    "name": "Makeup",
+    "slug": "makeup",
+    "color": "#9C27B0",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-sfx",
+    "__typename": "TipTag",
+    "name": "SFX",
+    "slug": "sfx",
+    "color": "#BA68C8",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-con-survival",
+    "__typename": "TipTag",
+    "name": "Con Survival",
+    "slug": "con-survival",
+    "color": "#00E676",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-cosplay-repair",
+    "__typename": "TipTag",
+    "name": "Cosplay Repair",
+    "slug": "cosplay-repair",
+    "color": "#F44336",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-storage",
+    "__typename": "TipTag",
+    "name": "Storage",
+    "slug": "storage",
+    "color": "#3F51B5",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-transport",
+    "__typename": "TipTag",
+    "name": "Transport",
+    "slug": "transport",
+    "color": "#5C6BC0",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-photography",
+    "__typename": "TipTag",
+    "name": "Photography",
+    "slug": "photography",
+    "color": "#009688",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptag-posing",
+    "__typename": "TipTag",
+    "name": "Posing",
+    "slug": "posing",
+    "color": "#00E5FF",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
   }
 ]
