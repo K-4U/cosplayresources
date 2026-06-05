@@ -103,6 +103,25 @@ async function deleteStore() {
 
 const canEdit = computed(() => !!store.value && can('update', storeSubject(store.value)))
 const canDelete = computed(() => !!store.value && can('delete', storeSubject(store.value)))
+const canRetakeScreenshot = computed(() =>
+    !!store.value && can('update', subject('Store', {owner: 'someone-else'}) as any)
+)
+
+function retakeScreenshot() {
+  if (!store.value?.url) {
+    toast.error(t('stores.retakeScreenshotNoUrl'));
+    return
+  }
+  toast.promise(
+      client.mutations.retakeStoreScreenshot({storeId}, {authMode: 'userPool'}),
+      {
+        loading: t('stores.retakeScreenshotLoading'),
+        subtitle: t('stores.retakeScreenshotHint'),
+        success: t('stores.retakeScreenshotSuccess'),
+        error: t('stores.retakeScreenshotFailed'),
+      }
+  )
+}
 
 async function vote(value: number) {
   if (!user.value) { toast.error(t('auth.loginRequired')); return }
@@ -211,13 +230,19 @@ onMounted(fetchData)
                   <template #append>
                     <div class="d-flex align-center ga-1">
                       <StoreFavouriteButton v-if="user" :store-id="storeId" compact/>
-                      <v-menu v-if="canEdit || canDelete" location="bottom end">
+                      <v-menu v-if="canEdit || canDelete || canRetakeScreenshot" location="bottom end">
                         <template #activator="{props: menuProps}">
                           <v-btn icon="mdi:dots-vertical" size="small" v-bind="menuProps" variant="text"/>
                         </template>
                         <v-list density="compact">
                           <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`/stores/${storeId}/edit`"
                                        prepend-icon="mdi:pencil"/>
+                          <v-list-item
+                              v-if="canRetakeScreenshot && store.url"
+                              :title="t('stores.retakeScreenshot')"
+                              prepend-icon="mdi:camera-retake"
+                              @click="retakeScreenshot"
+                          />
                           <ConfirmDialog v-if="canDelete" :message="t('stores.deleteConfirm')" @confirm="deleteStore">
                             <template #activator="{props: dp}">
                               <v-list-item :title="t('common.delete')" base-color="error" prepend-icon="mdi:delete"

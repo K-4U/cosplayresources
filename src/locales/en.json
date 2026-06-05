@@ -129,7 +129,13 @@
     "favourite": "Add to Favourites",
     "unfavourite": "Remove from Favourites",
     "myFavourites": "My Favourites",
-    "urlPlaceholder": "https://example.com"
+    "urlPlaceholder": "https://example.com",
+    "retakeScreenshot": "Retake Screenshot",
+    "retakeScreenshotLoading": "Taking screenshot…",
+    "retakeScreenshotHint": "This may take up to 30 seconds.",
+    "retakeScreenshotSuccess": "Screenshot taken!",
+    "retakeScreenshotFailed": "Failed to retake screenshot",
+    "retakeScreenshotNoUrl": "This store has no URL to screenshot"
   },
   "tips": {
     "title": "Tips & Tricks",

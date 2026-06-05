@@ -1,4 +1,3 @@
-import {defineFunction} from '@aws-amplify/backend';
 import {AmplifyDynamoDbTableWrapper} from '@aws-amplify/data-construct';
 import {CfnResource, Stack} from 'aws-cdk-lib';
 import {StreamViewType} from 'aws-cdk-lib/aws-dynamodb';
@@ -16,18 +15,15 @@ import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
 import {defineModule} from '../../AmplifyModule';
 import {join} from 'path';
 import {fileURLToPath} from 'url';
+import {storeScreenshotFn} from './fn';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
+export {storeScreenshotFn};
+
 export const storeScreenshot = defineModule({
     name: 'storeScreenshot',
-    resource: defineFunction({
-        name: 'store-screenshot',
-        timeoutSeconds: 120,
-        memoryMB: 1024,
-        runtime: 20,
-        resourceGroupName: 'data',
-    }),
+    resource: storeScreenshotFn,
     postInit(backend) {
         const lambda = backend.storeScreenshot.resources.lambda;
         const storeTable = backend.data.resources.tables['Store'];
@@ -49,7 +45,7 @@ export const storeScreenshot = defineModule({
         const storeTableResource = backend.data.node
             .findAll()
             .find(
-                (c): c is CfnResource =>
+                (c: CfnResource): c is CfnResource =>
                     c instanceof CfnResource &&
                     AmplifyDynamoDbTableWrapper.isAmplifyDynamoDbTableResource(c) &&
                     c.node.path.split('/').includes('Store'),

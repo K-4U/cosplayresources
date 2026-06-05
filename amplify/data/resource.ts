@@ -4,6 +4,7 @@ import {checkAvailability} from '../functions/check-availability/resource';
 import {fetchUrlMetadataFn} from '../functions/fetch-url-metadata/resource';
 import {logAuditEvent} from '../functions/log-audit-event/resource';
 import {setUserGroup} from '../functions/set-user-group/resource';
+import {storeScreenshotFn} from '../functions/store-screenshot/fn';
 
 const schema = a.schema({
   Profile: a.model({
@@ -222,6 +223,12 @@ const schema = a.schema({
       .returns(a.boolean())
       .handler(a.handler.function(logAuditEvent.getResource()))
       .authorization(allow => [allow.authenticated()]),
+
+  retakeStoreScreenshot: a.mutation()
+      .arguments({storeId: a.string().required()})
+      .returns(a.boolean())
+      .handler(a.handler.function(storeScreenshotFn))
+      .authorization(allow => [allow.group('Admin'), allow.group('Moderator')]),
 
   listGroupMembers: a.query()
       .arguments({groupName: a.string().required()})

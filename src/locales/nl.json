@@ -124,7 +124,13 @@
     "previewUnavailable": "Voorbeeld niet beschikbaar",
     "favourite": "Toevoegen aan Favorieten",
     "unfavourite": "Verwijderen uit Favorieten",
-    "myFavourites": "Mijn Favorieten"
+    "myFavourites": "Mijn Favorieten",
+    "retakeScreenshot": "Screenshot Opnieuw Nemen",
+    "retakeScreenshotLoading": "Screenshot maken…",
+    "retakeScreenshotHint": "Dit kan tot 30 seconden duren.",
+    "retakeScreenshotSuccess": "Screenshot genomen!",
+    "retakeScreenshotFailed": "Screenshot opnieuw nemen mislukt",
+    "retakeScreenshotNoUrl": "Deze winkel heeft geen URL voor een screenshot"
   },
   "tips": {
     "title": "Tips & Trucs",

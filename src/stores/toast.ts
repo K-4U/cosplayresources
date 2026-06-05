@@ -4,6 +4,7 @@ import {ref} from 'vue'
 // Vuetify 4 VSnackbarQueue message type
 export interface SnackbarMessage {
   text?: string
+    subtitle?: string
   color?: string
   timeout?: number
   promise?: Promise<any>
@@ -39,10 +40,11 @@ export const useToastStore = defineStore('toast', () => {
 
   async function promise<T>(
     p: Promise<T>,
-    msgs: { loading: string; success: string; error: string }
+    msgs: { loading: string; success: string; error: string; subtitle?: string }
   ): Promise<T> {
     show({
       text: msgs.loading,
+        subtitle: msgs.subtitle,
       color: 'info',
       promise: p,
       success: () => ({text: msgs.success, color: 'success', timeout: 3000}),
