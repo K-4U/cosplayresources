@@ -1,6 +1,7 @@
-import {ref, unref, watch, type ComputedRef, type Ref} from 'vue'
+import {unref, type ComputedRef, type Ref} from 'vue'
 import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
+import {useResourceList, type ResourceListLoadDone} from '@/composables/useResourceList'
 
 export type TipListRecord = Schema['Tip']['type'] & {
     tagIds?: string[] | null
@@ -12,7 +13,7 @@ export type TipListRecord = Schema['Tip']['type'] & {
 }
 
 export type TipListFilterRef = Ref<Record<string, any>> | ComputedRef<Record<string, any>>
-export type TipListLoadDone = (status: 'ok' | 'empty' | 'error') => void
+export type TipListLoadDone = ResourceListLoadDone
 
 /**
  * Infinite-scroll tip list state.
@@ -29,52 +30,34 @@ export function useTipList(filterPayload: TipListFilterRef): {
     resetTipList: () => void
 } {
     const client = useData()
-
-    const tips = ref<TipListRecord[]>([])
-    const nextToken = ref<string | null>(null)
-    const initialLoading = ref(true)
-    const loadError = ref(false)
-    const hasLoadedOnce = ref(false)
-    const listKey = ref(0)
-
-    async function loadMore({done}: { done: TipListLoadDone }) {
-        if (loadError.value) loadError.value = false
-
-        try {
+    const {
+        items: tips,
+        nextToken,
+        initialLoading,
+        loadError,
+        hasLoadedOnce,
+        listKey,
+        loadMore,
+        reset: resetTipList,
+    } = useResourceList<TipListRecord>({
+        filterPayload,
+        pageSize: 12,
+        fetchPage: async ({limit, nextToken}) => {
             const result = await client.models.Tip.list({
-                limit: 12,
-                nextToken: nextToken.value ?? undefined,
+                limit,
+                nextToken: nextToken ?? undefined,
                 filter: {
                     published: {eq: true},
                     ...unref(filterPayload),
                 } as any,
             })
 
-            const newItems = (result.data ?? []) as TipListRecord[]
-            tips.value = [...tips.value, ...newItems]
-            nextToken.value = result.nextToken ?? null
-            hasLoadedOnce.value = true
-            initialLoading.value = false
-
-            done(nextToken.value ? 'ok' : 'empty')
-        } catch (error) {
-            console.error('Fetch tips error:', error)
-            initialLoading.value = false
-            loadError.value = true
-            done('error')
-        }
-    }
-
-    function resetTipList() {
-        tips.value = []
-        nextToken.value = null
-        initialLoading.value = true
-        loadError.value = false
-        hasLoadedOnce.value = false
-        listKey.value += 1
-    }
-
-    watch(() => unref(filterPayload), resetTipList, {deep: true})
+            return {
+                data: (result.data ?? []) as TipListRecord[],
+                nextToken: result.nextToken ?? null,
+            }
+        },
+    })
 
     return {
         tips,

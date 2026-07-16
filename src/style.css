@@ -258,6 +258,56 @@ h1, h2, h3, .text-h1, .text-h2, .text-h3, .text-h4, .text-h5 {
   padding-top: var(--space-3);
 }
 
+.filter-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.filter-option input:checked + .v-chip {
+  background: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+  color: var(--color-surface-raised) !important;
+}
+
+.filter-option input:focus-visible + .v-chip {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 2px;
+}
+
+.filter-checkbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.filter-checkbox-row {
+  display: flex;
+  min-height: 1.5rem;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-sharp);
+  padding-inline: var(--space-1);
+  padding-block: 0.35rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.filter-checkbox-row:hover {
+  background: var(--color-surface-raised);
+}
+
+.filter-checkbox-row input[type=checkbox] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: var(--color-accent);
+}
+
 /* ===== Metadata badges (equal visual weight across facets) ===== */
 .badge-row {
   display: flex;
