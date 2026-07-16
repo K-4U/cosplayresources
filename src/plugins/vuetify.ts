@@ -6,32 +6,32 @@ import {Icon} from '@iconify/vue'
 const myCustomLightTheme = {
   dark: false,
   colors: {
-    background: '#F8FAFC',
-    surface: '#FFFFFF',
-    primary: '#0D9488', // Teal 600
-    'primary-darken-1': '#0F766E',
-    secondary: '#0EA5E9', // Sky 500
-    'secondary-darken-1': '#0284C7',
-    error: '#EF4444',
-    info: '#3B82F6',
-    success: '#10B981',
-    warning: '#F59E0B',
+    background: '#F5EFE6', // Kraft cream
+    surface: '#FBF7F0', // Raised kraft
+    primary: '#B5502F', // Terracotta
+    'primary-darken-1': '#9C4527',
+    secondary: '#5C6B3C', // Olive
+    'secondary-darken-1': '#4C5A30',
+    error: '#B3432E',
+    info: '#4E6E8E',
+    success: '#5C6B3C',
+    warning: '#B8842C',
   },
 }
 
 const myCustomDarkTheme = {
   dark: true,
   colors: {
-    background: '#0F172A', // Slate 900
-    surface: '#1E293B', // Slate 800
-    primary: '#2DD4BF', // Teal 400
-    'primary-darken-1': '#14B8A6',
-    secondary: '#38BDF8', // Sky 400
-    'secondary-darken-1': '#0EA5E9',
-    error: '#F87171',
-    info: '#60A5FA',
-    success: '#34D399',
-    warning: '#FBBF24',
+    background: '#211E1B', // Ink charcoal
+    surface: '#2B2723', // Raised charcoal
+    primary: '#E08655', // Terracotta (light)
+    'primary-darken-1': '#C96F42',
+    secondary: '#92A66C', // Olive (light)
+    'secondary-darken-1': '#7E9459',
+    error: '#D97A62',
+    info: '#7FA3C2',
+    success: '#92A66C',
+    warning: '#D9A94F',
   },
 }
 
@@ -48,6 +48,13 @@ export default createVuetify({
                 rounded: '0',
                 size: 'default',
             },
+        },
+        VCard: {
+            rounded: '0',
+            elevation: 0,
+        },
+        VSheet: {
+            rounded: '0',
         },
     },
   theme: {

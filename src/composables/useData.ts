@@ -1,5 +1,5 @@
 import {generateClient} from 'aws-amplify/data'
-import type {Schema} from '../../amplify/data/resource'
+import type {Schema} from '@amplify/data/resource.ts'
 import {useToastStore} from '../stores/toast'
 import {fetchAuthSession} from 'aws-amplify/auth'
 import {ref} from 'vue'

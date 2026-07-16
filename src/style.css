@@ -2,6 +2,49 @@
 @tailwind components;
 @tailwind utilities;
 
+/* =====================================================================
+   Warm Atelier / Workbench design tokens
+   A craft-and-materials aesthetic: kraft paper, stitched seams, tape.
+   Replaces the previous glassmorphism / gradient-blob system.
+   ===================================================================== */
+
+:root {
+  --color-surface: #F5EFE6;
+  --color-surface-raised: #FBF7F0;
+  --color-ink: #2A241E;
+  --color-ink-muted: #6B5F52;
+  --color-accent: #B5502F;
+  --color-accent-strong: #9C4527;
+  --color-accent-2: #5C6B3C;
+  --color-border: #D9CDBB;
+  --color-border-strong: #C9B996;
+
+  --font-display: 'Fraunces', 'Iowan Old Style', ui-serif, serif;
+  --font-body: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4rem;
+
+  --radius-sharp: 2px;
+  --radius-pill: 999px;
+}
+
+.v-theme--dark {
+  --color-surface: #211E1B;
+  --color-surface-raised: #2B2723;
+  --color-ink: #ECE4D8;
+  --color-ink-muted: #B3A692;
+  --color-accent: #E08655;
+  --color-accent-strong: #F0A578;
+  --color-accent-2: #92A66C;
+  --color-border: #45403A;
+  --color-border-strong: #5A5349;
+}
+
 /* ===== Reset & Base ===== */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -16,221 +59,178 @@ html, body {
 }
 
 body {
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
+  background-color: var(--color-surface);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-/* ===== Apple Liquid Glass - Light ===== */
-.glass-card {
-  position: relative;
-  background: rgba(255, 255, 255, 0.45) !important;
-  backdrop-filter: blur(28px) saturate(200%) brightness(1.05) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.55) !important;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06),
-  0 1px 2px rgba(0, 0, 0, 0.04),
-  inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
-  border-radius: 20px !important;
-  overflow: hidden;
+h1, h2, h3, .text-h1, .text-h2, .text-h3, .text-h4, .text-h5 {
+  font-family: var(--font-display) !important;
 }
 
-/* Specular top highlight */
-.glass-card::before {
+/* ===== Paper grain texture (subtle, CSS-only) ===== */
+.paper-grain {
+  position: relative;
+}
+
+.paper-grain::after {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-          135deg,
-          rgba(255, 255, 255, 0.35) 0%,
-          rgba(255, 255, 255, 0.05) 50%,
-          transparent 100%
-  );
   pointer-events: none;
-  z-index: 0;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
 }
 
-/* ===== Apple Liquid Glass - Dark ===== */
-.v-theme--dark .glass-card {
-  background: rgba(30, 41, 59, 0.5) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35),
-  0 1px 2px rgba(0, 0, 0, 0.2),
-  inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+.v-theme--dark .paper-grain::after {
+  mix-blend-mode: overlay;
+  opacity: 0.3;
 }
 
-.v-theme--dark .glass-card::before {
-  background: linear-gradient(
-          135deg,
-          rgba(255, 255, 255, 0.06) 0%,
-          rgba(255, 255, 255, 0.01) 50%,
-          transparent 100%
-  );
+/* ===== Layout primitives ===== */
+.layout-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-/* ===== Glass Navigation Drawer ===== */
-.glass-nav {
-  background: rgba(248, 250, 252, 0.75) !important;
-  backdrop-filter: blur(40px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(40px) saturate(200%) !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.06) !important;
+.layout-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }
 
-.v-theme--dark .glass-nav {
-  background: rgba(15, 23, 42, 0.8) !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3) !important;
+.layout-bordered-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--color-border);
+  border-left: 1px solid var(--color-border);
 }
 
-/* ===== Glass App Bar ===== */
-.glass-app-bar {
-  background: rgba(248, 250, 252, 0.72) !important;
-  backdrop-filter: blur(32px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.45) !important;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.04) !important;
-}
-
-.v-theme--dark .glass-app-bar {
-  background: rgba(15, 23, 42, 0.75) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2), 0 4px 16px rgba(0, 0, 0, 0.2) !important;
-}
-
-/* ===== Animated Background Blobs ===== */
-.bg-blobs {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  filter: blur(100px);
-}
-
-.blob {
-  position: absolute;
-  border-radius: 50%;
-  opacity: 0.35;
-  animation: blob-float 25s infinite alternate cubic-bezier(0.45, 0, 0.55, 1);
-}
-
-.blob-1 {
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, #0D9488, #0EA5E9);
-  top: -15%;
-  left: -10%;
-  animation-duration: 28s;
-}
-
-.blob-2 {
-  width: 700px;
-  height: 700px;
-  background: radial-gradient(circle, #3B82F6, #C084FC);
-  bottom: -15%;
-  right: -10%;
-  animation-delay: -8s;
-  animation-duration: 32s;
-}
-
-.blob-3 {
-  width: 450px;
-  height: 450px;
-  background: radial-gradient(circle, #C084FC, #0D9488);
-  top: 35%;
-  left: 25%;
-  animation-duration: 35s;
-  animation-delay: -14s;
-}
-
-@keyframes blob-float {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-  33% {
-    transform: translate(80px, 60px) scale(1.08);
-  }
-  66% {
-    transform: translate(-60px, 90px) scale(0.94);
-  }
-  100% {
-    transform: translate(20px, -30px) scale(1.04);
+@media (max-width: 960px) {
+  .layout-bordered-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
-/* ===== v-main sits above blobs ===== */
+@media (max-width: 600px) {
+  .layout-bordered-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stitch-divider {
+  border: none;
+  border-top: 2px dashed var(--color-border-strong);
+  margin: var(--space-4) 0;
+}
+
+/* ===== Tactile chips (filter bars, tags) ===== */
+.v-chip--variant-tonal,
+.v-chip--variant-flat {
+  border-radius: var(--radius-pill) !important;
+  border: 1px solid var(--color-border-strong) !important;
+  background: var(--color-surface-raised) !important;
+  color: var(--color-ink) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: background 0.15s ease, border-color 0.15s ease !important;
+}
+
+.v-chip--variant-flat {
+  background: rgba(var(--v-theme-primary), 0.16) !important;
+  border-color: rgba(var(--v-theme-primary), 0.5) !important;
+  color: var(--color-accent-strong) !important;
+}
+
+.v-chip--variant-tonal:hover {
+  border-color: rgb(var(--v-theme-primary)) !important;
+}
+
+/* ===== Sharp, structural cards (replaces glass-card) ===== */
+.v-card {
+  box-shadow: none !important;
+}
+
+.tactile-card {
+  position: relative;
+  background: var(--color-surface-raised) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-sharp) !important;
+  box-shadow: none !important;
+}
+
+/* ===== Buttons ===== */
+.v-btn--variant-tonal,
+.v-btn--variant-outlined {
+  box-shadow: none !important;
+  border: 1px solid var(--color-border-strong) !important;
+}
+
+.v-btn--variant-flat {
+  box-shadow: none !important;
+}
+
+/* ===== Navigation & App bar (replaces glass-nav / glass-app-bar) ===== */
+.kraft-nav {
+  background: var(--color-surface-raised) !important;
+  border-right: 1px solid var(--color-border) !important;
+  box-shadow: none !important;
+}
+
+.kraft-app-bar {
+  background: var(--color-surface-raised) !important;
+  border-bottom: 2px dashed var(--color-border-strong) !important;
+  box-shadow: none !important;
+}
+
+/* ===== v-main ===== */
 .v-main {
   position: relative;
   z-index: 1;
 }
 
-/* ===== Glass Buttons (tonal variant) ===== */
-.v-btn--variant-tonal {
-    backdrop-filter: blur(14px) saturate(200%) brightness(1.05);
-    -webkit-backdrop-filter: blur(14px) saturate(200%) brightness(1.05);
-    border: 1px solid rgba(255, 255, 255, 0.45) !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08),
-    0 1px 3px rgba(0, 0, 0, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+/* ===== Focus visibility (structural borders replace shadow affordance) ===== */
+a:focus-visible,
+button:focus-visible,
+.v-btn:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
-.v-theme--dark .v-btn--variant-tonal {
-    border: 1px solid rgba(255, 255, 255, 0.10) !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35),
-    0 1px 3px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+/* ===== Motion — respect reduced-motion preference ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-.v-btn--variant-tonal:hover {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12),
-    0 2px 6px rgba(0, 0, 0, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
-}
-
-.v-theme--dark .v-btn--variant-tonal:hover {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5),
-    0 2px 6px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-}
-
-/* ===== Glass Chips (tonal variant) ===== */
-.v-chip--variant-tonal {
-    backdrop-filter: blur(10px) saturate(180%);
-    -webkit-backdrop-filter: blur(10px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.35) !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
-    transition: box-shadow 0.2s ease !important;
-}
-
-.v-theme--dark .v-chip--variant-tonal {
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
-}
-
-/* ===== md-editor-v3 Glass Theme ===== */
+/* ===== md-editor-v3 — Kraft theme ===== */
 
 /* Light mode — editor only, not MdPreview */
 .md-editor:not(.md-editor-previewOnly) {
-    --md-bk-color: rgba(255, 255, 255, 0.0) !important;
-    --md-bk-color-outstand: rgba(255, 255, 255, 0.35) !important;
-    --md-bk-hover-color: rgba(255, 255, 255, 0.55) !important;
-    --md-border-color: rgba(255, 255, 255, 0.4) !important;
-    --md-border-hover-color: rgba(255, 255, 255, 0.65) !important;
-    --md-border-active-color: rgba(0, 0, 0, 0.45) !important;
-    --md-color: rgba(30, 30, 40, 0.9) !important;
-    --md-hover-color: rgba(10, 10, 20, 1) !important;
-    border: 1px solid rgba(255, 255, 255, 0.45) !important;
-    border-radius: 16px !important;
+    --md-bk-color: var(--color-surface-raised) !important;
+    --md-bk-color-outstand: var(--color-surface) !important;
+    --md-bk-hover-color: var(--color-surface) !important;
+    --md-border-color: var(--color-border) !important;
+    --md-border-hover-color: var(--color-border-strong) !important;
+    --md-border-active-color: var(--color-accent) !important;
+    --md-color: var(--color-ink) !important;
+    --md-hover-color: var(--color-ink) !important;
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius-sharp) !important;
     overflow: visible !important; /* must be visible so popovers/dialogs can escape */
-    background: rgba(255, 255, 255, 0.25) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
-    /* No backdrop-filter here — parent glass-card provides the blur.
-       backdrop-filter would create a stacking context that traps dialogs. */
+    background: var(--color-surface-raised) !important;
+    box-shadow: none !important;
 }
 
 /* Toolbar wrapper — must be overflow:visible so popups/dropdowns can escape */
@@ -240,19 +240,16 @@ body {
     z-index: 10;
 }
 
-/* Clip rounded bottom corners on content area */
+/* Clip bottom corners on content area */
 .md-editor:not(.md-editor-previewOnly) .md-editor-content {
-    border-radius: 0 0 16px 16px;
+    border-radius: 0;
     overflow: hidden;
 }
 
-/* Rounded top corners live on the toolbar element (which has the background) */
 .md-editor .md-editor-toolbar {
-    backdrop-filter: blur(20px) saturate(160%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
-    background: rgba(255, 255, 255, 0.45) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.5) !important;
-    border-radius: 16px 16px 0 0;
+    background: var(--color-surface) !important;
+    border-bottom: 1px dashed var(--color-border-strong) !important;
+    border-radius: 0;
 }
 
 .md-editor .md-editor-toolbar-wrapper {
@@ -269,88 +266,41 @@ body {
     caret-color: currentColor;
 }
 
-/* Dark mode */
-.md-editor-dark:not(.md-editor-previewOnly) {
-    --md-bk-color: rgba(0, 0, 0, 0.0) !important;
-    --md-bk-color-outstand: rgba(255, 255, 255, 0.05) !important;
-    --md-bk-hover-color: rgba(255, 255, 255, 0.08) !important;
-    --md-border-color: rgba(255, 255, 255, 0.1) !important;
-    --md-border-hover-color: rgba(255, 255, 255, 0.22) !important;
-    --md-border-active-color: rgba(255, 255, 255, 0.6) !important;
-    --md-color: rgba(220, 225, 240, 0.9) !important;
-    --md-hover-color: rgba(255, 255, 255, 1) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    background: rgba(20, 28, 48, 0.35) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-    /* No backdrop-filter — parent glass-card provides blur */
-}
-
-.md-editor-dark .md-editor-toolbar {
-    background: rgba(15, 22, 40, 0.5) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 16px 16px 0 0;
-}
-
-/* Dropdown popups (table grid, image menu, etc.) — need solid background */
+/* Dropdown popups (table grid, image menu, etc.) */
 .md-editor .md-editor-dropdown {
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-    border-radius: 10px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18) !important;
+    border-radius: var(--radius-sharp) !important;
+    box-shadow: 0 4px 12px rgba(42, 36, 30, 0.15) !important;
     overflow: hidden;
+    background: var(--color-surface-raised) !important;
+    border: 1px solid var(--color-border) !important;
+    --md-bk-color: var(--color-surface-raised) !important;
+    --md-color: var(--color-ink) !important;
+    --md-bk-hover-color: var(--color-surface) !important;
+    --md-border-color: var(--color-border) !important;
+    color: var(--color-ink) !important;
 }
 
-/* Light mode: solid white — editor's --md-bk-color is transparent, so override explicitly */
-.md-editor:not(.md-editor-dark) .md-editor-dropdown {
-    background: rgba(255, 255, 255, 0.95) !important;
-    border: 1px solid rgba(0, 0, 0, 0.1) !important;
-    --md-bk-color: rgba(255, 255, 255, 0.95) !important;
-    --md-color: rgba(30, 30, 40, 0.9) !important;
-    --md-bk-hover-color: rgba(0, 0, 0, 0.06) !important;
-    --md-border-color: rgba(0, 0, 0, 0.1) !important;
-    color: rgba(30, 30, 40, 0.9) !important;
-}
-
-/* Dark mode: solid dark */
-.md-editor-dark .md-editor-dropdown {
-    background: rgba(18, 24, 44, 0.97) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    --md-bk-color: rgba(18, 24, 44, 0.97) !important;
-}
-
-/* Table shape cells in light mode */
 .md-editor:not(.md-editor-dark) .md-editor-table-shape-col-default {
-    background-color: rgba(0, 0, 0, 0.12) !important;
+    background-color: rgba(42, 36, 30, 0.12) !important;
 }
 
 .md-editor:not(.md-editor-dark) .md-editor-table-shape-col-include {
-    background-color: rgba(0, 100, 220, 0.5) !important;
+    background-color: var(--color-accent) !important;
 }
 
-/* Toolbar icon buttons */
 .md-editor .md-editor-toolbar-item {
-    border-radius: 8px !important;
+    border-radius: var(--radius-sharp) !important;
     transition: background 0.15s ease !important;
 }
 
 .md-editor .md-editor-toolbar-item:hover {
-    background: rgba(255, 255, 255, 0.3) !important;
+    background: var(--color-surface) !important;
 }
 
-.md-editor-dark .md-editor-toolbar-item:hover {
-    background: rgba(255, 255, 255, 0.1) !important;
-}
-
-/* Split divider between write/preview panes */
 .md-editor .md-editor-resize-operate {
-    background: rgba(255, 255, 255, 0.3) !important;
+    background: var(--color-border) !important;
 }
 
-.md-editor-dark .md-editor-resize-operate {
-    background: rgba(255, 255, 255, 0.08) !important;
-}
-
-/* Preview rendered content area */
 .md-editor .md-editor-preview {
     background: transparent !important;
 }
@@ -359,12 +309,9 @@ body {
 .md-editor-previewOnly {
     border: none !important;
     background: transparent !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;
     color: inherit !important;
-    /* Override md-editor-v3's own --md-color so preview text inherits page color */
     --md-color: currentColor !important;
     --md-bk-color: transparent !important;
 }
@@ -382,7 +329,6 @@ body {
     color: inherit !important;
 }
 
-/* MdPreview standalone */
 .md-editor-preview-wrapper {
     background: transparent !important;
     padding: 0 !important;
@@ -390,25 +336,59 @@ body {
 
 /* <mark> highlighting from ==text== syntax */
 .md-editor-preview mark {
-    background: rgba(255, 220, 50, 0.45);
+    background: rgba(181, 80, 47, 0.25);
     color: inherit;
     border-radius: 3px;
     padding: 0 2px;
 }
 
-.md-editor-dark .md-editor-preview mark {
-    background: rgba(255, 220, 50, 0.25);
+/* ===== Module grid cards (front page) ===== */
+.module-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+  background: var(--color-surface-raised);
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  min-height: 12rem;
 }
 
-/* ===== Glass Rows (safety warnings, editor rows) ===== */
+.module-card--primary {
+  grid-column: span 2;
+}
+
+@media (max-width: 600px) {
+  .module-card--primary {
+    grid-column: span 1;
+  }
+}
+
+.module-card-icon {
+  color: var(--color-accent);
+  margin-bottom: var(--space-2);
+}
+
+.module-card h2 {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin-bottom: var(--space-2);
+}
+
+.module-card p {
+  color: var(--color-ink-muted);
+  margin-bottom: var(--space-4);
+}
+
+.module-card .module-card-link {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+/* ===== Glass Rows kept as tactile rows (safety warnings, editor rows) ===== */
 .glass-row {
-    background: rgba(255, 255, 255, 0.12) !important;
-    backdrop-filter: blur(12px) saturate(180%);
-    -webkit-backdrop-filter: blur(12px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
-}
-
-.v-theme--dark .glass-row {
-    background: rgba(255, 255, 255, 0.05) !important;
-    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    background: var(--color-surface) !important;
+    border: 1px solid var(--color-border) !important;
 }

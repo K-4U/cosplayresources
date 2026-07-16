@@ -42,54 +42,148 @@ const guestModules = computed(() =>
 
   <!-- ── GUEST LANDING PAGE ─────────────────────────────────────── -->
   <template v-else>
-    <div class="min-h-screen relative">
-      <v-container class="pa-0 relative z-10" fluid>
-        <div class="hero-content py-16 px-4 text-center">
-          <v-container>
-            <h1 class="text-h2 font-weight-black mb-4 animate-fade-in tracking-tight">
-              {{ t('home.heroTitle') }} <span class="text-primary">{{ t('home.heroHighlight') }}</span>
-            </h1>
-            <p class="text-h6 text-medium-emphasis mb-8 mx-auto animate-fade-in-delay" style="max-width: 600px;">
-              {{ t('home.heroSubtitle') }}
-            </p>
-            <div class="d-flex justify-center flex-wrap gap-4 animate-fade-in-delay-2">
-              <v-btn class="mb-2 px-8" color="primary" to="/stores">
-                {{ t('home.exploreStores') }}
-              </v-btn>
-              <v-btn class="ml-sm-4 mb-2 px-8" to="/tips" variant="outlined">
-                {{ t('home.getTips') }}
-              </v-btn>
+    <div class="guest-landing">
+      <header aria-labelledby="page-title" class="intro-banner">
+        <v-container>
+          <div class="intro-banner-layout">
+            <div class="intro-banner-text">
+              <h1 class="intro-heading animate-fade-in" id="page-title">
+                {{ t('home.heroTitle') }} <mark class="intro-heading-accent">{{ t('home.heroHighlight') }}</mark>
+              </h1>
+              <p class="intro-description animate-fade-in-delay">
+                {{ t('home.heroSubtitle') }}
+              </p>
+              <nav aria-label="Primary actions" class="layout-cluster animate-fade-in-delay-2">
+                <v-btn class="px-8" color="primary" to="/stores">
+                  {{ t('home.exploreStores') }}
+                </v-btn>
+                <v-btn class="px-8" to="/tips" variant="outlined">
+                  {{ t('home.getTips') }}
+                </v-btn>
+              </nav>
             </div>
-          </v-container>
-        </div>
-      </v-container>
+            <figure aria-hidden="true" class="intro-decoration animate-fade-in-delay-2">
+              <span class="intro-decoration-tape"></span>
+              <span class="intro-decoration-frame"></span>
+            </figure>
+          </div>
+        </v-container>
+      </header>
 
-      <v-container class="py-16 relative z-10">
-        <v-row>
+      <v-container class="pb-16">
+        <p class="module-grid-label">{{ t('home.modulesKicker') }}</p>
+        <section aria-labelledby="module-grid-title" class="layout-bordered-grid module-grid">
+          <h2 class="visually-hidden" id="module-grid-title">{{ t('home.modulesTitle') }}</h2>
           <component :is="m.guestFrontPageComponent" v-for="m in guestModules" :key="m.key"/>
-        </v-row>
+        </section>
       </v-container>
     </div>
   </template>
 </template>
 
 <style scoped>
-.hero-content {
+.intro-banner {
+  border-bottom: 2px dashed var(--color-border-strong);
+  padding-block: var(--space-6);
+}
+
+.intro-banner-layout {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+@media (max-width: 960px) {
+  .intro-banner-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.intro-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  margin-bottom: var(--space-3);
+}
+
+.intro-heading-accent {
+  background: transparent;
+  color: var(--color-accent);
+  font-style: italic;
+  padding: 0;
+}
+
+.intro-description {
+  font-size: 1.125rem;
+  color: var(--color-ink-muted);
+  max-width: 42ch;
+  margin-bottom: var(--space-4);
+}
+
+.intro-decoration {
   position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sharp);
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.8s ease-out forwards;
+.intro-decoration-frame {
+  position: absolute;
+  inset: var(--space-4);
+  border: 2px dashed var(--color-border-strong);
 }
 
-.animate-fade-in-delay {
-  opacity: 0;
-  animation: fadeIn 0.8s ease-out 0.2s forwards;
+.intro-decoration-tape {
+  position: absolute;
+  top: -0.75rem;
+  left: 50%;
+  width: 5rem;
+  height: 1.5rem;
+  background: rgba(181, 80, 47, 0.35);
+  border: 1px solid rgba(181, 80, 47, 0.4);
+  transform: translateX(-50%) rotate(-2deg);
 }
 
-.animate-fade-in-delay-2 {
-  opacity: 0;
-  animation: fadeIn 0.8s ease-out 0.4s forwards;
+.module-grid-label {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--color-ink-muted);
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-2);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-fade-in {
+    animation: fadeIn 0.8s ease-out forwards;
+  }
+
+  .animate-fade-in-delay {
+    opacity: 0;
+    animation: fadeIn 0.8s ease-out 0.2s forwards;
+  }
+
+  .animate-fade-in-delay-2 {
+    opacity: 0;
+    animation: fadeIn 0.8s ease-out 0.4s forwards;
+  }
 }
 
 @keyframes fadeIn {

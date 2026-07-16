@@ -31,7 +31,7 @@ export interface AppModule {
 
   /** Component rendered inside the logged-in dashboard <v-row>. Must include its own <v-col> wrapper. Null = not shown. */
   frontPageComponent?: Component | null
-  /** Component rendered inside the guest landing <v-row>. Must include its own <v-col> wrapper. Null = not shown. */
+  /** Component rendered inside the guest landing module grid. Must include its own <article class="module-card"> wrapper. Null = not shown. */
   guestFrontPageComponent?: Component | null
   /** Component shown on a user's public profile page. Receives `userId: string` prop. Null = not shown. */
   profileComponent?: Component | null

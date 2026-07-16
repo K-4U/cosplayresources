@@ -1,7 +1,7 @@
 import type {MongoAbility} from '@casl/ability'
 import {AbilityBuilder, createMongoAbility} from '@casl/ability'
-import type {Action, AppGroup, ScopedAction, Subject} from '../modules'
-import {MODULES} from '../modules'
+import type {Action, AppGroup, ScopedAction, Subject} from '@/modules'
+import {MODULES} from '@/modules'
 
 export type {Action, Subject, AppModule, AppGroup, ScopedAction} from '../modules'
 export {MODULES} from '../modules'

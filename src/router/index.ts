@@ -22,8 +22,6 @@ declare module 'vue-router' {
 
 const guestAbility = defineAbilityFor([], '')
 
-
-
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
@@ -66,11 +64,17 @@ router.beforeEach(async (to, _from, next) => {
     const session = await fetchAuthSession()
     const accessToken = session.tokens?.accessToken
     const idToken = session.tokens?.idToken
-      userId = typeof idToken?.payload.sub === 'string'
-      ? idToken.payload.sub
-      : typeof accessToken?.payload.sub === 'string'
-        ? accessToken.payload.sub
-        : ''
+      if (typeof accessToken?.payload.sub === 'string') {
+          if (typeof idToken?.payload.sub === 'string') {
+              userId = idToken.payload.sub
+          } else {
+              userId = accessToken.payload.sub
+          }
+      } else if (typeof idToken?.payload.sub === 'string') {
+          userId = idToken.payload.sub
+      } else {
+          userId = ''
+      }
 
       if (userId) {
           isAuthenticated = true

@@ -97,20 +97,13 @@ onMounted(async () => {
         <v-progress-circular color="primary" indeterminate size="48"></v-progress-circular>
     </div>
 
-      <div v-else class="app-shell">
-        <!-- Animated background blobs -->
-        <div aria-hidden="true" class="bg-blobs">
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
-        <div class="blob blob-3"></div>
-      </div>
-
+      <div v-else class="app-shell paper-grain">
         <!-- Overlay navigation drawer -->
         <v-navigation-drawer
             :model-value="mobile ? mobileDrawerOpen : true"
             :rail="!mobile && drawerRail"
             :temporary="mobile"
-            class="glass-nav"
+            class="kraft-nav"
             elevation="0"
             @update:model-value="(v) => { if (mobile) mobileDrawerOpen = v }"
         >
@@ -189,7 +182,7 @@ onMounted(async () => {
       </v-navigation-drawer>
 
         <!-- App bar -->
-        <v-app-bar :height="64" class="glass-app-bar" elevation="0">
+        <v-app-bar :height="64" class="kraft-app-bar" elevation="0">
           <v-app-bar-nav-icon class="ml-1" @click="toggleNav"></v-app-bar-nav-icon>
 
           <v-app-bar-title>
