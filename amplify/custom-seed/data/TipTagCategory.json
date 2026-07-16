@@ -1,0 +1,65 @@
+[
+  {
+    "id": "tiptagcat-fabric-sewing",
+    "__typename": "TipTagCategory",
+    "name": "Fabric & Sewing",
+    "slug": "fabric-sewing",
+    "sortOrder": 1,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptagcat-armor-props",
+    "__typename": "TipTagCategory",
+    "name": "Armor & Props",
+    "slug": "armor-props",
+    "sortOrder": 2,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptagcat-wigs-styling",
+    "__typename": "TipTagCategory",
+    "name": "Wigs & Styling",
+    "slug": "wigs-styling",
+    "sortOrder": 3,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptagcat-finishing-paint",
+    "__typename": "TipTagCategory",
+    "name": "Finishing & Paint",
+    "slug": "finishing-paint",
+    "sortOrder": 4,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptagcat-makeup-sfx",
+    "__typename": "TipTagCategory",
+    "name": "Makeup & SFX",
+    "slug": "makeup-sfx",
+    "sortOrder": 5,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptagcat-con-prep",
+    "__typename": "TipTagCategory",
+    "name": "Con Prep & Care",
+    "slug": "con-prep",
+    "sortOrder": 6,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptagcat-photo-posing",
+    "__typename": "TipTagCategory",
+    "name": "Photography & Posing",
+    "slug": "photo-posing",
+    "sortOrder": 7,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  }
+]

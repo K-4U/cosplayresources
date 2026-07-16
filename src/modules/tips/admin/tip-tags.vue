@@ -6,7 +6,7 @@ definePage({
     adminCard: {icon: 'mdi:tag-multiple-outline', title: 'Tip Tags', description: 'Manage tags used to categorise tips'}
   }
 })
-import {onMounted, ref} from 'vue'
+import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
@@ -19,19 +19,32 @@ const client = useData()
 const toast = useToastStore()
 
 const tags = ref<Schema['TipTag']['type'][]>([])
+const categories = ref<Schema['TipTagCategory']['type'][]>([])
 const newTagName = ref('')
 const newTagColor = ref(randomColor())
+const newTagCategoryId = ref<string | null>(null)
 const loading = ref(false)
 
 const editingId = ref<string | null>(null)
 const editName = ref('')
 const editColor = ref('')
+const editCategoryId = ref<string | null>(null)
 
 const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},
   {title: t('admin.breadcrumb'), to: '/admin'},
   {title: t('admin.tipTags.breadcrumb'), disabled: true}
 ]
+
+const categoryById = computed(() => categories.value.reduce<Record<string, Schema['TipTagCategory']['type']>>((acc, category) => {
+  acc[category.id] = category
+  return acc
+}, {}))
+
+const categoryOptions = computed(() => [
+  {title: t('admin.content.uncategorized'), value: null},
+  ...categories.value.map(category => ({title: category.name, value: category.id}))
+])
 
 function randomColor(): string {
   const hue = Math.floor(Math.random() * 360)
@@ -51,13 +64,44 @@ function slugify(value: string) {
   return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 }
 
+function sortCategories(items: Schema['TipTagCategory']['type'][]) {
+  return [...items].sort((a, b) => {
+    const aHasOrder = a.sortOrder !== null && a.sortOrder !== undefined
+    const bHasOrder = b.sortOrder !== null && b.sortOrder !== undefined
+
+    if (aHasOrder && bHasOrder && a.sortOrder !== b.sortOrder) {
+      return (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
+    }
+
+    if (aHasOrder !== bHasOrder) {
+      return aHasOrder ? -1 : 1
+    }
+
+    return (a.name ?? '').localeCompare(b.name ?? '')
+  })
+}
+
+function categoryNameFor(categoryId: string | null | undefined) {
+  if (!categoryId) return t('admin.content.uncategorized')
+  return categoryById.value[categoryId]?.name ?? t('admin.content.uncategorized')
+}
+
 async function fetchTags() {
+  const {data} = await client.models.TipTag.list({})
+  tags.value = [...data].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
+}
+
+async function fetchCategories() {
+  const {data} = await client.models.TipTagCategory.list({})
+  categories.value = sortCategories(data)
+}
+
+async function loadData() {
   loading.value = true
   try {
-    const {data} = await client.models.TipTag.list({})
-    tags.value = [...data].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
+    await Promise.all([fetchTags(), fetchCategories()])
   } catch (err) {
-    console.error('Fetch tags error:', err)
+    console.error('Fetch tip tag admin data error:', err)
   } finally {
     loading.value = false
   }
@@ -70,12 +114,14 @@ async function addTag() {
     await client.models.TipTag.create({
       name: newTagName.value.trim(),
       slug: slugify(newTagName.value),
-      color: newTagColor.value || undefined
+      color: newTagColor.value || undefined,
+      categoryId: newTagCategoryId.value || null
     }, {authMode: 'userPool'})
     newTagName.value = ''
     newTagColor.value = randomColor()
+    newTagCategoryId.value = null
     toast.success(t('admin.content.addTagSuccess'))
-    await fetchTags()
+    await loadData()
   } catch (err: any) {
     console.error('Add tag error:', err)
     toast.error(t('admin.content.addTagFailed') + ': ' + (err.message || ''))
@@ -88,6 +134,7 @@ function startEdit(tag: Schema['TipTag']['type']) {
   editingId.value = tag.id
   editName.value = tag.name ?? ''
   editColor.value = tag.color ?? randomColor()
+  editCategoryId.value = tag.categoryId ?? null
 }
 
 function cancelEdit() {
@@ -101,11 +148,12 @@ async function saveEdit(tag: Schema['TipTag']['type']) {
       id: tag.id,
       name: editName.value.trim(),
       slug: slugify(editName.value),
-      color: editColor.value
+      color: editColor.value,
+      categoryId: editCategoryId.value || null
     }, {authMode: 'userPool'})
     toast.success(t('admin.content.addTagSuccess'))
     editingId.value = null
-    await fetchTags()
+    await loadData()
   } catch (err: any) {
     console.error('Update tag error:', err)
     toast.error(t('admin.content.addTagFailed') + ': ' + (err.message || ''))
@@ -116,14 +164,14 @@ async function deleteTag(id: string) {
   try {
     await client.models.TipTag.delete({id}, {authMode: 'userPool'})
     toast.success(t('admin.content.deleteTagSuccess'))
-    await fetchTags()
+    await loadData()
   } catch (err: any) {
     console.error('Delete tag error:', err)
     toast.error(t('admin.content.deleteTagFailed') + ': ' + (err.message || ''))
   }
 }
 
-onMounted(fetchTags)
+onMounted(loadData)
 </script>
 
 <template>
@@ -131,11 +179,11 @@ onMounted(fetchTags)
     <AppBreadcrumbs :items="breadcrumbs"/>
     <h1 class="text-h4 mb-6">{{ t('admin.tipTags.title') }}</h1>
 
-    <v-card :loading="loading" class="glass-card" elevation="0" max-width="700">
+    <v-card :loading="loading" class="tactile-card" elevation="0" max-width="900">
       <v-card-title class="pa-4">{{ t('admin.tipTags.title') }}</v-card-title>
       <v-card-text>
         <v-row align="center" class="mb-4">
-          <v-col cols="12" sm="6">
+          <v-col cols="12" md="4" sm="6">
             <v-text-field
                 v-model="newTagName"
                 :label="t('admin.content.newTag')"
@@ -143,6 +191,18 @@ onMounted(fetchTags)
                 hide-details
                 variant="outlined"
                 @keyup.enter="addTag"
+            />
+          </v-col>
+          <v-col cols="12" md="4" sm="6">
+            <v-select
+                v-model="newTagCategoryId"
+                :items="categoryOptions"
+                :label="t('admin.content.category')"
+                density="compact"
+                hide-details
+                item-title="title"
+                item-value="value"
+                variant="outlined"
             />
           </v-col>
           <v-col class="d-flex align-center ga-2" cols="auto">
@@ -176,7 +236,9 @@ onMounted(fetchTags)
                   {{ tag.name }}
                 </v-chip>
               </template>
-              <v-list-item-subtitle class="text-caption">{{ tag.slug }}</v-list-item-subtitle>
+              <v-list-item-subtitle class="text-caption">
+                {{ tag.slug }} · {{ categoryNameFor(tag.categoryId) }}
+              </v-list-item-subtitle>
               <template #append>
                 <v-btn color="primary" icon="mdi:pencil" variant="text" @click="startEdit(tag)"/>
                 <ConfirmDialog :message="t('admin.content.deleteTagConfirm')" @confirm="deleteTag(tag.id)">
@@ -189,7 +251,7 @@ onMounted(fetchTags)
 
             <v-list-item v-else class="py-3">
               <v-row align="center" class="ga-2" no-gutters>
-                <v-col cols="12" sm="5">
+                <v-col cols="12" md="4" sm="5">
                   <v-text-field
                       v-model="editName"
                       :label="t('admin.content.newTag')"
@@ -199,6 +261,18 @@ onMounted(fetchTags)
                       variant="outlined"
                       @keyup.enter="saveEdit(tag)"
                       @keyup.escape="cancelEdit"
+                  />
+                </v-col>
+                <v-col cols="12" md="4" sm="5">
+                  <v-select
+                      v-model="editCategoryId"
+                      :items="categoryOptions"
+                      :label="t('admin.content.category')"
+                      density="compact"
+                      hide-details
+                      item-title="title"
+                      item-value="value"
+                      variant="outlined"
                   />
                 </v-col>
                 <v-col class="d-flex align-center ga-2" cols="auto">

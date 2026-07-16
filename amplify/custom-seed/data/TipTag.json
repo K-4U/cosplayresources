@@ -6,7 +6,8 @@
     "slug": "patterns",
     "color": "#4CAF50",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-fabric-sewing"
   },
   {
     "id": "tiptag-foam",
@@ -15,7 +16,8 @@
     "slug": "foam",
     "color": "#FF9800",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-armor-props"
   },
   {
     "id": "tiptag-sewing",
@@ -24,7 +26,8 @@
     "slug": "sewing",
     "color": "#8BC34A",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-fabric-sewing"
   },
   {
     "id": "tiptag-tailoring",
@@ -33,7 +36,8 @@
     "slug": "tailoring",
     "color": "#2E7D32",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-fabric-sewing"
   },
   {
     "id": "tiptag-3d-printing",
@@ -42,7 +46,8 @@
     "slug": "3d-printing",
     "color": "#00BCD4",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-armor-props"
   },
   {
     "id": "tiptag-wigs",
@@ -51,7 +56,8 @@
     "slug": "wigs",
     "color": "#E91E63",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-wigs-styling"
   },
   {
     "id": "tiptag-electronics",
@@ -60,7 +66,8 @@
     "slug": "electronics",
     "color": "#2196F3",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-armor-props"
   },
   {
     "id": "tiptag-code",
@@ -69,7 +76,8 @@
     "slug": "code",
     "color": "#1E88E5",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-armor-props"
   },
   {
     "id": "tiptag-finishing",
@@ -78,7 +86,8 @@
     "slug": "finishing",
     "color": "#607D8B",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-finishing-paint"
   },
   {
     "id": "tiptag-painting",
@@ -87,7 +96,8 @@
     "slug": "painting",
     "color": "#FFEB3B",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-finishing-paint"
   },
   {
     "id": "tiptag-weathering",
@@ -96,7 +106,8 @@
     "slug": "weathering",
     "color": "#795548",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-finishing-paint"
   },
   {
     "id": "tiptag-makeup",
@@ -105,7 +116,8 @@
     "slug": "makeup",
     "color": "#9C27B0",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-makeup-sfx"
   },
   {
     "id": "tiptag-sfx",
@@ -114,7 +126,8 @@
     "slug": "sfx",
     "color": "#BA68C8",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-makeup-sfx"
   },
   {
     "id": "tiptag-con-survival",
@@ -123,7 +136,8 @@
     "slug": "con-survival",
     "color": "#00E676",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-con-prep"
   },
   {
     "id": "tiptag-cosplay-repair",
@@ -132,7 +146,8 @@
     "slug": "cosplay-repair",
     "color": "#F44336",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-con-prep"
   },
   {
     "id": "tiptag-storage",
@@ -141,7 +156,8 @@
     "slug": "storage",
     "color": "#3F51B5",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-con-prep"
   },
   {
     "id": "tiptag-transport",
@@ -150,7 +166,8 @@
     "slug": "transport",
     "color": "#5C6BC0",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-con-prep"
   },
   {
     "id": "tiptag-photography",
@@ -159,7 +176,8 @@
     "slug": "photography",
     "color": "#009688",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-photo-posing"
   },
   {
     "id": "tiptag-posing",
@@ -168,6 +186,7 @@
     "slug": "posing",
     "color": "#00E5FF",
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-photo-posing"
   }
 ]

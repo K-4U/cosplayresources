@@ -47,10 +47,22 @@ const schema = a.schema({
     allow.group('Admin'),
   ]),
 
+  TipTagCategory: a.model({
+    name: a.string().required(),
+    slug: a.string().required(),
+    sortOrder: a.integer(),
+    tags: a.hasMany('TipTag', 'categoryId'),
+  }).authorization(allow => [
+    allow.publicApiKey().to(['read']),
+    allow.group('Admin'),
+  ]),
+
   TipTag: a.model({
     name: a.string().required(),
     slug: a.string().required(),
     color: a.string(),
+    categoryId: a.id(),
+    category: a.belongsTo('TipTagCategory', 'categoryId'),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.group('Admin'),

@@ -152,6 +152,137 @@ h1, h2, h3, .text-h1, .text-h2, .text-h3, .text-h4, .text-h5 {
   border-color: rgb(var(--v-theme-primary)) !important;
 }
 
+/* ===== Filter drawer (left-rail facet panel) ===== */
+.filter-drawer {
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  padding: var(--space-4);
+}
+
+.filter-drawer__heading {
+  margin: 0 0 var(--space-3);
+}
+
+.filter-drawer__group {
+  padding-block: var(--space-3);
+  border-bottom: 1px dashed var(--color-border-strong);
+}
+
+.filter-drawer__group:last-of-type {
+  border-bottom: none;
+}
+
+.filter-drawer__group h3 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  margin: 0 0 var(--space-2);
+  color: var(--color-ink);
+}
+
+.filter-drawer__group-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0 0 var(--space-2);
+  cursor: pointer;
+  color: inherit;
+  text-align: left;
+}
+
+.filter-drawer__group-toggle h3 {
+  margin: 0;
+}
+
+.filter-drawer__subgroup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-1);
+}
+
+.filter-drawer__subgroup-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  color: inherit;
+  text-align: left;
+  min-width: 0;
+}
+
+.filter-drawer__subgroup-toggle h4 {
+  margin: 0;
+}
+
+.filter-category-select-all {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.filter-category-select-all input[type=checkbox] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.filter-drawer__subgroup {
+  margin-bottom: var(--space-3);
+}
+
+.filter-drawer__subgroup:last-child {
+  margin-bottom: 0;
+}
+
+.filter-drawer__subgroup h4 {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-muted);
+  margin: 0 0 var(--space-1);
+}
+
+.filter-drawer__actions {
+  padding-top: var(--space-3);
+}
+
+/* ===== Metadata badges (equal visual weight across facets) ===== */
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.badge-equal.v-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.3rem;
+  padding-inline: 0.75rem !important;
+  padding-block: 0.35rem !important;
+  height: auto !important;
+  line-height: 1.2 !important;
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  border-radius: var(--radius-pill) !important;
+  border: 1px solid var(--color-border-strong) !important;
+  background: var(--color-surface) !important;
+  color: var(--color-ink) !important;
+  box-shadow: none !important;
+}
+
 /* ===== Sharp, structural cards (replaces glass-card) ===== */
 .v-card {
   box-shadow: none !important;

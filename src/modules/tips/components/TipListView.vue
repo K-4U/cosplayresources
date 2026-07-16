@@ -40,44 +40,48 @@ function budgetLabel(v: string) {
 
 <template>
   <div class="d-flex flex-column ga-3">
-    <v-card v-for="tip in tips" :key="tip.id" :class="['glass-card tip-list-item', {'tip-draft': draft, 'tip-favourite': favouriteIds?.has(tip.id)}]"
-            :to="`/tips/${tip.id}`"
-            elevation="0" variant="flat">
-      <div class="d-flex align-start pa-5 ga-4">
-        <div :class="['tip-icon-circle flex-shrink-0', draft ? 'tip-icon-circle--draft' : '']">
-          <v-icon :color="draft ? 'medium-emphasis' : 'primary'" size="24">
-            {{ draft ? 'mdi:pencil-outline' : 'mdi:lightbulb' }}
-          </v-icon>
-        </div>
-        <div class="flex-grow-1 min-w-0">
-          <div class="d-flex align-center ga-2 mb-1">
-            <span class="text-h6 font-weight-bold">{{ tip.title || $t('tips.draftUntitled') }}</span>
-            <v-chip v-if="draft" color="warning" size="x-small" variant="tonal">{{ $t('tips.draftChip') }}</v-chip>
-            <v-icon v-if="favouriteIds?.has(tip.id)" class="ml-auto flex-shrink-0" color="error" size="16">mdi:heart
+    <div v-for="tip in tips" :key="tip.id" class="tip-list-item-clip">
+      <v-card :class="['tactile-card tip-list-item', {'tip-draft': draft, 'tip-favourite': favouriteIds?.has(tip.id)}]"
+              :to="`/tips/${tip.id}`"
+              elevation="0" variant="flat">
+        <div class="d-flex align-start pa-5 ga-4">
+          <div :class="['tip-icon-circle flex-shrink-0', draft ? 'tip-icon-circle--draft' : '']">
+            <v-icon :color="draft ? 'medium-emphasis' : 'primary'" size="24">
+              {{ draft ? 'mdi:pencil-outline' : 'mdi:lightbulb' }}
             </v-icon>
           </div>
-          <div class="d-flex flex-wrap align-center ga-2 mb-2">
-            <div v-if="tip.skillLevel" class="d-flex ga-0">
-              <SkillLevelDisplay :level="tip.skillLevel" compact/>
+          <div class="flex-grow-1 min-w-0">
+            <div class="d-flex align-center ga-2 mb-1">
+              <span class="text-h6 font-weight-bold">{{ tip.title || $t('tips.draftUntitled') }}</span>
+              <v-chip v-if="draft" color="warning" size="x-small" variant="tonal">{{ $t('tips.draftChip') }}</v-chip>
+              <v-icon v-if="favouriteIds?.has(tip.id)" class="ml-auto flex-shrink-0" color="error" size="16">mdi:heart
+              </v-icon>
             </div>
-            <v-chip v-if="tip.timeRequired" prepend-icon="mdi:clock-outline" size="x-small" variant="tonal">
-              {{ timeLabel(tip.timeRequired) }}
-            </v-chip>
-            <v-chip v-if="tip.budgetImpact" prepend-icon="mdi:currency-usd" size="x-small" variant="tonal">
-              {{ budgetLabel(tip.budgetImpact) }}
-            </v-chip>
-            <v-chip v-if="tip.safetyWarnings?.length" color="warning" prepend-icon="mdi:alert-outline" size="x-small"
-                    variant="tonal">
-              {{ tip.safetyWarnings.length }} warning{{ tip.safetyWarnings.length > 1 ? 's' : '' }}
-            </v-chip>
+            <div class="badge-row mb-2" aria-label="Tip metadata" role="list">
+              <div v-if="tip.skillLevel" class="d-flex ga-0" role="listitem">
+                <SkillLevelDisplay :level="tip.skillLevel" compact/>
+              </div>
+              <v-chip v-if="tip.timeRequired" class="badge-equal" prepend-icon="mdi:clock-outline" role="listitem"
+                      size="x-small" variant="tonal">
+                {{ timeLabel(tip.timeRequired) }}
+              </v-chip>
+              <v-chip v-if="tip.budgetImpact" class="badge-equal" prepend-icon="mdi:currency-usd" role="listitem"
+                      size="x-small" variant="tonal">
+                {{ budgetLabel(tip.budgetImpact) }}
+              </v-chip>
+              <v-chip v-if="tip.safetyWarnings?.length" class="badge-equal" prepend-icon="mdi:alert-outline"
+                      role="listitem" size="x-small" variant="tonal">
+                {{ tip.safetyWarnings.length }} warning{{ tip.safetyWarnings.length > 1 ? 's' : '' }}
+              </v-chip>
+            </div>
+            <p class="text-medium-emphasis text-body-2 tip-content-clamp">{{ tip.content ?? '' }}</p>
           </div>
-          <p class="text-medium-emphasis text-body-2 tip-content-clamp">{{ tip.content ?? '' }}</p>
+          <v-btn append-icon="mdi:arrow-right" class="flex-shrink-0" color="primary" size="small" variant="tonal">
+            {{ t('tips.readMore') }}
+          </v-btn>
         </div>
-        <v-btn append-icon="mdi:arrow-right" class="flex-shrink-0" color="primary" size="small" variant="tonal">
-          {{ t('tips.readMore') }}
-        </v-btn>
-      </div>
-    </v-card>
+      </v-card>
+    </div>
   </div>
 </template>
 
@@ -114,6 +118,14 @@ function budgetLabel(v: string) {
 
 .tip-icon-circle--draft {
   background: rgba(var(--v-theme-on-surface), 0.08);
+}
+
+/* Clips the card's hover lift (translateX) so it can't enlarge the page's
+   scrollable overflow area and trigger a scrollbar. The 4px right padding
+   reserves exactly the space the hover shift moves into. */
+.tip-list-item-clip {
+  overflow: hidden;
+  padding-right: 4px;
 }
 
 .tip-list-item {

@@ -115,6 +115,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/admin/tips/tag-categories': RouteRecordInfo<
+      '/admin/tips/tag-categories',
+      '/admin/tips/tag-categories',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/admin/tips/tags': RouteRecordInfo<
       '/admin/tips/tags',
       '/admin/tips/tags',
@@ -323,6 +330,12 @@ declare module 'vue-router/auto-routes' {
     'src/modules/tips/admin/materials.vue': {
       routes:
         | '/admin/tips/materials'
+      views:
+        | never
+    }
+    'src/modules/tips/admin/tag-categories.vue': {
+      routes:
+        | '/admin/tips/tag-categories'
       views:
         | never
     }
