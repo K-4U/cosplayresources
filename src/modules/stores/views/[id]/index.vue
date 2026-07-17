@@ -13,6 +13,9 @@ import {useData} from '@/composables/useData'
 import {useI18n} from 'vue-i18n'
 import {getAssetUrl} from '@/utils/assetUrl'
 import {useProfileCache} from '@/composables/useProfileCache'
+import StorePriceRangeFact from '@/modules/stores/components/StorePriceRangeFact.vue'
+import StoreShippingTimeFact from '@/modules/stores/components/StoreShippingTimeFact.vue'
+import StoreShipFromFact from '@/modules/stores/components/StoreShipFromFact.vue'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
@@ -228,6 +231,9 @@ onMounted(fetchData)
                       <span>{{ storeDomain }}</span>
                       <v-icon size="11">mdi:open-in-new</v-icon>
                     </a>
+                    <StorePriceRangeFact :store="store"/>
+                    <StoreShippingTimeFact :store="store"/>
+                    <StoreShipFromFact :store="store"/>
                   </v-card-subtitle>
                   <template #append>
                     <div class="d-flex align-center ga-1">
@@ -345,4 +351,3 @@ onMounted(fetchData)
   width: 100%;
 }
 </style>
-

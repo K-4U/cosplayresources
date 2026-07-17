@@ -6,6 +6,8 @@ import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 import TagSelector from '@/components/ui/TagSelector.vue'
+import StoreOptionChipGroup from '@/modules/stores/components/StoreOptionChipGroup.vue'
+import {useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
 import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
 import type {Schema} from '@amplify/data/resource'
@@ -16,6 +18,7 @@ const client = useData()
 const audit = useAuditLog()
 const toast = useToastStore()
 const router = useRouter()
+const {priceRangeOptions, shippingTimeOptions, shipFromOptions} = useStoreFieldOptions()
 
 const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},
@@ -34,7 +37,10 @@ const url = ref('')
 const name = ref('')
 const description = ref('')
 const faviconUrl = ref('')
+const priceRange = ref<string | null>(null)
 const selectedTagIds = ref<string[]>([])
+const shippingTime = ref<string | null>(null)
+const shipFrom = ref<string[]>([])
 
 // UI state
 const fetchLoading = ref(false)
@@ -151,6 +157,9 @@ async function handleSubmit() {
       url: url.value,
       description: description.value,
       faviconUrl: faviconUrl.value || undefined,
+      priceRange: priceRange.value || undefined,
+      shippingTime: shippingTime.value || undefined,
+      shipFrom: shipFrom.value.length > 0 ? shipFrom.value : undefined,
       tagIds: selectedTagIds.value,
     }, {authMode: 'userPool'})
     if (newStore) {
@@ -281,6 +290,29 @@ onMounted(fetchTags)
                       class="mb-4"
                   />
 
+                  <v-divider class="mb-4"/>
+                  <div class="text-caption text-medium-emphasis font-weight-medium mb-3">{{ t('stores.fieldLogistics') }}</div>
+                  <StoreOptionChipGroup
+                      v-model="priceRange"
+                      :label="t('stores.filterPriceRangeHeading')"
+                      :options="priceRangeOptions"
+                      class="mb-4"
+                  />
+                  <StoreOptionChipGroup
+                      v-model="shippingTime"
+                      :label="t('stores.filterShippingTimeHeading')"
+                      :options="shippingTimeOptions"
+                      class="mb-4"
+                  />
+                  <StoreOptionChipGroup
+                      v-model="shipFrom"
+                      :label="t('stores.filterShipFromHeading')"
+                      :options="shipFromOptions"
+                      class="mb-4"
+                      multiple
+                  />
+                  <v-divider class="mb-4"/>
+
                   <div class="mb-4">
                     <div class="text-caption text-medium-emphasis mb-1 ml-1">{{ t('stores.fieldDescription') }}</div>
                     <MarkdownEditor
@@ -372,4 +404,3 @@ onMounted(fetchTags)
   border-radius: 2px;
 }
 </style>
-

@@ -28,7 +28,8 @@
     "appTitle": "Cosplay Resources",
     "search": "Zoeken...",
     "other": "Overig",
-    "languageWarning": "Schrijf je inhoud a.u.b. in het Engels, zodat iedereen in onze community het kan begrijpen."
+    "languageWarning": "Schrijf je inhoud a.u.b. in het Engels, zodat iedereen in onze community het kan begrijpen.",
+    "clear": "Wissen"
   },
   "home": {
     "heroTitle": "Verbeter Je",
@@ -91,6 +92,7 @@
     "filterShipFromChina": "China",
     "filterShipFromUs": "VS",
     "filterShipFromCanada": "Canada",
+    "factShipFrom": "Verzonden vanuit: {values}",
     "filterSelectAllInCategory": "Alles selecteren in {category}",
     "filterFavourites": "Mijn Favorieten",
     "filterQuickFiltersHeading": "Snelfilters",
@@ -136,6 +138,7 @@
     "fieldName": "Winkelnaam",
     "fieldUrl": "Website URL",
     "fieldTags": "Tags",
+    "fieldLogistics": "Logistiek",
     "fieldDescription": "Beschrijving",
     "fieldDescriptionHint": "Optioneel — beschrijf wat deze winkel verkoopt, waarom je hem aanbeveelt, enz.",
     "saveStore": "Winkel Opslaan",

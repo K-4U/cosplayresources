@@ -14,6 +14,7 @@ import {
     type FacetEngine,
 } from '@/composables/filterFacetEngine'
 import type {FilterUrlSyncField} from '@/composables/useFilterUrlSync'
+import {useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
 import type {StoreTagCategoryGroup} from '@/modules/stores/composables/useStoreTagCategories'
 
 export type StoreListFilterPayload = Record<string, any>
@@ -25,10 +26,6 @@ export interface UseStoreFiltersOptions {
     /** Whether the "Favourites" quick filter should be shown (typically: user is signed in). */
     showFavouritesFilter?: MaybeRefOrGetter<boolean>
 }
-
-const PRICE_RANGE_OPTIONS = ['budget', 'mid-range', 'premium'] as const
-const SHIPPING_TIME_OPTIONS = ['same_day', 'next_day', 'several_days', 'several_weeks', 'months'] as const
-const SHIP_FROM_OPTIONS = ['eu', 'china', 'us', 'canada'] as const
 
 /**
  * Store list filter state for the public stores index.
@@ -53,11 +50,12 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
     urlSyncFields: FilterUrlSyncField[]
 } {
     const {t} = useI18n()
+    const {priceRangeOptions, shippingTimeOptions, shipFromOptions} = useStoreFieldOptions()
 
     const tagsEngine = createSetFacetEngine({urlKey: 'tags', buildPayload: containsField('tagIds')})
     const priceRangeEngine = createSetFacetEngine({urlKey: 'price', buildPayload: eqField('priceRange')})
     const shippingTimeEngine = createSetFacetEngine({urlKey: 'shipping', buildPayload: eqField('shippingTime')})
-    const shipFromEngine = createSetFacetEngine({urlKey: 'shipFrom', buildPayload: eqField('shipFrom')})
+    const shipFromEngine = createSetFacetEngine({urlKey: 'shipFrom', buildPayload: containsField('shipFrom')})
     const quickFiltersEngine = createSetFacetEngine({
         urlKey: 'quick',
         buildPayload: selected => selected.has('favourites')
@@ -118,11 +116,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                 type: 'checkbox-group',
                 domId: 'price-range',
                 heading: t('stores.filterPriceRangeHeading'),
-                options: PRICE_RANGE_OPTIONS.map(value => ({
-                    value,
-                    label: priceRangeLabel(value),
-                    icon: priceRangeIcon(value),
-                })),
+                options: priceRangeOptions.value,
                 selected: priceRangeEngine.selected,
                 onToggle: priceRangeEngine.toggle,
             },
@@ -131,11 +125,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                 type: 'checkbox-group',
                 domId: 'shipping-time',
                 heading: t('stores.filterShippingTimeHeading'),
-                options: SHIPPING_TIME_OPTIONS.map(value => ({
-                    value,
-                    label: shippingTimeLabel(value),
-                    icon: shippingTimeIcon(value),
-                })),
+                options: shippingTimeOptions.value,
                 selected: shippingTimeEngine.selected,
                 onToggle: shippingTimeEngine.toggle,
             },
@@ -144,11 +134,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                 type: 'checkbox-group',
                 domId: 'ship-from',
                 heading: t('stores.filterShipFromHeading'),
-                options: SHIP_FROM_OPTIONS.map(value => ({
-                    value,
-                    label: shipFromLabel(value),
-                    icon: shipFromIcon(value),
-                })),
+                options: shipFromOptions.value,
                 selected: shipFromEngine.selected,
                 onToggle: shipFromEngine.toggle,
             },
@@ -159,66 +145,6 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
 
     function clearAll() {
         clearFacetEngines(engines)
-    }
-
-    function priceRangeLabel(value: string) {
-        const map: Record<string, string> = {
-            budget: t('stores.filterPriceRangeBudget'),
-            'mid-range': t('stores.filterPriceRangeMidRange'),
-            premium: t('stores.filterPriceRangePremium'),
-        }
-        return map[value] ?? value
-    }
-
-    function priceRangeIcon(value: string) {
-        const map: Record<string, string> = {
-            budget: 'mdi:cash-minus',
-            'mid-range': 'mdi:cash',
-            premium: 'mdi:cash-plus',
-        }
-        return map[value] ?? 'mdi:cash'
-    }
-
-    function shippingTimeLabel(value: string) {
-        const map: Record<string, string> = {
-            same_day: t('stores.filterShippingTimeSameDay'),
-            next_day: t('stores.filterShippingTimeNextDay'),
-            several_days: t('stores.filterShippingTimeSeveralDays'),
-            several_weeks: t('stores.filterShippingTimeSeveralWeeks'),
-            months: t('stores.filterShippingTimeMonths'),
-        }
-        return map[value] ?? value
-    }
-
-    function shippingTimeIcon(value: string) {
-        const map: Record<string, string> = {
-            same_day: 'mdi:rocket-launch-outline',
-            next_day: 'mdi:truck-fast-outline',
-            several_days: 'mdi:truck-outline',
-            several_weeks: 'mdi:clock-outline',
-            months: 'mdi:calendar-clock-outline',
-        }
-        return map[value] ?? 'mdi:truck-outline'
-    }
-
-    function shipFromLabel(value: string) {
-        const map: Record<string, string> = {
-            eu: t('stores.filterShipFromEu'),
-            china: t('stores.filterShipFromChina'),
-            us: t('stores.filterShipFromUs'),
-            canada: t('stores.filterShipFromCanada'),
-        }
-        return map[value] ?? value
-    }
-
-    function shipFromIcon(value: string) {
-        const map: Record<string, string> = {
-            eu: 'circle-flags:eu',
-            china: 'circle-flags:cn',
-            us: 'circle-flags:us',
-            canada: 'circle-flags:ca',
-        }
-        return map[value] ?? 'mdi:map-marker-outline'
     }
 
     return {

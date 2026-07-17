@@ -2,6 +2,9 @@
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import {getAssetUrl} from '@/utils/assetUrl'
+import StorePriceRangeFact from '@/modules/stores/components/StorePriceRangeFact.vue'
+import StoreShippingTimeFact from '@/modules/stores/components/StoreShippingTimeFact.vue'
+import StoreShipFromFact from '@/modules/stores/components/StoreShipFromFact.vue'
 
 export type StoreTagLookup = Map<string, {name: string; color?: string | null}>
 
@@ -72,6 +75,11 @@ function storeTagEntries() {
     </v-card-item>
 
     <v-card-text class="pa-4 pt-0 flex-grow-1">
+      <div class="d-flex flex-wrap ga-2 text-caption text-medium-emphasis mb-2">
+        <StorePriceRangeFact :store="store"/>
+        <StoreShippingTimeFact :store="store"/>
+        <StoreShipFromFact :store="store"/>
+      </div>
       <p class="text-medium-emphasis text-body-2 store-desc-clamp">{{ store.description || t('common.noDescription') }}</p>
       <div v-if="storeTagEntries().length" class="d-flex flex-wrap ga-1 mt-2">
         <v-chip

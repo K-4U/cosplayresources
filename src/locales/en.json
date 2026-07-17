@@ -30,6 +30,7 @@
     "other": "Other",
     "languageWarning": "Please write your content in English so that everyone in our community can understand it.",
     "save": "Save",
+    "clear": "Clear",
     "navigation": "Navigation",
     "tags": "Tags",
     "galeAlt": "Gale"
@@ -95,6 +96,7 @@
     "filterShipFromChina": "China",
     "filterShipFromUs": "US",
     "filterShipFromCanada": "Canada",
+    "factShipFrom": "Ships from: {values}",
     "filterSelectAllInCategory": "Select all in {category}",
     "filterFavourites": "My Favourites",
     "filterQuickFiltersHeading": "Quick filters",
@@ -140,6 +142,7 @@
     "fieldName": "Store Name",
     "fieldUrl": "Website URL",
     "fieldTags": "Tags",
+    "fieldLogistics": "Logistics",
     "fieldDescription": "Description",
     "fieldDescriptionHint": "Optional — describe what this store sells, why you recommend it, etc.",
     "saveStore": "Save Store",

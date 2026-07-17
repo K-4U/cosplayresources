@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import type {Schema} from '@amplify/data/resource'
 import {getAssetUrl} from '@/utils/assetUrl'
+import StorePriceRangeFact from '@/modules/stores/components/StorePriceRangeFact.vue'
+import StoreShippingTimeFact from '@/modules/stores/components/StoreShippingTimeFact.vue'
+import StoreShipFromFact from '@/modules/stores/components/StoreShipFromFact.vue'
 
 export type StoreTagLookup = Map<string, {name: string; color?: string | null}>
 
@@ -66,6 +69,13 @@ function storeTagEntries() {
             />
             <v-icon v-else color="medium-emphasis" size="13">mdi:web</v-icon>
             <span class="text-primary text-caption">{{ store.url }}</span>
+          </div>
+          <div
+              class="d-flex flex-wrap ga-2 text-caption text-medium-emphasis mb-2"
+          >
+            <StorePriceRangeFact :store="store"/>
+            <StoreShippingTimeFact :store="store"/>
+            <StoreShipFromFact :store="store"/>
           </div>
           <p v-if="store.description" class="text-medium-emphasis text-body-2 store-desc-clamp">
             {{ store.description }}

@@ -89,7 +89,7 @@ const schema = a.schema({
     faviconUrl: a.string(),
     priceRange: a.string(),
     shippingTime: a.string(),
-    shipFrom: a.string(),
+    shipFrom: a.string().array(),
     deletedAt: a.string(),
     comments: a.hasMany('Comment', 'storeId'),
     votes: a.hasMany('Vote', 'storeId'),

@@ -13,6 +13,8 @@ import TagSelector from '@/components/ui/TagSelector.vue'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useBackNavigation} from '@/composables/useBackNavigation'
 import {useData} from '@/composables/useData'
+import StoreOptionChipGroup from '@/modules/stores/components/StoreOptionChipGroup.vue'
+import {useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
 
@@ -24,6 +26,7 @@ const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
 const {user, checkStatus} = useAuth()
+const {priceRangeOptions, shippingTimeOptions, shipFromOptions} = useStoreFieldOptions()
 const storeId = String((route.params as { id?: string }).id ?? '')
 const fromAdmin = (route.query.from as string) === 'admin'
 const {goBack: cancelEdit} = useBackNavigation(fromAdmin ? '/admin/stores' : `/stores/${storeId}`)
@@ -39,7 +42,10 @@ const url = ref('')
 const name = ref('')
 const description = ref('')
 const faviconUrl = ref('')
+const priceRange = ref<string | null>(null)
 const selectedTagIds = ref<string[]>([])
+const shippingTime = ref<string | null>(null)
+const shipFrom = ref<string[]>([])
 const storeSubject = (value: Schema['Store']['type']) => subject('Store', value) as any
 
 const breadcrumbs = computed(() => [
@@ -87,6 +93,11 @@ async function loadPage() {
     description.value = storeData.description ?? ''
     faviconUrl.value = storeData.faviconUrl ?? ''
     selectedTagIds.value = (storeData.tagIds ?? []).filter((tagId): tagId is string => !!tagId)
+    priceRange.value = storeData.priceRange ?? null
+    shippingTime.value = storeData.shippingTime ?? null
+    shipFrom.value = Array.isArray(storeData.shipFrom)
+        ? storeData.shipFrom.filter((v): v is string => v != null)
+        : []
   } catch (error) {
     console.error('Failed to load store:', error)
     await router.replace('/stores')
@@ -118,6 +129,9 @@ async function handleSubmit() {
       url: url.value,
       description: description.value,
       faviconUrl: faviconUrl.value || undefined,
+      priceRange: priceRange.value || undefined,
+      shippingTime: shippingTime.value || undefined,
+      shipFrom: shipFrom.value.length > 0 ? shipFrom.value : null,
       tagIds: selectedTagIds.value,
       owner: store.value?.owner ?? user.value?.userId,
     }, {authMode: 'userPool'})
@@ -197,6 +211,29 @@ onMounted(loadPage)
                 :tags="tags"
                 class="mb-4"
             />
+
+            <v-divider class="mb-4"/>
+            <div class="text-caption text-medium-emphasis font-weight-medium mb-3">{{ t('stores.fieldLogistics') }}</div>
+            <StoreOptionChipGroup
+                v-model="priceRange"
+                :label="t('stores.filterPriceRangeHeading')"
+                :options="priceRangeOptions"
+                class="mb-4"
+            />
+            <StoreOptionChipGroup
+                v-model="shippingTime"
+                :label="t('stores.filterShippingTimeHeading')"
+                :options="shippingTimeOptions"
+                class="mb-4"
+            />
+            <StoreOptionChipGroup
+                v-model="shipFrom"
+                :label="t('stores.filterShipFromHeading')"
+                :options="shipFromOptions"
+                class="mb-4"
+                multiple
+            />
+            <v-divider class="mb-4"/>
 
             <div class="mb-4">
               <div class="text-caption text-medium-emphasis mb-1 ml-1">{{ t('stores.fieldDescription') }}</div>
