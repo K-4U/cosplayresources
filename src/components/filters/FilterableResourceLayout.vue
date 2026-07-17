@@ -139,6 +139,7 @@ const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
             variant="tonal"
             @click:close="chip.remove()"
         >
+          <v-icon v-if="chip.icon" size="14" start>{{ chip.icon }}</v-icon>
           {{ chip.label }}
         </v-chip>
         <v-btn size="small" variant="text" @click="emit('clear-all')">{{ clearAllLabel }}</v-btn>

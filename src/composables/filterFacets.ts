@@ -3,6 +3,7 @@ import {computed, toValue, type ComputedRef, type MaybeRefOrGetter} from 'vue'
 export type ActiveFilterChip = {
     key: string
     label: string
+    icon?: string
     remove: () => void
 }
 
@@ -28,6 +29,8 @@ export interface CategorizedFilterFacetOptionGroup {
 interface FilterFacetConfigBase {
     id: string
     heading: string
+    /** Icon shown next to the section heading (e.g. `mdi:tag-multiple`). */
+    headingIcon?: string
     /** Stable DOM id fragment for aria-controls / aria-labelledby. Falls back to `id`. */
     domId?: string
     excludeFromChips?: boolean
@@ -96,6 +99,7 @@ export function getFacetConfigChips(facet: FilterFacetConfig): ActiveFilterChip[
             return [{
                 key: `${facet.id}-${value}`,
                 label: facet.labelForValue?.(value) ?? String(value),
+                icon: facet.headingIcon,
                 remove: () => facet.onSetValue(null),
             }]
         }
@@ -112,6 +116,7 @@ function buildCheckboxFacetChips(
     return [...selected].map(value => ({
         key: `${facet.id}-${value}`,
         label: labelsByValue.get(value) ?? value,
+        icon: facet.headingIcon,
         remove: () => facet.onToggle(value),
     }))
 }

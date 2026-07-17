@@ -24,6 +24,7 @@ function facetDomId(facet: FilterFacetConfig): string {
       :collapsed="isCollapsed(facet.id)"
       :facet-id="facetDomId(facet)"
       :heading="facet.heading"
+      :heading-icon="facet.headingIcon"
       @toggle="toggle(facet.id)"
   >
     <template #default="sectionProps">

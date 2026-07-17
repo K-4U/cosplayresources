@@ -119,6 +119,7 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 type: 'checkbox-group',
                 domId: 'quick-filters',
                 heading: t('tips.filterQuickFiltersHeading'),
+                headingIcon: 'mdi:tune-variant',
                 options: [
                     {value: 'favourites', label: t('tips.filterFavourites'), icon: 'mdi:heart'},
                     {value: 'mine', label: t('tips.filterMyTips'), icon: 'mdi:account'},
@@ -134,6 +135,7 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 type: 'categorized-checkbox-group',
                 domId: 'tags',
                 heading: t('tips.filterTagsHeading'),
+                headingIcon: 'mdi:tag-multiple',
                 groups: options.tagCategories.value.map(category => ({
                     id: category.id,
                     name: category.id === null ? t('tips.filterUncategorized') : category.name,
@@ -155,6 +157,7 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 type: 'max-rating',
                 domId: 'skill',
                 heading: t('tips.filterSkillLevelHeading'),
+                headingIcon: 'mdi:star-outline',
                 value: skillLevelEngine.value,
                 onSetValue: skillLevelEngine.setValue,
                 labelForValue: skillLevelLabel,
@@ -164,6 +167,7 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 type: 'checkbox-group',
                 domId: 'time',
                 heading: t('tips.filterTimeRequiredHeading'),
+                headingIcon: 'mdi:clock-outline',
                 options: TIME_REQUIRED_OPTIONS.map(value => ({
                     value,
                     label: timeLabel(value),
@@ -176,6 +180,7 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 type: 'checkbox-group',
                 domId: 'budget',
                 heading: t('tips.filterBudgetImpactHeading'),
+                headingIcon: 'mdi:wallet-outline',
                 options: BUDGET_IMPACT_OPTIONS.map(value => ({
                     value,
                     label: budgetLabel(value),
@@ -189,6 +194,7 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 type: 'checkbox-group',
                 domId: 'safety',
                 heading: t('tips.filterSafetyWarningsHeading'),
+                headingIcon: 'mdi:alert-outline',
                 presentation: 'list',
                 excludeFromChips: true,
                 options: SAFETY_WARNING_OPTIONS.map(value => ({

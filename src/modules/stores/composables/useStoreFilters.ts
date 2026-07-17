@@ -79,6 +79,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                 type: 'checkbox-group',
                 domId: 'quick-filters',
                 heading: t('stores.filterQuickFiltersHeading'),
+                headingIcon: 'mdi:tune-variant',
                 options: [{value: 'favourites', label: t('stores.filterFavourites'), icon: 'mdi:heart'}],
                 selected: quickFiltersEngine.selected,
                 onToggle: quickFiltersEngine.toggle,
@@ -91,6 +92,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                 type: 'categorized-checkbox-group',
                 domId: 'tags',
                 heading: t('stores.filterTagsHeading'),
+                headingIcon: 'mdi:tag-multiple',
                 groups: options.tagCategories.value.map(category => {
                     const categoryName = category.id === null ? t('stores.filterUncategorized') : category.name
 
@@ -116,6 +118,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                 type: 'checkbox-group',
                 domId: 'price-range',
                 heading: t('stores.filterPriceRangeHeading'),
+                headingIcon: 'mdi:cash-multiple',
                 options: priceRangeOptions.value,
                 selected: priceRangeEngine.selected,
                 onToggle: priceRangeEngine.toggle,
@@ -125,6 +128,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                 type: 'checkbox-group',
                 domId: 'shipping-time',
                 heading: t('stores.filterShippingTimeHeading'),
+                headingIcon: 'mdi:truck-fast-outline',
                 options: shippingTimeOptions.value,
                 selected: shippingTimeEngine.selected,
                 onToggle: shippingTimeEngine.toggle,
@@ -134,6 +138,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                 type: 'checkbox-group',
                 domId: 'ship-from',
                 heading: t('stores.filterShipFromHeading'),
+                headingIcon: 'mdi:earth',
                 options: shipFromOptions.value,
                 selected: shipFromEngine.selected,
                 onToggle: shipFromEngine.toggle,
