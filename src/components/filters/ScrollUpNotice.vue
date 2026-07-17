@@ -4,7 +4,6 @@ import {useScrollToResults} from '@/composables/useScrollToResults'
 
 const props = withDefaults(defineProps<{
   anchor: HTMLElement | null
-  resultCount: number
   enabled?: boolean
   label: string
 }>(), {
@@ -13,7 +12,6 @@ const props = withDefaults(defineProps<{
 
 const {showNotice, scrollToResults} = useScrollToResults({
   anchor: computed(() => props.anchor),
-  resultCount: computed(() => props.resultCount),
   enabled: computed(() => props.enabled),
 })
 </script>

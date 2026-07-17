@@ -211,7 +211,15 @@ onMounted(async () => {
       <v-main>
         <router-view v-slot="{ Component }">
           <v-fade-transition>
-            <component :is="Component" :key="$route.fullPath"/>
+            <!--
+              Key by `route.path` (per Vue Router's recommended transition pattern), not
+              `$route.fullPath`. `fullPath` includes the query string, so keying on it forced a
+              full remount of the page component (and all its composable state) on every
+              query-only navigation, such as the filter state synced into the URL by
+              `useFilterUrlSync`. `path` still changes (forcing a remount/transition) when
+              navigating between distinct routes or route params, but ignores query-only changes.
+            -->
+            <component :is="Component" :key="$route.path"/>
           </v-fade-transition>
         </router-view>
       </v-main>

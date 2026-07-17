@@ -11,6 +11,7 @@ import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 import TagSelector from '@/components/ui/TagSelector.vue'
 import {useAuditLog} from '@/composables/useAuditLog'
+import {useBackNavigation} from '@/composables/useBackNavigation'
 import {useData} from '@/composables/useData'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
@@ -25,6 +26,7 @@ const router = useRouter()
 const {user, checkStatus} = useAuth()
 const storeId = String((route.params as { id?: string }).id ?? '')
 const fromAdmin = (route.query.from as string) === 'admin'
+const {goBack: cancelEdit} = useBackNavigation(fromAdmin ? '/admin/stores' : `/stores/${storeId}`)
 
 const store = ref<Schema['Store']['type'] | null>(null)
 const tags = ref<Schema['StoreTag']['type'][]>([])
@@ -133,7 +135,7 @@ async function handleSubmit() {
     })
 
     toast.success(t('stores.updateSuccess'))
-    await router.push(fromAdmin ? '/admin/stores' : `/stores/${updatedStore.id}`)
+    cancelEdit()
   } catch (error: any) {
     console.error(error)
     submitError.value = error.message || t('stores.updateFailed')
@@ -210,9 +212,8 @@ onMounted(loadPage)
 
           <v-card-actions class="px-6 pb-6 pt-0 gap-3">
             <v-btn
-                :to="fromAdmin ? '/admin/stores' : `/stores/${storeId}`"
-
                 variant="tonal"
+                @click="cancelEdit"
             >
               {{ t('common.cancel') }}
             </v-btn>

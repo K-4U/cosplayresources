@@ -8,6 +8,7 @@ import type {AppAbility} from '@/plugins/ability'
 import type {Schema} from '@amplify/data/resource'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
+import {useBackNavigation} from '@/composables/useBackNavigation'
 import {useData} from '@/composables/useData'
 import {useI18n} from 'vue-i18n'
 import {getAssetUrl} from '@/utils/assetUrl'
@@ -25,6 +26,7 @@ const client = useData()
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
+const {goBack} = useBackNavigation('/stores')
 const {user} = useAuth()
 const storeId = (route.params as any).id as string
 
@@ -161,7 +163,7 @@ onMounted(fetchData)
 
     <template v-else-if="store">
       <div class="d-flex align-center ga-2 mb-4">
-        <v-btn prepend-icon="mdi:arrow-left" to="/stores" variant="tonal">
+        <v-btn prepend-icon="mdi:arrow-left" variant="tonal" @click="goBack">
           {{ t('stores.backToStores') }}
         </v-btn>
       </div>

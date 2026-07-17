@@ -11,6 +11,7 @@ import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
+import {useBackNavigation} from '@/composables/useBackNavigation'
 import {useData} from '@/composables/useData'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {useAuth} from '@/modules/users/composables/useAuth'
@@ -51,6 +52,7 @@ const client = useData()
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
+const {goBack} = useBackNavigation('/tips')
 const {user, checkStatus} = useAuth()
 const tipId = (route.params as { id: string }).id
 
@@ -166,7 +168,7 @@ onMounted(fetchData)
 
     <template v-else-if="tip">
       <div class="d-flex align-center ga-2 mb-4">
-        <v-btn prepend-icon="mdi:arrow-left" to="/tips" variant="tonal">
+        <v-btn prepend-icon="mdi:arrow-left" variant="tonal" @click="goBack">
           {{ t('tips.backToTips') }}
         </v-btn>
       </div>

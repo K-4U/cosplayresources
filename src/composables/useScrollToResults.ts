@@ -3,14 +3,12 @@ import {computed, onBeforeUnmount, ref, watch, type Ref} from 'vue'
 export function useScrollToResults(options: {
     /** Element marking where the results list begins/renders. */
     anchor: Ref<HTMLElement | null>
-    /** Live result count — notice hides when this is 0, and its displayed count tracks this reactively. */
-    resultCount: Ref<number>
-    /** Whether this affordance should be active at all (e.g. disabled in favourites mode). Defaults to always-enabled. */
+    /** Whether this affordance should be active at all (e.g. disabled in favourites mode, or before first load). Defaults to always-enabled. */
     enabled?: Ref<boolean>
 }): { showNotice: Ref<boolean>, scrollToResults: () => void } {
     const isIntersecting = ref(true)
     const isEnabled = computed(() => options.enabled?.value ?? true)
-    const showNotice = computed(() => isEnabled.value && options.resultCount.value > 0 && !isIntersecting.value)
+    const showNotice = computed(() => isEnabled.value && !isIntersecting.value)
 
     let observer: IntersectionObserver | null = null
 

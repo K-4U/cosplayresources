@@ -22,8 +22,21 @@ export function useResourceList<T>(options: {
     const loadError = ref(false)
     const hasLoadedOnce = ref(false)
     const listKey = ref(0)
+    let isFetching = false
+    // Tracks whether a subsequent page is known to exist. Distinct from `nextToken.value === null`
+    // meaning "nothing fetched yet" — this is only set once we've actually fetched the last page,
+    // so a fresh `onLoad` call (e.g. from `v-infinite-scroll` mounting after our own explicit
+    // initial/reset fetch already completed) can short-circuit instead of re-fetching page one.
+    let hasMore = true
 
     async function loadMore({done}: { done: ResourceListLoadDone }) {
+        if (isFetching) return
+        if (hasLoadedOnce.value && !hasMore) {
+            done('empty')
+            return
+        }
+        isFetching = true
+
         if (loadError.value) loadError.value = false
 
         try {
@@ -34,15 +47,18 @@ export function useResourceList<T>(options: {
 
             items.value = [...items.value, ...result.data]
             nextToken.value = result.nextToken ?? null
+            hasMore = nextToken.value !== null
             hasLoadedOnce.value = true
             initialLoading.value = false
 
-            done(nextToken.value ? 'ok' : 'empty')
+            done(hasMore ? 'ok' : 'empty')
         } catch (error) {
             console.error('Fetch resource list error:', error)
             initialLoading.value = false
             loadError.value = true
             done('error')
+        } finally {
+            isFetching = false
         }
     }
 
@@ -52,10 +68,23 @@ export function useResourceList<T>(options: {
         initialLoading.value = true
         loadError.value = false
         hasLoadedOnce.value = false
+        hasMore = true
         listKey.value += 1
+
+        // `v-infinite-scroll` isn't mounted at all while `initialLoading` is true (see
+        // `FilterableResourceLayout`), so there's no risk of a competing `onLoad` call leaving its
+        // internal loading state stuck — it's simply not in the tree yet. Kick off the first page
+        // load for the new filters ourselves; `loadMore`'s `isFetching` guard keeps this idempotent
+        // if `v-infinite-scroll`'s own `onLoad` also fires once it mounts after this resolves.
+        void loadMore({done: () => {}})
     }
 
     watch(() => unref(options.filterPayload), reset, {deep: true})
+
+    // `v-infinite-scroll` isn't mounted until `loading` is false (see `FilterableResourceLayout`),
+    // so — just like after a filter-driven `reset()` — nothing would otherwise trigger the very
+    // first page load. Kick that off explicitly here too.
+    void loadMore({done: () => {}})
 
     return {
         items,

@@ -1,38 +1,66 @@
 <script setup lang="ts">
 definePage({meta: {action: 'read', subject: 'Store'}})
 import {computed, onMounted, ref, watch} from 'vue'
-import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
-import {useAuth} from '@/modules/users/composables/useAuth'
-import {useData} from '@/composables/useData'
-import {useSettingsStore} from '@/stores/settings'
+import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
-import ViewModeToggle from '@/components/ui/ViewModeToggle.vue'
-import StoreGridView from '@/modules/stores/components/StoreGridView.vue'
-import StoreListView from '@/modules/stores/components/StoreListView.vue'
+import FilterableResourceLayout from '@/components/filters/FilterableResourceLayout.vue'
+import {combineFacetChips, facetConfigsToDefinitions} from '@/composables/filterFacets'
+import {useData} from '@/composables/useData'
+import {useFilterUrlSync} from '@/composables/useFilterUrlSync'
+import StoreGridItem from '@/modules/stores/components/StoreGridItem.vue'
+import StoreListItem from '@/modules/stores/components/StoreListItem.vue'
+import {useStoreFilters} from '@/modules/stores/composables/useStoreFilters'
+import {useStoreList, type StoreListRecord} from '@/modules/stores/composables/useStoreList'
+import {useStoreTagCategories} from '@/modules/stores/composables/useStoreTagCategories'
+import {useAuth} from '@/modules/users/composables/useAuth'
+import {useSettingsStore, type ViewMode} from '@/stores/settings'
 
 type SortKey = 'default' | 'name-asc' | 'name-desc' | 'votes-desc' | 'votes-asc'
+type StoreFavouriteRecord = Schema['StoreFavourite']['type']
+type StoreTagLookup = Map<string, {name: string; color?: string | null}>
+
+const FILTER_ARIA_LABEL = 'Filter stores'
+const RESULTS_ARIA_LABEL = 'Store results'
+const ACTIVE_FILTERS_ARIA_LABEL = 'Active filters'
+const EMPTY_STATE_ICON = 'mdi:store-off'
 
 const {t} = useI18n()
 const client = useData()
 const {user} = useAuth()
 const settings = useSettingsStore()
 
-const stores = ref<Schema['Store']['type'][]>([])
-const tags = ref<Schema['StoreTag']['type'][]>([])
+const favouriteIds = ref<Set<string>>(new Set())
 const voteCounts = ref<Record<string, number>>({})
 const commentCounts = ref<Record<string, number>>({})
-const selectedTagId = ref<string | null>(null)
 const sortBy = ref<SortKey>('default')
-const loading = ref(true)
-const tagsLoading = ref(true)
-const favouritesMode = ref(false)
-const favouriteIds = ref<Set<string>>(new Set())
 
 const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},
-  {title: t('stores.breadcrumb'), disabled: true}
+  {title: t('stores.breadcrumb'), disabled: true},
 ]
+
+const {categories: tagCategories} = useStoreTagCategories()
+
+const {
+  facets,
+  clearAll,
+  hasActiveFilters,
+  activeFilterCount,
+  filterPayload,
+  urlSyncFields,
+} = useStoreFilters({tagCategories, favouriteIds, showFavouritesFilter: () => !!user.value})
+
+useFilterUrlSync(urlSyncFields)
+
+const {
+  stores,
+  initialLoading,
+  loadError,
+  hasLoadedOnce,
+  listKey,
+  loadMore,
+} = useStoreList(filterPayload)
 
 const sortOptions = computed(() => [
   {title: t('stores.sortDefault'), value: 'default'},
@@ -42,43 +70,42 @@ const sortOptions = computed(() => [
   {title: t('stores.sortVotesAsc'), value: 'votes-asc'},
 ])
 
-const displayedStores = computed(() => {
-  let arr = favouritesMode.value
-      ? stores.value.filter(s => favouriteIds.value.has(s.id))
-      : [...stores.value]
-  if (sortBy.value === 'name-asc') return arr.sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
-  if (sortBy.value === 'name-desc') return arr.sort((a, b) => (b.name ?? '').localeCompare(a.name ?? ''))
-  if (sortBy.value === 'votes-desc') return arr.sort((a, b) => (voteCounts.value[b.id] ?? 0) - (voteCounts.value[a.id] ?? 0))
-  if (sortBy.value === 'votes-asc') return arr.sort((a, b) => (voteCounts.value[a.id] ?? 0) - (voteCounts.value[b.id] ?? 0))
-  return arr
+const activeFilterChips = computed(() => combineFacetChips(facetConfigsToDefinitions(facets.value)).value)
+const tagLookup = computed<StoreTagLookup>(() => {
+  const lookup: StoreTagLookup = new Map()
+
+  for (const category of tagCategories.value) {
+    for (const tag of category.tags) {
+      if (!tag.id) continue
+      lookup.set(tag.id, {
+        name: tag.name ?? tag.id,
+        color: tag.color ?? undefined,
+      })
+    }
+  }
+
+  return lookup
 })
 
-async function loadTags() {
-  tagsLoading.value = true
-  try {
-    const result = await client.models.StoreTag.list()
-    tags.value = result.data
-  } catch (error) {
-    console.error('Failed to load tags:', error)
-  } finally {
-    tagsLoading.value = false
-  }
-}
+const displayedStores = computed<StoreListRecord[]>(() => sortStores(stores.value))
+const displayedEmptyTitle = computed(() => hasActiveFilters.value
+  ? t('stores.filterNoResults')
+  : t('stores.noStores'))
+const resultCountText = computed(() => t('stores.filterShowingCount', {count: stores.value.length}))
+const scrollNoticeText = computed(() => stores.value.length > 0
+    ? t('stores.scrollUpToShowResults', {count: stores.value.length})
+    : t('stores.scrollUpNoResults'))
+const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('stores.filterMobileActive', {count: activeFilterCount.value}) : null)
 
-async function loadStores() {
-  loading.value = true
-  stores.value = []
-  try {
-    const result = await client.models.Store.list({
-      limit: 1000,
-      filter: selectedTagId.value ? {tagIds: {contains: selectedTagId.value}} : undefined
-    })
-    stores.value = result.data
-  } catch (error) {
-    console.error('Failed to load stores:', error)
-  } finally {
-    loading.value = false
-  }
+function sortStores(items: StoreListRecord[]) {
+  const sorted = [...items]
+
+  if (sortBy.value === 'name-asc') return sorted.sort((left, right) => (left.name ?? '').localeCompare(right.name ?? ''))
+  if (sortBy.value === 'name-desc') return sorted.sort((left, right) => (right.name ?? '').localeCompare(left.name ?? ''))
+  if (sortBy.value === 'votes-desc') return sorted.sort((left, right) => (voteCounts.value[right.id] ?? 0) - (voteCounts.value[left.id] ?? 0))
+  if (sortBy.value === 'votes-asc') return sorted.sort((left, right) => (voteCounts.value[left.id] ?? 0) - (voteCounts.value[right.id] ?? 0))
+
+  return sorted
 }
 
 async function loadVotes() {
@@ -109,120 +136,123 @@ async function loadCommentCounts() {
 
 async function loadFavouriteIds() {
   if (!user.value?.userId) {
-    favouriteIds.value = new Set();
+    favouriteIds.value = new Set()
     return
   }
+
   try {
     const {data} = await (client.models.StoreFavourite as any).list({
       filter: {owner: {eq: user.value.userId}},
       authMode: 'userPool',
     })
-    favouriteIds.value = new Set((data ?? []).map((f: any) => f.storeId))
+    favouriteIds.value = new Set((data ?? []).map((favourite: StoreFavouriteRecord) => favourite.storeId).filter(Boolean))
   } catch {
     favouriteIds.value = new Set()
   }
 }
 
-watch(selectedTagId, loadStores)
-watch(() => user.value?.userId, loadFavouriteIds)
+function storeKey(item: unknown) {
+  return (item as StoreListRecord).id
+}
+
+function isFavouriteStore(item: unknown) {
+  return favouriteIds.value.has((item as StoreListRecord).id)
+}
+
+function asStore(item: unknown) {
+  return item as StoreListRecord
+}
+
+function updateViewMode(mode: ViewMode) {
+  settings.storesViewMode = mode
+}
+
+watch(() => user.value?.userId, () => void loadFavouriteIds())
 
 onMounted(() => {
-  loadTags()
-  loadStores()
-  loadVotes()
-  loadCommentCounts()
-  loadFavouriteIds()
+  void loadVotes()
+  void loadCommentCounts()
+  void loadFavouriteIds()
 })
 </script>
 
 <template>
-  <v-container class="py-4">
+  <v-container fluid>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div class="d-flex align-center justify-space-between flex-wrap ga-4 mb-4">
-      <h1 class="text-h3 font-weight-black">{{ t('stores.title') }}</h1>
-      <div class="d-flex align-center ga-3">
+    <FilterableResourceLayout
+      :active-filter-chips="activeFilterChips"
+      :active-filters-aria-label="ACTIVE_FILTERS_ARIA_LABEL"
+      :active-filters-heading="t('stores.filterActiveHeading')"
+      :clear-all-label="t('stores.filterClearAll')"
+      :empty-state-icon="EMPTY_STATE_ICON"
+      :empty-state-title="displayedEmptyTitle"
+      :error-message="t('stores.loadFailed')"
+      :facets="facets"
+      :filter-aria-label="FILTER_ARIA_LABEL"
+      :filter-heading="t('stores.filterHeading')"
+      :filter-mobile-active-label="mobileFilterActiveLabel"
+      :filter-mobile-toggle-label="t('stores.filterMobileToggle')"
+      :get-item-key="storeKey"
+      :has-active-filters="hasActiveFilters"
+      :has-loaded-once="hasLoadedOnce"
+      :is-favourite="isFavouriteStore"
+      :items="displayedStores"
+      :list-key="listKey"
+      :load-error="loadError"
+      :loading="initialLoading"
+      :on-load-more="loadMore"
+      :result-count-text="resultCountText"
+      :results-aria-label="RESULTS_ARIA_LABEL"
+      :scroll-notice-text="scrollNoticeText"
+      :title="t('stores.title')"
+      :view-mode="settings.storesViewMode"
+      @clear-all="clearAll"
+      @update:view-mode="updateViewMode"
+    >
+      <template #toolbar-extra>
         <v-select
-            v-model="sortBy"
-            :items="sortOptions"
-            density="compact"
-            hide-details
-            rounded="lg"
-            style="min-width: 160px"
-            variant="outlined"
+          v-model="sortBy"
+          :items="sortOptions"
+          density="compact"
+          hide-details
+          rounded="lg"
+          style="min-width: 160px"
+          variant="outlined"
         />
-        <ViewModeToggle v-model="settings.storesViewMode"/>
-      </div>
-    </div>
-
-    <!-- Tag filter chips + favourites toggle -->
-    <div class="d-flex flex-wrap align-center ga-2 mb-6">
-      <template v-if="tagsLoading">
-        <v-skeleton-loader v-for="i in 4" :key="i" type="chip"/>
       </template>
-      <template v-else>
-        <v-chip
-            :color="selectedTagId === null && !favouritesMode ? 'primary' : undefined"
-            :variant="selectedTagId === null && !favouritesMode ? 'flat' : 'tonal'"
-            class="font-weight-medium"
-            @click="selectedTagId = null; favouritesMode = false"
-        >{{ t('stores.filterAll') }}
-        </v-chip>
-        <v-chip
-            v-for="tag in tags"
-            :key="tag.id"
-            :color="selectedTagId === tag.id ? 'primary' : undefined"
-            :variant="selectedTagId === tag.id ? 'flat' : 'tonal'"
-            class="font-weight-medium"
-            @click="selectedTagId = tag.id; favouritesMode = false"
-        >{{ tag.name }}
-        </v-chip>
+
+      <template #grid-item="{item, isFavourite}">
+        <StoreGridItem
+          :comment-count="commentCounts[asStore(item).id]"
+          :is-favourite="isFavourite"
+          :store="asStore(item)"
+          :tag-lookup="tagLookup"
+          :vote-count="voteCounts[asStore(item).id]"
+        />
       </template>
-      <v-chip
-          v-if="user"
-          :color="favouritesMode ? 'error' : undefined"
-          :variant="favouritesMode ? 'flat' : 'tonal'"
-          class="font-weight-medium ml-auto"
-          prepend-icon="mdi:heart"
-          @click="favouritesMode = !favouritesMode; selectedTagId = null"
-      >{{ t('stores.myFavourites') }}
-      </v-chip>
-    </div>
 
-    <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
-      <v-progress-circular :size="48" color="primary" indeterminate/>
-    </div>
-
-    <template v-else-if="displayedStores.length > 0">
-      <StoreGridView
-          v-if="settings.storesViewMode === 'grid'"
-          :comment-counts="commentCounts"
-          :favourite-ids="favouriteIds"
-          :stores="displayedStores"
-          :tags="tags"
-          :vote-counts="voteCounts"
-      />
-      <StoreListView
-          v-else
-          :comment-counts="commentCounts"
-          :favourite-ids="favouriteIds"
-          :stores="displayedStores"
-          :tags="tags"
-          :vote-counts="voteCounts"
-      />
-    </template>
-
-    <v-empty-state v-else :title="t('stores.noStores')" icon="mdi:store-off"/>
+      <template #list-item="{item, isFavourite}">
+        <StoreListItem
+          :comment-count="commentCounts[asStore(item).id]"
+          :is-favourite="isFavourite"
+          :store="asStore(item)"
+          :tag-lookup="tagLookup"
+          :vote-count="voteCounts[asStore(item).id]"
+        />
+      </template>
+    </FilterableResourceLayout>
 
     <v-btn
-        v-if="user"
-        color="primary"
-        elevation="4"
-        icon="mdi:plus"
-        location="bottom end"
-        position="fixed"
-        style="margin: 1.5rem"
-        to="/stores/add"
+      v-if="user"
+      color="primary"
+      elevation="4"
+      icon="mdi:plus"
+      location="bottom end"
+      position="fixed"
+      style="margin: 1.5rem"
+      to="/stores/add"
+      variant="elevated"
     />
   </v-container>
 </template>

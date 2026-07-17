@@ -8,6 +8,7 @@ import {useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import {useBackNavigation} from '@/composables/useBackNavigation'
 import {useData} from '@/composables/useData'
 import {useTipEditor} from '@/modules/tips/composables/useTipEditor'
 import {useAuth} from '@/modules/users/composables/useAuth'
@@ -21,6 +22,7 @@ const {user, checkStatus} = useAuth()
 const client = useData()
 const tipId = String((route.params as { id?: string }).id ?? '')
 const fromAdmin = (route.query.from as string) === 'admin'
+const {goBack: cancelEdit} = useBackNavigation(fromAdmin ? '/admin/tips' : `/tips/${tipId}`)
 
 const {
   title, content, tagIds, skillLevel, timeRequired, budgetImpact,
@@ -113,15 +115,15 @@ onMounted(async () => {
               </template>
             </ConfirmDialog>
             <v-spacer/>
-            <v-btn :to="fromAdmin ? '/admin/tips' : `/tips/${tipId}`" variant="text">
+            <v-btn variant="text" @click="cancelEdit">
               {{ t('common.cancel') }}
             </v-btn>
             <v-btn :loading="actionLoading === 'draft'" variant="outlined"
-                   @click="runSave(false, fromAdmin ? {redirectTo: '/admin/tips'} : undefined)">
+                   @click="runSave(false, {navigate: cancelEdit})">
               {{ t('tips.saveDraft') }}
             </v-btn>
             <v-btn :disabled="!canPublish" :loading="actionLoading === 'publish'"
-                   color="primary" @click="runSave(true, fromAdmin ? {redirectTo: '/admin/tips'} : undefined)">
+                   color="primary" @click="runSave(true, {navigate: cancelEdit})">
               {{ t('tips.publish') }}
             </v-btn>
           </template>

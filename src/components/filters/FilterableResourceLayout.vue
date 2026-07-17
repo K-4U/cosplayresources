@@ -18,15 +18,11 @@ const props = withDefaults(defineProps<{
   title: string
   titleAccent?: string
   facets: FilterFacetConfig[]
-  favouritesMode?: boolean
-  showFavouritesToggle?: boolean
-  favouritesLabel?: string
   loading?: boolean
   loadError?: boolean
   hasLoadedOnce?: boolean
   listKey?: number
   onLoadMore?: LoadMoreHandler
-  infiniteScroll?: boolean
   activeFilterChips?: ActiveFilterChip[]
   hasActiveFilters?: boolean
   filterHeading: string
@@ -48,15 +44,11 @@ const props = withDefaults(defineProps<{
   isDraft?: (item: unknown) => boolean
 }>(), {
   titleAccent: undefined,
-  favouritesMode: false,
-  showFavouritesToggle: false,
-  favouritesLabel: '',
   loading: false,
   loadError: false,
   hasLoadedOnce: false,
   listKey: 0,
   onLoadMore: undefined,
-  infiniteScroll: true,
   activeFilterChips: () => [],
   hasActiveFilters: false,
   filterMobileActiveLabel: null,
@@ -70,7 +62,6 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:viewMode': [value: ViewMode]
-  'update:favouritesMode': [value: boolean]
   'clear-all': []
 }>()
 
@@ -84,21 +75,12 @@ const viewModeModel = computed({
   set: (value: ViewMode) => emit('update:viewMode', value),
 })
 
-const favouritesModeModel = computed({
-  get: () => props.favouritesMode,
-  set: (value: boolean) => emit('update:favouritesMode', value),
-})
-
-const resultCount = computed(() => props.items.length)
-const scrollNoticeActive = computed(() => props.scrollNoticeEnabled && !props.favouritesMode)
-const hasToolbar = computed(() => props.showFavouritesToggle || Boolean(slots['toolbar-extra']))
+/** Mobile screens only ever render the grid layout — list view and the toggle are desktop-only affordances. */
+const effectiveViewMode = computed<ViewMode>(() => mdAndUp.value ? props.viewMode : 'grid')
+const scrollNoticeActive = computed(() => props.scrollNoticeEnabled && props.hasLoadedOnce && mdAndUp.value)
+const hasToolbar = computed(() => Boolean(slots['toolbar-extra']))
 const hasBeforeResults = computed(() => Boolean(slots['before-results']))
-const hasActiveChipBar = computed(() => !props.favouritesMode && props.activeFilterChips.length > 0)
-const useInfiniteScroll = computed(() => props.infiniteScroll && Boolean(props.onLoadMore))
-
-function toggleFavourites() {
-  favouritesModeModel.value = !favouritesModeModel.value
-}
+const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
 </script>
 
 <template>
@@ -107,7 +89,7 @@ function toggleFavourites() {
       {{ title }}<template v-if="titleAccent"> &amp; <span class="text-primary">{{ titleAccent }}</span></template>
     </h1>
     <v-spacer/>
-    <ViewModeToggle v-model="viewModeModel"/>
+    <ViewModeToggle v-if="mdAndUp" v-model="viewModeModel"/>
   </div>
 
   <v-btn
@@ -138,15 +120,6 @@ function toggleFavourites() {
 
     <section ref="resultsAnchor" :aria-label="resultsAriaLabel" class="filterable-resource-layout__content">
       <div v-if="hasToolbar" class="d-flex flex-wrap ga-2 mb-4 align-center">
-        <v-chip
-            v-if="showFavouritesToggle"
-            :color="favouritesMode ? 'error' : undefined"
-            :variant="favouritesMode ? 'flat' : 'tonal'"
-            prepend-icon="mdi:heart-outline"
-            @click="toggleFavourites"
-        >
-          {{ favouritesLabel }}
-        </v-chip>
         <v-spacer/>
         <slot name="toolbar-extra"/>
       </div>
@@ -177,75 +150,68 @@ function toggleFavourites() {
 
       <slot v-if="hasBeforeResults" name="before-results"/>
 
-      <template v-if="!useInfiniteScroll">
-        <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
-          <v-progress-circular :size="48" color="primary" indeterminate/>
+      <v-empty-state
+          v-if="!loading && hasLoadedOnce && items.length === 0 && !loadError"
+          :icon="emptyStateIcon"
+          :title="emptyStateTitle"
+      />
+
+      <!--
+        While the first page for the current filters is loading (`loading === true`), render the
+        skeleton directly instead of mounting `v-infinite-scroll`. `v-infinite-scroll` isn't
+        remounted reliably enough on `:key` changes to depend on its own `onLoad` for that first
+        fetch (see `useResourceList.reset`, which triggers it explicitly instead) — mounting it
+        only once that fetch has already resolved avoids a second, competing `onLoad` call getting
+        stuck in `v-infinite-scroll`'s own internal loading state forever.
+      -->
+      <template v-else-if="loading">
+        <v-row v-if="effectiveViewMode === 'grid'" class="mt-0">
+          <v-col v-for="index in 4" :key="`grid-skeleton-${index}`" cols="12" lg="3" md="4" sm="6">
+            <v-skeleton-loader type="card"/>
+          </v-col>
+        </v-row>
+        <div v-else class="d-flex flex-column ga-3">
+          <v-skeleton-loader v-for="index in 4" :key="`list-skeleton-${index}`" type="list-item-two-line"/>
         </div>
-        <v-alert v-else-if="loadError" class="mt-4" type="error" variant="tonal">{{ errorMessage }}</v-alert>
-        <v-empty-state v-else-if="!items.length" :icon="emptyStateIcon" :title="emptyStateTitle"/>
-        <ResourceItemsGrid
-          v-else
-          :get-item-key="getItemKey"
-          :is-draft="isDraft"
-          :is-favourite="isFavourite"
-          :items="items"
-          :view-mode="viewMode"
-        >
-          <template #grid-item="slotProps">
-            <slot v-bind="slotProps" name="grid-item"/>
-          </template>
-
-          <template #list-item="slotProps">
-            <slot v-bind="slotProps" name="list-item"/>
-          </template>
-        </ResourceItemsGrid>
       </template>
 
-      <template v-else>
-        <v-empty-state
-            v-if="!loading && hasLoadedOnce && items.length === 0 && !loadError"
-            :icon="emptyStateIcon"
-            :title="emptyStateTitle"
-        />
+      <v-infinite-scroll v-else :key="listKey" :items="items" :onLoad="onLoadMore" empty-text="">
+        <template #default>
+          <ResourceItemsGrid
+            v-if="items.length > 0"
+            :get-item-key="getItemKey"
+            :is-draft="isDraft"
+            :is-favourite="isFavourite"
+            :items="items"
+            :view-mode="effectiveViewMode"
+          >
+            <template #grid-item="slotProps">
+              <slot v-bind="slotProps" name="grid-item"/>
+            </template>
 
-        <v-infinite-scroll v-else :key="listKey" :items="items" :onLoad="onLoadMore" empty-text="">
-          <template #default>
-            <ResourceItemsGrid
-              v-if="items.length > 0"
-              :get-item-key="getItemKey"
-              :is-draft="isDraft"
-              :is-favourite="isFavourite"
-              :items="items"
-              :view-mode="viewMode"
-            >
-              <template #grid-item="slotProps">
-                <slot v-bind="slotProps" name="grid-item"/>
-              </template>
+            <template #list-item="slotProps">
+              <slot v-bind="slotProps" name="list-item"/>
+            </template>
+          </ResourceItemsGrid>
+        </template>
 
-              <template #list-item="slotProps">
-                <slot v-bind="slotProps" name="list-item"/>
-              </template>
-            </ResourceItemsGrid>
-          </template>
+        <template #loading>
+          <v-row v-if="effectiveViewMode === 'grid'" class="mt-0">
+            <v-col v-for="index in 4" :key="`grid-skeleton-${index}`" cols="12" lg="3" md="4" sm="6">
+              <v-skeleton-loader type="card"/>
+            </v-col>
+          </v-row>
+          <div v-else class="d-flex flex-column ga-3">
+            <v-skeleton-loader v-for="index in 4" :key="`list-skeleton-${index}`" type="list-item-two-line"/>
+          </div>
+        </template>
 
-          <template #loading>
-            <v-row v-if="viewMode === 'grid'" class="mt-0">
-              <v-col v-for="index in 4" :key="`grid-skeleton-${index}`" cols="12" lg="3" md="4" sm="6">
-                <v-skeleton-loader type="card"/>
-              </v-col>
-            </v-row>
-            <div v-else class="d-flex flex-column ga-3">
-              <v-skeleton-loader v-for="index in 4" :key="`list-skeleton-${index}`" type="list-item-two-line"/>
-            </div>
-          </template>
-
-          <template #error>
-            <v-alert class="mt-4" type="error" variant="tonal">
-              {{ errorMessage }}
-            </v-alert>
-          </template>
-        </v-infinite-scroll>
-      </template>
+        <template #error>
+          <v-alert class="mt-4" type="error" variant="tonal">
+            {{ errorMessage }}
+          </v-alert>
+        </template>
+      </v-infinite-scroll>
     </section>
   </div>
 
@@ -253,7 +219,6 @@ function toggleFavourites() {
       :anchor="resultsAnchor"
       :enabled="scrollNoticeActive"
       :label="scrollNoticeText ?? ''"
-      :result-count="resultCount"
   />
 </template>
 

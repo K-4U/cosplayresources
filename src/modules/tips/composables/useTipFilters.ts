@@ -1,13 +1,33 @@
-import {computed, ref, type ComputedRef, type Ref} from 'vue'
+import {computed, toValue, type ComputedRef, type MaybeRefOrGetter} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {FilterFacetConfig} from '@/composables/filterFacets'
+import {
+    buildFavouritesIdGroup,
+    clearFacetEngines,
+    combineFacetActive,
+    combineFacetPayloads,
+    containsField,
+    createNumberFacetEngine,
+    createSetFacetEngine,
+    eqField,
+    facetEnginesToUrlSyncFields,
+    sumFacetCounts,
+    type FacetEngine,
+    type FilterGroup,
+} from '@/composables/filterFacetEngine'
+import type {FilterUrlSyncField} from '@/composables/useFilterUrlSync'
 import type {TipTagCategoryGroup} from '@/modules/tips/composables/useTipTagCategories'
 
-export type TipFilterFacet = 'tag' | 'timeRequired' | 'budgetImpact' | 'safetyWarning'
 export type TipListFilterPayload = Record<string, any>
 
 export interface UseTipFiltersOptions {
     tagCategories?: ComputedRef<TipTagCategoryGroup[]>
+    /** IDs of tips the current user has favourited — powers the "Favourites" quick filter. */
+    favouriteIds?: MaybeRefOrGetter<ReadonlySet<string>>
+    /** Whether the "Favourites" quick filter should be shown (typically: user is signed in). */
+    showFavouritesFilter?: MaybeRefOrGetter<boolean>
+    /** Current signed-in user's id — powers the "My Tips" quick filter. */
+    currentUserId?: MaybeRefOrGetter<string | null | undefined>
 }
 
 const TIME_REQUIRED_OPTIONS = ['short', 'medium', 'long'] as const
@@ -34,53 +54,79 @@ const SAFETY_WARNING_OPTIONS = [
  * Amplify Data docs confirm top-level `or: [...]` groups for `list({filter})` queries.
  * This composable assumes the same GraphQL-style filter input also supports `and: [...]`, which is
  * how multiple OR groups are combined across facets without losing AND semantics between facets.
+ *
+ * Each facet's reactive state/query-building logic lives in a `FacetEngine` (see
+ * `filterFacetEngine.ts`) — `hasActiveFilters`, `filterPayload`, `clearAll` and the URL-sync field
+ * list are all generic reductions over the engine list, rather than one hand-written case per field.
  */
 export function useTipFilters(options: UseTipFiltersOptions = {}): {
-    selectedTagIds: Ref<Set<string>>
-    maxSkillLevel: Ref<number | null>
-    selectedTimeRequired: Ref<Set<string>>
-    selectedBudgetImpact: Ref<Set<string>>
-    selectedSafetyWarnings: Ref<Set<string>>
+    isViewingMine: ComputedRef<boolean>
     facets: ComputedRef<FilterFacetConfig[]>
-    toggleFilter: (facet: TipFilterFacet, value: string) => void
-    setTagsSelected: (tagIds: string[], selected: boolean) => void
-    setMaxSkillLevel: (level: number | null) => void
     clearAll: () => void
     hasActiveFilters: ComputedRef<boolean>
+    activeFilterCount: ComputedRef<number>
     filterPayload: ComputedRef<TipListFilterPayload>
+    urlSyncFields: FilterUrlSyncField[]
 } {
     const {t} = useI18n()
-    const selectedTagIds = ref(new Set<string>())
-    const maxSkillLevel = ref<number | null>(null)
-    const selectedTimeRequired = ref(new Set<string>())
-    const selectedBudgetImpact = ref(new Set<string>())
-    const selectedSafetyWarnings = ref(new Set<string>())
 
-    const hasActiveFilters = computed(() =>
-        selectedTagIds.value.size > 0
-        || maxSkillLevel.value !== null
-        || selectedTimeRequired.value.size > 0
-        || selectedBudgetImpact.value.size > 0
-        || selectedSafetyWarnings.value.size > 0,
-    )
-
-    const filterPayload = computed<TipListFilterPayload>(() => {
-        const groups = [
-            buildContainsGroup('tagIds', [...selectedTagIds.value]),
-            maxSkillLevel.value !== null ? {skillLevel: {le: maxSkillLevel.value}} : null,
-            buildEqGroup('timeRequired', [...selectedTimeRequired.value]),
-            buildEqGroup('budgetImpact', [...selectedBudgetImpact.value]),
-            buildContainsGroup('safetyWarnings', [...selectedSafetyWarnings.value]),
-        ].filter(Boolean) as TipListFilterPayload[]
-
-        if (groups.length === 0) return {}
-        if (groups.length === 1) return groups[0]
-
-        return {and: groups}
+    const tagsEngine = createSetFacetEngine({urlKey: 'tags', buildPayload: containsField('tagIds')})
+    const skillLevelEngine = createNumberFacetEngine({
+        urlKey: 'skill',
+        buildPayload: value => ({skillLevel: {le: value}}),
     })
+    const timeRequiredEngine = createSetFacetEngine({urlKey: 'time', buildPayload: eqField('timeRequired')})
+    const budgetImpactEngine = createSetFacetEngine({urlKey: 'budget', buildPayload: eqField('budgetImpact')})
+    const safetyWarningsEngine = createSetFacetEngine({urlKey: 'safety', buildPayload: containsField('safetyWarnings')})
+    const quickFiltersEngine = createSetFacetEngine({
+        urlKey: 'quick',
+        buildPayload: selected => {
+            const groups: FilterGroup[] = []
+
+            if (selected.has('favourites')) {
+                groups.push(buildFavouritesIdGroup([...toValue(options.favouriteIds ?? new Set<string>())]))
+            }
+            if (selected.has('mine')) {
+                groups.push(buildOwnerGroup(toValue(options.currentUserId)))
+            }
+
+            return groups
+        },
+    })
+
+    const isViewingMine = computed(() => quickFiltersEngine.selected.value.has('mine'))
+
+    const engines: FacetEngine[] = [
+        tagsEngine,
+        skillLevelEngine,
+        timeRequiredEngine,
+        budgetImpactEngine,
+        safetyWarningsEngine,
+        quickFiltersEngine,
+    ]
+
+    const hasActiveFilters = computed(() => combineFacetActive(engines))
+    const activeFilterCount = computed(() => sumFacetCounts(engines))
+    const filterPayload = computed<TipListFilterPayload>(() => combineFacetPayloads(engines))
+    const urlSyncFields = facetEnginesToUrlSyncFields(engines)
 
     const facets = computed<FilterFacetConfig[]>(() => {
         const nextFacets: FilterFacetConfig[] = []
+
+        if (toValue(options.showFavouritesFilter)) {
+            nextFacets.push({
+                id: 'quickFilters',
+                type: 'checkbox-group',
+                domId: 'quick-filters',
+                heading: t('tips.filterQuickFiltersHeading'),
+                options: [
+                    {value: 'favourites', label: t('tips.filterFavourites'), icon: 'mdi:heart'},
+                    {value: 'mine', label: t('tips.filterMyTips'), icon: 'mdi:account'},
+                ],
+                selected: quickFiltersEngine.selected,
+                onToggle: quickFiltersEngine.toggle,
+            })
+        }
 
         if (options.tagCategories) {
             nextFacets.push({
@@ -97,9 +143,9 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                     })),
                     selectAllLabel: t('tips.filterSelectAllInCategory', {category: category.name}),
                 })),
-                selected: selectedTagIds,
-                onToggle: value => toggleFilter('tag', value),
-                onSetGroupSelected: setTagsSelected,
+                selected: tagsEngine.selected,
+                onToggle: tagsEngine.toggle,
+                onSetGroupSelected: tagsEngine.setSelected,
             })
         }
 
@@ -109,8 +155,8 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 type: 'max-rating',
                 domId: 'skill',
                 heading: t('tips.filterSkillLevelHeading'),
-                value: maxSkillLevel,
-                onSetValue: setMaxSkillLevel,
+                value: skillLevelEngine.value,
+                onSetValue: skillLevelEngine.setValue,
                 labelForValue: skillLevelLabel,
             },
             {
@@ -122,8 +168,8 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                     value,
                     label: timeLabel(value),
                 })),
-                selected: selectedTimeRequired,
-                onToggle: value => toggleFilter('timeRequired', value),
+                selected: timeRequiredEngine.selected,
+                onToggle: timeRequiredEngine.toggle,
             },
             {
                 id: 'budgetImpact',
@@ -135,8 +181,8 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                     label: budgetLabel(value),
                     icon: budgetIcon(value),
                 })),
-                selected: selectedBudgetImpact,
-                onToggle: value => toggleFilter('budgetImpact', value),
+                selected: budgetImpactEngine.selected,
+                onToggle: budgetImpactEngine.toggle,
             },
             {
                 id: 'safetyWarnings',
@@ -150,55 +196,16 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                     label: safetyWarningLabel(value),
                     icon: safetyWarningIcon(value),
                 })),
-                selected: selectedSafetyWarnings,
-                onToggle: value => toggleFilter('safetyWarning', value),
+                selected: safetyWarningsEngine.selected,
+                onToggle: safetyWarningsEngine.toggle,
             },
         )
 
         return nextFacets
     })
 
-    function toggleFilter(facet: TipFilterFacet, value: string) {
-        switch (facet) {
-            case 'tag':
-                toggleSetValue(selectedTagIds, value)
-                return
-            case 'timeRequired':
-                toggleSetValue(selectedTimeRequired, value)
-                return
-            case 'budgetImpact':
-                toggleSetValue(selectedBudgetImpact, value)
-                return
-            case 'safetyWarning':
-                toggleSetValue(selectedSafetyWarnings, value)
-                return
-        }
-    }
-
-    function setMaxSkillLevel(level: number | null) {
-        maxSkillLevel.value = level
-    }
-
-    function setTagsSelected(tagIds: string[], selected: boolean) {
-        const next = new Set(selectedTagIds.value)
-
-        for (const tagId of tagIds) {
-            if (selected) {
-                next.add(tagId)
-            } else {
-                next.delete(tagId)
-            }
-        }
-
-        selectedTagIds.value = next
-    }
-
     function clearAll() {
-        selectedTagIds.value = new Set()
-        maxSkillLevel.value = null
-        selectedTimeRequired.value = new Set()
-        selectedBudgetImpact.value = new Set()
-        selectedSafetyWarnings.value = new Set()
+        clearFacetEngines(engines)
     }
 
     function skillLevelLabel(value: number) {
@@ -259,47 +266,21 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
     }
 
     return {
-        selectedTagIds,
-        maxSkillLevel,
-        selectedTimeRequired,
-        selectedBudgetImpact,
-        selectedSafetyWarnings,
+        isViewingMine,
         facets,
-        toggleFilter,
-        setTagsSelected,
-        setMaxSkillLevel,
         clearAll,
         hasActiveFilters,
+        activeFilterCount,
         filterPayload,
+        urlSyncFields,
     }
 }
 
-function toggleSetValue<T>(target: Ref<Set<T>>, value: T) {
-    const next = new Set(target.value)
-
-    if (next.has(value)) {
-        next.delete(value)
-    } else {
-        next.add(value)
-    }
-
-    target.value = next
-}
-
-function buildEqGroup(field: string, values: Array<string | number>) {
-    if (values.length === 0) return null
-    if (values.length === 1) return {[field]: {eq: values[0]}}
-
-    return {
-        or: values.map(value => ({[field]: {eq: value}})),
-    }
-}
-
-function buildContainsGroup(field: string, values: string[]) {
-    if (values.length === 0) return null
-    if (values.length === 1) return {[field]: {contains: values[0]}}
-
-    return {
-        or: values.map(value => ({[field]: {contains: value}})),
-    }
+/**
+ * Builds an `owner`-matching filter group for the "My Tips" quick filter. Falls back to the same
+ * sentinel-id pattern as favourites if, for whatever reason, no signed-in user id is available —
+ * the filter is only ever shown to signed-in users, so this is a defensive no-match fallback.
+ */
+function buildOwnerGroup(ownerId: string | null | undefined): FilterGroup {
+    return {owner: {eq: ownerId ?? '00000000-0000-0000-0000-000000000000'}}
 }

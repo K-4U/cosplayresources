@@ -164,7 +164,7 @@ export function useTipEditor() {
         return url
     }
 
-    async function runSave(publishedValue: boolean, options?: { draftUrlOnly?: boolean; redirectTo?: string }) {
+    async function runSave(publishedValue: boolean, options?: { draftUrlOnly?: boolean; redirectTo?: string; navigate?: () => void }) {
         actionLoading.value = publishedValue ? 'publish' : 'draft'
         try {
             await persistTip(publishedValue)
@@ -174,6 +174,13 @@ export function useTipEditor() {
                     // Update the URL bar silently — no navigation, no component swap.
                     // If the user refreshes, the edit page loads the saved tip by ID.
                     window.history.replaceState({}, '', `/tips/${savedTipId.value}/edit`)
+                } else if (options?.navigate) {
+                    // Editing an *existing* tip doesn't change its identity, so "where to land
+                    // after saving" is exactly the same destination as Cancel — reuse the same
+                    // back-if-possible navigation instead of always pushing a new history entry
+                    // (which would otherwise leave this edit page stuck in history forever, making
+                    // a later "Back to Tips" land back on the edit form instead of the list).
+                    options.navigate()
                 } else {
                     await router.push(options?.redirectTo ?? `/tips/${savedTipId.value}`)
                 }

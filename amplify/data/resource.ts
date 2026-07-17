@@ -42,6 +42,18 @@ const schema = a.schema({
     name: a.string().required(),
     slug: a.string().required(),
     color: a.string(),
+    categoryId: a.id(),
+    category: a.belongsTo('StoreTagCategory', 'categoryId'),
+  }).authorization(allow => [
+    allow.publicApiKey().to(['read']),
+    allow.group('Admin'),
+  ]),
+
+  StoreTagCategory: a.model({
+    name: a.string().required(),
+    slug: a.string().required(),
+    sortOrder: a.integer(),
+    tags: a.hasMany('StoreTag', 'categoryId'),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.group('Admin'),
@@ -75,7 +87,9 @@ const schema = a.schema({
     tagIds: a.string().array(),
     screenshotKey: a.string(),
     faviconUrl: a.string(),
-    published: a.boolean(),
+    priceRange: a.string(),
+    shippingTime: a.string(),
+    shipFrom: a.string(),
     deletedAt: a.string(),
     comments: a.hasMany('Comment', 'storeId'),
     votes: a.hasMany('Vote', 'storeId'),
@@ -270,4 +284,3 @@ export const data = defineModule({
   postInit(backend) {
   },
 });
-

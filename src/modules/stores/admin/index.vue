@@ -75,20 +75,6 @@ async function loadData() {
   }
 }
 
-async function togglePublished(store: StoreRow) {
-  const wasPublished = store.published !== false
-  try {
-    await client.models.Store.update(
-        {id: store.id, published: !wasPublished},
-        {authMode: 'userPool'}
-    )
-    store.published = !wasPublished
-    toast.success(wasPublished ? t('admin.allStores.unpublished') : t('admin.allStores.published'))
-  } catch (e: any) {
-    toast.error(e.message)
-  }
-}
-
 async function softDelete(store: StoreRow) {
   try {
     const deletedAt = new Date().toISOString()
@@ -195,15 +181,9 @@ onMounted(loadData)
 
         <!-- Status column -->
         <template #item.status="{item}">
-          <div class="d-flex gap-1 flex-wrap">
-            <v-chip
-                :color="item.deletedAt ? 'error' : (item.published === false ? 'warning' : 'success')"
-                size="x-small"
-                variant="tonal"
-            >
-              {{
-                item.deletedAt ? t('admin.allStores.statusDeleted') : (item.published === false ? t('admin.allStores.statusUnpublished') : t('admin.allStores.statusPublished'))
-              }}
+          <div v-if="item.deletedAt" class="d-flex gap-1 flex-wrap">
+            <v-chip color="error" size="x-small" variant="tonal">
+              {{ t('admin.allStores.statusDeleted') }}
             </v-chip>
           </div>
         </template>
@@ -221,13 +201,6 @@ onMounted(loadData)
                 density="compact"
                 icon="mdi:pencil"
                 variant="text"
-            />
-            <v-btn
-                :icon="item.published === false ? 'mdi:eye-outline' : 'mdi:eye-off-outline'"
-                :title="item.published === false ? t('admin.allStores.publish') : t('admin.allStores.unpublish')"
-                density="compact"
-                variant="text"
-                @click="togglePublished(item)"
             />
             <template v-if="!item.deletedAt">
               <ConfirmDialog :message="t('admin.allStores.softDeleteConfirm')" @confirm="softDelete(item)">

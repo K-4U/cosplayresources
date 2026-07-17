@@ -1,4 +1,4 @@
-import {unref, type ComputedRef, type Ref} from 'vue'
+import {toValue, unref, type ComputedRef, type MaybeRefOrGetter, type Ref} from 'vue'
 import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
 import {useResourceList, type ResourceListLoadDone} from '@/composables/useResourceList'
@@ -15,11 +15,17 @@ export type TipListRecord = Schema['Tip']['type'] & {
 export type TipListFilterRef = Ref<Record<string, any>> | ComputedRef<Record<string, any>>
 export type TipListLoadDone = ResourceListLoadDone
 
+export interface UseTipListOptions {
+    /** Whether to restrict results to published tips (default: true). Set to false while viewing
+     * the "My Tips" quick filter so the owner's drafts appear alongside their published tips. */
+    restrictToPublished?: MaybeRefOrGetter<boolean>
+}
+
 /**
  * Infinite-scroll tip list state.
  * Watches external filter payload and resets pagination whenever the payload changes.
  */
-export function useTipList(filterPayload: TipListFilterRef): {
+export function useTipList(filterPayload: TipListFilterRef, options: UseTipListOptions = {}): {
     tips: Ref<TipListRecord[]>
     nextToken: Ref<string | null>
     initialLoading: Ref<boolean>
@@ -43,11 +49,13 @@ export function useTipList(filterPayload: TipListFilterRef): {
         filterPayload,
         pageSize: 12,
         fetchPage: async ({limit, nextToken}) => {
+            const restrictToPublished = toValue(options.restrictToPublished) ?? true
+
             const result = await client.models.Tip.list({
                 limit,
                 nextToken: nextToken ?? undefined,
                 filter: {
-                    published: {eq: true},
+                    ...(restrictToPublished ? {published: {eq: true}} : {}),
                     ...unref(filterPayload),
                 } as any,
             })
