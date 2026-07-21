@@ -66,13 +66,13 @@ onMounted(async () => {
       <v-card-text class="pa-6">
         <div class="d-flex align-center ga-2 mb-4">
           <v-icon color="success">mdi:comment-outline</v-icon>
-          <span class="text-h6 font-weight-bold">{{ t('home.dashboard.recentComments') }}</span>
+        <v-card-title class="pa-0 text-title-large font-weight-bold">{{ t('home.dashboard.recentComments') }}</v-card-title>
         </div>
         <template v-if="loading">
           <v-skeleton-loader v-for="i in 3" :key="`cs-${i}`" class="mb-3" type="list-item-two-line"/>
         </template>
         <template v-else-if="items.length">
-          <v-list class="bg-transparent pa-0">
+          <v-list class="dashboard-list bg-transparent pa-0" role="presentation">
             <v-list-item
                 v-for="comment in items"
                 :key="comment.id"
@@ -84,12 +84,12 @@ onMounted(async () => {
                 <v-icon color="success" size="20">mdi:comment</v-icon>
               </template>
               <template #title>
-                <span class="text-body-2">
+                <span class="text-body-medium">
                   {{ comment.content ? comment.content.slice(0, 80) + (comment.content.length > 80 ? '…' : '') : '' }}
                 </span>
               </template>
               <template v-if="contextMap[comment.id]" #subtitle>
-                <span class="text-caption text-medium-emphasis">
+                <span class="text-body-small text-medium-emphasis">
                   {{ t('home.dashboard.commentOn') }}
                   <span class="text-primary font-weight-medium">{{ contextMap[comment.id].title }}</span>
                 </span>
@@ -97,9 +97,19 @@ onMounted(async () => {
             </v-list-item>
           </v-list>
         </template>
-        <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('home.dashboard.noComments') }}</p>
+        <p v-else class="text-body-medium text-medium-emphasis font-italic">{{ t('home.dashboard.noComments') }}</p>
       </v-card-text>
     </v-card>
     </v-col>
   </Can>
 </template>
+
+<style scoped>
+.dashboard-list :deep(.v-list-item__prepend) {
+  display: flex;
+  inline-size: 1.75rem;
+  justify-content: center;
+  margin-inline-end: 0.75rem;
+  min-inline-size: 1.75rem;
+}
+</style>

@@ -98,12 +98,14 @@ onMounted(async () => {
             @complete="onWizardComplete"
         />
         <div class="text-center mt-4">
-          <a
-              class="text-caption text-medium-emphasis cursor-pointer"
-              @click.prevent="skipWizardExternal"
+          <v-btn
+              class="text-body-small text-medium-emphasis px-0"
+              density="comfortable"
+              variant="text"
+              @click="skipWizardExternal"
           >
             {{ t('tips.wizard.skipWizard') }} →
-          </a>
+          </v-btn>
         </div>
       </v-col>
       <v-col class="d-none d-lg-flex align-end justify-center pa-0" cols="4">
@@ -161,4 +163,3 @@ onMounted(async () => {
   object-position: bottom center;
 }
 </style>
-

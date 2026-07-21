@@ -137,8 +137,8 @@ onMounted(loadData)
     <AppBreadcrumbs :items="breadcrumbs" class="mb-4"/>
 
     <div class="mb-6">
-      <h1 class="text-h4 font-weight-bold mb-2">{{ t('admin.materials.title') }}</h1>
-      <p class="text-body-1 text-medium-emphasis">{{ t('admin.materials.description') }}</p>
+      <h1 class="text-headline-medium font-weight-bold mb-2">{{ t('admin.materials.title') }}</h1>
+      <p class="text-body-large text-medium-emphasis">{{ t('admin.materials.description') }}</p>
     </div>
 
     <v-card class="glass-card mb-6" elevation="0">
@@ -180,7 +180,7 @@ onMounted(loadData)
     <v-card v-if="unmappedMaterials.length > 0" class="glass-card mb-6" elevation="0">
       <v-card-title>{{ t('admin.materials.unmapped') }}</v-card-title>
       <v-card-text>
-        <p class="text-body-2 text-medium-emphasis mb-3">{{ t('admin.materials.unmappedDescription') }}</p>
+        <p class="text-body-medium text-medium-emphasis mb-3">{{ t('admin.materials.unmappedDescription') }}</p>
         <div class="d-flex flex-wrap ga-2">
           <v-chip
               v-for="material in unmappedMaterials"

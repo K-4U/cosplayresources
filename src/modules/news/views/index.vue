@@ -5,72 +5,147 @@ import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import {useData} from '@/composables/useData'
+import {useResourceList} from '@/composables/useResourceList'
 import NewsListItem from '@/modules/news/components/NewsListItem.vue'
+
+type NewsSortKey = 'newest' | 'oldest'
 
 const {t} = useI18n()
 const client = useData()
 
-const items = ref<Schema['NewsItem']['type'][]>([])
 const commentCounts = ref<Record<string, number>>({})
-const loading = ref(true)
+const sortBy = ref<NewsSortKey>('newest')
 
 const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},
   {title: t('news.breadcrumb'), disabled: true},
 ]
 
-const sortedItems = computed(() => [...items.value].sort((a, b) =>
-    new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-))
+const sortOptions = computed(() => [
+  {title: t('news.sortNewest'), value: 'newest'},
+  {title: t('news.sortOldest'), value: 'oldest'},
+])
 
-async function loadNews() {
-  loading.value = true
-  try {
-    const [{data: newsData}, {data: commentData}] = await Promise.all([
-      client.models.NewsItem.list({limit: 1000, filter: {published: {eq: true}}}),
-      client.models.Comment.list(),
-    ])
-    items.value = newsData
-    const counts: Record<string, number> = {}
-    for (const c of commentData) {
-      if (c.newsItemId) counts[c.newsItemId] = (counts[c.newsItemId] ?? 0) + 1
+const {
+  items,
+  initialLoading,
+  loadError,
+  hasLoadedOnce,
+  listKey,
+  loadMore,
+} = useResourceList<Schema['NewsItem']['type']>({
+  filterPayload: computed(() => ({sortBy: sortBy.value})),
+  pageSize: 24,
+  fetchPage: async ({limit, nextToken}) => {
+    const result: { data?: Schema['NewsItem']['type'][]; nextToken?: string | null } = await (client.models.NewsItem as any).list({
+      limit,
+      nextToken: nextToken ?? undefined,
+      filter: {published: {eq: true}},
+      sortDirection: sortBy.value === 'oldest' ? 'ASC' : 'DESC',
+    })
+
+    return {
+      data: (result.data ?? []) as Schema['NewsItem']['type'][],
+      nextToken: result.nextToken ?? null,
     }
+  },
+})
+
+const displayedItems = computed(() => [...items.value].sort((left, right) => {
+  const leftDate = new Date(left.createdAt).getTime()
+  const rightDate = new Date(right.createdAt).getTime()
+  return sortBy.value === 'oldest' ? leftDate - rightDate : rightDate - leftDate
+}))
+
+async function loadCommentCounts() {
+  try {
+    const counts: Record<string, number> = {}
+    let nextToken: string | null | undefined = undefined
+
+    do {
+      const result: { data?: Schema['Comment']['type'][]; nextToken?: string | null } = await (client.models.Comment as any).list({
+        limit: 200,
+        nextToken,
+      })
+
+      for (const comment of result.data ?? []) {
+        if (comment.newsItemId) {
+          counts[comment.newsItemId] = (counts[comment.newsItemId] ?? 0) + 1
+        }
+      }
+
+      nextToken = result.nextToken
+    } while (nextToken)
+
     commentCounts.value = counts
   } catch (error) {
-    console.error('Failed to load news:', error)
-  } finally {
-    loading.value = false
+    console.error('Failed to load news comment counts:', error)
   }
 }
 
-onMounted(loadNews)
+onMounted(() => {
+  void loadCommentCounts()
+})
 </script>
 
 <template>
   <v-container class="py-4" fluid>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <h1 class="text-h3 font-weight-black mb-6">{{ t('news.title') }}</h1>
-
-    <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
-      <v-progress-circular :size="48" color="primary" indeterminate/>
+    <div class="d-flex align-center mb-6 flex-wrap ga-3">
+      <h1 class="text-display-small font-weight-black">{{ t('news.title') }}</h1>
+      <v-spacer/>
+      <v-select
+          v-model="sortBy"
+          :items="sortOptions"
+          :label="t('news.sortBy')"
+          density="compact"
+          hide-details
+          rounded="lg"
+          style="min-width: 180px"
+          variant="outlined"
+      />
     </div>
 
-    <template v-else-if="sortedItems.length > 0">
+    <template v-if="initialLoading">
       <div class="d-flex flex-column ga-4">
-        <NewsListItem
-            v-for="item in sortedItems"
-            :key="item.id"
-            :comment-count="commentCounts[item.id] ?? 0"
-            :item="item"
-        />
+        <v-skeleton-loader v-for="index in 4" :key="`news-skeleton-${index}`" type="list-item-two-line"/>
       </div>
     </template>
 
+    <v-alert v-else-if="loadError && displayedItems.length === 0" type="error" variant="tonal">
+      {{ t('news.loadFailed') }}
+    </v-alert>
+
     <v-empty-state
-        v-else
-        :title="t('news.noNews')"
-        icon="mdi:newspaper-variant-outline"
+      v-else-if="hasLoadedOnce && displayedItems.length === 0"
+      :title="t('news.noNews')"
+      icon="mdi:newspaper-variant-outline"
     />
+
+    <v-infinite-scroll v-else :key="listKey" :items="displayedItems" :onLoad="loadMore" empty-text="">
+      <template #default>
+        <div class="d-flex flex-column ga-4">
+          <NewsListItem
+              v-for="item in displayedItems"
+              :key="item.id"
+              :comment-count="commentCounts[item.id] ?? 0"
+              :item="item"
+          />
+        </div>
+      </template>
+
+      <template #loading>
+        <div class="d-flex flex-column ga-4">
+          <v-skeleton-loader v-for="index in 3" :key="`news-loading-${index}`" type="list-item-two-line"/>
+        </div>
+      </template>
+
+      <template #error>
+        <v-alert class="mt-4" type="error" variant="tonal">
+          {{ t('news.loadFailed') }}
+        </v-alert>
+      </template>
+    </v-infinite-scroll>
   </v-container>
 </template>

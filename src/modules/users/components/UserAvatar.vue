@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {useGroupCache} from '@/composables/useGroupCache'
 import {getAssetUrl} from '../../../utils/assetUrl'
@@ -10,8 +11,10 @@ const props = defineProps<{
   /** Direct image URL override (e.g. upload preview). Skips profile fetch when set. */
   src?: string | null
   size?: number | string
+  alt?: string
 }>()
 
+const {t} = useI18n()
 const {profile} = useProfileCache(() => props.userId)
 const {getRole} = useGroupCache()
 
@@ -39,6 +42,18 @@ const resolvedSrc = computed(() => {
   return getAssetUrl(profile.value?.profilePic) || null
 })
 
+const imageAlt = computed(() => {
+  const explicitAlt = props.alt?.trim()
+  if (explicitAlt) return explicitAlt
+
+  const displayName = (profile.value?.nickname || profile.value?.username || '').trim()
+  if (displayName) {
+    return t('common.userAvatarFor', {name: displayName})
+  }
+
+  return t('common.userAvatar')
+})
+
 const badgeColor = computed(() => {
   if (role.value === 'admin') return '#ea580c'
   if (role.value === 'moderator') return '#7c3aed'
@@ -63,12 +78,12 @@ const badgeIcon = computed(() => {
       offset-y="2"
   >
     <v-avatar :color="color" :size="size ?? 40">
-      <v-img v-if="resolvedSrc" :src="resolvedSrc" cover/>
+      <v-img v-if="resolvedSrc" :alt="imageAlt" :src="resolvedSrc" cover/>
       <span v-else class="font-weight-bold text-white" style="font-size: 0.8em;">{{ initials }}</span>
     </v-avatar>
   </v-badge>
   <v-avatar v-else :color="color" :size="size ?? 40">
-    <v-img v-if="resolvedSrc" :src="resolvedSrc" cover/>
+    <v-img v-if="resolvedSrc" :alt="imageAlt" :src="resolvedSrc" cover/>
     <span v-else class="font-weight-bold text-white" style="font-size: 0.8em;">{{ initials }}</span>
   </v-avatar>
 </template>

@@ -49,8 +49,8 @@ function updateOtherText(value: string) {
 
 <template>
   <div>
-    <div class="text-caption text-medium-emphasis mb-2">{{ t('tips.fieldSafetyWarnings') }}</div>
-    <v-row dense>
+    <div class="text-body-small text-medium-emphasis mb-2">{{ t('tips.fieldSafetyWarnings') }}</div>
+    <v-row density="comfortable">
       <v-col v-for="preset in presets" :key="preset.value" cols="12" md="6">
         <v-sheet class="d-flex align-center px-4 py-3 rounded-lg glass-row" elevation="0">
           <v-icon
@@ -59,7 +59,7 @@ function updateOtherText(value: string) {
               size="24"
           >{{ preset.icon }}
           </v-icon>
-          <span class="text-body-2 flex-grow-1">{{ preset.label }}</span>
+          <span class="text-body-medium flex-grow-1">{{ preset.label }}</span>
           <v-switch
               :model-value="modelValue.includes(preset.value)"
               color="warning"
@@ -79,7 +79,7 @@ function updateOtherText(value: string) {
                 size="24"
             >mdi:dots-horizontal-circle-outline
             </v-icon>
-            <span class="text-body-2 flex-grow-1">{{ t('common.other') }}</span>
+            <span class="text-body-medium flex-grow-1">{{ t('common.other') }}</span>
             <v-switch
                 :model-value="otherChecked"
                 color="warning"

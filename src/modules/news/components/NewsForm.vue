@@ -69,9 +69,10 @@ function handleSubmit() {
     />
 
     <div>
-      <div class="text-caption text-medium-emphasis mb-1 ml-1">{{ t('news.fieldContent') }}</div>
+      <div class="text-body-small text-medium-emphasis mb-1 ml-1">{{ t('news.fieldContent') }}</div>
       <MarkdownEditor
           v-model="content"
+          :aria-label="t('news.fieldContent')"
           :disabled="loading"
           :placeholder="t('news.fieldContent')"
       />

@@ -72,7 +72,7 @@ onMounted(async () => {
     <v-card-text class="pa-6">
       <div class="d-flex align-center ga-2 mb-4">
         <v-icon color="success">mdi:comment-outline</v-icon>
-        <span class="text-h6 font-weight-bold">{{ t('publicProfile.tabs.comments') }}</span>
+        <span class="text-title-large font-weight-bold">{{ t('publicProfile.tabs.comments') }}</span>
         <v-chip v-if="!loading" color="success" size="small" variant="tonal">{{ items.length }}</v-chip>
       </div>
 
@@ -84,7 +84,7 @@ onMounted(async () => {
                 :to="contextMap[comment.id]?.route"
                 class="mb-3" rounded="xl" variant="tonal">
           <v-card-text class="pb-2">
-            <div v-if="contextMap[comment.id]" class="text-caption text-medium-emphasis mb-1">
+            <div v-if="contextMap[comment.id]" class="text-body-small text-medium-emphasis mb-1">
               {{ t('publicProfile.commentOn') }}
               <router-link :to="contextMap[comment.id].route"
                            class="text-primary text-decoration-none font-weight-medium"
@@ -92,7 +92,7 @@ onMounted(async () => {
                 {{ contextMap[comment.id].title }}
               </router-link>
             </div>
-            <div class="text-body-2">{{ truncate(comment.content, 200) }}</div>
+            <div class="text-body-medium">{{ truncate(comment.content, 200) }}</div>
           </v-card-text>
         </v-card>
       </template>

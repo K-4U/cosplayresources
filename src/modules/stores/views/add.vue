@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePage({meta: {action: 'create', subject: 'Store'}})
-import {onMounted, ref, watch} from 'vue'
+import {nextTick, onMounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
@@ -49,6 +49,7 @@ const urlError = ref('')
 const urlUnreachable = ref(false)
 const submitError = ref('')
 const tagError = ref('')
+const urlField = ref<{ focus?: () => void } | null>(null)
 
 watch(url, () => {
   urlUnreachable.value = false
@@ -60,6 +61,12 @@ watch(selectedTagIds, (value) => {
     tagError.value = ''
   }
 })
+
+watch(step, async (value) => {
+  if (value !== 1) return
+  await nextTick()
+  urlField.value?.focus?.()
+}, {immediate: true})
 
 async function fetchTags() {
   try {
@@ -191,7 +198,7 @@ onMounted(fetchTags)
     <v-row align="stretch">
       <v-col cols="12" lg="8">
         <v-card class="glass-card" elevation="0">
-          <v-card-title class="text-h4 pa-6 pb-2">{{ t('stores.addTitle') }}</v-card-title>
+          <v-card-title class="text-headline-medium pa-6 pb-2">{{ t('stores.addTitle') }}</v-card-title>
 
           <v-stepper v-model="step" class="bg-transparent" elevation="0" flat>
             <v-stepper-header>
@@ -213,14 +220,14 @@ onMounted(fetchTags)
             <v-stepper-window>
               <v-stepper-window-item :value="1">
                 <div class="pa-4 pa-md-6">
-                  <p class="text-body-2 text-medium-emphasis mb-6">
+                  <p class="text-body-medium text-medium-emphasis mb-6">
                     {{ t('stores.stepUrlHint') }}
                   </p>
                   <v-text-field
+                      ref="urlField"
                       v-model="url"
                       :error-messages="urlError"
                       :label="t('stores.fieldUrl')"
-                      autofocus
                       clearable
                       :placeholder="t('stores.urlPlaceholder')"
                       prepend-inner-icon="mdi:web"
@@ -261,7 +268,7 @@ onMounted(fetchTags)
                         @error="($event.target as HTMLImageElement).style.display = 'none'"
                     />
                     <v-icon v-else color="primary" size="18">mdi:web</v-icon>
-                    <span class="text-body-2 text-medium-emphasis text-truncate">{{ url }}</span>
+                    <span class="text-body-medium text-medium-emphasis text-truncate">{{ url }}</span>
                     <v-btn
                         :title="t('stores.changeUrl')"
                         color="medium-emphasis"
@@ -291,7 +298,7 @@ onMounted(fetchTags)
                   />
 
                   <v-divider class="mb-4"/>
-                  <div class="text-caption text-medium-emphasis font-weight-medium mb-3">{{ t('stores.fieldLogistics') }}</div>
+                  <div class="text-body-small text-medium-emphasis font-weight-medium mb-3">{{ t('stores.fieldLogistics') }}</div>
                   <StoreOptionChipGroup
                       v-model="priceRange"
                       :label="t('stores.filterPriceRangeHeading')"
@@ -314,9 +321,10 @@ onMounted(fetchTags)
                   <v-divider class="mb-4"/>
 
                   <div class="mb-4">
-                    <div class="text-caption text-medium-emphasis mb-1 ml-1">{{ t('stores.fieldDescription') }}</div>
+                    <div class="text-body-small text-medium-emphasis mb-1 ml-1">{{ t('stores.fieldDescription') }}</div>
                     <MarkdownEditor
                         v-model="description"
+                        :aria-label="t('stores.fieldDescription')"
                         :disabled="submitLoading"
                         :placeholder="t('stores.fieldDescriptionHint')"
                     />

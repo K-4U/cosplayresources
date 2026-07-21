@@ -199,7 +199,7 @@ onMounted(() => {
 <template>
   <Can :I="permission.action" :a="permission.subject">
   <v-card class="glass-card" elevation="0">
-    <v-card-title class="pa-6 pb-4 text-h6 font-weight-bold">
+    <v-card-title class="pa-6 pb-4 text-title-large font-weight-bold">
       {{ t('comments.title') }} ({{ totalComments }})
     </v-card-title>
     <v-card-text class="pa-6 pt-0">
@@ -217,7 +217,7 @@ onMounted(() => {
           />
         </slot>
       </template>
-      <div v-else class="text-medium-emphasis text-body-2 mb-6">
+      <div v-else class="text-medium-emphasis text-body-medium mb-6">
         <router-link class="text-primary font-weight-bold text-decoration-none" to="/login">
           {{ t('auth.loginToComment') }}
         </router-link>

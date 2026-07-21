@@ -177,7 +177,7 @@ onMounted(loadData)
 <template>
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
-    <h1 class="text-h4 mb-6">{{ t('admin.tipTags.title') }}</h1>
+    <h1 class="text-headline-medium mb-6">{{ t('admin.tipTags.title') }}</h1>
 
     <v-card :loading="loading" class="tactile-card" elevation="0" max-width="900">
       <v-card-title class="pa-4">{{ t('admin.tipTags.title') }}</v-card-title>
@@ -219,7 +219,7 @@ onMounted(loadData)
               </template>
               <v-color-picker v-model="newTagColor" :modes="['hex']" mode="hex"/>
             </v-menu>
-            <span class="text-caption text-medium-emphasis text-uppercase">{{ newTagColor }}</span>
+            <span class="text-body-small text-medium-emphasis text-uppercase">{{ newTagColor }}</span>
           </v-col>
           <v-col class="ml-sm-auto" cols="12" sm="auto">
             <v-btn color="primary" @click="addTag">
@@ -236,7 +236,7 @@ onMounted(loadData)
                   {{ tag.name }}
                 </v-chip>
               </template>
-              <v-list-item-subtitle class="text-caption">
+              <v-list-item-subtitle class="text-body-small">
                 {{ tag.slug }} · {{ categoryNameFor(tag.categoryId) }}
               </v-list-item-subtitle>
               <template #append>
@@ -289,7 +289,7 @@ onMounted(loadData)
                     </template>
                     <v-color-picker v-model="editColor" :modes="['hex']" mode="hex"/>
                   </v-menu>
-                  <span class="text-caption text-medium-emphasis text-uppercase">{{ editColor }}</span>
+                  <span class="text-body-small text-medium-emphasis text-uppercase">{{ editColor }}</span>
                 </v-col>
                 <v-col class="ml-auto d-flex ga-1" cols="auto">
                   <v-btn color="success" icon="mdi:check" size="small" variant="tonal" @click="saveEdit(tag)"/>

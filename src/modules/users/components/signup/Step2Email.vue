@@ -48,8 +48,8 @@ const hint = computed(() => {
   <div>
     <div class="mb-6 text-center">
       <v-icon class="mb-4" color="primary" icon="mdi:email-outline" size="56"/>
-      <div class="text-h5 font-weight-bold">{{ t('auth.signup.step2Title') }}</div>
-      <div class="text-body-2 text-medium-emphasis mt-1">{{ t('auth.signup.step2Subtitle') }}</div>
+      <div class="text-headline-small font-weight-bold">{{ t('auth.signup.step2Title') }}</div>
+      <div class="text-body-medium text-medium-emphasis mt-1">{{ t('auth.signup.step2Subtitle') }}</div>
     </div>
 
     <v-text-field
@@ -81,4 +81,3 @@ const hint = computed(() => {
     />
   </div>
 </template>
-

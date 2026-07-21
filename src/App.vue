@@ -2,7 +2,7 @@
 import {computed, onMounted, ref, watch} from 'vue'
 import {useDisplay, useTheme} from 'vuetify'
 import {useI18n} from 'vue-i18n'
-import {useRouter} from 'vue-router'
+import {useRoute, useRouter} from 'vue-router'
 import {useAuth} from './modules/users/composables/useAuth'
 import UserMenu from './modules/users/components/UserMenu.vue'
 import MaintenancePage from './components/feedback/MaintenancePage.vue'
@@ -18,13 +18,23 @@ const isMaintenance = import.meta.env.VITE_MAINTENANCE_MODE === 'true'
 const {t} = useI18n()
 const {user, isAdmin, signupResume, loading, checkStatus} = useAuth()
 const theme = useTheme()
-const {mobile} = useDisplay()
+const {mobile, width} = useDisplay()
 const settings = useSettingsStore()
 const routerLoading = useRouterLoadingStore()
 const router = useRouter()
+const route = useRoute()
 
 const drawerRail = ref(true)
 const mobileDrawerOpen = ref(false)
+const showAppChrome = computed(() => !route.meta.hideAppChrome)
+const showCompactAppTitle = computed(() => width.value < 600)
+const isDrawerRailCollapsed = computed(() => drawerRail.value && !mobile.value)
+const railToggleLabel = computed(() =>
+    drawerRail.value ? t('common.expandNavigation') : t('common.collapseNavigation')
+)
+const mobileNavToggleLabel = computed(() =>
+    mobileDrawerOpen.value ? t('common.closeNavigationMenu') : t('common.openNavigationMenu')
+)
 
 const appTitleParts = computed(() => {
   const [primary, ...rest] = t('common.appTitle').split(' ')
@@ -45,9 +55,16 @@ function toggleNav() {
   }
 }
 
+function isNavItemCurrent(to: string) {
+  if (to === '/') return route.path === '/'
+  return route.path === to || route.path.startsWith(`${to}/`)
+}
+
 // Sync Vuetify theme whenever settings.isDark changes
 watch(() => settings.isDark, (val) => {
-  theme.global.name.value = val ? 'dark' : 'light'
+  theme.change(val ? 'dark' : 'light')
+  document.documentElement.classList.toggle('theme-dark', val)
+  document.body.classList.toggle('theme-dark', val)
 }, {immediate: true})
 
 let authInitialized = false
@@ -100,6 +117,7 @@ onMounted(async () => {
       <div v-else class="app-shell paper-grain">
         <!-- Overlay navigation drawer -->
         <v-navigation-drawer
+            v-if="showAppChrome"
             :model-value="mobile ? mobileDrawerOpen : true"
             :rail="!mobile && drawerRail"
             :temporary="mobile"
@@ -113,6 +131,7 @@ onMounted(async () => {
               class="d-flex px-2 pt-2"
           >
             <v-btn
+                :aria-label="railToggleLabel"
                 :icon="drawerRail ? 'mdi:chevron-right' : 'mdi:chevron-left'"
                 variant="text"
                 @click="drawerRail = !drawerRail"
@@ -120,76 +139,89 @@ onMounted(async () => {
           </div>
           <template v-if="!drawerRail || mobile">
             <div class="px-4 pt-6 pb-2">
-              <div class="text-h6 font-weight-black">
+              <div class="text-title-large font-weight-black">
                 <span class="text-primary">{{ appTitleParts.primary }}</span> {{ appTitleParts.rest }}
               </div>
-              <div class="text-caption text-medium-emphasis mt-1">{{ t('common.navigation') }}</div>
+              <div class="text-body-small text-medium-emphasis mt-1">{{ t('common.navigation') }}</div>
             </div>
             <v-divider class="my-3 mx-4"></v-divider>
           </template>
-          <v-list class="px-2" density="compact" nav>
-            <v-tooltip :disabled="!drawerRail || mobile" :text="$t('common.home')" location="end">
-              <template #activator="{ props }">
-                <v-list-item
-                    :title="$t('common.home')"
-                    class="mb-1"
-                    color="primary"
-                    prepend-icon="mdi:home"
-                    rounded="lg"
-                    to="/"
-                    v-bind="props"
-                    value="home"
-                ></v-list-item>
-              </template>
-            </v-tooltip>
-            <v-tooltip
-                v-for="item in navItems"
-                :key="item.to"
-                :disabled="!drawerRail || mobile"
-                :text="$t(item.i18nKey)"
-                location="end"
-            >
-              <template #activator="{ props }">
-                <v-list-item
-                    :prepend-icon="item.icon"
-                    :title="$t(item.i18nKey)"
-                    :to="item.to"
-                    :value="item.to"
-                    class="mb-1"
-                    color="primary"
-                    rounded="lg"
-                    v-bind="props"
-                ></v-list-item>
-              </template>
-            </v-tooltip>
-          <template v-if="isAdmin">
-            <v-divider class="my-3"></v-divider>
-            <v-tooltip :disabled="!drawerRail || mobile" :text="$t('common.admin')" location="end">
-              <template #activator="{ props }">
-                <v-list-item
-                    :title="$t('common.admin')"
-                    color="warning"
-                    prepend-icon="mdi:shield-account"
-                    rounded="lg"
-                    to="/admin"
-                    v-bind="props"
-                    value="admin"
-                ></v-list-item>
-              </template>
-            </v-tooltip>
-          </template>
-        </v-list>
+         <nav :aria-label="t('common.navigation')" class="px-2">
+           <v-list density="compact" nav role="presentation">
+             <v-tooltip :disabled="!drawerRail || mobile" :text="$t('common.home')" location="end">
+               <template #activator="{ props }">
+                 <v-list-item
+                     :aria-current="isNavItemCurrent('/') ? 'page' : undefined"
+                     :title="$t('common.home')"
+                     :class="['mb-1 mx-2', {'kraft-nav-rail-item': isDrawerRailCollapsed}]"
+                     color="primary"
+                     prepend-icon="mdi:home"
+                     rounded="pill"
+                     to="/"
+                     v-bind="props"
+                 ></v-list-item>
+               </template>
+             </v-tooltip>
+             <v-tooltip
+                 v-for="item in navItems"
+                 :key="item.to"
+                 :disabled="!drawerRail || mobile"
+                 :text="$t(item.i18nKey)"
+                 location="end"
+             >
+               <template #activator="{ props }">
+                 <v-list-item
+                     :aria-current="isNavItemCurrent(item.to) ? 'page' : undefined"
+                     :prepend-icon="item.icon"
+                     :title="$t(item.i18nKey)"
+                     :to="item.to"
+                     :class="['mb-1 mx-2', {'kraft-nav-rail-item': isDrawerRailCollapsed}]"
+                     color="primary"
+                     rounded="pill"
+                     v-bind="props"
+                 ></v-list-item>
+               </template>
+             </v-tooltip>
+             <template v-if="isAdmin">
+               <v-divider class="my-3"></v-divider>
+               <v-tooltip :disabled="!drawerRail || mobile" :text="$t('common.admin')" location="end">
+                 <template #activator="{ props }">
+                   <v-list-item
+                       :aria-current="isNavItemCurrent('/admin') ? 'page' : undefined"
+                       :title="$t('common.admin')"
+                       :class="['mx-2', {'kraft-nav-rail-item': isDrawerRailCollapsed}]"
+                       color="warning"
+                       prepend-icon="mdi:shield-account"
+                       rounded="pill"
+                       to="/admin"
+                       v-bind="props"
+                   ></v-list-item>
+                 </template>
+               </v-tooltip>
+             </template>
+           </v-list>
+         </nav>
       </v-navigation-drawer>
 
-        <!-- App bar -->
-        <v-app-bar :height="64" class="kraft-app-bar" elevation="0">
-          <v-app-bar-nav-icon class="ml-1" @click="toggleNav"></v-app-bar-nav-icon>
+       <!-- App bar -->
+       <v-app-bar v-if="showAppChrome" :height="64" class="kraft-app-bar" elevation="0">
+         <v-app-bar-nav-icon
+             v-if="mobile"
+             :aria-label="mobileNavToggleLabel"
+             class="ml-1"
+             @click="toggleNav"
+         ></v-app-bar-nav-icon>
 
-          <v-app-bar-title>
-            <router-link class="app-title-link" to="/">
-              <span class="text-primary font-weight-black">{{ appTitleParts.primary }}</span>
-              <span class="font-weight-bold"> {{ appTitleParts.rest }}</span>
-            </router-link>
+         <v-app-bar-title>
+           <router-link class="app-title-link" to="/">
+             <template v-if="showCompactAppTitle">
+               <span class="text-primary font-weight-black">CR</span>
+             </template>
+             <template v-else>
+               <span class="text-primary font-weight-black">{{ appTitleParts.primary }}</span>
+               <span class="font-weight-bold"> {{ appTitleParts.rest }}</span>
+             </template>
+           </router-link>
         </v-app-bar-title>
 
         <v-spacer></v-spacer>
@@ -232,11 +264,9 @@ onMounted(async () => {
 </template>
 
 <style>
-html, body, #app {
+#app {
   width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
+  min-height: 100%;
 }
 
 .app-shell {
@@ -247,8 +277,25 @@ html, body, #app {
 }
 
 .app-title-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
   text-decoration: none;
   color: inherit;
+  white-space: nowrap;
 }
 
+.kraft-nav .kraft-nav-rail-item {
+  padding-inline: 0 !important;
+  grid-template-columns: minmax(0, 1fr) 0 0;
+}
+
+.kraft-nav .kraft-nav-rail-item .v-list-item__prepend {
+  width: 100%;
+  justify-content: center;
+}
+
+.kraft-nav .kraft-nav-rail-item .v-list-item__prepend > .v-list-item__spacer {
+  width: 0 !important;
+}
 </style>

@@ -25,7 +25,7 @@ const open = ref(false);
     </template>
 
     <v-card class="glass-card" elevation="0" rounded="xl">
-      <v-card-text class="pa-6 text-body-1">
+      <v-card-text class="pa-6 text-body-large">
         {{ message }}
       </v-card-text>
       <v-card-actions class="pa-4 pt-0 ga-2">

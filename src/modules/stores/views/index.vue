@@ -3,6 +3,7 @@ definePage({meta: {action: 'read', subject: 'Store'}})
 import {computed, onMounted, ref, watch} from 'vue'
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
+import {useDisplay} from 'vuetify'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import FilterableResourceLayout from '@/components/filters/FilterableResourceLayout.vue'
 import {combineFacetChips, facetConfigsToDefinitions} from '@/composables/filterFacets'
@@ -14,9 +15,9 @@ import {useStoreFilters} from '@/modules/stores/composables/useStoreFilters'
 import {useStoreList, type StoreListRecord} from '@/modules/stores/composables/useStoreList'
 import {useStoreTagCategories} from '@/modules/stores/composables/useStoreTagCategories'
 import {useAuth} from '@/modules/users/composables/useAuth'
-import {useSettingsStore, type ViewMode} from '@/stores/settings'
+import {useSettingsStore, type StoresSortKey, type ViewMode} from '@/stores/settings'
 
-type SortKey = 'default' | 'name-asc' | 'name-desc' | 'votes-desc' | 'votes-asc'
+type SortKey = StoresSortKey
 type StoreFavouriteRecord = Schema['StoreFavourite']['type']
 type StoreTagLookup = Map<string, {name: string; color?: string | null}>
 
@@ -28,12 +29,16 @@ const EMPTY_STATE_ICON = 'mdi:store-off'
 const {t} = useI18n()
 const client = useData()
 const {user} = useAuth()
+const {smAndUp} = useDisplay()
 const settings = useSettingsStore()
 
 const favouriteIds = ref<Set<string>>(new Set())
 const voteCounts = ref<Record<string, number>>({})
 const commentCounts = ref<Record<string, number>>({})
-const sortBy = ref<SortKey>('default')
+const sortBy = computed({
+  get: () => settings.storesSortBy,
+  set: (value: SortKey) => { settings.storesSortBy = value },
+})
 
 const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},
@@ -100,6 +105,7 @@ const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('
 function sortStores(items: StoreListRecord[]) {
   const sorted = [...items]
 
+  if (sortBy.value === 'default') return sorted.sort((left, right) => (right.createdAt ?? '').localeCompare(left.createdAt ?? ''))
   if (sortBy.value === 'name-asc') return sorted.sort((left, right) => (left.name ?? '').localeCompare(right.name ?? ''))
   if (sortBy.value === 'name-desc') return sorted.sort((left, right) => (right.name ?? '').localeCompare(left.name ?? ''))
   if (sortBy.value === 'votes-desc') return sorted.sort((left, right) => (voteCounts.value[right.id] ?? 0) - (voteCounts.value[left.id] ?? 0))
@@ -211,14 +217,25 @@ onMounted(() => {
       @update:view-mode="updateViewMode"
     >
       <template #toolbar-extra>
+        <v-btn
+            v-if="user && smAndUp"
+            color="primary"
+            prepend-icon="mdi:plus"
+            to="/stores/add"
+            variant="elevated"
+        >
+          {{ t('stores.addStore') }}
+        </v-btn>
+        <v-spacer/>
         <v-select
-          v-model="sortBy"
-          :items="sortOptions"
-          density="compact"
-          hide-details
-          rounded="lg"
-          style="min-width: 160px"
-          variant="outlined"
+            v-model="sortBy"
+            :aria-label="t('stores.sortBy')"
+            :items="sortOptions"
+            density="compact"
+            hide-details
+            rounded="lg"
+            style="min-width: 160px"
+            variant="outlined"
         />
       </template>
 
@@ -244,7 +261,8 @@ onMounted(() => {
     </FilterableResourceLayout>
 
     <v-btn
-      v-if="user"
+      v-if="user && !smAndUp"
+      :aria-label="t('stores.addStore')"
       color="primary"
       elevation="4"
       icon="mdi:plus"

@@ -129,7 +129,7 @@ onMounted(fetchTags)
 <template>
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
-    <h1 class="text-h4 mb-6">{{ t('admin.tags.title') }}</h1>
+    <h1 class="text-headline-medium mb-6">{{ t('admin.tags.title') }}</h1>
 
     <v-card :loading="loading" class="glass-card" elevation="0" max-width="700">
       <v-card-title class="pa-4">{{ t('admin.content.tags') }}</v-card-title>
@@ -160,7 +160,7 @@ onMounted(fetchTags)
               </template>
               <v-color-picker v-model="newTagColor" :modes="['hex']" mode="hex"/>
             </v-menu>
-            <span class="text-caption text-medium-emphasis text-uppercase">{{ newTagColor }}</span>
+            <span class="text-body-small text-medium-emphasis text-uppercase">{{ newTagColor }}</span>
           </v-col>
           <v-col class="ml-sm-auto" cols="12" sm="auto">
             <v-btn color="primary" @click="addTag">
@@ -179,7 +179,7 @@ onMounted(fetchTags)
                   {{ tag.name }}
                 </v-chip>
               </template>
-              <v-list-item-subtitle class="text-caption">{{ tag.slug }}</v-list-item-subtitle>
+              <v-list-item-subtitle class="text-body-small">{{ tag.slug }}</v-list-item-subtitle>
               <template #append>
                 <v-btn color="primary" icon="mdi:pencil" variant="text" @click="startEdit(tag)"/>
                 <ConfirmDialog :message="t('admin.content.deleteTagConfirm')" @confirm="deleteTag(tag.id)">
@@ -219,7 +219,7 @@ onMounted(fetchTags)
                     </template>
                     <v-color-picker v-model="editColor" :modes="['hex']" mode="hex"/>
                   </v-menu>
-                  <span class="text-caption text-medium-emphasis text-uppercase">{{ editColor }}</span>
+                  <span class="text-body-small text-medium-emphasis text-uppercase">{{ editColor }}</span>
                 </v-col>
                 <v-col class="ml-auto d-flex ga-1" cols="auto">
                   <v-btn color="success" icon="mdi:check" size="small" variant="tonal" @click="saveEdit(tag)"/>

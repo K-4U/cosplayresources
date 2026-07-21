@@ -144,7 +144,7 @@ onMounted(fetchCategories)
 <template>
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
-    <h1 class="text-h4 mb-6">{{ t('admin.tipTagCategories.title') }}</h1>
+    <h1 class="text-headline-medium mb-6">{{ t('admin.tipTagCategories.title') }}</h1>
 
     <v-card :loading="loading" class="tactile-card" elevation="0" max-width="820">
       <v-card-title class="pa-4">{{ t('admin.tipTagCategories.title') }}</v-card-title>
@@ -187,7 +187,7 @@ onMounted(fetchCategories)
                   {{ category.name }}
                 </v-chip>
               </template>
-              <v-list-item-subtitle class="text-caption">
+              <v-list-item-subtitle class="text-body-small">
                 {{ category.slug }} · {{ t('admin.content.sortOrder') }}: {{ category.sortOrder ?? '—' }}
               </v-list-item-subtitle>
               <template #append>

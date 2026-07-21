@@ -44,7 +44,7 @@ onMounted(async () => {
     <v-card-text class="pa-6">
       <div class="d-flex align-center ga-2 mb-4">
         <v-icon color="secondary">mdi:lightbulb-outline</v-icon>
-        <span class="text-h6 font-weight-bold">{{ t('publicProfile.tabs.tips') }}</span>
+        <span class="text-title-large font-weight-bold">{{ t('publicProfile.tabs.tips') }}</span>
         <v-chip v-if="!loading" color="secondary" size="small" variant="tonal">{{ items.length }}</v-chip>
         <v-spacer/>
         <ViewModeToggle v-if="items.length" v-model="settings.tipsViewMode"/>
@@ -57,7 +57,7 @@ onMounted(async () => {
         <v-row v-if="settings.tipsViewMode === 'grid'" dense>
           <v-col v-for="tip in items" :key="tip.id" cols="12" md="4" sm="6">
             <v-card class="h-100" rounded="xl" variant="tonal">
-              <v-card-title class="text-body-1 font-weight-semibold pb-1">{{ tip.title }}</v-card-title>
+              <v-card-title class="text-body-large font-weight-semibold pb-1">{{ tip.title }}</v-card-title>
               <v-card-text class="text-medium-emphasis pt-0">{{ truncate(tip.content, 120) }}</v-card-text>
               <v-card-actions class="px-4 pb-3">
                 <v-btn :to="`/tips/${tip.id}`" color="secondary" size="small" variant="text">
@@ -69,7 +69,7 @@ onMounted(async () => {
         </v-row>
         <template v-else>
           <v-card v-for="tip in items" :key="tip.id" class="mb-3" rounded="xl" variant="tonal">
-            <v-card-title class="text-body-1 font-weight-semibold pb-1">{{ tip.title }}</v-card-title>
+            <v-card-title class="text-body-large font-weight-semibold pb-1">{{ tip.title }}</v-card-title>
             <v-card-text class="text-medium-emphasis pt-0">{{ truncate(tip.content) }}</v-card-text>
             <v-card-actions class="px-4 pb-3">
               <v-btn :to="`/tips/${tip.id}`" color="secondary" size="small" variant="text">

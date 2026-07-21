@@ -99,7 +99,7 @@ onMounted(fetchUsers)
     <AppBreadcrumbs :items="breadcrumbs"/>
     <v-row>
       <v-col cols="12">
-        <h1 class="text-h4 mb-6">{{ t('admin.users.title') }}</h1>
+        <h1 class="text-headline-medium mb-6">{{ t('admin.users.title') }}</h1>
 
         <v-card :loading="loading" class="glass-card" elevation="0">
           <v-table>

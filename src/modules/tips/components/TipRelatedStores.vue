@@ -63,7 +63,7 @@ onMounted(fetchRelatedStores)
 
 <template>
   <v-card v-if="loading || stores.length > 0" class="glass-card" elevation="0">
-    <v-card-title class="d-flex align-center ga-2 pa-4 pb-2 text-body-2 font-weight-bold">
+    <v-card-title class="d-flex align-center ga-2 pa-4 pb-2 text-body-medium font-weight-bold">
       <v-icon color="primary" size="18">mdi:store-outline</v-icon>
       {{ t('tips.relatedStores') }}
     </v-card-title>
@@ -90,8 +90,8 @@ onMounted(fetchRelatedStores)
           <v-icon v-else color="medium-emphasis" size="16">mdi:web</v-icon>
         </template>
 
-        <v-list-item-title class="text-body-2 font-weight-medium">{{ store.name }}</v-list-item-title>
-        <v-list-item-subtitle v-if="store.url" class="text-caption text-primary">
+        <v-list-item-title class="text-body-medium font-weight-medium">{{ store.name }}</v-list-item-title>
+        <v-list-item-subtitle v-if="store.url" class="text-body-small text-primary">
           {{ hostname(store.url) }}
         </v-list-item-subtitle>
 

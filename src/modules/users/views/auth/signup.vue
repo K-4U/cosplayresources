@@ -1,4 +1,10 @@
 <script lang="ts" setup>
+definePage({
+  meta: {
+    hideAppChrome: true,
+  },
+})
+
 import {getCurrentUser, signOut} from 'aws-amplify/auth';
 import {computed, defineAsyncComponent, onMounted} from 'vue';
 import {useI18n} from 'vue-i18n';
@@ -119,10 +125,10 @@ onMounted(async () => {
       <v-col cols="12" lg="8">
         <div style="max-width: 720px; margin: 0 auto;">
           <div class="text-center mb-6">
-            <div class="text-h4 font-weight-black"><span class="text-primary">{{ appTitleParts.primary }}</span>
+            <div class="text-headline-medium font-weight-black"><span class="text-primary">{{ appTitleParts.primary }}</span>
               {{ appTitleParts.rest }}
             </div>
-            <div class="text-body-1 text-medium-emphasis mt-2">{{ t('auth.signup.subtitle') }}</div>
+            <div class="text-body-large text-medium-emphasis mt-2">{{ t('auth.signup.subtitle') }}</div>
           </div>
 
       <v-stepper v-model="step" class="glass-card" elevation="0" flat>
@@ -257,7 +263,7 @@ onMounted(async () => {
         </v-btn>
       </div>
 
-      <div class="text-center mt-6 text-body-2">
+      <div class="text-center mt-6 text-body-medium">
         {{ t('auth.signup.alreadyHaveAccount') }}
         <router-link class="text-primary font-weight-bold text-decoration-none ml-1" to="/login">
           {{ t('auth.signup.signInLink') }}

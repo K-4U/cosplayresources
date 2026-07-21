@@ -14,7 +14,7 @@ defineProps<{
     />
     <div>
       <div class="font-weight-bold">{{ item.text }}</div>
-      <div v-if="item.subtitle" class="text-caption opacity-70 mt-0.5">{{ item.subtitle }}</div>
+      <div v-if="item.subtitle" class="text-body-small opacity-70 mt-0.5">{{ item.subtitle }}</div>
     </div>
   </div>
 </template>

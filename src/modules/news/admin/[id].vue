@@ -93,7 +93,7 @@ onMounted(loadNewsItem)
     <v-row v-else-if="newsItem" justify="center">
       <v-col cols="12" lg="8" md="10">
         <v-card class="glass-card" elevation="0">
-          <v-card-title class="text-h4 pa-6 pb-2">{{ t('news.editBreadcrumb') }}</v-card-title>
+          <v-card-title class="text-headline-medium pa-6 pb-2">{{ t('news.editBreadcrumb') }}</v-card-title>
           <v-card-text class="pa-6 pt-4">
             <NewsForm
                 :initial-content="newsItem.content ?? ''"

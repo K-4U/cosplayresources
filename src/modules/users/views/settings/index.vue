@@ -34,7 +34,6 @@ const themeModeOptions = computed(() => [
 const viewPrefOptions = computed(() => [
   {key: 'tipsViewMode' as const, label: t('common.tips'), icon: 'mdi:lightbulb'},
   {key: 'storesViewMode' as const, label: t('common.stores'), icon: 'mdi:store-outline'},
-  {key: 'newsViewMode' as const, label: t('settings.newsViewMode'), icon: 'mdi:newspaper-variant-outline'},
 ])
 
 function setTheme(value: string) {
@@ -54,11 +53,11 @@ function setLanguage(value: AppLanguage) {
     <AppBreadcrumbs :items="breadcrumbs"/>
     <v-row justify="center">
       <v-col cols="12" lg="6" md="8">
-        <h1 class="text-h4 font-weight-black mb-6">{{ t('settings.title') }}</h1>
+        <h1 class="text-headline-medium font-weight-black mb-6">{{ t('settings.title') }}</h1>
 
         <div class="mb-6">
           <SectionCard :title="t('settings.language')" icon="mdi:translate">
-            <div class="text-subtitle-2 text-medium-emphasis mb-4">{{ t('settings.languageHint') }}</div>
+            <div class="text-title-small text-medium-emphasis mb-4">{{ t('settings.languageHint') }}</div>
             <LanguageSelect
                 :hint="t('language.selectHint')"
                 :model-value="settings.language"
@@ -70,8 +69,8 @@ function setLanguage(value: AppLanguage) {
         <!-- Appearance -->
         <div class="mb-6">
           <SectionCard :title="t('settings.appearance')" icon="mdi:palette">
-            <div class="text-subtitle-2 text-medium-emphasis mb-4">{{ t('settings.themeLabel') }}</div>
-            <v-row>
+            <div class="text-title-small text-medium-emphasis mb-4">{{ t('settings.themeLabel') }}</div>
+            <v-row :aria-label="t('settings.themeLabel')" role="radiogroup">
               <v-col v-for="opt in themeModeOptions" :key="opt.value" cols="12" sm="4">
                 <SelectableOptionCard
                     :icon="opt.icon"
@@ -88,8 +87,8 @@ function setLanguage(value: AppLanguage) {
         <!-- Default Page -->
         <div class="mb-6">
           <SectionCard :title="t('settings.defaultPage')" icon="mdi:home-circle">
-            <div class="text-subtitle-2 text-medium-emphasis mb-4">{{ t('settings.defaultPageHint') }}</div>
-            <v-row>
+            <div class="text-title-small text-medium-emphasis mb-4">{{ t('settings.defaultPageHint') }}</div>
+            <v-row :aria-label="t('settings.defaultPage')" role="radiogroup">
               <v-col v-for="opt in defaultPageOptions" :key="opt.value" cols="12" sm="4">
                 <SelectableOptionCard
                     :icon="opt.icon"
@@ -114,8 +113,8 @@ function setLanguage(value: AppLanguage) {
               <div class="d-flex align-center ga-3">
                 <v-icon :icon="opt.icon" color="primary" size="22"/>
                 <div>
-                  <div class="font-weight-medium text-body-2">{{ opt.label }}</div>
-                  <div class="text-caption text-medium-emphasis">{{ t('settings.viewModeHint') }}</div>
+                  <div class="font-weight-medium text-body-medium">{{ opt.label }}</div>
+                  <div class="text-body-small text-medium-emphasis">{{ t('settings.viewModeHint') }}</div>
                 </div>
               </div>
               <ViewModeToggle
@@ -136,11 +135,12 @@ function setLanguage(value: AppLanguage) {
               <div class="d-flex align-center ga-3">
                 <v-icon color="primary" icon="mdi:wizard-hat" size="22"/>
                 <div>
-                  <div class="font-weight-medium text-body-2">{{ t('settings.tipWizardLabel') }}</div>
-                  <div class="text-caption text-medium-emphasis">{{ t('settings.tipWizardHint') }}</div>
+                  <div class="font-weight-medium text-body-medium">{{ t('settings.tipWizardLabel') }}</div>
+                  <div class="text-body-small text-medium-emphasis">{{ t('settings.tipWizardHint') }}</div>
                 </div>
               </div>
               <v-switch
+                  :aria-label="t('settings.tipWizardLabel')"
                   :model-value="!settings.tipWizardDisabled"
                   color="primary"
                   density="compact"
@@ -154,4 +154,3 @@ function setLanguage(value: AppLanguage) {
     </v-row>
   </v-container>
 </template>
-

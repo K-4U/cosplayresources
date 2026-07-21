@@ -289,8 +289,8 @@ onMounted(fetchProfile)
     <AppBreadcrumbs :items="breadcrumbs"/>
 
     <div class="mb-8">
-      <h1 class="text-h3 font-weight-bold">{{ t('profile.title') }}</h1>
-      <p class="text-body-1 text-medium-emphasis mt-2">{{ t('profile.subtitle') }}</p>
+      <h1 class="text-display-small font-weight-bold">{{ t('profile.title') }}</h1>
+      <p class="text-body-large text-medium-emphasis mt-2">{{ t('profile.subtitle') }}</p>
     </div>
 
     <v-row justify="center">
@@ -308,18 +308,24 @@ onMounted(fetchProfile)
                 />
 
                 <div class="avatar-uploader mx-auto" @click="openFilePicker">
-                  <UserAvatar :src="profilePicUrl || null" size="120"/>
+                  <UserAvatar
+                      :alt="form.nickname || form.username
+                        ? t('common.userAvatarFor', {name: form.nickname || form.username})
+                        : t('common.userAvatar')"
+                      :src="profilePicUrl || null"
+                      size="120"
+                  />
                   <div class="avatar-overlay">
                     <v-progress-circular v-if="uploadingAvatar" color="white" indeterminate size="36" width="3"/>
                     <v-icon v-else color="white" size="30">mdi:camera</v-icon>
                   </div>
                 </div>
 
-                <div class="text-subtitle-1 font-weight-medium mt-4">{{
+                <div class="text-title-medium font-weight-medium mt-4">{{
                     form.nickname || form.username || 'Profile'
                   }}
                 </div>
-                <div class="text-body-2 text-medium-emphasis">@{{ form.username || 'username' }}</div>
+                <div class="text-body-medium text-medium-emphasis">@{{ form.username || 'username' }}</div>
 
                 <v-progress-linear
                     v-if="uploadingAvatar || uploadProgress > 0"
@@ -359,6 +365,7 @@ onMounted(fetchProfile)
                   <v-col cols="12">
                     <MarkdownEditor
                         v-model="form.bio"
+                        :aria-label="t('profile.fieldBio')"
                         :disabled="loading"
                         :placeholder="t('profile.bioPlaceholder')"
                     />
@@ -374,8 +381,8 @@ onMounted(fetchProfile)
             <div class="d-flex align-center mb-6">
               <v-icon color="primary" size="24" start>mdi:link-variant</v-icon>
               <div>
-                <div class="text-h6 font-weight-bold">{{ t('profile.socialMedia') }}</div>
-                <div class="text-body-2 text-medium-emphasis">{{ t('profile.socialMediaHint') }}</div>
+                <div class="text-title-large font-weight-bold">{{ t('profile.socialMedia') }}</div>
+                <div class="text-body-medium text-medium-emphasis">{{ t('profile.socialMediaHint') }}</div>
               </div>
             </div>
 

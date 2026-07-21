@@ -45,8 +45,8 @@ const showSuggestions = computed(() => props.status === 'taken' && props.suggest
   <div>
     <div class="mb-6 text-center">
       <v-icon class="mb-4" color="primary" icon="mdi:at" size="56"/>
-      <div class="text-h5 font-weight-bold">{{ t('auth.signup.step1Title') }}</div>
-      <div class="text-body-2 text-medium-emphasis mt-1">{{ t('auth.signup.step1Subtitle') }}</div>
+      <div class="text-headline-small font-weight-bold">{{ t('auth.signup.step1Title') }}</div>
+      <div class="text-body-medium text-medium-emphasis mt-1">{{ t('auth.signup.step1Subtitle') }}</div>
     </div>
 
     <v-text-field
@@ -70,7 +70,7 @@ const showSuggestions = computed(() => props.status === 'taken' && props.suggest
 
     <Transition name="fade">
       <div v-if="showSuggestions" class="mt-4">
-        <div class="text-caption text-medium-emphasis mb-2">{{ t('auth.signupWizard.trySuggestion') }}</div>
+        <div class="text-body-small text-medium-emphasis mb-2">{{ t('auth.signupWizard.trySuggestion') }}</div>
         <v-chip-group>
           <v-chip
               v-for="s in suggestions"

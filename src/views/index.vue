@@ -32,7 +32,7 @@ const guestModules = computed(() =>
   <!-- ── LOGGED-IN DASHBOARD ─────────────────────────────────────── -->
   <template v-if="user">
     <v-container class="py-8">
-      <h1 class="text-h4 font-weight-black mb-2">{{ t('home.dashboard.title') }}</h1>
+      <h1 class="text-headline-medium font-weight-black mb-2">{{ t('home.dashboard.title') }}</h1>
       <p class="text-medium-emphasis mb-6">{{ t('home.dashboard.subtitle') }}</p>
       <v-row>
         <component :is="m.frontPageComponent" v-for="m in dashboardModules" :key="m.key"/>

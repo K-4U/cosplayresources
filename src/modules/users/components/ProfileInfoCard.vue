@@ -25,12 +25,12 @@ const usernameLabel = computed(() => username.value ? `@${username.value}` : '')
         <UserAvatar :user-id="profile.userId" size="96"/>
         <div class="d-flex align-baseline justify-center flex-wrap gap-2 mt-4">
           <component :is="username ? 'router-link' : 'h1'" :to="username ? `/profile/@${username}` : undefined"
-                     class="text-h4 font-weight-bold text-decoration-none text-on-surface">
+                     class="text-body-small font-weight-bold text-decoration-none text-on-surface">
             {{ displayName }}
           </component>
-          <span v-if="profile.pronouns" class="text-medium-emphasis text-body-1">({{ profile.pronouns }})</span>
+          <span v-if="profile.pronouns" class="text-medium-emphasis text-body-small">({{ profile.pronouns }})</span>
         </div>
-        <div v-if="username" class="text-medium-emphasis text-caption mt-1">{{ usernameLabel }}</div>
+        <div v-if="username" class="text-medium-emphasis text-body-small mt-1">{{ usernameLabel }}</div>
         <v-btn
             v-if="isOwner && showEditButton !== false"
             :to="`/profile/@${username}/edit`"

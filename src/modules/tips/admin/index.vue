@@ -107,7 +107,7 @@ onMounted(loadData)
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
     <div class="d-flex align-center gap-3 mb-6 flex-wrap">
-      <h1 class="text-h4">{{ t('admin.allTips.title') }}</h1>
+      <h1 class="text-headline-medium">{{ t('admin.allTips.title') }}</h1>
       <v-spacer/>
       <v-switch
           v-model="showDeleted"
@@ -167,14 +167,14 @@ onMounted(loadData)
         <template #item.skillLevel="{item}">
           <div v-if="item.skillLevel" class="d-flex align-center gap-1">
             <v-icon color="amber" size="14">mdi:star</v-icon>
-            <span class="text-caption">{{ item.skillLevel }}/5</span>
+            <span class="text-body-small">{{ item.skillLevel }}/5</span>
           </div>
-          <span v-else class="text-caption text-disabled">—</span>
+          <span v-else class="text-body-small text-disabled">—</span>
         </template>
 
         <!-- Created at column -->
         <template #item.createdAt="{item}">
-          <span class="text-caption text-medium-emphasis">{{ formatDate(item.createdAt) }}</span>
+          <span class="text-body-small text-medium-emphasis">{{ formatDate(item.createdAt) }}</span>
         </template>
 
         <!-- Actions column -->

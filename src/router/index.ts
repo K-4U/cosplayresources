@@ -9,6 +9,8 @@ import {useRouterLoadingStore} from '@/stores/routerLoading'
 declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean
+    redirectIfAuthenticated?: boolean
+    hideAppChrome?: boolean
     action?: Action
     subject?: Exclude<Subject, 'Admin'>
       /** When present, this route appears as a card on the /admin index page */
@@ -27,7 +29,7 @@ const router = createRouter({
   routes,
 })
 
-router.beforeEach(async (to, _from, next) => {
+router.beforeEach(async (to) => {
   const routerLoading = useRouterLoadingStore()
   routerLoading.isLoading = true
 
@@ -37,12 +39,10 @@ router.beforeEach(async (to, _from, next) => {
       if (saved) {
         const {defaultPage} = JSON.parse(saved)
         if (defaultPage === 'stores') {
-          routerLoading.isLoading = false
-          return next('/stores')
+          return '/stores'
         }
         if (defaultPage === 'tips') {
-          routerLoading.isLoading = false
-          return next('/tips')
+          return '/tips'
         }
       }
     } catch {
@@ -50,71 +50,76 @@ router.beforeEach(async (to, _from, next) => {
   }
 
   const needsAuth = Boolean(to.meta.requiresAuth || (to.meta.action && to.meta.subject))
+  const needsAuthState = Boolean(to.meta.redirectIfAuthenticated || needsAuth || to.path.startsWith('/admin'))
 
-  if (!needsAuth) {
-    return next()
+  if (!needsAuthState) {
+    return
   }
 
-    // Determine authentication state
-    let isAuthenticated = false
-    let groups: string[] = []
-    let userId = ''
+  // Determine authentication state
+  let isAuthenticated = false
+  let groups: string[] = []
+  let userId = ''
 
   try {
     const session = await fetchAuthSession()
     const accessToken = session.tokens?.accessToken
     const idToken = session.tokens?.idToken
-      if (typeof accessToken?.payload.sub === 'string') {
-          if (typeof idToken?.payload.sub === 'string') {
-              userId = idToken.payload.sub
-          } else {
-              userId = accessToken.payload.sub
-          }
-      } else if (typeof idToken?.payload.sub === 'string') {
-          userId = idToken.payload.sub
+    if (typeof accessToken?.payload.sub === 'string') {
+      if (typeof idToken?.payload.sub === 'string') {
+        userId = idToken.payload.sub
       } else {
-          userId = ''
+        userId = accessToken.payload.sub
       }
+    } else if (typeof idToken?.payload.sub === 'string') {
+      userId = idToken.payload.sub
+    } else {
+      userId = ''
+    }
 
-      if (userId) {
-          isAuthenticated = true
-          groups = parseGroupsClaim(accessToken?.payload['cognito:groups'])
-          ability.update(defineAbilityFor(groups, userId).rules)
-      } else {
-          ability.update(defineAbilityFor([], '').rules)
-      }
-  } catch (err) {
-      console.error('Auth guard error:', err)
+    if (userId) {
+      isAuthenticated = true
+      groups = parseGroupsClaim(accessToken?.payload['cognito:groups'])
+      ability.update(defineAbilityFor(groups, userId).rules)
+    } else {
       ability.update(defineAbilityFor([], '').rules)
+    }
+  } catch (err) {
+    console.error('Auth guard error:', err)
+    ability.update(defineAbilityFor([], '').rules)
   }
 
-    // requiresAuth: must be logged in
-    if (to.meta.requiresAuth && !isAuthenticated) {
-        routerLoading.isLoading = false
-        return next('/login')
-    }
+  if (to.meta.redirectIfAuthenticated && isAuthenticated) {
+    return '/'
+  }
 
-    // action+subject: permission check
-    if (to.meta.action && to.meta.subject) {
-        if (!isAuthenticated) {
-            if (!guestAbility.can(to.meta.action, to.meta.subject)) {
-                routerLoading.isLoading = false
-                return next('/login')
-            }
-            // permission granted to guest → allow through
-        } else if (!ability.can(to.meta.action, to.meta.subject)) {
-      routerLoading.isLoading = false
-      return next('/403')
-    }
-    }
+  if (!needsAuth && !to.path.startsWith('/admin')) {
+    return
+  }
 
-    // Admin section fallback (routes under /admin without explicit action+subject)
-    if (to.path.startsWith('/admin') && !to.meta.action && !ability.can('admin', 'all')) {
-        routerLoading.isLoading = false
-        return next('/403')
-    }
+  // requiresAuth: must be logged in
+  if (to.meta.requiresAuth && !isAuthenticated) {
+    return '/login'
+  }
 
-    return next()
+  // action+subject: permission check
+  if (to.meta.action && to.meta.subject) {
+    if (!isAuthenticated) {
+      if (!guestAbility.can(to.meta.action, to.meta.subject)) {
+        return '/login'
+      }
+      // permission granted to guest → allow through
+    } else if (!ability.can(to.meta.action, to.meta.subject)) {
+      return '/403'
+    }
+  }
+
+  // Admin section fallback (routes under /admin without explicit action+subject)
+  if (to.path.startsWith('/admin') && !to.meta.action && !ability.can('admin', 'all')) {
+    return '/403'
+  }
+
+  return
 })
 
 router.afterEach(() => {

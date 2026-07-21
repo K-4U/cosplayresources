@@ -17,6 +17,14 @@ const hasValue = computed(() => props.multiple
     ? Array.isArray(modelValue.value) && modelValue.value.length > 0
     : !!modelValue.value)
 
+function isSelected(value: string) {
+  if (props.multiple) {
+    return Array.isArray(modelValue.value) && modelValue.value.includes(value)
+  }
+
+  return modelValue.value === value
+}
+
 function clear() {
   modelValue.value = props.multiple ? [] : null
 }
@@ -34,10 +42,10 @@ function onUpdate(value: unknown) {
 <template>
   <div>
     <div class="d-flex align-center justify-space-between mb-1">
-      <div :id="captionId" class="text-caption text-medium-emphasis">{{ label }}</div>
+      <div :id="captionId" class="text-body-small text-medium-emphasis">{{ label }}</div>
       <button
           v-if="hasValue"
-          class="clear-btn text-caption text-medium-emphasis"
+          class="clear-btn text-body-small text-medium-emphasis"
           type="button"
           @click="clear"
       >
@@ -46,16 +54,19 @@ function onUpdate(value: unknown) {
     </div>
     <v-chip-group
         :aria-labelledby="captionId"
+        :aria-multiselectable="multiple ? 'true' : undefined"
         :model-value="modelValue ?? undefined"
         :multiple="multiple"
         color="primary"
         column
-        role="group"
+        role="listbox"
         @update:model-value="onUpdate"
     >
       <v-chip
           v-for="opt in options"
+          :aria-selected="isSelected(opt.value)"
           :key="opt.value"
+          :role="'option'"
           :value="opt.value"
           filter
           variant="tonal"

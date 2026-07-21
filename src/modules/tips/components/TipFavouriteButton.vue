@@ -84,6 +84,8 @@ onMounted(loadFavourite)
   <!-- Compact: icon-only, for embedding in card headers -->
   <v-btn
       v-if="props.compact"
+      :aria-label="isFavourited ? t('tips.unfavourite') : t('tips.favourite')"
+      :aria-pressed="isFavourited"
       :color="isFavourited ? 'error' : undefined"
       :disabled="!user"
       :loading="loading || submitting"

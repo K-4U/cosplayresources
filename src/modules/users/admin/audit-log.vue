@@ -166,7 +166,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
     <AppBreadcrumbs :items="breadcrumbs"/>
 
     <div class="d-flex align-center mb-6 gap-4">
-      <h1 class="text-h4 font-weight-bold">{{ t('admin.audit.title') }}</h1>
+      <h1 class="text-headline-medium font-weight-bold">{{ t('admin.audit.title') }}</h1>
       <v-btn :loading="loading" icon="mdi:refresh" variant="text" @click="loadLogs"/>
     </div>
 
@@ -229,15 +229,15 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
           <td class="text-center text-medium-emphasis py-8" colspan="8">{{ t('admin.audit.noEntries') }}</td>
         </tr>
         <tr v-for="log in paginatedLogs" :key="log.id">
-          <td class="text-caption text-no-wrap">{{ formatDate(log.createdAt) }}</td>
+          <td class="text-body-small text-no-wrap">{{ formatDate(log.createdAt) }}</td>
           <td>
             <router-link
                 v-if="log.actorName && log.actorName !== 'unknown'"
                 :to="`/profile/@${log.actorName}`"
-                class="text-primary text-decoration-none text-body-2"
+                class="text-primary text-decoration-none text-body-medium"
             >{{ log.actorName }}
             </router-link>
-            <span v-else class="text-caption text-medium-emphasis">{{ log.actorId || '—' }}</span>
+            <span v-else class="text-body-small text-medium-emphasis">{{ log.actorId || '—' }}</span>
           </td>
           <td>
             <v-chip density="compact" size="small" variant="tonal">{{ formatEntityType(log.entityType) }}</v-chip>
@@ -247,7 +247,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
                 :is="entityRoute(log) ? 'router-link' : 'span'"
                 :class="entityRoute(log) ? 'text-primary' : ''"
                 :to="entityRoute(log) ?? undefined"
-                class="text-decoration-none text-body-2"
+                class="text-decoration-none text-body-medium"
             >{{ log.entityLabel || log.entityId }}
             </component>
           </td>
@@ -256,15 +256,15 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
               {{ formatAction(log.action) }}
             </v-chip>
           </td>
-          <td class="text-body-2 text-medium-emphasis">{{ log.field || '—' }}</td>
+          <td class="text-body-medium text-medium-emphasis">{{ log.field || '—' }}</td>
           <td>
-              <span v-if="log.oldValue" class="text-caption text-truncate d-block" style="max-width: 220px">
+              <span v-if="log.oldValue" class="text-body-small text-truncate d-block" style="max-width: 220px">
                 {{ log.oldValue }}
               </span>
             <span v-else class="text-medium-emphasis">—</span>
           </td>
           <td>
-              <span v-if="log.newValue" class="text-caption text-truncate d-block" style="max-width: 220px">
+              <span v-if="log.newValue" class="text-body-small text-truncate d-block" style="max-width: 220px">
                 {{ log.newValue }}
               </span>
             <span v-else class="text-medium-emphasis">—</span>
@@ -274,7 +274,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
       </v-table>
 
       <v-card-text class="d-flex flex-column flex-md-row align-md-center justify-space-between gap-4">
-        <span class="text-caption text-medium-emphasis">
+        <span class="text-body-small text-medium-emphasis">
           {{
             t('admin.audit.paginationInfo', {
               start: showingStart,

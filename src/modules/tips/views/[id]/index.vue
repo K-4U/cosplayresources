@@ -177,7 +177,7 @@ onMounted(fetchData)
         <v-col cols="12" md="9">
           <v-card class="glass-card h-100" elevation="0">
             <v-card-item class="px-6 pt-4 pb-0">
-              <v-card-title class="text-h4 font-weight-black text-break px-0 py-0 text-wrap">{{
+              <v-card-title class="text-headline-medium font-weight-black text-break px-0 py-0 text-wrap">{{
                   tip.title
                 }}
               </v-card-title>
@@ -201,7 +201,13 @@ onMounted(fetchData)
                   <TipFavouriteButton v-if="user" :tip-id="tip.id" compact/>
                   <v-menu v-if="canEdit || canDelete" location="bottom end">
                     <template #activator="{props: menuProps}">
-                      <v-btn icon="mdi:dots-vertical" size="small" v-bind="menuProps" variant="text"/>
+                      <v-btn
+                          :aria-label="t('common.moreOptions')"
+                          icon="mdi:dots-vertical"
+                          size="small"
+                          v-bind="menuProps"
+                          variant="text"
+                      />
                     </template>
                     <v-list density="compact">
                       <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`/tips/${tip.id}/edit`" prepend-icon="mdi:pencil"/>
@@ -220,11 +226,11 @@ onMounted(fetchData)
             <v-card-text class="px-6 pt-4 pb-2">
               <v-row v-if="tip.safetyWarnings?.length || tip.requiredMaterials?.length" class="mb-4" dense>
                 <v-col v-if="tip.safetyWarnings?.length" cols="12" sm="6">
-                  <div class="text-caption text-medium-emphasis mb-2">{{ t('tips.safetyLabel') }}</div>
+                  <div class="text-body-small text-medium-emphasis mb-2">{{ t('tips.safetyLabel') }}</div>
                   <SafetyWarningsDisplay :warnings="tip.safetyWarnings"/>
                 </v-col>
                 <v-col v-if="tip.requiredMaterials?.length" cols="12" sm="6">
-                  <div class="text-caption text-medium-emphasis mb-2">{{ t('tips.fieldMaterials') }}</div>
+                  <div class="text-body-small text-medium-emphasis mb-2">{{ t('tips.fieldMaterials') }}</div>
                   <div class="d-flex flex-wrap ga-1">
                     <v-chip v-for="material in tip.requiredMaterials" :key="material" size="small" variant="outlined">
                       {{ material }}
@@ -242,7 +248,7 @@ onMounted(fetchData)
 
               <v-divider class="mb-4"/>
 
-              <MarkdownRenderer :content="tip.content ?? ''" class="text-body-1"/>
+              <MarkdownRenderer :content="tip.content ?? ''" class="text-body-large"/>
             </v-card-text>
 
             <v-card-actions class="px-6 pb-4 pt-2">

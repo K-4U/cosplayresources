@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type {Schema} from '@amplify/data/resource'
+import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
+import RelativeDate from '@/components/ui/RelativeDate.vue'
+import {wasEdited} from '@/utils/dateFormat'
 import SkillLevelDisplay from './SkillLevelDisplay.vue'
 
 type Tip = Schema['Tip']['type'] & {
@@ -12,11 +15,17 @@ type Tip = Schema['Tip']['type'] & {
 
 const {t} = useI18n()
 
-defineProps<{
+const props = defineProps<{
   tip: Tip
   draft?: boolean
   isFavourite?: boolean
+  voteCount?: number
+  commentCount?: number
 }>()
+
+const dateInfo = computed(() => wasEdited(props.tip.createdAt, props.tip.updatedAt)
+    ? {prefix: t('common.updated'), date: props.tip.updatedAt}
+    : {prefix: t('common.added'), date: props.tip.createdAt})
 
 function timeLabel(v: string) {
   const map: Record<string, string> = {
@@ -44,7 +53,7 @@ function budgetLabel(v: string) {
           elevation="0" variant="flat">
     <v-card-item class="pa-5 pb-2">
       <div class="d-flex align-start ga-2 mb-1">
-        <v-card-title class="text-h6 font-weight-bold text-wrap pa-0 tip-card-title">
+        <v-card-title class="text-title-large font-weight-bold text-wrap pa-0 tip-card-title">
           {{ tip.title || $t('tips.draftUntitled') }}
         </v-card-title>
         <v-chip v-if="draft" color="warning" size="x-small" variant="tonal">{{ $t('tips.draftChip') }}</v-chip>
@@ -69,13 +78,34 @@ function budgetLabel(v: string) {
       </div>
     </v-card-item>
     <v-card-text class="pa-5 pt-0 flex-grow-1">
-      <p class="text-medium-emphasis text-body-2 tip-content-clamp">{{ tip.content ?? '' }}</p>
+      <p class="text-medium-emphasis text-body-medium tip-content-clamp">{{ tip.content ?? '' }}</p>
     </v-card-text>
-    <v-card-actions class="pa-5 pt-0 mt-auto">
-      <v-btn color="primary" size="small" variant="tonal">
+    <v-card-actions class="pa-5 pt-0 mt-auto d-flex align-center ga-3">
+      <v-chip
+          :color="(voteCount ?? 0) > 0 ? 'success' : (voteCount ?? 0) < 0 ? 'error' : undefined"
+          density="comfortable"
+          size="small"
+          variant="tonal"
+      >
+        <template #prepend>
+          <v-icon size="13" style="margin-inline-end: 5px">mdi:arrow-up-bold</v-icon>
+        </template>
+        {{ voteCount ?? 0 }}
+      </v-chip>
+      <v-chip density="comfortable" size="small" variant="tonal">
+        <template #prepend>
+          <v-icon size="13" style="margin-inline-end: 5px; vertical-align: middle">mdi:comment-outline</v-icon>
+        </template>
+        {{ commentCount ?? 0 }}
+      </v-chip>
+      <v-spacer/>
+      <v-btn append-icon="mdi:arrow-right" color="primary" size="small" variant="tonal">
         {{ t('tips.readMore') }}
       </v-btn>
     </v-card-actions>
+    <div class="px-5 pb-3 text-body-small text-medium-emphasis">
+      <RelativeDate :date="dateInfo.date" :prefix="dateInfo.prefix"/>
+    </div>
   </v-card>
 </template>
 

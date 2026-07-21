@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type {Schema} from '@amplify/data/resource'
+import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
+import RelativeDate from '@/components/ui/RelativeDate.vue'
+import {wasEdited} from '@/utils/dateFormat'
 import SkillLevelDisplay from './SkillLevelDisplay.vue'
 
 type Tip = Schema['Tip']['type'] & {
@@ -12,11 +15,17 @@ type Tip = Schema['Tip']['type'] & {
 
 const {t} = useI18n()
 
-defineProps<{
+const props = defineProps<{
   tip: Tip
   draft?: boolean
   isFavourite?: boolean
+  voteCount?: number
+  commentCount?: number
 }>()
+
+const dateInfo = computed(() => wasEdited(props.tip.createdAt, props.tip.updatedAt)
+    ? {prefix: t('common.updated'), date: props.tip.updatedAt}
+    : {prefix: t('common.added'), date: props.tip.createdAt})
 
 function timeLabel(v: string) {
   const map: Record<string, string> = {
@@ -48,9 +57,9 @@ function budgetLabel(v: string) {
           {{ draft ? 'mdi:pencil-outline' : 'mdi:lightbulb' }}
         </v-icon>
       </div>
-      <div class="flex-grow-1 min-w-0">
+      <div class="flex-grow-1 min-w-0 d-flex flex-column h-100">
         <div class="d-flex align-center ga-2 mb-1">
-          <span class="text-h6 font-weight-bold">{{ tip.title || $t('tips.draftUntitled') }}</span>
+          <span class="text-title-large font-weight-bold">{{ tip.title || $t('tips.draftUntitled') }}</span>
           <v-chip v-if="draft" color="warning" size="x-small" variant="tonal">{{ $t('tips.draftChip') }}</v-chip>
           <v-icon v-if="isFavourite" class="ml-auto flex-shrink-0" color="error" size="16">mdi:heart</v-icon>
         </div>
@@ -71,11 +80,32 @@ function budgetLabel(v: string) {
             {{ tip.safetyWarnings.length }} warning{{ tip.safetyWarnings.length > 1 ? 's' : '' }}
           </v-chip>
         </div>
-        <p class="text-medium-emphasis text-body-2 tip-content-clamp">{{ tip.content ?? '' }}</p>
+        <p class="text-medium-emphasis text-body-medium tip-content-clamp mb-0">{{ tip.content ?? '' }}</p>
+
+        <div class="d-flex align-center ga-4 mt-3 flex-grow-1" style="align-items: flex-end">
+          <div class="d-flex align-center ga-1">
+            <v-icon
+                :color="(voteCount ?? 0) > 0 ? 'success' : (voteCount ?? 0) < 0 ? 'error' : 'medium-emphasis'"
+                size="16"
+            >mdi:arrow-up-bold</v-icon>
+            <span
+                :class="(voteCount ?? 0) > 0 ? 'text-success' : (voteCount ?? 0) < 0 ? 'text-error' : 'text-medium-emphasis'"
+                class="text-body-medium font-weight-bold"
+            >{{ voteCount ?? 0 }}</span>
+          </div>
+          <div class="d-flex align-center ga-1 text-medium-emphasis">
+            <v-icon size="14">mdi:comment-outline</v-icon>
+            <span class="text-body-medium">{{ commentCount ?? 0 }}</span>
+          </div>
+          <v-spacer/>
+          <span class="text-body-small text-medium-emphasis tip-updated-label">
+            <RelativeDate :date="dateInfo.date" :prefix="dateInfo.prefix"/>
+          </span>
+          <v-btn append-icon="mdi:arrow-right" class="flex-shrink-0" color="primary" size="small" variant="tonal">
+            {{ t('tips.readMore') }}
+          </v-btn>
+        </div>
       </div>
-      <v-btn append-icon="mdi:arrow-right" class="flex-shrink-0" color="primary" size="small" variant="tonal">
-        {{ t('tips.readMore') }}
-      </v-btn>
     </div>
   </v-card>
 </template>
@@ -121,5 +151,9 @@ function budgetLabel(v: string) {
 
 .tip-list-item:hover {
   transform: translateX(4px);
+}
+
+.tip-updated-label {
+  white-space: nowrap;
 }
 </style>

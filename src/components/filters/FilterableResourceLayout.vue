@@ -78,18 +78,16 @@ const viewModeModel = computed({
 /** Mobile screens only ever render the grid layout — list view and the toggle are desktop-only affordances. */
 const effectiveViewMode = computed<ViewMode>(() => mdAndUp.value ? props.viewMode : 'grid')
 const scrollNoticeActive = computed(() => props.scrollNoticeEnabled && props.hasLoadedOnce && mdAndUp.value)
-const hasToolbar = computed(() => Boolean(slots['toolbar-extra']))
+const hasToolbar = computed(() => Boolean(slots['toolbar-extra']) || mdAndUp.value)
 const hasBeforeResults = computed(() => Boolean(slots['before-results']))
 const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
 </script>
 
 <template>
-  <div class="d-flex align-center mb-4 flex-wrap ga-3">
-    <h1 class="text-h3 font-weight-black">
+  <div class="mb-4">
+    <h1 class="text-display-small font-weight-black">
       {{ title }}<template v-if="titleAccent"> &amp; <span class="text-primary">{{ titleAccent }}</span></template>
     </h1>
-    <v-spacer/>
-    <ViewModeToggle v-if="mdAndUp" v-model="viewModeModel"/>
   </div>
 
   <v-btn
@@ -109,7 +107,7 @@ const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
         :aria-label="filterAriaLabel"
         class="filter-drawer"
     >
-      <h2 class="filter-drawer__heading text-h6">{{ filterHeading }}</h2>
+      <h2 class="filter-drawer__heading text-title-large">{{ filterHeading }}</h2>
       <FilterFacetList :facets="facets"/>
       <footer class="filter-drawer__actions">
         <v-btn :disabled="!hasActiveFilters" block size="small" variant="tonal" @click="emit('clear-all')">
@@ -120,8 +118,8 @@ const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
 
     <section ref="resultsAnchor" :aria-label="resultsAriaLabel" class="filterable-resource-layout__content">
       <div v-if="hasToolbar" class="d-flex flex-wrap ga-2 mb-4 align-center">
-        <v-spacer/>
         <slot name="toolbar-extra"/>
+        <ViewModeToggle v-if="mdAndUp" v-model="viewModeModel"/>
       </div>
 
       <div
@@ -130,7 +128,7 @@ const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
           class="d-flex flex-wrap ga-2 mb-4 align-center"
           role="group"
       >
-        <span class="text-caption text-medium-emphasis">{{ activeFiltersHeading }}</span>
+        <span class="text-body-small text-medium-emphasis">{{ activeFiltersHeading }}</span>
         <v-chip
             v-for="chip in activeFilterChips"
             :key="chip.key"
@@ -145,7 +143,7 @@ const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
         <v-btn size="small" variant="text" @click="emit('clear-all')">{{ clearAllLabel }}</v-btn>
       </div>
 
-      <p v-if="resultCountText" aria-live="polite" class="text-body-2 text-medium-emphasis mb-4">
+      <p v-if="resultCountText" aria-live="polite" class="text-body-medium text-medium-emphasis mb-4">
         {{ resultCountText }}
       </p>
 

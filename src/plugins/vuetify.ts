@@ -45,7 +45,7 @@ export default createVuetify({
         },
         VBtnToggle: {
             VBtn: {
-                rounded: '0',
+                rounded: 'xl',
                 size: 'default',
             },
         },

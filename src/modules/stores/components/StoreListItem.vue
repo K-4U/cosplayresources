@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type {Schema} from '@amplify/data/resource'
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import RelativeDate from '@/components/ui/RelativeDate.vue'
 import {getAssetUrl} from '@/utils/assetUrl'
+import {wasEdited} from '@/utils/dateFormat'
 import StorePriceRangeFact from '@/modules/stores/components/StorePriceRangeFact.vue'
 import StoreShippingTimeFact from '@/modules/stores/components/StoreShippingTimeFact.vue'
 import StoreShipFromFact from '@/modules/stores/components/StoreShipFromFact.vue'
@@ -11,6 +15,8 @@ type Store = Schema['Store']['type'] & {
   tagIds?: string[] | null
 }
 
+const {t} = useI18n()
+
 const props = defineProps<{
   store: Store
   voteCount?: number
@@ -18,6 +24,10 @@ const props = defineProps<{
   tagLookup?: StoreTagLookup
   isFavourite?: boolean
 }>()
+
+const dateInfo = computed(() => wasEdited(props.store.createdAt, props.store.updatedAt)
+    ? {prefix: t('common.updated'), date: props.store.updatedAt}
+    : {prefix: t('common.added'), date: props.store.createdAt})
 
 function storeTagEntries() {
   return (props.store.tagIds ?? [])
@@ -35,6 +45,23 @@ function storeTagEntries() {
     variant="flat"
   >
     <div class="d-flex align-stretch">
+      <div class="store-vote-rail flex-shrink-0 d-flex flex-column align-center justify-center ga-2">
+        <div class="d-flex flex-column align-center">
+          <v-icon
+              :color="(voteCount ?? 0) > 0 ? 'success' : (voteCount ?? 0) < 0 ? 'error' : 'medium-emphasis'"
+              size="18"
+          >mdi:arrow-up-bold</v-icon>
+          <span
+              :class="(voteCount ?? 0) > 0 ? 'text-success' : (voteCount ?? 0) < 0 ? 'text-error' : 'text-medium-emphasis'"
+              class="text-title-small font-weight-black"
+          >{{ voteCount ?? 0 }}</span>
+        </div>
+        <div class="d-flex flex-column align-center text-medium-emphasis">
+          <v-icon size="15">mdi:comment-outline</v-icon>
+          <span class="text-body-small">{{ commentCount ?? 0 }}</span>
+        </div>
+      </div>
+
       <div class="store-thumb flex-shrink-0">
         <v-img
           v-if="store.screenshotKey"
@@ -56,7 +83,7 @@ function storeTagEntries() {
       <div class="flex-grow-1 min-w-0 pa-5 d-flex flex-column justify-space-between">
         <div>
           <div class="d-flex align-center ga-2">
-            <span class="font-weight-bold text-subtitle-1 flex-grow-1">{{ store.name }}</span>
+            <span class="font-weight-bold text-title-medium flex-grow-1">{{ store.name }}</span>
             <v-icon v-if="isFavourite" color="error" size="14">mdi:heart</v-icon>
           </div>
           <div v-if="store.url" class="d-flex align-center gap-1 mb-2">
@@ -68,45 +95,34 @@ function storeTagEntries() {
               @error="($event.target as HTMLImageElement).style.display = 'none'"
             />
             <v-icon v-else color="medium-emphasis" size="13">mdi:web</v-icon>
-            <span class="text-primary text-caption">{{ store.url }}</span>
+            <span class="text-primary text-body-small">{{ store.url }}</span>
           </div>
           <div
-              class="d-flex flex-wrap ga-2 text-caption text-medium-emphasis mb-2"
+              class="d-flex flex-wrap ga-2 text-body-small text-medium-emphasis mb-2"
           >
             <StorePriceRangeFact :store="store"/>
             <StoreShippingTimeFact :store="store"/>
             <StoreShipFromFact :store="store"/>
           </div>
-          <p v-if="store.description" class="text-medium-emphasis text-body-2 store-desc-clamp">
+          <p v-if="store.description" class="text-medium-emphasis text-body-medium store-desc-clamp">
             {{ store.description }}
           </p>
         </div>
 
-        <div v-if="storeTagEntries().length" class="d-flex flex-wrap ga-1 mt-2">
-          <v-chip
-            v-for="tag in storeTagEntries()"
-            :key="tag.id"
-            :color="tag.meta?.color || undefined"
-            size="x-small"
-            variant="tonal"
-          >{{ tag.meta?.name }}</v-chip>
-        </div>
-
-        <div class="d-flex align-center ga-4 mt-3">
-          <div class="d-flex align-center ga-1">
-            <v-icon
-              :color="(voteCount ?? 0) > 0 ? 'success' : (voteCount ?? 0) < 0 ? 'error' : 'medium-emphasis'"
-              size="16"
-            >mdi:arrow-up-bold</v-icon>
-            <span
-              :class="(voteCount ?? 0) > 0 ? 'text-success' : (voteCount ?? 0) < 0 ? 'text-error' : 'text-medium-emphasis'"
-              class="text-h6 font-weight-black"
-            >{{ voteCount ?? 0 }}</span>
+        <div class="d-flex flex-wrap align-end ga-2 mt-2">
+          <div v-if="storeTagEntries().length" class="d-flex flex-wrap ga-1 flex-grow-1">
+            <v-chip
+              v-for="tag in storeTagEntries()"
+              :key="tag.id"
+              :color="tag.meta?.color || undefined"
+              size="x-small"
+              variant="tonal"
+            >{{ tag.meta?.name }}</v-chip>
           </div>
-          <div class="d-flex align-center ga-1 text-medium-emphasis">
-            <v-icon size="14">mdi:comment-outline</v-icon>
-            <span class="text-body-2">{{ commentCount ?? 0 }}</span>
-          </div>
+          <v-spacer v-else/>
+          <span class="text-body-small text-medium-emphasis tip-updated-label">
+            <RelativeDate :date="dateInfo.date" :prefix="dateInfo.prefix"/>
+          </span>
         </div>
       </div>
 
@@ -138,9 +154,21 @@ function storeTagEntries() {
   width: 180px;
   min-height: 120px;
   background: rgba(var(--v-theme-primary), 0.08);
-  border-radius: 12px 0 0 12px;
   overflow: hidden;
   flex-shrink: 0;
+}
+
+.store-vote-rail {
+  width: 64px;
+  min-height: 120px;
+  padding-block: 12px;
+  border-right: 1px solid rgba(var(--v-border-color), 0.15);
+  border-radius: 12px 0 0 12px;
+  background: rgba(var(--v-theme-on-surface), 0.02);
+}
+
+.tip-updated-label {
+  white-space: nowrap;
 }
 
 .store-list-item {

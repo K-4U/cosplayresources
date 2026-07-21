@@ -51,14 +51,14 @@ onBeforeUnmount(() => {
   <div>
     <div class="mb-6 text-center">
       <v-icon class="mb-4" color="primary" icon="mdi:camera-account" size="56"/>
-      <div class="text-h5 font-weight-bold">{{ t('auth.signup.step6Title') }}</div>
-      <div class="text-body-2 text-medium-emphasis mt-1">{{ t('auth.signup.step6Subtitle') }}</div>
+      <div class="text-headline-small font-weight-bold">{{ t('auth.signup.step6Title') }}</div>
+      <div class="text-body-medium text-medium-emphasis mt-1">{{ t('auth.signup.step6Subtitle') }}</div>
     </div>
 
     <div class="text-center mb-6">
       <div class="d-inline-block glass-card pa-1" style="border-radius: 50%;">
         <v-avatar size="120">
-          <v-img :src="previewSrc" cover/>
+          <v-img :alt="t('auth.signup.avatarPreview')" :src="previewSrc" cover/>
         </v-avatar>
       </div>
     </div>
@@ -82,7 +82,7 @@ onBeforeUnmount(() => {
       {{ customAvatarFile ? t('auth.signup.avatarChange') : t('auth.signup.avatarUpload') }}
     </v-btn>
 
-    <p class="text-caption text-center text-medium-emphasis">
+    <p class="text-body-small text-center text-medium-emphasis">
       {{ t('auth.signup.avatarHint') }}
     </p>
   </div>

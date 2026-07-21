@@ -205,7 +205,7 @@ onMounted(fetchData)
               <!-- Main content -->
               <div class="flex-grow-1 min-w-0">
                 <v-card-item class="px-6 pt-4 pb-0">
-                  <v-card-title class="text-h4 font-weight-black text-break px-0 py-0 text-wrap">{{
+                  <v-card-title class="text-headline-medium font-weight-black text-break px-0 py-0 text-wrap">{{
                       store.name
                     }}
                   </v-card-title>
@@ -265,7 +265,7 @@ onMounted(fetchData)
 
                 <v-card-text class="px-6 pt-4 pb-6">
                   <!-- Description -->
-                  <p v-if="store.description" class="text-body-1 text-medium-emphasis mb-4" style="line-height:1.8">
+                  <p v-if="store.description" class="text-body-large text-medium-emphasis mb-4" style="line-height:1.8">
                     {{ store.description }}
                   </p>
 
@@ -283,7 +283,7 @@ onMounted(fetchData)
 
                   <!-- Screenshot preview -->
                   <div v-if="store.screenshotKey" class="mb-4">
-                    <div class="text-caption text-medium-emphasis mb-1 d-flex align-center ga-1">
+                    <div class="text-body-small text-medium-emphasis mb-1 d-flex align-center ga-1">
                       <v-icon size="12">mdi:image-outline</v-icon>
                       {{ t('stores.websitePreview') }}
                     </div>

@@ -88,7 +88,7 @@ onMounted(loadNews)
     <AppBreadcrumbs :items="breadcrumbs"/>
 
     <div class="d-flex align-center justify-space-between flex-wrap ga-3 mb-6">
-      <h1 class="text-h4 font-weight-black">{{ t('admin.news.title') }}</h1>
+      <h1 class="text-headline-medium font-weight-black">{{ t('admin.news.title') }}</h1>
       <v-btn
 
           color="primary"

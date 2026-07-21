@@ -1,4 +1,11 @@
 <script setup lang="ts">
+definePage({
+  meta: {
+    redirectIfAuthenticated: true,
+    hideAppChrome: true,
+  },
+})
+
 import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
 import {Hub} from 'aws-amplify/utils';
 import {useI18n} from 'vue-i18n';
@@ -11,6 +18,7 @@ const route = useRoute();
 const {identifier, password, loading, socialLoading, error, socialProviders, submitLogin, loginWithProvider} = useLogin();
 
 const showPassword = ref(false);
+const identifierField = ref<{ focus?: () => void } | null>(null);
 const isWelcome = route.query.welcome === '1';
 const appTitleParts = computed(() => {
   const [primary, ...rest] = t('common.appTitle').split(' ')
@@ -23,6 +31,7 @@ onMounted(() => {
   hubListener = Hub.listen('auth', ({payload}) => {
     if (payload.event === 'signedIn') router.push('/');
   });
+  identifierField.value?.focus?.();
 });
 
 onBeforeUnmount(() => {
@@ -36,10 +45,10 @@ onBeforeUnmount(() => {
 
       <!-- Branding -->
       <div class="text-center mb-6">
-        <div class="text-h4 font-weight-black">
+        <div class="text-headline-medium font-weight-black">
           <span class="text-primary">{{ appTitleParts.primary }}</span> {{ appTitleParts.rest }}
         </div>
-        <div class="text-body-1 mt-2" :class="isWelcome ? 'text-success font-weight-medium' : 'text-medium-emphasis'">
+        <div class="text-body-large mt-2" :class="isWelcome ? 'text-success font-weight-medium' : 'text-medium-emphasis'">
           {{ isWelcome ? t('auth.login.welcomeSubtitle') : t('auth.login.subtitle') }}
         </div>
       </div>
@@ -62,10 +71,10 @@ onBeforeUnmount(() => {
           <!-- Login form -->
           <v-form @submit.prevent="submitLogin">
             <v-text-field
+                ref="identifierField"
                 v-model="identifier"
                 :label="t('auth.login.usernameOrEmail')"
                 autocomplete="username"
-                autofocus
                 class="mb-2"
                 prepend-inner-icon="mdi:account-outline"
                 rounded="xl"
@@ -101,7 +110,7 @@ onBeforeUnmount(() => {
           <template v-if="socialProviders.length > 0">
             <div class="d-flex align-center my-5">
               <v-divider/>
-              <span class="text-body-2 text-medium-emphasis px-4 text-no-wrap">{{ t('common.orContinueWith') }}</span>
+              <span class="text-body-medium text-medium-emphasis px-4 text-no-wrap">{{ t('common.orContinueWith') }}</span>
               <v-divider/>
             </div>
 
@@ -127,7 +136,7 @@ onBeforeUnmount(() => {
         </v-card-text>
       </v-card>
 
-      <div class="text-center mt-6 text-body-2">
+      <div class="text-center mt-6 text-body-medium">
         {{ t('auth.login.noAccount') }}
         <router-link class="text-primary font-weight-bold text-decoration-none ml-1" to="/signup">
           {{ t('auth.login.signUpLink') }}
@@ -136,4 +145,3 @@ onBeforeUnmount(() => {
     </div>
   </v-container>
 </template>
-

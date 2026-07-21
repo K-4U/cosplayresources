@@ -22,10 +22,10 @@ const bioHtml = computed(() => {
     <v-card-text class="pa-6">
       <div class="d-flex align-center ga-2 mb-4">
         <v-icon color="primary">mdi:text-account</v-icon>
-        <span class="text-h6 font-weight-bold">{{ t('publicProfile.aboutMe') }}</span>
+        <span class="text-title-large font-weight-bold">{{ t('publicProfile.aboutMe') }}</span>
       </div>
       <div v-if="bioHtml" class="bio-content" v-html="bioHtml"/>
-      <p v-else class="text-body-2 text-medium-emphasis font-italic">{{ t('publicProfile.noBio') }}</p>
+      <p v-else class="text-body-medium text-medium-emphasis font-italic">{{ t('publicProfile.noBio') }}</p>
     </v-card-text>
   </v-card>
 </template>

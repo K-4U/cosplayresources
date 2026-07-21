@@ -38,17 +38,17 @@ function formatDate(value: string) {
       @click="router.push(`/news/${item.id}`)"
   >
     <v-card-text class="pa-6">
-      <h2 class="text-h6 font-weight-bold mb-2">{{ item.title }}</h2>
+      <h2 class="text-title-large font-weight-bold mb-2">{{ item.title }}</h2>
 
-      <p v-if="excerpt" class="text-body-2 text-medium-emphasis news-excerpt mb-4">{{ excerpt }}</p>
+      <p v-if="excerpt" class="text-body-medium text-medium-emphasis news-excerpt mb-4">{{ excerpt }}</p>
 
       <div class="d-flex align-center justify-space-between flex-wrap ga-3">
         <!-- Author + date -->
         <div class="d-flex align-center ga-2">
           <UserAvatar :user-id="item.owner ?? undefined" size="24"/>
-          <span class="text-body-2 font-weight-medium">{{ authorName }}</span>
-          <span class="text-medium-emphasis text-caption">·</span>
-          <span class="text-caption text-medium-emphasis">{{ formatDate(item.createdAt) }}</span>
+          <span class="text-body-medium font-weight-medium">{{ authorName }}</span>
+          <span class="text-medium-emphasis text-body-small">·</span>
+          <span class="text-body-small text-medium-emphasis">{{ formatDate(item.createdAt) }}</span>
         </div>
 
         <!-- Comment count -->

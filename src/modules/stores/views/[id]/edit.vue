@@ -173,7 +173,7 @@ onMounted(loadPage)
     <v-row v-else justify="center">
       <v-col cols="12" md="8">
         <v-card class="glass-card" elevation="0">
-          <v-card-title class="text-h4 pa-6 pb-2">{{ t('stores.editTitle') }}</v-card-title>
+          <v-card-title class="text-headline-medium pa-6 pb-2">{{ t('stores.editTitle') }}</v-card-title>
           <v-card-text class="pa-4 pa-md-6">
             <div v-if="url" class="d-flex align-center gap-3 mb-6 pa-3 rounded-lg url-preview-bar">
               <img
@@ -184,7 +184,7 @@ onMounted(loadPage)
                   @error="($event.target as HTMLImageElement).style.display = 'none'"
               />
               <v-icon v-else color="primary" size="18">mdi:web</v-icon>
-              <span class="text-body-2 text-medium-emphasis text-truncate">{{ url }}</span>
+              <span class="text-body-medium text-medium-emphasis text-truncate">{{ url }}</span>
             </div>
 
             <v-text-field
@@ -213,7 +213,7 @@ onMounted(loadPage)
             />
 
             <v-divider class="mb-4"/>
-            <div class="text-caption text-medium-emphasis font-weight-medium mb-3">{{ t('stores.fieldLogistics') }}</div>
+            <div class="text-body-small text-medium-emphasis font-weight-medium mb-3">{{ t('stores.fieldLogistics') }}</div>
             <StoreOptionChipGroup
                 v-model="priceRange"
                 :label="t('stores.filterPriceRangeHeading')"
@@ -236,9 +236,10 @@ onMounted(loadPage)
             <v-divider class="mb-4"/>
 
             <div class="mb-4">
-              <div class="text-caption text-medium-emphasis mb-1 ml-1">{{ t('stores.fieldDescription') }}</div>
+              <div class="text-body-small text-medium-emphasis mb-1 ml-1">{{ t('stores.fieldDescription') }}</div>
               <MarkdownEditor
                   v-model="description"
+                  :aria-label="t('stores.fieldDescription')"
                   :disabled="submitLoading"
                   :placeholder="t('stores.fieldDescriptionHint')"
               />

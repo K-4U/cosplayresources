@@ -75,7 +75,7 @@ const hasLinks = computed(() => externalLinks.value.length > 0 || textLinks.valu
 
 <template>
   <div v-if="hasLinks">
-    <div class="text-subtitle-2 font-weight-bold mb-3">{{ $t('publicProfile.social.title') }}</div>
+    <div class="text-title-small font-weight-bold mb-3">{{ $t('publicProfile.social.title') }}</div>
 
     <div v-if="externalLinks.length" class="d-flex flex-wrap ga-2">
       <v-btn
@@ -94,7 +94,7 @@ const hasLinks = computed(() => externalLinks.value.length > 0 || textLinks.valu
     </div>
 
     <div v-if="textLinks.length" class="d-flex flex-column ga-2 mt-4">
-      <div v-for="link in textLinks" :key="link.key" class="d-flex align-center text-body-2">
+      <div v-for="link in textLinks" :key="link.key" class="d-flex align-center text-body-medium">
         <v-icon class="mr-2" size="18">{{ link.icon }}</v-icon>
         <span class="text-medium-emphasis mr-2">{{ link.label }}:</span>
         <span>{{ link.value }}</span>

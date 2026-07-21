@@ -113,7 +113,7 @@ onMounted(loadData)
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
     <div class="d-flex align-center gap-3 mb-6 flex-wrap">
-      <h1 class="text-h4">{{ t('admin.allStores.title') }}</h1>
+      <h1 class="text-headline-medium">{{ t('admin.allStores.title') }}</h1>
       <v-spacer/>
       <v-switch
           v-model="showDeleted"
@@ -173,7 +173,7 @@ onMounted(loadData)
           <a
               v-if="item.url"
               :href="item.url"
-              class="text-caption text-medium-emphasis text-decoration-none"
+              class="text-body-small text-medium-emphasis text-decoration-none"
               rel="noopener"
               target="_blank"
           >{{ item.url }}</a>
@@ -190,7 +190,7 @@ onMounted(loadData)
 
         <!-- Created at column -->
         <template #item.createdAt="{item}">
-          <span class="text-caption text-medium-emphasis">{{ formatDate(item.createdAt) }}</span>
+          <span class="text-body-small text-medium-emphasis">{{ formatDate(item.createdAt) }}</span>
         </template>
 
         <!-- Actions column -->

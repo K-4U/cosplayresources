@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {computed, ref} from 'vue'
+import {computed, nextTick, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import SafetyWarningsInput from './SafetyWarningsInput.vue'
 import MaterialsInput from './MaterialsInput.vue'
@@ -42,6 +42,7 @@ const timeRequired = ref<string | null>(null)
 const budgetImpact = ref<string | null>(null)
 const safetyWarnings = ref<string[]>([])
 const requiredMaterials = ref<string[]>([])
+const titleField = ref<{ focus?: () => void } | null>(null)
 
 const stepIcons = [
   'mdi:text',
@@ -82,6 +83,12 @@ const skillLevelLabel = computed(() => {
   }
   return map[skillLevel.value] ?? ''
 })
+
+watch(step, async (value) => {
+  if (value !== 1) return
+  await nextTick()
+  titleField.value?.focus?.()
+}, {immediate: true})
 
 function collectData(): WizardData {
   return {
@@ -156,11 +163,11 @@ defineExpose({collectData})
 
       <!-- Step 1: Title -->
       <v-stepper-window-item :value="1" class="pa-4 pa-md-6">
-        <p class="text-h6 font-weight-bold mb-6">{{ t('tips.wizard.step1Question') }}</p>
+        <p class="text-title-large font-weight-bold mb-6">{{ t('tips.wizard.step1Question') }}</p>
         <v-text-field
+            ref="titleField"
             v-model="title"
             :label="t('tips.fieldTitle')"
-            autofocus
             hide-details="auto"
             variant="outlined"
             @keydown.enter.prevent="handleTitleEnter"
@@ -169,7 +176,7 @@ defineExpose({collectData})
 
       <!-- Step 2: Tags -->
       <v-stepper-window-item :value="2" class="pa-4 pa-md-6">
-        <p class="text-h6 font-weight-bold mb-6">{{ t('tips.wizard.step2Question') }}</p>
+        <p class="text-title-large font-weight-bold mb-6">{{ t('tips.wizard.step2Question') }}</p>
         <TagSelector
             v-model="tagIds"
             :label="t('tips.fieldTags')"
@@ -180,7 +187,7 @@ defineExpose({collectData})
 
       <!-- Step 3: Skill Level -->
       <v-stepper-window-item :value="3" class="pa-4 pa-md-6">
-        <p class="text-h6 font-weight-bold mb-6">{{ t('tips.wizard.step3Question') }}</p>
+        <p class="text-title-large font-weight-bold mb-6">{{ t('tips.wizard.step3Question') }}</p>
         <div class="d-flex flex-column align-center ga-3 py-4">
           <v-rating
               :empty-icon="'mdi:star-outline'"
@@ -191,10 +198,10 @@ defineExpose({collectData})
               size="48"
               @update:model-value="skillLevel = Number($event)"
           />
-          <span v-if="skillLevel" class="text-body-1 font-weight-medium text-medium-emphasis">
+          <span v-if="skillLevel" class="text-body-large font-weight-medium text-medium-emphasis">
             {{ skillLevelLabel }}
           </span>
-          <span v-else class="text-body-2 text-disabled">
+          <span v-else class="text-body-medium text-disabled">
             {{ t('tips.fieldSkillLevelHint') }}
           </span>
         </div>
@@ -202,8 +209,8 @@ defineExpose({collectData})
 
       <!-- Step 4: Time Required -->
       <v-stepper-window-item :value="4" class="pa-4 pa-md-6">
-        <p class="text-h6 font-weight-bold mb-6">{{ t('tips.wizard.step4Question') }}</p>
-        <v-row>
+        <p class="text-title-large font-weight-bold mb-6">{{ t('tips.wizard.step4Question') }}</p>
+        <v-row :aria-label="t('tips.wizard.step4Question')" role="radiogroup">
           <v-col v-for="opt in timeRequiredOptions" :key="opt.value" cols="12">
             <SelectableOptionCard
                 :icon="'mdi:clock-outline'"
@@ -218,8 +225,8 @@ defineExpose({collectData})
 
       <!-- Step 5: Budget Impact -->
       <v-stepper-window-item :value="5" class="pa-4 pa-md-6">
-        <p class="text-h6 font-weight-bold mb-6">{{ t('tips.wizard.step5Question') }}</p>
-        <v-row>
+        <p class="text-title-large font-weight-bold mb-6">{{ t('tips.wizard.step5Question') }}</p>
+        <v-row :aria-label="t('tips.wizard.step5Question')" role="radiogroup">
           <v-col v-for="opt in budgetImpactOptions" :key="opt.value" cols="12" sm="6">
             <SelectableOptionCard
                 :icon="'mdi:currency-eur'"
@@ -235,20 +242,20 @@ defineExpose({collectData})
 
       <!-- Step 6: Safety Warnings -->
       <v-stepper-window-item :value="6" class="pa-4 pa-md-6">
-        <p class="text-h6 font-weight-bold mb-6">{{ t('tips.wizard.step6Question') }}</p>
+        <p class="text-title-large font-weight-bold mb-6">{{ t('tips.wizard.step6Question') }}</p>
         <SafetyWarningsInput v-model="safetyWarnings"/>
       </v-stepper-window-item>
 
       <!-- Step 7: Required Materials -->
       <v-stepper-window-item :value="7" class="pa-4 pa-md-6">
-        <p class="text-h6 font-weight-bold mb-6">{{ t('tips.wizard.step7Question') }}</p>
+        <p class="text-title-large font-weight-bold mb-6">{{ t('tips.wizard.step7Question') }}</p>
         <MaterialsInput v-model="requiredMaterials"/>
       </v-stepper-window-item>
 
       <!-- Step 8: Summary -->
       <v-stepper-window-item :value="8" class="pa-4 pa-md-6">
-        <p class="text-h6 font-weight-bold mb-2">{{ t('tips.wizard.step8Title') }}</p>
-        <p class="text-body-2 text-medium-emphasis mb-4">{{ t('tips.wizard.step8Subtitle') }}</p>
+        <p class="text-title-large font-weight-bold mb-2">{{ t('tips.wizard.step8Title') }}</p>
+        <p class="text-body-medium text-medium-emphasis mb-4">{{ t('tips.wizard.step8Subtitle') }}</p>
         <v-list class="bg-transparent pa-0" density="compact">
           <v-list-item
               v-for="row in [
@@ -265,9 +272,9 @@ defineExpose({collectData})
           >
             <template #prepend>
               <v-icon :icon="row.icon" class="mr-3" color="primary" size="18"/>
-              <span class="text-caption text-medium-emphasis mr-4" style="min-width:90px;">{{ row.label }}</span>
+              <span class="text-body-small text-medium-emphasis mr-4" style="min-width:90px;">{{ row.label }}</span>
             </template>
-            <v-list-item-title class="text-body-2">{{ row.value }}</v-list-item-title>
+            <v-list-item-title class="text-body-medium">{{ row.value }}</v-list-item-title>
           </v-list-item>
         </v-list>
       </v-stepper-window-item>

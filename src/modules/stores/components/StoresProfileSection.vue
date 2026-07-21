@@ -1,4 +1,4 @@
-<script lang="ts" setup>
+<script setup lang="ts">
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {Can, useAbility} from '@casl/vue'
@@ -44,7 +44,7 @@ onMounted(async () => {
     <v-card-text class="pa-6">
       <div class="d-flex align-center ga-2 mb-4">
         <v-icon color="primary">mdi:store-outline</v-icon>
-        <span class="text-h6 font-weight-bold">{{ t('publicProfile.tabs.stores') }}</span>
+        <span class="text-title-large font-weight-bold">{{ t('publicProfile.tabs.stores') }}</span>
         <v-chip v-if="!loading" color="primary" size="small" variant="tonal">{{ items.length }}</v-chip>
         <v-spacer/>
         <ViewModeToggle v-if="items.length" v-model="settings.storesViewMode"/>
@@ -57,28 +57,30 @@ onMounted(async () => {
         <v-row v-if="settings.storesViewMode === 'grid'" dense>
           <v-col v-for="store in items" :key="store.id" cols="12" md="4" sm="6">
             <v-card class="h-100" rounded="xl" variant="tonal">
-              <v-card-title class="text-body-1 font-weight-semibold pb-1">{{ store.name }}</v-card-title>
-              <v-card-subtitle v-if="store.url" class="pt-0">
-                <a :href="store.url || undefined" class="text-primary text-decoration-none" rel="noopener noreferrer"
-                   target="_blank">{{ store.url }}</a>
-              </v-card-subtitle>
+              <v-card-title class="text-body-large font-weight-semibold pb-1">{{ store.name }}</v-card-title>
               <v-card-text class="text-medium-emphasis pt-1">
                 {{ truncate(store.description, 120) || t('common.noDescription') }}
               </v-card-text>
+              <v-card-actions class="px-4 pb-3">
+                <v-btn :to="`/stores/${store.id}`" color="primary" size="small" variant="text">
+                  {{ t('publicProfile.actions.viewStore') }}
+                </v-btn>
+              </v-card-actions>
             </v-card>
           </v-col>
         </v-row>
         <template v-else>
           <v-card v-for="store in items" :key="store.id" class="mb-3" rounded="xl" variant="tonal">
-            <v-card-title class="text-body-1 font-weight-semibold pb-1">{{ store.name }}</v-card-title>
-            <v-card-subtitle v-if="store.url" class="pt-0">
-              <a :href="store.url || undefined" class="text-primary text-decoration-none" rel="noopener noreferrer"
-                 target="_blank">{{ store.url }}</a>
-            </v-card-subtitle>
+            <v-card-title class="text-body-large font-weight-semibold pb-1">{{ store.name }}</v-card-title>
             <v-card-text class="text-medium-emphasis pt-1">{{
                 truncate(store.description) || t('common.noDescription')
               }}
             </v-card-text>
+            <v-card-actions class="px-4 pb-3">
+              <v-btn :to="`/stores/${store.id}`" color="primary" size="small" variant="text">
+                {{ t('publicProfile.actions.viewStore') }}
+              </v-btn>
+            </v-card-actions>
           </v-card>
         </template>
       </template>

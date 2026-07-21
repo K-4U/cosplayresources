@@ -5,6 +5,7 @@ import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import type {Schema} from '@amplify/data/resource'
+import RelativeDate from '@/components/ui/RelativeDate.vue'
 import UserAvatar from '@/modules/users/components/UserAvatar.vue'
 import MarkdownRenderer from '../../../components/ui/MarkdownRenderer.vue'
 import CommentEditor from './CommentEditor.vue'
@@ -14,6 +15,7 @@ import {useData} from '@/composables/useData'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useToastStore} from '@/stores/toast'
 import {useProfileCache} from '@/composables/useProfileCache'
+import {wasEdited} from '@/utils/dateFormat'
 
 const {t} = useI18n()
 
@@ -68,11 +70,8 @@ function canDeleteComment(comment: CommentWithMeta) {
   return !comment.deleted && can('delete', commentSubject(comment))
 }
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleString('en-GB', {
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit'
-  })
+function commentWasEdited(comment: CommentWithMeta) {
+  return wasEdited(comment.createdAt, comment.updatedAt)
 }
 
 function openReply(comment: CommentWithMeta) {
@@ -109,7 +108,7 @@ function startEdit() {
 async function saveEdit(content: string) {
   savingEdit.value = true
   try {
-    await client.models.Comment.update({id: props.comment.id, content}, {authMode: 'userPool'})
+    const {data} = await client.models.Comment.update({id: props.comment.id, content}, {authMode: 'userPool'})
     await audit.log({
       entityType: 'Comment',
       entityId: props.comment.id,
@@ -119,6 +118,7 @@ async function saveEdit(content: string) {
       newValue: content.slice(0, 500)
     })
     props.comment.content = content
+    ;(props.comment as {updatedAt: string}).updatedAt = data?.updatedAt ?? new Date().toISOString()
     editing.value = false
     toast.success(t('comments.updateSuccess'))
   } catch (err: any) {
@@ -176,7 +176,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
       <div class="d-flex align-center mb-3" style="gap: 10px">
         <template v-if="comment.deleted">
           <v-icon color="medium-emphasis" size="32" style="flex-shrink: 0">mdi:account-off-outline</v-icon>
-          <span class="font-weight-semibold text-body-2 text-medium-emphasis">{{ t('comments.deletedMarker') }}</span>
+          <span class="font-weight-semibold text-body-medium text-medium-emphasis">{{ t('comments.deletedMarker') }}</span>
         </template>
         <template v-else>
           <UserAvatar :user-id="comment.owner" size="32" style="flex-shrink: 0"/>
@@ -184,7 +184,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
               :is="authorUsername ? 'router-link' : 'span'"
               :class="authorUsername ? 'text-primary' : ''"
               :to="authorUsername ? `/profile/@${authorUsername}` : undefined"
-              class="font-weight-semibold text-body-2 text-decoration-none"
+              class="font-weight-semibold text-body-medium text-decoration-none"
           >
             {{ authorLabel }}
           </component>
@@ -198,14 +198,15 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
             {{ t(COMMENT_TYPE_META[comment.commentType].labelKey) }}
           </v-chip>
         </template>
-        <span class="text-caption text-medium-emphasis" style="margin-left: auto; white-space: nowrap">
-          {{ formatDate(comment.createdAt) }}
+        <span class="text-body-small text-medium-emphasis" style="margin-left: auto; white-space: nowrap">
+          <RelativeDate :date="comment.createdAt"/>
+          <span v-if="commentWasEdited(comment)">&nbsp;{{ t('common.edited') }}</span>
         </span>
       </div>
 
       <!-- Deleted placeholder -->
       <template v-if="comment.deleted">
-        <p class="text-body-2 text-medium-emphasis font-italic">{{ t('comments.deletedPlaceholder') }}</p>
+        <p class="text-body-medium text-medium-emphasis font-italic">{{ t('comments.deletedPlaceholder') }}</p>
       </template>
 
       <!-- Inline edit mode -->
@@ -223,7 +224,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
 
       <!-- Normal content -->
       <template v-else>
-        <MarkdownRenderer :content="comment.content ?? ''" class="text-body-2" compact/>
+        <MarkdownRenderer :content="comment.content ?? ''" class="text-body-medium" compact/>
       </template>
 
       <!-- Divider + action buttons — hidden when editing or deleted -->

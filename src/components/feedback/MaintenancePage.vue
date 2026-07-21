@@ -34,20 +34,20 @@ const appTitleParts = computed(() => {
           />
         </div>
 
-        <div class="text-h4 font-weight-black mb-2">
+        <div class="text-headline-medium font-weight-black mb-2">
           <span class="text-primary">{{ appTitleParts.primary }}</span> {{ appTitleParts.rest }}
         </div>
 
         <v-divider class="my-6"/>
 
-        <div class="text-h6 font-weight-bold mb-3">
+        <div class="text-title-large font-weight-bold mb-3">
           {{ t('maintenance.title') }}
         </div>
-        <div class="text-body-1 text-medium-emphasis">
+        <div class="text-body-large text-medium-emphasis">
           {{ t('maintenance.message') }}
         </div>
 
-        <div class="mt-8 text-caption text-medium-emphasis">
+        <div class="mt-8 text-body-small text-medium-emphasis">
           <v-icon class="mr-1" color="primary" icon="mdi:heart" size="12"/>
           {{ t('maintenance.gratitude') }}
         </div>

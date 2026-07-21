@@ -67,8 +67,10 @@ function expand() {
     <template v-else>
       <MarkdownEditor
           v-model="content"
+          :aria-label="placeholder ?? t('comments.placeholder')"
           :disabled="loading"
           :placeholder="placeholder ?? t('comments.placeholder')"
+          variant="compact"
           style="min-height: unset"
       />
       <div class="d-flex align-center gap-2 mt-2">

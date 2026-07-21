@@ -9,7 +9,7 @@ defineProps<{
   <v-card class="glass-card" elevation="0">
     <div class="d-flex align-center ga-3 pa-6 pb-4">
       <v-icon color="primary" size="22">{{ icon }}</v-icon>
-      <span class="text-h6 font-weight-bold">{{ title }}</span>
+      <span class="text-title-large font-weight-bold">{{ title }}</span>
     </div>
     <v-divider/>
     <div class="pa-6 pt-4">

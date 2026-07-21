@@ -118,8 +118,8 @@ watch(() => props.password, (val) => {
   <div>
     <div class="mb-6 text-center">
       <v-icon class="mb-4" color="primary" icon="mdi:lock-outline" size="56"/>
-      <div class="text-h5 font-weight-bold">{{ t('auth.signup.step4Title') }}</div>
-      <div class="text-body-2 text-medium-emphasis mt-1">{{ t('auth.signup.step4Subtitle') }}</div>
+      <div class="text-headline-small font-weight-bold">{{ t('auth.signup.step4Title') }}</div>
+      <div class="text-body-medium text-medium-emphasis mt-1">{{ t('auth.signup.step4Subtitle') }}</div>
     </div>
 
     <v-text-field
@@ -152,7 +152,7 @@ watch(() => props.password, (val) => {
               v-for="req in requirements"
               :key="req.label"
               :class="req.met ? 'text-success' : 'text-medium-emphasis'"
-              class="d-flex align-center ga-1 text-caption"
+              class="d-flex align-center ga-1 text-body-small"
           >
             <v-icon
                 :color="req.met ? 'success' : undefined"
@@ -166,7 +166,7 @@ watch(() => props.password, (val) => {
         <!-- Quirky strength message -->
         <div
             :class="`text-${strengthColor}`"
-            class="text-caption text-right font-weight-medium flex-shrink-0"
+            class="text-body-small text-right font-weight-medium flex-shrink-0"
             style="max-width: 160px;"
         >
           {{ strengthMessage }}
@@ -174,7 +174,7 @@ watch(() => props.password, (val) => {
       </div>
 
       <!-- HIBP breach status -->
-      <div class="d-flex align-center ga-1 mt-2 text-caption">
+      <div class="d-flex align-center ga-1 mt-2 text-body-small">
         <template v-if="pwnedChecking">
           <v-progress-circular class="mr-1" color="primary" indeterminate size="12" width="2"/>
           <span class="text-medium-emphasis">{{ t('auth.signup.pwnedChecking') }}</span>
@@ -210,4 +210,3 @@ watch(() => props.password, (val) => {
     />
   </div>
 </template>
-

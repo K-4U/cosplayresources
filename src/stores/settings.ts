@@ -7,6 +7,8 @@ export type ThemeMode = 'light' | 'dark' | 'auto'
 export type DefaultPage = 'home' | 'stores' | 'tips'
 export type ViewMode = 'grid' | 'list'
 export type AppLanguage = 'en' | 'nl'
+export type TipsSortKey = 'default' | 'title-asc' | 'title-desc' | 'votes-desc' | 'votes-asc'
+export type StoresSortKey = 'default' | 'name-asc' | 'name-desc' | 'votes-desc' | 'votes-asc'
 
 const STORAGE_KEY = 'cosplay-settings'
 
@@ -19,7 +21,8 @@ export const useSettingsStore = defineStore('settings', () => {
     const defaultPage = ref<DefaultPage>('home')
     const tipsViewMode = ref<ViewMode>('grid')
     const storesViewMode = ref<ViewMode>('grid')
-    const newsViewMode = ref<ViewMode>('list')
+    const tipsSortBy = ref<TipsSortKey>('default')
+    const storesSortBy = ref<StoresSortKey>('default')
     const language = ref<AppLanguage>('en')
     const tipWizardDisabled = ref(false)
     const sessionThemeOverride = ref<'light' | 'dark' | null>(null)
@@ -62,7 +65,8 @@ export const useSettingsStore = defineStore('settings', () => {
                 defaultPage.value = parsed.defaultPage ?? 'home'
                 tipsViewMode.value = parsed.tipsViewMode ?? 'grid'
                 storesViewMode.value = parsed.storesViewMode ?? 'grid'
-                newsViewMode.value = parsed.newsViewMode ?? 'list'
+                tipsSortBy.value = parsed.tipsSortBy ?? 'default'
+                storesSortBy.value = parsed.storesSortBy ?? 'default'
                 language.value = normalizeLanguage(parsed.language)
                 tipWizardDisabled.value = parsed.tipWizardDisabled ?? false
             }
@@ -77,7 +81,8 @@ export const useSettingsStore = defineStore('settings', () => {
                 defaultPage: defaultPage.value,
                 tipsViewMode: tipsViewMode.value,
                 storesViewMode: storesViewMode.value,
-                newsViewMode: newsViewMode.value,
+                tipsSortBy: tipsSortBy.value,
+                storesSortBy: storesSortBy.value,
                 language: language.value,
                 tipWizardDisabled: tipWizardDisabled.value,
             }))
@@ -98,7 +103,8 @@ export const useSettingsStore = defineStore('settings', () => {
                 if (data.defaultPage) defaultPage.value = data.defaultPage as DefaultPage
                 if (data.tipsViewMode) tipsViewMode.value = data.tipsViewMode as ViewMode
                 if (data.storesViewMode) storesViewMode.value = data.storesViewMode as ViewMode
-                if (data.newsViewMode) newsViewMode.value = data.newsViewMode as ViewMode
+                if (data.tipsSortBy) tipsSortBy.value = data.tipsSortBy as TipsSortKey
+                if (data.storesSortBy) storesSortBy.value = data.storesSortBy as StoresSortKey
                 if (data.language) language.value = normalizeLanguage(data.language)
                 if (data.tipWizardDisabled !== null && data.tipWizardDisabled !== undefined) {
                     tipWizardDisabled.value = data.tipWizardDisabled
@@ -122,7 +128,8 @@ export const useSettingsStore = defineStore('settings', () => {
                 defaultPage: defaultPage.value,
                 tipsViewMode: tipsViewMode.value,
                 storesViewMode: storesViewMode.value,
-                newsViewMode: newsViewMode.value,
+                tipsSortBy: tipsSortBy.value,
+                storesSortBy: storesSortBy.value,
                 language: language.value,
                 tipWizardDisabled: tipWizardDisabled.value,
             }
@@ -163,7 +170,7 @@ export const useSettingsStore = defineStore('settings', () => {
         i18n.global.locale.value = newLanguage
     }, {immediate: true})
 
-    watch([themeMode, defaultPage, tipsViewMode, storesViewMode, newsViewMode, language, tipWizardDisabled], () => {
+    watch([themeMode, defaultPage, tipsViewMode, storesViewMode, tipsSortBy, storesSortBy, language, tipWizardDisabled], () => {
         persist()
         queueCloudSave()
     })
@@ -173,7 +180,8 @@ export const useSettingsStore = defineStore('settings', () => {
         defaultPage,
         tipsViewMode,
         storesViewMode,
-        newsViewMode,
+        tipsSortBy,
+        storesSortBy,
         language,
         tipWizardDisabled,
         sessionThemeOverride,

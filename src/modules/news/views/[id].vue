@@ -113,7 +113,7 @@ onMounted(fetchData)
         <v-col cols="12" md="9">
           <v-card class="glass-card h-100" elevation="0">
             <v-card-item class="px-6 pt-4 pb-0">
-              <v-card-title class="text-h4 font-weight-black text-break px-0 py-0 text-wrap">{{
+              <v-card-title class="text-headline-medium font-weight-black text-break px-0 py-0 text-wrap">{{
                   newsItem.title
                 }}
               </v-card-title>
@@ -132,10 +132,10 @@ onMounted(fetchData)
               </template>
             </v-card-item>
             <v-card-text class="px-6 pt-4 pb-8">
-              <div v-if="newsItem.summary" class="text-subtitle-1 text-medium-emphasis mb-6">
+              <div v-if="newsItem.summary" class="text-title-medium text-medium-emphasis mb-6">
                 {{ newsItem.summary }}
               </div>
-              <MarkdownRenderer :content="newsItem.content ?? ''" class="text-body-1"/>
+              <MarkdownRenderer :content="newsItem.content ?? ''" class="text-body-large"/>
             </v-card-text>
           </v-card>
         </v-col>

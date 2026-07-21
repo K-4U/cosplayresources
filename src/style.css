@@ -22,6 +22,13 @@
   --font-display: 'Fraunces', 'Iowan Old Style', ui-serif, serif;
   --font-body: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
 
+  /* Vuetify 4's typography utility classes (text-display-*, text-headline-*,
+     text-title-*, text-body-*, text-label-*) read font-family from these
+     --v-font-* variables, falling back to Roboto if unset. Wiring them to
+     our own font tokens keeps all Vuetify typography classes on-brand. */
+  --v-font-heading: var(--font-display);
+  --v-font-body: var(--font-body);
+
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 1rem;
@@ -33,7 +40,9 @@
   --radius-pill: 999px;
 }
 
-.v-theme--dark {
+.v-theme--dark,
+html.theme-dark,
+body.theme-dark {
   --color-surface: #211E1B;
   --color-surface-raised: #2B2723;
   --color-ink: #ECE4D8;
@@ -58,15 +67,21 @@ html, body {
   overflow-x: hidden;
 }
 
-body {
-  font-family: var(--font-body);
+html {
+  overflow-y: auto;
   background-color: var(--color-surface);
+}
+
+body {
+  min-height: 100%;
+  font-family: var(--font-body);
+  background-color: inherit;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, .text-h1, .text-h2, .text-h3, .text-h4, .text-h5 {
+h1, h2, h3 {
   font-family: var(--font-display) !important;
 }
 
