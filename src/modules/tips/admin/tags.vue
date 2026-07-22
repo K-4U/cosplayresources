@@ -131,7 +131,7 @@ onMounted(fetchTags)
     <AppBreadcrumbs :items="breadcrumbs"/>
     <h1 class="text-headline-medium mb-6">{{ t('admin.tags.title') }}</h1>
 
-    <v-card :loading="loading" class="glass-card" elevation="0" max-width="700">
+    <v-card :loading="loading" class="tactile-card" elevation="0" max-width="700">
       <v-card-title class="pa-4">{{ t('admin.content.tags') }}</v-card-title>
       <v-card-text>
         <!-- Add new tag row -->

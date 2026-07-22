@@ -43,7 +43,7 @@ onMounted(async () => {
 <template>
   <Can :I="permission.action" :a="permission.subject">
     <v-col cols="12">
-    <v-card class="glass-card mb-4" elevation="0">
+    <v-card class="tactile-card mb-4" elevation="0">
       <v-card-text class="pa-6">
         <template v-if="loading">
           <v-skeleton-loader v-for="i in 2" :key="`ns-${i}`" class="mb-3" type="article"/>

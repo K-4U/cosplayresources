@@ -134,7 +134,7 @@ onMounted(async () => {
             <div class="text-body-large text-medium-emphasis mt-2">{{ t('auth.signup.subtitle') }}</div>
           </div>
 
-      <v-stepper v-model="step" class="glass-card" elevation="0" flat>
+      <v-stepper v-model="step" class="tactile-card" elevation="0" flat>
         <v-stepper-header>
           <template v-for="n in 8" :key="n">
             <v-stepper-item

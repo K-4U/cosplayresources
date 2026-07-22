@@ -40,7 +40,7 @@ onMounted(async () => {
 
 <template>
   <Can :I="permission.action" :a="permission.subject">
-  <v-card class="glass-card mb-4" elevation="0">
+  <v-card class="tactile-card mb-4" elevation="0">
     <v-card-text class="pa-6">
       <div class="d-flex align-center ga-2 mb-4">
         <v-icon color="secondary">mdi:lightbulb-outline</v-icon>
@@ -56,7 +56,7 @@ onMounted(async () => {
       <template v-else-if="items.length">
         <v-row v-if="settings.tipsViewMode === 'grid'" dense>
           <v-col v-for="tip in items" :key="tip.id" cols="12" md="4" sm="6">
-            <v-card class="h-100" rounded="xl" variant="tonal">
+            <v-card class="h-100" variant="tonal">
               <v-card-title class="text-body-large font-weight-semibold pb-1">{{ tip.title }}</v-card-title>
               <v-card-text class="text-medium-emphasis pt-0">{{ truncate(tip.content, 120) }}</v-card-text>
               <v-card-actions class="px-4 pb-3">
@@ -68,7 +68,7 @@ onMounted(async () => {
           </v-col>
         </v-row>
         <template v-else>
-          <v-card v-for="tip in items" :key="tip.id" class="mb-3" rounded="xl" variant="tonal">
+          <v-card v-for="tip in items" :key="tip.id" class="mb-3" variant="tonal">
             <v-card-title class="text-body-large font-weight-semibold pb-1">{{ tip.title }}</v-card-title>
             <v-card-text class="text-medium-emphasis pt-0">{{ truncate(tip.content) }}</v-card-text>
             <v-card-actions class="px-4 pb-3">

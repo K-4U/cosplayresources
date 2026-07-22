@@ -145,7 +145,7 @@ defineExpose({collectData})
 </script>
 
 <template>
-  <v-stepper v-model="step" class="glass-card" elevation="0">
+  <v-stepper v-model="step" class="tactile-card" elevation="0">
     <v-stepper-header>
       <template v-for="(icon, idx) in stepIcons" :key="idx">
         <v-stepper-item

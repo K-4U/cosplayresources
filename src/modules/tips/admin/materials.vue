@@ -141,7 +141,7 @@ onMounted(loadData)
       <p class="text-body-large text-medium-emphasis">{{ t('admin.materials.description') }}</p>
     </div>
 
-    <v-card class="glass-card mb-6" elevation="0">
+    <v-card class="tactile-card mb-6" elevation="0">
       <v-card-title>{{ t('admin.materials.addMapping') }}</v-card-title>
       <v-card-text>
         <v-row>
@@ -177,7 +177,7 @@ onMounted(loadData)
       </v-card-text>
     </v-card>
 
-    <v-card v-if="unmappedMaterials.length > 0" class="glass-card mb-6" elevation="0">
+    <v-card v-if="unmappedMaterials.length > 0" class="tactile-card mb-6" elevation="0">
       <v-card-title>{{ t('admin.materials.unmapped') }}</v-card-title>
       <v-card-text>
         <p class="text-body-medium text-medium-emphasis mb-3">{{ t('admin.materials.unmappedDescription') }}</p>
@@ -195,7 +195,7 @@ onMounted(loadData)
       </v-card-text>
     </v-card>
 
-    <v-card class="glass-card" elevation="0">
+    <v-card class="tactile-card" elevation="0">
       <v-card-title>{{ t('admin.materials.title') }}</v-card-title>
       <v-progress-linear v-if="loading" indeterminate/>
       <v-list v-else>

@@ -11,18 +11,11 @@ const appTitleParts = computed(() => {
 
 <template>
   <div class="maintenance-shell">
-    <div aria-hidden="true" class="bg-blobs">
-      <div class="blob blob-1"></div>
-      <div class="blob blob-2"></div>
-      <div class="blob blob-3"></div>
-    </div>
-
     <div class="d-flex align-center justify-center" style="min-height: 100vh;">
       <v-card
-          class="glass-card text-center pa-12"
+          class="tactile-card text-center pa-12"
           elevation="0"
           max-width="520"
-          rounded="xl"
           width="100%"
       >
         <div class="mb-6">

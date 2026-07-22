@@ -32,7 +32,7 @@ function formatDate(value: string) {
 
 <template>
   <v-card
-      class="glass-card news-list-item"
+      class="tactile-card news-list-item"
       elevation="0"
       variant="flat"
       @click="router.push(`/news/${item.id}`)"

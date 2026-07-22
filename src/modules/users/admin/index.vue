@@ -101,7 +101,7 @@ onMounted(fetchUsers)
       <v-col cols="12">
         <h1 class="text-headline-medium mb-6">{{ t('admin.users.title') }}</h1>
 
-        <v-card :loading="loading" class="glass-card" elevation="0">
+        <v-card :loading="loading" class="tactile-card" elevation="0">
           <v-table>
             <thead>
               <tr>

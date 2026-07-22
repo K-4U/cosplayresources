@@ -39,7 +39,7 @@ function storeTagEntries() {
 
 <template>
   <v-card
-    :class="['glass-card store-list-item', isFavourite ? 'store-favourite' : '']"
+    :class="['tactile-card store-list-item', isFavourite ? 'store-favourite' : '']"
     :to="`/stores/${store.id}`"
     elevation="0"
     variant="flat"

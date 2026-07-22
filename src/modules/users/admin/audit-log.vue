@@ -210,7 +210,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
       </v-col>
     </v-row>
 
-    <v-card :loading="loading" class="glass-card" elevation="0">
+    <v-card :loading="loading" class="tactile-card" elevation="0">
       <v-table density="compact" fixed-header height="600">
         <thead>
         <tr>

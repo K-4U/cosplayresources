@@ -103,7 +103,7 @@ onMounted(loadNews)
       <v-progress-circular :size="48" color="primary" indeterminate/>
     </div>
 
-    <v-card v-else-if="sortedItems.length" class="glass-card" elevation="0">
+    <v-card v-else-if="sortedItems.length" class="tactile-card" elevation="0">
       <v-table>
         <thead>
         <tr>

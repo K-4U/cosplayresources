@@ -172,7 +172,7 @@ onMounted(loadPage)
 
     <v-row v-else justify="center">
       <v-col cols="12" md="8">
-        <v-card class="glass-card" elevation="0">
+        <v-card class="tactile-card" elevation="0">
           <v-card-title class="text-headline-medium pa-6 pb-2">{{ t('stores.editTitle') }}</v-card-title>
           <v-card-text class="pa-4 pa-md-6">
             <div v-if="url" class="d-flex align-center gap-3 mb-6 pa-3 rounded-lg url-preview-bar">

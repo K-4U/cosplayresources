@@ -52,7 +52,7 @@ function updateOtherText(value: string) {
     <div class="text-body-small text-medium-emphasis mb-2">{{ t('tips.fieldSafetyWarnings') }}</div>
     <v-row density="comfortable">
       <v-col v-for="preset in presets" :key="preset.value" cols="12" md="6">
-        <v-sheet class="d-flex align-center px-4 py-3 rounded-lg glass-row" elevation="0">
+        <v-sheet class="d-flex align-center px-4 py-3 rounded-lg tactile-row" elevation="0">
           <v-icon
               :color="modelValue.includes(preset.value) ? 'warning' : 'medium-emphasis'"
               class="me-4"
@@ -71,7 +71,7 @@ function updateOtherText(value: string) {
       </v-col>
 
       <v-col cols="12" md="6">
-        <v-sheet class="px-4 py-3 rounded-lg glass-row" elevation="0">
+        <v-sheet class="px-4 py-3 rounded-lg tactile-row" elevation="0">
           <div class="d-flex align-center">
             <v-icon
                 :color="otherChecked ? 'warning' : 'medium-emphasis'"

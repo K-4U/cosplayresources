@@ -63,7 +63,7 @@ const sections = computed(() => {
               :prepend-icon="item.icon"
               :title="item.title"
               :to="item.to"
-              class="glass-card h-100"
+              class="tactile-card h-100"
               elevation="0"
           >
             <v-card-text>{{ item.description }}</v-card-text>

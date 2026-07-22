@@ -62,7 +62,7 @@ onMounted(fetchRelatedStores)
 </script>
 
 <template>
-  <v-card v-if="loading || stores.length > 0" class="glass-card" elevation="0">
+  <v-card v-if="loading || stores.length > 0" class="tactile-card" elevation="0">
     <v-card-title class="d-flex align-center ga-2 pa-4 pb-2 text-body-medium font-weight-bold">
       <v-icon color="primary" size="18">mdi:store-outline</v-icon>
       {{ t('tips.relatedStores') }}

@@ -295,7 +295,7 @@ onMounted(fetchProfile)
 
     <v-row justify="center">
       <v-col cols="12" lg="10" xl="8">
-        <v-card class="glass-card mb-6" elevation="0">
+        <v-card class="tactile-card mb-6" elevation="0">
           <v-card-text class="pa-6 pa-md-8">
             <v-row class="align-start" dense>
               <v-col class="text-center pt-4" cols="6" md="2">
@@ -376,7 +376,7 @@ onMounted(fetchProfile)
           </v-card-text>
         </v-card>
 
-        <v-card class="glass-card mb-6" elevation="0">
+        <v-card class="tactile-card mb-6" elevation="0">
           <v-card-text class="pa-6 pa-md-8">
             <div class="d-flex align-center mb-6">
               <v-icon color="primary" size="24" start>mdi:link-variant</v-icon>

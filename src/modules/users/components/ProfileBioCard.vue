@@ -18,7 +18,7 @@ const bioHtml = computed(() => {
 </script>
 
 <template>
-  <v-card class="glass-card h-100" elevation="0">
+  <v-card class="tactile-card h-100" elevation="0">
     <v-card-text class="pa-6">
       <div class="d-flex align-center ga-2 mb-4">
         <v-icon color="primary">mdi:text-account</v-icon>

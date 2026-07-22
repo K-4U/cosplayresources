@@ -111,7 +111,7 @@ onMounted(fetchData)
       <v-row class="mb-6">
         <!-- Article card: title + date + content -->
         <v-col cols="12" md="9">
-          <v-card class="glass-card h-100" elevation="0">
+          <v-card class="tactile-card h-100" elevation="0">
             <v-card-item class="px-6 pt-4 pb-0">
               <v-card-title class="text-headline-medium font-weight-black text-break px-0 py-0 text-wrap">{{
                   newsItem.title
@@ -143,7 +143,7 @@ onMounted(fetchData)
         <!-- Author sidebar (right) -->
         <v-col cols="12" md="3">
           <ProfileInfoCard v-if="authorProfile" :profile="authorProfile"/>
-          <v-card v-else class="glass-card" elevation="0">
+          <v-card v-else class="tactile-card" elevation="0">
             <v-card-text class="pa-6 d-flex flex-column align-center ga-3">
               <v-skeleton-loader height="96" type="avatar" width="96"/>
               <v-skeleton-loader type="text" width="120"/>

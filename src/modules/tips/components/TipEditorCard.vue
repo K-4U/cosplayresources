@@ -42,7 +42,7 @@ const safetyWarnings = defineModel<string[]>('safetyWarnings', {default: () => [
 </script>
 
 <template>
-  <v-card class="glass-card" elevation="0">
+  <v-card class="tactile-card" elevation="0">
     <v-card-title class="d-flex align-center justify-space-between flex-wrap ga-3 pa-6">
       <span class="text-headline-medium">{{ cardTitle }}</span>
       <div class="d-flex align-center ga-2 text-body-small">

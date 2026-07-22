@@ -125,7 +125,7 @@ onMounted(loadData)
       />
     </div>
 
-    <v-card class="glass-card" elevation="0">
+    <v-card class="tactile-card" elevation="0">
       <v-card-text class="pb-0">
         <v-text-field
             v-model="search"

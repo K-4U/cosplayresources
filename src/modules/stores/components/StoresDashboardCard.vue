@@ -31,7 +31,7 @@ onMounted(async () => {
 <template>
   <Can :I="permission.action" :a="permission.subject">
     <v-col cols="12" md="4">
-    <v-card class="glass-card h-100 d-flex flex-column" elevation="0">
+    <v-card class="tactile-card h-100 d-flex flex-column" elevation="0">
       <v-card-text class="pa-6 flex-grow-1">
         <div class="d-flex align-center ga-2 mb-4">
           <v-icon color="primary">mdi:store-outline</v-icon>

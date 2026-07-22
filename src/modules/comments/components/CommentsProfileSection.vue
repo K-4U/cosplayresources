@@ -68,7 +68,7 @@ onMounted(async () => {
 
 <template>
   <Can :I="permission.action" :a="permission.subject">
-  <v-card class="glass-card mb-4" elevation="0">
+  <v-card class="tactile-card mb-4" elevation="0">
     <v-card-text class="pa-6">
       <div class="d-flex align-center ga-2 mb-4">
         <v-icon color="success">mdi:comment-outline</v-icon>
@@ -82,7 +82,7 @@ onMounted(async () => {
       <template v-else-if="items.length">
         <v-card v-for="comment in items" :key="comment.id"
                 :to="contextMap[comment.id]?.route"
-                class="mb-3" rounded="xl" variant="tonal">
+                class="mb-3" variant="tonal">
           <v-card-text class="pb-2">
             <div v-if="contextMap[comment.id]" class="text-body-small text-medium-emphasis mb-1">
               {{ t('publicProfile.commentOn') }}

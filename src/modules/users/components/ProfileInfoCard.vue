@@ -19,7 +19,7 @@ const usernameLabel = computed(() => username.value ? `@${username.value}` : '')
 </script>
 
 <template>
-  <v-card class="glass-card h-100" elevation="0">
+  <v-card class="tactile-card h-100" elevation="0">
     <v-card-text class="pa-6">
       <div class="d-flex flex-column align-center text-center">
         <UserAvatar :user-id="profile.userId" size="96"/>

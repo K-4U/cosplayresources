@@ -171,7 +171,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
 <template>
   <div :class="['comment-node', depth > 0 && 'comment-node--reply']">
     <!-- Comment body -->
-    <div class="comment-body glass-card rounded-xl mb-1" style="padding: 16px 20px">
+    <div class="comment-body tactile-card mb-1" style="padding: 16px 20px">
       <!-- Header: avatar | name (link) | date pushed right -->
       <div class="d-flex align-center mb-3" style="gap: 10px">
         <template v-if="comment.deleted">

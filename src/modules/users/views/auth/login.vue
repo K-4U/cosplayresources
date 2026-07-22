@@ -53,7 +53,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <v-card class="glass-card" elevation="0">
+      <v-card class="tactile-card" elevation="0">
         <v-card-text class="pa-6">
 
           <!-- Welcome banner after signup -->

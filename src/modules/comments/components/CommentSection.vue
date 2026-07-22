@@ -198,7 +198,7 @@ onMounted(() => {
 
 <template>
   <Can :I="permission.action" :a="permission.subject">
-  <v-card class="glass-card" elevation="0">
+  <v-card class="tactile-card" elevation="0">
     <v-card-title class="pa-6 pb-4 text-title-large font-weight-bold">
       {{ t('comments.title') }} ({{ totalComments }})
     </v-card-title>

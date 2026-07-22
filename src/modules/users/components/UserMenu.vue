@@ -31,7 +31,7 @@ const displayName = computed(() => profile.value?.nickname || profile.value?.use
       </v-btn>
     </template>
 
-    <v-card class="glass-card user-menu" elevation="0" min-width="280">
+    <v-card class="tactile-card user-menu" elevation="0" min-width="280">
       <div class="px-4 pt-4 pb-3 d-flex align-center ga-3">
         <UserAvatar :user-id="user?.userId" size="48"/>
         <div class="overflow-hidden">

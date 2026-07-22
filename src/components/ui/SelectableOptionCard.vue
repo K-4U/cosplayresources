@@ -63,7 +63,7 @@ function handleKeydown(event: KeyboardEvent) {
   <v-card
       :aria-checked="role === 'radio' ? selected : undefined"
       :aria-pressed="role === 'button' ? selected : undefined"
-      :class="['glass-card selectable-card', selected ? 'selectable-card--active' : '']"
+      :class="['tactile-card selectable-card', selected ? 'selectable-card--active' : '']"
       :role="role"
       :tabindex="0"
       elevation="0"

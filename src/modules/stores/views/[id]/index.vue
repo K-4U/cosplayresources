@@ -173,7 +173,7 @@ onMounted(fetchData)
 
       <v-row class="mb-6">
         <v-col cols="12" md="9">
-          <v-card class="glass-card h-100 overflow-hidden" elevation="0">
+          <v-card class="tactile-card h-100 overflow-hidden" elevation="0">
             <div class="d-flex h-100">
 
               <!-- Reddit-style vote column -->
@@ -312,7 +312,7 @@ onMounted(fetchData)
         <v-col cols="12" md="3">
           <div class="d-flex flex-column ga-4">
             <ProfileInfoCard v-if="storeOwnerProfile" :profile="storeOwnerProfile" :show-edit-button="false"/>
-            <v-card v-else-if="store.owner" class="glass-card" elevation="0">
+            <v-card v-else-if="store.owner" class="tactile-card" elevation="0">
               <v-card-text class="pa-6 d-flex flex-column align-center ga-3">
                 <v-skeleton-loader height="96" type="avatar" width="96"/>
                 <v-skeleton-loader type="text" width="120"/>

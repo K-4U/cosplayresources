@@ -197,7 +197,7 @@ onMounted(fetchTags)
     <AppBreadcrumbs :items="breadcrumbs"/>
     <v-row align="stretch">
       <v-col cols="12" lg="8">
-        <v-card class="glass-card" elevation="0">
+        <v-card class="tactile-card" elevation="0">
           <v-card-title class="text-headline-medium pa-6 pb-2">{{ t('stores.addTitle') }}</v-card-title>
 
           <v-stepper v-model="step" class="bg-transparent" elevation="0" flat>
