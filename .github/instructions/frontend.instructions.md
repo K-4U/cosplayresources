@@ -112,7 +112,7 @@ Real-time subscriptions: `client.models.X.observeQuery()` — always unsubscribe
 | `UserAvatar`         | Avatar with initials fallback                     | `userId?`, `size?`                                     |
 | `UserMenu`           | Popover user dropdown (mobile app-bar / top-nav layout)          | —                                                       |
 | `RailUserMenu`       | Inline accordion variant of the user menu for the expanded desktop rail (expands in place instead of popping over the page) | — |
-| `UserMenuItems`      | Shared menu contents (Profile/Settings/Dark mode/Sign out) used by both `UserMenu` and `RailUserMenu` so they can't drift apart | — |
+| `UserMenuItems`      | Shared menu contents (Profile/Preferences/Dark mode/Sign out) used by both `UserMenu` and `RailUserMenu` so they can't drift apart | — |
 | `TurnstileWidget`    | Cloudflare Turnstile CAPTCHA                      | `siteKey`                                              |
 | `ProfileInfoCard`    | Left-sidebar profile card                         | `profile`, `profilePicUrl`, `isOwner`, `routeUsername` |
 | `ProfileBioCard`     | Bio (markdown) + social links                     | `profile`                                              |
@@ -136,7 +136,7 @@ toast.debug(isAdmin, promise, msgs) // only shows if first arg is true
 ## Navigation layouts
 
 `src/App.vue` renders **two structurally different navigation layouts** — a collapsible left rail and a top app
-bar — chosen via `useSettingsStore().navLayout` (`'rail' | 'topnav'`, configurable on the Settings page and asked
+bar — chosen via `useSettingsStore().navLayout` (`'rail' | 'topnav'`, configurable on the Preferences page and asked
 during signup onboarding). There is no floating toggle; the setting is the only way to switch.
 
 **Whenever you make a nav-related change** (menu items, dividers, user-menu contents, icons, spacing, a11y
@@ -152,11 +152,11 @@ Every preference in `useSettingsStore()` (theme, language, nav layout, default p
 1. Add the field to `UserSettings` in `amplify/data/resource.ts` (optional `a.string()`, not `.required()`).
 2. Wire it into `src/stores/settings.ts`: a `ref` with a default, `load()`, `persist()`,
    `loadFromCloud()`/`saveToCloud()`, and the auto-persist `watch([...])` array.
-3. Add a control to the Settings page (`src/modules/users/views/settings/index.vue`), typically a
+3. Add a control to the Preferences page (`src/modules/users/views/preferences/index.vue`), typically a
    `SelectableOptionCard` pair/group, matching the existing Theme/Default Page sections.
 4. Add a corresponding step/question to the signup wizard (`useSignupFlow.ts` + `signup.vue`) so new users can set
    it during onboarding, mirroring `Step7Language.vue`'s pattern.
-5. Any quick-access toggle elsewhere (e.g. a menu switch) must write to the same persisted state as the Settings
+5. Any quick-access toggle elsewhere (e.g. a menu switch) must write to the same persisted state as the Preferences
    page control — never a separate transient/session-only override, or the choice won't survive a reload.
 
 Schema changes to `amplify/data/resource.ts` require the user to run `npx ampx sandbox` manually to deploy — never
@@ -168,4 +168,4 @@ See `.github/skills/vue-a11y/SKILL.md` for detailed a11y patterns (ARIA roles fo
 management, accessible forms, keyboard navigation). Key repo-specific reminders: icon-only buttons need an
 `aria-label`, avatars need meaningful `alt` text (not empty/generic), and selectable option cards/chips used as
 radio-like choices must expose the correct `role`/`aria-checked` state (see `SelectableOptionCard.vue` for the
-reference implementation, reused by Settings and the signup wizard).
+reference implementation, reused by Preferences and the signup wizard).

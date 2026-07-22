@@ -171,6 +171,13 @@ declare module 'vue-router/auto-routes' {
       { id: ParamValue<false> },
       | never
     >,
+    '/preferences/': RouteRecordInfo<
+      '/preferences/',
+      '/preferences',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/profile/[username]/': RouteRecordInfo<
       '/profile/[username]/',
       '/profile/:username',
@@ -183,13 +190,6 @@ declare module 'vue-router/auto-routes' {
       '/profile/:username/edit',
       { username: ParamValue<true> },
       { username: ParamValue<false> },
-      | never
-    >,
-    '/settings/': RouteRecordInfo<
-      '/settings/',
-      '/settings',
-      Record<never, never>,
-      Record<never, never>,
       | never
     >,
     '/stores/': RouteRecordInfo<
@@ -381,6 +381,12 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
+    'src/modules/users/views/preferences/index.vue': {
+      routes:
+        | '/preferences/'
+      views:
+        | never
+    }
     'src/modules/users/views/profile/[username]/index.vue': {
       routes:
         | '/profile/[username]/'
@@ -390,12 +396,6 @@ declare module 'vue-router/auto-routes' {
     'src/modules/users/views/profile/[username]/edit.vue': {
       routes:
         | '/profile/[username]/edit'
-      views:
-        | never
-    }
-    'src/modules/users/views/settings/index.vue': {
-      routes:
-        | '/settings/'
       views:
         | never
     }

@@ -510,7 +510,8 @@
       "step7Title": "Kies je taal",
       "step7Subtitle": "Kies de taal die je wilt gebruiken binnen Cosplay Resources",
       "step8Title": "Kies je navigatiestijl",
-      "step8Subtitle": "Je kunt dit later altijd wijzigen in je instellingen"
+      "step8Subtitle": "Kies hoe de hoofdnavigatie op desktop wordt getoond",
+      "changeLaterHint": "Je kunt dit later altijd wijzigen in Voorkeuren."
     },
     "signupWizard": {
       "title": "Welkom! Laten we je profiel instellen",
@@ -693,14 +694,14 @@
   },
   "userMenu": {
     "yourProfile": "Jouw Profiel",
-    "settings": "Instellingen",
+    "preferences": "Voorkeuren",
     "admin": "Admin Dashboard",
     "darkMode": "Donkere Modus"
   },
-  "settings": {
-    "title": "Instellingen",
-    "breadcrumb": "Instellingen",
-    "saved": "Instellingen opgeslagen",
+  "preferences": {
+    "title": "Voorkeuren",
+    "breadcrumb": "Voorkeuren",
+    "saved": "Voorkeuren opgeslagen",
     "appearance": "Weergave",
     "themeLabel": "Kleurthema",
     "themeAuto": "Automatisch",
@@ -716,7 +717,8 @@
     "navLayoutTopnav": "Bovenbalk",
     "navLayoutTopnavHint": "Navigatie bovenaan, geen zijbalk",
     "viewPreferences": "Weergavevoorkeuren",
-    "viewModeHint": "Standaard weergavestijl",
+    "viewModeHint": "Standaard weergavestijl en sorteervolgorde",
+    "sortOrderLabel": "Sorteervolgorde",
     "language": "Taal",
     "languageHint": "Kies de taal die in de app wordt gebruikt",
     "tipCreation": "Tips & Trucs",

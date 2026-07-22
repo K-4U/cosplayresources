@@ -28,5 +28,9 @@ const {t} = useI18n()
         :model-value="language"
         @update:model-value="emit('update:language', $event)"
     />
+
+    <div class="text-body-small text-medium-emphasis mt-4 text-center">
+      {{ t('auth.signup.changeLaterHint') }}
+    </div>
   </div>
 </template>

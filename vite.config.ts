@@ -19,7 +19,7 @@ function discoverModuleRoutes() {
             const subViews: { sub: string; path: string }[] = [
                 {sub: 'auth', path: '/'},
                 {sub: 'profile', path: 'profile/'},
-                {sub: 'settings', path: 'settings/'},
+                {sub: 'preferences', path: 'preferences/'},
             ]
             for (const {sub, path} of subViews) {
                 const dir = join(modulesDir, slug, 'views', sub)

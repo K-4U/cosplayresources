@@ -15,8 +15,8 @@ const emit = defineEmits<{
 const {t} = useI18n()
 
 const options = computed(() => [
-  {value: 'rail' as const, title: t('settings.navLayoutRail'), icon: 'mdi:dock-left', subtitle: t('settings.navLayoutRailHint')},
-  {value: 'topnav' as const, title: t('settings.navLayoutTopnav'), icon: 'mdi:dock-top', subtitle: t('settings.navLayoutTopnavHint')},
+  {value: 'rail' as const, title: t('preferences.navLayoutRail'), icon: 'mdi:dock-left', subtitle: t('preferences.navLayoutRailHint')},
+  {value: 'topnav' as const, title: t('preferences.navLayoutTopnav'), icon: 'mdi:dock-top', subtitle: t('preferences.navLayoutTopnavHint')},
 ])
 </script>
 
@@ -28,7 +28,7 @@ const options = computed(() => [
       <div class="text-body-medium text-medium-emphasis mt-1">{{ t('auth.signup.step8Subtitle') }}</div>
     </div>
 
-    <v-row :aria-label="t('settings.navLayout')" role="radiogroup">
+    <v-row :aria-label="t('preferences.navLayout')" role="radiogroup">
       <v-col v-for="opt in options" :key="opt.value" cols="12" sm="6">
         <SelectableOptionCard
             :icon="opt.icon"
@@ -39,5 +39,9 @@ const options = computed(() => [
         />
       </v-col>
     </v-row>
+
+    <div class="text-body-small text-medium-emphasis mt-4 text-center">
+      {{ t('auth.signup.changeLaterHint') }}
+    </div>
   </div>
 </template>

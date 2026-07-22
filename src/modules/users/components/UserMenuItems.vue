@@ -40,12 +40,12 @@ async function handleSignOut() {
         rounded="lg"
     />
     <v-list-item
-        :title="t('userMenu.settings')"
+        :title="t('userMenu.preferences')"
         class="mx-2 mb-1"
         color="primary"
         prepend-icon="mdi:cog"
         rounded="lg"
-        to="/settings"
+        to="/preferences"
     />
     <v-list-item
         :title="t('userMenu.darkMode')"

@@ -513,7 +513,8 @@
       "step7Title": "Choose your language",
       "step7Subtitle": "Pick the language you want to use across Cosplay Resources",
       "step8Title": "Choose your navigation style",
-      "step8Subtitle": "You can always change this later in your settings"
+      "step8Subtitle": "Choose how the main navigation appears on desktop",
+      "changeLaterHint": "You can change this anytime in Preferences."
     },
     "signupWizard": {
       "title": "Welcome! Let's set up your profile",
@@ -728,15 +729,15 @@
   },
   "userMenu": {
     "yourProfile": "Your Profile",
-    "settings": "Settings",
+    "preferences": "Preferences",
     "admin": "Admin Dashboard",
     "darkMode": "Dark Mode",
     "ariaLabel": "User menu"
   },
-  "settings": {
-    "title": "Settings",
-    "breadcrumb": "Settings",
-    "saved": "Settings saved",
+  "preferences": {
+    "title": "Preferences",
+    "breadcrumb": "Preferences",
+    "saved": "Preferences saved",
     "appearance": "Appearance",
     "themeLabel": "Color Theme",
     "themeAuto": "Automatic",
@@ -752,7 +753,8 @@
     "navLayoutTopnav": "Top bar",
     "navLayoutTopnavHint": "Navigation along the top, no side rail",
     "viewPreferences": "View Preferences",
-    "viewModeHint": "Default display style",
+    "viewModeHint": "Default display style and sort order",
+    "sortOrderLabel": "Sort order",
     "language": "Language",
     "languageHint": "Choose the language used across the app",
     "tipCreation": "Tips & Tricks",
