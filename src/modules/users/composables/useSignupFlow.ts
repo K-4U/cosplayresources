@@ -13,6 +13,7 @@ import {useI18n} from 'vue-i18n';
 import {useRouter} from 'vue-router';
 import {useData} from '@/composables/useData';
 import {useSettingsStore} from '@/stores/settings';
+import type {NavLayout} from '@/stores/settings';
 import {useToastStore} from '@/stores/toast';
 import {usePendingVerificationStore} from '@/stores/pendingVerification';
 
@@ -75,6 +76,12 @@ export function useSignupFlow() {
             settings.language = value;
         },
     });
+    const navLayout = computed<NavLayout>({
+        get: () => settings.navLayout,
+        set: (value) => {
+            settings.navLayout = value;
+        },
+    });
 
     const customAvatarFile = ref<File | null>(null);
     const defaultAvatarPreview = computed(() => {
@@ -103,15 +110,16 @@ export function useSignupFlow() {
         }, 1000);
     }
 
-    // Step order: 1=username, 2=email+captcha, 3=password->signUp, 4=verify->signIn, 5=language, 6=identity, 7=avatar
+    // Step order: 1=username, 2=email+captcha, 3=password->signUp, 4=verify->signIn, 5=language, 6=nav layout, 7=identity, 8=avatar
     const canProceedCurrent = computed(() => {
         if (step.value === 1) return canProceedStep1.value;
         if (step.value === 2) return emailPattern.test(email.value.trim()) && !!turnstileToken.value && emailStatus.value === 'available';
         if (step.value === 3) return password.value.length >= 8 && passwordsMatch.value;
         if (step.value === 4) return verificationCode.value.length === 6;
         if (step.value === 5) return !!language.value;
-        if (step.value === 6) return !!nickname.value.trim() && !!pronouns.value;
-        return true; // step 7 (avatar) always optional
+        if (step.value === 6) return !!navLayout.value;
+        if (step.value === 7) return !!nickname.value.trim() && !!pronouns.value;
+        return true; // step 8 (avatar) always optional
     });
 
     async function generateUsernameSuggestions(base: string) {
@@ -390,11 +398,13 @@ export function useSignupFlow() {
                 await authClient.models.UserSettings.update({
                     userId,
                     language: language.value,
+                    navLayout: navLayout.value,
                 }, {authMode: 'userPool'});
             } else {
                 await authClient.models.UserSettings.create({
                     userId,
                     language: language.value,
+                    navLayout: navLayout.value,
                 }, {authMode: 'userPool'});
             }
 
@@ -434,6 +444,10 @@ export function useSignupFlow() {
         }
         if (step.value === 6) {
             step.value = 7;
+            return;
+        }
+        if (step.value === 7) {
+            step.value = 8;
         }
     }
 
@@ -459,6 +473,7 @@ export function useSignupFlow() {
         nickname,
         pronouns,
         language,
+        navLayout,
         customAvatarFile,
         defaultAvatarPreview,
         resendCooldown,

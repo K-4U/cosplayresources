@@ -9,6 +9,7 @@ export type ViewMode = 'grid' | 'list'
 export type AppLanguage = 'en' | 'nl'
 export type TipsSortKey = 'default' | 'title-asc' | 'title-desc' | 'votes-desc' | 'votes-asc'
 export type StoresSortKey = 'default' | 'name-asc' | 'name-desc' | 'votes-desc' | 'votes-asc'
+export type NavLayout = 'rail' | 'topnav'
 
 const STORAGE_KEY = 'cosplay-settings'
 
@@ -25,6 +26,7 @@ export const useSettingsStore = defineStore('settings', () => {
     const storesSortBy = ref<StoresSortKey>('default')
     const language = ref<AppLanguage>('en')
     const tipWizardDisabled = ref(false)
+    const navLayout = ref<NavLayout>('rail')
     const sessionThemeOverride = ref<'light' | 'dark' | null>(null)
     const systemPrefersDark = ref(
         typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: dark)').matches : false
@@ -44,12 +46,11 @@ export const useSettingsStore = defineStore('settings', () => {
     }
 
     function toggleTheme() {
-        if (themeMode.value === 'auto') {
-            sessionThemeOverride.value = isDark.value ? 'light' : 'dark'
-        } else {
-            themeMode.value = isDark.value ? 'light' : 'dark'
-            sessionThemeOverride.value = null
-        }
+        // Always commit an explicit light/dark preference (not just a
+        // transient session override) so the choice survives reloads,
+        // matching the Settings page's explicit Light/Dark/Auto options.
+        themeMode.value = isDark.value ? 'light' : 'dark'
+        sessionThemeOverride.value = null
     }
 
     let cloudUserId: string | null = null
@@ -69,6 +70,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 storesSortBy.value = parsed.storesSortBy ?? 'default'
                 language.value = normalizeLanguage(parsed.language)
                 tipWizardDisabled.value = parsed.tipWizardDisabled ?? false
+                navLayout.value = parsed.navLayout === 'topnav' ? 'topnav' : 'rail'
             }
         } catch {
         }
@@ -85,6 +87,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 storesSortBy: storesSortBy.value,
                 language: language.value,
                 tipWizardDisabled: tipWizardDisabled.value,
+                navLayout: navLayout.value,
             }))
         } catch {
         }
@@ -109,6 +112,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 if (data.tipWizardDisabled !== null && data.tipWizardDisabled !== undefined) {
                     tipWizardDisabled.value = data.tipWizardDisabled
                 }
+                if (data.navLayout) navLayout.value = data.navLayout === 'topnav' ? 'topnav' : 'rail'
                 persist()
             }
         } catch {
@@ -132,6 +136,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 storesSortBy: storesSortBy.value,
                 language: language.value,
                 tipWizardDisabled: tipWizardDisabled.value,
+                navLayout: navLayout.value,
             }
             const {data: existing} = await client.models.UserSettings.get({userId: cloudUserId}, {authMode: 'userPool'})
 
@@ -170,7 +175,7 @@ export const useSettingsStore = defineStore('settings', () => {
         i18n.global.locale.value = newLanguage
     }, {immediate: true})
 
-    watch([themeMode, defaultPage, tipsViewMode, storesViewMode, tipsSortBy, storesSortBy, language, tipWizardDisabled], () => {
+    watch([themeMode, defaultPage, tipsViewMode, storesViewMode, tipsSortBy, storesSortBy, language, tipWizardDisabled, navLayout], () => {
         persist()
         queueCloudSave()
     })
@@ -184,6 +189,7 @@ export const useSettingsStore = defineStore('settings', () => {
         storesSortBy,
         language,
         tipWizardDisabled,
+        navLayout,
         sessionThemeOverride,
         isDark,
         setupThemeListener,

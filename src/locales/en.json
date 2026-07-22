@@ -510,7 +510,9 @@
       "errorGeneric": "Something went wrong. Please try again.",
       "emailAlreadyExists": "An account with this email address already exists. Please use a different email.",
       "step7Title": "Choose your language",
-      "step7Subtitle": "Pick the language you want to use across Cosplay Resources"
+      "step7Subtitle": "Pick the language you want to use across Cosplay Resources",
+      "step8Title": "Choose your navigation style",
+      "step8Subtitle": "You can always change this later in your settings"
     },
     "signupWizard": {
       "title": "Welcome! Let's set up your profile",
@@ -742,6 +744,12 @@
     "themeDark": "Dark",
     "defaultPage": "Default Page",
     "defaultPageHint": "Where to land when you open the site",
+    "navLayout": "Navigation Layout",
+    "navLayoutHint": "Choose how the main navigation is shown on desktop",
+    "navLayoutRail": "Side rail",
+    "navLayoutRailHint": "Navigation on the left, no top bar",
+    "navLayoutTopnav": "Top bar",
+    "navLayoutTopnavHint": "Navigation along the top, no side rail",
     "viewPreferences": "View Preferences",
     "viewModeHint": "Default display style",
     "language": "Language",

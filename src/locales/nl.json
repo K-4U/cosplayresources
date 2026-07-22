@@ -507,7 +507,9 @@
       "errorGeneric": "Er is iets misgegaan. Probeer het a.u.b. opnieuw.",
       "emailAlreadyExists": "Er bestaat al een account met dit e-mailadres. Gebruik een ander e-mailadres.",
       "step7Title": "Kies je taal",
-      "step7Subtitle": "Kies de taal die je wilt gebruiken binnen Cosplay Resources"
+      "step7Subtitle": "Kies de taal die je wilt gebruiken binnen Cosplay Resources",
+      "step8Title": "Kies je navigatiestijl",
+      "step8Subtitle": "Je kunt dit later altijd wijzigen in je instellingen"
     },
     "signupWizard": {
       "title": "Welkom! Laten we je profiel instellen",
@@ -706,6 +708,12 @@
     "themeDark": "Donker",
     "defaultPage": "Standaardpagina",
     "defaultPageHint": "Op welke pagina je landt als je de site opent",
+    "navLayout": "Navigatielay-out",
+    "navLayoutHint": "Kies hoe de hoofdnavigatie op desktop wordt getoond",
+    "navLayoutRail": "Zijbalk",
+    "navLayoutRailHint": "Navigatie links, geen bovenbalk",
+    "navLayoutTopnav": "Bovenbalk",
+    "navLayoutTopnavHint": "Navigatie bovenaan, geen zijbalk",
     "viewPreferences": "Weergavevoorkeuren",
     "viewModeHint": "Standaard weergavestijl",
     "language": "Taal",

@@ -31,6 +31,11 @@ const themeModeOptions = computed(() => [
   {value: 'dark', title: t('settings.themeDark'), icon: 'mdi:moon-waning-crescent', subtitle: ''},
 ])
 
+const navLayoutOptions = computed(() => [
+  {value: 'rail', title: t('settings.navLayoutRail'), icon: 'mdi:dock-left', subtitle: t('settings.navLayoutRailHint')},
+  {value: 'topnav', title: t('settings.navLayoutTopnav'), icon: 'mdi:dock-top', subtitle: t('settings.navLayoutTopnavHint')},
+])
+
 const viewPrefOptions = computed(() => [
   {key: 'tipsViewMode' as const, label: t('common.tips'), icon: 'mdi:lightbulb'},
   {key: 'storesViewMode' as const, label: t('common.stores'), icon: 'mdi:store-outline'},
@@ -44,6 +49,11 @@ function setTheme(value: string) {
 
 function setLanguage(value: AppLanguage) {
   settings.language = value
+  toast.success(t('settings.saved'))
+}
+
+function setNavLayout(value: string) {
+  settings.navLayout = value as any
   toast.success(t('settings.saved'))
 }
 </script>
@@ -95,6 +105,24 @@ function setLanguage(value: AppLanguage) {
                     :selected="settings.defaultPage === opt.value"
                     :title="opt.title"
                     @select="settings.defaultPage = opt.value as any; toast.success(t('settings.saved'))"
+                />
+              </v-col>
+            </v-row>
+          </SectionCard>
+        </div>
+
+        <!-- Navigation Layout -->
+        <div class="mb-6">
+          <SectionCard :title="t('settings.navLayout')" icon="mdi:view-dashboard-variant-outline">
+            <div class="text-title-small text-medium-emphasis mb-4">{{ t('settings.navLayoutHint') }}</div>
+            <v-row :aria-label="t('settings.navLayout')" role="radiogroup">
+              <v-col v-for="opt in navLayoutOptions" :key="opt.value" cols="12" sm="6">
+                <SelectableOptionCard
+                    :icon="opt.icon"
+                    :selected="settings.navLayout === opt.value"
+                    :subtitle="opt.subtitle"
+                    :title="opt.title"
+                    @select="setNavLayout(opt.value)"
                 />
               </v-col>
             </v-row>

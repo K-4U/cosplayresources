@@ -32,6 +32,7 @@ const schema = a.schema({
     storesSortBy: a.string(),
     language: a.string(),
     tipWizardDisabled: a.boolean(),
+    navLayout: a.string(),
     owner: a.string(),
   }).identifier(['userId']).authorization(allow => [
     allow.publicApiKey().to(['read']),

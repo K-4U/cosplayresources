@@ -96,8 +96,8 @@ Real-time subscriptions: `client.models.X.observeQuery()` — always unsubscribe
 
 | Component              | Purpose                                 | Key props                                             |
 |------------------------|-----------------------------------------|-------------------------------------------------------|
-| `SectionCard`          | Glass card with icon + title header     | `icon`, `title`                                       |
-| `SelectableOptionCard` | Hoverable glass card with active border | `selected`, `icon`, `title`, `subtitle?`              |
+| `SectionCard`          | Titled card with icon header            | `icon`, `title`                                       |
+| `SelectableOptionCard` | Hoverable option card with active state | `selected`, `icon`, `title`, `subtitle?`              |
 | `ViewModeToggle`       | Grid / list btn-toggle                  | `v-model`                                             |
 | `EmptyState`           | Centered icon + title + body text       | `icon`, `title`, `text?`, `actionLabel?`, `actionTo?` |
 | `CenteredSpinner`      | Full-height loading spinner             | `size?`, `color?`                                     |
@@ -110,14 +110,18 @@ Real-time subscriptions: `client.models.X.observeQuery()` — always unsubscribe
 | Component            | Purpose                                           | Key props                                              |
 |----------------------|---------------------------------------------------|--------------------------------------------------------|
 | `UserAvatar`         | Avatar with initials fallback                     | `userId?`, `size?`                                     |
-| `UserMenu`           | User dropdown (reads from `useAuth()` internally) | —                                                      |
+| `UserMenu`           | Popover user dropdown (mobile app-bar / top-nav layout)          | —                                                       |
+| `RailUserMenu`       | Inline accordion variant of the user menu for the expanded desktop rail (expands in place instead of popping over the page) | — |
+| `UserMenuItems`      | Shared menu contents (Profile/Settings/Dark mode/Sign out) used by both `UserMenu` and `RailUserMenu` so they can't drift apart | — |
 | `TurnstileWidget`    | Cloudflare Turnstile CAPTCHA                      | `siteKey`                                              |
 | `ProfileInfoCard`    | Left-sidebar profile card                         | `profile`, `profilePicUrl`, `isOwner`, `routeUsername` |
 | `ProfileBioCard`     | Bio (markdown) + social links                     | `profile`                                              |
 | `ProfileSocialLinks` | Social links display                              | `profile`                                              |
 
-Signup steps in `src/modules/users/components/signup/`: `Step1Username` … `Step6Avatar` — used only in
-`src/views/signup.vue`.
+Signup/onboarding wizard steps in `src/modules/users/components/signup/`: `Step1Username` … `Step8NavLayout` (8
+steps) — used only in `src/modules/users/views/auth/signup.vue`, driven by `useSignupFlow.ts`. Step components are
+numbered by wizard position, not always matching their filename suffix (steps were reordered over time) — check
+`signup.vue`'s `v-stepper-window-item :value` mapping, not just the filename, to find a given step's actual order.
 
 ## Toast Notifications
 
@@ -128,3 +132,40 @@ toast.error('Something went wrong')
 toast.promise(myPromise, {loading: '...', success: 'Done', error: 'Failed'})
 toast.debug(isAdmin, promise, msgs) // only shows if first arg is true
 ```
+
+## Navigation layouts
+
+`src/App.vue` renders **two structurally different navigation layouts** — a collapsible left rail and a top app
+bar — chosen via `useSettingsStore().navLayout` (`'rail' | 'topnav'`, configurable on the Settings page and asked
+during signup onboarding). There is no floating toggle; the setting is the only way to switch.
+
+**Whenever you make a nav-related change** (menu items, dividers, user-menu contents, icons, spacing, a11y
+attributes, etc.), **update both layouts** — they're separate template branches in `App.vue` and it's easy to fix
+one and forget the other. Verify both with Playwright (rail closed/open, topnav, each × user-menu open/closed)
+before considering nav work done. For the shared visual language both must follow, see `design.instructions.md`.
+
+## Adding a new user preference/setting
+
+Every preference in `useSettingsStore()` (theme, language, nav layout, default page, etc.) follows the same
+5-touchpoint pattern — replicate all 5 for any new one:
+
+1. Add the field to `UserSettings` in `amplify/data/resource.ts` (optional `a.string()`, not `.required()`).
+2. Wire it into `src/stores/settings.ts`: a `ref` with a default, `load()`, `persist()`,
+   `loadFromCloud()`/`saveToCloud()`, and the auto-persist `watch([...])` array.
+3. Add a control to the Settings page (`src/modules/users/views/settings/index.vue`), typically a
+   `SelectableOptionCard` pair/group, matching the existing Theme/Default Page sections.
+4. Add a corresponding step/question to the signup wizard (`useSignupFlow.ts` + `signup.vue`) so new users can set
+   it during onboarding, mirroring `Step7Language.vue`'s pattern.
+5. Any quick-access toggle elsewhere (e.g. a menu switch) must write to the same persisted state as the Settings
+   page control — never a separate transient/session-only override, or the choice won't survive a reload.
+
+Schema changes to `amplify/data/resource.ts` require the user to run `npx ampx sandbox` manually to deploy — never
+run this yourself.
+
+## Accessibility
+
+See `.github/skills/vue-a11y/SKILL.md` for detailed a11y patterns (ARIA roles for custom components, focus
+management, accessible forms, keyboard navigation). Key repo-specific reminders: icon-only buttons need an
+`aria-label`, avatars need meaningful `alt` text (not empty/generic), and selectable option cards/chips used as
+radio-like choices must expose the correct `role`/`aria-checked` state (see `SelectableOptionCard.vue` for the
+reference implementation, reused by Settings and the signup wizard).

@@ -1,34 +1,15 @@
 <script lang="ts" setup>
 import {computed, ref} from 'vue'
-import {signOut} from 'aws-amplify/auth'
-import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
-import {useAbility} from '@casl/vue'
-import type {AppAbility} from '@/plugins/ability'
 import {useAuth} from '../composables/useAuth'
-import {useSettingsStore} from '@/stores/settings'
 import UserAvatar from './UserAvatar.vue'
+import UserMenuItems from './UserMenuItems.vue'
 
 const {t} = useI18n()
-const {can} = useAbility<AppAbility>()
 const {user, profile} = useAuth()
-const settings = useSettingsStore()
-const router = useRouter()
 const menuOpen = ref(false)
 
 const displayName = computed(() => profile.value?.nickname || profile.value?.username || '')
-const profileLink = computed(() => profile.value?.username ? `/profile/@${profile.value.username}` : '/profile')
-const canAccessAdmin = computed(() => can('admin', 'all'))
-
-async function handleSignOut() {
-  try {
-    await signOut()
-    settings.clearCloudUser()
-    router.push('/login')
-  } catch (err) {
-    console.error('Sign out error:', err)
-  }
-}
 </script>
 
 <template>
@@ -63,64 +44,7 @@ async function handleSignOut() {
       </div>
       <v-divider/>
 
-      <v-list class="bg-transparent py-2" density="compact">
-        <v-list-item
-            :title="t('userMenu.yourProfile')"
-            :to="profileLink"
-            class="mx-2 mb-1"
-            color="primary"
-            prepend-icon="mdi:account-circle"
-            rounded="lg"
-        />
-        <v-list-item
-            :title="t('userMenu.settings')"
-            class="mx-2 mb-1"
-            color="primary"
-            prepend-icon="mdi:cog"
-            rounded="lg"
-            to="/settings"
-        />
-        <v-list-item
-            v-if="canAccessAdmin"
-            :title="t('userMenu.admin')"
-            class="mx-2 mb-1"
-            color="warning"
-            prepend-icon="mdi:shield-crown"
-            rounded="lg"
-            to="/admin"
-        />
-        <v-list-item
-            :title="t('userMenu.darkMode')"
-            class="mx-2 mb-1"
-            prepend-icon="mdi:theme-light-dark"
-            rounded="lg"
-            @click.stop="settings.toggleTheme()"
-        >
-          <template #append>
-            <v-switch
-                :model-value="settings.isDark"
-                color="primary"
-                density="compact"
-                hide-details
-                @click.stop="settings.toggleTheme()"
-            />
-          </template>
-        </v-list-item>
-      </v-list>
-
-      <v-divider/>
-      <div class="pa-2">
-        <v-btn
-            block
-
-            color="error"
-            prepend-icon="mdi:logout"
-            variant="tonal"
-            @click="handleSignOut"
-        >
-          {{ t('common.signOut') }}
-        </v-btn>
-      </div>
+      <UserMenuItems/>
     </v-card>
   </v-menu>
 </template>
