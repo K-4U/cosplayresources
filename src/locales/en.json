@@ -171,6 +171,7 @@
     "urlUnreachableText": "We couldn't fetch any info from this address. Is the URL spelled correctly?",
     "continueAnyway": "Continue anyway",
     "backToStores": "Back to Stores",
+    "visitStore": "Visit store",
     "websitePreview": "Website preview",
     "previewUnavailable": "Preview unavailable",
     "favourite": "Add to Favourites",

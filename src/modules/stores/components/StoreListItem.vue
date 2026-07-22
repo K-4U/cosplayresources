@@ -85,6 +85,10 @@ function storeTagEntries() {
           <div class="d-flex align-center ga-2">
             <span class="font-weight-bold text-title-medium flex-grow-1">{{ store.name }}</span>
             <v-icon v-if="isFavourite" color="error" size="14">mdi:heart</v-icon>
+            <v-spacer/>
+            <span class="text-body-small text-medium-emphasis tip-updated-label">
+              <RelativeDate :date="dateInfo.date" :prefix="dateInfo.prefix"/>
+            </span>
           </div>
           <div v-if="store.url" class="d-flex align-center gap-1 mb-2">
             <img
@@ -120,23 +124,20 @@ function storeTagEntries() {
             >{{ tag.meta?.name }}</v-chip>
           </div>
           <v-spacer v-else/>
-          <span class="text-body-small text-medium-emphasis tip-updated-label">
-            <RelativeDate :date="dateInfo.date" :prefix="dateInfo.prefix"/>
-          </span>
+          <v-btn
+            v-if="store.url"
+            :href="store.url"
+            append-icon="mdi:open-in-new"
+            class="flex-shrink-0"
+            color="primary"
+            size="small"
+            target="_blank"
+            variant="tonal"
+            @click.stop
+          >
+            {{ t('stores.visitStore') }}
+          </v-btn>
         </div>
-      </div>
-
-      <div class="d-flex align-center pr-4 flex-shrink-0">
-        <v-btn
-          v-if="store.url"
-          :href="store.url"
-          color="medium-emphasis"
-          icon="mdi:open-in-new"
-          size="small"
-          target="_blank"
-          variant="text"
-          @click.stop
-        />
       </div>
     </div>
   </v-card>
