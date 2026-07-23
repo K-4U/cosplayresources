@@ -58,7 +58,7 @@ onBeforeUnmount(() => {
     <div class="text-center mb-6">
       <div class="d-inline-block tactile-card pa-1" style="border-radius: 50% !important;">
         <v-avatar size="120">
-          <v-img :alt="t('auth.signup.avatarPreview')" :src="previewSrc" cover/>
+          <v-img :alt="t('auth.signupWizard.avatarPreview')" :src="previewSrc" cover/>
         </v-avatar>
       </div>
     </div>

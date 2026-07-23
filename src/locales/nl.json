@@ -44,7 +44,13 @@
     "expandNavigation": "Navigatie uitklappen",
     "collapseNavigation": "Navigatie inklappen",
     "openNavigationMenu": "Navigatiemenu openen",
-    "closeNavigationMenu": "Navigatiemenu sluiten"
+    "closeNavigationMenu": "Navigatiemenu sluiten",
+    "preferencesBanner": {
+      "ariaLabel": "Melding voor voorkeuren aanpassen",
+      "message": "Je taal en navigatie staan op standaardwaarden — je kunt ze op elk moment aanpassen.",
+      "action": "Ga naar Voorkeuren",
+      "dismiss": "Melding over voorkeuren sluiten"
+    }
   },
   "home": {
     "heroTitle": "Verbeter Je",
@@ -456,8 +462,8 @@
     },
     "signup": {
       "subtitle": "Word lid van de cosplay community",
-      "step1Title": "Kies je gebruikersnaam",
-      "step1Subtitle": "Dit is je unieke naam en inloggegeven — dit kan later niet worden gewijzigd",
+      "step1Title": "Kies je inloggegevens",
+      "step1Subtitle": "Kies een gebruikersnaam, voeg je e-mailadres toe en bevestig dat je geen robot bent om door te gaan",
       "step2Title": "Je e-mailadres",
       "step2Subtitle": "We sturen direct een verificatiecode",
       "step3Title": "Verifieer je e-mailadres",

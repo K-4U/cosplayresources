@@ -12,14 +12,11 @@ import {useRoute, useRouter} from 'vue-router';
 import {useData} from '@/composables/useData';
 import {useSignupFlow} from '@/modules/users/composables/useSignupFlow';
 
-const Step1Username = defineAsyncComponent(() => import('@/modules/users/components/signup/Step1Username.vue'));
-const Step2Email = defineAsyncComponent(() => import('@/modules/users/components/signup/Step2Email.vue'));
+const Step1UsernameEmail = defineAsyncComponent(() => import('@/modules/users/components/signup/Step1UsernameEmail.vue'));
 const Step3Verify = defineAsyncComponent(() => import('@/modules/users/components/signup/Step3Verify.vue'));
 const Step4Password = defineAsyncComponent(() => import('@/modules/users/components/signup/Step4Password.vue'));
 const Step5Identity = defineAsyncComponent(() => import('@/modules/users/components/signup/Step5Identity.vue'));
 const Step6Avatar = defineAsyncComponent(() => import('@/modules/users/components/signup/Step6Avatar.vue'));
-const Step7Language = defineAsyncComponent(() => import('@/modules/users/components/signup/Step7Language.vue'));
-const Step8NavLayout = defineAsyncComponent(() => import('@/modules/users/components/signup/Step8NavLayout.vue'));
 
 const {t} = useI18n();
 const route = useRoute();
@@ -40,8 +37,6 @@ const {
   confirmPassword,
   nickname,
   pronouns,
-  language,
-  navLayout,
   customAvatarFile,
   defaultAvatarPreview,
   resendCooldown,
@@ -55,11 +50,8 @@ const {
 
 const stepIcons = [
   'mdi:at',
-  'mdi:email-outline',
   'mdi:lock-outline',
   'mdi:shield-key-outline',
-  'mdi:translate',
-  'mdi:view-dashboard-variant-outline',
   'mdi:account-star-outline',
   'mdi:camera-account',
 ];
@@ -72,7 +64,7 @@ function onEnterKey(e: KeyboardEvent) {
   if ((e.target as HTMLElement)?.tagName === 'BUTTON') return;
   if (!canProceedCurrent.value || loading.value) return;
 
-  if (step.value === 8) {
+  if (step.value === 5) {
     void handleFinish(false);
     return;
   }
@@ -104,7 +96,7 @@ onMounted(async () => {
     const resumeStep = Number(route.query.resume)
     const {userId, username: cognitoUsername} = await getCurrentUser();
 
-    if (resumeStep >= 5 && resumeStep <= 8) {
+    if (resumeStep >= 4 && resumeStep <= 5) {
       // Resuming post-verification wizard steps (signed in, no profile yet)
       username.value = cognitoUsername
       step.value = resumeStep
@@ -134,157 +126,135 @@ onMounted(async () => {
             <div class="text-body-large text-medium-emphasis mt-2">{{ t('auth.signup.subtitle') }}</div>
           </div>
 
-      <v-stepper v-model="step" class="tactile-card" elevation="0" flat>
-        <v-stepper-header>
-          <template v-for="n in 8" :key="n">
-            <v-stepper-item
-                :color="step >= n ? 'primary' : undefined"
-                :complete="step > n"
-                :editable="false"
-                :icon="stepIcons[n - 1]"
-                :value="n"
-            />
-            <v-divider v-if="n < 8"/>
-          </template>
-        </v-stepper-header>
+          <v-stepper v-model="step" class="tactile-card" elevation="0" flat>
+            <v-stepper-header>
+            <template v-for="n in 5" :key="n">
+                <v-stepper-item
+                    :color="step >= n ? 'primary' : undefined"
+                    :complete="step > n"
+                    :editable="false"
+                    :icon="stepIcons[n - 1]"
+                    :value="n"
+                />
+              <v-divider v-if="n < 5"/>
+              </template>
+            </v-stepper-header>
 
-        <v-stepper-window>
-          <v-stepper-window-item :value="1">
-            <Suspense>
-              <Step1Username :status="usernameStatus" :suggestions="usernameSuggestions" :username="username"
-                             @update:username="username = $event"/>
-            </Suspense>
-          </v-stepper-window-item>
+            <v-stepper-window>
+              <v-stepper-window-item :value="1">
+                <Suspense>
+                  <Step1UsernameEmail
+                      :email="email"
+                      :email-status="emailStatus"
+                      :status="usernameStatus"
+                      :suggestions="usernameSuggestions"
+                      :username="username"
+                      @update:email="email = $event"
+                      @update:turnstileToken="turnstileToken = $event"
+                      @update:username="username = $event"
+                  />
+                </Suspense>
+              </v-stepper-window-item>
 
-          <v-stepper-window-item :value="2">
-            <Suspense>
-              <Step2Email
-                  :email="email"
-                  :email-status="emailStatus"
-                  :turnstile-token="turnstileToken"
-                  @update:email="email = $event"
-                  @update:turnstileToken="turnstileToken = $event"
-              />
-            </Suspense>
-          </v-stepper-window-item>
+              <v-stepper-window-item :value="2">
+                <Suspense>
+                  <Step4Password
+                      :confirm-password="confirmPassword"
+                      :password="password"
+                      @update:password="password = $event"
+                      @update:confirmPassword="confirmPassword = $event"
+                  />
+                </Suspense>
+              </v-stepper-window-item>
 
-          <v-stepper-window-item :value="3">
-            <Suspense>
-              <Step4Password
-                  :confirm-password="confirmPassword"
-                  :password="password"
-                  @update:password="password = $event"
-                  @update:confirmPassword="confirmPassword = $event"
-              />
-            </Suspense>
-          </v-stepper-window-item>
+              <v-stepper-window-item :value="3">
+                <Suspense>
+                  <Step3Verify
+                      :email="email"
+                      :is-resend-enabled="isResendEnabled"
+                      :resend-cooldown="resendCooldown"
+                      :resend-loading="loading"
+                      :verification-code="verificationCode"
+                      @finish="nextStep"
+                      @resend="resendCode"
+                      @update:verificationCode="verificationCode = $event"
+                  />
+                </Suspense>
+              </v-stepper-window-item>
 
-          <v-stepper-window-item :value="4">
-            <Suspense>
-              <Step3Verify
-                  :email="email"
-                  :is-resend-enabled="isResendEnabled"
-                  :resend-cooldown="resendCooldown"
-                  :resend-loading="loading"
-                  :verification-code="verificationCode"
-                  @finish="nextStep"
-                  @resend="resendCode"
-                  @update:verificationCode="verificationCode = $event"
-              />
-            </Suspense>
-          </v-stepper-window-item>
+              <v-stepper-window-item :value="4">
+                <Suspense>
+                  <Step5Identity
+                      :nickname="nickname"
+                      :pronouns="pronouns"
+                      @update:nickname="nickname = $event"
+                      @update:pronouns="pronouns = $event"
+                  />
+                </Suspense>
+              </v-stepper-window-item>
 
-          <v-stepper-window-item :value="5">
-            <Suspense>
-              <Step7Language
-                  :language="language"
-                  @update:language="language = $event"
-              />
-            </Suspense>
-          </v-stepper-window-item>
+              <v-stepper-window-item :value="5">
+                <Suspense>
+                  <Step6Avatar
+                      :custom-avatar-file="customAvatarFile"
+                      :default-avatar-preview="defaultAvatarPreview"
+                      @update:customAvatarFile="customAvatarFile = $event"
+                  />
+                </Suspense>
+              </v-stepper-window-item>
+            </v-stepper-window>
 
-          <v-stepper-window-item :value="6">
-            <Suspense>
-              <Step8NavLayout
-                  :nav-layout="navLayout"
-                  @update:navLayout="navLayout = $event"
-              />
-            </Suspense>
-          </v-stepper-window-item>
+            <v-divider/>
 
-          <v-stepper-window-item :value="7">
-            <Suspense>
-              <Step5Identity
-                  :nickname="nickname"
-                  :pronouns="pronouns"
-                  @update:nickname="nickname = $event"
-                  @update:pronouns="pronouns = $event"
-              />
-            </Suspense>
-          </v-stepper-window-item>
+            <v-card-actions class="pa-6 ga-3">
+              <v-btn v-if="step === 2 || step === 3" class="px-6" variant="tonal" @click="step -= 1">
+                {{ t('auth.signupWizard.back') }}
+              </v-btn>
+              <v-spacer/>
+              <v-btn
+                  v-if="step === 5"
+                  :loading="loading"
+                  class="px-10"
+                  color="primary"
+                  @click="handleFinish(false)"
+              >
+                {{ t('auth.signup.finishSetup') }}
+              </v-btn>
+              <v-btn
+                  v-else
+                  :disabled="!canProceedCurrent"
+                  :loading="loading"
+                  class="px-10"
+                  color="primary"
+                  @click="nextStep"
+              >
+                {{ step === 3 ? t('auth.signup.verifyAndContinue') : t('auth.signupWizard.next') }}
+              </v-btn>
+            </v-card-actions>
+          </v-stepper>
 
-          <v-stepper-window-item :value="8">
-            <Suspense>
-              <Step6Avatar
-                  :custom-avatar-file="customAvatarFile"
-                  :default-avatar-preview="defaultAvatarPreview"
-                  @update:customAvatarFile="customAvatarFile = $event"
-              />
-            </Suspense>
-          </v-stepper-window-item>
-        </v-stepper-window>
+          <div v-if="step === 5" class="text-center mt-4">
+            <v-btn
+                :loading="loading"
+                class="text-medium-emphasis"
+                size="small"
+                variant="text"
+                @click="skipAvatarStep"
+            >
+              {{ t('auth.signup.skipAvatar') }}
+            </v-btn>
+          </div>
 
-        <v-divider/>
+          <div class="text-center mt-6 text-body-medium">
+            {{ t('auth.signup.alreadyHaveAccount') }}
+            <router-link class="text-primary font-weight-bold text-decoration-none ml-1" to="/login">
+              {{ t('auth.signup.signInLink') }}
+            </router-link>
+          </div>
 
-        <v-card-actions class="pa-6 ga-3">
-          <v-btn v-if="step === 2 || step === 3" class="px-6" variant="tonal" @click="step -= 1">
-            {{ t('auth.signupWizard.back') }}
-          </v-btn>
-          <v-spacer/>
-          <v-btn
-              v-if="step === 8"
-              :loading="loading"
-              class="px-10"
-              color="primary"
-              @click="handleFinish(false)"
-          >
-            {{ t('auth.signup.finishSetup') }}
-          </v-btn>
-          <v-btn
-              v-else
-              :disabled="!canProceedCurrent"
-              :loading="loading"
-              class="px-10"
-              color="primary"
-              @click="nextStep"
-          >
-            {{ step === 4 ? t('auth.signup.verifyAndContinue') : t('auth.signupWizard.next') }}
-          </v-btn>
-        </v-card-actions>
-      </v-stepper>
-
-      <div v-if="step === 8" class="text-center mt-4">
-        <v-btn
-            :loading="loading"
-            class="text-medium-emphasis"
-            size="small"
-            variant="text"
-            @click="skipAvatarStep"
-        >
-          {{ t('auth.signup.skipAvatar') }}
-        </v-btn>
-      </div>
-
-      <div class="text-center mt-6 text-body-medium">
-        {{ t('auth.signup.alreadyHaveAccount') }}
-        <router-link class="text-primary font-weight-bold text-decoration-none ml-1" to="/login">
-          {{ t('auth.signup.signInLink') }}
-        </router-link>
-      </div>
-
-      <v-alert v-if="error" class="mt-4" rounded="xl" type="error" variant="tonal">
-        {{ error }}
-      </v-alert>
+          <v-alert v-if="error" class="mt-4" rounded="xl" type="error" variant="tonal">
+            {{ error }}
+          </v-alert>
         </div>
       </v-col>
 

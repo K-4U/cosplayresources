@@ -45,7 +45,13 @@
     "expandNavigation": "Expand navigation",
     "collapseNavigation": "Collapse navigation",
     "openNavigationMenu": "Open navigation menu",
-    "closeNavigationMenu": "Close navigation menu"
+    "closeNavigationMenu": "Close navigation menu",
+    "preferencesBanner": {
+      "ariaLabel": "Preferences customization notice",
+      "message": "Your language and navigation are set to defaults — you can customize them anytime.",
+      "action": "Go to Preferences",
+      "dismiss": "Dismiss preferences notice"
+    }
   },
   "home": {
     "heroTitle": "Elevate Your",
@@ -459,8 +465,8 @@
     },
     "signup": {
       "subtitle": "Join the cosplay community",
-      "step1Title": "Choose your username",
-      "step1Subtitle": "This is your unique handle and login credential — it can't be changed later",
+      "step1Title": "Choose your login details",
+      "step1Subtitle": "Pick a username, add your email, and verify you're human to continue",
       "step2Title": "Your email address",
       "step2Subtitle": "We'll send a verification code right away",
       "step3Title": "Verify your email",

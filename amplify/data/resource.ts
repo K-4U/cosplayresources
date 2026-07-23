@@ -33,6 +33,7 @@ const schema = a.schema({
     language: a.string(),
     tipWizardDisabled: a.boolean(),
     navLayout: a.string(),
+    hasSeenPreferencesHint: a.boolean(),
     owner: a.string(),
   }).identifier(['userId']).authorization(allow => [
     allow.publicApiKey().to(['read']),

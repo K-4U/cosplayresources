@@ -8,6 +8,7 @@ import UserMenu from './modules/users/components/UserMenu.vue'
 import RailUserMenu from './modules/users/components/RailUserMenu.vue'
 import MaintenancePage from './components/feedback/MaintenancePage.vue'
 import AppToastQueue from './components/toast/AppToastQueue.vue'
+import FirstLoginPreferencesBanner from './components/layout/FirstLoginPreferencesBanner.vue'
 import {seedCategories} from './utils/seed'
 import {useSettingsStore} from './stores/settings'
 import {useRouterLoadingStore} from './stores/routerLoading'
@@ -329,6 +330,7 @@ onMounted(async () => {
       </v-app-bar>
 
       <v-main>
+        <FirstLoginPreferencesBanner v-if="showAppChrome"/>
         <router-view v-slot="{ Component }">
           <v-fade-transition>
             <!--

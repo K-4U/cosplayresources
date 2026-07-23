@@ -51,7 +51,7 @@ export function useAuth() {
         signupResume.value = null
       } else {
         profile.value = null
-        signupResume.value = attributes['custom:passwordSetAt'] ? 5 : null
+        signupResume.value = attributes['custom:passwordSetAt'] ? 4 : null
       }
 
       const session = await fetchAuthSession()

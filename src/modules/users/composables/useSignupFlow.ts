@@ -12,8 +12,13 @@ import {uploadData} from 'aws-amplify/storage';
 import {useI18n} from 'vue-i18n';
 import {useRouter} from 'vue-router';
 import {useData} from '@/composables/useData';
-import {useSettingsStore} from '@/stores/settings';
-import type {NavLayout} from '@/stores/settings';
+import {
+    DEFAULT_APP_LANGUAGE,
+    DEFAULT_NAV_LAYOUT,
+    FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY,
+    useSettingsStore,
+} from '@/stores/settings';
+import type {AppLanguage, NavLayout} from '@/stores/settings';
 import {useToastStore} from '@/stores/toast';
 import {usePendingVerificationStore} from '@/stores/pendingVerification';
 
@@ -36,6 +41,17 @@ function getDefaultAvatarUrl(pronouns: string) {
     return '/avatars/other.svg';
 }
 
+const supportedLanguages: AppLanguage[] = ['en', 'nl'];
+
+function getDefaultSignupLanguage(): AppLanguage {
+    if (typeof navigator === 'undefined') return DEFAULT_APP_LANGUAGE;
+
+    const browserLanguage = navigator.language.toLowerCase().split('-')[0];
+    return supportedLanguages.includes(browserLanguage as AppLanguage)
+        ? browserLanguage as AppLanguage
+        : DEFAULT_APP_LANGUAGE;
+}
+
 export function useSignupFlow() {
     const {t} = useI18n();
     const toast = useToastStore();
@@ -55,7 +71,6 @@ export function useSignupFlow() {
 
     const normalizedUsername = computed(() => username.value.trim());
     const isUsernameFormatValid = computed(() => /^[a-z0-9_-]{3,20}$/.test(normalizedUsername.value));
-    const canProceedStep1 = computed(() => isUsernameFormatValid.value && usernameStatus.value === 'available');
     const usernameSuggestions = ref<string[]>([]);
 
     const email = ref('');
@@ -63,6 +78,14 @@ export function useSignupFlow() {
     let emailCheckTimer: ReturnType<typeof setTimeout> | null = null;
     let emailCheckSeq = 0;
     const turnstileToken = ref('');
+    const isEmailValid = computed(() => emailPattern.test(email.value.trim()));
+    const canProceedStep1 = computed(() => {
+        return isUsernameFormatValid.value
+            && usernameStatus.value === 'available'
+            && isEmailValid.value
+            && emailStatus.value === 'available'
+            && !!turnstileToken.value;
+    });
     const verificationCode = ref('');
     const password = ref('');
     const confirmPassword = ref('');
@@ -70,18 +93,8 @@ export function useSignupFlow() {
 
     const nickname = ref('');
     const pronouns = ref('');
-    const language = computed({
-        get: () => settings.language,
-        set: (value) => {
-            settings.language = value;
-        },
-    });
-    const navLayout = computed<NavLayout>({
-        get: () => settings.navLayout,
-        set: (value) => {
-            settings.navLayout = value;
-        },
-    });
+    const language = ref<AppLanguage>(getDefaultSignupLanguage());
+    const navLayout = ref<NavLayout>(DEFAULT_NAV_LAYOUT);
 
     const customAvatarFile = ref<File | null>(null);
     const defaultAvatarPreview = computed(() => {
@@ -110,16 +123,13 @@ export function useSignupFlow() {
         }, 1000);
     }
 
-    // Step order: 1=username, 2=email+captcha, 3=password->signUp, 4=verify->signIn, 5=language, 6=nav layout, 7=identity, 8=avatar
+    // Step order: 1=username+email+captcha, 2=password->signUp, 3=verify->signIn, 4=identity, 5=avatar
     const canProceedCurrent = computed(() => {
         if (step.value === 1) return canProceedStep1.value;
-        if (step.value === 2) return emailPattern.test(email.value.trim()) && !!turnstileToken.value && emailStatus.value === 'available';
-        if (step.value === 3) return password.value.length >= 8 && passwordsMatch.value;
-        if (step.value === 4) return verificationCode.value.length === 6;
-        if (step.value === 5) return !!language.value;
-        if (step.value === 6) return !!navLayout.value;
-        if (step.value === 7) return !!nickname.value.trim() && !!pronouns.value;
-        return true; // step 8 (avatar) always optional
+        if (step.value === 2) return password.value.length >= 8 && passwordsMatch.value;
+        if (step.value === 3) return verificationCode.value.length === 6;
+        if (step.value === 4) return !!nickname.value.trim() && !!pronouns.value;
+        return true; // step 5 (avatar) always optional
     });
 
     async function generateUsernameSuggestions(base: string) {
@@ -204,7 +214,7 @@ export function useSignupFlow() {
         }
     });
 
-    /** Step 3: collect real password then call signUp — no temp password ever created */
+    /** Step 2: collect real password then call signUp — no temp password ever created */
     async function submitPasswordAndSignupStep() {
         if (!passwordsMatch.value || password.value.length < 8) return;
 
@@ -230,7 +240,7 @@ export function useSignupFlow() {
                 email: email.value.trim(),
             } satisfies PendingSignup));
             startResendCountdown(false);
-            step.value = 4;
+            step.value = 3;
         } catch (err: any) {
             const isEmailConflict = err.name === 'AliasExistsException' || (err.message && /email/i.test(err.message));
             const isUsernameTaken = err.name === 'UsernameExistsException';
@@ -248,7 +258,7 @@ export function useSignupFlow() {
                     } satisfies PendingSignup));
                     startResendCountdown(true); // code just resent, no extra wait
                     turnstileToken.value = '';
-                    step.value = 4;
+                    step.value = 3;
                     return;
                 } catch {
                     // User is confirmed (truly taken) — go back to step 1
@@ -262,7 +272,7 @@ export function useSignupFlow() {
                 }
             } else if (isEmailConflict) {
                 error.value = t('auth.signup.emailAlreadyExists');
-                step.value = 2;
+                step.value = 1;
             } else {
                 error.value = err.message || t('auth.signup.errorGeneric');
             }
@@ -272,7 +282,7 @@ export function useSignupFlow() {
         }
     }
 
-    /** Step 4: confirm email code, then sign in */
+    /** Step 3: confirm email code, then sign in */
     async function submitVerificationStep() {
         loading.value = true;
         error.value = '';
@@ -303,7 +313,7 @@ export function useSignupFlow() {
             }
 
             if (!nickname.value) nickname.value = normalizedUsername.value;
-            step.value = 5;
+            step.value = 4;
         } catch (err: any) {
             error.value = err.message || t('auth.signup.errorGeneric');
             toast.error(error.value);
@@ -336,7 +346,7 @@ export function useSignupFlow() {
         if (pendingVerification.username) {
             username.value = pendingVerification.username;
             startResendCountdown(true);
-            step.value = 4;
+            step.value = 3;
             return true;
         }
         try {
@@ -346,7 +356,7 @@ export function useSignupFlow() {
             username.value = pending.username;
             email.value = pending.email;
             startResendCountdown(immediate);
-            step.value = 4;
+            step.value = 3;
             return true;
         } catch {
             sessionStorage.removeItem(PENDING_SIGNUP_KEY);
@@ -399,14 +409,22 @@ export function useSignupFlow() {
                     userId,
                     language: language.value,
                     navLayout: navLayout.value,
+                    hasSeenPreferencesHint: false,
                 }, {authMode: 'userPool'});
             } else {
                 await authClient.models.UserSettings.create({
                     userId,
                     language: language.value,
                     navLayout: navLayout.value,
+                    hasSeenPreferencesHint: false,
                 }, {authMode: 'userPool'});
             }
+
+            settings.language = language.value;
+            settings.navLayout = navLayout.value;
+            settings.hasSeenPreferencesHint = false;
+
+            sessionStorage.setItem(FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY, '1');
 
             toast.success(t('auth.signup.successMessage'));
             return true;
@@ -427,27 +445,16 @@ export function useSignupFlow() {
             return;
         }
         if (step.value === 2) {
-            step.value = 3;
-            return;
-        }
-        if (step.value === 3) {
             await submitPasswordAndSignupStep();
             return;
         }
-        if (step.value === 4) {
+        if (step.value === 3) {
             await submitVerificationStep();
             return;
         }
-        if (step.value === 5) {
-            step.value = 6;
+        if (step.value === 4) {
+            step.value = 5;
             return;
-        }
-        if (step.value === 6) {
-            step.value = 7;
-            return;
-        }
-        if (step.value === 7) {
-            step.value = 8;
         }
     }
 

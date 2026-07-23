@@ -10,11 +10,14 @@ export type AppLanguage = 'en' | 'nl'
 export type TipsSortKey = 'default' | 'title-asc' | 'title-desc' | 'votes-desc' | 'votes-asc'
 export type StoresSortKey = 'default' | 'name-asc' | 'name-desc' | 'votes-desc' | 'votes-asc'
 export type NavLayout = 'rail' | 'topnav'
+export const DEFAULT_APP_LANGUAGE: AppLanguage = 'en'
+export const DEFAULT_NAV_LAYOUT: NavLayout = 'rail'
+export const FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY = 'cosplay-first-login-preferences-banner'
 
 const STORAGE_KEY = 'cosplay-settings'
 
 function normalizeLanguage(value: unknown): AppLanguage {
-    return value === 'nl' ? 'nl' : 'en'
+    return value === 'nl' ? 'nl' : DEFAULT_APP_LANGUAGE
 }
 
 export const useSettingsStore = defineStore('settings', () => {
@@ -24,9 +27,10 @@ export const useSettingsStore = defineStore('settings', () => {
     const storesViewMode = ref<ViewMode>('grid')
     const tipsSortBy = ref<TipsSortKey>('default')
     const storesSortBy = ref<StoresSortKey>('default')
-    const language = ref<AppLanguage>('en')
+    const language = ref<AppLanguage>(DEFAULT_APP_LANGUAGE)
     const tipWizardDisabled = ref(false)
-    const navLayout = ref<NavLayout>('rail')
+    const navLayout = ref<NavLayout>(DEFAULT_NAV_LAYOUT)
+    const hasSeenPreferencesHint = ref(true)
     const sessionThemeOverride = ref<'light' | 'dark' | null>(null)
     const systemPrefersDark = ref(
         typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: dark)').matches : false
@@ -70,7 +74,8 @@ export const useSettingsStore = defineStore('settings', () => {
                 storesSortBy.value = parsed.storesSortBy ?? 'default'
                 language.value = normalizeLanguage(parsed.language)
                 tipWizardDisabled.value = parsed.tipWizardDisabled ?? false
-                navLayout.value = parsed.navLayout === 'topnav' ? 'topnav' : 'rail'
+                navLayout.value = parsed.navLayout === 'topnav' ? 'topnav' : DEFAULT_NAV_LAYOUT
+                hasSeenPreferencesHint.value = parsed.hasSeenPreferencesHint ?? true
             }
         } catch {
         }
@@ -88,6 +93,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 language: language.value,
                 tipWizardDisabled: tipWizardDisabled.value,
                 navLayout: navLayout.value,
+                hasSeenPreferencesHint: hasSeenPreferencesHint.value,
             }))
         } catch {
         }
@@ -112,7 +118,10 @@ export const useSettingsStore = defineStore('settings', () => {
                 if (data.tipWizardDisabled !== null && data.tipWizardDisabled !== undefined) {
                     tipWizardDisabled.value = data.tipWizardDisabled
                 }
-                if (data.navLayout) navLayout.value = data.navLayout === 'topnav' ? 'topnav' : 'rail'
+                if (data.navLayout) navLayout.value = data.navLayout === 'topnav' ? 'topnav' : DEFAULT_NAV_LAYOUT
+                if (data.hasSeenPreferencesHint !== null && data.hasSeenPreferencesHint !== undefined) {
+                    hasSeenPreferencesHint.value = data.hasSeenPreferencesHint
+                }
                 persist()
             }
         } catch {
@@ -137,6 +146,7 @@ export const useSettingsStore = defineStore('settings', () => {
                 language: language.value,
                 tipWizardDisabled: tipWizardDisabled.value,
                 navLayout: navLayout.value,
+                hasSeenPreferencesHint: hasSeenPreferencesHint.value,
             }
             const {data: existing} = await client.models.UserSettings.get({userId: cloudUserId}, {authMode: 'userPool'})
 
@@ -175,7 +185,7 @@ export const useSettingsStore = defineStore('settings', () => {
         i18n.global.locale.value = newLanguage
     }, {immediate: true})
 
-    watch([themeMode, defaultPage, tipsViewMode, storesViewMode, tipsSortBy, storesSortBy, language, tipWizardDisabled, navLayout], () => {
+    watch([themeMode, defaultPage, tipsViewMode, storesViewMode, tipsSortBy, storesSortBy, language, tipWizardDisabled, navLayout, hasSeenPreferencesHint], () => {
         persist()
         queueCloudSave()
     })
@@ -190,6 +200,7 @@ export const useSettingsStore = defineStore('settings', () => {
         language,
         tipWizardDisabled,
         navLayout,
+        hasSeenPreferencesHint,
         sessionThemeOverride,
         isDark,
         setupThemeListener,

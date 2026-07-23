@@ -118,9 +118,10 @@ Real-time subscriptions: `client.models.X.observeQuery()` — always unsubscribe
 | `ProfileBioCard`     | Bio (markdown) + social links                     | `profile`                                              |
 | `ProfileSocialLinks` | Social links display                              | `profile`                                              |
 
-Signup/onboarding wizard steps in `src/modules/users/components/signup/`: `Step1Username` … `Step8NavLayout` (8
-steps) — used only in `src/modules/users/views/auth/signup.vue`, driven by `useSignupFlow.ts`. Step components are
-numbered by wizard position, not always matching their filename suffix (steps were reordered over time) — check
+Signup/onboarding wizard steps in `src/modules/users/components/signup/`: `Step1UsernameEmail`, `Step4Password`,
+`Step3Verify`, `Step5Identity`, `Step6Avatar` (5 steps) — used only in
+`src/modules/users/views/auth/signup.vue`, driven by `useSignupFlow.ts`. Step components are numbered by wizard
+position, not always matching their filename suffix (steps were reordered over time) — check
 `signup.vue`'s `v-stepper-window-item :value` mapping, not just the filename, to find a given step's actual order.
 
 ## Toast Notifications
@@ -136,8 +137,8 @@ toast.debug(isAdmin, promise, msgs) // only shows if first arg is true
 ## Navigation layouts
 
 `src/App.vue` renders **two structurally different navigation layouts** — a collapsible left rail and a top app
-bar — chosen via `useSettingsStore().navLayout` (`'rail' | 'topnav'`, configurable on the Preferences page and asked
-during signup onboarding). There is no floating toggle; the setting is the only way to switch.
+bar — chosen via `useSettingsStore().navLayout` (`'rail' | 'topnav'`, configurable on the Preferences page and
+defaulted during signup onboarding). There is no floating toggle; the setting is the only way to switch.
 
 **Whenever you make a nav-related change** (menu items, dividers, user-menu contents, icons, spacing, a11y
 attributes, etc.), **update both layouts** — they're separate template branches in `App.vue` and it's easy to fix
@@ -154,8 +155,9 @@ Every preference in `useSettingsStore()` (theme, language, nav layout, default p
    `loadFromCloud()`/`saveToCloud()`, and the auto-persist `watch([...])` array.
 3. Add a control to the Preferences page (`src/modules/users/views/preferences/index.vue`), typically a
    `SelectableOptionCard` pair/group, matching the existing Theme/Default Page sections.
-4. Add a corresponding step/question to the signup wizard (`useSignupFlow.ts` + `signup.vue`) so new users can set
-   it during onboarding, mirroring `Step7Language.vue`'s pattern.
+4. Decide whether the preference must be collected during onboarding or can use a sensible default. If onboarding must
+   collect it, wire that question into the signup wizard (`useSignupFlow.ts` + `signup.vue`); if not, initialize the
+   default in `useSignupFlow.ts` and let the Preferences page be the first editable control.
 5. Any quick-access toggle elsewhere (e.g. a menu switch) must write to the same persisted state as the Preferences
    page control — never a separate transient/session-only override, or the choice won't survive a reload.
 
