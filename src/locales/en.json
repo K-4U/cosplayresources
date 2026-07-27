@@ -463,6 +463,48 @@
         "login_with_amazon": "Continue with Amazon"
       }
     },
+    "socialLogin": {
+      "continueWithGoogle": "Continue with Google",
+      "continueWithFacebook": "Continue with Facebook",
+      "continueWithOutlook": "Continue with Outlook",
+      "divider": "or"
+    },
+    "completeProfile": {
+      "subtitle": "One quick step left before you jump in",
+      "usernameStepTitle": "Pick your username",
+      "usernameStepSubtitle": "We suggested one based on your social profile, but you can change it.",
+      "finish": "Complete profile",
+      "successMessage": "Profile complete. Welcome to Cosplay Resources! 🎉",
+      "loadError": "We couldn't load your onboarding details. Please sign in again.",
+      "submitError": "We couldn't finish your profile. Please try again.",
+      "usernameCheckError": "We couldn't verify that username right now. Please try again.",
+      "stepAnnounce": "Step {current} of {total}: {label}",
+      "steps": {
+        "username": "Username",
+        "identity": "Identity",
+        "avatar": "Avatar"
+      },
+      "validation": {
+        "nicknameRequired": "Please tell us what to call you.",
+        "pronounsRequired": "Please select your pronouns."
+      }
+    },
+    "linkAccount": {
+      "title": "Link to your existing account?",
+      "description": "We found an existing account with the email {email} (username {maskedUsername}). Enter its password to link your {provider} sign-in to that account, or cancel to start over.",
+      "passwordLabel": "Password",
+      "linkButton": "Link account",
+      "cancelButton": "Cancel",
+      "attemptsRemaining": "{count} attempt remaining | {count} attempts remaining",
+      "invalidPassword": "That password is incorrect.",
+      "attemptsExhausted": "Too many incorrect attempts. We cancelled linking for safety.",
+      "genericError": "Something went wrong. Please try again.",
+      "successMessage": "Account linked! Sign in again later to use your linked account.",
+      "cancelConfirmTitle": "Cancel account linking?",
+      "cancelConfirmMessage": "This will delete this sign-in attempt and sign you out. You can try again from scratch.",
+      "abandonedWarning": "We cancelled linking your account for safety. Please try signing in again.",
+      "contactSupport": "Contact support?"
+    },
     "signup": {
       "subtitle": "Join the cosplay community",
       "step1Title": "Choose your login details",
@@ -763,6 +805,29 @@
     "sortOrderLabel": "Sort order",
     "language": "Language",
     "languageHint": "Choose the language used across the app",
+    "linkedAccounts": {
+      "title": "Linked accounts",
+      "hint": "Manage the ways you can sign in to this account.",
+      "loading": "Checking your sign-in methods...",
+      "listAriaLabel": "Linked sign-in methods",
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "connectMethodAria": "Connect {method}",
+      "disconnectMethodAria": "Disconnect {method}",
+      "statusAriaLabel": "{method} status: {status}",
+      "keepOneMethod": "You must keep at least one way to sign in.",
+      "disconnectComingSoon": "Disconnecting linked accounts needs backend support first.",
+      "passwordManageComingSoon": "Password sign-in management is not available here yet.",
+      "connectError": "We couldn't start account linking. Please try again.",
+      "methods": {
+        "password": "Password",
+        "google": "Google",
+        "facebook": "Facebook",
+        "outlook": "Outlook"
+      }
+    },
     "tipCreation": "Tips & Tricks",
     "tipWizardLabel": "Creation wizard",
     "tipWizardHint": "Guide me step-by-step when adding a tip",

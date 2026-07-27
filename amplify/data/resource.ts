@@ -2,6 +2,7 @@ import {a, type ClientSchema, defineData} from '@aws-amplify/backend';
 import {defineModule} from '../AmplifyModule';
 import {checkAvailability} from '../functions/check-availability/resource';
 import {fetchUrlMetadataFn} from '../functions/fetch-url-metadata/resource';
+import {linkFederatedAccount} from '../functions/link-federated-account/resource';
 import {logAuditEvent} from '../functions/log-audit-event/resource';
 import {setUserGroup} from '../functions/set-user-group/resource';
 import {storeScreenshotFn} from '../functions/store-screenshot/fn';
@@ -264,6 +265,35 @@ const schema = a.schema({
       .returns(a.string().array())
       .handler(a.handler.function(setUserGroup.getResource()))
       .authorization(allow => [allow.publicApiKey()]),
+
+  findLinkCandidate: a.query()
+      .returns(a.customType({
+        found: a.boolean().required(),
+        maskedUsername: a.string(),
+        autoLinked: a.boolean(),
+        nativeUsername: a.string(),
+        linkToken: a.string(),
+      }))
+      .handler(a.handler.function(linkFederatedAccount.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  linkFederatedAccount: a.mutation()
+      .arguments({password: a.string().required()})
+      .returns(a.customType({
+        success: a.boolean().required(),
+        reason: a.string(),
+        nativeUsername: a.string(),
+        linkToken: a.string(),
+      }))
+      .handler(a.handler.function(linkFederatedAccount.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  abandonFederatedSignup: a.mutation()
+      .returns(a.customType({
+        success: a.boolean().required(),
+      }))
+      .handler(a.handler.function(linkFederatedAccount.getResource()))
+      .authorization(allow => [allow.authenticated()]),
 
 });
 

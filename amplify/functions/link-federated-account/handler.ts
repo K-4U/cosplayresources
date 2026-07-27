@@ -1,0 +1,317 @@
+import {
+    AdminDeleteUserCommand,
+    AdminGetUserCommand,
+    AdminInitiateAuthCommand,
+    AdminLinkProviderForUserCommand,
+    AdminUpdateUserAttributesCommand,
+    CognitoIdentityProviderClient,
+    ListUsersCommand,
+    NotAuthorizedException,
+    type UserType,
+} from '@aws-sdk/client-cognito-identity-provider';
+import {randomBytes} from 'crypto';
+import {isNativeUsername, parseFederatedUsername} from '../../auth/federated-provider';
+
+const cognito = new CognitoIdentityProviderClient({});
+
+function getUserPoolId(): string {
+    const id = process.env.USER_POOL_ID;
+    if (!id) throw new Error('USER_POOL_ID env var not set');
+    return id;
+}
+
+function getUserPoolClientId(): string {
+    const id = process.env.USER_POOL_CLIENT_ID;
+    if (!id) throw new Error('USER_POOL_CLIENT_ID env var not set');
+    return id;
+}
+
+// Amplify's direct-Lambda AppSync resolver invokes this function with a flat payload built
+// from $ctx.* (typeName/fieldName/arguments/identity/source/request/prev at the top level) --
+// NOT the nested `{info: {fieldName}}` shape from @types/aws-lambda's AppSyncResolverEvent.
+// Confirmed via @aws-amplify/graphql-function-transformer's request mapping template, and via
+// a real CloudWatch failure: "Cannot read properties of undefined (reading 'fieldName')" when
+// this handler assumed `event.info.fieldName`.
+interface AppSyncIdentity {
+    sub?: string;
+    username?: string;
+}
+
+interface AppSyncEvent {
+    typeName: string;
+    fieldName: string;
+    arguments: {password?: string | null};
+    identity?: AppSyncIdentity;
+}
+
+function hasPasswordSet(user: UserType): boolean {
+    return Boolean(user.Attributes?.some((attr) => attr.Name === 'custom:passwordSetAt' && attr.Value));
+}
+
+// AppSync's Cognito User Pools auth receives whatever token the frontend's GraphQL client sends
+// -- and Amplify's client (see @aws-amplify/api-graphql's headerBasedAuth) always sends the
+// ACCESS token, never the ID token. Access tokens never carry `email`/`email_verified`, so
+// `event.identity.claims.email` is always undefined and must never be relied on. Instead, look
+// the caller up by their own (server-trusted) username via AdminGetUser -- this also means we
+// never trust anything the client could have influenced.
+async function getCallerEmail(username: string): Promise<{email?: string; emailVerified: boolean}> {
+    const response = await cognito.send(new AdminGetUserCommand({
+        UserPoolId: getUserPoolId(),
+        Username: username,
+    }));
+
+    const email = response.UserAttributes?.find((attr) => attr.Name === 'email')?.Value;
+    const emailVerified = response.UserAttributes?.find((attr) => attr.Name === 'email_verified')?.Value === 'true';
+
+    return {email, emailVerified};
+}
+
+// Finds the single native (non-federated) Cognito user sharing this verified email, if any.
+// Returns undefined when there isn't exactly one unambiguous candidate to link against.
+async function findNativeUserByEmail(email: string): Promise<UserType | undefined> {
+    const response = await cognito.send(new ListUsersCommand({
+        UserPoolId: getUserPoolId(),
+        Filter: `email = ${JSON.stringify(email)}`,
+    }));
+
+    console.log('[link-federated-account] ListUsers by email', {
+        email,
+        allUsernames: (response.Users ?? []).map((user) => user.Username),
+    });
+
+    const nativeUsers = (response.Users ?? []).filter((user) => isNativeUsername(user.Username ?? ''));
+    return nativeUsers.length === 1 ? nativeUsers[0] : undefined;
+}
+
+async function linkProvider(nativeUsername: string, providerName: string, providerUserId: string): Promise<void> {
+    await cognito.send(new AdminLinkProviderForUserCommand({
+        UserPoolId: getUserPoolId(),
+        DestinationUser: {
+            ProviderName: 'Cognito',
+            ProviderAttributeValue: nativeUsername,
+        },
+        SourceUser: {
+            ProviderName: providerName,
+            ProviderAttributeName: 'Cognito_Subject',
+            ProviderAttributeValue: providerUserId,
+        },
+    }));
+}
+
+// Cognito's AdminLinkProviderForUser refuses to merge a federated identity that has already
+// completed sign-up (its own confirmed shadow user record) -- it errors with
+// "Merging is not currently supported, provide a SourceUser that has not been signed up in
+// order to link". By the time our AppSync resolvers run, the OAuth/Hosted-UI callback has
+// already fully created that shadow user, so it must be deleted first; linkProvider() then
+// re-attaches the same federated identity (by ProviderName + subject) fresh, without ever
+// requiring an existing signed-up user for it.
+async function deleteFederatedShadowUser(federatedUsername: string): Promise<void> {
+    await cognito.send(new AdminDeleteUserCommand({
+        UserPoolId: getUserPoolId(),
+        Username: federatedUsername,
+    }));
+}
+
+const LINK_TOKEN_TTL_MS = 60_000;
+
+// AdminLinkProviderForUser only affects FUTURE sign-ins -- the already-issued session for this
+// request still belongs to the (now redundant) federated user, not the destination native
+// account. To let the frontend land the user on their real account without a manual re-login,
+// we issue a one-time token here that the CUSTOM_AUTH challenge triggers (see
+// amplify/auth/{define,create,verify}-auth-challenge) accept exactly once, within 60 seconds,
+// to silently sign the frontend into the destination native user.
+async function issueLinkToken(nativeUsername: string): Promise<string> {
+    const token = randomBytes(32).toString('hex');
+    const expiresAt = Date.now() + LINK_TOKEN_TTL_MS;
+
+    await cognito.send(new AdminUpdateUserAttributesCommand({
+        UserPoolId: getUserPoolId(),
+        Username: nativeUsername,
+        UserAttributes: [
+            {Name: 'custom:linkToken', Value: token},
+            {Name: 'custom:linkTokenExp', Value: String(expiresAt)},
+        ],
+    }));
+
+    return token;
+}
+
+// Shows just enough of the existing username to help the user recognize their own account
+// without fully exposing it to whoever is sitting at this (freshly created) federated session.
+function maskUsername(username: string): string {
+    if (username.length <= 2) return `${username[0] ?? ''}***`;
+    return `${username.slice(0, 2)}***${username.slice(-1)}`;
+}
+
+interface FindLinkCandidateResult {
+    found: boolean;
+    maskedUsername?: string;
+    autoLinked?: boolean;
+    nativeUsername?: string;
+    linkToken?: string;
+}
+
+async function handleFindLinkCandidate(event: AppSyncEvent): Promise<FindLinkCandidateResult> {
+    const federatedUsername = event.identity?.username;
+
+    console.log('[link-federated-account] findLinkCandidate identity', JSON.stringify({
+        sub: event.identity?.sub,
+        username: event.identity?.username,
+    }));
+
+    if (!federatedUsername) {
+        console.log('[link-federated-account] findLinkCandidate bailing early: no username on identity');
+        return {found: false};
+    }
+
+    // Only federated (provider-prefixed) callers can be link candidates -- a native user is
+    // already the "existing account" and has nothing to link.
+    const federatedUser = parseFederatedUsername(federatedUsername);
+    if (!federatedUser) {
+        console.log('[link-federated-account] findLinkCandidate: not a federated username', federatedUsername);
+        return {found: false};
+    }
+
+    const {email, emailVerified} = await getCallerEmail(federatedUsername);
+    if (!email || !emailVerified) {
+        console.log('[link-federated-account] findLinkCandidate bailing early', {
+            hasEmail: Boolean(email),
+            emailVerified,
+        });
+        return {found: false};
+    }
+
+    const nativeUser = await findNativeUserByEmail(email);
+    if (!nativeUser?.Username) {
+        console.log('[link-federated-account] findLinkCandidate: no unambiguous native user match for email', email);
+        return {found: false};
+    }
+
+    console.log('[link-federated-account] findLinkCandidate: native match found', {
+        username: nativeUser.Username,
+        hasPassword: hasPasswordSet(nativeUser),
+    });
+
+    // If the existing native account has never had a password set (e.g. it was created but
+    // never completed native signup), there's no password to verify against -- safe to link
+    // immediately without prompting.
+    if (!hasPasswordSet(nativeUser)) {
+        await deleteFederatedShadowUser(federatedUsername);
+        await linkProvider(nativeUser.Username, federatedUser.providerName, federatedUser.providerUserId);
+        const linkToken = await issueLinkToken(nativeUser.Username);
+        return {found: false, autoLinked: true, nativeUsername: nativeUser.Username, linkToken};
+    }
+
+    return {
+        found: true,
+        maskedUsername: maskUsername(nativeUser.Username),
+    };
+}
+
+interface LinkResult {
+    success: boolean;
+    reason?: 'invalid_password' | 'no_candidate' | 'error';
+    nativeUsername?: string;
+    linkToken?: string;
+}
+
+async function handleLinkFederatedAccount(event: AppSyncEvent): Promise<LinkResult> {
+    const federatedUsername = event.identity?.username;
+    const password = event.arguments.password;
+
+    if (!federatedUsername || !password) {
+        return {success: false, reason: 'no_candidate'};
+    }
+
+    const {email, emailVerified} = await getCallerEmail(federatedUsername);
+    if (!email || !emailVerified) {
+        return {success: false, reason: 'no_candidate'};
+    }
+
+    const federatedUser = parseFederatedUsername(federatedUsername);
+    if (!federatedUser) {
+        return {success: false, reason: 'no_candidate'};
+    }
+
+    const nativeUser = await findNativeUserByEmail(email);
+    const nativeUsername = nativeUser?.Username;
+    if (!nativeUsername) {
+        return {success: false, reason: 'no_candidate'};
+    }
+
+    try {
+        // Verify the entered password actually belongs to the existing native account before
+        // linking anything -- this is the whole point of this Lambda: no silent auto-linking.
+        await cognito.send(new AdminInitiateAuthCommand({
+            UserPoolId: getUserPoolId(),
+            ClientId: getUserPoolClientId(),
+            AuthFlow: 'ADMIN_USER_PASSWORD_AUTH',
+            AuthParameters: {
+                USERNAME: nativeUsername,
+                PASSWORD: password,
+            },
+        }));
+    }
+    catch (error) {
+        if (error instanceof NotAuthorizedException) {
+            return {success: false, reason: 'invalid_password'};
+        }
+        console.error('[link-federated-account] AdminInitiateAuth failed unexpectedly', error);
+        return {success: false, reason: 'error'};
+    }
+
+    try {
+        await deleteFederatedShadowUser(federatedUsername);
+        await linkProvider(nativeUsername, federatedUser.providerName, federatedUser.providerUserId);
+    }
+    catch (error) {
+        console.error('[link-federated-account] AdminLinkProviderForUser failed', error);
+        return {success: false, reason: 'error'};
+    }
+
+    try {
+        const linkToken = await issueLinkToken(nativeUsername);
+        return {success: true, nativeUsername, linkToken};
+    }
+    catch (error) {
+        // Linking itself already succeeded -- losing the silent re-auth token just means the
+        // frontend falls back to asking the user to sign in again, not a failed link.
+        console.error('[link-federated-account] issueLinkToken failed', error);
+        return {success: true, nativeUsername};
+    }
+}
+
+async function handleAbandonFederatedSignup(event: AppSyncEvent): Promise<{success: boolean}> {
+    const federatedUsername = event.identity?.username;
+
+    if (!federatedUsername || isNativeUsername(federatedUsername)) {
+        // Refuse to delete anything that isn't clearly a federated (provider-prefixed) user --
+        // this operation must never be able to delete a native account.
+        return {success: false};
+    }
+
+    try {
+        await cognito.send(new AdminDeleteUserCommand({
+            UserPoolId: getUserPoolId(),
+            Username: federatedUsername,
+        }));
+        return {success: true};
+    }
+    catch (error) {
+        console.error('[link-federated-account] AdminDeleteUser failed', error);
+        return {success: false};
+    }
+}
+
+export const handler = async (event: AppSyncEvent) => {
+    switch (event.fieldName) {
+        case 'findLinkCandidate':
+            return handleFindLinkCandidate(event);
+        case 'linkFederatedAccount':
+            return handleLinkFederatedAccount(event);
+        case 'abandonFederatedSignup':
+            return handleAbandonFederatedSignup(event);
+        default:
+            throw new Error(`Unsupported field: ${event.fieldName}`);
+    }
+};

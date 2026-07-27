@@ -46,14 +46,38 @@ Amplify Gen 2 automatically detects the build settings for Vue and Vite. Ensure 
 
 ### 3. Set Secrets (Social Auth)
 
-If you are using Google or Facebook login, you must provide the Client IDs and Secrets as **Secrets** in the Amplify Console:
+Social login (Google, Microsoft/Outlook personal accounts; Facebook is scaffolded but
+currently disabled/commented out) reads its Client IDs and Secrets via Amplify's own
+`secret()` mechanism (see `amplify/auth/resource.ts`). These are managed per-branch in
+the Amplify Console and per-sandbox locally — **not** shared automatically between them.
+
+**Production (`main` branch):**
 
 1. In the Amplify Console, navigate to **App Settings** > **Secrets**.
 2. Add the following secrets:
    - `GOOGLE_CLIENT_ID`
    - `GOOGLE_CLIENT_SECRET`
-   - `FACEBOOK_CLIENT_ID`
-   - `FACEBOOK_CLIENT_SECRET`
+   - `MICROSOFT_CLIENT_ID`
+   - `MICROSOFT_CLIENT_SECRET`
+   - (`FACEBOOK_CLIENT_ID` / `FACEBOOK_CLIENT_SECRET` once Facebook is re-enabled)
+
+**Local sandbox:**
+
+```bash
+npx ampx sandbox secret set GOOGLE_CLIENT_ID
+npx ampx sandbox secret set GOOGLE_CLIENT_SECRET
+npx ampx sandbox secret set MICROSOFT_CLIENT_ID
+npx ampx sandbox secret set MICROSOFT_CLIENT_SECRET
+```
+
+(Each prompts for/reads the value; social login isn't required for local testing —
+username/password sign-in works without these secrets being set.)
+
+> Note: CDK's `SecretValue.ssmSecure()` (a shared-SSM-parameter approach) was evaluated
+> as an alternative to avoid per-branch/sandbox duplication, but CloudFormation does not
+> support SSM secure dynamic references on `AWS::Cognito::UserPoolIdentityProvider`
+> properties — confirmed via a real deploy failure. Amplify's own `secret()` is the only
+> working option for these fields.
 
 ### 4. Update Auth Callbacks
 
@@ -76,6 +100,25 @@ To fully activate `cdn.cosplayresources.nl`:
 ### 6. Post-Authentication Lambda
 
 The system automatically tracks the `lastLogin` timestamp using a Post-Authentication Lambda trigger. No manual configuration is required as it is defined in `amplify/auth/resource.ts`.
+
+### 7. Account Linking (Social Login → Existing Native Account)
+
+When someone signs in with Google/Microsoft using the same (verified) email as an
+existing native (username/password) account, sign-up alone no longer auto-links the
+two — the user is prompted, right after their first federated login, to enter that
+account's password to confirm the link (see `LinkAccountPrompt.vue` and
+`amplify/functions/link-federated-account`). This requires:
+
+- `ALLOW_ADMIN_USER_PASSWORD_AUTH` on the user pool client (added via CDK escape hatch
+  in `amplify/auth/resource.ts`'s `postInit`), so the backend can verify the entered
+  password with `AdminInitiateAuth` before calling `AdminLinkProviderForUser`.
+- The `link-federated-account` Lambda's IAM role additionally has
+  `cognito-idp:AdminInitiateAuth`, `cognito-idp:AdminLinkProviderForUser`, and
+  `cognito-idp:AdminDeleteUser` (the last one to remove the temporary federated user if
+  the prompt is cancelled or the password is entered incorrectly 3 times).
+
+No additional deployment steps are needed beyond a normal `ampx sandbox`/branch deploy —
+these permissions are provisioned automatically.
 
 ## Administrative Access
 

@@ -5,6 +5,9 @@ import {useI18n} from 'vue-i18n';
 const props = defineProps<{
   customAvatarFile: File | null;
   defaultAvatarPreview: string;
+  initialAvatarPreview?: string;
+  autofocus?: boolean;
+  active?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -13,9 +16,10 @@ const emit = defineEmits<{
 
 const {t} = useI18n();
 const fileInputRef = ref<HTMLInputElement | null>(null);
+const uploadButtonRef = ref<{ focus?: () => void } | null>(null);
 const customAvatarPreview = ref('');
 
-const previewSrc = computed(() => customAvatarPreview.value || props.defaultAvatarPreview);
+const previewSrc = computed(() => customAvatarPreview.value || props.initialAvatarPreview || props.defaultAvatarPreview);
 
 function clearCustomAvatarPreview() {
   if (customAvatarPreview.value) {
@@ -37,6 +41,16 @@ watch(
       clearCustomAvatarPreview();
       if (file) {
         customAvatarPreview.value = URL.createObjectURL(file);
+      }
+    },
+    {immediate: true},
+);
+
+watch(
+    () => props.active,
+    (active) => {
+      if (props.autofocus && active) {
+        uploadButtonRef.value?.focus?.();
       }
     },
     {immediate: true},
@@ -72,6 +86,7 @@ onBeforeUnmount(() => {
     >
 
     <v-btn
+        ref="uploadButtonRef"
         block
         class="mb-3"
         color="primary"

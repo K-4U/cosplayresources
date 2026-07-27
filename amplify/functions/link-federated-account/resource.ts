@@ -1,0 +1,28 @@
+import {defineFunction} from '@aws-amplify/backend';
+import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
+import {defineModule} from '../../AmplifyModule';
+
+export const linkFederatedAccount = defineModule({
+    name: 'linkFederatedAccount',
+    resource: defineFunction({name: 'link-federated-account', resourceGroupName: 'data'}),
+    postInit(backend) {
+        const lambda = backend.linkFederatedAccount.resources.lambda;
+
+        lambda.addEnvironment('USER_POOL_ID', backend.auth.resources.userPool.userPoolId);
+        lambda.addEnvironment('USER_POOL_CLIENT_ID', backend.auth.resources.userPoolClient.userPoolClientId);
+
+        lambda.addToRolePolicy(
+            new PolicyStatement({
+                actions: [
+                    'cognito-idp:ListUsers',
+                    'cognito-idp:AdminGetUser',
+                    'cognito-idp:AdminInitiateAuth',
+                    'cognito-idp:AdminLinkProviderForUser',
+                    'cognito-idp:AdminDeleteUser',
+                    'cognito-idp:AdminUpdateUserAttributes',
+                ],
+                resources: ['*'],
+            })
+        );
+    },
+});

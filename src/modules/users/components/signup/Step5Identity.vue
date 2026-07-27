@@ -5,6 +5,8 @@ import {useI18n} from 'vue-i18n';
 defineProps<{
   nickname: string;
   pronouns: string;
+  nicknameErrorMessages?: string | string[];
+  pronounsErrorMessages?: string | string[];
 }>();
 
 const emit = defineEmits<{
@@ -28,6 +30,7 @@ onMounted(() => fieldRef.value?.focus());
 
     <v-text-field
         ref="fieldRef"
+        :error-messages="nicknameErrorMessages"
         :label="t('auth.signupWizard.nicknameLabel')"
         :model-value="nickname"
         class="mb-4"
@@ -38,6 +41,7 @@ onMounted(() => fieldRef.value?.focus());
     />
 
     <v-select
+        :error-messages="pronounsErrorMessages"
         :items="pronounOptions"
         :label="t('auth.signupWizard.pronounsLabel')"
         :model-value="pronouns"

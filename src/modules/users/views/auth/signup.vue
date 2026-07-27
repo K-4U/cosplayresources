@@ -6,9 +6,11 @@ definePage({
 })
 
 import {getCurrentUser, signOut} from 'aws-amplify/auth';
-import {computed, defineAsyncComponent, onMounted} from 'vue';
+import {computed, defineAsyncComponent, onMounted, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
+import SocialLoginButtons from '@/modules/users/components/auth/SocialLoginButtons.vue';
+import {useAuth} from '@/modules/users/composables/useAuth';
 import {useData} from '@/composables/useData';
 import {useSignupFlow} from '@/modules/users/composables/useSignupFlow';
 
@@ -22,6 +24,7 @@ const {t} = useI18n();
 const route = useRoute();
 const router = useRouter();
 const client = useData();
+const {signInWithGoogle, signInWithFacebook, signInWithOutlook} = useAuth();
 const {
   step,
   loading,
@@ -47,6 +50,8 @@ const {
   restorePendingSignup,
   resendCode,
 } = useSignupFlow();
+const socialLoading = ref<'google' | 'facebook' | 'outlook' | null>(null);
+const socialError = ref('');
 
 const stepIcons = [
   'mdi:at',
@@ -58,7 +63,30 @@ const stepIcons = [
 const appTitleParts = computed(() => {
   const [primary, ...rest] = t('common.appTitle').split(' ')
   return {primary, rest: rest.join(' ')}
-})
+});
+const signupError = computed(() => socialError.value || error.value);
+
+async function handleSocialSignIn(provider: 'google' | 'facebook' | 'outlook') {
+  socialLoading.value = provider;
+  socialError.value = '';
+
+  try {
+    if (provider === 'google') {
+      await signInWithGoogle();
+      return;
+    }
+
+    if (provider === 'facebook') {
+      await signInWithFacebook();
+      return;
+    }
+
+    await signInWithOutlook();
+  } catch (err: any) {
+    socialError.value = err.message || t('auth.signup.errorGeneric');
+    socialLoading.value = null;
+  }
+}
 
 function onEnterKey(e: KeyboardEvent) {
   if ((e.target as HTMLElement)?.tagName === 'BUTTON') return;
@@ -125,6 +153,15 @@ onMounted(async () => {
             </div>
             <div class="text-body-large text-medium-emphasis mt-2">{{ t('auth.signup.subtitle') }}</div>
           </div>
+
+          <SocialLoginButtons
+              :google-loading="socialLoading === 'google'"
+              :facebook-loading="socialLoading === 'facebook'"
+              :outlook-loading="socialLoading === 'outlook'"
+              @google="handleSocialSignIn('google')"
+              @facebook="handleSocialSignIn('facebook')"
+              @outlook="handleSocialSignIn('outlook')"
+          />
 
           <v-stepper v-model="step" class="tactile-card" elevation="0" flat>
             <v-stepper-header>
@@ -252,8 +289,8 @@ onMounted(async () => {
             </router-link>
           </div>
 
-          <v-alert v-if="error" class="mt-4" rounded="xl" type="error" variant="tonal">
-            {{ error }}
+          <v-alert v-if="signupError" class="mt-4" rounded="xl" type="error" variant="tonal">
+            {{ signupError }}
           </v-alert>
         </div>
       </v-col>

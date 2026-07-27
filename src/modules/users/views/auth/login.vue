@@ -10,22 +10,55 @@ import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
 import {Hub} from 'aws-amplify/utils';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
+import SocialLoginButtons from '@/modules/users/components/auth/SocialLoginButtons.vue';
+import {useAuth} from '@/modules/users/composables/useAuth';
 import {useLogin} from '@/modules/users/composables/useLogin';
 
 const {t} = useI18n();
 const router = useRouter();
 const route = useRoute();
-const {identifier, password, loading, socialLoading, error, socialProviders, submitLogin, loginWithProvider} = useLogin();
+const {identifier, password, loading, error, submitLogin} = useLogin();
+const {signInWithGoogle, signInWithFacebook, signInWithOutlook} = useAuth();
 
 const showPassword = ref(false);
 const identifierField = ref<{ focus?: () => void } | null>(null);
+const socialLoading = ref<'google' | 'facebook' | 'outlook' | null>(null);
+const socialError = ref('');
 const isWelcome = route.query.welcome === '1';
 const appTitleParts = computed(() => {
   const [primary, ...rest] = t('common.appTitle').split(' ')
   return {primary, rest: rest.join(' ')}
-})
+});
+const loginError = computed(() => socialError.value || error.value);
 
 let hubListener: (() => void) | null = null;
+
+async function handleSubmitLogin() {
+  socialError.value = '';
+  await submitLogin();
+}
+
+async function handleSocialSignIn(provider: 'google' | 'facebook' | 'outlook') {
+  socialLoading.value = provider;
+  socialError.value = '';
+
+  try {
+    if (provider === 'google') {
+      await signInWithGoogle();
+      return;
+    }
+
+    if (provider === 'facebook') {
+      await signInWithFacebook();
+      return;
+    }
+
+    await signInWithOutlook();
+  } catch (err: any) {
+    socialError.value = err.message || t('auth.login.errorGeneric');
+    socialLoading.value = null;
+  }
+}
 
 onMounted(() => {
   hubListener = Hub.listen('auth', ({payload}) => {
@@ -68,8 +101,17 @@ onBeforeUnmount(() => {
             {{ t('auth.login.welcomeAlert') }}
           </v-alert>
 
+          <SocialLoginButtons
+              :google-loading="socialLoading === 'google'"
+              :facebook-loading="socialLoading === 'facebook'"
+              :outlook-loading="socialLoading === 'outlook'"
+              @google="handleSocialSignIn('google')"
+              @facebook="handleSocialSignIn('facebook')"
+              @outlook="handleSocialSignIn('outlook')"
+          />
+
           <!-- Login form -->
-          <v-form @submit.prevent="submitLogin">
+          <v-form @submit.prevent="handleSubmitLogin">
             <v-text-field
                 ref="identifierField"
                 v-model="identifier"
@@ -106,32 +148,8 @@ onBeforeUnmount(() => {
             </v-btn>
           </v-form>
 
-          <!-- Social providers (only rendered when any are enabled) -->
-          <template v-if="socialProviders.length > 0">
-            <div class="d-flex align-center my-5">
-              <v-divider/>
-              <span class="text-body-medium text-medium-emphasis px-4 text-no-wrap">{{ t('common.orContinueWith') }}</span>
-              <v-divider/>
-            </div>
-
-            <div class="d-flex flex-column ga-3">
-              <v-btn
-                  v-for="provider in socialProviders"
-                  :key="provider.amplifyName"
-                  :loading="socialLoading === provider.amplifyName"
-                  :prepend-icon="provider.icon"
-                  block
-
-                  variant="tonal"
-                  @click="loginWithProvider(provider.amplifyName)"
-              >
-                {{ provider.label }}
-              </v-btn>
-            </div>
-          </template>
-
-          <v-alert v-if="error" class="mt-5" rounded="xl" type="error" variant="tonal">
-            {{ error }}
+          <v-alert v-if="loginError" class="mt-5" rounded="xl" type="error" variant="tonal">
+            {{ loginError }}
           </v-alert>
         </v-card-text>
       </v-card>

@@ -7,6 +7,7 @@ import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import SectionCard from '@/components/layout/SectionCard.vue'
 import SelectableOptionCard from '@/components/ui/SelectableOptionCard.vue'
 import ViewModeToggle from '@/components/ui/ViewModeToggle.vue'
+import LinkedAccountsSection from '@/modules/users/components/preferences/LinkedAccountsSection.vue'
 import {type AppLanguage, useSettingsStore} from '@/stores/settings'
 import {useToastStore} from '@/stores/toast'
 
@@ -196,6 +197,10 @@ function setNavLayout(value: string) {
               </SectionCard>
             </div>
 
+            <div class="mb-6">
+              <LinkedAccountsSection/>
+            </div>
+
             <!-- Tips & Tricks -->
             <SectionCard :title="t('preferences.tipCreation')" icon="mdi:lightbulb-on-outline">
               <div
@@ -225,4 +230,3 @@ function setNavLayout(value: string) {
     </v-row>
   </v-container>
 </template>
-

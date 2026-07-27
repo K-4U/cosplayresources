@@ -4,6 +4,7 @@ import {routes} from 'vue-router/auto-routes'
 import type {Action, Subject} from '@/plugins/ability'
 import {defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
 import {ability} from '@/plugins/casl'
+import {useAuth} from '@/modules/users/composables/useAuth'
 import {useRouterLoadingStore} from '@/stores/routerLoading'
 
 declare module 'vue-router' {
@@ -49,12 +50,16 @@ router.beforeEach(async (to) => {
     }
   }
 
-  const needsAuth = Boolean(to.meta.requiresAuth || (to.meta.action && to.meta.subject))
-  const needsAuthState = Boolean(to.meta.redirectIfAuthenticated || needsAuth || to.path.startsWith('/admin'))
-
-  if (!needsAuthState) {
+  // /logout must ALWAYS be reachable, unconditionally -- it's the only way to escape a stuck
+  // session (e.g. locally-cached tokens for a Cognito user that has since been deleted/altered
+  // out-of-band). Every other guard below can otherwise force-redirect toward
+  // /complete-profile before /logout ever gets a chance to run its cleanup.
+  if (to.path === '/logout') {
     return
   }
+
+  const needsAuth = Boolean(to.meta.requiresAuth || (to.meta.action && to.meta.subject))
+  const needsAuthState = Boolean(to.meta.redirectIfAuthenticated || needsAuth || to.path.startsWith('/admin'))
 
   // Determine authentication state
   let isAuthenticated = false
@@ -90,7 +95,33 @@ router.beforeEach(async (to) => {
   }
 
   if (to.meta.redirectIfAuthenticated && isAuthenticated) {
+    const auth = useAuth()
+    if (auth.user.value?.userId !== userId || auth.profile.value === null) {
+      await auth.checkStatus({background: true})
+    }
+
+    const needsCompleteProfile = auth.profile.value === null && !auth.user.value?.passwordSetAt
+    if (needsCompleteProfile && to.path !== '/complete-profile') {
+      return '/complete-profile'
+    }
+
     return '/'
+  }
+
+  if (isAuthenticated) {
+    const auth = useAuth()
+    if (auth.user.value?.userId !== userId || auth.profile.value === null) {
+      await auth.checkStatus({background: true})
+    }
+
+    const needsCompleteProfile = auth.profile.value === null && !auth.user.value?.passwordSetAt
+    if (needsCompleteProfile && to.path !== '/complete-profile') {
+      return '/complete-profile'
+    }
+
+    if (!needsCompleteProfile && to.path === '/complete-profile') {
+      return '/'
+    }
   }
 
   if (!needsAuth && !to.path.startsWith('/admin')) {

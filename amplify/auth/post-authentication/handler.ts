@@ -1,5 +1,6 @@
 import type {PostAuthenticationTriggerHandler} from 'aws-lambda';
 import {
+  AdminAddUserToGroupCommand,
   AdminUpdateUserAttributesCommand,
   CognitoIdentityProviderClient
 } from '@aws-sdk/client-cognito-identity-provider';
@@ -21,6 +22,19 @@ export const handler: PostAuthenticationTriggerHandler = async (event) => {
     console.log(`Updated custom:lastSeen in Cognito for user: ${userId}`);
   } catch (error) {
     console.error('Error updating lastSeen:', error);
+  }
+
+  try {
+    // Federated users skip PostConfirmation entirely, so ensure the default User
+    // group is also assigned here on every successful authentication.
+    await cognitoClient.send(new AdminAddUserToGroupCommand({
+      UserPoolId: event.userPoolId,
+      Username: event.userName,
+      GroupName: 'User',
+    }));
+    console.log(`Ensured User group membership for user: ${userId}`);
+  } catch (error) {
+    console.error('Error adding user to User group:', error);
   }
 
   return event;

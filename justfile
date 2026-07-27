@@ -14,6 +14,16 @@ destroy-sandbox *args="":
 frontend *args="":
     npm run dev -- {{ args }}
 
+# Type-check the amplify/ backend directory (vue-tsc/npm run build does NOT cover this,
+# since tsconfig.node.json only includes vite.config.ts)
+check-amplify:
+    npx tsc --noEmit --skipLibCheck --esModuleInterop --module esnext --moduleResolution bundler --target es2022 --resolveJsonModule $(find amplify -name '*.ts' -not -path '*/node_modules/*')
+
+# Remove the frontend build output
+clean:
+    rm -rf dist
+
 alias dev := frontend
 alias deploy := sandbox
 alias destroy := destroy-sandbox
+alias check := check-amplify

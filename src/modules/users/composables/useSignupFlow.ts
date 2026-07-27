@@ -21,6 +21,8 @@ import {
 import type {AppLanguage, NavLayout} from '@/stores/settings';
 import {useToastStore} from '@/stores/toast';
 import {usePendingVerificationStore} from '@/stores/pendingVerification';
+import {getDefaultAvatarUrl} from '@/modules/users/constants/signup';
+import {useUsernameAvailability} from '@/modules/users/composables/useUsernameAvailability';
 
 /** Only username + email — no passwords ever touch storage */
 const PENDING_SIGNUP_KEY = 'cosplay_pending_signup';
@@ -30,16 +32,7 @@ interface PendingSignup {
     email: string;
 }
 
-type UsernameStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
-
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function getDefaultAvatarUrl(pronouns: string) {
-    if (pronouns === 'he/him') return '/avatars/he-him.svg';
-    if (pronouns === 'she/her') return '/avatars/she-her.svg';
-    if (pronouns === 'they/them') return '/avatars/they-them.svg';
-    return '/avatars/other.svg';
-}
 
 const supportedLanguages: AppLanguage[] = ['en', 'nl'];
 
@@ -65,13 +58,7 @@ export function useSignupFlow() {
     const error = ref('');
 
     const username = ref('');
-    const usernameStatus = ref<UsernameStatus>('idle');
-    let usernameCheckTimer: ReturnType<typeof setTimeout> | null = null;
-    let usernameCheckSeq = 0;
-
-    const normalizedUsername = computed(() => username.value.trim());
-    const isUsernameFormatValid = computed(() => /^[a-z0-9_-]{3,20}$/.test(normalizedUsername.value));
-    const usernameSuggestions = ref<string[]>([]);
+    const {normalizedUsername, isUsernameFormatValid, usernameStatus, usernameSuggestions} = useUsernameAvailability(username);
 
     const email = ref('');
     const emailStatus = ref<'idle' | 'checking' | 'available' | 'taken'>('idle');
@@ -130,58 +117,6 @@ export function useSignupFlow() {
         if (step.value === 3) return verificationCode.value.length === 6;
         if (step.value === 4) return !!nickname.value.trim() && !!pronouns.value;
         return true; // step 5 (avatar) always optional
-    });
-
-    async function generateUsernameSuggestions(base: string) {
-        const yr = new Date().getFullYear().toString().slice(-2);
-        const candidates = [
-            `${base}1`, `${base}2`, `${base}${yr}`,
-            `${base}_cosplay`, `the_${base}`, `${base}_`,
-            `${base}99`, `x_${base}`,
-        ].filter(s => /^[a-z0-9_-]{3,20}$/.test(s));
-
-        const results = await Promise.all(candidates.map(async (s) => {
-            try {
-                const {data} = await client.queries.checkAvailability({username: s});
-                return data?.usernameAvailable ? s : null;
-            } catch {
-                return null;
-            }
-        }));
-        usernameSuggestions.value = results.filter((s): s is string => s !== null).slice(0, 4);
-    }
-
-    watch(username, (value) => {
-        if (usernameCheckTimer) clearTimeout(usernameCheckTimer);
-        usernameCheckSeq += 1;
-        usernameSuggestions.value = [];
-
-        if (!value.trim()) {
-            usernameStatus.value = 'idle';
-            return;
-        }
-
-        if (!isUsernameFormatValid.value) {
-            usernameStatus.value = 'invalid';
-            return;
-        }
-
-        usernameStatus.value = 'checking';
-
-        const seq = usernameCheckSeq;
-        usernameCheckTimer = setTimeout(async () => {
-            try {
-                const {data} = await client.queries.checkAvailability({username: normalizedUsername.value});
-
-                if (seq !== usernameCheckSeq) return;
-                usernameStatus.value = data?.usernameAvailable ? 'available' : 'taken';
-                if (usernameStatus.value === 'taken') generateUsernameSuggestions(normalizedUsername.value);
-            } catch {
-                if (seq === usernameCheckSeq) {
-                    usernameStatus.value = 'idle';
-                }
-            }
-        }, 500);
     });
 
     watch(email, (value) => {
@@ -264,7 +199,6 @@ export function useSignupFlow() {
                     // User is confirmed (truly taken) — go back to step 1
                     usernameStatus.value = 'taken';
                     usernameSuggestions.value = [];
-                    generateUsernameSuggestions(normalizedUsername.value);
                     error.value = t('auth.signupWizard.usernameTaken');
                     step.value = 1;
                     toast.error(error.value);
@@ -459,7 +393,6 @@ export function useSignupFlow() {
     }
 
     onBeforeUnmount(() => {
-        if (usernameCheckTimer) clearTimeout(usernameCheckTimer);
         if (emailCheckTimer) clearTimeout(emailCheckTimer);
         if (countdownInterval) clearInterval(countdownInterval);
     });

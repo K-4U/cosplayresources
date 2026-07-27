@@ -1,10 +1,21 @@
 import {ref} from 'vue'
-import {fetchAuthSession, fetchUserAttributes, getCurrentUser} from 'aws-amplify/auth'
+import {fetchAuthSession, fetchUserAttributes, getCurrentUser, signInWithRedirect} from 'aws-amplify/auth'
 import {Hub} from 'aws-amplify/utils'
 import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
 import {ability} from '@/plugins/casl'
 import {defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
+
+export interface LinkedAuthIdentity {
+  userId?: string
+  providerName?: string
+  providerType?: string
+  issuer?: string
+  primary?: string | boolean
+  dateCreated?: string | number
+
+  [key: string]: unknown
+}
 
 export interface AuthUser {
   userId: string
@@ -12,8 +23,28 @@ export interface AuthUser {
   pronouns?: string
   lastSeen?: string
   email?: string
+  passwordSetAt?: string
+  identities?: LinkedAuthIdentity[]
 
   [key: string]: any
+}
+
+function parseLinkedIdentities(value: unknown): LinkedAuthIdentity[] {
+  if (typeof value !== 'string' || !value.trim()) {
+    return []
+  }
+
+  try {
+    const parsed = JSON.parse(value)
+
+    if (!Array.isArray(parsed)) {
+      return []
+    }
+
+    return parsed.filter((identity): identity is LinkedAuthIdentity => typeof identity === 'object' && identity !== null)
+  } catch {
+    return []
+  }
 }
 
 // Module-level shared state — all callers of useAuth() see the same refs
@@ -28,6 +59,18 @@ let hubListenerRegistered = false
 export function useAuth() {
   const client = useData()
 
+  async function signInWithGoogle() {
+    await signInWithRedirect({provider: 'Google'})
+  }
+
+  async function signInWithFacebook() {
+    await signInWithRedirect({provider: 'Facebook'})
+  }
+
+  async function signInWithOutlook() {
+    await signInWithRedirect({provider: {custom: 'MicrosoftEntraID'}})
+  }
+
   async function checkStatus({background = false} = {}) {
     if (!background) loading.value = true
 
@@ -39,7 +82,9 @@ export function useAuth() {
         ...currentUser,
         pronouns: attributes['custom:pronouns'],
         lastSeen: attributes['custom:lastSeen'],
-        email: attributes.email
+        email: attributes.email,
+        passwordSetAt: attributes['custom:passwordSetAt'],
+        identities: parseLinkedIdentities(attributes.identities),
       }
 
       const {data: profileData} = await client.models.Profile.get({
@@ -96,6 +141,9 @@ export function useAuth() {
     isModerator,
     signupResume,
     loading,
-    checkStatus
+    checkStatus,
+    signInWithGoogle,
+    signInWithFacebook,
+    signInWithOutlook
   }
 }

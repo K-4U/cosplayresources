@@ -1,4 +1,4 @@
-import type {PreSignUpTriggerHandler} from 'aws-lambda';
+import type {PreSignUpTriggerEvent, PreSignUpTriggerHandler} from 'aws-lambda';
 import {GetParameterCommand, SSMClient} from '@aws-sdk/client-ssm';
 
 const ssm = new SSMClient({});
@@ -25,7 +25,7 @@ interface TurnstileResponse {
     'error-codes'?: string[];
 }
 
-export const handler: PreSignUpTriggerHandler = async (event) => {
+async function verifyTurnstile(event: PreSignUpTriggerEvent): Promise<void> {
     const token = event.request.clientMetadata?.turnstileToken;
     if (!token) {
         throw new Error('CAPTCHA verification required. Please complete the challenge.');
@@ -46,6 +46,20 @@ export const handler: PreSignUpTriggerHandler = async (event) => {
         console.warn(`Turnstile verification failed: ${codes}`);
         throw new Error('CAPTCHA verification failed. Please refresh and try again.');
     }
+}
 
+export const handler: PreSignUpTriggerHandler = async (event) => {
+    // Trigger source decides which signup path Cognito is processing. Native signups come through the
+    // app form and must satisfy Turnstile; external providers do not include clientMetadata, so
+    // running CAPTCHA there would incorrectly block every social signup.
+    if (event.triggerSource === 'PreSignUp_SignUp') {
+        await verifyTurnstile(event);
+        return event;
+    }
+
+    // External-provider (social) signups are no longer auto-linked here -- linking an existing
+    // native account now requires the user to interactively confirm their password (see
+    // amplify/functions/link-federated-account). This trigger just lets the federated signup
+    // proceed; the frontend detects a link candidate and prompts for it right after sign-in.
     return event;
 };

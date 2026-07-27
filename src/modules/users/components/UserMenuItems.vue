@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
-import {signOut} from 'aws-amplify/auth'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useAuth} from '../composables/useAuth'
@@ -18,14 +17,8 @@ const router = useRouter()
 
 const profileLink = computed(() => profile.value?.username ? `/profile/@${profile.value.username}` : '/profile')
 
-async function handleSignOut() {
-  try {
-    await signOut()
-    settings.clearCloudUser()
-    router.push('/login')
-  } catch (err) {
-    console.error('Sign out error:', err)
-  }
+function handleSignOut() {
+  void router.push('/logout')
 }
 </script>
 

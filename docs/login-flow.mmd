@@ -1,0 +1,171 @@
+%% Authentication & Account-Linking Flows
+%%
+%% Covers every Cognito Lambda trigger and AppSync-invoked Lambda involved in sign-up,
+%% sign-in, and social-account linking, and shows exactly when each one runs and what it does.
+%%
+%% Relevant source:
+%% - amplify/auth/pre-signup/handler.ts
+%% - amplify/auth/post-confirmation/handler.ts
+%% - amplify/auth/post-authentication/handler.ts
+%% - amplify/auth/define-auth-challenge/handler.ts
+%% - amplify/auth/create-auth-challenge/handler.ts
+%% - amplify/auth/verify-auth-challenge-response/handler.ts
+%% - amplify/functions/link-federated-account/handler.ts
+%% - src/modules/users/composables/useAccountLinking.ts
+%% - src/modules/users/composables/useSignOut.ts
+%% - src/modules/users/views/auth/complete-profile.vue
+%% - src/modules/users/views/auth/logout.vue
+%%
+%% Key gotchas baked into this design:
+%% - AppSync/Amplify's GraphQL client sends the Cognito access token, never the ID token --
+%%   so any Lambda resolver reading identity.claims.email gets undefined. Any resolver that
+%%   needs the caller's verified email must call AdminGetUser on the caller's own username
+%%   instead of trusting token claims.
+%% - AdminLinkProviderForUser rejects merging a federated identity that has already completed
+%%   sign-up. Cognito's Hosted UI/OAuth callback always creates the federated "shadow" user
+%%   before any of our Lambdas or resolvers run, so the shadow user must be deleted via
+%%   AdminDeleteUser immediately before linking, in both the auto-link and password-confirmed
+%%   paths.
+%% - Cognito trigger events always carry event.userPoolId natively -- Lambdas wired as Cognito
+%%   triggers (defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, etc.)
+%%   must use event.userPoolId instead of referencing backend.auth.resources.userPool via CDK,
+%%   or you get a circular CloudFormation dependency.
+
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant FE as Vue Frontend
+    participant Hosted as Cognito Hosted UI / Google/MS IdP
+    participant CUP as Cognito User Pool
+    participant PreSU as λ pre-signup
+    participant PostConf as λ post-confirmation
+    participant PostAuth as λ post-authentication
+    participant GQL as AppSync
+    participant LinkFn as λ link-federated-account
+    participant Def as λ define-auth-challenge
+    participant Cre as λ create-auth-challenge
+    participant Ver as λ verify-auth-challenge-response
+
+    rect rgb(235,245,255)
+    note over U,PostAuth: FLOW 1 — Native signup (username + password)
+    U->>FE: Fill signup form + Turnstile widget
+    FE->>CUP: signUp()
+    CUP->>PreSU: trigger PreSignUp_SignUp
+    PreSU->>PreSU: verify Turnstile token (SSM secret)
+    PreSU-->>CUP: OK, or throw → signup rejected
+    CUP-->>FE: user created (UNCONFIRMED)
+    U->>FE: enter emailed confirmation code
+    FE->>CUP: confirmSignUp()
+    CUP->>PostConf: trigger PostConfirmation_ConfirmSignUp
+    PostConf->>CUP: AdminAddUserToGroup("User")
+    U->>FE: log in with password
+    FE->>CUP: signIn()
+    CUP->>PostAuth: trigger PostAuthentication
+    PostAuth->>CUP: set custom:lastSeen + ensure "User" group
+    CUP-->>FE: tokens issued → logged in
+    end
+
+    rect rgb(255,245,230)
+    note over U,PostAuth: FLOW 2 — Federated login (Google/Microsoft) — shared lead-in
+    U->>FE: Click "Sign in with Google"
+    FE->>Hosted: redirect to Hosted UI → IdP
+    Hosted-->>CUP: OAuth callback (verified email + sub)
+    note right of CUP: Cognito ALWAYS creates a shadow user here<br/>(e.g. google_100089511059763103995) before any of our code runs
+    CUP->>PreSU: trigger PreSignUp_ExternalProvider
+    PreSU-->>CUP: pass through (no Turnstile for federated)
+    CUP->>PostAuth: trigger PostAuthentication
+    note right of PostAuth: PostConfirmation is skipped for federated users,<br/>so group assignment + lastSeen happen here instead
+    PostAuth->>CUP: set custom:lastSeen + ensure "User" group
+    CUP-->>FE: tokens issued (federated shadow user, access token)
+    FE->>FE: router redirects to /complete-profile
+    FE->>GQL: query findLinkCandidate, authMode userPool
+    GQL->>LinkFn: invoke (event.identity.username = "google_100089511059763103995")
+    note right of LinkFn: identity.claims has NO email —<br/>Amplify's client sends the ACCESS token,<br/>which never carries email/email_verified.<br/>LinkFn fetches AdminGetUser(caller) itself instead.
+    LinkFn->>CUP: AdminGetUser(federatedUsername) → email, email_verified
+    LinkFn->>CUP: ListUsers(Filter: email = ...) → find native match
+    end
+
+    rect rgb(230,255,235)
+    note over LinkFn,CUP: 2a — No native account shares this email
+    LinkFn-->>GQL: {found:false}
+    GQL-->>FE: found:false, autoLinked:false
+    FE->>U: show normal new-user wizard (pick username, set password)
+    end
+
+    rect rgb(255,235,235)
+    note over LinkFn,CUP: 2b — Native match EXISTS and HAS a password (needs confirmation)
+    LinkFn-->>GQL: {found:true, maskedUsername}
+    GQL-->>FE: candidate found
+    FE->>U: LinkAccountPrompt: "Account exists — enter its password"
+    alt user enters password
+        U->>FE: submit password
+        FE->>GQL: mutation linkFederatedAccount(password)
+        GQL->>LinkFn: invoke
+        LinkFn->>CUP: AdminGetUser(caller) → email again (server-trusted)
+        LinkFn->>CUP: ListUsers → resolve nativeUsername
+        LinkFn->>CUP: AdminInitiateAuth(ADMIN_USER_PASSWORD_AUTH, nativeUsername, password)
+        alt wrong password
+            CUP-->>LinkFn: NotAuthorizedException
+            LinkFn-->>GQL: {success:false, reason:invalid_password}
+            GQL-->>FE: retry (max 3 attempts, then exhausted)
+        else correct password
+            CUP-->>LinkFn: OK
+            LinkFn->>CUP: AdminDeleteUser(federatedUsername)
+            note right of LinkFn: MUST delete shadow user first —<br/>Cognito refuses to merge an identity<br/>that has already "signed up"
+            LinkFn->>CUP: AdminLinkProviderForUser(source=Google sub → dest=nativeUsername)
+            LinkFn->>CUP: AdminUpdateUserAttributes(nativeUsername, custom:linkToken/Exp)
+            LinkFn-->>GQL: {success:true, nativeUsername, linkToken}
+            GQL-->>FE: success
+        end
+    else user declines / abandons
+        FE->>GQL: mutation abandonFederatedSignup()
+        GQL->>LinkFn: invoke
+        LinkFn->>CUP: AdminDeleteUser(federatedUsername)
+        LinkFn-->>GQL: {success}
+        FE->>FE: reallySignOut() → redirect /login
+    end
+    end
+
+    rect rgb(235,255,250)
+    note over LinkFn,CUP: 2c — Native match EXISTS, has NO password set (safe to auto-link)
+    LinkFn->>CUP: AdminDeleteUser(federatedUsername)
+    LinkFn->>CUP: AdminLinkProviderForUser(source=Google sub → dest=nativeUsername)
+    LinkFn->>CUP: AdminUpdateUserAttributes(nativeUsername, custom:linkToken/Exp)
+    LinkFn-->>GQL: {found:false, autoLinked:true, nativeUsername, linkToken}
+    GQL-->>FE: autoLinked
+    note right of FE: no prompt shown — silent
+    end
+
+    rect rgb(240,235,255)
+    note over FE,CUP: Silent passwordless re-auth (2b success + 2c both end here)
+    FE->>FE: reallySignOut() — purge all Cognito storage keys
+    FE->>CUP: signIn(username=nativeUsername, CUSTOM_WITHOUT_SRP)
+    CUP->>Def: trigger DefineAuthChallenge (session empty)
+    Def-->>CUP: challengeName=CUSTOM_CHALLENGE
+    CUP->>Cre: trigger CreateAuthChallenge
+    Cre-->>CUP: empty params (frontend already holds token)
+    CUP-->>FE: CONFIRM_SIGN_IN_WITH_CUSTOM_CHALLENGE
+    FE->>CUP: confirmSignIn(challengeResponse = linkToken)
+    CUP->>Ver: trigger VerifyAuthChallengeResponse
+    Ver->>CUP: AdminGetUser(nativeUsername) → fetch expected linkToken/Exp
+    Ver->>Ver: compare answer, check not expired
+    alt match & not expired
+        Ver->>CUP: AdminUpdateUserAttributes → clear linkToken (single-use)
+        Ver-->>CUP: answerCorrect = true
+        CUP->>Def: trigger DefineAuthChallenge again (first attempt succeeded)
+        Def-->>CUP: issueTokens = true
+        CUP-->>FE: signed in as the native account
+        FE->>U: redirected home, now logged in as real account
+    else no match / expired / replay
+        Ver-->>CUP: answerCorrect = false
+        CUP-->>FE: sign-in fails
+    end
+    end
+
+    rect rgb(250,250,250)
+    note over U,CUP: FLOW 3 — /logout
+    U->>FE: navigate to /logout (always reachable — guarded early-return)
+    FE->>CUP: signOut({global:true}) — best-effort, swallows errors
+    FE->>FE: purge all CognitoIdentityServiceProvider.* storage keys
+    FE->>U: redirect to /login
+    end

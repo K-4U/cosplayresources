@@ -1,9 +1,12 @@
-import {defineAuth} from '@aws-amplify/backend';
+import {defineAuth, secret} from '@aws-amplify/backend';
 import {defineModule} from '../AmplifyModule';
 import {allGroups} from './groups';
 import {postAuthentication} from './post-authentication/resource';
 import {postConfirmation} from './post-confirmation/resource';
 import {preSignUp} from './pre-signup/resource';
+import {defineAuthChallenge} from './define-auth-challenge/resource';
+import {createAuthChallenge} from './create-auth-challenge/resource';
+import {verifyAuthChallengeResponse} from './verify-auth-challenge-response/resource';
 
 export {allGroups};
 
@@ -13,14 +16,53 @@ export const auth = defineModule({
     loginWith: {
       email: true,
       externalProviders: {
-        /*google: {
+        google: {
           clientId: secret('GOOGLE_CLIENT_ID'),
           clientSecret: secret('GOOGLE_CLIENT_SECRET'),
+          // CDK's UserPoolIdentityProviderGoogle defaults to scopes: ['profile'] only,
+          // which excludes 'email' -- our user pool requires the email attribute, so
+          // without this Cognito rejects the OAuth request with
+          // "attributes required: [email]" before ever redirecting to Google.
+          scopes: ['openid', 'profile', 'email'],
+          // Maps Google's profile picture into Cognito's standard `picture` attribute,
+          // consumed by the mini post-signup wizard (useCompleteProfileFlow.ts) to
+          // pre-fill/import the user's avatar.
+          //
+          // Also maps Google's email_verified claim -- without this, Cognito defaults
+          // federated users' email_verified to false, which would block the account-linking
+          // eligibility check in functions/link-federated-account/handler.ts (only offers to
+          // link when email_verified is true, as a safety gate against spoofed emails).
+          attributeMapping: {
+            profilePicture: 'picture',
+            emailVerified: 'email_verified',
+          },
         },
-        facebook: {
+        /*facebook: {
           clientId: secret('FACEBOOK_CLIENT_ID'),
           clientSecret: secret('FACEBOOK_CLIENT_SECRET'),
         },*/
+        oidc: [
+          {
+            name: 'MicrosoftEntraID',
+            clientId: secret('MICROSOFT_CLIENT_ID'),
+            clientSecret: secret('MICROSOFT_CLIENT_SECRET'),
+            // CDK's UserPoolIdentityProviderOidc defaults to scopes: ['openid'] only --
+            // same email-attribute issue as Google, so request 'profile'/'email' explicitly.
+            scopes: ['openid', 'profile', 'email'],
+            // Microsoft Entra ID's OIDC claim is also named 'picture', same as Google --
+            // and same email_verified mapping need as Google (see comment above).
+            attributeMapping: {
+              profilePicture: 'picture',
+              emailVerified: 'email_verified',
+            },
+            // 'consumers' restricts sign-in to personal Microsoft accounts only (outlook.com/hotmail.com/msn.com/live.com).
+            // Do NOT use a tenant ID here or 'common'/'organizations' -- those allow work/school (Azure AD) accounts too.
+            // The app registration in Azure Portal must have "Supported account types" set to
+            // "Personal Microsoft accounts only" for this endpoint to work.
+            issuerUrl: 'https://login.microsoftonline.com/consumers/v2.0',
+          },
+        ],
+        // Register these exact callback/logout URIs in Google Cloud Console, Meta for Developers, and Microsoft Entra ID, and replace placeholder prod domain with real production domain when known.
         logoutUrls: ['http://localhost:5173/', 'https://main.d123456789.amplifyapp.com/'],
         callbackUrls: ['http://localhost:5173/', 'https://main.d123456789.amplifyapp.com/'],
       },
@@ -42,12 +84,28 @@ export const auth = defineModule({
         dataType: 'String',
         mutable: true,
       },
+      // One-time passwordless re-auth token, written by link-federated-account/handler.ts right
+      // after it links a federated identity to an existing native account, and consumed exactly
+      // once by verify-auth-challenge-response/handler.ts to silently sign the frontend into
+      // that existing account -- see define-auth-challenge/create-auth-challenge/
+      // verify-auth-challenge-response for the full CUSTOM_AUTH flow this powers.
+      'custom:linkToken': {
+        dataType: 'String',
+        mutable: true,
+      },
+      'custom:linkTokenExp': {
+        dataType: 'String',
+        mutable: true,
+      },
     },
     groups: allGroups,
     triggers: {
       postAuthentication: postAuthentication.resource,
       postConfirmation: postConfirmation.resource,
       preSignUp: preSignUp.resource,
+      defineAuthChallenge: defineAuthChallenge.resource,
+      createAuthChallenge: createAuthChallenge.resource,
+      verifyAuthChallengeResponse: verifyAuthChallengeResponse.resource,
     },
   }),
 
@@ -70,6 +128,19 @@ export const auth = defineModule({
       refreshToken: 'days',
     };
 
+    // Amplify's defineAuth only enables ALLOW_USER_AUTH by default. The link-federated-account
+    // Lambda needs AdminInitiateAuth (ADMIN_USER_PASSWORD_AUTH) to verify a user's password
+    // before linking their federated identity to that native account.
+    cfnUserPoolClient.explicitAuthFlows = [
+      ...(cfnUserPoolClient.explicitAuthFlows ?? []),
+      'ALLOW_ADMIN_USER_PASSWORD_AUTH',
+      // Needed for the silent passwordless re-auth performed right after linking a federated
+      // identity to an existing native account (see the define/create/verifyAuthChallenge
+      // triggers wired above) -- CUSTOM_WITHOUT_SRP is the client-side flow name Amplify's
+      // signIn() uses to drive this.
+      'ALLOW_CUSTOM_AUTH',
+    ];
+
     /*// Use SES for transactional emails (verification codes, password reset, etc.)
     const accountId = Stack.of(backend.auth.resources.userPool).account;
     cfnUserPool.emailConfiguration = {
@@ -79,4 +150,3 @@ export const auth = defineModule({
     };*/
   },
 });
-

@@ -460,6 +460,48 @@
         "login_with_amazon": "Ga verder met Amazon"
       }
     },
+    "socialLogin": {
+      "continueWithGoogle": "Ga verder met Google",
+      "continueWithFacebook": "Ga verder met Facebook",
+      "continueWithOutlook": "Ga verder met Outlook",
+      "divider": "of"
+    },
+    "completeProfile": {
+      "subtitle": "Nog één korte stap voordat je naar binnen gaat",
+      "usernameStepTitle": "Kies je gebruikersnaam",
+      "usernameStepSubtitle": "We hebben er alvast één voorgesteld op basis van je social-profiel, maar je kunt hem aanpassen.",
+      "finish": "Profiel voltooien",
+      "successMessage": "Profiel compleet. Welkom bij Cosplay Resources! 🎉",
+      "loadError": "We konden je onboardinggegevens niet laden. Log opnieuw in.",
+      "submitError": "We konden je profiel niet afronden. Probeer het opnieuw.",
+      "usernameCheckError": "We konden die gebruikersnaam nu niet controleren. Probeer het opnieuw.",
+      "stepAnnounce": "Stap {current} van {total}: {label}",
+      "steps": {
+        "username": "Gebruikersnaam",
+        "identity": "Identiteit",
+        "avatar": "Avatar"
+      },
+      "validation": {
+        "nicknameRequired": "Laat ons weten hoe we je mogen noemen.",
+        "pronounsRequired": "Selecteer je voornaamwoorden."
+      }
+    },
+    "linkAccount": {
+      "title": "Koppelen aan je bestaande account?",
+      "description": "We vonden een bestaand account met e-mailadres {email} (gebruikersnaam {maskedUsername}). Voer het wachtwoord van dat account in om je {provider}-login eraan te koppelen, of annuleer om opnieuw te beginnen.",
+      "passwordLabel": "Wachtwoord",
+      "linkButton": "Account koppelen",
+      "cancelButton": "Annuleren",
+      "attemptsRemaining": "Nog {count} poging over | Nog {count} pogingen over",
+      "invalidPassword": "Dat wachtwoord is onjuist.",
+      "attemptsExhausted": "Te veel onjuiste pogingen. We hebben het koppelen voor de veiligheid geannuleerd.",
+      "genericError": "Er is iets misgegaan. Probeer het opnieuw.",
+      "successMessage": "Account gekoppeld! Log later opnieuw in om je gekoppelde account te gebruiken.",
+      "cancelConfirmTitle": "Koppelen annuleren?",
+      "cancelConfirmMessage": "Hiermee wordt deze inlogpoging verwijderd en word je uitgelogd. Je kunt het daarna opnieuw proberen.",
+      "abandonedWarning": "We hebben het koppelen van je account voor de veiligheid geannuleerd. Probeer opnieuw in te loggen.",
+      "contactSupport": "Contact opnemen met support?"
+    },
     "signup": {
       "subtitle": "Word lid van de cosplay community",
       "step1Title": "Kies je inloggegevens",
@@ -727,6 +769,29 @@
     "sortOrderLabel": "Sorteervolgorde",
     "language": "Taal",
     "languageHint": "Kies de taal die in de app wordt gebruikt",
+    "linkedAccounts": {
+      "title": "Gekoppelde accounts",
+      "hint": "Beheer de manieren waarop je op dit account kunt inloggen.",
+      "loading": "Je inlogmethoden worden gecontroleerd...",
+      "listAriaLabel": "Gekoppelde inlogmethoden",
+      "connected": "Gekoppeld",
+      "notConnected": "Niet gekoppeld",
+      "connect": "Koppelen",
+      "disconnect": "Loskoppelen",
+      "connectMethodAria": "{method} koppelen",
+      "disconnectMethodAria": "{method} loskoppelen",
+      "statusAriaLabel": "Status van {method}: {status}",
+      "keepOneMethod": "Je moet minstens één manier houden om in te loggen.",
+      "disconnectComingSoon": "Loskoppelen van gekoppelde accounts heeft eerst backend-ondersteuning nodig.",
+      "passwordManageComingSoon": "Wachtwoord-inloggen beheren is hier nog niet beschikbaar.",
+      "connectError": "We konden het koppelen van je account niet starten. Probeer het opnieuw.",
+      "methods": {
+        "password": "Wachtwoord",
+        "google": "Google",
+        "facebook": "Facebook",
+        "outlook": "Outlook"
+      }
+    },
     "tipCreation": "Tips & Trucs",
     "tipWizardLabel": "Creatiehandleiding (Wizard)",
     "tipWizardHint": "Begeleid mij stap-voor-stap bij het toevoegen van een tip",

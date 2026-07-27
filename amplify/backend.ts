@@ -10,11 +10,15 @@ import {storage} from './storage/resource';
 import {postAuthentication} from './auth/post-authentication/resource';
 import {postConfirmation} from './auth/post-confirmation/resource';
 import {preSignUp} from './auth/pre-signup/resource';
+import {defineAuthChallenge} from './auth/define-auth-challenge/resource';
+import {createAuthChallenge} from './auth/create-auth-challenge/resource';
+import {verifyAuthChallengeResponse} from './auth/verify-auth-challenge-response/resource';
 import {cleanupUnfinishedSignups} from './jobs/cleanup-unfinished-signups/resource';
 import {storeScreenshot} from './functions/store-screenshot/resource';
 import {setUserGroup} from './functions/set-user-group/resource';
 import {logAuditEvent} from './functions/log-audit-event/resource';
 import {checkAvailability} from './functions/check-availability/resource';
+import {linkFederatedAccount} from './functions/link-federated-account/resource';
 import {CustomCdn} from './custom/cdn';
 import {configureDataSeeding} from './custom-seed/resource';
 
@@ -32,7 +36,7 @@ class LambdaLogRetention implements IAspect {
     }
 }
 
-const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability];
+const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, linkFederatedAccount];
 
 // Populate the global registry so getModule() works in postInit callbacks and elsewhere.
 registerModules(modules);
