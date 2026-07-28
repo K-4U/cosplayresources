@@ -19,6 +19,15 @@ frontend *args="":
 check-amplify:
     npx tsc --noEmit --skipLibCheck --esModuleInterop --module esnext --moduleResolution bundler --target es2022 --resolveJsonModule $(find amplify -name '*.ts' -not -path '*/node_modules/*')
 
+# Type-check the Vue frontend application
+check-frontend:
+    npx vue-tsc -b --noEmit
+
+# Validate the full application
+check:
+    just check-frontend
+    just check-amplify
+
 # Remove the frontend build output
 clean:
     rm -rf dist
@@ -26,4 +35,3 @@ clean:
 alias dev := frontend
 alias deploy := sandbox
 alias destroy := destroy-sandbox
-alias check := check-amplify

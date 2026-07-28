@@ -1,41 +1,111 @@
 <script lang="ts" setup>
-import {nextTick, ref, watch} from 'vue'
+import {onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {useMaterialNames} from '../composables/useMaterialNames'
 
-const props = defineProps<{ modelValue: string[] }>()
-const emit = defineEmits<{ 'update:modelValue': [string[]] }>()
+const materials = defineModel<string[]>({default: () => []})
 const {t} = useI18n()
+const {names, loading, load, resolveCanonical, register} = useMaterialNames()
 
-const inputValue = ref(props.modelValue.join(', '))
+const selectedMaterials = ref<string[]>([])
+const materialNamesLoaded = ref(false)
 
-// Prevent the watcher from overwriting text the user is actively editing.
-// When we emit, the parent may push the parsed array back down immediately
-// which would cause the watcher to fire and collapse "foam, " → "foam".
-let isInternalUpdate = false
-
-watch(() => props.modelValue, (newVal) => {
-  if (isInternalUpdate) return
-  inputValue.value = newVal.join(', ')
-})
-
-function onInput(value: string) {
-  inputValue.value = value
-  isInternalUpdate = true
-  emit('update:modelValue', value.split(',').map(s => s.trim()).filter(Boolean))
-  void nextTick(() => {
-    isInternalUpdate = false
-  })
+function areSameMaterials(left: readonly string[], right: readonly string[]) {
+  return left.length === right.length && left.every((value, index) => value === right[index])
 }
+
+function sanitizeMaterials(values: readonly unknown[]) {
+  const seen = new Set<string>()
+  const sanitized: string[] = []
+
+  for (const value of values) {
+    if (typeof value !== 'string') continue
+
+    const trimmed = value.trim()
+    if (!trimmed) continue
+
+    const lower = trimmed.toLocaleLowerCase()
+    if (seen.has(lower)) continue
+
+    seen.add(lower)
+    sanitized.push(trimmed)
+  }
+
+  return sanitized
+}
+
+function normalizeMaterials(values: readonly unknown[]) {
+  const seen = new Set<string>()
+  const knownMaterials = new Set(names.value.map(name => name.toLocaleLowerCase()))
+  const normalized: string[] = []
+  const newMaterials: string[] = []
+
+  for (const value of values) {
+    if (typeof value !== 'string') continue
+
+    const trimmed = value.trim()
+    if (!trimmed) continue
+
+    const canonical = resolveCanonical(trimmed)
+    const lower = canonical.toLocaleLowerCase()
+    if (seen.has(lower)) continue
+
+    seen.add(lower)
+    normalized.push(canonical)
+
+    if (!knownMaterials.has(lower)) {
+      knownMaterials.add(lower)
+      newMaterials.push(canonical)
+    }
+  }
+
+  for (const material of newMaterials) {
+    register(material)
+  }
+
+  return normalized
+}
+
+function syncMaterials(values: readonly unknown[]) {
+  const nextMaterials = materialNamesLoaded.value
+    ? normalizeMaterials(values)
+    : sanitizeMaterials(values)
+
+  if (!areSameMaterials(selectedMaterials.value, nextMaterials)) {
+    selectedMaterials.value = nextMaterials
+  }
+
+  if (!areSameMaterials(materials.value, nextMaterials)) {
+    materials.value = [...nextMaterials]
+  }
+}
+
+watch(materials, newValue => {
+  syncMaterials(newValue)
+}, {deep: true, immediate: true})
+
+onMounted(async () => {
+  await load()
+  materialNamesLoaded.value = true
+  syncMaterials(selectedMaterials.value)
+})
 </script>
 
 <template>
-  <v-text-field
+  <v-combobox
       :hint="t('tips.fieldMaterialsHint')"
+      :items="names"
       :label="t('tips.fieldMaterials')"
-      :model-value="inputValue"
+      :loading="loading"
+      :model-value="selectedMaterials"
+      :delimiters="[',']"
+      chips
+      clearable
+      closable-chips
       hide-details="auto"
+      multiple
       persistent-hint
       variant="outlined"
-      @update:model-value="onInput"
+      @update:model-value="syncMaterials(Array.isArray($event) ? $event : [])"
   />
 </template>

@@ -10,26 +10,50 @@ definePage({
     }
   }
 })
-import {computed, onMounted, ref} from 'vue'
+
+import {computed, nextTick, onBeforeUnmount, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
-import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import MaterialMappingRow from '@/modules/tips/components/admin/MaterialMappingRow.vue'
+import {useMaterialNames} from '@/modules/tips/composables/useMaterialNames'
 import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
+
+interface MaterialRowTag {
+  mappingId: string
+  tagId: string | null
+  name: string
+  color?: string | null
+  missing?: boolean
+}
+
+interface MaterialRow {
+  name: string
+  lower: string
+  rowId: string
+  isUnmapped: boolean
+  tags: MaterialRowTag[]
+}
 
 const {t} = useI18n()
 const client = useData()
 const toast = useToastStore()
+const materialNames = useMaterialNames()
 
 const mappings = ref<Schema['MaterialMapping']['type'][]>([])
 const storeTags = ref<Schema['StoreTag']['type'][]>([])
-const unmappedMaterials = ref<string[]>([])
 const loading = ref(false)
-const saving = ref(false)
-const deletingId = ref<string | null>(null)
-const newMaterialName = ref('')
-const newTagId = ref<string | null>(null)
+const search = ref('')
+const unmappedOnly = ref(false)
+const addMaterialDialogOpen = ref(false)
+const addMaterialName = ref('')
+const savingMaterialName = ref(false)
+const savingTagsForMaterial = ref<string | null>(null)
+const removingMappingId = ref<string | null>(null)
+const highlightedMaterialLower = ref<string | null>(null)
+const listContainer = ref<HTMLElement | null>(null)
+let highlightTimeout: ReturnType<typeof setTimeout> | null = null
 
 const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},
@@ -42,94 +66,231 @@ const storeTagById = computed(() => storeTags.value.reduce<Record<string, Schema
   return acc
 }, {}))
 
+const materialRows = computed<MaterialRow[]>(() => {
+  const mappingsByLower = new Map<string, Schema['MaterialMapping']['type'][]>()
+
+  for (const mapping of mappings.value) {
+    const lower = mapping.materialName.trim().toLowerCase()
+    if (!mappingsByLower.has(lower)) mappingsByLower.set(lower, [])
+    mappingsByLower.get(lower)?.push(mapping)
+  }
+
+  return materialNames.names.value
+      .map((name) => {
+        const lower = name.toLowerCase()
+        const rowMappings = mappingsByLower.get(lower) ?? []
+        const tags = rowMappings
+            .filter(mapping => Boolean(mapping.tagId))
+            .map<MaterialRowTag>((mapping) => {
+              const linkedTag = mapping.tagId ? storeTagById.value[mapping.tagId] : undefined
+              return {
+                mappingId: mapping.id,
+                tagId: mapping.tagId ?? null,
+                name: linkedTag?.name ?? t('admin.materials.missingTag'),
+                color: linkedTag?.color,
+                missing: !linkedTag,
+              }
+            })
+            .sort((a, b) => a.name.localeCompare(b.name))
+
+        const hasValidTag = tags.some(tag => !tag.missing)
+
+        return {
+          name,
+          lower,
+          rowId: materialRowId(lower),
+          isUnmapped: !hasValidTag,
+          tags,
+        }
+      })
+      .sort((a, b) => {
+        if (a.isUnmapped !== b.isUnmapped) return a.isUnmapped ? -1 : 1
+        return a.name.localeCompare(b.name)
+      })
+})
+
+const filteredRows = computed(() => {
+  const needle = (search.value ?? '').trim().toLowerCase()
+  return materialRows.value.filter((row) => {
+    const matchesSearch = !needle || row.name.toLowerCase().includes(needle)
+    const matchesFilter = !unmappedOnly.value || row.isUnmapped
+    return matchesSearch && matchesFilter
+  })
+})
+
+const filterAnnouncement = computed(() => t('admin.materials.resultsSummary', {count: filteredRows.value.length}))
+
+async function loadMappings() {
+  const allMappings: Schema['MaterialMapping']['type'][] = []
+  let nextToken: string | undefined = undefined
+
+  do {
+    const result: any = await client.models.MaterialMapping.list({limit: 100, nextToken} as any)
+    allMappings.push(...(result.data ?? []))
+    nextToken = result.nextToken ?? undefined
+  } while (nextToken)
+
+  mappings.value = allMappings
+}
+
+async function loadStoreTags() {
+  const allTags: Schema['StoreTag']['type'][] = []
+  let nextToken: string | undefined = undefined
+
+  do {
+    const result: any = await client.models.StoreTag.list({limit: 100, nextToken} as any)
+    allTags.push(...(result.data ?? []))
+    nextToken = result.nextToken ?? undefined
+  } while (nextToken)
+
+  storeTags.value = allTags.sort((a, b) => a.name.localeCompare(b.name))
+}
+
 async function loadData() {
   loading.value = true
   try {
-    // Paginate ALL MaterialMapping records to avoid missing mappings in cross-reference
-    const allMappings: Schema['MaterialMapping']['type'][] = []
-    let mappingToken: string | undefined = undefined
-    do {
-      const mappingResult: any = await client.models.MaterialMapping.list({limit: 100, nextToken: mappingToken} as any)
-      allMappings.push(...(mappingResult.data ?? []))
-      mappingToken = mappingResult.nextToken ?? undefined
-    } while (mappingToken)
-
-    const {data: storeTagData} = await client.models.StoreTag.list({})
-
-    mappings.value = allMappings.sort((a, b) => a.materialName.localeCompare(b.materialName))
-    storeTags.value = (storeTagData ?? []).slice().sort((a, b) => a.name.localeCompare(b.name))
-
-    await loadUnmappedMaterials()
+    await Promise.all([
+      loadMappings(),
+      loadStoreTags(),
+      materialNames.load(),
+    ])
   } finally {
     loading.value = false
   }
 }
 
-async function loadUnmappedMaterials() {
-  // Paginate through all tips, collect every unique material name
-  const materialMap = new Map<string, string>() // lowercase → original casing
-  let nextTipToken: string | undefined = undefined
-  do {
-    const tipResult: any = await client.models.Tip.list({limit: 100, nextToken: nextTipToken} as any)
-    for (const tip of tipResult.data ?? []) {
-      for (const m of (tip as any).requiredMaterials ?? []) {
-        if (m?.trim()) {
-          const lower = m.trim().toLowerCase()
-          if (!materialMap.has(lower)) materialMap.set(lower, m.trim())
-        }
-      }
-    }
-    nextTipToken = tipResult.nextToken ?? undefined
-  } while (nextTipToken)
-
-  const mappedNames = new Set(mappings.value.map(m => m.materialName.toLowerCase()))
-  unmappedMaterials.value = [...materialMap.entries()]
-      .filter(([lower]) => !mappedNames.has(lower))
-      .map(([, original]) => original)
-      .sort()
+function materialRowId(lower: string) {
+  return `material-row-${encodeURIComponent(lower)}`
 }
 
-function prefillMaterial(name: string) {
-  newMaterialName.value = name
+async function focusMaterialRow(rawName: string, options: {reveal?: boolean} = {}) {
+  const canonicalName = materialNames.resolveCanonical(rawName)
+  const lower = canonicalName.toLowerCase()
+  highlightedMaterialLower.value = lower
+
+  if (highlightTimeout) clearTimeout(highlightTimeout)
+  highlightTimeout = setTimeout(() => {
+    highlightedMaterialLower.value = null
+  }, 2500)
+
+  if (options.reveal) {
+    search.value = canonicalName
+    unmappedOnly.value = false
+  }
+
+  await nextTick()
+
+  const row = document.getElementById(materialRowId(lower))
+  if (row instanceof HTMLElement) {
+    row.scrollIntoView({behavior: 'smooth', block: 'center'})
+    row.focus()
+    return
+  }
+
+  listContainer.value?.focus()
 }
 
-async function addMapping() {
-  const materialName = newMaterialName.value.trim()
-  if (!materialName) return
+function openAddMaterialDialog() {
+  addMaterialName.value = ''
+  addMaterialDialogOpen.value = true
+}
 
-  saving.value = true
+async function saveMaterialName() {
+  const rawName = addMaterialName.value.trim()
+  if (!rawName) return
+
+  const canonicalName = materialNames.resolveCanonical(rawName)
+  const exists = materialNames.names.value.some(name => name.toLowerCase() === canonicalName.toLowerCase())
+
+  if (exists) {
+    addMaterialDialogOpen.value = false
+    addMaterialName.value = ''
+    toast.success(t('admin.materials.materialExistsJumped', {material: canonicalName}))
+    await focusMaterialRow(canonicalName, {reveal: true})
+    return
+  }
+
+  savingMaterialName.value = true
   try {
     await client.models.MaterialMapping.create({
-      materialName,
-      tagId: newTagId.value || undefined,
+      materialName: canonicalName,
     }, {authMode: 'userPool'})
 
-    toast.success(t('admin.materials.saveSuccess'))
-    newMaterialName.value = ''
-    newTagId.value = null
+    addMaterialDialogOpen.value = false
+    addMaterialName.value = ''
+    toast.success(t('admin.materials.materialAdded'))
     await loadData()
+    await focusMaterialRow(canonicalName, {reveal: true})
   } catch (error) {
     console.error(error)
-    toast.error(t('admin.materials.saveFailed'))
+    toast.error(t('admin.materials.materialAddFailed'))
   } finally {
-    saving.value = false
+    savingMaterialName.value = false
   }
 }
 
-async function deleteMapping(id: string) {
-  deletingId.value = id
+async function addTagsToMaterial(materialName: string, tagIds: string[]) {
+  const canonicalName = materialNames.resolveCanonical(materialName)
+  const lower = canonicalName.toLowerCase()
+  const existingTagIds = new Set(
+      mappings.value
+          .filter(mapping => mapping.materialName.trim().toLowerCase() === lower)
+          .map(mapping => mapping.tagId)
+          .filter((tagId): tagId is string => Boolean(tagId))
+  )
+  const uniqueTagIds = [...new Set(tagIds)].filter(tagId => !existingTagIds.has(tagId))
+
+  if (!uniqueTagIds.length) return
+
+  savingTagsForMaterial.value = lower
   try {
-    await client.models.MaterialMapping.delete({id}, {authMode: 'userPool'})
+    await Promise.all(uniqueTagIds.map(tagId =>
+        client.models.MaterialMapping.create({
+          materialName: canonicalName,
+          tagId,
+        }, {authMode: 'userPool'})
+    ))
+
+    toast.success(t('admin.materials.tagsAdded'))
     await loadData()
+    // No `reveal` here: the row was already visible under the current
+    // search/filter when the tag was added, so don't hijack the search box.
+    await focusMaterialRow(canonicalName)
   } catch (error) {
     console.error(error)
-    toast.error(t('admin.materials.saveFailed'))
+    toast.error(t('admin.materials.tagsAddFailed'))
   } finally {
-    deletingId.value = null
+    savingTagsForMaterial.value = null
+  }
+}
+
+async function deleteMapping(mappingId: string) {
+  const mapping = mappings.value.find(item => item.id === mappingId)
+  removingMappingId.value = mappingId
+
+  try {
+    await client.models.MaterialMapping.delete({id: mappingId}, {authMode: 'userPool'})
+    toast.success(t('admin.materials.tagRemoved'))
+    await loadData()
+
+    if (mapping?.materialName) {
+      await focusMaterialRow(mapping.materialName)
+    } else {
+      await nextTick()
+      listContainer.value?.focus()
+    }
+  } catch (error) {
+    console.error(error)
+    toast.error(t('admin.materials.tagRemoveFailed'))
+  } finally {
+    removingMappingId.value = null
   }
 }
 
 onMounted(loadData)
+onBeforeUnmount(() => {
+  if (highlightTimeout) clearTimeout(highlightTimeout)
+})
 </script>
 
 <template>
@@ -141,97 +302,104 @@ onMounted(loadData)
       <p class="text-body-large text-medium-emphasis">{{ t('admin.materials.description') }}</p>
     </div>
 
-    <v-card class="tactile-card mb-6" elevation="0">
-      <v-card-title>{{ t('admin.materials.addMapping') }}</v-card-title>
-      <v-card-text>
+    <v-card class="tactile-card" elevation="0">
+      <v-card-text class="pa-4 pa-sm-5 d-flex flex-column ga-4">
+        <div class="d-flex flex-column flex-lg-row align-lg-center ga-4 justify-space-between">
+          <div>
+            <h2 class="text-body-large font-weight-medium">{{ t('admin.materials.title') }}</h2>
+            <p class="text-body-medium text-medium-emphasis">
+              {{ t('admin.materials.listDescription') }}
+            </p>
+          </div>
+
+          <v-btn color="primary" prepend-icon="mdi:plus" @click="openAddMaterialDialog">
+            {{ t('admin.materials.addMaterialName') }}
+          </v-btn>
+        </div>
+
         <v-row>
-          <v-col cols="12" md="5">
+          <v-col cols="12" lg="8">
             <v-text-field
-                v-model="newMaterialName"
-                :disabled="saving"
-                :label="t('admin.materials.materialName')"
-                hide-details
-                variant="outlined"
-                @keydown.enter.prevent="addMapping"
-            />
-          </v-col>
-          <v-col cols="12" md="5">
-            <v-autocomplete
-                v-model="newTagId"
-                :disabled="saving"
-                :items="storeTags"
-                :label="t('admin.materials.linkTag')"
+                v-model="search"
+                :aria-label="t('admin.materials.searchLabel')"
+                :label="t('admin.materials.searchLabel')"
+                :placeholder="t('admin.materials.searchPlaceholder')"
                 clearable
-                hide-details
-                item-title="name"
-                item-value="id"
+                hide-details="auto"
+                prepend-inner-icon="mdi:magnify"
                 variant="outlined"
             />
           </v-col>
-          <v-col class="d-flex align-end" cols="12" md="2">
-            <v-btn :loading="saving" block color="primary" @click="addMapping">
-              {{ t('admin.materials.addMapping') }}
-            </v-btn>
+          <v-col class="d-flex align-center" cols="12" lg="4">
+            <v-switch
+                v-model="unmappedOnly"
+                :label="t('admin.materials.unmappedOnly')"
+                color="warning"
+                hide-details
+                inset
+            />
           </v-col>
         </v-row>
-      </v-card-text>
-    </v-card>
 
-    <v-card v-if="unmappedMaterials.length > 0" class="tactile-card mb-6" elevation="0">
-      <v-card-title>{{ t('admin.materials.unmapped') }}</v-card-title>
-      <v-card-text>
-        <p class="text-body-medium text-medium-emphasis mb-3">{{ t('admin.materials.unmappedDescription') }}</p>
-        <div class="d-flex flex-wrap ga-2">
-          <v-chip
-              v-for="material in unmappedMaterials"
-              :key="material"
-              color="warning"
-              variant="outlined"
-              @click="prefillMaterial(material)"
-          >
-            {{ material }}
-          </v-chip>
+        <div aria-live="polite" class="sr-only">{{ filterAnnouncement }}</div>
+
+        <v-progress-linear v-if="loading" color="primary" indeterminate/>
+
+        <div
+            v-else
+            ref="listContainer"
+            class="d-flex flex-column ga-3"
+            tabindex="-1"
+        >
+          <MaterialMappingRow
+              v-for="row in filteredRows"
+              :key="row.lower"
+              :highlighted="highlightedMaterialLower === row.lower"
+              :loading="savingTagsForMaterial === row.lower"
+              :removing-mapping-id="removingMappingId"
+              :row="row"
+              :store-tags="storeTags"
+              @add-tags="addTagsToMaterial"
+              @remove-tag="deleteMapping"
+          />
+
+          <v-alert v-if="!materialRows.length" type="info" variant="tonal">
+            {{ t('admin.materials.noMappings') }}
+          </v-alert>
+          <v-alert v-else-if="!filteredRows.length" type="info" variant="tonal">
+            {{ t('admin.materials.noResults') }}
+          </v-alert>
         </div>
       </v-card-text>
     </v-card>
 
-    <v-card class="tactile-card" elevation="0">
-      <v-card-title>{{ t('admin.materials.title') }}</v-card-title>
-      <v-progress-linear v-if="loading" indeterminate/>
-      <v-list v-else>
-        <template v-if="mappings.length">
-          <v-list-item v-for="mapping in mappings" :key="mapping.id">
-            <v-list-item-title>{{ mapping.materialName }}</v-list-item-title>
-            <v-list-item-subtitle>
-              <v-chip v-if="mapping.tagId && storeTagById[mapping.tagId]"
-                      :color="storeTagById[mapping.tagId].color ?? 'primary'" size="small" variant="tonal">
-                {{ storeTagById[mapping.tagId].name }}
-              </v-chip>
-              <span v-else class="text-medium-emphasis">—</span>
-            </v-list-item-subtitle>
-            <template #append>
-              <ConfirmDialog
-                  :loading="deletingId === mapping.id"
-                  :message="t('admin.materials.deleteConfirm')"
-                  @confirm="deleteMapping(mapping.id)"
-              >
-                <template #activator="{ props }">
-                  <v-btn
-                      :loading="deletingId === mapping.id"
-                      color="error"
-                      icon="mdi:delete"
-                      v-bind="props"
-                      variant="text"
-                  />
-                </template>
-              </ConfirmDialog>
-            </template>
-          </v-list-item>
-        </template>
-        <v-list-item v-else>
-          <v-list-item-title>{{ t('admin.materials.noMappings') }}</v-list-item-title>
-        </v-list-item>
-      </v-list>
-    </v-card>
+    <v-dialog v-model="addMaterialDialogOpen" max-width="460">
+      <v-card class="tactile-card" elevation="0">
+        <v-card-title class="pa-4 text-body-large font-weight-medium">
+          {{ t('admin.materials.addMaterialDialogTitle') }}
+        </v-card-title>
+        <v-card-text class="px-4 pb-0 d-flex flex-column ga-4">
+          <p class="text-body-medium text-medium-emphasis">
+            {{ t('admin.materials.addMaterialDialogDescription') }}
+          </p>
+          <v-text-field
+              v-model="addMaterialName"
+              :aria-label="t('admin.materials.materialName')"
+              :label="t('admin.materials.materialName')"
+              autofocus
+              hide-details="auto"
+              variant="outlined"
+              @keydown.enter.prevent="saveMaterialName"
+          />
+        </v-card-text>
+        <v-card-actions class="pa-4 ga-2">
+          <v-spacer/>
+          <v-btn variant="text" @click="addMaterialDialogOpen = false">{{ t('common.cancel') }}</v-btn>
+          <v-btn :loading="savingMaterialName" color="primary" variant="tonal" @click="saveMaterialName">
+            {{ t('admin.materials.addMaterialName') }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>
