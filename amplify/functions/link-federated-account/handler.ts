@@ -40,7 +40,7 @@ interface AppSyncIdentity {
 interface AppSyncEvent {
     typeName: string;
     fieldName: string;
-    arguments: {password?: string | null};
+    arguments: {password?: string | null; nativeUsername?: string | null; token?: string | null};
     identity?: AppSyncIdentity;
 }
 
@@ -54,7 +54,7 @@ function hasPasswordSet(user: UserType): boolean {
 // `event.identity.claims.email` is always undefined and must never be relied on. Instead, look
 // the caller up by their own (server-trusted) username via AdminGetUser -- this also means we
 // never trust anything the client could have influenced.
-async function getCallerEmail(username: string): Promise<{email?: string; emailVerified: boolean}> {
+async function getFederatedUserAttributes(username: string): Promise<{email?: string; emailVerified: boolean}> {
     const response = await cognito.send(new AdminGetUserCommand({
         UserPoolId: getUserPoolId(),
         Username: username,
@@ -172,7 +172,7 @@ async function handleFindLinkCandidate(event: AppSyncEvent): Promise<FindLinkCan
         return {found: false};
     }
 
-    const {email, emailVerified} = await getCallerEmail(federatedUsername);
+    const {email, emailVerified} = await getFederatedUserAttributes(federatedUsername);
     if (!email || !emailVerified) {
         console.log('[link-federated-account] findLinkCandidate bailing early', {
             hasEmail: Boolean(email),
@@ -223,7 +223,7 @@ async function handleLinkFederatedAccount(event: AppSyncEvent): Promise<LinkResu
         return {success: false, reason: 'no_candidate'};
     }
 
-    const {email, emailVerified} = await getCallerEmail(federatedUsername);
+    const {email, emailVerified} = await getFederatedUserAttributes(federatedUsername);
     if (!email || !emailVerified) {
         return {success: false, reason: 'no_candidate'};
     }
@@ -303,6 +303,99 @@ async function handleAbandonFederatedSignup(event: AppSyncEvent): Promise<{succe
     }
 }
 
+interface BeginConnectResult {
+    success: boolean;
+    nativeUsername?: string;
+    token?: string;
+}
+
+// Called by an already-signed-in NATIVE user right before redirecting to an IdP to attach an
+// additional social login to their own account. Mints the same kind of short-lived, single-use
+// token used elsewhere in this file, bound to the caller's own username -- the frontend carries
+// it through the OAuth redirect and hands it back to linkAdditionalProvider, which re-validates
+// it server-side before linking anything.
+async function handleBeginConnectProvider(event: AppSyncEvent): Promise<BeginConnectResult> {
+    const nativeUsername = event.identity?.username;
+
+    if (!nativeUsername || !isNativeUsername(nativeUsername)) {
+        // Only a native account can initiate this -- a federated session has nothing of its
+        // own to attach another identity to.
+        return {success: false};
+    }
+
+    try {
+        const token = await issueLinkToken(nativeUsername);
+        return {success: true, nativeUsername, token};
+    }
+    catch (error) {
+        console.error('[link-federated-account] beginConnectProvider issueLinkToken failed', error);
+        return {success: false};
+    }
+}
+
+// Called after the OAuth redirect completes, while authenticated as the brand-new federated
+// shadow user created by the IdP callback. Links that identity to the native account named in
+// `nativeUsername`, but only if `token` matches the one-time token minted for that exact
+// account by handleBeginConnectProvider -- read fresh from Cognito, never trusted from the
+// event beyond the caller's own (server-issued) username.
+async function handleLinkAdditionalProvider(event: AppSyncEvent): Promise<LinkResult> {
+    const federatedUsername = event.identity?.username;
+    const {nativeUsername, token} = event.arguments;
+
+    if (!federatedUsername || isNativeUsername(federatedUsername) || !nativeUsername || !token) {
+        return {success: false, reason: 'no_candidate'};
+    }
+
+    const federatedUser = parseFederatedUsername(federatedUsername);
+    if (!federatedUser) {
+        return {success: false, reason: 'no_candidate'};
+    }
+
+    let expectedToken: string | undefined;
+    let expiresAt: number | undefined;
+
+    try {
+        const user = await cognito.send(new AdminGetUserCommand({
+            UserPoolId: getUserPoolId(),
+            Username: nativeUsername,
+        }));
+        expectedToken = user.UserAttributes?.find((attr) => attr.Name === 'custom:linkToken')?.Value;
+        const expValue = user.UserAttributes?.find((attr) => attr.Name === 'custom:linkTokenExp')?.Value;
+        expiresAt = expValue ? Number(expValue) : undefined;
+    }
+    catch (error) {
+        console.error('[link-federated-account] linkAdditionalProvider AdminGetUser failed', error);
+        return {success: false, reason: 'error'};
+    }
+
+    const isValid = Boolean(expectedToken)
+        && expectedToken === token
+        && Boolean(expiresAt)
+        && Date.now() < (expiresAt as number);
+
+    if (!isValid) {
+        return {success: false, reason: 'invalid_password'};
+    }
+
+    try {
+        await deleteFederatedShadowUser(federatedUsername);
+        await linkProvider(nativeUsername, federatedUser.providerName, federatedUser.providerUserId);
+    }
+    catch (error) {
+        console.error('[link-federated-account] linkAdditionalProvider AdminLinkProviderForUser failed', error);
+        return {success: false, reason: 'error'};
+    }
+
+    try {
+        const linkToken = await issueLinkToken(nativeUsername);
+        return {success: true, nativeUsername, linkToken};
+    }
+    catch (error) {
+        console.error('[link-federated-account] linkAdditionalProvider issueLinkToken failed', error);
+        return {success: true, nativeUsername};
+    }
+}
+
 export const handler = async (event: AppSyncEvent) => {
     switch (event.fieldName) {
         case 'findLinkCandidate':
@@ -311,6 +404,10 @@ export const handler = async (event: AppSyncEvent) => {
             return handleLinkFederatedAccount(event);
         case 'abandonFederatedSignup':
             return handleAbandonFederatedSignup(event);
+        case 'beginConnectProvider':
+            return handleBeginConnectProvider(event);
+        case 'linkAdditionalProvider':
+            return handleLinkAdditionalProvider(event);
         default:
             throw new Error(`Unsupported field: ${event.fieldName}`);
     }

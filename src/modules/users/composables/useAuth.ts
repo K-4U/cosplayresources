@@ -59,16 +59,16 @@ let hubListenerRegistered = false
 export function useAuth() {
   const client = useData()
 
-  async function signInWithGoogle() {
-    await signInWithRedirect({provider: 'Google'})
+  // `allowWhileSignedIn` bypasses Amplify's assertUserNotAuthenticated() guard (which otherwise
+  // throws "There is already a signed in user.") by setting an OAuth `prompt` param -- needed
+  // when an already-signed-in user is proactively connecting an additional IdP to their account
+  // (see LinkedAccountsSection.vue / useAccountLinking's beginConnectProvider).
+  async function signInWithGoogle({allowWhileSignedIn = false} = {}) {
+    await signInWithRedirect({provider: 'Google', options: allowWhileSignedIn ? {prompt: 'SELECT_ACCOUNT'} : undefined})
   }
 
-  async function signInWithFacebook() {
-    await signInWithRedirect({provider: 'Facebook'})
-  }
-
-  async function signInWithOutlook() {
-    await signInWithRedirect({provider: {custom: 'MicrosoftEntraID'}})
+  async function signInWithFacebook({allowWhileSignedIn = false} = {}) {
+    await signInWithRedirect({provider: 'Facebook', options: allowWhileSignedIn ? {prompt: 'SELECT_ACCOUNT'} : undefined})
   }
 
   async function checkStatus({background = false} = {}) {
@@ -105,7 +105,7 @@ export function useAuth() {
       isAdmin.value = groups.includes('Admin')
       isModerator.value = groups.includes('Moderator')
         ability.update(defineAbilityFor(groups, currentUser.userId).rules)
-    } catch {
+    } catch (err) {
       user.value = null
       profile.value = null
       isAdmin.value = false
@@ -143,7 +143,6 @@ export function useAuth() {
     loading,
     checkStatus,
     signInWithGoogle,
-    signInWithFacebook,
-    signInWithOutlook
+    signInWithFacebook
   }
 }

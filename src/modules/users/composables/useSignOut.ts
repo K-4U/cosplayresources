@@ -1,4 +1,5 @@
 import {signOut} from 'aws-amplify/auth'
+import {clearCredentials} from '@aws-amplify/core'
 
 // All Amplify auth keys are prefixed with 'CognitoIdentityServiceProvider' (see
 // @aws-amplify/auth's tokenProvider/constants.ts AUTH_KEY_PREFIX), plus one legacy hosted-UI
@@ -29,5 +30,33 @@ export async function reallySignOut(): Promise<void> {
     console.error('[reallySignOut] signOut error:', err)
   } finally {
     purgeCognitoStorage()
+  }
+}
+
+// Clears local Cognito session state WITHOUT calling Amplify's signOut() -- signOut()
+// unconditionally redirects the browser to the Hosted UI's logout endpoint (and back) whenever
+// the current session originated from signInWithRedirect (Google/Facebook), which tears
+// down the whole page/JS context. That's fine (desired, even) for an actual "log out" button,
+// but is fatal for useAccountLinking's silent in-page re-auth right after linking a federated
+// identity: it must clear Amplify's "already signed in" state so the following signIn() call is
+// allowed, without ever navigating away. Safe to skip server-side token revocation here because
+// the federated shadow user these tokens belong to has already been deleted server-side by
+// link-federated-account's handler by the time this runs.
+//
+// Purging storage alone is NOT enough: Cognito Identity Pool credentials (used for AWS-signed
+// calls) are cached by CognitoAWSCredentialsAndIdentityIdProvider in an in-memory singleton
+// field (_credentialsAndIdentityId/_primaryIdentityId), keyed off the *previous* user's login
+// map -- clearing localStorage doesn't touch that cache. Left stale, the very next
+// fetchAuthSession() call reuses the old identityId with the new user's tokens and Cognito
+// rejects it with "NotAuthorizedException: Logins don't match. Please include at least one
+// valid login for this identity or identity pool." Amplify's own clearCredentials() (from
+// @aws-amplify/core) is the only supported way to reset that in-memory cache + its persisted
+// guest identityId without triggering signOut()'s Hosted-UI redirect.
+export async function clearLocalAuthState(): Promise<void> {
+  purgeCognitoStorage()
+  try {
+    await clearCredentials()
+  } catch (err) {
+    console.error('[clearLocalAuthState] clearCredentials error:', err)
   }
 }

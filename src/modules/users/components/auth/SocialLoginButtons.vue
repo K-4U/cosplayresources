@@ -5,24 +5,20 @@ import {useI18n} from 'vue-i18n';
 const props = withDefaults(defineProps<{
   googleLoading?: boolean;
   facebookLoading?: boolean;
-  outlookLoading?: boolean;
 }>(), {
   googleLoading: false,
   facebookLoading: false,
-  outlookLoading: false,
 });
 
 const emit = defineEmits<{
   google: [];
   facebook: [];
-  outlook: [];
 }>();
 
 const {t} = useI18n();
 
 const googleLabel = computed(() => t('auth.socialLogin.continueWithGoogle'));
 const facebookLabel = computed(() => t('auth.socialLogin.continueWithFacebook'));
-const outlookLabel = computed(() => t('auth.socialLogin.continueWithOutlook'));
 </script>
 
 <template>
@@ -50,18 +46,6 @@ const outlookLabel = computed(() => t('auth.socialLogin.continueWithOutlook'));
           @click="emit('facebook')"
       >
         {{ facebookLabel }}
-      </v-btn>
-
-      <v-btn
-          :aria-label="outlookLabel"
-          :loading="props.outlookLoading"
-          block
-          class="justify-start px-4 social-login-button"
-          prepend-icon="mdi:microsoft-outlook"
-          variant="outlined"
-          @click="emit('outlook')"
-      >
-        {{ outlookLabel }}
       </v-btn>
     </div>
 

@@ -1,9 +1,20 @@
 import {ref} from 'vue'
 import {confirmSignIn, signIn} from 'aws-amplify/auth'
 import {useData} from '@/composables/useData'
-import {reallySignOut} from '@/modules/users/composables/useSignOut'
+import {clearLocalAuthState} from '@/modules/users/composables/useSignOut'
 
 const MAX_ATTEMPTS = 3
+
+// Carries the one-time token + destination account across the full-page OAuth redirect when a
+// signed-in native user proactively connects an additional social login (see
+// LinkedAccountsSection.vue). sessionStorage survives the redirect because Cognito's Hosted UI
+// lands back on the same tab/origin.
+const PENDING_CONNECT_KEY = 'pendingProviderLink'
+
+interface PendingProviderLink {
+  nativeUsername: string
+  token: string
+}
 
 export interface LinkCandidate {
   maskedUsername?: string | null
@@ -14,11 +25,14 @@ export interface LinkCandidate {
 // sign-ins, so without this the already-issued federated session would stay active and the app
 // would find no Profile for it. Uses Cognito's CUSTOM_AUTH flow with a one-time token minted by
 // link-federated-account/handler.ts (valid ~60s, single-use) instead of asking for a password
-// again. Must sign out of the federated session first -- Amplify refuses signIn() while already
-// authenticated.
+// again. Must clear the federated session first -- Amplify refuses signIn() while already
+// authenticated -- but via clearLocalAuthState() (not reallySignOut()/signOut()), since
+// signOut() detects the current session came from signInWithRedirect and unconditionally
+// redirects the browser to the Hosted UI's logout endpoint and back, tearing down this whole
+// in-page flow before it can finish.
 async function reauthenticateAsLinkedAccount(nativeUsername: string, linkToken: string): Promise<boolean> {
   try {
-    await reallySignOut()
+    await clearLocalAuthState()
     const {nextStep} = await signIn({
       username: nativeUsername,
       options: {authFlowType: 'CUSTOM_WITHOUT_SRP'},
@@ -39,7 +53,11 @@ export function useAccountLinking() {
   const client = useData({authMode: 'userPool'})
 
   const candidate = ref<LinkCandidate | null>(null)
-  const checkingCandidate = ref(false)
+  // Defaults to true (not false) so the very first render -- before onMounted's async
+  // findLinkCandidate() call has had a chance to run -- shows a spinner instead of briefly
+  // flashing complete-profile.vue's CompleteProfileWizard fallback (its v-else-if chain treats
+  // "not checking, no candidate, not auto-linking" as "brand new signup").
+  const checkingCandidate = ref(true)
   const attemptsRemaining = ref(MAX_ATTEMPTS)
   const linking = ref(false)
   const abandoning = ref(false)
@@ -115,6 +133,74 @@ export function useAccountLinking() {
     }
   }
 
+  // Step 1 of connecting an additional provider while already signed in as a native user: mints
+  // a one-time token bound to the caller's own account and stashes it (plus the destination
+  // username) in sessionStorage so it survives the upcoming full-page OAuth redirect. Returns
+  // false if minting fails, in which case the caller should not proceed to signInWithRedirect.
+  async function beginConnectProvider(): Promise<boolean> {
+    try {
+      const {data} = await client.mutations.beginConnectProvider({authMode: 'userPool'})
+
+      if (!data?.success || !data.nativeUsername || !data.token) {
+        return false
+      }
+
+      const pending: PendingProviderLink = {nativeUsername: data.nativeUsername, token: data.token}
+      sessionStorage.setItem(PENDING_CONNECT_KEY, JSON.stringify(pending))
+      return true
+    } catch (err) {
+      console.error('[account-linking] beginConnectProvider failed', err)
+      return false
+    }
+  }
+
+  function hasPendingProviderLink(): boolean {
+    return sessionStorage.getItem(PENDING_CONNECT_KEY) !== null
+  }
+
+  // Step 2, run after the OAuth redirect completes (now authenticated as the brand-new
+  // federated shadow user). Reads back the pending token, asks the backend to link it to the
+  // original native account, then silently re-authenticates as that account so the user ends up
+  // right back where they started -- just with one more identity connected. Always clears the
+  // pending marker so a stale/used token can never be replayed.
+  async function completeConnectProvider(): Promise<'success' | 'invalid' | 'error' | 'none'> {
+    const raw = sessionStorage.getItem(PENDING_CONNECT_KEY)
+    sessionStorage.removeItem(PENDING_CONNECT_KEY)
+
+    if (!raw) {
+      return 'none'
+    }
+
+    let pending: PendingProviderLink
+    try {
+      pending = JSON.parse(raw)
+    } catch {
+      return 'none'
+    }
+
+    try {
+      const {data} = await client.mutations.linkAdditionalProvider(
+          {nativeUsername: pending.nativeUsername, token: pending.token},
+          {authMode: 'userPool'},
+      )
+
+      if (data?.success) {
+        if (data.nativeUsername && data.linkToken) {
+          const reauthOk = await reauthenticateAsLinkedAccount(data.nativeUsername, data.linkToken)
+          if (!reauthOk) {
+            console.error('[account-linking] silent re-auth after linkAdditionalProvider failed')
+          }
+        }
+        return 'success'
+      }
+
+      return data?.reason === 'invalid_password' ? 'invalid' : 'error'
+    } catch (err) {
+      console.error('[account-linking] linkAdditionalProvider failed', err)
+      return 'error'
+    }
+  }
+
   return {
     candidate,
     checkingCandidate,
@@ -124,5 +210,8 @@ export function useAccountLinking() {
     findLinkCandidate,
     linkAccount,
     abandonSignup,
+    beginConnectProvider,
+    hasPendingProviderLink,
+    completeConnectProvider,
   }
 }

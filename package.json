@@ -12,6 +12,7 @@
     "download-chromium": "node scripts/download-chromium-layer.mjs"
   },
   "dependencies": {
+    "@aws-amplify/core": "^6.16.3",
     "@aws-amplify/ui-vue": "^4.4.4",
     "@aws-sdk/client-cognito-identity-provider": "^3.1053.0",
     "@aws-sdk/client-dynamodb": "^3.1053.0",

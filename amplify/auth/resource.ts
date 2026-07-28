@@ -41,28 +41,7 @@ export const auth = defineModule({
           clientId: secret('FACEBOOK_CLIENT_ID'),
           clientSecret: secret('FACEBOOK_CLIENT_SECRET'),
         },*/
-        oidc: [
-          {
-            name: 'MicrosoftEntraID',
-            clientId: secret('MICROSOFT_CLIENT_ID'),
-            clientSecret: secret('MICROSOFT_CLIENT_SECRET'),
-            // CDK's UserPoolIdentityProviderOidc defaults to scopes: ['openid'] only --
-            // same email-attribute issue as Google, so request 'profile'/'email' explicitly.
-            scopes: ['openid', 'profile', 'email'],
-            // Microsoft Entra ID's OIDC claim is also named 'picture', same as Google --
-            // and same email_verified mapping need as Google (see comment above).
-            attributeMapping: {
-              profilePicture: 'picture',
-              emailVerified: 'email_verified',
-            },
-            // 'consumers' restricts sign-in to personal Microsoft accounts only (outlook.com/hotmail.com/msn.com/live.com).
-            // Do NOT use a tenant ID here or 'common'/'organizations' -- those allow work/school (Azure AD) accounts too.
-            // The app registration in Azure Portal must have "Supported account types" set to
-            // "Personal Microsoft accounts only" for this endpoint to work.
-            issuerUrl: 'https://login.microsoftonline.com/consumers/v2.0',
-          },
-        ],
-        // Register these exact callback/logout URIs in Google Cloud Console, Meta for Developers, and Microsoft Entra ID, and replace placeholder prod domain with real production domain when known.
+        // Register these exact callback/logout URIs in Google Cloud Console and Meta for Developers, and replace placeholder prod domain with real production domain when known.
         logoutUrls: ['http://localhost:5173/', 'https://main.d123456789.amplifyapp.com/'],
         callbackUrls: ['http://localhost:5173/', 'https://main.d123456789.amplifyapp.com/'],
       },

@@ -18,11 +18,11 @@ const {t} = useI18n();
 const router = useRouter();
 const route = useRoute();
 const {identifier, password, loading, error, submitLogin} = useLogin();
-const {signInWithGoogle, signInWithFacebook, signInWithOutlook} = useAuth();
+const {signInWithGoogle, signInWithFacebook} = useAuth();
 
 const showPassword = ref(false);
 const identifierField = ref<{ focus?: () => void } | null>(null);
-const socialLoading = ref<'google' | 'facebook' | 'outlook' | null>(null);
+const socialLoading = ref<'google' | 'facebook' | null>(null);
 const socialError = ref('');
 const isWelcome = route.query.welcome === '1';
 const appTitleParts = computed(() => {
@@ -38,7 +38,7 @@ async function handleSubmitLogin() {
   await submitLogin();
 }
 
-async function handleSocialSignIn(provider: 'google' | 'facebook' | 'outlook') {
+async function handleSocialSignIn(provider: 'google' | 'facebook') {
   socialLoading.value = provider;
   socialError.value = '';
 
@@ -48,12 +48,7 @@ async function handleSocialSignIn(provider: 'google' | 'facebook' | 'outlook') {
       return;
     }
 
-    if (provider === 'facebook') {
-      await signInWithFacebook();
-      return;
-    }
-
-    await signInWithOutlook();
+    await signInWithFacebook();
   } catch (err: any) {
     socialError.value = err.message || t('auth.login.errorGeneric');
     socialLoading.value = null;
@@ -104,10 +99,8 @@ onBeforeUnmount(() => {
           <SocialLoginButtons
               :google-loading="socialLoading === 'google'"
               :facebook-loading="socialLoading === 'facebook'"
-              :outlook-loading="socialLoading === 'outlook'"
               @google="handleSocialSignIn('google')"
               @facebook="handleSocialSignIn('facebook')"
-              @outlook="handleSocialSignIn('outlook')"
           />
 
           <!-- Login form -->

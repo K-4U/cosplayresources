@@ -466,7 +466,6 @@
     "socialLogin": {
       "continueWithGoogle": "Continue with Google",
       "continueWithFacebook": "Continue with Facebook",
-      "continueWithOutlook": "Continue with Outlook",
       "divider": "or"
     },
     "completeProfile": {
@@ -813,19 +812,15 @@
       "connected": "Connected",
       "notConnected": "Not connected",
       "connect": "Connect",
-      "disconnect": "Disconnect",
       "connectMethodAria": "Connect {method}",
-      "disconnectMethodAria": "Disconnect {method}",
       "statusAriaLabel": "{method} status: {status}",
-      "keepOneMethod": "You must keep at least one way to sign in.",
-      "disconnectComingSoon": "Disconnecting linked accounts needs backend support first.",
       "passwordManageComingSoon": "Password sign-in management is not available here yet.",
       "connectError": "We couldn't start account linking. Please try again.",
+      "connectSuccess": "Your account is now connected.",
       "methods": {
         "password": "Password",
         "google": "Google",
-        "facebook": "Facebook",
-        "outlook": "Outlook"
+        "facebook": "Facebook"
       }
     },
     "tipCreation": "Tips & Tricks",

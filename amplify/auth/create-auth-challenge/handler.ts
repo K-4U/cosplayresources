@@ -6,7 +6,11 @@ import type {CreateAuthChallengeTriggerHandler} from 'aws-lambda';
 // verify-auth-challenge-response/handler.ts independently looks up the expected token from
 // the destination user's Cognito attributes, so nothing needs to round-trip through here.
 export const handler: CreateAuthChallengeTriggerHandler = async (event) => {
-    event.response.publicChallengeParameters = {};
+    // Cognito silently rejects InitiateAuth with a generic NotAuthorizedException if
+    // publicChallengeParameters is an empty object -- it must contain at least one entry, even
+    // though nothing here is actually needed by the client (the one-time link token is already
+    // held by the frontend, not delivered via this challenge).
+    event.response.publicChallengeParameters = {prompt: 'link-token'};
     event.response.privateChallengeParameters = {};
     event.response.challengeMetadata = 'LINK_TOKEN_CHALLENGE';
     return event;

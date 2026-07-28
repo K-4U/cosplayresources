@@ -3,16 +3,18 @@
 import {computed, ref, useId} from 'vue'
 import {useI18n} from 'vue-i18n'
 import SectionCard from '@/components/layout/SectionCard.vue'
+import {useAccountLinking} from '@/modules/users/composables/useAccountLinking'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
 
-type LinkedMethodKey = 'password' | 'google' | 'facebook' | 'outlook'
+type LinkedMethodKey = 'password' | 'google' | 'facebook'
 
 interface LinkedMethodRow {
   key: LinkedMethodKey
   label: string
   icon: string
   connected: boolean
+  showAction: boolean
   actionLabel: string
   actionAriaLabel: string
   actionDisabled: boolean
@@ -21,7 +23,8 @@ interface LinkedMethodRow {
 
 const {t} = useI18n()
 const toast = useToastStore()
-const {user, loading, signInWithGoogle, signInWithFacebook, signInWithOutlook} = useAuth()
+const {user, loading, signInWithGoogle, signInWithFacebook} = useAuth()
+const {beginConnectProvider} = useAccountLinking()
 
 const idBase = `linked-accounts-${useId().replace(/:/g, '')}`
 const actionLoading = ref<LinkedMethodKey | null>(null)
@@ -36,8 +39,6 @@ const linkedProviderNames = computed(() => new Set(
 const hasPassword = computed(() => Boolean(user.value?.passwordSetAt))
 const hasGoogle = computed(() => linkedProviderNames.value.has('google'))
 const hasFacebook = computed(() => linkedProviderNames.value.has('facebook'))
-const hasOutlook = computed(() => linkedProviderNames.value.has('microsoftentraid') || linkedProviderNames.value.has('outlook'))
-const connectedCount = computed(() => [hasPassword.value, hasGoogle.value, hasFacebook.value, hasOutlook.value].filter(Boolean).length)
 
 function getStatusLabel(connected: boolean) {
   return connected
@@ -45,96 +46,30 @@ function getStatusLabel(connected: boolean) {
       : t('preferences.linkedAccounts.notConnected')
 }
 
-function getTooltip(key: LinkedMethodKey, connected: boolean) {
-  if (connected && connectedCount.value <= 1) {
-    return t('preferences.linkedAccounts.keepOneMethod')
-  }
-
-  if (key === 'password') {
-    return t('preferences.linkedAccounts.passwordManageComingSoon')
-  }
-
-  if (connected) {
-    return t('preferences.linkedAccounts.disconnectComingSoon')
-  }
-
-  return ''
+// Password sign-in has no "connect" action of its own here (it's set up during signup / the
+// complete-profile wizard) -- this row only ever shows a "coming soon" management tooltip.
+function getTooltip(key: LinkedMethodKey) {
+  return key === 'password' ? t('preferences.linkedAccounts.passwordManageComingSoon') : ''
 }
 
-function isActionDisabled(key: LinkedMethodKey, connected: boolean) {
-  if (actionLoading.value !== null && actionLoading.value !== key) {
-    return true
-  }
-
-  if (connected) {
-    return true
-  }
-
-  return key === 'password'
-}
-
-const methods = computed<LinkedMethodRow[]>(() => [
-  {
-    key: 'password',
-    label: t('preferences.linkedAccounts.methods.password'),
-    icon: 'mdi:lock-outline',
-    connected: hasPassword.value,
-    actionLabel: hasPassword.value ? t('preferences.linkedAccounts.disconnect') : t('preferences.linkedAccounts.connect'),
-    actionAriaLabel: t(
-        hasPassword.value
-            ? 'preferences.linkedAccounts.disconnectMethodAria'
-            : 'preferences.linkedAccounts.connectMethodAria',
-        {method: t('preferences.linkedAccounts.methods.password')},
-    ),
-    actionDisabled: isActionDisabled('password', hasPassword.value),
-    tooltip: getTooltip('password', hasPassword.value),
-  },
-  {
-    key: 'google',
-    label: t('preferences.linkedAccounts.methods.google'),
-    icon: 'mdi:google',
-    connected: hasGoogle.value,
-    actionLabel: hasGoogle.value ? t('preferences.linkedAccounts.disconnect') : t('preferences.linkedAccounts.connect'),
-    actionAriaLabel: t(
-        hasGoogle.value
-            ? 'preferences.linkedAccounts.disconnectMethodAria'
-            : 'preferences.linkedAccounts.connectMethodAria',
-        {method: t('preferences.linkedAccounts.methods.google')},
-    ),
-    actionDisabled: isActionDisabled('google', hasGoogle.value),
-    tooltip: getTooltip('google', hasGoogle.value),
-  },
-  {
-    key: 'facebook',
-    label: t('preferences.linkedAccounts.methods.facebook'),
-    icon: 'mdi:facebook',
-    connected: hasFacebook.value,
-    actionLabel: hasFacebook.value ? t('preferences.linkedAccounts.disconnect') : t('preferences.linkedAccounts.connect'),
-    actionAriaLabel: t(
-        hasFacebook.value
-            ? 'preferences.linkedAccounts.disconnectMethodAria'
-            : 'preferences.linkedAccounts.connectMethodAria',
-        {method: t('preferences.linkedAccounts.methods.facebook')},
-    ),
-    actionDisabled: isActionDisabled('facebook', hasFacebook.value),
-    tooltip: getTooltip('facebook', hasFacebook.value),
-  },
-  {
-    key: 'outlook',
-    label: t('preferences.linkedAccounts.methods.outlook'),
-    icon: 'mdi:microsoft-outlook',
-    connected: hasOutlook.value,
-    actionLabel: hasOutlook.value ? t('preferences.linkedAccounts.disconnect') : t('preferences.linkedAccounts.connect'),
-    actionAriaLabel: t(
-        hasOutlook.value
-            ? 'preferences.linkedAccounts.disconnectMethodAria'
-            : 'preferences.linkedAccounts.connectMethodAria',
-        {method: t('preferences.linkedAccounts.methods.outlook')},
-    ),
-    actionDisabled: isActionDisabled('outlook', hasOutlook.value),
-    tooltip: getTooltip('outlook', hasOutlook.value),
-  },
-])
+const methods = computed<LinkedMethodRow[]>(() => ([
+  {key: 'password' as const, icon: 'mdi:lock-outline', connected: hasPassword.value},
+  {key: 'google' as const, icon: 'mdi:google', connected: hasGoogle.value},
+  {key: 'facebook' as const, icon: 'mdi:facebook', connected: hasFacebook.value},
+]).map(({key, icon, connected}) => ({
+  key,
+  label: t(`preferences.linkedAccounts.methods.${key}`),
+  icon,
+  connected,
+  // There's no working "disconnect" flow, so once a method is connected we just show its status
+  // -- only unconnected social providers get a (functional) Connect button. Password never gets
+  // an action here.
+  showAction: key !== 'password' && !connected,
+  actionLabel: t('preferences.linkedAccounts.connect'),
+  actionAriaLabel: t('preferences.linkedAccounts.connectMethodAria', {method: t(`preferences.linkedAccounts.methods.${key}`)}),
+  actionDisabled: actionLoading.value !== null && actionLoading.value !== key,
+  tooltip: getTooltip(key),
+})))
 
 async function connectMethod(key: LinkedMethodKey) {
   if (key === 'password') {
@@ -144,18 +79,24 @@ async function connectMethod(key: LinkedMethodKey) {
   actionLoading.value = key
 
   try {
-    // While already signed in, Cognito's hosted UI redirect is relied on to attach the matching federated identity.
+    // Already signed in as a native user here -- mint a one-time token bound to this account
+    // first so the redirect's landing page (complete-profile.vue) can prove, server-side, that
+    // it's really this account asking to attach the new identity.
+    const started = await beginConnectProvider()
+    if (!started) {
+      throw new Error(t('preferences.linkedAccounts.connectError'))
+    }
+
+    // `allowWhileSignedIn` bypasses Amplify's "already signed in" guard for this redirect.
     if (key === 'google') {
-      await signInWithGoogle()
+      await signInWithGoogle({allowWhileSignedIn: true})
       return
     }
 
     if (key === 'facebook') {
-      await signInWithFacebook()
+      await signInWithFacebook({allowWhileSignedIn: true})
       return
     }
-
-    await signInWithOutlook()
   } catch (error: any) {
     actionLoading.value = null
     toast.error(error?.message || t('preferences.linkedAccounts.connectError'))
@@ -202,28 +143,22 @@ async function connectMethod(key: LinkedMethodKey) {
 
           <v-tooltip v-if="method.tooltip" :text="method.tooltip" location="top">
             <template #activator="{ props: tooltipProps }">
-              <span
+              <v-icon
                   v-bind="tooltipProps"
-                  :aria-label="`${method.actionAriaLabel}. ${method.tooltip}`"
-                  class="d-inline-flex"
-              >
-                <v-btn
-                    :aria-describedby="`${idBase}-${method.key}-label`"
-                    :disabled="method.actionDisabled"
-                    :loading="actionLoading === method.key"
-                    rounded="pill"
-                    variant="outlined"
-                >
-                  {{ method.actionLabel }}
-                </v-btn>
-              </span>
+                  :aria-label="`${method.label}: ${method.tooltip}`"
+                  color="medium-emphasis"
+                  icon="mdi:information-outline"
+                  size="20"
+                  tabindex="0"
+              />
             </template>
           </v-tooltip>
 
           <v-btn
-              v-else
+              v-else-if="method.showAction"
               :aria-describedby="`${idBase}-${method.key}-label`"
               :aria-label="method.actionAriaLabel"
+              :disabled="method.actionDisabled"
               :loading="actionLoading === method.key"
               rounded="pill"
               variant="outlined"

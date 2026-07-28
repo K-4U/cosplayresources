@@ -46,10 +46,10 @@ Amplify Gen 2 automatically detects the build settings for Vue and Vite. Ensure 
 
 ### 3. Set Secrets (Social Auth)
 
-Social login (Google, Microsoft/Outlook personal accounts; Facebook is scaffolded but
-currently disabled/commented out) reads its Client IDs and Secrets via Amplify's own
-`secret()` mechanism (see `amplify/auth/resource.ts`). These are managed per-branch in
-the Amplify Console and per-sandbox locally — **not** shared automatically between them.
+Social login (Google; Facebook is scaffolded but currently disabled/commented out)
+reads its Client IDs and Secrets via Amplify's own `secret()` mechanism (see
+`amplify/auth/resource.ts`). These are managed per-branch in the Amplify Console and
+per-sandbox locally — **not** shared automatically between them.
 
 **Production (`main` branch):**
 
@@ -57,8 +57,6 @@ the Amplify Console and per-sandbox locally — **not** shared automatically bet
 2. Add the following secrets:
    - `GOOGLE_CLIENT_ID`
    - `GOOGLE_CLIENT_SECRET`
-   - `MICROSOFT_CLIENT_ID`
-   - `MICROSOFT_CLIENT_SECRET`
    - (`FACEBOOK_CLIENT_ID` / `FACEBOOK_CLIENT_SECRET` once Facebook is re-enabled)
 
 **Local sandbox:**
@@ -66,8 +64,6 @@ the Amplify Console and per-sandbox locally — **not** shared automatically bet
 ```bash
 npx ampx sandbox secret set GOOGLE_CLIENT_ID
 npx ampx sandbox secret set GOOGLE_CLIENT_SECRET
-npx ampx sandbox secret set MICROSOFT_CLIENT_ID
-npx ampx sandbox secret set MICROSOFT_CLIENT_SECRET
 ```
 
 (Each prompts for/reads the value; social login isn't required for local testing —

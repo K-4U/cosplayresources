@@ -9,22 +9,60 @@ definePage({
 
 import {computed, onMounted, ref} from 'vue'
 import {useRouter} from 'vue-router'
+import {useI18n} from 'vue-i18n'
 import CenteredSpinner from '@/components/CenteredSpinner.vue'
 import CompleteProfileWizard from '@/modules/users/components/auth/CompleteProfileWizard.vue'
 import LinkAccountPrompt from '@/modules/users/components/auth/LinkAccountPrompt.vue'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useAccountLinking} from '@/modules/users/composables/useAccountLinking'
+import {useToastStore} from '@/stores/toast'
 
 const router = useRouter()
+const {t} = useI18n()
+const toast = useToastStore()
 const {user, checkStatus} = useAuth()
-const {candidate, checkingCandidate, findLinkCandidate} = useAccountLinking()
+const {
+  candidate,
+  checkingCandidate,
+  findLinkCandidate,
+  hasPendingProviderLink,
+  completeConnectProvider,
+  abandonSignup,
+} = useAccountLinking()
 
-const autoLinking = ref(false)
+// Initialized synchronously from sessionStorage (not left false-until-onMounted-resolves) so
+// the very first render already shows the spinner instead of flashing CompleteProfileWizard --
+// hasPendingProviderLink() is a plain sessionStorage read, safe to call during setup().
+const autoLinking = ref(hasPendingProviderLink())
 
 const providerName = computed(() => user.value?.identities?.[0]?.providerName as string | undefined)
 
 onMounted(async () => {
   await checkStatus({background: true})
+
+  // Landed here via the "connect an additional provider" redirect (started from Preferences)
+  // rather than a normal sign-in/sign-up -- finish that flow instead of the usual
+  // find-a-candidate-to-link-to wizard below.
+  if (hasPendingProviderLink()) {
+    autoLinking.value = true
+    const result = await completeConnectProvider()
+
+    if (result === 'success') {
+      await checkStatus({background: true})
+      toast.success(t('preferences.linkedAccounts.connectSuccess'))
+      void router.push('/preferences')
+      return
+    }
+
+    // Linking failed (or the token was invalid/expired) -- this shadow federated user has no
+    // profile and nothing else to do here, so clean it up and send the user back to sign in
+    // as themselves again rather than leaving them stuck on this page.
+    await abandonSignup()
+    toast.error(t('preferences.linkedAccounts.connectError'))
+    void router.push('/login')
+    return
+  }
+
   const result = await findLinkCandidate()
 
   if (result === 'auto-linked') {

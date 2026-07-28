@@ -24,7 +24,7 @@ const {t} = useI18n();
 const route = useRoute();
 const router = useRouter();
 const client = useData();
-const {signInWithGoogle, signInWithFacebook, signInWithOutlook} = useAuth();
+const {signInWithGoogle, signInWithFacebook} = useAuth();
 const {
   step,
   loading,
@@ -50,7 +50,7 @@ const {
   restorePendingSignup,
   resendCode,
 } = useSignupFlow();
-const socialLoading = ref<'google' | 'facebook' | 'outlook' | null>(null);
+const socialLoading = ref<'google' | 'facebook' | null>(null);
 const socialError = ref('');
 
 const stepIcons = [
@@ -66,7 +66,7 @@ const appTitleParts = computed(() => {
 });
 const signupError = computed(() => socialError.value || error.value);
 
-async function handleSocialSignIn(provider: 'google' | 'facebook' | 'outlook') {
+async function handleSocialSignIn(provider: 'google' | 'facebook') {
   socialLoading.value = provider;
   socialError.value = '';
 
@@ -76,12 +76,7 @@ async function handleSocialSignIn(provider: 'google' | 'facebook' | 'outlook') {
       return;
     }
 
-    if (provider === 'facebook') {
-      await signInWithFacebook();
-      return;
-    }
-
-    await signInWithOutlook();
+    await signInWithFacebook();
   } catch (err: any) {
     socialError.value = err.message || t('auth.signup.errorGeneric');
     socialLoading.value = null;
@@ -157,10 +152,8 @@ onMounted(async () => {
           <SocialLoginButtons
               :google-loading="socialLoading === 'google'"
               :facebook-loading="socialLoading === 'facebook'"
-              :outlook-loading="socialLoading === 'outlook'"
               @google="handleSocialSignIn('google')"
               @facebook="handleSocialSignIn('facebook')"
-              @outlook="handleSocialSignIn('outlook')"
           />
 
           <v-stepper v-model="step" class="tactile-card" elevation="0" flat>

@@ -295,6 +295,34 @@ const schema = a.schema({
       .handler(a.handler.function(linkFederatedAccount.getResource()))
       .authorization(allow => [allow.authenticated()]),
 
+  // Lets an already-signed-in NATIVE user proactively attach an additional social login to
+  // their own account (e.g. "connect Google" from Preferences). Mints a short-lived, single-use
+  // token bound to the caller's own username -- carried through the OAuth redirect client-side
+  // -- so linkAdditionalProvider can later prove the connect request really originated from
+  // this account, without trusting anything else the client says.
+  beginConnectProvider: a.mutation()
+      .returns(a.customType({
+        success: a.boolean().required(),
+        nativeUsername: a.string(),
+        token: a.string(),
+      }))
+      .handler(a.handler.function(linkFederatedAccount.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  // Called after the OAuth redirect completes (now authenticated as the brand-new federated
+  // shadow user) to finish attaching that identity to the native account that requested it via
+  // beginConnectProvider. Re-validates the token server-side before linking anything.
+  linkAdditionalProvider: a.mutation()
+      .arguments({nativeUsername: a.string().required(), token: a.string().required()})
+      .returns(a.customType({
+        success: a.boolean().required(),
+        reason: a.string(),
+        nativeUsername: a.string(),
+        linkToken: a.string(),
+      }))
+      .handler(a.handler.function(linkFederatedAccount.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
 });
 
 type GeneratedSchema = ClientSchema<typeof schema>;

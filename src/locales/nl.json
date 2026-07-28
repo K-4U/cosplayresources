@@ -463,7 +463,6 @@
     "socialLogin": {
       "continueWithGoogle": "Ga verder met Google",
       "continueWithFacebook": "Ga verder met Facebook",
-      "continueWithOutlook": "Ga verder met Outlook",
       "divider": "of"
     },
     "completeProfile": {
@@ -777,19 +776,15 @@
       "connected": "Gekoppeld",
       "notConnected": "Niet gekoppeld",
       "connect": "Koppelen",
-      "disconnect": "Loskoppelen",
       "connectMethodAria": "{method} koppelen",
-      "disconnectMethodAria": "{method} loskoppelen",
       "statusAriaLabel": "Status van {method}: {status}",
-      "keepOneMethod": "Je moet minstens één manier houden om in te loggen.",
-      "disconnectComingSoon": "Loskoppelen van gekoppelde accounts heeft eerst backend-ondersteuning nodig.",
       "passwordManageComingSoon": "Wachtwoord-inloggen beheren is hier nog niet beschikbaar.",
       "connectError": "We konden het koppelen van je account niet starten. Probeer het opnieuw.",
+      "connectSuccess": "Je account is nu gekoppeld.",
       "methods": {
         "password": "Wachtwoord",
         "google": "Google",
-        "facebook": "Facebook",
-        "outlook": "Outlook"
+        "facebook": "Facebook"
       }
     },
     "tipCreation": "Tips & Trucs",

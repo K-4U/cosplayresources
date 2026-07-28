@@ -1,12 +1,7 @@
-// Cognito prefixes federated usernames with a lowercased short form of the provider
-// (e.g. `google_...`, `facebook_...`), but AdminLinkProviderForUser's ProviderName must
-// match the *actual* configured IdP name on the user pool -- which for Cognito's
-// built-in social providers is capitalized (confirmed via CloudWatch: got
-// "InvalidParameterException: SourceProviderName must match a Provider that is
-// configured for the User Pool" when passing the lowercase username prefix as-is).
-// Custom OIDC/SAML providers (e.g. our 'MicrosoftEntraID') use the exact name we gave
-// them as the username prefix, so no remapping is needed for those.
-const BUILTIN_SOCIAL_PROVIDER_NAMES: Record<string, string> = {
+// Cognito always lowercases the username prefix for federated identities (built-in social
+// providers like Google/Facebook), but AdminLinkProviderForUser's ProviderName must match the
+// *actual* configured IdP name on the user pool, which keeps its original casing.
+const CONFIGURED_PROVIDER_NAMES: Record<string, string> = {
     google: 'Google',
     facebook: 'Facebook',
     amazon: 'LoginWithAmazon',
@@ -14,7 +9,7 @@ const BUILTIN_SOCIAL_PROVIDER_NAMES: Record<string, string> = {
 };
 
 export function resolveConfiguredProviderName(usernamePrefix: string): string {
-    return BUILTIN_SOCIAL_PROVIDER_NAMES[usernamePrefix.toLowerCase()] ?? usernamePrefix;
+    return CONFIGURED_PROVIDER_NAMES[usernamePrefix.toLowerCase()] ?? usernamePrefix;
 }
 
 export interface FederatedUser {
