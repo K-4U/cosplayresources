@@ -23,17 +23,29 @@ export function parseFederatedUsername(userName: string): FederatedUser | undefi
         return undefined;
     }
 
-    const usernamePrefix = userName.slice(0, separatorIndex);
+    const usernamePrefix = userName.slice(0, separatorIndex).toLowerCase();
+    const providerName = CONFIGURED_PROVIDER_NAMES[usernamePrefix];
+    if (!providerName) {
+        return undefined;
+    }
 
     return {
-        providerName: resolveConfiguredProviderName(usernamePrefix),
+        providerName,
         providerUserId: userName.slice(separatorIndex + 1),
     };
 }
 
 export function isNativeUsername(username: string): boolean {
-    // This user pool keeps native usernames plain (`usernameAttributes = []`) while Cognito
-    // creates federated users as `<providerName>_<providerUserId>`. That lets us filter
-    // provider-prefixed identities back out after an email lookup.
-    return !username.includes('_');
+    // Native usernames in this app are allowed to contain underscores
+    // (`USERNAME_PATTERN = /^[a-z0-9_-]{3,20}$/`), so "contains _" is NOT enough to classify a
+    // user as federated. Treat a username as federated only when the prefix before the first
+    // underscore matches one of this user pool's configured IdP names; everything else remains a
+    // native username, even if it happens to contain underscores.
+    const separatorIndex = username.indexOf('_');
+    if (separatorIndex <= 0) {
+        return true;
+    }
+
+    const prefix = username.slice(0, separatorIndex).toLowerCase();
+    return !(prefix in CONFIGURED_PROVIDER_NAMES);
 }

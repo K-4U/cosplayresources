@@ -288,6 +288,23 @@ const schema = a.schema({
       .handler(a.handler.function(linkFederatedAccount.getResource()))
       .authorization(allow => [allow.authenticated()]),
 
+  // First-time federated sign-ins that have no existing native account to link to still need a
+  // permanent native Cognito username, because all app-owned data is keyed by the long-lived
+  // native account's `sub`, not the disposable provider shadow user Cognito creates during the
+  // OAuth callback. This mutation atomically claims that username, migrates the verified email,
+  // links the provider identity onto the new native user, and mints the one-time silent re-auth
+  // token the frontend uses to switch into that new account before creating Profile/UserSettings.
+  claimNativeUsername: a.mutation()
+      .arguments({username: a.string().required()})
+      .returns(a.customType({
+        success: a.boolean().required(),
+        reason: a.string(),
+        nativeUsername: a.string(),
+        linkToken: a.string(),
+      }))
+      .handler(a.handler.function(linkFederatedAccount.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
   abandonFederatedSignup: a.mutation()
       .returns(a.customType({
         success: a.boolean().required(),

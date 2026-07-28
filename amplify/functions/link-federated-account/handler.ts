@@ -1,8 +1,10 @@
 import {
+    AdminCreateUserCommand,
     AdminDeleteUserCommand,
     AdminGetUserCommand,
     AdminInitiateAuthCommand,
     AdminLinkProviderForUserCommand,
+    AdminSetUserPasswordCommand,
     AdminUpdateUserAttributesCommand,
     CognitoIdentityProviderClient,
     ListUsersCommand,
@@ -40,9 +42,11 @@ interface AppSyncIdentity {
 interface AppSyncEvent {
     typeName: string;
     fieldName: string;
-    arguments: {password?: string | null; nativeUsername?: string | null; token?: string | null};
+    arguments: {password?: string | null; nativeUsername?: string | null; token?: string | null; username?: string | null};
     identity?: AppSyncIdentity;
 }
+
+const USERNAME_PATTERN = /^[a-z0-9_-]{3,20}$/;
 
 function hasPasswordSet(user: UserType): boolean {
     return Boolean(user.Attributes?.some((attr) => attr.Name === 'custom:passwordSetAt' && attr.Value));
@@ -68,7 +72,7 @@ async function getFederatedUserAttributes(username: string): Promise<{email?: st
 
 // Finds the single native (non-federated) Cognito user sharing this verified email, if any.
 // Returns undefined when there isn't exactly one unambiguous candidate to link against.
-async function findNativeUserByEmail(email: string): Promise<UserType | undefined> {
+async function findNativeUserByEmail(email: string, currentUsername?: string): Promise<UserType | undefined> {
     const response = await cognito.send(new ListUsersCommand({
         UserPoolId: getUserPoolId(),
         Filter: `email = ${JSON.stringify(email)}`,
@@ -79,7 +83,15 @@ async function findNativeUserByEmail(email: string): Promise<UserType | undefine
         allUsernames: (response.Users ?? []).map((user) => user.Username),
     });
 
-    const nativeUsers = (response.Users ?? []).filter((user) => isNativeUsername(user.Username ?? ''));
+    const nativeUsers = (response.Users ?? []).filter((user) => {
+        const username = user.Username ?? '';
+
+        // Exclude both by shape ("looks like a native username") AND by the exact username of the
+        // currently signed-in caller. The pattern-based check protects normal cases; the exact
+        // string exclusion is defense in depth so the caller can never be offered back to
+        // themselves even if username classification logic changes again later.
+        return username !== currentUsername && isNativeUsername(username);
+    });
     return nativeUsers.length === 1 ? nativeUsers[0] : undefined;
 }
 
@@ -136,6 +148,41 @@ async function issueLinkToken(nativeUsername: string): Promise<string> {
     return token;
 }
 
+async function isUsernameAvailable(username: string): Promise<boolean> {
+    try {
+        await cognito.send(new AdminGetUserCommand({
+            UserPoolId: getUserPoolId(),
+            Username: username,
+        }));
+        return false;
+    }
+    catch (error: any) {
+        if (error?.name === 'UserNotFoundException') {
+            return true;
+        }
+
+        console.error('[link-federated-account] claimNativeUsername availability check failed', error);
+        throw error;
+    }
+}
+
+// Native accounts created for first-time federated sign-ups are never meant to be used with a
+// human-chosen password -- the user will always authenticate through their linked IdP. We still
+// set a permanent password immediately because AdminCreateUser alone leaves the account in
+// FORCE_CHANGE_PASSWORD, which cannot own app data reliably. Prefixing with `Aa1!` guarantees the
+// common Cognito complexity classes (upper/lower/digit/symbol) even though auth/resource.ts does
+// not override the pool's password policy explicitly; the entropy lives in the random tail.
+function generateClaimedAccountPassword(): string {
+    return `Aa1!${randomBytes(32).toString('base64url')}`;
+}
+
+async function deleteNativeClaimTarget(nativeUsername: string): Promise<void> {
+    await cognito.send(new AdminDeleteUserCommand({
+        UserPoolId: getUserPoolId(),
+        Username: nativeUsername,
+    }));
+}
+
 // Shows just enough of the existing username to help the user recognize their own account
 // without fully exposing it to whoever is sitting at this (freshly created) federated session.
 function maskUsername(username: string): string {
@@ -181,7 +228,7 @@ async function handleFindLinkCandidate(event: AppSyncEvent): Promise<FindLinkCan
         return {found: false};
     }
 
-    const nativeUser = await findNativeUserByEmail(email);
+    const nativeUser = await findNativeUserByEmail(email, federatedUsername);
     if (!nativeUser?.Username) {
         console.log('[link-federated-account] findLinkCandidate: no unambiguous native user match for email', email);
         return {found: false};
@@ -210,9 +257,120 @@ async function handleFindLinkCandidate(event: AppSyncEvent): Promise<FindLinkCan
 
 interface LinkResult {
     success: boolean;
-    reason?: 'invalid_password' | 'no_candidate' | 'error';
+    reason?: 'invalid_password' | 'no_candidate' | 'username_taken' | 'error';
     nativeUsername?: string;
     linkToken?: string;
+}
+
+// First-time federated sign-ins with no existing native account still need a permanent native
+// Cognito user before any Profile record is created: every model in this app is owned by Cognito
+// `sub`, and the provider shadow user Cognito creates during OAuth callback is disposable by
+// design. This path claims a native username server-side, recreates the account under that stable
+// username, and only then links the provider identity onto it.
+async function handleClaimNativeUsername(event: AppSyncEvent): Promise<LinkResult> {
+    const federatedUsername = event.identity?.username;
+    const requestedUsername = event.arguments.username?.trim();
+
+    if (!federatedUsername || !requestedUsername) {
+        return {success: false, reason: 'no_candidate'};
+    }
+
+    const federatedUser = parseFederatedUsername(federatedUsername);
+    if (!federatedUser) {
+        return {success: false, reason: 'no_candidate'};
+    }
+
+    // The frontend already validates and availability-checks the username, but this mutation is
+    // the authority that actually creates the Cognito user. Re-validate here so a stale tab,
+    // bypassed client, or race between two sign-ups can never create an invalid/taken username.
+    if (!USERNAME_PATTERN.test(requestedUsername)) {
+        return {success: false, reason: 'error'};
+    }
+
+    let usernameAvailable: boolean;
+    try {
+        usernameAvailable = await isUsernameAvailable(requestedUsername);
+    }
+    catch {
+        return {success: false, reason: 'error'};
+    }
+
+    if (!usernameAvailable) {
+        return {success: false, reason: 'username_taken'};
+    }
+
+    const {email, emailVerified} = await getFederatedUserAttributes(federatedUsername);
+    if (!email || !emailVerified) {
+        return {success: false, reason: 'no_candidate'};
+    }
+
+    try {
+        await cognito.send(new AdminCreateUserCommand({
+            UserPoolId: getUserPoolId(),
+            Username: requestedUsername,
+            UserAttributes: [
+                {Name: 'email', Value: email},
+                {Name: 'email_verified', Value: 'true'},
+            ],
+            // The verified email alias already lives on the caller's temporary federated shadow
+            // user. ForceAliasCreation intentionally moves that alias to the permanent native user
+            // we are creating here; otherwise AdminCreateUser would fail with AliasExistsException
+            // before we ever got a chance to retire the disposable shadow account.
+            ForceAliasCreation: true,
+            // This account is backend-created purely as the durable owner for app data; sending a
+            // welcome/reset email would incorrectly suggest the user should sign in with a password
+            // we never intend to expose.
+            MessageAction: 'SUPPRESS',
+        }));
+
+        await cognito.send(new AdminSetUserPasswordCommand({
+            UserPoolId: getUserPoolId(),
+            Username: requestedUsername,
+            Password: generateClaimedAccountPassword(),
+            Permanent: true,
+        }));
+    }
+    catch (error) {
+        console.error('[link-federated-account] claimNativeUsername failed to create native user', error);
+        return {success: false, reason: 'error'};
+    }
+
+    try {
+        await deleteFederatedShadowUser(federatedUsername);
+    }
+    catch (error) {
+        console.error('[link-federated-account] claimNativeUsername failed to delete federated shadow user', error);
+        try {
+            await deleteNativeClaimTarget(requestedUsername);
+        }
+        catch (cleanupError) {
+            console.error('[link-federated-account] claimNativeUsername cleanup failed after shadow-delete error', cleanupError);
+        }
+        return {success: false, reason: 'error'};
+    }
+
+    try {
+        await linkProvider(requestedUsername, federatedUser.providerName, federatedUser.providerUserId);
+    }
+    catch (error) {
+        console.error('[link-federated-account] claimNativeUsername AdminLinkProviderForUser failed', error);
+        try {
+            await deleteNativeClaimTarget(requestedUsername);
+        }
+        catch (cleanupError) {
+            console.error('[link-federated-account] claimNativeUsername cleanup failed after link error', cleanupError);
+        }
+        return {success: false, reason: 'error'};
+    }
+
+    try {
+        const linkToken = await issueLinkToken(requestedUsername);
+        return {success: true, nativeUsername: requestedUsername, linkToken};
+    }
+    catch (error) {
+        console.error('[link-federated-account] claimNativeUsername issueLinkToken failed', error);
+        return {success: true, nativeUsername: requestedUsername};
+    }
 }
 
 async function handleLinkFederatedAccount(event: AppSyncEvent): Promise<LinkResult> {
@@ -233,7 +391,7 @@ async function handleLinkFederatedAccount(event: AppSyncEvent): Promise<LinkResu
         return {success: false, reason: 'no_candidate'};
     }
 
-    const nativeUser = await findNativeUserByEmail(email);
+    const nativeUser = await findNativeUserByEmail(email, federatedUsername);
     const nativeUsername = nativeUser?.Username;
     if (!nativeUsername) {
         return {success: false, reason: 'no_candidate'};
@@ -402,6 +560,8 @@ export const handler = async (event: AppSyncEvent) => {
             return handleFindLinkCandidate(event);
         case 'linkFederatedAccount':
             return handleLinkFederatedAccount(event);
+        case 'claimNativeUsername':
+            return handleClaimNativeUsername(event);
         case 'abandonFederatedSignup':
             return handleAbandonFederatedSignup(event);
         case 'beginConnectProvider':

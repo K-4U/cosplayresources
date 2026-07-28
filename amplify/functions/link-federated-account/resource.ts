@@ -16,8 +16,10 @@ export const linkFederatedAccount = defineModule({
                 actions: [
                     'cognito-idp:ListUsers',
                     'cognito-idp:AdminGetUser',
+                    'cognito-idp:AdminCreateUser',
                     'cognito-idp:AdminInitiateAuth',
                     'cognito-idp:AdminLinkProviderForUser',
+                    'cognito-idp:AdminSetUserPassword',
                     'cognito-idp:AdminDeleteUser',
                     'cognito-idp:AdminUpdateUserAttributes',
                 ],
