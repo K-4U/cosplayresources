@@ -622,7 +622,20 @@
       "deleteTagFailed": "Tag verwijderen mislukt",
       "deleteCategoryFailed": "Categorie verwijderen mislukt",
       "noTags": "Nog geen tags.",
-      "noCategories": "Nog geen categorieën."
+      "noCategories": "Nog geen categorieën.",
+      "noTagsInCategory": "Nog geen tags in deze categorie.",
+      "searchTags": "Zoek tags",
+      "editTag": "Tag bewerken",
+      "editCategory": "Categorie bewerken",
+      "moveToCategory": "Verplaatsen naar categorie",
+      "moveUp": "Omhoog verplaatsen",
+      "moveDown": "Omlaag verplaatsen",
+      "dragToReorder": "Sleep om te herordenen",
+      "categoryDeleteBlocked": "Deze categorie bevat nog tags. Verplaats of verwijder deze eerst.",
+      "tagMoved": "Tag verplaatst",
+      "tagMoveFailed": "Tag verplaatsen mislukt",
+      "categoryReordered": "Categorievolgorde bijgewerkt",
+      "categoryReorderFailed": "Categorievolgorde bijwerken mislukt"
     },
     "tags": {
       "title": "Tagbeheer",
@@ -630,18 +643,13 @@
     },
     "tipTags": {
       "title": "Tip-tags",
-      "description": "Beheer tags die worden gebruikt voor het categoriseren van tips & trucs.",
+      "description": "Beheer tags en categorieën die worden gebruikt voor het categoriseren van tips & trucs.",
       "breadcrumb": "Tip-tags"
     },
-    "tipTagCategories": {
-      "title": "Tip-tagcategorieën",
-      "description": "Beheer categorieën die worden gebruikt om tip-tags te groeperen.",
-      "breadcrumb": "Tip-tagcategorieën"
-    },
-    "storeTagCategories": {
-      "title": "Winkeltagcategorieën",
-      "description": "Beheer categorieën die worden gebruikt om winkeltags te groeperen.",
-      "breadcrumb": "Winkeltagcategorieën"
+    "storeTags": {
+      "title": "Winkeltags",
+      "description": "Beheer tags en categorieën die worden gebruikt voor het categoriseren van winkels.",
+      "breadcrumb": "Winkeltags"
     },
     "materials": {
       "title": "Materiaalkoppelingen",

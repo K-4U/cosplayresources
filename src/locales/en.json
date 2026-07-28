@@ -629,7 +629,20 @@
       "deleteTagFailed": "Failed to delete tag",
       "deleteCategoryFailed": "Failed to delete category",
       "noTags": "No tags yet.",
-      "noCategories": "No categories yet."
+      "noCategories": "No categories yet.",
+      "noTagsInCategory": "No tags in this category yet.",
+      "searchTags": "Search tags",
+      "editTag": "Edit tag",
+      "editCategory": "Edit category",
+      "moveToCategory": "Move to category",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "dragToReorder": "Drag to reorder",
+      "categoryDeleteBlocked": "This category still has tags. Move or delete them first.",
+      "tagMoved": "Tag moved",
+      "tagMoveFailed": "Failed to move tag",
+      "categoryReordered": "Category order updated",
+      "categoryReorderFailed": "Failed to update category order"
     },
     "tags": {
       "title": "Tag Management",
@@ -637,18 +650,13 @@
     },
     "tipTags": {
       "title": "Tip Tags",
-      "description": "Manage tags used for categorizing tips & tricks.",
+      "description": "Manage tags and categories used for categorizing tips & tricks.",
       "breadcrumb": "Tip Tags"
     },
-    "tipTagCategories": {
-      "title": "Tip Tag Categories",
-      "description": "Manage categories used to group tip tags.",
-      "breadcrumb": "Tip Tag Categories"
-    },
-    "storeTagCategories": {
-      "title": "Store Tag Categories",
-      "description": "Manage categories used to group store tags.",
-      "breadcrumb": "Store Tag Categories"
+    "storeTags": {
+      "title": "Store Tags",
+      "description": "Manage tags and categories used for categorizing stores.",
+      "breadcrumb": "Store Tags"
     },
     "materials": {
       "title": "Material Mappings",

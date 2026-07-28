@@ -9,6 +9,7 @@ import {useRouter} from 'vue-router'
 import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
 import {createUsernameSchema, getDefaultAvatarUrl, suggestUsernameFromAttributes} from '@/modules/users/constants/signup'
+import {reauthenticateAsLinkedAccount} from '@/modules/users/composables/useAccountLinking'
 import {useUsernameAvailability} from '@/modules/users/composables/useUsernameAvailability'
 import {useAuth} from '@/modules/users/composables/useAuth'
 
@@ -177,7 +178,51 @@ export function useCompleteProfileFlow() {
     submitError.value = ''
 
     try {
-      const [{userId}, {identityId}] = await Promise.all([getCurrentUser(), fetchAuthSession()])
+      const claimedUsername = values.username.trim()
+      let currentUser = await getCurrentUser()
+
+      // After claimNativeUsername succeeds once, retries/reloads are already authenticated as the
+      // newly created native account (same username, still no Profile yet). Skip re-claiming in
+      // that case so a later avatar/Profile.create failure remains retryable.
+      if (currentUser.username !== claimedUsername) {
+        const {data: claimResult} = await authClient.mutations.claimNativeUsername(
+          {username: claimedUsername},
+          {authMode: 'userPool'},
+        )
+
+        if (!claimResult?.success) {
+          if (claimResult?.reason === 'username_taken') {
+            step.value = 1
+            submitError.value = t('auth.signupWizard.usernameTaken')
+            setFieldError('username', submitError.value)
+          } else {
+            submitError.value = t('auth.completeProfile.submitError')
+          }
+
+          toast.error(submitError.value)
+          return
+        }
+
+        if (!claimResult.nativeUsername || !claimResult.linkToken) {
+          submitError.value = t('auth.completeProfile.submitError')
+          toast.error(submitError.value)
+          await router.replace('/login')
+          return
+        }
+
+        const reauthenticated = await reauthenticateAsLinkedAccount(claimResult.nativeUsername, claimResult.linkToken)
+        if (!reauthenticated) {
+          submitError.value = t('auth.completeProfile.submitError')
+          toast.error(submitError.value)
+          await router.replace('/login')
+          return
+        }
+
+        currentUser = await getCurrentUser()
+      }
+
+      const {userId} = currentUser
+      const {identityId} = await fetchAuthSession()
       if (!identityId) throw new Error('Missing identityId for upload path')
 
       let profilePicPath = ''
@@ -221,7 +266,7 @@ export function useCompleteProfileFlow() {
 
       await authClient.models.Profile.create({
         userId,
-        username: values.username.trim(),
+        username: claimedUsername,
         nickname: values.nickname.trim(),
         pronouns: values.pronouns,
         profilePic: profilePicPath,

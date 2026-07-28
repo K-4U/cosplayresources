@@ -115,9 +115,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/admin/stores/tag-categories': RouteRecordInfo<
-      '/admin/stores/tag-categories',
-      '/admin/stores/tag-categories',
+    '/admin/stores/tags': RouteRecordInfo<
+      '/admin/stores/tags',
+      '/admin/stores/tags',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -132,20 +132,6 @@ declare module 'vue-router/auto-routes' {
     '/admin/tips/materials': RouteRecordInfo<
       '/admin/tips/materials',
       '/admin/tips/materials',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/admin/tips/tag-categories': RouteRecordInfo<
-      '/admin/tips/tag-categories',
-      '/admin/tips/tag-categories',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/admin/tips/tags': RouteRecordInfo<
-      '/admin/tips/tags',
-      '/admin/tips/tags',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -347,9 +333,9 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
-    'src/modules/stores/admin/tag-categories.vue': {
+    'src/modules/stores/admin/tags.vue': {
       routes:
-        | '/admin/stores/tag-categories'
+        | '/admin/stores/tags'
       views:
         | never
     }
@@ -362,18 +348,6 @@ declare module 'vue-router/auto-routes' {
     'src/modules/tips/admin/materials.vue': {
       routes:
         | '/admin/tips/materials'
-      views:
-        | never
-    }
-    'src/modules/tips/admin/tag-categories.vue': {
-      routes:
-        | '/admin/tips/tag-categories'
-      views:
-        | never
-    }
-    'src/modules/tips/admin/tags.vue': {
-      routes:
-        | '/admin/tips/tags'
       views:
         | never
     }

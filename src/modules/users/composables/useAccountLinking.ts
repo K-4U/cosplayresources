@@ -30,7 +30,7 @@ export interface LinkCandidate {
 // signOut() detects the current session came from signInWithRedirect and unconditionally
 // redirects the browser to the Hosted UI's logout endpoint and back, tearing down this whole
 // in-page flow before it can finish.
-async function reauthenticateAsLinkedAccount(nativeUsername: string, linkToken: string): Promise<boolean> {
+export async function reauthenticateAsLinkedAccount(nativeUsername: string, linkToken: string): Promise<boolean> {
   try {
     await clearLocalAuthState()
     const {nextStep} = await signIn({
