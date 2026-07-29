@@ -449,6 +449,8 @@
       "welcomeAlert": "Welkom aan boord! Log in om aan de slag te gaan.",
       "usernameOrEmail": "Gebruikersnaam of e-mailadres",
       "password": "Wachtwoord",
+      "forgotPasswordLink": "Wachtwoord vergeten?",
+      "resetSuccessAlert": "Je wachtwoord is bijgewerkt. Log in met je nieuwe wachtwoord.",
       "signIn": "Inloggen",
       "noAccount": "Nieuw hier?",
       "signUpLink": "Account aanmaken",
@@ -458,6 +460,39 @@
         "facebook": "Ga verder met Facebook",
         "sign_in_with_apple": "Ga verder met Apple",
         "login_with_amazon": "Ga verder met Amazon"
+      }
+    },
+    "forgotPassword": {
+      "title": "Stel je wachtwoord opnieuw in",
+      "subtitle": "We helpen je weer toegang te krijgen tot je account.",
+      "backToLogin": "Terug naar inloggen",
+      "backToChoice": "Kies een andere optie",
+      "choice": {
+        "requestTitle": "Vraag een wachtwoordreset aan",
+        "requestHint": "We sturen je een resetcode per e-mail",
+        "confirmTitle": "Ik heb een resetcode",
+        "confirmHint": "Voer je code in en kies een nieuw wachtwoord"
+      },
+      "columnA": {
+        "title": "Vraag een wachtwoordreset aan",
+        "emailLabel": "E-mailadres",
+        "submit": "Verstuur resetcode",
+        "successMessage": "Als er een account bestaat voor dat e-mailadres, hebben we een resetcode verstuurd.",
+        "errorGeneric": "Er is iets misgegaan. Probeer het a.u.b. opnieuw.",
+        "errorRateLimited": "Je hebt te kort geleden al een reset aangevraagd. Wacht even en probeer het opnieuw.",
+        "continueToConfirm": "Voer mijn code nu in"
+      },
+      "columnB": {
+        "title": "Voer je resetcode in",
+        "subtitle": "Voer je e-mailadres, de ontvangen code en een nieuw wachtwoord in.",
+        "emailLabel": "E-mailadres",
+        "emailStepTitle": "Voer je e-mailadres opnieuw in",
+        "codeStepTitle": "Voer de 6-cijferige code in",
+        "passwordStepTitle": "Kies een nieuw wachtwoord",
+        "codeInvalid": "Die code is ongeldig of verlopen. Vraag een nieuwe aan.",
+        "errorGeneric": "Er is iets misgegaan. Probeer het a.u.b. opnieuw.",
+        "codeSent": "Er is een nieuwe code verstuurd.",
+        "submit": "Wachtwoord opnieuw instellen"
       }
     },
     "socialLogin": {
@@ -535,7 +570,7 @@
       "invalidEmail": "Voer een geldig e-mailadres in",
       "passwordLabel": "Wachtwoord",
       "confirmPasswordLabel": "Wachtwoord bevestigen",
-      "passwordMismatch": "Wachtwoorden komen ikke overeen",
+      "passwordMismatch": "Wachtwoorden komen niet overeen",
       "createAccount": "Account aanmaken",
       "verifyAndContinue": "Verifiëren & doorgaan",
       "verificationCodeLabel": "Verificatiecode",
@@ -810,9 +845,9 @@
       "connected": "Gekoppeld",
       "notConnected": "Niet gekoppeld",
       "connect": "Koppelen",
+      "managePassword": "Beheren",
       "connectMethodAria": "{method} koppelen",
       "statusAriaLabel": "Status van {method}: {status}",
-      "passwordManageComingSoon": "Wachtwoord-inloggen beheren is hier nog niet beschikbaar.",
       "connectError": "We konden het koppelen van je account niet starten. Probeer het opnieuw.",
       "connectSuccess": "Je account is nu gekoppeld.",
       "methods": {
@@ -820,6 +855,21 @@
         "google": "Google",
         "facebook": "Facebook"
       }
+    },
+    "password": {
+      "breadcrumb": "Wachtwoord",
+      "loading": "Je accountgegevens worden geladen…",
+      "titleChange": "Wachtwoord wijzigen",
+      "titleSet": "Wachtwoord instellen",
+      "descriptionChange": "Voer je huidige wachtwoord in om een nieuw wachtwoord in te stellen.",
+      "descriptionSet": "Je account logt nu alleen in via Google of Facebook. Stel ook een wachtwoord in om inloggen met e-mail en wachtwoord te gebruiken.",
+      "currentPasswordLabel": "Huidig wachtwoord",
+      "submitChange": "Wachtwoord bijwerken",
+      "submitSet": "Wachtwoord instellen",
+      "cancel": "Terug naar voorkeuren",
+      "errorWrongCurrent": "Huidig wachtwoord is onjuist.",
+      "errorGeneric": "Er is iets misgegaan. Probeer het a.u.b. opnieuw.",
+      "successMessage": "Je wachtwoord is bijgewerkt."
     },
     "tipCreation": "Tips & Trucs",
     "tipWizardLabel": "Creatiehandleiding (Wizard)",

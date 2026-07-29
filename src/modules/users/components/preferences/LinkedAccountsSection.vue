@@ -2,6 +2,7 @@
 <script lang="ts" setup>
 import {computed, ref, useId} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {useRouter} from 'vue-router'
 import SectionCard from '@/components/layout/SectionCard.vue'
 import {useAccountLinking} from '@/modules/users/composables/useAccountLinking'
 import {useAuth} from '@/modules/users/composables/useAuth'
@@ -22,8 +23,9 @@ interface LinkedMethodRow {
 }
 
 const {t} = useI18n()
+const router = useRouter()
 const toast = useToastStore()
-const {user, loading, signInWithGoogle, signInWithFacebook} = useAuth()
+const {user, hasPassword, loading, signInWithGoogle, signInWithFacebook} = useAuth()
 const {beginConnectProvider} = useAccountLinking()
 
 const idBase = `linked-accounts-${useId().replace(/:/g, '')}`
@@ -36,7 +38,6 @@ const linkedProviderNames = computed(() => new Set(
         .map(value => value.toLowerCase()),
 ))
 
-const hasPassword = computed(() => Boolean(user.value?.passwordSetAt))
 const hasGoogle = computed(() => linkedProviderNames.value.has('google'))
 const hasFacebook = computed(() => linkedProviderNames.value.has('facebook'))
 
@@ -46,10 +47,8 @@ function getStatusLabel(connected: boolean) {
       : t('preferences.linkedAccounts.notConnected')
 }
 
-// Password sign-in has no "connect" action of its own here (it's set up during signup / the
-// complete-profile wizard) -- this row only ever shows a "coming soon" management tooltip.
 function getTooltip(key: LinkedMethodKey) {
-  return key === 'password' ? t('preferences.linkedAccounts.passwordManageComingSoon') : ''
+  return ''
 }
 
 const methods = computed<LinkedMethodRow[]>(() => ([
@@ -61,18 +60,20 @@ const methods = computed<LinkedMethodRow[]>(() => ([
   label: t(`preferences.linkedAccounts.methods.${key}`),
   icon,
   connected,
-  // There's no working "disconnect" flow, so once a method is connected we just show its status
-  // -- only unconnected social providers get a (functional) Connect button. Password never gets
-  // an action here.
-  showAction: key !== 'password' && !connected,
-  actionLabel: t('preferences.linkedAccounts.connect'),
-  actionAriaLabel: t('preferences.linkedAccounts.connectMethodAria', {method: t(`preferences.linkedAccounts.methods.${key}`)}),
-  actionDisabled: actionLoading.value !== null && actionLoading.value !== key,
+  showAction: key === 'password' || !connected,
+  actionLabel: key === 'password'
+      ? t('preferences.linkedAccounts.managePassword')
+      : t('preferences.linkedAccounts.connect'),
+  actionAriaLabel: key === 'password'
+      ? `${t('preferences.linkedAccounts.managePassword')} ${t(`preferences.linkedAccounts.methods.${key}`)}`
+      : t('preferences.linkedAccounts.connectMethodAria', {method: t(`preferences.linkedAccounts.methods.${key}`)}),
+  actionDisabled: key === 'password' ? false : actionLoading.value !== null && actionLoading.value !== key,
   tooltip: getTooltip(key),
 })))
 
 async function connectMethod(key: LinkedMethodKey) {
   if (key === 'password') {
+    await router.push('/preferences/password')
     return
   }
 

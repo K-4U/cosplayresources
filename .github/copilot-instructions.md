@@ -17,6 +17,8 @@ npm install        # Install dependencies
 npm run dev        # Start Vite dev server (Don't ever run this)
 npm run build      # Type-check + build (vue-tsc -b && vite build)
 npx ampx sandbox   # Deploy backend sandbox (separate terminal) (Don't ever run this)
+just check-amplify # Type-check amplify/ backend only
+just check         # Type-check frontend + backend
 ```
 
 ## Rules
@@ -29,6 +31,7 @@ npx ampx sandbox   # Deploy backend sandbox (separate terminal) (Don't ever run 
   state
 - **Never use Amplify CLI v1** commands (`amplify push`, `amplify add`, `aws-exports.js`) — Gen 2 is code-first only
 - **Never use `npx amplify sandbox`** — the correct command is `npx ampx sandbox`
+- **Prefer `just` recipes** for repo checks/tasks when available — use `just check-amplify` for backend type-checks
 - **Vuetify 4 layout**: use `v-container` / `v-row` / `v-col` with breakpoint props — no Vuetify 2/3 props
 - **Always unsubscribe** from `observeQuery()` subscriptions in `onBeforeUnmount`
 - **Always extract UI into components** — any block >~20 lines or used more than once must be a component

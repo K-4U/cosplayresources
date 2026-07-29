@@ -25,6 +25,7 @@ const identifierField = ref<{ focus?: () => void } | null>(null);
 const socialLoading = ref<'google' | 'facebook' | null>(null);
 const socialError = ref('');
 const isWelcome = route.query.welcome === '1';
+const isReset = route.query.reset === '1';
 const appTitleParts = computed(() => {
   const [primary, ...rest] = t('common.appTitle').split(' ')
   return {primary, rest: rest.join(' ')}
@@ -96,6 +97,17 @@ onBeforeUnmount(() => {
             {{ t('auth.login.welcomeAlert') }}
           </v-alert>
 
+          <v-alert
+              v-if="isReset"
+              class="mb-5"
+              icon="mdi:check-circle-outline"
+              rounded="xl"
+              type="success"
+              variant="tonal"
+          >
+            {{ t('auth.login.resetSuccessAlert') }}
+          </v-alert>
+
           <SocialLoginButtons
               :google-loading="socialLoading === 'google'"
               :facebook-loading="socialLoading === 'facebook'"
@@ -122,12 +134,21 @@ onBeforeUnmount(() => {
                 :label="t('auth.login.password')"
                 :type="showPassword ? 'text' : 'password'"
                 autocomplete="current-password"
-                class="mb-5"
+                class="mb-2"
                 prepend-inner-icon="mdi:lock-outline"
                 rounded="xl"
                 variant="outlined"
                 @click:append-inner="showPassword = !showPassword"
             />
+
+            <div class="d-flex justify-end mb-5">
+              <router-link
+                  class="text-primary font-weight-bold text-decoration-none text-body-medium"
+                  to="/forgot-password"
+              >
+                {{ t('auth.login.forgotPasswordLink') }}
+              </router-link>
+            </div>
 
             <v-btn
                 :disabled="!identifier.trim() || !password"

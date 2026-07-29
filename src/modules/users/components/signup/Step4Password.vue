@@ -2,10 +2,13 @@
 import {computed, onMounted, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   password: string;
   confirmPassword: string;
-}>();
+  hideHeader?: boolean;
+}>(), {
+  hideHeader: false,
+});
 
 const emit = defineEmits<{
   'update:password': [value: string];
@@ -116,7 +119,7 @@ watch(() => props.password, (val) => {
 
 <template>
   <div>
-    <div class="mb-6 text-center">
+    <div v-if="!hideHeader" class="mb-6 text-center">
       <v-icon class="mb-4" color="primary" icon="mdi:lock-outline" size="56"/>
       <div class="text-headline-small font-weight-bold">{{ t('auth.signup.step4Title') }}</div>
       <div class="text-body-medium text-medium-emphasis mt-1">{{ t('auth.signup.step4Subtitle') }}</div>

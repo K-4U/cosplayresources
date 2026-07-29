@@ -1,4 +1,4 @@
-import {ref} from 'vue'
+import {computed, ref} from 'vue'
 import {fetchAuthSession, fetchUserAttributes, getCurrentUser, signInWithRedirect} from 'aws-amplify/auth'
 import {Hub} from 'aws-amplify/utils'
 import type {Schema} from '@amplify/data/resource'
@@ -58,6 +58,7 @@ let hubListenerRegistered = false
 
 export function useAuth() {
   const client = useData()
+  const hasPassword = computed(() => Boolean(user.value?.passwordSetAt))
 
   // `allowWhileSignedIn` bypasses Amplify's assertUserNotAuthenticated() guard (which otherwise
   // throws "There is already a signed in user.") by setting an OAuth `prompt` param -- needed
@@ -136,6 +137,7 @@ export function useAuth() {
 
   return {
     user,
+    hasPassword,
     profile,
     isAdmin,
     isModerator,

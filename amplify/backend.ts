@@ -19,6 +19,8 @@ import {setUserGroup} from './functions/set-user-group/resource';
 import {logAuditEvent} from './functions/log-audit-event/resource';
 import {checkAvailability} from './functions/check-availability/resource';
 import {linkFederatedAccount} from './functions/link-federated-account/resource';
+import {notifyPasswordChanged} from './functions/notify-password-changed/resource';
+import {setInitialPassword} from './functions/set-initial-password/resource';
 import {CustomCdn} from './custom/cdn';
 import {configureDataSeeding} from './custom-seed/resource';
 
@@ -36,7 +38,7 @@ class LambdaLogRetention implements IAspect {
     }
 }
 
-const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, linkFederatedAccount];
+const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, linkFederatedAccount, setInitialPassword, notifyPasswordChanged];
 
 // Populate the global registry so getModule() works in postInit callbacks and elsewhere.
 registerModules(modules);

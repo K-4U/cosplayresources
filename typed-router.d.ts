@@ -38,6 +38,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '//forgot-password': RouteRecordInfo<
+      '//forgot-password',
+      '/forgot-password',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '//login': RouteRecordInfo<
       '//login',
       '/login',
@@ -178,6 +185,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/preferences/password': RouteRecordInfo<
+      '/preferences/password',
+      '/preferences/password',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/profile/[username]/': RouteRecordInfo<
       '/profile/[username]/',
       '/profile/:username',
@@ -264,6 +278,12 @@ declare module 'vue-router/auto-routes' {
     'src/modules/users/views/auth/complete-profile.vue': {
       routes:
         | '//complete-profile'
+      views:
+        | never
+    }
+    'src/modules/users/views/auth/forgot-password.vue': {
+      routes:
+        | '//forgot-password'
       views:
         | never
     }
@@ -384,6 +404,12 @@ declare module 'vue-router/auto-routes' {
     'src/modules/users/views/preferences/index.vue': {
       routes:
         | '/preferences/'
+      views:
+        | never
+    }
+    'src/modules/users/views/preferences/password.vue': {
+      routes:
+        | '/preferences/password'
       views:
         | never
     }

@@ -452,6 +452,8 @@
       "welcomeAlert": "Welcome aboard! Sign in to get started.",
       "usernameOrEmail": "Username or email",
       "password": "Password",
+      "forgotPasswordLink": "Forgot password?",
+      "resetSuccessAlert": "Your password has been updated. Sign in with your new password.",
       "signIn": "Sign in",
       "noAccount": "New here?",
       "signUpLink": "Create an account",
@@ -461,6 +463,39 @@
         "facebook": "Continue with Facebook",
         "sign_in_with_apple": "Continue with Apple",
         "login_with_amazon": "Continue with Amazon"
+      }
+    },
+    "forgotPassword": {
+      "title": "Reset your password",
+      "subtitle": "We'll help you get back into your account.",
+      "backToLogin": "Back to login",
+      "backToChoice": "Choose a different option",
+      "choice": {
+        "requestTitle": "Request a password reset",
+        "requestHint": "We'll email you a reset code",
+        "confirmTitle": "I have a password reset code",
+        "confirmHint": "Enter your code and choose a new password"
+      },
+      "columnA": {
+        "title": "Request a password reset",
+        "emailLabel": "Email address",
+        "submit": "Send reset code",
+        "successMessage": "If an account exists for that email, we've sent a reset code.",
+        "errorGeneric": "Something went wrong. Please try again.",
+        "errorRateLimited": "You requested a reset too recently. Please wait a moment and try again.",
+        "continueToConfirm": "Enter my code now"
+      },
+      "columnB": {
+        "title": "Enter your reset code",
+        "subtitle": "Enter your email, the code we sent you, and choose a new password.",
+        "emailLabel": "Email address",
+        "emailStepTitle": "Please enter your email address again",
+        "codeStepTitle": "Please enter the 6 digit code",
+        "passwordStepTitle": "Enter a new password",
+        "codeInvalid": "That code is invalid or has expired. Request a new one.",
+        "errorGeneric": "Something went wrong. Please try again.",
+        "codeSent": "A new code has been sent.",
+        "submit": "Reset password"
       }
     },
     "socialLogin": {
@@ -846,9 +881,9 @@
       "connected": "Connected",
       "notConnected": "Not connected",
       "connect": "Connect",
+      "managePassword": "Manage",
       "connectMethodAria": "Connect {method}",
       "statusAriaLabel": "{method} status: {status}",
-      "passwordManageComingSoon": "Password sign-in management is not available here yet.",
       "connectError": "We couldn't start account linking. Please try again.",
       "connectSuccess": "Your account is now connected.",
       "methods": {
@@ -856,6 +891,21 @@
         "google": "Google",
         "facebook": "Facebook"
       }
+    },
+    "password": {
+      "breadcrumb": "Password",
+      "loading": "Loading your account details…",
+      "titleChange": "Change password",
+      "titleSet": "Set password",
+      "descriptionChange": "Enter your current password to set a new one.",
+      "descriptionSet": "Your account currently signs in only via Google or Facebook. Set a password to also enable email + password sign-in.",
+      "currentPasswordLabel": "Current password",
+      "submitChange": "Update password",
+      "submitSet": "Set password",
+      "cancel": "Back to preferences",
+      "errorWrongCurrent": "Current password is incorrect.",
+      "errorGeneric": "Something went wrong. Please try again.",
+      "successMessage": "Your password has been updated."
     },
     "tipCreation": "Tips & Tricks",
     "tipWizardLabel": "Creation wizard",

@@ -4,6 +4,8 @@ import {checkAvailability} from '../functions/check-availability/resource';
 import {fetchUrlMetadataFn} from '../functions/fetch-url-metadata/resource';
 import {linkFederatedAccount} from '../functions/link-federated-account/resource';
 import {logAuditEvent} from '../functions/log-audit-event/resource';
+import {notifyPasswordChanged} from '../functions/notify-password-changed/resource';
+import {setInitialPassword} from '../functions/set-initial-password/resource';
 import {setUserGroup} from '../functions/set-user-group/resource';
 import {storeScreenshotFn} from '../functions/store-screenshot/fn';
 
@@ -286,6 +288,23 @@ const schema = a.schema({
         linkToken: a.string(),
       }))
       .handler(a.handler.function(linkFederatedAccount.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  setInitialPassword: a.mutation()
+      .arguments({newPassword: a.string().required()})
+      .returns(a.customType({
+        success: a.boolean().required(),
+        reason: a.string(),
+      }))
+      .handler(a.handler.function(setInitialPassword.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  notifyPasswordChanged: a.mutation()
+      .arguments({context: a.string()})
+      .returns(a.customType({
+        success: a.boolean().required(),
+      }))
+      .handler(a.handler.function(notifyPasswordChanged.getResource()))
       .authorization(allow => [allow.authenticated()]),
 
   // First-time federated sign-ins that have no existing native account to link to still need a

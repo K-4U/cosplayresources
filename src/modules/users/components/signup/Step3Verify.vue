@@ -1,13 +1,16 @@
 <script lang="ts" setup>
 import {useI18n} from 'vue-i18n';
 
-defineProps<{
+withDefaults(defineProps<{
   verificationCode: string;
   email: string;
   resendCooldown: number;
   isResendEnabled: boolean;
   resendLoading: boolean;
-}>();
+  hideHeader?: boolean;
+}>(), {
+  hideHeader: false,
+});
 
 const emit = defineEmits<{
   'update:verificationCode': [value: string];
@@ -28,7 +31,7 @@ function onOtpFinish() {
 
 <template>
   <div>
-    <div class="mb-6 text-center">
+    <div v-if="!hideHeader" class="mb-6 text-center">
       <v-icon class="mb-4" color="primary" icon="mdi:shield-key-outline" size="56"/>
       <div class="text-headline-small font-weight-bold">{{ t('auth.signup.step3Title') }}</div>
       <div class="text-body-medium text-medium-emphasis mt-1">{{

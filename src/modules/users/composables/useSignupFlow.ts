@@ -22,6 +22,7 @@ import type {AppLanguage, NavLayout} from '@/stores/settings';
 import {useToastStore} from '@/stores/toast';
 import {usePendingVerificationStore} from '@/stores/pendingVerification';
 import {getDefaultAvatarUrl} from '@/modules/users/constants/signup';
+import {useResendCooldown} from '@/modules/users/composables/useResendCooldown';
 import {useUsernameAvailability} from '@/modules/users/composables/useUsernameAvailability';
 
 /** Only username + email — no passwords ever touch storage */
@@ -88,27 +89,7 @@ export function useSignupFlow() {
         return pronouns.value ? getDefaultAvatarUrl(pronouns.value) : '/avatars/other.svg';
     });
 
-    // Resend code countdown
-    const resendCooldown = ref(0);
-    const isResendEnabled = computed(() => resendCooldown.value === 0);
-    let countdownInterval: ReturnType<typeof setInterval> | null = null;
-
-    function startResendCountdown(immediate: boolean) {
-        if (countdownInterval) clearInterval(countdownInterval);
-        if (immediate) {
-            resendCooldown.value = 0;
-            return;
-        }
-        resendCooldown.value = 60;
-        countdownInterval = setInterval(() => {
-            resendCooldown.value -= 1;
-            if (resendCooldown.value <= 0) {
-                resendCooldown.value = 0;
-                clearInterval(countdownInterval!);
-                countdownInterval = null;
-            }
-        }, 1000);
-    }
+    const {resendCooldown, isResendEnabled, startResendCountdown} = useResendCooldown();
 
     // Step order: 1=username+email+captcha, 2=password->signUp, 3=verify->signIn, 4=identity, 5=avatar
     const canProceedCurrent = computed(() => {
@@ -394,7 +375,6 @@ export function useSignupFlow() {
 
     onBeforeUnmount(() => {
         if (emailCheckTimer) clearTimeout(emailCheckTimer);
-        if (countdownInterval) clearInterval(countdownInterval);
     });
 
     return {
