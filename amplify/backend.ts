@@ -5,6 +5,7 @@ import {LogRetention, RetentionDays} from 'aws-cdk-lib/aws-logs';
 import type {IConstruct} from 'constructs';
 import {type AmplifyModule, getModule, registerModules} from './AmplifyModule';
 import {auth} from './auth/resource';
+import {customMessage} from './auth/custom-message/resource';
 import {data} from './data/resource';
 import {storage} from './storage/resource';
 import {postAuthentication} from './auth/post-authentication/resource';
@@ -38,7 +39,7 @@ class LambdaLogRetention implements IAspect {
     }
 }
 
-const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, linkFederatedAccount, setInitialPassword, notifyPasswordChanged];
+const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, customMessage, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, linkFederatedAccount, setInitialPassword, notifyPasswordChanged];
 
 // Populate the global registry so getModule() works in postInit callbacks and elsewhere.
 registerModules(modules);

@@ -8,13 +8,14 @@ definePage({
 
 import {nextTick, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {useRouter} from 'vue-router'
+import {useRoute, useRouter} from 'vue-router'
 import ConfirmResetForm from '@/modules/users/components/auth/ConfirmResetForm.vue'
 import RequestResetForm from '@/modules/users/components/auth/RequestResetForm.vue'
 import {useForgotPasswordFlow} from '@/modules/users/composables/useForgotPasswordFlow'
 
 const {t} = useI18n()
 const router = useRouter()
+const route = useRoute()
 const {
   mode,
   email,
@@ -74,7 +75,27 @@ async function handleBackToChoice() {
 
 onMounted(async () => {
   await nextTick()
-  choiceHeadingRef.value?.focus()
+  const codeFromQuery = Array.isArray(route.query.code) ? route.query.code[0] : route.query.code
+  const emailFromQuery = Array.isArray(route.query.email) ? route.query.email[0] : route.query.email
+  const sanitizedCode = typeof codeFromQuery === 'string'
+    ? codeFromQuery.replace(/\D/g, '').slice(0, 6)
+    : ''
+  const normalizedEmail = typeof emailFromQuery === 'string'
+    ? emailFromQuery.trim()
+    : ''
+
+  if (normalizedEmail) {
+    confirmEmail.value = normalizedEmail
+    email.value = normalizedEmail
+  }
+  if (sanitizedCode) verificationCode.value = sanitizedCode
+
+  if (route.query.mode === 'confirm' || sanitizedCode.length === 6) {
+    goToConfirm()
+    // ConfirmResetForm handles its own focus on mount
+  } else {
+    choiceHeadingRef.value?.focus()
+  }
 })
 </script>
 

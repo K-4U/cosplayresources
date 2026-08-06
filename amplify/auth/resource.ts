@@ -1,4 +1,5 @@
 import {defineAuth, secret} from '@aws-amplify/backend';
+import {Stack} from 'aws-cdk-lib';
 import {defineModule} from '../AmplifyModule';
 import {allGroups} from './groups';
 import {postAuthentication} from './post-authentication/resource';
@@ -7,6 +8,7 @@ import {preSignUp} from './pre-signup/resource';
 import {defineAuthChallenge} from './define-auth-challenge/resource';
 import {createAuthChallenge} from './create-auth-challenge/resource';
 import {verifyAuthChallengeResponse} from './verify-auth-challenge-response/resource';
+import {customMessage} from './custom-message/resource';
 
 export {allGroups};
 
@@ -85,6 +87,7 @@ export const auth = defineModule({
       defineAuthChallenge: defineAuthChallenge.resource,
       createAuthChallenge: createAuthChallenge.resource,
       verifyAuthChallengeResponse: verifyAuthChallengeResponse.resource,
+      customMessage: customMessage.resource,
     },
   }),
 
@@ -120,12 +123,12 @@ export const auth = defineModule({
       'ALLOW_CUSTOM_AUTH',
     ];
 
-    /*// Use SES for transactional emails (verification codes, password reset, etc.)
+    // Use SES for transactional emails (verification codes, password reset, etc.)
     const accountId = Stack.of(backend.auth.resources.userPool).account;
     cfnUserPool.emailConfiguration = {
       emailSendingAccount: 'DEVELOPER',
       sourceArn: `arn:aws:ses:eu-central-1:${accountId}:identity/no-reply@cosplayresources.nl`,
-      from: 'Koen van CosplayResources.nl <no-reply@cosplayresources.nl>',
-    };*/
+      from: 'CosplayResources.nl <no-reply@cosplayresources.nl>',
+    };
   },
 });
