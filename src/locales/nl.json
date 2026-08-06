@@ -447,6 +447,7 @@
       "subtitle": "Log in op je account",
       "welcomeSubtitle": "Je account is klaar 🎉",
       "welcomeAlert": "Welkom aan boord! Log in om aan de slag te gaan.",
+      "nonProdWarning": "Niet-productieomgeving",
       "usernameOrEmail": "Gebruikersnaam of e-mailadres",
       "password": "Wachtwoord",
       "forgotPasswordLink": "Wachtwoord vergeten?",
@@ -454,6 +455,8 @@
       "signIn": "Inloggen",
       "noAccount": "Nieuw hier?",
       "signUpLink": "Account aanmaken",
+      "retrySocialSignIn": "Opnieuw proberen",
+      "socialRedirectError": "Google-login is mislukt. Probeer het opnieuw.",
       "errorGeneric": "Er is iets misgegaan. Probeer het a.u.b. opnieuw.",
       "continueWith": {
         "google": "Ga verder met Google",
@@ -538,6 +541,7 @@
     },
     "signup": {
       "subtitle": "Word lid van de cosplay community",
+      "nonProdWarning": "Niet-productieomgeving",
       "step1Title": "Kies je inloggegevens",
       "step1Subtitle": "Kies een gebruikersnaam, voeg je e-mailadres toe en bevestig dat je geen robot bent om door te gaan",
       "step2Title": "Je e-mailadres",

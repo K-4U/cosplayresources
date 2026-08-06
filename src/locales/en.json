@@ -450,6 +450,7 @@
       "subtitle": "Sign in to your account",
       "welcomeSubtitle": "Your account is ready 🎉",
       "welcomeAlert": "Welcome aboard! Sign in to get started.",
+      "nonProdWarning": "Non-production environment",
       "usernameOrEmail": "Username or email",
       "password": "Password",
       "forgotPasswordLink": "Forgot password?",
@@ -457,6 +458,8 @@
       "signIn": "Sign in",
       "noAccount": "New here?",
       "signUpLink": "Create an account",
+      "retrySocialSignIn": "Retry",
+      "socialRedirectError": "Google sign-in failed. Please try again.",
       "errorGeneric": "Something went wrong. Please try again.",
       "continueWith": {
         "google": "Continue with Google",
@@ -541,6 +544,7 @@
     },
     "signup": {
       "subtitle": "Join the cosplay community",
+      "nonProdWarning": "Non-production environment",
       "step1Title": "Choose your login details",
       "step1Subtitle": "Pick a username, add your email, and verify you're human to continue",
       "step2Title": "Your email address",

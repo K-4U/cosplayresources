@@ -1,4 +1,5 @@
 import {DynamoDBClient, GetItemCommand, UpdateItemCommand} from '@aws-sdk/client-dynamodb';
+import type {AttributeValue} from '@aws-sdk/client-dynamodb';
 import {PutObjectCommand, S3Client} from '@aws-sdk/client-s3';
 import {unmarshall} from '@aws-sdk/util-dynamodb';
 import type {AppSyncResolverEvent, DynamoDBRecord, DynamoDBStreamEvent} from 'aws-lambda';
@@ -64,7 +65,7 @@ async function takeScreenshot(id: string, url: string): Promise<void> {
 async function handleStreamRecord(record: DynamoDBRecord): Promise<void> {
     if (record.eventName !== 'INSERT' || !record.dynamodb?.NewImage) return;
 
-    const store = unmarshall(record.dynamodb.NewImage as Record<string, import('@aws-sdk/util-dynamodb').AttributeValue>);
+    const store = unmarshall(record.dynamodb.NewImage as Record<string, AttributeValue>);
     const {id, url} = store as { id: string; url?: string };
 
     if (!id || !url) {

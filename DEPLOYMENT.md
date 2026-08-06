@@ -19,7 +19,7 @@ To start a local development environment with a cloud-backed sandbox:
 
 2. Start the Amplify sandbox:
    ```bash
-   npx amplify sandbox
+   npx ampx sandbox
    ```
    *This will deploy your backend resources (Auth, Data, Storage) to a temporary sandbox environment.*
 
@@ -75,29 +75,78 @@ username/password sign-in works without these secrets being set.)
 > properties — confirmed via a real deploy failure. Amplify's own `secret()` is the only
 > working option for these fields.
 
-### 4. Update Auth Callbacks
+### 4. Cognito Hosted UI Domain (main branch only)
 
-In `amplify/auth/resource.ts`, update the `logoutUrls` and `callbackUrls` to match your actual Amplify production URL:
+`main` uses a custom Cognito Hosted UI domain: `auth.cosplayresources.nl`.
+Non-main branches keep using their regular Amplify/Cognito-generated domains.
+
+In `amplify/auth/resource.ts`, include the production domain in both callbacks:
 
 ```typescript
-      logoutUrls: ['http://localhost:5173/', 'https://main.YOUR_APP_ID.amplifyapp.com/'],
-      callbackUrls: ['http://localhost:5173/', 'https://main.YOUR_APP_ID.amplifyapp.com/'],
+logoutUrls: [
+  'http://localhost:5173/',
+  'https://cosplayresources.nl/',
+],
+callbackUrls: [
+  'http://localhost:5173/',
+  'https://cosplayresources.nl/',
+],
 ```
 
-### 5. Custom Domain & CDN
+Requirements for custom domain on `main`:
+
+1. Request/import ACM certificate in **us-east-1** for `auth.cosplayresources.nl` (or wildcard covering it).
+2. Set `CUSTOM_DOMAINS_CERT_ARN` to that certificate ARN for deployments.
+   - The same env var is used by both Cognito (`auth.cosplayresources.nl`) and CDN (`cdn.cosplayresources.nl`).
+3. Configure Cognito custom domain for `main` using that certificate.
+4. Add DNS `CNAME` in Cloudflare:
+   - Name: `auth`
+   - Target: Cognito-provided CloudFront domain
+   - Proxy status: **DNS only** (`proxied=false`)
+5. Update Google Cloud Console OAuth client:
+   - Authorized JavaScript origins: `https://cosplayresources.nl`
+   - Authorized redirect URI: `https://auth.cosplayresources.nl/oauth2/idpresponse`
+
+### 5. Cloudflare DNS automation script (reusable)
+
+Use `scripts/cloudflare-upsert-cname.mjs` to create/update the required CNAME with proxy disabled.
+
+Usage (args):
+
+```bash
+node scripts/cloudflare-upsert-cname.mjs \
+  --zone-id "<cloudflare_zone_id>" \
+  --record-name "auth.cosplayresources.nl" \
+  --target "<cognito_cloudfront_target>" \
+  --token "<cloudflare_api_token>"
+```
+
+Usage (env vars):
+
+```bash
+CF_ZONE_ID="<cloudflare_zone_id>" \
+CF_RECORD_NAME="auth.cosplayresources.nl" \
+CF_CNAME_TARGET="<cognito_cloudfront_target>" \
+CF_API_TOKEN="<cloudflare_api_token>" \
+node scripts/cloudflare-upsert-cname.mjs
+```
+
+The script always writes `proxied=false` and upserts an existing CNAME if found.
+
+### 6. Custom Domain & CDN
 
 The project includes a custom CDK stack for CloudFront (`amplify/custom/cdn.ts`). 
 To fully activate `cdn.cosplayresources.nl`:
 
 1. Ensure the domain `cosplayresources.nl` is managed in Route 53.
-2. Update the `CustomCdn` construct in `amplify/custom/cdn.ts` with your SSL Certificate ARN if you have one.
+2. Set `CUSTOM_DOMAINS_CERT_ARN` with an ACM certificate ARN that covers `cdn.cosplayresources.nl`.
 3. The CloudFront distribution will be created automatically during deployment.
 
-### 6. Post-Authentication Lambda
+### 7. Post-Authentication Lambda
 
 The system automatically tracks the `lastLogin` timestamp using a Post-Authentication Lambda trigger. No manual configuration is required as it is defined in `amplify/auth/resource.ts`.
 
-### 7. Account Linking (Social Login → Existing Native Account)
+### 8. Account Linking (Social Login → Existing Native Account)
 
 When someone signs in with Google/Microsoft using the same (verified) email as an
 existing native (username/password) account, sign-up alone no longer auto-links the
@@ -115,6 +164,17 @@ account's password to confirm the link (see `LinkAccountPrompt.vue` and
 
 No additional deployment steps are needed beyond a normal `ampx sandbox`/branch deploy —
 these permissions are provisioned automatically.
+
+## Manual Steps Checklist
+
+Still manual today (not fully automated in repository deploy flow):
+
+1. Provision/validate ACM certificate for Cognito custom domain in **us-east-1**.
+2. Set/verify `CUSTOM_DOMAINS_CERT_ARN` for deployment environments.
+3. Attach certificate + custom domain (`auth.cosplayresources.nl`) to Cognito for `main`.
+4. Run Cloudflare DNS upsert script with production values/API token.
+5. Update Google Cloud Console OAuth client origins/redirect URI when domain/auth settings change.
+6. Add/rotate Amplify secrets in Amplify Console (per branch), including `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 
 ## Administrative Access
 

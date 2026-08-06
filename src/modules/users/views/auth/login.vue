@@ -24,8 +24,10 @@ const showPassword = ref(false);
 const identifierField = ref<{ focus?: () => void } | null>(null);
 const socialLoading = ref<'google' | 'facebook' | null>(null);
 const socialError = ref('');
+const socialRedirectFailed = ref(false);
 const isWelcome = route.query.welcome === '1';
 const isReset = route.query.reset === '1';
+const isNonProd = !import.meta.env.PROD;
 const appTitleParts = computed(() => {
   const [primary, ...rest] = t('common.appTitle').split(' ')
   return {primary, rest: rest.join(' ')}
@@ -34,14 +36,24 @@ const loginError = computed(() => socialError.value || error.value);
 
 let hubListener: (() => void) | null = null;
 
+function resolvePostLoginRoute() {
+  const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '';
+  if (redirect.startsWith('/') && !redirect.startsWith('//')) {
+    return redirect;
+  }
+  return '/';
+}
+
 async function handleSubmitLogin() {
   socialError.value = '';
+  socialRedirectFailed.value = false;
   await submitLogin();
 }
 
 async function handleSocialSignIn(provider: 'google' | 'facebook') {
   socialLoading.value = provider;
   socialError.value = '';
+  socialRedirectFailed.value = false;
 
   try {
     if (provider === 'google') {
@@ -58,7 +70,16 @@ async function handleSocialSignIn(provider: 'google' | 'facebook') {
 
 onMounted(() => {
   hubListener = Hub.listen('auth', ({payload}) => {
-    if (payload.event === 'signedIn') router.push('/');
+    if (payload.event === 'signedIn') {
+      router.push(resolvePostLoginRoute());
+      return;
+    }
+
+    if (payload.event === 'signInWithRedirect_failure') {
+      socialLoading.value = null;
+      socialRedirectFailed.value = true;
+      socialError.value = t('auth.login.socialRedirectError');
+    }
   });
   identifierField.value?.focus?.();
 });
@@ -80,6 +101,15 @@ onBeforeUnmount(() => {
         <div class="text-body-large mt-2" :class="isWelcome ? 'text-success font-weight-medium' : 'text-medium-emphasis'">
           {{ isWelcome ? t('auth.login.welcomeSubtitle') : t('auth.login.subtitle') }}
         </div>
+        <v-chip
+            v-if="isNonProd"
+            class="mt-3"
+            color="warning"
+            size="small"
+            variant="tonal"
+        >
+          {{ t('auth.login.nonProdWarning') }}
+        </v-chip>
       </div>
 
       <v-card class="tactile-card" elevation="0">
@@ -162,8 +192,26 @@ onBeforeUnmount(() => {
             </v-btn>
           </v-form>
 
-          <v-alert v-if="loginError" class="mt-5" rounded="xl" type="error" variant="tonal">
-            {{ loginError }}
+          <v-alert
+              v-if="loginError"
+              aria-live="assertive"
+              class="mt-5"
+              rounded="xl"
+              type="error"
+              variant="tonal"
+          >
+            <div class="d-flex flex-wrap align-center ga-2">
+              <span>{{ loginError }}</span>
+              <v-btn
+                  v-if="socialRedirectFailed"
+                  color="error"
+                  size="small"
+                  variant="text"
+                  @click="handleSocialSignIn('google')"
+              >
+                {{ t('auth.login.retrySocialSignIn') }}
+              </v-btn>
+            </div>
           </v-alert>
         </v-card-text>
       </v-card>

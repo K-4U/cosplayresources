@@ -1,5 +1,6 @@
 import {defineAuth, secret} from '@aws-amplify/backend';
 import {Stack} from 'aws-cdk-lib';
+import {CfnUserPoolDomain} from 'aws-cdk-lib/aws-cognito';
 import {defineModule} from '../AmplifyModule';
 import {allGroups} from './groups';
 import {postAuthentication} from './post-authentication/resource';
@@ -43,9 +44,8 @@ export const auth = defineModule({
           clientId: secret('FACEBOOK_CLIENT_ID'),
           clientSecret: secret('FACEBOOK_CLIENT_SECRET'),
         },*/
-        // Register these exact callback/logout URIs in Google Cloud Console and Meta for Developers, and replace placeholder prod domain with real production domain when known.
-        logoutUrls: ['http://localhost:5173/', 'https://main.d123456789.amplifyapp.com/'],
-        callbackUrls: ['http://localhost:5173/', 'https://main.d123456789.amplifyapp.com/'],
+        logoutUrls: ['http://localhost:5173/', 'https://cosplayresources.nl/'],
+        callbackUrls: ['http://localhost:5173/', 'https://cosplayresources.nl/'],
       },
     },
     userAttributes: {
@@ -79,7 +79,7 @@ export const auth = defineModule({
         mutable: true,
       },
     },
-    groups: allGroups,
+    groups: [...allGroups],
     triggers: {
       postAuthentication: postAuthentication.resource,
       postConfirmation: postConfirmation.resource,
@@ -130,5 +130,24 @@ export const auth = defineModule({
       sourceArn: `arn:aws:ses:eu-central-1:${accountId}:identity/no-reply@cosplayresources.nl`,
       from: 'CosplayResources.nl <no-reply@cosplayresources.nl>',
     };
+
+    if (process.env.AWS_BRANCH === 'main') {
+      const certificateArn = process.env.CUSTOM_DOMAINS_CERT_ARN;
+      if (!certificateArn) {
+        throw new Error('CUSTOM_DOMAINS_CERT_ARN env var not set (required on main for Cognito custom domain)');
+      }
+      if (!certificateArn.startsWith('arn:aws:acm:us-east-1:')) {
+        throw new Error('CUSTOM_DOMAINS_CERT_ARN must be an ACM certificate ARN in us-east-1 for Cognito custom domain');
+      }
+
+      new CfnUserPoolDomain(backend.auth.resources.userPool, 'MainCustomDomain', {
+        domain: 'auth.cosplayresources.nl',
+        userPoolId: cfnUserPool.ref,
+        customDomainConfig: {
+          certificateArn,
+        },
+        managedLoginVersion: 2,
+      });
+    }
   },
 });

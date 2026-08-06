@@ -14,7 +14,7 @@ const CUSTOM_DOMAIN = 'cdn.cosplayresources.nl';
  *  1. Create an ACM certificate in us-east-1 for cdn.cosplayresources.nl
  *     In the ACM console, choose DNS validation. You'll get a CNAME record to add —
  *     add it in Cloudflare (DNS only / grey cloud) to validate the cert.
- *  2. Once issued, set CDN_CERT_ARN=<arn> in your environment before deploying.
+ *  2. Once issued, set CUSTOM_DOMAINS_CERT_ARN=<arn> in your environment before deploying.
  *  3. After deploy, read the CdnDomain output and add a CNAME in Cloudflare:
  *       cdn.cosplayresources.nl → <that cloudfront.net value>
  *     ⚠️  Set it to DNS-only (grey cloud). Do NOT enable Cloudflare proxy —
@@ -26,7 +26,7 @@ export class CustomCdn extends Construct {
     constructor(scope: Construct, id: string, props: { bucket: s3.IBucket }) {
         super(scope, id);
 
-        const certArn = process.env.CDN_CERT_ARN;
+        const certArn = process.env.CUSTOM_DOMAINS_CERT_ARN;
 
         const distribution = new cloudfront.Distribution(this, 'CdnDistribution', {
             defaultBehavior: {

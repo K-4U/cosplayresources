@@ -51,6 +51,7 @@ const {
   resendCode,
 } = useSignupFlow();
 const socialLoading = ref<'google' | 'facebook' | null>(null);
+const isNonProd = !import.meta.env.PROD;
 const socialError = ref('');
 
 const stepIcons = [
@@ -147,6 +148,15 @@ onMounted(async () => {
               {{ appTitleParts.rest }}
             </div>
             <div class="text-body-large text-medium-emphasis mt-2">{{ t('auth.signup.subtitle') }}</div>
+            <v-chip
+                v-if="isNonProd"
+                class="mt-3"
+                color="warning"
+                size="small"
+                variant="tonal"
+            >
+              {{ t('auth.signup.nonProdWarning') }}
+            </v-chip>
           </div>
 
           <SocialLoginButtons

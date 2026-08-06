@@ -30,6 +30,12 @@ const router = createRouter({
   routes,
 })
 
+function resolveRedirectTarget(value: unknown) {
+  if (typeof value !== 'string') return '/'
+  if (value.startsWith('/') && !value.startsWith('//')) return value
+  return '/'
+}
+
 router.beforeEach(async (to) => {
   const routerLoading = useRouterLoadingStore()
   routerLoading.isLoading = true
@@ -105,7 +111,7 @@ router.beforeEach(async (to) => {
       return '/complete-profile'
     }
 
-    return '/'
+    return resolveRedirectTarget(to.query.redirect)
   }
 
   if (isAuthenticated) {
@@ -130,14 +136,14 @@ router.beforeEach(async (to) => {
 
   // requiresAuth: must be logged in
   if (to.meta.requiresAuth && !isAuthenticated) {
-    return '/login'
+    return {path: '/login', query: {redirect: to.fullPath}}
   }
 
   // action+subject: permission check
   if (to.meta.action && to.meta.subject) {
     if (!isAuthenticated) {
       if (!guestAbility.can(to.meta.action, to.meta.subject)) {
-        return '/login'
+        return {path: '/login', query: {redirect: to.fullPath}}
       }
       // permission granted to guest → allow through
     } else if (!ability.can(to.meta.action, to.meta.subject)) {
