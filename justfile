@@ -28,6 +28,10 @@ check:
     just check-frontend
     just check-amplify
 
+# Run Playwright mock suite in interactive UI mode
+test-e2e-mock-ui:
+    npx playwright test -c playwright.config.ts --ui
+
 # Remove the frontend build output
 clean:
     rm -rf dist

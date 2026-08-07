@@ -11,7 +11,9 @@ import outputs from '../amplify_outputs.json'
 import './plugins/mdEditorLocales'
 import {installPermissionsDevtools} from './plugins/devtools'
 
-Amplify.configure(outputs)
+if (import.meta.env.VITE_E2E_MOCK !== 'true') {
+    Amplify.configure(outputs)
+}
 
 const app = createApp(App)
 const pinia = createPinia()

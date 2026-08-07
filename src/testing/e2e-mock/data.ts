@@ -1,0 +1,356 @@
+import {__mockInternals, fetchAuthSession} from './auth'
+import {getMockState, nextMockId} from './state'
+
+type GraphQLError = {message: string}
+
+type GraphQLResult<T> = {
+  data: T
+  errors?: GraphQLError[]
+}
+
+type RecordValue = Record<string, any>
+type ObserverPayload = {items: RecordValue[]; isSynced: boolean}
+type ObserverHandler = (payload: ObserverPayload) => void
+
+const identifierFieldsByModel: Record<string, string> = {
+  Profile: 'userId',
+  UserSettings: 'userId',
+}
+
+const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
+
+const getIdentifierField = (modelName: string) => identifierFieldsByModel[modelName] ?? 'id'
+
+const getModelRecords = (modelName: string): RecordValue[] => {
+  const state = getMockState()
+  if (!state.data.recordsByModel[modelName]) {
+    state.data.recordsByModel[modelName] = []
+  }
+  return state.data.recordsByModel[modelName] as RecordValue[]
+}
+
+const applyFilter = (record: RecordValue, filter: RecordValue | undefined): boolean => {
+  if (!filter) return true
+
+  return Object.entries(filter).every(([field, condition]) => {
+    if (field === 'and' && Array.isArray(condition)) {
+      return condition.every((entry) => applyFilter(record, entry))
+    }
+    if (field === 'or' && Array.isArray(condition)) {
+      return condition.some((entry) => applyFilter(record, entry))
+    }
+
+    const value = record[field]
+    if (!condition || typeof condition !== 'object') {
+      return value === condition
+    }
+
+    if ('eq' in condition) return value === condition.eq
+    if ('ne' in condition) return value !== condition.ne
+    if ('contains' in condition) {
+      if (Array.isArray(value)) return value.includes(condition.contains)
+      if (typeof value === 'string') return value.includes(String(condition.contains))
+      return false
+    }
+    if ('beginsWith' in condition) {
+      return typeof value === 'string' && value.startsWith(String(condition.beginsWith))
+    }
+
+    return true
+  })
+}
+
+const sortRecords = (records: RecordValue[], sortDirection: 'ASC' | 'DESC' | undefined): RecordValue[] => {
+  if (!sortDirection) return records
+
+  return [...records].sort((left, right) => {
+    const leftValue = left.createdAt ? Date.parse(left.createdAt) : 0
+    const rightValue = right.createdAt ? Date.parse(right.createdAt) : 0
+    return sortDirection === 'ASC' ? leftValue - rightValue : rightValue - leftValue
+  })
+}
+
+const paginate = (records: RecordValue[], limit?: number, nextToken?: string | null) => {
+  const pageSize = typeof limit === 'number' && limit > 0 ? limit : records.length
+  const start = nextToken ? Number.parseInt(nextToken, 10) || 0 : 0
+  const end = start + pageSize
+  const slice = records.slice(start, end)
+  const token = end < records.length ? String(end) : null
+
+  return {
+    data: slice,
+    nextToken: token,
+  }
+}
+
+const observersByModel = new Map<string, Set<{filter?: RecordValue; callback: ObserverHandler}>>()
+
+const notifyModelObservers = (modelName: string) => {
+  const observers = observersByModel.get(modelName)
+  if (!observers) return
+
+  const source = getModelRecords(modelName)
+  for (const observer of observers) {
+    observer.callback({
+      items: clone(source.filter((record) => applyFilter(record, observer.filter))),
+      isSynced: true,
+    })
+  }
+}
+
+const createModelApi = (modelName: string) => {
+  const identifierField = getIdentifierField(modelName)
+
+  return {
+    async list(options: {filter?: RecordValue; limit?: number; nextToken?: string; sortDirection?: 'ASC' | 'DESC'} = {}) {
+      const source = getModelRecords(modelName)
+      const filtered = source.filter((record) => applyFilter(record, options.filter))
+      const sorted = sortRecords(filtered, options.sortDirection)
+      const paged = paginate(sorted, options.limit, options.nextToken ?? null)
+      return {
+        data: clone(paged.data),
+        nextToken: paged.nextToken,
+      }
+    },
+    async get(identifier: RecordValue) {
+      const source = getModelRecords(modelName)
+      const key = identifier?.[identifierField]
+      const found = source.find((record) => record[identifierField] === key) ?? null
+      return {data: clone(found)}
+    },
+    async create(input: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
+      const source = getModelRecords(modelName)
+      const now = new Date().toISOString()
+      const record = clone(input ?? {})
+      const currentUserId = getMockState().auth.currentUserId
+
+      if (!record[identifierField]) {
+        record[identifierField] = identifierField === 'id' ? nextMockId(modelName.toLowerCase()) : currentUserId ?? nextMockId('user')
+      }
+      if (!record.owner && currentUserId) {
+        record.owner = currentUserId
+      }
+      if (!record.createdAt) {
+        record.createdAt = now
+      }
+      record.updatedAt = now
+
+      source.push(record)
+      notifyModelObservers(modelName)
+      return {data: clone(record)}
+    },
+    async update(input: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
+      const source = getModelRecords(modelName)
+      const key = input?.[identifierField]
+      const idx = source.findIndex((record) => record[identifierField] === key)
+      if (idx === -1) {
+        return {data: null, errors: [{message: `${modelName} not found`}]}
+      }
+
+      source[idx] = {
+        ...source[idx],
+        ...clone(input),
+        updatedAt: new Date().toISOString(),
+      }
+      notifyModelObservers(modelName)
+      return {data: clone(source[idx])}
+    },
+    async delete(identifier: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
+      const source = getModelRecords(modelName)
+      const key = identifier?.[identifierField]
+      const idx = source.findIndex((record) => record[identifierField] === key)
+      if (idx === -1) {
+        return {data: null}
+      }
+
+      const [removed] = source.splice(idx, 1)
+      notifyModelObservers(modelName)
+      return {data: clone(removed)}
+    },
+    observeQuery(options: {filter?: RecordValue} = {}) {
+      return {
+        subscribe(observer: {next?: ObserverHandler} | ObserverHandler) {
+          const callback: ObserverHandler = typeof observer === 'function'
+            ? observer
+            : observer.next ?? (() => {
+            })
+
+          if (!observersByModel.has(modelName)) {
+            observersByModel.set(modelName, new Set())
+          }
+
+          const entry = {filter: options.filter, callback}
+          observersByModel.get(modelName)!.add(entry)
+
+          callback({
+            items: clone(getModelRecords(modelName).filter((record) => applyFilter(record, options.filter))),
+            isSynced: true,
+          })
+
+          return {
+            unsubscribe() {
+              observersByModel.get(modelName)?.delete(entry)
+            },
+          }
+        },
+      }
+    },
+  }
+}
+
+const checkAvailability = (input: {username?: string; email?: string}) => {
+  const state = getMockState()
+  const profiles = getModelRecords('Profile')
+  const username = input.username?.trim().toLowerCase()
+  const email = input.email?.trim().toLowerCase()
+
+  const usernameTaken = Boolean(username && (
+    Object.values(state.auth.usersById).some((user) => user.username.toLowerCase() === username)
+    || profiles.some((profile) => String(profile.username ?? '').toLowerCase() === username)
+  ))
+  const emailTaken = Boolean(email && Object.values(state.auth.usersById).some((user) => user.email.toLowerCase() === email))
+
+  return {
+    usernameAvailable: username ? !usernameTaken : true,
+    emailAvailable: email ? !emailTaken : true,
+  }
+}
+
+const requireCurrentUser = () => {
+  const userId = getMockState().auth.currentUserId
+  if (!userId) {
+    return null
+  }
+  return getMockState().auth.usersById[userId] ?? null
+}
+
+const defaultQueries = {
+  async checkAvailability(input: {username?: string; email?: string}): Promise<GraphQLResult<RecordValue>> {
+    return {data: checkAvailability(input)}
+  },
+  async findLinkCandidate(): Promise<GraphQLResult<RecordValue>> {
+    return {data: {found: false, autoLinked: false}}
+  },
+  async fetchUrlMetadata(input: {url: string}): Promise<GraphQLResult<RecordValue>> {
+    return {
+      data: {
+        title: 'Mock title',
+        description: 'Mock metadata description',
+        faviconUrl: `${input.url.replace(/\/+$/, '')}/favicon.ico`,
+      },
+    }
+  },
+}
+
+const defaultMutations = {
+  async linkFederatedAccount(input: {password: string}): Promise<GraphQLResult<RecordValue>> {
+    const current = requireCurrentUser()
+    if (!current) return {data: {success: false, reason: 'not_authenticated'}}
+
+    if (!current.password || current.password !== input.password) {
+      return {data: {success: false, reason: 'invalid_password'}}
+    }
+
+    const linkToken = __mockInternals.issueOneTimeTokenForUsername(current.username)
+    return {
+      data: {
+        success: true,
+        nativeUsername: current.username,
+        linkToken,
+      },
+    }
+  },
+  async abandonFederatedSignup(): Promise<GraphQLResult<RecordValue>> {
+    return {data: {success: true}}
+  },
+  async beginConnectProvider(): Promise<GraphQLResult<RecordValue>> {
+    const current = requireCurrentUser()
+    if (!current) return {data: {success: false}}
+
+    const token = __mockInternals.issueOneTimeTokenForUsername(current.username)
+    return {
+      data: {
+        success: true,
+        nativeUsername: current.username,
+        token,
+      },
+    }
+  },
+  async linkAdditionalProvider(input: {nativeUsername: string; token: string}): Promise<GraphQLResult<RecordValue>> {
+    const expectedUsername = getMockState().auth.oneTimeTokens[input.token]
+    if (!expectedUsername || expectedUsername !== input.nativeUsername) {
+      return {data: {success: false, reason: 'invalid_password'}}
+    }
+
+    delete getMockState().auth.oneTimeTokens[input.token]
+    const linkToken = __mockInternals.issueOneTimeTokenForUsername(input.nativeUsername)
+    return {
+      data: {
+        success: true,
+        nativeUsername: input.nativeUsername,
+        linkToken,
+      },
+    }
+  },
+  async claimNativeUsername(input: {username: string}): Promise<GraphQLResult<RecordValue>> {
+    const current = requireCurrentUser()
+    if (!current) return {data: {success: false, reason: 'not_authenticated'}}
+
+    const availability = checkAvailability({username: input.username})
+    if (!availability.usernameAvailable && current.username !== input.username) {
+      return {data: {success: false, reason: 'username_taken'}}
+    }
+
+    current.username = input.username
+    const linkToken = __mockInternals.issueOneTimeTokenForUsername(input.username)
+    return {
+      data: {
+        success: true,
+        nativeUsername: input.username,
+        linkToken,
+      },
+    }
+  },
+  async setInitialPassword(input: {newPassword: string}): Promise<GraphQLResult<RecordValue>> {
+    const current = requireCurrentUser()
+    if (!current) return {data: {success: false, reason: 'not_authenticated'}}
+    current.password = input.newPassword
+    current.passwordSetAt = new Date().toISOString()
+    return {data: {success: true}}
+  },
+  async notifyPasswordChanged(): Promise<GraphQLResult<RecordValue>> {
+    return {data: {success: true}}
+  },
+  async retakeStoreScreenshot(): Promise<GraphQLResult<boolean>> {
+    return {data: true}
+  },
+}
+
+const buildModels = () => {
+  const modelNames = Object.keys(getMockState().data.recordsByModel)
+  return Object.fromEntries(modelNames.map((name) => [name, createModelApi(name)]))
+}
+
+export function generateClient<TSchema>(_options?: unknown): {
+  models: Record<string, ReturnType<typeof createModelApi>>
+  queries: typeof defaultQueries & Record<string, (...args: any[]) => Promise<GraphQLResult<any>>>
+  mutations: typeof defaultMutations & Record<string, (...args: any[]) => Promise<GraphQLResult<any>>>
+  __session: () => Promise<Awaited<ReturnType<typeof fetchAuthSession>>>
+} {
+  return {
+    models: buildModels(),
+    queries: new Proxy(defaultQueries as typeof defaultQueries & Record<string, (...args: any[]) => Promise<GraphQLResult<any>>>, {
+      get(target, prop: string) {
+        if (prop in target) return target[prop]
+        return async () => ({data: null, errors: [{message: `Unknown query: ${prop}`}]})
+      },
+    }),
+    mutations: new Proxy(defaultMutations as typeof defaultMutations & Record<string, (...args: any[]) => Promise<GraphQLResult<any>>>, {
+      get(target, prop: string) {
+        if (prop in target) return target[prop]
+        return async () => ({data: {success: true}})
+      },
+    }),
+    __session: fetchAuthSession,
+  }
+}

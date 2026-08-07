@@ -1,0 +1,90 @@
+import {expect, test} from './fixtures/mock-mode'
+import {signInAsPersona} from './helpers/personas'
+
+test.describe('mock-mode CRUD and ownership behavior', () => {
+  test('admin can create a store and another user cannot edit it', async ({page}) => {
+    await signInAsPersona(page, 'admin')
+    await page.goto('/stores/add')
+
+    await page.getByRole('textbox', {name: 'Website URL'}).fill('https://example.org')
+    await page.getByRole('button', {name: 'Look Up'}).click()
+    await expect(page.getByRole('textbox', {name: 'Store Name'})).toBeVisible()
+
+    await page.getByRole('textbox', {name: 'Store Name'}).fill('Maker Supply Hub')
+    await page.getByRole('combobox', {name: 'Tags'}).click()
+    await page.getByRole('option', {name: 'Fabric'}).click()
+    await page.getByRole('button', {name: 'Save Store'}).click()
+
+    await expect(page).toHaveURL(/\/stores\/store-\d+$/)
+    await expect(page.getByText('Maker Supply Hub').first()).toBeVisible()
+
+    const storeUrl = page.url()
+    const storeEditUrl = `${storeUrl}/edit`
+
+    await signInAsPersona(page, 'user2')
+    await page.goto(storeEditUrl)
+    await expect(page).toHaveURL('/403')
+  })
+
+  test('admin can create a tip and another user cannot open edit route', async ({page}) => {
+    await signInAsPersona(page, 'admin')
+    await page.goto('/tips/add')
+
+    await page.getByRole('button', {name: /Go straight to editor/}).click()
+    await page.getByRole('textbox', {name: 'What problem are you solving?'}).fill('Seal foam edges cleanly')
+    await page.getByRole('combobox', {name: 'Tags'}).click()
+    await page.getByRole('option', {name: 'Painting'}).click()
+    await page.locator('.v-rating button').nth(2).click()
+    await page.getByRole('textbox', {name: 'Content'}).fill('Use heat sealing first, then a thin filler pass.')
+    await page.getByRole('button', {name: 'Publish'}).click()
+
+    await expect(page).toHaveURL(/\/tips\/tip-\d+$/)
+    await expect(page.getByText('Seal foam edges cleanly').first()).toBeVisible()
+
+    const tipUrl = page.url()
+    const tipEditUrl = `${tipUrl}/edit`
+
+    await signInAsPersona(page, 'user2')
+    await page.goto(tipEditUrl)
+    await expect(page).toHaveURL('/403')
+  })
+
+  test('comment author can create and edit own comment', async ({page}) => {
+    const originalComment = `Owner comment ${Date.now()}`
+    const updatedComment = `${originalComment} updated`
+
+    await signInAsPersona(page, 'admin')
+    await page.goto('/tips/tip-1')
+    await page.getByRole('textbox', {name: 'Add your thoughts...'}).click()
+    await page.getByRole('textbox', {name: 'Add your thoughts...'}).last().fill(originalComment)
+    await page.getByRole('button', {name: 'Post Comment'}).click()
+    await expect(page.getByText(originalComment)).toBeVisible()
+
+    const ownCommentCard = page.locator('.comment-body', {hasText: originalComment}).first()
+    await ownCommentCard.getByRole('button', {name: 'Edit'}).click()
+    await page.getByRole('textbox', {name: 'Edit your comment…'}).fill(updatedComment)
+    await page.getByRole('button', {name: 'Save'}).click()
+    await expect(page.getByText(updatedComment).first()).toBeVisible()
+  })
+
+  test('profile social links update and persist for profile views', async ({page}) => {
+    const instagramHandle = `admin_${Date.now()}`
+
+    await signInAsPersona(page, 'admin')
+    await page.goto('/profile/%40admin/edit')
+    await page.getByRole('textbox', {name: 'Instagram'}).fill(instagramHandle)
+    await page.getByRole('button', {name: 'Save Changes'}).click()
+
+    await expect(page).toHaveURL(/\/profile\/(?:@|%40)admin$/)
+    const expectedInstagramUrl = `https://instagram.com/${instagramHandle}`
+    await expect(page.locator('a[aria-label="Instagram"]')).toHaveAttribute('href', expectedInstagramUrl)
+  })
+
+  test('other user cannot edit someone else profile', async ({page}) => {
+    await signInAsPersona(page, 'user2')
+    await page.goto('/profile/%40cosplayer/edit')
+
+    await expect(page).toHaveURL('/403')
+    await expect(page.getByRole('button', {name: 'Save Changes'})).toHaveCount(0)
+  })
+})

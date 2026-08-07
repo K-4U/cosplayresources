@@ -103,6 +103,14 @@ Requirements for custom domain on `main`:
    - Name: `auth`
    - Target: Cognito-provided CloudFront domain
    - Proxy status: **DNS only** (`proxied=false`)
+   - Fetch target with AWS CLI:
+     ```bash
+     aws cognito-idp describe-user-pool-domain \
+       --region "<your_user_pool_region>" \
+       --domain auth.cosplayresources.nl \
+       --query "DomainDescription.CloudFrontDistribution" \
+       --output text
+     ```
 5. Update Google Cloud Console OAuth client:
    - Authorized JavaScript origins: `https://cosplayresources.nl`
    - Authorized redirect URI: `https://auth.cosplayresources.nl/oauth2/idpresponse`

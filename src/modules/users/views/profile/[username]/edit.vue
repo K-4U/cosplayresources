@@ -12,6 +12,7 @@ import {useI18n} from 'vue-i18n'
 import {getAssetUrl} from '@/utils/assetUrl'
 import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 import UserAvatar from '@/modules/users/components/UserAvatar.vue'
+import {invalidateProfileCache} from '@/composables/useProfileCache'
 
 interface SocialLinks {
   instagram: string
@@ -224,6 +225,7 @@ async function saveProfile() {
         ...buildProfilePayload(),
       }
     }
+    invalidateProfileCache(currentUserId.value)
     toast.success(t('profile.saveSuccess'))
     await router.push(`/profile/@${routeUsername.value}`)
   } catch (err) {
