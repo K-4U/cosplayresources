@@ -25,6 +25,7 @@ import {setInitialPassword} from './functions/set-initial-password/resource';
 import {fetchUrlMetadata} from './functions/fetch-url-metadata/resource';
 import {CustomCdn} from './custom/cdn';
 import {configureDataSeeding} from './custom-seed/resource';
+import {AUTH_CUSTOM_DOMAIN, OAUTH_CALLBACK_URLS, OAUTH_LOGOUT_URLS} from './shared/config';
 
 /** Automatically sets 1-week retention on every Lambda log group in the app.
  *  Uses LogRetention (custom resource backed) instead of LogGroup so it works
@@ -81,6 +82,24 @@ backend.addOutput({
         cdnDomain: cdnConstruct.distributionDomainName,
     },
 });
+
+// On main, override the Cognito OAuth domain in amplify_outputs.json to use the
+// custom domain. Without this, the Amplify SDK still sends users to the default
+// *.amazoncognito.com endpoint even though the custom domain is active in Cognito.
+if (process.env.AWS_BRANCH === 'main') {
+    backend.addOutput({
+        auth: {
+            oauth: {
+                domain: AUTH_CUSTOM_DOMAIN,
+                identity_providers: ['GOOGLE'],
+                scopes: ['openid', 'profile', 'email'],
+                redirect_sign_in_uri: OAUTH_CALLBACK_URLS,
+                redirect_sign_out_uri: OAUTH_LOGOUT_URLS,
+                response_type: 'code',
+            },
+        },
+    });
+}
 
 // Apply 1-week log retention to every Lambda function across all stacks.
 const app = Stack.of(backend.auth.resources.userPool).node.root;

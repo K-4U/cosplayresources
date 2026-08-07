@@ -10,6 +10,7 @@ import {defineAuthChallenge} from './define-auth-challenge/resource';
 import {createAuthChallenge} from './create-auth-challenge/resource';
 import {verifyAuthChallengeResponse} from './verify-auth-challenge-response/resource';
 import {customMessage} from './custom-message/resource';
+import {AUTH_CUSTOM_DOMAIN, OAUTH_CALLBACK_URLS, OAUTH_LOGOUT_URLS} from '../shared/config';
 
 export {allGroups};
 
@@ -44,8 +45,8 @@ export const auth = defineModule({
           clientId: secret('FACEBOOK_CLIENT_ID'),
           clientSecret: secret('FACEBOOK_CLIENT_SECRET'),
         },*/
-        logoutUrls: ['http://localhost:5173/', 'https://cosplayresources.nl/', 'https://www.cosplayresources.nl/'],
-        callbackUrls: ['http://localhost:5173/', 'https://cosplayresources.nl/', 'https://www.cosplayresources.nl/'],
+        logoutUrls: OAUTH_LOGOUT_URLS,
+        callbackUrls: OAUTH_CALLBACK_URLS,
       },
     },
     userAttributes: {
@@ -141,7 +142,7 @@ export const auth = defineModule({
       }
 
       new CfnUserPoolDomain(backend.auth.resources.userPool, 'MainCustomDomain', {
-        domain: 'auth.cosplayresources.nl',
+        domain: AUTH_CUSTOM_DOMAIN,
         userPoolId: cfnUserPool.ref,
         customDomainConfig: {
           certificateArn,
