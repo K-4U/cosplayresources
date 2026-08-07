@@ -5,6 +5,7 @@ import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
 import {ability} from '@/plugins/casl'
 import {defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
+import {clearSentryUserContext, setSentryUserContext} from '@/plugins/sentry'
 
 export interface LinkedAuthIdentity {
   userId?: string
@@ -56,6 +57,12 @@ const signupResume = ref<number | null>(null)
 const loading = ref(true)
 let hubListenerRegistered = false
 
+function resolvePrimaryGroup(groups: string[]): string | undefined {
+  if (groups.includes('Admin')) return 'Admin'
+  if (groups.includes('Moderator')) return 'Moderator'
+  return groups[0]
+}
+
 export function useAuth() {
   const client = useData()
   const hasPassword = computed(() => Boolean(user.value?.passwordSetAt))
@@ -102,10 +109,16 @@ export function useAuth() {
 
       const session = await fetchAuthSession()
       const groups = parseGroupsClaim(session.tokens?.accessToken?.payload['cognito:groups'])
+      const primaryGroup = resolvePrimaryGroup(groups)
 
       isAdmin.value = groups.includes('Admin')
       isModerator.value = groups.includes('Moderator')
-        ability.update(defineAbilityFor(groups, currentUser.userId).rules)
+      ability.update(defineAbilityFor(groups, currentUser.userId).rules)
+      setSentryUserContext({
+        userId: currentUser.userId,
+        username: currentUser.username,
+        group: primaryGroup,
+      })
     } catch (err) {
       user.value = null
       profile.value = null
@@ -113,6 +126,7 @@ export function useAuth() {
       isModerator.value = false
       signupResume.value = null
       ability.update(defineAbilityFor([], '').rules)
+      clearSentryUserContext()
     } finally {
       loading.value = false
     }
@@ -131,6 +145,7 @@ export function useAuth() {
         signupResume.value = null
         loading.value = false
         ability.update(defineAbilityFor([], '').rules)
+        clearSentryUserContext()
       }
     })
   }

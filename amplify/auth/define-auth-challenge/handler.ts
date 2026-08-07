@@ -1,11 +1,12 @@
 import type {DefineAuthChallengeTriggerHandler} from 'aws-lambda';
+import {withSentry} from '../../shared/sentry';
 
 // This is the "single custom challenge" passwordless flow used exclusively to silently
 // re-authenticate a user into their EXISTING native account immediately after
 // link-federated-account has linked a federated identity to it (see
 // functions/link-federated-account/handler.ts). It must never be reachable any other way --
 // verify-auth-challenge-response/handler.ts is the actual gate that checks the one-time token.
-export const handler: DefineAuthChallengeTriggerHandler = async (event) => {
+const rawHandler: DefineAuthChallengeTriggerHandler = async (event) => {
     const session = event.request.session;
 
     if (session.length === 0) {
@@ -28,3 +29,5 @@ export const handler: DefineAuthChallengeTriggerHandler = async (event) => {
     event.response.failAuthentication = true;
     return event;
 };
+
+export const handler = withSentry(rawHandler);

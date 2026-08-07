@@ -4,6 +4,7 @@ import {
     AdminUpdateUserAttributesCommand,
     CognitoIdentityProviderClient,
 } from '@aws-sdk/client-cognito-identity-provider';
+import {captureException, withSentry} from '../../shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 
@@ -16,7 +17,7 @@ const cognito = new CognitoIdentityProviderClient({});
 // - reject if the token is missing, expired, or doesn't match,
 // - and delete the token immediately after a successful check so it can never be reused, even if
 //   the same correct answer is replayed.
-export const handler: VerifyAuthChallengeResponseTriggerHandler = async (event) => {
+const rawHandler: VerifyAuthChallengeResponseTriggerHandler = async (event) => {
     event.response.answerCorrect = false;
 
     const answer = event.request.challengeAnswer;
@@ -35,6 +36,7 @@ export const handler: VerifyAuthChallengeResponseTriggerHandler = async (event) 
         expiresAt = expValue ? Number(expValue) : undefined;
     }
     catch (error) {
+        captureException(error, {handler: 'verify-auth-challenge-response', stage: 'AdminGetUser'});
         console.error('[verify-auth-challenge-response] AdminGetUser failed', error);
         return event;
     }
@@ -60,6 +62,7 @@ export const handler: VerifyAuthChallengeResponseTriggerHandler = async (event) 
         }));
     }
     catch (error) {
+        captureException(error, {handler: 'verify-auth-challenge-response', stage: 'AdminUpdateUserAttributes'});
         console.error('[verify-auth-challenge-response] failed to clear one-time token', error);
         return event;
     }
@@ -67,3 +70,5 @@ export const handler: VerifyAuthChallengeResponseTriggerHandler = async (event) 
     event.response.answerCorrect = true;
     return event;
 };
+
+export const handler = withSentry(rawHandler);

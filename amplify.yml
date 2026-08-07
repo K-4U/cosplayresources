@@ -19,6 +19,8 @@ frontend:
           fi
         # Map Amplify console env var to Vite-accessible prefix
         - export VITE_MAINTENANCE_MODE=$MAINTENANCE_MODE
+        - export VITE_SENTRY_RELEASE=$AWS_COMMIT_ID
+        - export VITE_SENTRY_BRANCH=$AWS_BRANCH
     build:
       commands:
         - npm run build

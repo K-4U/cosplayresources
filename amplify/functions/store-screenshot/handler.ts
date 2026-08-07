@@ -4,6 +4,7 @@ import {PutObjectCommand, S3Client} from '@aws-sdk/client-s3';
 import {unmarshall} from '@aws-sdk/util-dynamodb';
 import type {AppSyncResolverEvent, DynamoDBRecord, DynamoDBStreamEvent} from 'aws-lambda';
 import puppeteer from 'puppeteer-core';
+import {captureException, withSentry} from '../../shared/sentry';
 
 const s3 = new S3Client({});
 const dynamo = new DynamoDBClient({});
@@ -98,7 +99,7 @@ async function handleAppSyncRetake(storeId: string): Promise<boolean> {
     return true;
 }
 
-export const handler = async (
+const rawHandler = async (
     event: DynamoDBStreamEvent | AppSyncResolverEvent<{ storeId: string }>,
 ): Promise<void | boolean> => {
     if ('Records' in event) {
@@ -106,6 +107,7 @@ export const handler = async (
             try {
                 await handleStreamRecord(record);
             } catch (err) {
+                captureException(err, {handler: 'store-screenshot', stage: 'streamRecord'});
                 console.error(`Failed to screenshot store:`, err);
             }
         }
@@ -113,3 +115,5 @@ export const handler = async (
         return handleAppSyncRetake(event.arguments.storeId);
     }
 };
+
+export const handler = withSentry(rawHandler);

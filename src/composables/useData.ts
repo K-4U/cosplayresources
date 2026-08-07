@@ -3,6 +3,7 @@ import type {Schema} from '@amplify/data/resource.ts'
 import {useToastStore} from '../stores/toast'
 import {fetchAuthSession} from 'aws-amplify/auth'
 import {ref} from 'vue'
+import {captureHandledError} from '@/plugins/sentry'
 
 const isDevelopment = import.meta.env.VITE_DEV_MODE === 'true'
 
@@ -36,6 +37,12 @@ export function useData(options?: any) {
                 if (result && result.errors && result.errors.length > 0) {
                     const errorMsg = result.errors[0].message
                     console.error(`[Amplify Data Error] ${modelName}.${methodName}:`, result.errors)
+                    captureHandledError(new Error(`[Amplify Data Error] ${modelName}.${methodName}: ${errorMsg}`), {
+                        modelName,
+                        methodName,
+                        errorCount: result.errors.length,
+                        errors: result.errors,
+                    })
 
                     if (shouldShowToast()) {
                         toast.error(`Data Error (${modelName}.${methodName}): ${errorMsg}`)
@@ -45,6 +52,7 @@ export function useData(options?: any) {
                 return result
             } catch (err: any) {
                 console.error(`[Amplify Data Exception] ${modelName}.${methodName}:`, err)
+                captureHandledError(err, {modelName, methodName})
 
                 if (shouldShowToast()) {
                     toast.error(`Data Exception (${modelName}.${methodName}): ${err.message || 'Unknown error'}`)

@@ -4,10 +4,11 @@ import {
   AdminUpdateUserAttributesCommand,
   CognitoIdentityProviderClient
 } from '@aws-sdk/client-cognito-identity-provider';
+import {captureException, withSentry} from '../../shared/sentry';
 
 const cognitoClient = new CognitoIdentityProviderClient({});
 
-export const handler: PostAuthenticationTriggerHandler = async (event) => {
+const rawHandler: PostAuthenticationTriggerHandler = async (event) => {
   const userId = event.request.userAttributes.sub;
   const now = new Date().toISOString();
 
@@ -21,6 +22,7 @@ export const handler: PostAuthenticationTriggerHandler = async (event) => {
     }));
     console.log(`Updated custom:lastSeen in Cognito for user: ${userId}`);
   } catch (error) {
+    captureException(error, {handler: 'post-authentication', userId, stage: 'updateLastSeen'});
     console.error('Error updating lastSeen:', error);
   }
 
@@ -34,8 +36,11 @@ export const handler: PostAuthenticationTriggerHandler = async (event) => {
     }));
     console.log(`Ensured User group membership for user: ${userId}`);
   } catch (error) {
+    captureException(error, {handler: 'post-authentication', userId, stage: 'ensureUserGroup'});
     console.error('Error adding user to User group:', error);
   }
 
   return event;
 };
+
+export const handler = withSentry(rawHandler);

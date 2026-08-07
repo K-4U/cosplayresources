@@ -1,9 +1,10 @@
 import type {CustomMessageTriggerHandler} from 'aws-lambda';
 import {buildEmail, renderCode, renderTempPassword} from '../../shared/email-builder';
+import {withSentry} from '../../shared/sentry';
 
 const APP_BASE_URL = process.env.APP_BASE_URL ?? 'http://localhost:5173';
 
-export const handler: CustomMessageTriggerHandler = async (event) => {
+const rawHandler: CustomMessageTriggerHandler = async (event) => {
     const {triggerSource, request, response} = event;
     const code = request.codeParameter ?? '';
     const username = request.usernameParameter ?? '';
@@ -89,3 +90,5 @@ export const handler: CustomMessageTriggerHandler = async (event) => {
 
     return event;
 };
+
+export const handler = withSentry(rawHandler);

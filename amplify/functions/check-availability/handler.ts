@@ -4,6 +4,7 @@ import {
     ListUsersCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
 import type {AppSyncResolverHandler} from 'aws-lambda';
+import {withSentry} from '../../shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 const USER_POOL_ID = process.env.USER_POOL_ID!;
@@ -18,7 +19,7 @@ interface Result {
     emailAvailable: boolean;
 }
 
-export const handler: AppSyncResolverHandler<Arguments, Result> = async (event) => {
+const rawHandler: AppSyncResolverHandler<Arguments, Result> = async (event) => {
     const {username, email} = event.arguments;
 
     let usernameAvailable = true;
@@ -45,3 +46,5 @@ export const handler: AppSyncResolverHandler<Arguments, Result> = async (event) 
 
     return {usernameAvailable, emailAvailable};
 };
+
+export const handler = withSentry(rawHandler);

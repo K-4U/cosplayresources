@@ -75,6 +75,29 @@ username/password sign-in works without these secrets being set.)
 > properties — confirmed via a real deploy failure. Amplify's own `secret()` is the only
 > working option for these fields.
 
+### 3b. Set environment variables (Frontend Sentry)
+
+Frontend Sentry is enabled fail-open and only ingests on `main` production builds/runtime.
+
+Required runtime/build env vars:
+
+- `VITE_SENTRY_DSN` — frontend Sentry DSN.
+- `VITE_SENTRY_RELEASE` — git SHA only (release tag).
+- `VITE_SENTRY_BRANCH` — must be `main` for ingest/upload.
+
+Required build-time vars for source map upload:
+
+- `SENTRY_AUTH_TOKEN`
+- `SENTRY_ORG`
+- `SENTRY_FRONTEND_PROJECT`
+
+Notes:
+
+- Replay: 1% baseline sessions, 100% on-error sessions.
+- Tracing: 1%.
+- Scrubbing blocklist includes: `password`, `token`, `authorization`, `cookie`, `code`, `secret`,
+  `refreshToken`, `idToken`, `accessToken`.
+
 ### 4. Cognito Hosted UI Domain (main branch only)
 
 `main` uses a custom Cognito Hosted UI domain: `auth.cosplayresources.nl`.
@@ -114,6 +137,35 @@ Requirements for custom domain on `main`:
 5. Update Google Cloud Console OAuth client:
    - Authorized JavaScript origins: `https://cosplayresources.nl`
    - Authorized redirect URI: `https://auth.cosplayresources.nl/oauth2/idpresponse`
+
+### 4b. Backend Sentry (main branch only ingest)
+
+All Amplify Lambda handlers are wrapped with shared backend Sentry instrumentation (`amplify/shared/sentry.ts`).
+
+Set these Amplify environment variables:
+
+- `SENTRY_DSN_BACKEND` (required on `main` to ingest backend events)
+
+Lambda env vars are wired automatically in `amplify/backend.ts`:
+
+- `SENTRY_ENABLED` = `true` only on `main`, `false` otherwise
+- `SENTRY_ENVIRONMENT` = `production` on `main`, otherwise branch name/sandbox
+- `SENTRY_RELEASE` = `AWS_COMMIT_ID` (git SHA only)
+- `NODE_OPTIONS=--enable-source-maps` (backend stack traces resolve via source maps)
+
+If DSN is missing/invalid, handlers continue running (fail-open), but telemetry is skipped.
+
+### 4c. Backend source map upload requirements
+
+Sentry stack traces map correctly only if backend source maps are uploaded for the exact release (`SENTRY_RELEASE` = commit SHA).
+
+Required CI/CD secrets for upload job:
+
+- `SENTRY_AUTH_TOKEN`
+- `SENTRY_ORG`
+- `SENTRY_BACKEND_PROJECT`
+
+Upload source maps during deploy for every `main` release, and ensure the uploaded release name exactly matches `AWS_COMMIT_ID`.
 
 ### 5. Cloudflare DNS automation script (reusable)
 

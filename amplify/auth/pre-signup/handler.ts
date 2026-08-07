@@ -1,5 +1,6 @@
 import type {PreSignUpTriggerEvent, PreSignUpTriggerHandler} from 'aws-lambda';
 import {GetParameterCommand, SSMClient} from '@aws-sdk/client-ssm';
+import {withSentry} from '../../shared/sentry';
 
 const ssm = new SSMClient({});
 let cachedSecretKey: string | undefined;
@@ -48,7 +49,7 @@ async function verifyTurnstile(event: PreSignUpTriggerEvent): Promise<void> {
     }
 }
 
-export const handler: PreSignUpTriggerHandler = async (event) => {
+const rawHandler: PreSignUpTriggerHandler = async (event) => {
     // Trigger source decides which signup path Cognito is processing. Native signups come through the
     // app form and must satisfy Turnstile; external providers do not include clientMetadata, so
     // running CAPTCHA there would incorrectly block every social signup.
@@ -63,3 +64,5 @@ export const handler: PreSignUpTriggerHandler = async (event) => {
     // proceed; the frontend detects a link candidate and prompts for it right after sign-in.
     return event;
 };
+
+export const handler = withSentry(rawHandler);

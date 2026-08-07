@@ -22,6 +22,7 @@ import {checkAvailability} from './functions/check-availability/resource';
 import {linkFederatedAccount} from './functions/link-federated-account/resource';
 import {notifyPasswordChanged} from './functions/notify-password-changed/resource';
 import {setInitialPassword} from './functions/set-initial-password/resource';
+import {fetchUrlMetadata} from './functions/fetch-url-metadata/resource';
 import {CustomCdn} from './custom/cdn';
 import {configureDataSeeding} from './custom-seed/resource';
 
@@ -39,7 +40,7 @@ class LambdaLogRetention implements IAspect {
     }
 }
 
-const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, customMessage, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, linkFederatedAccount, setInitialPassword, notifyPasswordChanged];
+const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, customMessage, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, fetchUrlMetadata, linkFederatedAccount, setInitialPassword, notifyPasswordChanged];
 
 // Populate the global registry so getModule() works in postInit callbacks and elsewhere.
 registerModules(modules);
@@ -48,6 +49,22 @@ registerModules(modules);
 const backend = defineBackend(Object.fromEntries(modules.map(m => [m.name, m.resource])) as any);
 
 for (const mod of modules) mod.postInit?.(backend);
+
+const sentryEnabled = process.env.AWS_BRANCH === 'main' ? 'true' : 'false';
+const sentryEnvironment = process.env.AWS_BRANCH === 'main' ? 'production' : (process.env.AWS_BRANCH ?? 'sandbox');
+const sentryRelease = process.env.AWS_COMMIT_ID ?? '';
+const sentryDsn = process.env.SENTRY_DSN_BACKEND ?? '';
+
+for (const mod of modules) {
+    const lambda = (backend as any)[mod.name]?.resources?.lambda as LambdaFunction | undefined;
+    if (!lambda) continue;
+
+    lambda.addEnvironment('SENTRY_ENABLED', sentryEnabled);
+    lambda.addEnvironment('SENTRY_ENVIRONMENT', sentryEnvironment);
+    lambda.addEnvironment('SENTRY_RELEASE', sentryRelease);
+    lambda.addEnvironment('SENTRY_DSN_BACKEND', sentryDsn);
+    lambda.addEnvironment('NODE_OPTIONS', '--enable-source-maps');
+}
 
 // Place the CDN construct inside the storage stack — it only depends on the bucket,
 // so no cross-stack reference is needed and no circular dependency can form.

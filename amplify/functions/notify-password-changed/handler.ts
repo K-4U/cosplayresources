@@ -4,6 +4,7 @@ import {
 } from '@aws-sdk/client-cognito-identity-provider';
 import {SESv2Client, SendEmailCommand} from '@aws-sdk/client-sesv2';
 import {buildEmail} from '../../shared/email-builder';
+import {captureException, withSentry} from '../../shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 const ses = new SESv2Client({region: 'eu-central-1'});
@@ -37,7 +38,7 @@ async function resolveUserEmail(username: string): Promise<string | undefined> {
     return response.UserAttributes?.find((attr) => attr.Name === 'email')?.Value;
 }
 
-export const handler = async (event: AppSyncEvent): Promise<{success: boolean}> => {
+const rawHandler = async (event: AppSyncEvent): Promise<{success: boolean}> => {
     const username = event.identity?.username;
     const context = event.arguments?.context ?? 'change';
 
@@ -50,6 +51,7 @@ export const handler = async (event: AppSyncEvent): Promise<{success: boolean}> 
     try {
         email = await resolveUserEmail(username);
     } catch (err) {
+        captureException(err, {handler: 'notify-password-changed', username, stage: 'resolveUserEmail'});
         console.error('[notify-password-changed] Failed to resolve user email', {username, err});
         return {success: false};
     }
@@ -97,7 +99,10 @@ export const handler = async (event: AppSyncEvent): Promise<{success: boolean}> 
         console.log('[notify-password-changed] Security alert sent', {username, context});
         return {success: true};
     } catch (err) {
+        captureException(err, {handler: 'notify-password-changed', username, email, stage: 'sendEmail'});
         console.error('[notify-password-changed] Failed to send email', {username, email, err});
         return {success: false};
     }
 };
+
+export const handler = withSentry(rawHandler);

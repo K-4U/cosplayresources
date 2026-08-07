@@ -5,6 +5,7 @@ import VueRouter from 'vue-router/vite'
 import vue from '@vitejs/plugin-vue'
 import vuetify from 'vite-plugin-vuetify'
 import VueDevTools from 'vite-plugin-vue-devtools'
+import {sentryVitePlugin} from '@sentry/vite-plugin'
 
 function discoverModuleRoutes() {
   const modulesDir = resolve(__dirname, 'src/modules')
@@ -43,6 +44,42 @@ function discoverModuleRoutes() {
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, process.cwd(), '')
   const useE2EMock = env.VITE_E2E_MOCK === 'true'
+  const shouldUploadSourcemaps = !useE2EMock &&
+    mode === 'production' &&
+    env.VITE_SENTRY_BRANCH === 'main' &&
+    Boolean(env.VITE_SENTRY_RELEASE) &&
+    Boolean(env.SENTRY_AUTH_TOKEN) &&
+    Boolean(env.SENTRY_ORG) &&
+    Boolean(env.SENTRY_FRONTEND_PROJECT)
+
+  const plugins = [
+    VueRouter({
+      routesFolder: [
+        'src/views',
+        ...discoverModuleRoutes(),
+      ],
+      extensions: ['.vue'],
+    }),
+    vue(),
+    vuetify({autoImport: true}),
+    VueDevTools(),
+  ]
+
+  if (shouldUploadSourcemaps) {
+    plugins.push(
+      sentryVitePlugin({
+        org: env.SENTRY_ORG,
+        project: env.SENTRY_FRONTEND_PROJECT,
+        authToken: env.SENTRY_AUTH_TOKEN,
+        release: {
+          name: env.VITE_SENTRY_RELEASE,
+        },
+        sourcemaps: {
+          assets: './dist/**',
+        },
+      }),
+    )
+  }
 
   return {
     resolve: {
@@ -59,17 +96,9 @@ export default defineConfig(({mode}) => {
                 : {}),
         },
     },
-    plugins: [
-      VueRouter({
-        routesFolder: [
-          'src/views',
-          ...discoverModuleRoutes(),
-        ],
-        extensions: ['.vue'],
-      }),
-      vue(),
-      vuetify({autoImport: true}),
-      VueDevTools(),
-    ],
+    plugins,
+    build: {
+      sourcemap: shouldUploadSourcemaps,
+    },
   }
 })

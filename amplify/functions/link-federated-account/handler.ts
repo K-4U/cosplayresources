@@ -13,6 +13,7 @@ import {
 } from '@aws-sdk/client-cognito-identity-provider';
 import {randomBytes} from 'crypto';
 import {isNativeUsername, parseFederatedUsername} from '../../auth/federated-provider';
+import {withSentry} from '../../shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 
@@ -554,7 +555,7 @@ async function handleLinkAdditionalProvider(event: AppSyncEvent): Promise<LinkRe
     }
 }
 
-export const handler = async (event: AppSyncEvent) => {
+const rawHandler = async (event: AppSyncEvent) => {
     switch (event.fieldName) {
         case 'findLinkCandidate':
             return handleFindLinkCandidate(event);
@@ -572,3 +573,5 @@ export const handler = async (event: AppSyncEvent) => {
             throw new Error(`Unsupported field: ${event.fieldName}`);
     }
 };
+
+export const handler = withSentry(rawHandler);

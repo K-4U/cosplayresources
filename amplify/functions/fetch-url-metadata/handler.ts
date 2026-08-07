@@ -1,4 +1,5 @@
 import type {AppSyncResolverHandler} from 'aws-lambda';
+import {captureException, withSentry} from '../../shared/sentry';
 
 interface Arguments {
     url: string;
@@ -61,7 +62,7 @@ function extractFavicon(html: string, origin: string): string {
     return `${origin}/favicon.ico`;
 }
 
-export const handler: AppSyncResolverHandler<Arguments, UrlMetadata | null> = async (event) => {
+const rawHandler: AppSyncResolverHandler<Arguments, UrlMetadata | null> = async (event) => {
     const {url} = event.arguments;
 
     let origin: string;
@@ -118,7 +119,10 @@ export const handler: AppSyncResolverHandler<Arguments, UrlMetadata | null> = as
 
         return {title, description, faviconUrl};
     } catch (err) {
+        captureException(err, {handler: 'fetch-url-metadata', url});
         console.error('Metadata fetch error:', err);
         return {title: null, description: null, faviconUrl: `${origin}/favicon.ico`};
     }
 };
+
+export const handler = withSentry(rawHandler);

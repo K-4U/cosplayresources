@@ -4,6 +4,7 @@ import {
     AdminUpdateUserAttributesCommand,
     CognitoIdentityProviderClient,
 } from '@aws-sdk/client-cognito-identity-provider';
+import {captureException, withSentry} from '../../shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 
@@ -37,7 +38,7 @@ function hasPasswordSet(user: {UserAttributes?: Array<{Name?: string; Value?: st
     return Boolean(user.UserAttributes?.some((attr) => attr.Name === 'custom:passwordSetAt' && attr.Value));
 }
 
-export const handler = async (event: AppSyncEvent): Promise<SetInitialPasswordResult> => {
+const rawHandler = async (event: AppSyncEvent): Promise<SetInitialPasswordResult> => {
     const username = event.identity?.username;
     const newPassword = event.arguments.newPassword;
 
@@ -77,7 +78,10 @@ export const handler = async (event: AppSyncEvent): Promise<SetInitialPasswordRe
         return {success: true};
     }
     catch (error: any) {
+        captureException(error, {handler: 'set-initial-password'});
         console.error('[set-initial-password] failed', error);
         return {success: false, reason: error?.name || 'error'};
     }
 };
+
+export const handler = withSentry(rawHandler);

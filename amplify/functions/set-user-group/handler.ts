@@ -6,6 +6,7 @@ import {
     ListUsersCommand,
     ListUsersInGroupCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
+import {withSentry} from '../../shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 
@@ -37,7 +38,7 @@ async function getCognitoUsername(userId: string): Promise<string> {
     return username;
 }
 
-export const handler = async (event: AppSyncEvent) => {
+const rawHandler = async (event: AppSyncEvent) => {
     const callerGroups = event.identity?.claims?.['cognito:groups'] ?? [];
     const {groupName, userId, inGroup} = event.arguments;
     const userPoolId = getUserPoolId();
@@ -85,3 +86,5 @@ export const handler = async (event: AppSyncEvent) => {
 
     return true;
 };
+
+export const handler = withSentry(rawHandler);

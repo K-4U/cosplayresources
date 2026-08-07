@@ -1,5 +1,6 @@
 import {DynamoDBClient, PutItemCommand} from '@aws-sdk/client-dynamodb';
 import {randomUUID} from 'crypto';
+import {withSentry} from '../../shared/sentry';
 
 const dynamo = new DynamoDBClient({});
 const AUDIT_TABLE = process.env.AUDIT_TABLE!;
@@ -25,7 +26,7 @@ interface AuditEvent {
     newValue?: string;
 }
 
-export const handler = async (event: {
+const rawHandler = async (event: {
     arguments: AuditEvent;
     identity?: AppSyncIdentity;
 }) => {
@@ -63,3 +64,5 @@ export const handler = async (event: {
 
     return true;
 };
+
+export const handler = withSentry(rawHandler);
