@@ -13,6 +13,7 @@ import SocialLoginButtons from '@/modules/users/components/auth/SocialLoginButto
 import {useAuth} from '@/modules/users/composables/useAuth';
 import {useData} from '@/composables/useData';
 import {useSignupFlow} from '@/modules/users/composables/useSignupFlow';
+import {captureHandledError} from '@/plugins/sentry'
 
 const Step1UsernameEmail = defineAsyncComponent(() => import('@/modules/users/components/signup/Step1UsernameEmail.vue'));
 const Step3Verify = defineAsyncComponent(() => import('@/modules/users/components/signup/Step3Verify.vue'));
@@ -79,6 +80,7 @@ async function handleSocialSignIn(provider: 'google' | 'facebook') {
 
     await signInWithFacebook();
   } catch (err: any) {
+    captureHandledError(err, { context: 'SignupView.socialOAuth' })
     socialError.value = err.message || t('auth.signup.errorGeneric');
     socialLoading.value = null;
   }
@@ -130,7 +132,8 @@ onMounted(async () => {
     // Redirect away if the user already has a complete profile
     const {data} = await client.models.Profile.get({userId}, {authMode: 'userPool'});
     if (data) await router.replace('/');
-  } catch {
+  } catch (err) {
+    captureHandledError(err, { context: 'SignupView.getCurrentUser' })
     // Not signed in — check sessionStorage for page-refresh mid-verification
     restorePendingSignup(false);
   }

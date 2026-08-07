@@ -4,6 +4,7 @@ import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
+import {captureHandledError} from '@/plugins/sentry'
 
 const props = defineProps<{ materials: string[] }>()
 
@@ -19,7 +20,8 @@ const loading = ref(false)
 function hostname(url: string | null | undefined): string {
   try {
     return url ? new URL(url).hostname : ''
-  } catch {
+  } catch (err) {
+    captureHandledError(err, {context: 'TipRelatedStores.urlParse'})
     return url ?? ''
   }
 }
@@ -51,6 +53,7 @@ async function fetchRelatedStores() {
     })
     stores.value = data ?? []
   } catch (err) {
+    captureHandledError(err, {context: 'TipRelatedStores.fetchStore'})
     console.error('Failed to load related stores:', err)
   } finally {
     loading.value = false

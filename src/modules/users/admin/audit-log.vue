@@ -14,6 +14,7 @@ import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
+import {captureHandledError} from '@/plugins/sentry'
 
 interface AuditLogEntry {
   id: string
@@ -77,6 +78,7 @@ async function loadLogs() {
     const {data} = await (client as any).models.AuditLog.list({authMode: 'userPool'})
     logs.value = [...(data ?? [])].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
   } catch (err) {
+    captureHandledError(err, { context: 'AuditLogAdmin.load' })
     console.error('Failed to load audit logs:', err)
   } finally {
     loading.value = false

@@ -16,6 +16,7 @@ import {useStoreList, type StoreListRecord} from '@/modules/stores/composables/u
 import {useStoreTagCategories} from '@/modules/stores/composables/useStoreTagCategories'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useSettingsStore, type StoresSortKey, type ViewMode} from '@/stores/settings'
+import {captureHandledError} from '@/plugins/sentry'
 
 type SortKey = StoresSortKey
 type StoreFavouriteRecord = Schema['StoreFavourite']['type']
@@ -123,6 +124,7 @@ async function loadVotes() {
     }
     voteCounts.value = counts
   } catch (error) {
+    captureHandledError(error, { context: 'StoresIndex.loadVotes' })
     console.error('Failed to load votes:', error)
   }
 }
@@ -136,6 +138,7 @@ async function loadCommentCounts() {
     }
     commentCounts.value = counts
   } catch (error) {
+    captureHandledError(error, { context: 'StoresIndex.loadCounts' })
     console.error('Failed to load comment counts:', error)
   }
 }
@@ -152,7 +155,8 @@ async function loadFavouriteIds() {
       authMode: 'userPool',
     })
     favouriteIds.value = new Set((data ?? []).map((favourite: StoreFavouriteRecord) => favourite.storeId).filter(Boolean))
-  } catch {
+  } catch (err) {
+    captureHandledError(err, { context: 'StoresIndex.loadFavourites' })
     favouriteIds.value = new Set()
   }
 }

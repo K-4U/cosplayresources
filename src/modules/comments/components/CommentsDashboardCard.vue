@@ -4,6 +4,7 @@ import {useI18n} from 'vue-i18n'
 import {Can, useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
+import {captureHandledError} from '@/plugins/sentry'
 import type {Schema} from '@amplify/data/resource'
 
 const {t} = useI18n()
@@ -23,9 +24,9 @@ async function enrichComments(comments: Schema['Comment']['type'][]) {
   const newsIds = [...new Set(comments.map(c => c.newsItemId).filter(Boolean) as string[])]
 
   const [storeResults, tipResults, newsResults] = await Promise.all([
-    Promise.all(storeIds.map(id => client.models.Store.get({id}).catch(() => null))),
-    Promise.all(tipIds.map(id => (client.models.Tip as any).get({id}).catch(() => null))),
-    Promise.all(newsIds.map(id => (client.models.NewsItem as any).get({id}).catch(() => null))),
+    Promise.all(storeIds.map(id => client.models.Store.get({id}).catch((err: unknown) => { captureHandledError(err, { context: 'CommentsDashboardCard.fetchRecord' }); return null; }))),
+    Promise.all(tipIds.map(id => (client.models.Tip as any).get({id}).catch((err: unknown) => { captureHandledError(err, { context: 'CommentsDashboardCard.fetchRecord' }); return null; }))),
+    Promise.all(newsIds.map(id => (client.models.NewsItem as any).get({id}).catch((err: unknown) => { captureHandledError(err, { context: 'CommentsDashboardCard.fetchRecord' }); return null; }))),
   ])
 
   const map: Record<string, CommentContext> = {}

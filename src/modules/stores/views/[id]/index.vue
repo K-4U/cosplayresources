@@ -22,6 +22,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
 import StoreFavouriteButton from '@/modules/stores/components/StoreFavouriteButton.vue'
 import ProfileInfoCard from '@/modules/users/components/ProfileInfoCard.vue'
+import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
@@ -55,7 +56,8 @@ const voteCount = computed(() =>
 const storeDomain = computed(() => {
   try {
     return store.value?.url ? new URL(store.value.url).hostname.replace(/^www\./, '') : ''
-  } catch {
+  } catch (err) {
+    captureHandledError(err, { context: 'StoreView.urlParse' })
     return store.value?.url ?? ''
   }
 })
@@ -89,6 +91,7 @@ async function fetchData() {
     }
 
   } catch (err) {
+    captureHandledError(err, { context: 'StoreView.fetchData' })
     console.error(err)
   } finally {
     loading.value = false
@@ -101,6 +104,7 @@ async function deleteStore() {
     toast.success(t('stores.deleteSuccess'))
     router.push('/stores')
   } catch (err: any) {
+    captureHandledError(err, { context: 'StoreView.delete' })
     console.error(err)
     toast.error(t('stores.deleteFailed') + ': ' + (err.message || ''))
   }
@@ -148,6 +152,7 @@ async function vote(value: number) {
     const {data: freshVotes} = await client.models.Vote.list({filter: {storeId: {eq: storeId}}})
     votes.value = freshVotes
   } catch (err: any) {
+    captureHandledError(err, { context: 'StoreView.vote' })
     console.error(err)
     toast.error(t('stores.voteFailed') + ': ' + (err.message || ''))
   }

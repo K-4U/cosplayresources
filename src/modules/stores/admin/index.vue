@@ -17,6 +17,7 @@ import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
+import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const client = useData()
@@ -82,6 +83,7 @@ async function softDelete(store: StoreRow) {
     store.deletedAt = deletedAt
     toast.success(t('admin.allStores.deleted'))
   } catch (e: any) {
+    captureHandledError(e, { context: 'StoresAdmin.softDelete' })
     toast.error(e.message)
   }
 }
@@ -92,6 +94,7 @@ async function restore(store: StoreRow) {
     store.deletedAt = null
     toast.success(t('admin.allStores.restored'))
   } catch (e: any) {
+    captureHandledError(e, { context: 'StoresAdmin.restore' })
     toast.error(e.message)
   }
 }
@@ -102,6 +105,7 @@ async function hardDelete(store: StoreRow) {
     stores.value = stores.value.filter(s => s.id !== store.id)
     toast.success(t('admin.allStores.hardDeleted'))
   } catch (e: any) {
+    captureHandledError(e, { context: 'StoresAdmin.hardDelete' })
     toast.error(e.message)
   }
 }

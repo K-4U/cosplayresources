@@ -4,7 +4,7 @@ import {
     ListUsersCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
 import type {AppSyncResolverHandler} from 'aws-lambda';
-import {withSentry} from '../../shared/sentry';
+import {captureException, withSentry} from '../../shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 const USER_POOL_ID = process.env.USER_POOL_ID!;
@@ -30,7 +30,11 @@ const rawHandler: AppSyncResolverHandler<Arguments, Result> = async (event) => {
             await cognito.send(new AdminGetUserCommand({UserPoolId: USER_POOL_ID, Username: username}));
             usernameAvailable = false;
         } catch (err: any) {
-            if (err.name !== 'UserNotFoundException') throw err;
+            captureException(err, {context: 'check-availability.UserNotFoundException'});
+            if (err.name !== 'UserNotFoundException') {
+                captureException(err, {context: 'check-availability.unexpectedException'});
+                throw err;
+            }
             usernameAvailable = true;
         }
     }

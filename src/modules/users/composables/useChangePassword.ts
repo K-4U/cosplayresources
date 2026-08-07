@@ -1,4 +1,5 @@
 import {computed, ref} from 'vue';
+import {captureHandledError} from '@/plugins/sentry';
 import {updatePassword} from 'aws-amplify/auth';
 import {useI18n} from 'vue-i18n';
 import {useData} from '@/composables/useData';
@@ -66,6 +67,7 @@ export function useChangePassword() {
                 {context: mode.value === 'change' ? 'change' : 'set'},
                 {authMode: 'userPool'},
             ).catch(err => {
+                captureHandledError(err, {context: 'useChangePassword.notify'});
                 console.error('[change-password] notifyPasswordChanged failed', err);
             });
 
@@ -79,6 +81,7 @@ export function useChangePassword() {
             toast.success(t('preferences.password.successMessage'));
             return true;
         } catch (err: any) {
+            captureHandledError(err, {context: 'useChangePassword.updatePassword'});
             if (mode.value === 'change' && isWrongCurrentPasswordError(err)) {
                 errorField.value = 'currentPassword';
                 error.value = t('preferences.password.errorWrongCurrent');

@@ -6,6 +6,7 @@ import {defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
 import {ability} from '@/plugins/casl'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useRouterLoadingStore} from '@/stores/routerLoading'
+import {captureHandledError} from '@/plugins/sentry'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -52,7 +53,8 @@ router.beforeEach(async (to) => {
           return '/tips'
         }
       }
-    } catch {
+    } catch (err) {
+      captureHandledError(err, {context: 'router.defaultPageRestore'})
     }
   }
 
@@ -96,6 +98,7 @@ router.beforeEach(async (to) => {
       ability.update(defineAbilityFor([], '').rules)
     }
   } catch (err) {
+    captureHandledError(err, {context: 'router.authGuard'})
     console.error('Auth guard error:', err)
     ability.update(defineAbilityFor([], '').rules)
   }

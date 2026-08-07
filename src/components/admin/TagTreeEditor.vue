@@ -2,6 +2,7 @@
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useData} from '@/composables/useData'
+import {captureHandledError} from '@/plugins/sentry'
 import {useToastStore} from '@/stores/toast'
 import TagCategoryPanel from '@/components/admin/TagCategoryPanel.vue'
 
@@ -90,6 +91,7 @@ async function loadData() {
     tags.value = [...tagsRes.data].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
     categories.value = sortCategories(categoriesRes.data)
   } catch (err) {
+    captureHandledError(err, { context: 'TagTreeEditor.loadTags' })
     console.error(`Fetch ${props.tagModelName}/${props.categoryModelName} error:`, err)
   } finally {
     loading.value = false
@@ -185,6 +187,7 @@ async function moveTagToCategory(tagId: string, categoryId: string | null) {
     await tagClient.value.update({id: tagId, categoryId}, {authMode: 'userPool'})
     toast.success(t('admin.content.tagMoved'))
   } catch (err: any) {
+    captureHandledError(err, { context: 'TagTreeEditor.moveTag' })
     tag.categoryId = previous
     console.error('Move tag error:', err)
     toast.error(t('admin.content.tagMoveFailed') + ': ' + (err.message || ''))
@@ -203,6 +206,7 @@ async function persistCategoryOrder(newOrder: CategoryRow[]) {
     })
     toast.success(t('admin.content.categoryReordered'))
   } catch (err: any) {
+    captureHandledError(err, { context: 'TagTreeEditor.reorderCategories' })
     categories.value = previous
     console.error('Reorder categories error:', err)
     toast.error(t('admin.content.categoryReorderFailed') + ': ' + (err.message || ''))
@@ -285,6 +289,7 @@ async function saveTagDialog() {
     tagDialogOpen.value = false
     await loadData()
   } catch (err: any) {
+    captureHandledError(err, { context: 'TagTreeEditor.saveTag' })
     console.error('Save tag error:', err)
     toast.error(t('admin.content.addTagFailed') + ': ' + (err.message || ''))
   } finally {
@@ -298,6 +303,7 @@ async function deleteTag(tagId: string) {
     toast.success(t('admin.content.deleteTagSuccess'))
     await loadData()
   } catch (err: any) {
+    captureHandledError(err, { context: 'TagTreeEditor.deleteTag' })
     console.error('Delete tag error:', err)
     toast.error(t('admin.content.deleteTagFailed') + ': ' + (err.message || ''))
   }
@@ -348,6 +354,7 @@ async function saveCategoryDialog() {
     categoryDialogOpen.value = false
     await loadData()
   } catch (err: any) {
+    captureHandledError(err, { context: 'TagTreeEditor.saveCategory' })
     console.error('Save category error:', err)
     toast.error(t('admin.content.addCategoryFailed') + ': ' + (err.message || ''))
   } finally {
@@ -365,6 +372,7 @@ async function deleteCategory(categoryId: string) {
     toast.success(t('admin.content.deleteCategorySuccess'))
     await loadData()
   } catch (err: any) {
+    captureHandledError(err, { context: 'TagTreeEditor.deleteCategory' })
     console.error('Delete category error:', err)
     toast.error(t('admin.content.deleteCategoryFailed') + ': ' + (err.message || ''))
   }

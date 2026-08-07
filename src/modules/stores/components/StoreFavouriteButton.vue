@@ -4,6 +4,7 @@ import {useI18n} from 'vue-i18n'
 import {useData} from '@/composables/useData'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
+import {captureHandledError} from '@/plugins/sentry'
 
 const props = defineProps<{ storeId: string; compact?: boolean }>()
 
@@ -32,7 +33,8 @@ async function loadFavourite() {
     const existing = (data ?? [])[0] ?? null
     favouriteId.value = existing?.id ?? null
     isFavourited.value = !!existing
-  } catch {
+  } catch (err) {
+    captureHandledError(err, { context: 'StoreFavouriteButton.load' })
     isFavourited.value = false
     favouriteId.value = null
   } finally {
@@ -66,8 +68,8 @@ async function toggleFavourite() {
       isFavourited.value = !!data
     }
   } catch (error: any) {
+    captureHandledError(error, { context: 'StoreFavouriteButton.toggle' })
     console.error(error)
-    toast.error(error?.message ?? t('common.error'))
   } finally {
     submitting.value = false
   }

@@ -33,7 +33,8 @@ async function takeScreenshot(id: string, url: string): Promise<void> {
 
         try {
             await page.goto(url, {waitUntil: 'networkidle2', timeout: 20_000});
-        } catch {
+        } catch (err) {
+            captureException(err, {context: 'store-screenshot.networkidle2Timeout'});
             await page.goto(url, {waitUntil: 'domcontentloaded', timeout: 10_000});
         }
 

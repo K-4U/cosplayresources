@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {computed, onMounted, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
+import {captureHandledError} from '@/plugins/sentry';
 
 const props = withDefaults(defineProps<{
   password: string;
@@ -101,7 +102,8 @@ async function checkPwned(password: string) {
     const text = await res.text();
     const match = text.split('\n').find(line => line.split(':')[0].trim() === suffix);
     pwnedCount.value = match ? parseInt(match.split(':')[1].trim(), 10) : 0;
-  } catch {
+  } catch (err) {
+    captureHandledError(err, { context: 'Step4Password.pwnedCheck' })
     // API unreachable — fail silently, don't block the user
     pwnedCount.value = null;
   } finally {

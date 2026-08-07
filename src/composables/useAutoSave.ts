@@ -1,4 +1,5 @@
 import {onBeforeUnmount, ref} from 'vue'
+import {captureHandledError} from '@/plugins/sentry'
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error'
 
@@ -17,7 +18,8 @@ export function useAutoSave(saveFn: () => Promise<void>, delayMs = 3000) {
                 setTimeout(() => {
                     if (saveState.value === 'saved') saveState.value = 'idle'
                 }, 2500)
-            } catch {
+            } catch (err) {
+                captureHandledError(err, {context: 'useAutoSave'})
                 saveState.value = 'error'
             }
         }, delayMs)

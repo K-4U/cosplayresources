@@ -15,6 +15,7 @@ import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useProfileCache} from '@/composables/useProfileCache'
+import {captureHandledError} from '@/plugins/sentry'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
 import ProfileInfoCard from '@/modules/users/components/ProfileInfoCard.vue'
 import {useToastStore} from '@/stores/toast'
@@ -59,6 +60,7 @@ async function fetchData() {
       breadcrumbs.value[2].title = data.title
     }
   } catch (error) {
+    captureHandledError(error, { context: 'NewsView.load' })
     console.error('Failed to load news item:', error)
   } finally {
     loading.value = false
@@ -80,6 +82,7 @@ async function deleteNewsItem() {
     toast.success(t('news.deleteSuccess'))
     router.push('/news')
   } catch (error: any) {
+    captureHandledError(error, { context: 'NewsView.delete' })
     console.error(error)
     toast.error(`${t('news.deleteFailed')}: ${error.message || ''}`)
   }

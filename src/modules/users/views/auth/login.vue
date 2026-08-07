@@ -13,6 +13,7 @@ import {useRoute, useRouter} from 'vue-router';
 import SocialLoginButtons from '@/modules/users/components/auth/SocialLoginButtons.vue';
 import {useAuth} from '@/modules/users/composables/useAuth';
 import {useLogin} from '@/modules/users/composables/useLogin';
+import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n();
 const router = useRouter();
@@ -63,6 +64,7 @@ async function handleSocialSignIn(provider: 'google' | 'facebook') {
 
     await signInWithFacebook();
   } catch (err: any) {
+    captureHandledError(err, { context: 'LoginView.socialOAuth' })
     socialError.value = err.message || t('auth.login.errorGeneric');
     socialLoading.value = null;
   }

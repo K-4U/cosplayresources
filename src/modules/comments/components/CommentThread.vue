@@ -14,6 +14,7 @@ import {useAuth} from '@/modules/users/composables/useAuth'
 import {useData} from '@/composables/useData'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useToastStore} from '@/stores/toast'
+import {captureHandledError} from '@/plugins/sentry'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {wasEdited} from '@/utils/dateFormat'
 
@@ -122,6 +123,7 @@ async function saveEdit(content: string) {
     editing.value = false
     toast.success(t('comments.updateSuccess'))
   } catch (err: any) {
+    captureHandledError(err, { context: 'CommentThread.editComment' })
     toast.error(`${t('comments.updateFailed')}: ${err.message || ''}`)
   } finally {
     savingEdit.value = false
@@ -158,6 +160,7 @@ async function deleteComment() {
     }
     toast.success(t('comments.deleteSuccess'))
   } catch (err: any) {
+    captureHandledError(err, { context: 'CommentThread.deleteComment' })
     toast.error(`${t('comments.deleteFailed')}: ${err.message || ''}`)
   } finally {
     deletingId.value = null

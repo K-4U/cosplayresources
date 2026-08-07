@@ -17,6 +17,7 @@ import {useAuditLog} from '@/composables/useAuditLog'
 import {useI18n} from 'vue-i18n'
 import {useToastStore} from '@/stores/toast'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
+import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const client = useData()
@@ -45,6 +46,7 @@ async function fetchUsers() {
     users.value = profiles
     groupMembers.value.Moderator = new Set(moderators.data ?? [])
   } catch (err) {
+    captureHandledError(err, { context: 'UsersAdmin.load' })
     console.error('Fetch users error:', err)
   } finally {
     loading.value = false
@@ -83,6 +85,7 @@ async function setGroup(user: Schema['Profile']['type'], groupName: string, inGr
         ? t('admin.users.addedToGroup', {label, groupName: groupLabel})
         : t('admin.users.removedFromGroup', {label, groupName: groupLabel}))
   } catch (err: any) {
+    captureHandledError(err, { context: 'UsersAdmin.toggleGroup' })
     console.error(err)
     const groupLabel = groupName === 'Moderator' ? t('admin.users.columnModerator') : groupName
     toast.error(`${t('admin.users.updateFailed', {groupName: groupLabel})}: ${err.message || ''}`)

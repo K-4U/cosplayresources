@@ -6,6 +6,7 @@ import type {AppAbility} from '@/plugins/ability'
 import type {Schema} from '@amplify/data/resource'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
+import {captureHandledError} from '@/plugins/sentry'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
 import CommentEditor from './CommentEditor.vue'
@@ -112,6 +113,7 @@ async function loadComments() {
     totalComments.value = all.length
     commentRoots.value = buildTree(all.map(c => ({...c, replies: []})))
   } catch (err) {
+    captureHandledError(err, { context: 'CommentSection.load' })
     console.error('Failed to load comments:', err)
   } finally {
     loading.value = false
@@ -147,6 +149,7 @@ async function addTopComment(content: string, commentType?: string | null) {
     }
     toast.success(t('comments.postSuccess'))
   } catch (err: any) {
+    captureHandledError(err, { context: 'CommentSection.postComment' })
     console.error(err)
     toast.error(`${t('comments.postFailed')}: ${err.message || ''}`)
   } finally {
@@ -184,6 +187,7 @@ async function submitReply(parentId: string, content: string) {
     }
     toast.success(t('comments.postSuccess'))
   } catch (err: any) {
+    captureHandledError(err, { context: 'CommentSection.postReply' })
     console.error(err)
     toast.error(`${t('comments.postFailed')}: ${err.message || ''}`)
   } finally {

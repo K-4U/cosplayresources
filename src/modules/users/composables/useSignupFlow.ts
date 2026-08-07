@@ -1,4 +1,5 @@
 import {computed, onBeforeUnmount, ref, watch} from 'vue';
+import {captureHandledError} from '@/plugins/sentry';
 import {
     autoSignIn,
     confirmSignUp,
@@ -117,10 +118,10 @@ export function useSignupFlow() {
                 const {data} = await client.queries.checkAvailability({email: value.trim()});
                 if (seq !== emailCheckSeq) return;
                 emailStatus.value = data?.emailAvailable ? 'available' : 'taken';
-            } catch {
+            } catch (err) {
+                captureHandledError(err, {context: 'useSignupFlow.emailCheck'});
                 if (seq === emailCheckSeq) emailStatus.value = 'idle';
-            }
-        }, 600);
+            }        }, 600);
     });
 
     watch(verificationCode, (value) => {
@@ -158,6 +159,7 @@ export function useSignupFlow() {
             startResendCountdown(false);
             step.value = 3;
         } catch (err: any) {
+            captureHandledError(err, {context: 'useSignupFlow.signUp'});
             const isEmailConflict = err.name === 'AliasExistsException' || (err.message && /email/i.test(err.message));
             const isUsernameTaken = err.name === 'UsernameExistsException';
 
@@ -176,7 +178,8 @@ export function useSignupFlow() {
                     turnstileToken.value = '';
                     step.value = 3;
                     return;
-                } catch {
+                } catch (err) {
+                    captureHandledError(err, {context: 'useSignupFlow.resendSignUpCode'});
                     // User is confirmed (truly taken) — go back to step 1
                     usernameStatus.value = 'taken';
                     usernameSuggestions.value = [];
@@ -219,7 +222,8 @@ export function useSignupFlow() {
                 // Normal fresh-signup flow — autoSignIn uses the session created by signUp
                 try {
                     await autoSignIn();
-                } catch {
+                } catch (err) {
+                    captureHandledError(err, {context: 'useSignupFlow.autoSignIn'});
                     // autoSignIn unavailable (e.g. page was refreshed after signUp, losing that session)
                     toast.success(t('auth.signup.emailVerified'));
                     await router.push('/login?verified=1');
@@ -230,6 +234,7 @@ export function useSignupFlow() {
             if (!nickname.value) nickname.value = normalizedUsername.value;
             step.value = 4;
         } catch (err: any) {
+            captureHandledError(err, {context: 'useSignupFlow.confirmSignUp'});
             error.value = err.message || t('auth.signup.errorGeneric');
             toast.error(error.value);
         } finally {
@@ -246,6 +251,7 @@ export function useSignupFlow() {
             toast.success(t('auth.signup.codeSent'));
             startResendCountdown(false);
         } catch (err: any) {
+            captureHandledError(err, {context: 'useSignupFlow.resendCode'});
             error.value = err.message || t('auth.signup.errorGeneric');
             toast.error(error.value);
         } finally {
@@ -273,7 +279,8 @@ export function useSignupFlow() {
             startResendCountdown(immediate);
             step.value = 3;
             return true;
-        } catch {
+        } catch (err) {
+            captureHandledError(err, {context: 'useSignupFlow.restorePendingSignup'});
             sessionStorage.removeItem(PENDING_SIGNUP_KEY);
             return false;
         }
@@ -344,6 +351,7 @@ export function useSignupFlow() {
             toast.success(t('auth.signup.successMessage'));
             return true;
         } catch (err: any) {
+            captureHandledError(err, {context: 'useSignupFlow.finishSetup'});
             error.value = err.message || t('auth.signup.errorGeneric');
             toast.error(error.value);
             return false;

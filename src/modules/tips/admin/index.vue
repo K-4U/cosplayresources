@@ -13,6 +13,7 @@ import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
+import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const client = useData()
@@ -65,6 +66,7 @@ async function togglePublished(tip: TipRow) {
     tip.published = next
     toast.success(next ? t('admin.allTips.published') : t('admin.allTips.unpublished'))
   } catch (e: any) {
+    captureHandledError(e, {context: 'TipsAdmin.softDelete'})
     toast.error(e.message)
   }
 }
@@ -76,6 +78,7 @@ async function softDelete(tip: TipRow) {
     tip.deletedAt = deletedAt
     toast.success(t('admin.allTips.deleted'))
   } catch (e: any) {
+    captureHandledError(e, {context: 'TipsAdmin.restore'})
     toast.error(e.message)
   }
 }
@@ -86,6 +89,7 @@ async function restore(tip: TipRow) {
     tip.deletedAt = null
     toast.success(t('admin.allTips.restored'))
   } catch (e: any) {
+    captureHandledError(e, {context: 'TipsAdmin.hardDelete'})
     toast.error(e.message)
   }
 }
@@ -96,6 +100,7 @@ async function hardDelete(tip: TipRow) {
     tips.value = tips.value.filter(t => t.id !== tip.id)
     toast.success(t('admin.allTips.hardDeleted'))
   } catch (e: any) {
+    captureHandledError(e, {context: 'TipsAdmin.approve'})
     toast.error(e.message)
   }
 }

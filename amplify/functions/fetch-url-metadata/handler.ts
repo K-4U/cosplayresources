@@ -70,7 +70,8 @@ const rawHandler: AppSyncResolverHandler<Arguments, UrlMetadata | null> = async 
         const parsed = new URL(url);
         if (!['http:', 'https:'].includes(parsed.protocol)) return null;
         origin = parsed.origin;
-    } catch {
+    } catch (err) {
+        captureException(err, {context: 'fetch-url-metadata.urlParse'});
         return null;
     }
 

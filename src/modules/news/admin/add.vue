@@ -9,6 +9,7 @@ import {useData} from '@/composables/useData'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import NewsForm from '@/modules/news/components/NewsForm.vue'
 import {useToastStore} from '@/stores/toast'
+import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const client = useData()
@@ -50,6 +51,7 @@ async function saveNews(payload: { title: string; summary: string; content: stri
     toast.success(t('news.saveSuccess'))
     router.push('/admin/news')
   } catch (error: any) {
+    captureHandledError(error, { context: 'NewsAdminAdd.create' })
     console.error(error)
     toast.error(`${t('news.saveFailed')}: ${error.message || ''}`)
   } finally {

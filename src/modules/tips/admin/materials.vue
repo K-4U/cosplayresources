@@ -19,6 +19,7 @@ import MaterialMappingRow from '@/modules/tips/components/admin/MaterialMappingR
 import {useMaterialNames} from '@/modules/tips/composables/useMaterialNames'
 import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
+import {captureHandledError} from '@/plugins/sentry'
 
 interface MaterialRowTag {
   mappingId: string
@@ -222,6 +223,7 @@ async function saveMaterialName() {
     await loadData()
     await focusMaterialRow(canonicalName, {reveal: true})
   } catch (error) {
+    captureHandledError(error, {context: 'TipsMaterials.addMaterial'})
     console.error(error)
     toast.error(t('admin.materials.materialAddFailed'))
   } finally {
@@ -257,6 +259,7 @@ async function addTagsToMaterial(materialName: string, tagIds: string[]) {
     // search/filter when the tag was added, so don't hijack the search box.
     await focusMaterialRow(canonicalName)
   } catch (error) {
+    captureHandledError(error, {context: 'TipsMaterials.addTagsToMaterial'})
     console.error(error)
     toast.error(t('admin.materials.tagsAddFailed'))
   } finally {
@@ -280,6 +283,7 @@ async function deleteMapping(mappingId: string) {
       listContainer.value?.focus()
     }
   } catch (error) {
+    captureHandledError(error, {context: 'TipsMaterials.deleteMapping'})
     console.error(error)
     toast.error(t('admin.materials.tagRemoveFailed'))
   } finally {

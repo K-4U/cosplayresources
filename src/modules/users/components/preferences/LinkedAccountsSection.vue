@@ -7,6 +7,7 @@ import SectionCard from '@/components/layout/SectionCard.vue'
 import {useAccountLinking} from '@/modules/users/composables/useAccountLinking'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
+import {captureHandledError} from '@/plugins/sentry'
 
 type LinkedMethodKey = 'password' | 'google' | 'facebook'
 
@@ -99,6 +100,7 @@ async function connectMethod(key: LinkedMethodKey) {
       return
     }
   } catch (error: any) {
+    captureHandledError(error, { context: 'LinkedAccountsSection.connectProvider' })
     actionLoading.value = null
     toast.error(error?.message || t('preferences.linkedAccounts.connectError'))
   }

@@ -5,7 +5,7 @@ import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
 import {ability} from '@/plugins/casl'
 import {defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
-import {clearSentryUserContext, setSentryUserContext} from '@/plugins/sentry'
+import {captureHandledError, clearSentryUserContext, setSentryUserContext} from '@/plugins/sentry'
 
 export interface LinkedAuthIdentity {
   userId?: string
@@ -72,11 +72,21 @@ export function useAuth() {
   // when an already-signed-in user is proactively connecting an additional IdP to their account
   // (see LinkedAccountsSection.vue / useAccountLinking's beginConnectProvider).
   async function signInWithGoogle({allowWhileSignedIn = false} = {}) {
-    await signInWithRedirect({provider: 'Google', options: allowWhileSignedIn ? {prompt: 'SELECT_ACCOUNT'} : undefined})
+    try {
+      await signInWithRedirect({provider: 'Google', options: allowWhileSignedIn ? {prompt: 'SELECT_ACCOUNT'} : undefined})
+    } catch (err) {
+      captureHandledError(err, {provider: 'Google', allowWhileSignedIn})
+      throw err
+    }
   }
 
   async function signInWithFacebook({allowWhileSignedIn = false} = {}) {
-    await signInWithRedirect({provider: 'Facebook', options: allowWhileSignedIn ? {prompt: 'SELECT_ACCOUNT'} : undefined})
+    try {
+      await signInWithRedirect({provider: 'Facebook', options: allowWhileSignedIn ? {prompt: 'SELECT_ACCOUNT'} : undefined})
+    } catch (err) {
+      captureHandledError(err, {provider: 'Facebook', allowWhileSignedIn})
+      throw err
+    }
   }
 
   async function checkStatus({background = false} = {}) {
@@ -120,6 +130,14 @@ export function useAuth() {
         group: primaryGroup,
       })
     } catch (err) {
+      // "UserUnAuthenticatedException" / "NotAuthorizedException" are expected when signed out — don't capture those
+      const isExpectedUnauthError = err instanceof Error &&
+        (err.name === 'UserUnAuthenticatedException' || err.name === 'NotAuthorizedException' || err.message?.includes('not authenticated'))
+
+      if (!isExpectedUnauthError) {
+        captureHandledError(err, {context: 'checkStatus'})
+      }
+
       user.value = null
       profile.value = null
       isAdmin.value = false

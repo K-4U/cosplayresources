@@ -16,6 +16,7 @@ import {useTipFilters} from '@/modules/tips/composables/useTipFilters'
 import {useTipList, type TipListRecord} from '@/modules/tips/composables/useTipList'
 import {useTipTagCategories} from '@/modules/tips/composables/useTipTagCategories'
 import {useAuth} from '@/modules/users/composables/useAuth'
+import {captureHandledError} from '@/plugins/sentry'
 
 type SortKey = TipsSortKey
 type Tip = Schema['Tip']['type'] & {
@@ -126,6 +127,7 @@ async function loadVotes() {
 
     voteCounts.value = counts
   } catch (error) {
+    captureHandledError(error, {context: 'TipsIndex.loadVotes'})
     console.error('Failed to load tip votes:', error)
   }
 }
@@ -141,6 +143,7 @@ async function loadCommentCounts() {
 
     commentCounts.value = counts
   } catch (error) {
+    captureHandledError(error, {context: 'TipsIndex.loadCounts'})
     console.error('Failed to load tip comment counts:', error)
   }
 }
@@ -157,7 +160,8 @@ async function loadFavouriteIds() {
       authMode: 'userPool',
     })
     favouriteIds.value = new Set((data ?? []).map((f: any) => f.tipId).filter(Boolean))
-  } catch {
+  } catch (err) {
+    captureHandledError(err, {context: 'TipsIndex.loadFavourites'})
     // silently ignore
   }
 }

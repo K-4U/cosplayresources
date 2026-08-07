@@ -1,4 +1,5 @@
 import {computed, ref} from 'vue'
+import {captureHandledError} from '@/plugins/sentry'
 import {toTypedSchema} from '@vee-validate/zod'
 import {useField, useForm} from 'vee-validate'
 import {z} from 'zod'
@@ -24,7 +25,8 @@ function getRemoteAvatarExtension(contentType: string, pictureUrl: string) {
     if (extension && ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(extension)) {
       return extension
     }
-  } catch {
+  } catch (err) {
+    captureHandledError(err, {context: 'useCompleteProfileFlow.detectImageExtension'})
   }
 
   return 'jpg'
@@ -122,6 +124,7 @@ export function useCompleteProfileFlow() {
 
       providerPictureUrl.value = typeof attributes.picture === 'string' ? attributes.picture : ''
     } catch (error: any) {
+      captureHandledError(error, {context: 'useCompleteProfileFlow.loadCurrentUser'})
       submitError.value = error.message || t('auth.completeProfile.loadError')
       toast.error(submitError.value)
       await router.replace('/login')
@@ -249,6 +252,7 @@ export function useCompleteProfileFlow() {
             options: {contentType},
           }).result
         } catch (error) {
+          captureHandledError(error, {context: 'useCompleteProfileFlow.importFederatedAvatar'})
           console.warn('Failed to import federated avatar, falling back to default avatar.', error)
         }
       }
@@ -276,6 +280,7 @@ export function useCompleteProfileFlow() {
       toast.success(t('auth.completeProfile.successMessage'))
       await router.replace('/')
     } catch (error: any) {
+      captureHandledError(error, {context: 'useCompleteProfileFlow.finishSetup'})
       submitError.value = error.message || t('auth.completeProfile.submitError')
       toast.error(submitError.value)
     }

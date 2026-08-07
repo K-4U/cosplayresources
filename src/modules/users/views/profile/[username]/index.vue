@@ -13,6 +13,7 @@ import NotFoundPage from '@/components/ui/NotFoundPage.vue'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ProfileInfoCard from '@/modules/users/components/ProfileInfoCard.vue'
 import ProfileBioCard from '@/modules/users/components/ProfileBioCard.vue'
+import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const route = useRoute()
@@ -61,6 +62,7 @@ async function loadProfile() {
     profile.value = found
     if (!found) profileNotFound.value = true
   } catch (error) {
+    captureHandledError(error, { context: 'PublicProfile.load' })
     console.error('Failed to load public profile:', error)
     loadError.value = t('publicProfile.loadFailed')
   } finally {

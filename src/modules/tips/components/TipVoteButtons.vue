@@ -5,6 +5,7 @@ import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
+import {captureHandledError} from '@/plugins/sentry'
 
 const props = defineProps<{ tipId: string }>()
 
@@ -44,6 +45,7 @@ async function loadVotes() {
 
     votes.value = allVotes
   } catch (error) {
+    captureHandledError(error, {context: 'TipVoteButtons.load'})
     console.error('Failed to load tip votes:', error)
   } finally {
     loading.value = false
@@ -65,6 +67,7 @@ async function vote(value: 1 | -1) {
 
     await loadVotes()
   } catch (error: any) {
+    captureHandledError(error, {context: 'TipVoteButtons.submit'})
     console.error(error)
     toast.error(error?.message ?? t('common.error'))
   } finally {

@@ -13,6 +13,7 @@ import {getAssetUrl} from '@/utils/assetUrl'
 import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 import UserAvatar from '@/modules/users/components/UserAvatar.vue'
 import {invalidateProfileCache} from '@/composables/useProfileCache'
+import {captureHandledError} from '@/plugins/sentry'
 
 interface SocialLinks {
   instagram: string
@@ -108,7 +109,8 @@ function parseSocialLinks(value: Schema['Profile']['type']['socialLinks']) {
               .map(([key, link]) => [key, typeof link === 'string' ? link : ''])
       )
     }
-  } catch {
+  } catch (err) {
+    captureHandledError(err, { context: 'ProfileEdit.parseSocialLinks' })
     return fallback
   }
 }
@@ -187,6 +189,7 @@ async function fetchProfile() {
     Object.assign(socialLinks, parseSocialLinks(data.socialLinks))
     refreshProfilePic(data.profilePic)
   } catch (err) {
+    captureHandledError(err, { context: 'ProfileEdit.fetchProfile' })
     console.error('Fetch profile error:', err)
     error.value = t('profile.loadFailed')
     toast.error(error.value)
@@ -229,6 +232,7 @@ async function saveProfile() {
     toast.success(t('profile.saveSuccess'))
     await router.push(`/profile/@${routeUsername.value}`)
   } catch (err) {
+    captureHandledError(err, { context: 'ProfileEdit.saveProfile' })
     console.error('Save profile error:', err)
     error.value = t('profile.saveFailed')
     toast.error(error.value)
@@ -275,6 +279,7 @@ async function onFileChange(event: Event) {
     refreshProfilePic(path)
     toast.success(t('profile.avatarSuccess'))
   } catch (err) {
+    captureHandledError(err, { context: 'ProfileEdit.uploadAvatar' })
     console.error('Upload error:', err)
     toast.error(t('profile.avatarFailed'))
   } finally {

@@ -1,5 +1,6 @@
 import {signOut} from 'aws-amplify/auth'
 import {clearCredentials} from '@aws-amplify/core'
+import {captureHandledError} from '@/plugins/sentry'
 
 // All Amplify auth keys are prefixed with 'CognitoIdentityServiceProvider' (see
 // @aws-amplify/auth's tokenProvider/constants.ts AUTH_KEY_PREFIX), plus one legacy hosted-UI
@@ -27,6 +28,7 @@ export async function reallySignOut(): Promise<void> {
   try {
     await signOut({global: true})
   } catch (err) {
+    captureHandledError(err, {context: 'useSignOut.signOut'})
     console.error('[reallySignOut] signOut error:', err)
   } finally {
     purgeCognitoStorage()
@@ -57,6 +59,7 @@ export async function clearLocalAuthState(): Promise<void> {
   try {
     await clearCredentials()
   } catch (err) {
+    captureHandledError(err, {context: 'useSignOut.clearCredentials'})
     console.error('[clearLocalAuthState] clearCredentials error:', err)
   }
 }

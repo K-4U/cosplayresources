@@ -1,4 +1,5 @@
 import {ref, shallowRef, unref, watch, type ComputedRef, type Ref} from 'vue'
+import {captureHandledError} from '@/plugins/sentry'
 
 export type ResourceListLoadDone = (status: 'ok' | 'empty' | 'error') => void
 
@@ -53,6 +54,7 @@ export function useResourceList<T>(options: {
 
             done(hasMore ? 'ok' : 'empty')
         } catch (error) {
+            captureHandledError(error, {context: 'useResourceList.fetch'})
             console.error('Fetch resource list error:', error)
             initialLoading.value = false
             loadError.value = true

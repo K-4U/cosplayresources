@@ -1,4 +1,5 @@
 import {useData} from '../composables/useData'
+import {captureHandledError} from '@/plugins/sentry'
 
 export async function seedCategories() {
   const client = useData()
@@ -23,6 +24,7 @@ export async function seedCategories() {
       return true
     }
   } catch (error) {
+      captureHandledError(error, {context: 'seed.seedTags'})
       console.error('Error seeding tags:', error)
   }
 

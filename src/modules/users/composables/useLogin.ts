@@ -3,6 +3,7 @@ import {signIn} from 'aws-amplify/auth';
 import {useI18n} from 'vue-i18n';
 import {useRouter} from 'vue-router';
 import {usePendingVerificationStore} from '@/stores/pendingVerification';
+import {captureHandledError} from '@/plugins/sentry';
 
 export function useLogin() {
     const {t} = useI18n();
@@ -26,6 +27,7 @@ export function useLogin() {
             }
             // Hub 'signedIn' fires → useAuth.checkStatus → navigation handled by caller
         } catch (err: any) {
+            captureHandledError(err, {context: 'useLogin.signIn'});
             if (err.name === 'UserNotConfirmedException') {
                 // Fallback for auth flows that still throw (e.g. USER_PASSWORD_AUTH)
                 pendingVerification.set(identifier.value.trim(), password.value);

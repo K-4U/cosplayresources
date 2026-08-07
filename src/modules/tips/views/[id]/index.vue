@@ -24,6 +24,7 @@ import TipFavouriteButton from '@/modules/tips/components/TipFavouriteButton.vue
 import TipRelatedStores from '@/modules/tips/components/TipRelatedStores.vue'
 import TipVoteButtons from '@/modules/tips/components/TipVoteButtons.vue'
 import {useToastStore} from '@/stores/toast'
+import {captureHandledError} from '@/plugins/sentry'
 
 type Tip = Schema['Tip']['type'] & {
   title?: string | null
@@ -133,6 +134,7 @@ async function fetchData() {
 
     await loadTipTags(loadedTip)
   } catch (error) {
+    captureHandledError(error, {context: 'TipView.load'})
     console.error('Failed to load tip:', error)
   } finally {
     loading.value = false
@@ -148,6 +150,7 @@ async function deleteTip() {
     toast.success(t('tips.deleteSuccess'))
     await router.push('/tips')
   } catch (error: any) {
+    captureHandledError(error, {context: 'TipView.delete'})
     console.error(error)
     toast.error(`${t('tips.deleteFailed')}: ${error.message || ''}`)
   } finally {

@@ -2,6 +2,7 @@ import {defineStore} from 'pinia'
 import {computed, ref, watch} from 'vue'
 import {useData} from '../composables/useData'
 import i18n from '../plugins/i18n'
+import {captureHandledError} from '@/plugins/sentry'
 
 export type ThemeMode = 'light' | 'dark' | 'auto'
 export type DefaultPage = 'home' | 'stores' | 'tips'
@@ -77,7 +78,8 @@ export const useSettingsStore = defineStore('settings', () => {
                 navLayout.value = parsed.navLayout === 'topnav' ? 'topnav' : DEFAULT_NAV_LAYOUT
                 hasSeenPreferencesHint.value = parsed.hasSeenPreferencesHint ?? true
             }
-        } catch {
+        } catch (err) {
+            captureHandledError(err, {context: 'settings.load'})
         }
     }
 
@@ -95,7 +97,8 @@ export const useSettingsStore = defineStore('settings', () => {
                 navLayout: navLayout.value,
                 hasSeenPreferencesHint: hasSeenPreferencesHint.value,
             }))
-        } catch {
+        } catch (err) {
+            captureHandledError(err, {context: 'settings.persist'})
         }
     }
 
@@ -124,7 +127,8 @@ export const useSettingsStore = defineStore('settings', () => {
                 }
                 persist()
             }
-        } catch {
+        } catch (err) {
+            captureHandledError(err, {context: 'settings.loadFromCloud'})
         } finally {
             hydratingFromCloud = false
         }
@@ -155,7 +159,8 @@ export const useSettingsStore = defineStore('settings', () => {
             } else {
                 await client.models.UserSettings.create(payload, {authMode: 'userPool'})
             }
-        } catch {
+        } catch (err) {
+            captureHandledError(err, {context: 'settings.saveToCloud'})
         }
     }
 

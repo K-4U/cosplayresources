@@ -67,15 +67,30 @@ export function initSentry(app: App, router: Router) {
             integrations: [
                 Sentry.browserTracingIntegration({router}),
                 Sentry.replayIntegration(),
+                Sentry.browserProfilingIntegration(),
+                // Captures failed HTTP responses (4xx/5xx) as Sentry error events
+                Sentry.httpClientIntegration(),
+                // Attaches extra properties from Error objects (e.g. err.data, err.statusCode)
+                Sentry.extraErrorDataIntegration(),
+                // Turns console.error / console.warn into Sentry events (not just breadcrumbs)
+                Sentry.captureConsoleIntegration({levels: ['error', 'warn']}),
+                // All breadcrumb types enabled — dom captures clicks, history captures navigations
                 Sentry.breadcrumbsIntegration({
                     console: true,
                     fetch: true,
                     xhr: true,
-                    dom: false,
-                    history: false,
+                    dom: true,
+                    history: true,
                 }),
             ],
-            tracesSampleRate: 0.01,
+            // Sample pageload/navigation at 100% for full page load data,
+            // API/background transactions at 1% to keep volume low
+            tracesSampler(ctx) {
+                if (ctx.attributes?.['sentry.op'] === 'pageload') return 1.0
+                if (ctx.attributes?.['sentry.op'] === 'navigation') return 1.0
+                return 0.01
+            },
+            profilesSampleRate: 1.0, // profiles are relative to sampled traces
             replaysSessionSampleRate: 0.01,
             replaysOnErrorSampleRate: 1.0,
             beforeSend(event) {

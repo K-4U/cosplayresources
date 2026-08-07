@@ -5,6 +5,7 @@ import type {Schema} from '@amplify/data/resource'
 import {useAutoSave} from '@/composables/useAutoSave'
 import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
+import {captureHandledError} from '@/plugins/sentry'
 import {CDN_DOMAIN} from '@/utils/assetUrl'
 import {extractImageKeysFromContent, uploadTipImage} from '@/utils/tipImageUpload'
 
@@ -186,6 +187,7 @@ export function useTipEditor() {
                 }
             }
         } catch (error) {
+            captureHandledError(error, {context: 'useTipEditor.save'})
             console.error('Failed to save tip:', error)
             toast.error(publishedValue ? t('tips.shareFailed') : t('tips.draftSaveFailed'))
         } finally {
@@ -203,6 +205,7 @@ export function useTipEditor() {
             toast.success(t('tips.deleteSuccess'))
             await router.push('/tips')
         } catch (error) {
+            captureHandledError(error, {context: 'useTipEditor.delete'})
             console.error('Failed to delete tip:', error)
             toast.error(t('tips.deleteFailed'))
         } finally {

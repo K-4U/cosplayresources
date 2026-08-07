@@ -22,7 +22,8 @@ export function useData(options?: any) {
         fetchAuthSession().then(session => {
             const groups = session.tokens?.accessToken.payload['cognito:groups'] as string[] || []
             isAdmin.value = groups.includes('Admin')
-        }).catch(() => {
+        }).catch((err) => {
+            captureHandledError(err, {context: 'useData.fetchAuthSession'})
             isAdmin.value = false
         })
     }

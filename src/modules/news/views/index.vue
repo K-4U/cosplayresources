@@ -6,6 +6,7 @@ import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import {useData} from '@/composables/useData'
 import {useResourceList} from '@/composables/useResourceList'
+import {captureHandledError} from '@/plugins/sentry'
 import NewsListItem from '@/modules/news/components/NewsListItem.vue'
 
 type NewsSortKey = 'newest' | 'oldest'
@@ -79,6 +80,7 @@ async function loadCommentCounts() {
 
     commentCounts.value = counts
   } catch (error) {
+    captureHandledError(error, { context: 'NewsIndex.loadCommentCounts' })
     console.error('Failed to load news comment counts:', error)
   }
 }

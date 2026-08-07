@@ -13,6 +13,7 @@ import {useData} from '@/composables/useData'
 import {useTipEditor} from '@/modules/tips/composables/useTipEditor'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import TipEditorCard from '@/modules/tips/components/TipEditorCard.vue'
+import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
@@ -73,6 +74,7 @@ onMounted(async () => {
     savedTipId.value = tip.id
     readyForAutoSave.value = true
   } catch (error) {
+    captureHandledError(error, {context: 'TipEdit.load'})
     console.error('Failed to load tip:', error)
     await router.replace('/tips')
   } finally {

@@ -1,5 +1,6 @@
 import {ref} from 'vue'
 import {useData} from './useData'
+import {captureHandledError} from '@/plugins/sentry'
 
 // Module-level — one fetch, shared across all UserAvatar instances
 const adminIds = ref(new Set<string>())
@@ -16,7 +17,8 @@ function load(client: ReturnType<typeof useData>) {
         adminIds.value = new Set(admins.data ?? [])
         moderatorIds.value = new Set(mods.data ?? [])
         fetchState = 'done'
-    }).catch(() => {
+    }).catch((err) => {
+        captureHandledError(err, {context: 'useGroupCache.fetch'})
         fetchState = 'idle'
     })
 }

@@ -1,4 +1,5 @@
 import {computed, onBeforeUnmount, ref, watch, type Ref} from 'vue'
+import {captureHandledError} from '@/plugins/sentry'
 import {useData} from '@/composables/useData'
 import {USERNAME_PATTERN} from '@/modules/users/constants/signup'
 
@@ -26,7 +27,8 @@ export function useUsernameAvailability(username: Ref<string>) {
       try {
         const {data} = await client.queries.checkAvailability({username: suggestion})
         return data?.usernameAvailable ? suggestion : null
-      } catch {
+      } catch (err) {
+        captureHandledError(err, {context: 'useUsernameAvailability.suggestion'})
         return null
       }
     }))
@@ -66,7 +68,8 @@ export function useUsernameAvailability(username: Ref<string>) {
         await generateUsernameSuggestions(normalizedUsername.value)
       }
       return available
-    } catch {
+    } catch (err) {
+      captureHandledError(err, {context: 'useUsernameAvailability.check'})
       if (seq === usernameCheckSeq) {
         usernameStatus.value = 'idle'
       }
@@ -102,7 +105,8 @@ export function useUsernameAvailability(username: Ref<string>) {
         if (!available) {
           await generateUsernameSuggestions(normalizedUsername.value)
         }
-      } catch {
+      } catch (err) {
+        captureHandledError(err, {context: 'useUsernameAvailability.debounce'})
         if (seq === usernameCheckSeq) {
           usernameStatus.value = 'idle'
         }

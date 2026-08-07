@@ -12,6 +12,7 @@ import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
 import type {Schema} from '@amplify/data/resource'
 import {useAuditLog} from '@/composables/useAuditLog'
+import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const client = useData()
@@ -73,6 +74,7 @@ async function fetchTags() {
     const {data} = await client.models.StoreTag.list({})
     tags.value = data
   } catch (err) {
+    captureHandledError(err, { context: 'StoreAdd.fetchTags' })
     console.error(err)
   }
 }
@@ -99,7 +101,8 @@ async function fetchMetadata() {
       urlError.value = t('stores.urlInvalidDomain')
       return
     }
-  } catch {
+  } catch (err) {
+    captureHandledError(err, { context: 'StoreAdd.urlParse' })
     urlError.value = t('stores.urlInvalid')
     return
   }
@@ -122,6 +125,7 @@ async function fetchMetadata() {
     if (data.faviconUrl) faviconUrl.value = data.faviconUrl
     step.value = 2
   } catch (err) {
+    captureHandledError(err, { context: 'StoreAdd.fetchMetadata' })
     console.error('Metadata fetch failed:', err)
     urlUnreachable.value = true
   } finally {
@@ -181,10 +185,10 @@ async function handleSubmit() {
     toast.success(t('stores.saveSuccess'))
     router.push(newStore ? `/stores/${newStore.id}` : '/stores')
   } catch (err: any) {
+    captureHandledError(err, { context: 'StoreAdd.submit' })
     console.error(err)
     submitError.value = err.message || t('stores.saveFailed')
     toast.error(submitError.value)
-  } finally {
     submitLoading.value = false
   }
 }

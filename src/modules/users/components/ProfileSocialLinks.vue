@@ -2,6 +2,7 @@
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
+import {captureHandledError} from '@/plugins/sentry'
 
 const props = defineProps<{
   profile: Schema['Profile']['type']
@@ -24,7 +25,8 @@ function parseSocialLinks(value: unknown): SocialLinks {
     try {
       const parsed = JSON.parse(value) as SocialLinks
       return typeof parsed === 'object' && parsed !== null ? parsed : {}
-    } catch {
+    } catch (err) {
+      captureHandledError(err, { context: 'ProfileSocialLinks.parseSocialLinks' })
       return {}
     }
   }

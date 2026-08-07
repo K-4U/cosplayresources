@@ -1,5 +1,6 @@
 import {ref} from 'vue'
 import {confirmSignIn, signIn} from 'aws-amplify/auth'
+import {captureHandledError} from '@/plugins/sentry'
 import {useData} from '@/composables/useData'
 import {clearLocalAuthState} from '@/modules/users/composables/useSignOut'
 
@@ -44,6 +45,7 @@ export async function reauthenticateAsLinkedAccount(nativeUsername: string, link
     const result = await confirmSignIn({challengeResponse: linkToken})
     return result.isSignedIn
   } catch (err) {
+    captureHandledError(err, {context: 'useAccountLinking.silentReAuth'})
     console.error('[account-linking] silent re-auth failed', err)
     return false
   }
@@ -83,6 +85,7 @@ export function useAccountLinking() {
 
       return 'none'
     } catch (err) {
+      captureHandledError(err, {context: 'useAccountLinking.findLinkCandidate'})
       console.error('[account-linking] findLinkCandidate failed', err)
       candidate.value = null
       return 'none'
@@ -112,6 +115,7 @@ export function useAccountLinking() {
 
       return 'error'
     } catch (err) {
+      captureHandledError(err, {context: 'useAccountLinking.linkFederatedAccount'})
       console.error('[account-linking] linkFederatedAccount failed', err)
       attemptsRemaining.value = Math.max(0, attemptsRemaining.value - 1)
       return attemptsRemaining.value > 0 ? 'error' : 'exhausted'
@@ -126,6 +130,7 @@ export function useAccountLinking() {
       const {data} = await client.mutations.abandonFederatedSignup({authMode: 'userPool'})
       return Boolean(data?.success)
     } catch (err) {
+      captureHandledError(err, {context: 'useAccountLinking.abandonFederatedSignup'})
       console.error('[account-linking] abandonFederatedSignup failed', err)
       return false
     } finally {
@@ -149,6 +154,7 @@ export function useAccountLinking() {
       sessionStorage.setItem(PENDING_CONNECT_KEY, JSON.stringify(pending))
       return true
     } catch (err) {
+      captureHandledError(err, {context: 'useAccountLinking.beginConnectProvider'})
       console.error('[account-linking] beginConnectProvider failed', err)
       return false
     }
@@ -174,7 +180,8 @@ export function useAccountLinking() {
     let pending: PendingProviderLink
     try {
       pending = JSON.parse(raw)
-    } catch {
+    } catch (err) {
+      captureHandledError(err, {context: 'useAccountLinking.sessionStorageParse'})
       return 'none'
     }
 
@@ -196,6 +203,7 @@ export function useAccountLinking() {
 
       return data?.reason === 'invalid_password' ? 'invalid' : 'error'
     } catch (err) {
+      captureHandledError(err, {context: 'useAccountLinking.linkAdditionalProvider'})
       console.error('[account-linking] linkAdditionalProvider failed', err)
       return 'error'
     }

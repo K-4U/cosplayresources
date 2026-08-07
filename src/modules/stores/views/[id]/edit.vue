@@ -17,6 +17,7 @@ import StoreOptionChipGroup from '@/modules/stores/components/StoreOptionChipGro
 import {useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
+import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
@@ -99,6 +100,7 @@ async function loadPage() {
         ? storeData.shipFrom.filter((v): v is string => v != null)
         : []
   } catch (error) {
+    captureHandledError(error, { context: 'StoreEdit.load' })
     console.error('Failed to load store:', error)
     await router.replace('/stores')
   } finally {
@@ -151,6 +153,7 @@ async function handleSubmit() {
     toast.success(t('stores.updateSuccess'))
     cancelEdit()
   } catch (error: any) {
+    captureHandledError(error, { context: 'StoreEdit.submit' })
     console.error(error)
     submitError.value = error.message || t('stores.updateFailed')
     toast.error(submitError.value)

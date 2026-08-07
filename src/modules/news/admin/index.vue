@@ -18,6 +18,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
+import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const client = useData({authMode: 'userPool'})
@@ -52,6 +53,7 @@ async function loadNews() {
     const {data} = await client.models.NewsItem.list({limit: 1000})
     items.value = data
   } catch (error) {
+    captureHandledError(error, { context: 'NewsAdminList.load' })
     console.error('Failed to load admin news:', error)
     items.value = []
   } finally {
@@ -73,6 +75,7 @@ async function deleteNewsItem(item: Schema['NewsItem']['type']) {
     })
     toast.success(t('news.deleteSuccess'))
   } catch (error: any) {
+    captureHandledError(error, { context: 'NewsAdminList.delete' })
     console.error(error)
     toast.error(`${t('news.deleteFailed')}: ${error.message || ''}`)
   } finally {

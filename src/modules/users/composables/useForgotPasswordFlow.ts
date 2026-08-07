@@ -1,4 +1,5 @@
 import {computed, ref, watch} from 'vue';
+import {captureHandledError} from '@/plugins/sentry';
 import {confirmResetPassword, resetPassword} from 'aws-amplify/auth';
 import {useI18n} from 'vue-i18n';
 import {useResendCooldown} from '@/modules/users/composables/useResendCooldown';
@@ -103,6 +104,7 @@ export function useForgotPasswordFlow() {
             confirmEmail.value = normalizedEmail;
             return true;
         } catch (err: any) {
+            captureHandledError(err, {context: 'useForgotPasswordFlow.sendCode'});
             if (isUserNotFoundError(err)) {
                 requestState.value = 'requested';
                 confirmEmail.value = normalizedEmail;
@@ -133,6 +135,7 @@ export function useForgotPasswordFlow() {
             toast.success(t('auth.forgotPassword.columnB.codeSent'));
             return true;
         } catch (err: any) {
+            captureHandledError(err, {context: 'useForgotPasswordFlow.resendCode'});
             if (isUserNotFoundError(err)) {
                 startResendCountdown(false);
                 toast.success(t('auth.forgotPassword.columnB.codeSent'));
@@ -164,6 +167,7 @@ export function useForgotPasswordFlow() {
             });
             return true;
         } catch (err: any) {
+            captureHandledError(err, {context: 'useForgotPasswordFlow.confirmReset'});
             if (isInvalidResetCodeError(err)) {
                 verificationCode.value = '';
                 confirmError.value = t('auth.forgotPassword.columnB.codeInvalid');
