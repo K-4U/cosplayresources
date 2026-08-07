@@ -102,6 +102,30 @@ export function initSentry(app: App, router: Router) {
         })
 
         sentryInitialized = true
+
+        // Initial page load time via Navigation Timing API
+        const onLoad = () => {
+            const [nav] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+            if (nav) {
+                Sentry.metrics.distribution('page_load_time', nav.loadEventEnd - nav.startTime, {unit: 'millisecond', attributes: {route: window.location.pathname}})
+                Sentry.metrics.distribution('page_ttfb', nav.responseStart - nav.requestStart, {unit: 'millisecond', attributes: {route: window.location.pathname}})
+            }
+        }
+        if (document.readyState === 'complete') {
+            onLoad()
+        } else {
+            window.addEventListener('load', onLoad, {once: true})
+        }
+
+        // Route navigation time
+        let navStart = 0
+        router.beforeEach(() => { navStart = performance.now() })
+        router.afterEach((to) => {
+            if (navStart) {
+                Sentry.metrics.distribution('route_navigation_time', performance.now() - navStart, {unit: 'millisecond', attributes: {route: to.path}})
+                navStart = 0
+            }
+        })
     } catch (error) {
         sentryInitialized = false
         console.warn('[Sentry] init failed, continuing without telemetry', error)

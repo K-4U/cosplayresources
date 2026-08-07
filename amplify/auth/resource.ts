@@ -44,8 +44,8 @@ export const auth = defineModule({
           clientId: secret('FACEBOOK_CLIENT_ID'),
           clientSecret: secret('FACEBOOK_CLIENT_SECRET'),
         },*/
-        logoutUrls: ['http://localhost:5173/', 'https://cosplayresources.nl/'],
-        callbackUrls: ['http://localhost:5173/', 'https://cosplayresources.nl/'],
+        logoutUrls: ['http://localhost:5173/', 'https://cosplayresources.nl/', 'https://www.cosplayresources.nl/'],
+        callbackUrls: ['http://localhost:5173/', 'https://cosplayresources.nl/', 'https://www.cosplayresources.nl/'],
       },
     },
     userAttributes: {
