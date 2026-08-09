@@ -11,9 +11,23 @@ import outputs from '../amplify_outputs.json'
 import './plugins/mdEditorLocales'
 import {installPermissionsDevtools} from './plugins/devtools'
 import {initSentry} from './plugins/sentry'
+import {AUTH_CUSTOM_DOMAIN} from '@amplify/shared/config'
+
+const configuredOutputs = {
+    ...outputs,
+    auth: outputs.auth ? {
+        ...outputs.auth,
+        oauth: outputs.auth.oauth && window.location.hostname.endsWith('cosplayresources.nl')
+            ? {
+                ...outputs.auth.oauth,
+                domain: AUTH_CUSTOM_DOMAIN,
+            }
+            : outputs.auth.oauth,
+    } : outputs.auth,
+}
 
 if (import.meta.env.VITE_E2E_MOCK !== 'true') {
-    Amplify.configure(outputs)
+    Amplify.configure(configuredOutputs)
 }
 
 const app = createApp(App)
