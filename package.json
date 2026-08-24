@@ -37,7 +37,7 @@
     "markdown-it-mark": "^4.0.0",
     "marked": "^18.0.4",
     "md-editor-v3": "^6.5.1",
-    "pinia": "^3.0.4",
+    "pinia": "^4.0.3",
     "postcss": "^8.5.26",
     "prettier": "^3.8.3",
     "sass": "^1.85.1",
