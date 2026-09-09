@@ -73,6 +73,7 @@ export function useAccountLinking() {
 
       if (data?.found) {
         candidate.value = {maskedUsername: data.maskedUsername}
+        checkingCandidate.value = false
         return 'candidate'
       }
 
@@ -80,17 +81,26 @@ export function useAccountLinking() {
 
       if (data?.autoLinked && data.nativeUsername && data.linkToken) {
         const reauthenticated = await reauthenticateAsLinkedAccount(data.nativeUsername, data.linkToken)
-        return reauthenticated ? 'auto-linked' : 'none'
+        // Leave checkingCandidate true on the auto-linked path -- the caller flips `autoLinking`
+        // to true right after this resolves, and complete-profile.vue's template treats both
+        // flags the same way (spinner). Clearing it here first would open a render tick where
+        // neither flag is true yet, mounting-then-immediately-unmounting CompleteProfileWizard's
+        // v-stepper and crashing Vuetify's dimension ResizeObserver effects mid-teardown.
+        if (reauthenticated) {
+          return 'auto-linked'
+        }
+        checkingCandidate.value = false
+        return 'none'
       }
 
+      checkingCandidate.value = false
       return 'none'
     } catch (err) {
       captureHandledError(err, {context: 'useAccountLinking.findLinkCandidate'})
       console.error('[account-linking] findLinkCandidate failed', err)
       candidate.value = null
-      return 'none'
-    } finally {
       checkingCandidate.value = false
+      return 'none'
     }
   }
 

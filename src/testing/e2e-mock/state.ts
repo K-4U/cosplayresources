@@ -40,6 +40,9 @@ export interface MockRuntimeState {
   data: MockDataState
   flags: {
     forceSocialRedirectFailure: boolean
+    // Set to a native user's username to make the `findLinkCandidate` query mock report that
+    // user as an auto-linked (silently re-authenticated) candidate -- see useAccountLinking.ts.
+    autoLinkTargetUsername: string | null
   }
   counters: {
     id: number
@@ -54,6 +57,9 @@ const createInitialState = (): MockRuntimeState => {
   const adminUserId = 'mock-user-admin'
   const editorUserId = 'mock-user-editor'
   const otherUserId = 'mock-user-other'
+  // No password/passwordSetAt and no matching Profile record below -- the router guard treats
+  // this the same as a brand-new federated (Google) signup and redirects it to /complete-profile.
+  const shadowUserId = 'mock-user-shadow'
   const usersById: Record<string, MockAuthUser> = {
     [adminUserId]: {
       userId: adminUserId,
@@ -87,6 +93,15 @@ const createInitialState = (): MockRuntimeState => {
       pronouns: 'he/him',
       passwordSetAt: now(),
       lastSeen: now(),
+    },
+    [shadowUserId]: {
+      userId: shadowUserId,
+      username: 'newgooglesignup',
+      email: 'newgooglesignup@example.com',
+      password: null,
+      confirmed: true,
+      groups: [],
+      identities: [{providerName: 'Google'}],
     },
   }
 
@@ -228,6 +243,7 @@ const createInitialState = (): MockRuntimeState => {
     },
     flags: {
       forceSocialRedirectFailure: false,
+      autoLinkTargetUsername: null,
     },
     counters: {
       id: 1000,

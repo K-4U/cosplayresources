@@ -56,6 +56,7 @@ const isModerator = ref(false)
 const signupResume = ref<number | null>(null)
 const loading = ref(true)
 let hubListenerRegistered = false
+let inFlightCheckStatus: Promise<void> | null = null
 
 function resolvePrimaryGroup(groups: string[]): string | undefined {
   if (groups.includes('Admin')) return 'Admin'
@@ -89,64 +90,83 @@ export function useAuth() {
     }
   }
 
+  // Concurrent callers (the module-level Hub listener on `signedIn`, and the router guard which
+  // independently re-checks stale state) must never run overlapping executions of this function --
+  // each does the same sequence of awaited Amplify calls against the shared refs above, and whichever
+  // finishes last would silently clobber the other's result (e.g. a transient token-store race
+  // reverting `user`/`profile`/`ability` back to signed-out right after a real, successful sign-in).
+  // Instead, every caller while one is in flight just awaits that same run.
   async function checkStatus({background = false} = {}) {
     if (!background) loading.value = true
 
-    try {
-      const currentUser = await getCurrentUser()
-      const attributes = await fetchUserAttributes()
+    if (inFlightCheckStatus) {
+      await inFlightCheckStatus
+      return
+    }
 
-      user.value = {
-        ...currentUser,
-        pronouns: attributes['custom:pronouns'],
-        lastSeen: attributes['custom:lastSeen'],
-        email: attributes.email,
-        passwordSetAt: attributes['custom:passwordSetAt'],
-        identities: parseLinkedIdentities(attributes.identities),
-      }
+    inFlightCheckStatus = (async () => {
+      try {
+        const currentUser = await getCurrentUser()
+        const attributes = await fetchUserAttributes()
 
-      const {data: profileData} = await client.models.Profile.get({
-        userId: currentUser.userId
-      }, {authMode: 'userPool'})
+        user.value = {
+          ...currentUser,
+          pronouns: attributes['custom:pronouns'],
+          lastSeen: attributes['custom:lastSeen'],
+          email: attributes.email,
+          passwordSetAt: attributes['custom:passwordSetAt'],
+          identities: parseLinkedIdentities(attributes.identities),
+        }
 
-      if (profileData) {
-        profile.value = profileData
-        signupResume.value = null
-      } else {
+        const {data: profileData} = await client.models.Profile.get({
+          userId: currentUser.userId
+        }, {authMode: 'userPool'})
+
+        if (profileData) {
+          profile.value = profileData
+          signupResume.value = null
+        } else {
+          profile.value = null
+          signupResume.value = attributes['custom:passwordSetAt'] ? 4 : null
+        }
+
+        const session = await fetchAuthSession()
+        const groups = parseGroupsClaim(session.tokens?.accessToken?.payload['cognito:groups'])
+        const primaryGroup = resolvePrimaryGroup(groups)
+
+        isAdmin.value = groups.includes('Admin')
+        isModerator.value = groups.includes('Moderator')
+        ability.update(defineAbilityFor(groups, currentUser.userId).rules)
+        setSentryUserContext({
+          userId: currentUser.userId,
+          username: currentUser.username,
+          group: primaryGroup,
+        })
+      } catch (err) {
+        // "UserUnAuthenticatedException" / "NotAuthorizedException" are expected when signed out — don't capture those
+        const isExpectedUnauthError = err instanceof Error &&
+          (err.name === 'UserUnAuthenticatedException' || err.name === 'NotAuthorizedException' || err.message?.includes('not authenticated'))
+
+        if (!isExpectedUnauthError) {
+          captureHandledError(err, {context: 'checkStatus'})
+        }
+
+        user.value = null
         profile.value = null
-        signupResume.value = attributes['custom:passwordSetAt'] ? 4 : null
+        isAdmin.value = false
+        isModerator.value = false
+        signupResume.value = null
+        ability.update(defineAbilityFor([], '').rules)
+        clearSentryUserContext()
+      } finally {
+        loading.value = false
       }
+    })()
 
-      const session = await fetchAuthSession()
-      const groups = parseGroupsClaim(session.tokens?.accessToken?.payload['cognito:groups'])
-      const primaryGroup = resolvePrimaryGroup(groups)
-
-      isAdmin.value = groups.includes('Admin')
-      isModerator.value = groups.includes('Moderator')
-      ability.update(defineAbilityFor(groups, currentUser.userId).rules)
-      setSentryUserContext({
-        userId: currentUser.userId,
-        username: currentUser.username,
-        group: primaryGroup,
-      })
-    } catch (err) {
-      // "UserUnAuthenticatedException" / "NotAuthorizedException" are expected when signed out — don't capture those
-      const isExpectedUnauthError = err instanceof Error &&
-        (err.name === 'UserUnAuthenticatedException' || err.name === 'NotAuthorizedException' || err.message?.includes('not authenticated'))
-
-      if (!isExpectedUnauthError) {
-        captureHandledError(err, {context: 'checkStatus'})
-      }
-
-      user.value = null
-      profile.value = null
-      isAdmin.value = false
-      isModerator.value = false
-      signupResume.value = null
-      ability.update(defineAbilityFor([], '').rules)
-      clearSentryUserContext()
+    try {
+      await inFlightCheckStatus
     } finally {
-      loading.value = false
+      inFlightCheckStatus = null
     }
   }
 
