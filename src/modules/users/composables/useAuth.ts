@@ -155,6 +155,10 @@ export function useAuth() {
     Hub.listen('auth', ({payload}) => {
       if (payload.event === 'signedIn') {
         checkStatus({background: true})
+      } else if (payload.event === 'signInWithRedirect_failure') {
+        captureHandledError(payload.data?.error ?? new Error('signInWithRedirect_failure'), {
+          context: 'useAuth.hub.signInWithRedirect_failure',
+        })
       } else if (payload.event === 'signedOut') {
         user.value = null
         profile.value = null
