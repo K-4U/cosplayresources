@@ -1,8 +1,10 @@
 ---
-applyTo: "src/**"
+applyTo: "frontend/**"
 ---
 
 # Frontend Architecture
+
+The app lives in `frontend/`; paths below are relative to it.
 
 ## Routing
 
@@ -87,14 +89,17 @@ const {data: store} = await client.models.Store.get({id})
 await client.mutations.logAuditEvent({entityType: 'Store', entityId: id, action: 'update'})
 ```
 
-- Types: `import type {Schema} from '@/api/schema'` (`Schema['Store']['type']`), generated from the backend OpenAPI
-  document — regenerate with `just api-types`, never edit `src/api/openapi.d.ts`.
+- Types: `import type {Schema} from '@/api/schema'` (`Schema['Store']['type']`). They are generated from the
+  Quarkus records (`backend/core/.../model/dto/`) via the OpenAPI document — regenerate with `just api-types`,
+  never edit `src/api/openapi.d.ts`.
 - Filters use the same operators as before (`eq`, `ne`, `contains`, `beginsWith`, `gt/ge/lt/le`,
   `attributeExists`, `and`, `or`, `not`) and are evaluated by the backend.
 - Uploads/deletes: `uploadFile(path, data, {contentType, onProgress})` / `removeFile(path)` from `src/api/storage.ts`.
   Users may only write to `public/…` and `profile-pics/<their own sub>/…`.
 - There are no real-time subscriptions; refetch after writes.
-- Backend endpoints come from `src/config/backend.ts` (`VITE_*` env values copied from the CDK outputs).
+- Backend endpoints, the Turnstile site key and maintenance mode come from `config.json`, which the CDK deploy writes
+  next to the app; `src/config/backend.ts` loads it before the app starts (`backendConfig`). Local dev has no
+  config.json and uses the `VITE_*` values in `.env.local`. Read `backendConfig` at use time, never at module load.
 
 ## Component Locations
 
@@ -160,8 +165,8 @@ before considering nav work done. For the shared visual language both must follo
 Every preference in `useSettingsStore()` (theme, language, nav layout, default page, etc.) follows the same
 5-touchpoint pattern — replicate all 5 for any new one:
 
-1. Add the field to `USER_SETTINGS` in `backend/core/.../model/Models.java` (optional, not `required`), then
-   `just backend && just api-types`.
+1. Add the field to the `UserSettings` and `UserSettingsInput` records in `backend/core/.../model/dto/` (optional,
+   not `@Schema(required = true)`), then `just backend && just api-types`.
 2. Wire it into `src/stores/settings.ts`: a `ref` with a default, `load()`, `persist()`,
    `loadFromCloud()`/`saveToCloud()`, and the auto-persist `watch([...])` array.
 3. Add a control to the Preferences page (`src/modules/users/views/preferences/index.vue`), typically a

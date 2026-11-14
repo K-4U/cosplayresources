@@ -2,19 +2,23 @@
 default:
     @just --list
 
-# Build both Lambda packages and run all backend tests (writes backend/api/target/openapi/openapi.json)
+# Build and test backend and infra (root Maven aggregator)
+verify *args="":
+    ./mvnw -B verify {{ args }}
+
+# Build both Lambda packages and run the backend tests (writes backend/api/target/openapi/openapi.json)
 backend *args="":
     cd backend && ./mvnw -B verify {{ args }}
 
-# Regenerate the frontend API types from the backend OpenAPI document (run `just backend` first)
+# Regenerate frontend/src/api/openapi.d.ts from the Quarkus OpenAPI document (run `just backend` first)
 api-types:
-    npm run generate:api
+    cd frontend && npm run generate:api
 
-# Run the CDK template-assertion tests (needs `just backend` first)
+# Run the CDK template-assertion tests (no builds needed)
 infra-test:
     cd infra && ./mvnw -B test
 
-# Synthesize the CloudFormation template locally. Never deploys. Example: just synth -c env=prod -c certArn=...
+# Synthesize locally; builds the backend zips and the frontend as CDK assets. Never deploys.
 synth *args="-c env=dev":
     cd infra && npx cdk synth {{ args }}
 
@@ -22,31 +26,33 @@ synth *args="-c env=dev":
 diff *args="-c env=dev":
     cd infra && npx cdk diff {{ args }}
 
+# Build and deploy infrastructure, backend and frontend in one go (you run this, not the agent)
+deploy *args="-c env=dev":
+    cd infra && npx cdk deploy {{ args }}
+
 # Data migration from the Amplify tables: dry run unless --execute is passed
 migrate-data *args="":
     node scripts/migrate-data.mjs {{ args }}
 
-# Start the Vue 3 frontend application locally (accepts additional vite/npm run dev arguments)
+# Start the Vue 3 frontend locally (accepts additional vite arguments)
 frontend *args="":
-    npm run dev -- {{ args }}
+    cd frontend && npm run dev -- {{ args }}
 
-# Type-check the Vue frontend application
+# Type-check the Vue frontend
 check-frontend:
-    npx vue-tsc -b --noEmit
+    cd frontend && npx vue-tsc -b --noEmit
 
-# Validate everything that can be checked locally: backend tests, frontend types, CDK synth
+# Everything that can be checked locally: backend + infra tests, frontend types
 check:
-    just backend
-    just infra-test
+    just verify
     just check-frontend
-    just synth -c env=dev -c skipChromiumLayer=true --quiet
 
-# Run Playwright mock suite in interactive UI mode
+# Run the Playwright mock suite in interactive UI mode
 test-e2e-mock-ui:
-    npx playwright test -c playwright.config.ts --ui
+    cd frontend && npx playwright test -c playwright.config.ts --ui
 
 # Remove build output
 clean:
-    rm -rf dist backend/*/target infra/target infra/cdk.out
+    rm -rf frontend/dist backend/*/target infra/target infra/cdk.out
 
 alias dev := frontend

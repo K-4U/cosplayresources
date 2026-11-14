@@ -28,21 +28,19 @@ aws secretsmanager create-secret --region eu-central-1 --name cosplayresources/p
 - `us-east-1` certificate covering `cosplayresources.nl` and `www.cosplayresources.nl` (`<SITE_CERT_ARN>`), DNS-validated in Cloudflare. The existing `<CERT_ARN>` keeps serving `cdn.` and `auth.`.
 - In the Google Cloud console, keep `https://auth.cosplayresources.nl/oauth2/idpresponse` as an authorized redirect URI.
 
-## 1. Build
+## 1. Install
 
 ```bash
 npm ci
 ```
 
 ```bash
-npm run download-chromium
+cd frontend && npm ci
 ```
 
-```bash
-cd backend && ./mvnw -B verify
-```
-
-`npm ci` runs `download-chromium` as its postinstall; the second command only matters if that was skipped. The layer zip lands in `infra/layers/`.
+The root `npm ci` installs the CDK CLI and the migration script dependency, and downloads the Chromium layer into
+`infra/layers/` (`npm run download-chromium` if that was skipped). Every `cdk deploy` below builds the backend and the
+frontend itself (Maven and npm, or Docker when they are missing) and uploads both.
 
 ## 2. Try it in a throwaway environment first (recommended)
 
@@ -52,9 +50,11 @@ A `dev` stack is fully independent: new pool, empty tables, no custom domains, e
 cd infra && npx cdk deploy -c env=dev
 ```
 
-Put the stack outputs into `.env.local` (`VITE_USER_POOL_ID`, `VITE_USER_POOL_CLIENT_ID`, `VITE_COGNITO_DOMAIN`,
-`VITE_API_URL`, `VITE_CDN_DOMAIN`, `VITE_AWS_REGION`), run the app locally against it, and exercise sign-up, Google
-sign-in + account linking, store creation (screenshot), uploads and the admin pages. A dev stack needs a
+Open the `SiteDomain` output in a browser (the app is already deployed there, configured through `config.json`) or
+run it locally with the outputs in `frontend/.env.local` (`VITE_USER_POOL_ID`, `VITE_USER_POOL_CLIENT_ID`,
+`VITE_COGNITO_DOMAIN`, `VITE_API_URL`, `VITE_CDN_DOMAIN`). Exercise sign-up, Google sign-in + account linking, store
+creation (screenshot), uploads and the admin pages. Google sign-in redirects only work on the registered callback URLs
+(localhost:5173 and cosplayresources.nl). A dev stack needs a
 `cosplayresources/dev/google-oauth` secret too, or pass `-c googleSecretName=cosplayresources/prod/google-oauth`.
 Remove it afterwards:
 
@@ -132,14 +132,15 @@ First look at the diff. **Stop if the user pool line says replace.** A replaceme
 property that differs in `constructs/Auth.java` (`createUserPool`) instead.
 
 ```bash
-cd infra && npx cdk diff -c env=prod -c customDomains=false -c skipSeed=true -c sentryDsn=<BACKEND_DSN>
+cd infra && npx cdk diff -c env=prod -c customDomains=false -c skipSeed=true -c maintenance=true -c sentryDsn=<BACKEND_DSN> -c release=$(git rev-parse HEAD)
 ```
 
 ```bash
-cd infra && npx cdk deploy -c env=prod -c customDomains=false -c skipSeed=true -c sentryDsn=<BACKEND_DSN>
+cd infra && npx cdk deploy -c env=prod -c customDomains=false -c skipSeed=true -c maintenance=true -c sentryDsn=<BACKEND_DSN> -c release=$(git rev-parse HEAD)
 ```
 
-`skipSeed=true` because the tag tables are filled by the data migration below.
+`skipSeed=true` because the tag tables are filled by the data migration below. `maintenance=true` publishes the
+frontend showing the maintenance page until 3.11.
 
 ### 3.7 Copy the data
 
@@ -159,33 +160,11 @@ node scripts/migrate-data.mjs --source-api-id <APPSYNC_ID> --target-env prod --e
 aws s3 sync s3://<OLD_BUCKET> s3://<AssetBucketName output> --region eu-central-1
 ```
 
-### 3.9 Build and publish the frontend
+### 3.9 Frontend
 
-Create `.env.production.local` with the stack outputs:
-
-```bash
-VITE_AWS_REGION=eu-central-1
-VITE_USER_POOL_ID=<UserPoolId output>
-VITE_USER_POOL_CLIENT_ID=<UserPoolClientId output>
-VITE_COGNITO_DOMAIN=auth.cosplayresources.nl
-VITE_API_URL=<ApiUrl output>
-VITE_CDN_DOMAIN=cdn.cosplayresources.nl
-VITE_MAINTENANCE_MODE=true
-```
-
-Build it with the production Turnstile key:
-
-```bash
-VITE_TURNSTILE_SITE_KEY=$(aws ssm get-parameter --name /turnstile/SITE_KEY --query Parameter.Value --output text) VITE_SENTRY_BRANCH=main VITE_SENTRY_RELEASE=$(git rev-parse HEAD) npm run build
-```
-
-```bash
-aws s3 sync dist s3://<SiteBucketName output> --delete
-```
-
-```bash
-aws cloudfront create-invalidation --distribution-id <SiteDistributionId output> --paths "/*"
-```
+Nothing to do: the deploy in 3.6 already built the frontend, uploaded it and wrote `config.json` (user pool, API URL,
+CDN host, the Turnstile site key from SSM). Frontend Sentry needs `VITE_SENTRY_DSN` (and the source-map upload
+variables) in your shell or `frontend/.env.production.local` when you run the deploy.
 
 ### 3.10 Move the domains
 
@@ -193,7 +172,7 @@ aws cloudfront create-invalidation --distribution-id <SiteDistributionId output>
 2. Deploy with the domains:
 
 ```bash
-cd infra && npx cdk deploy -c env=prod -c skipSeed=true -c certArn=<CERT_ARN> -c siteCertArn=<SITE_CERT_ARN> -c sentryDsn=<BACKEND_DSN>
+cd infra && npx cdk deploy -c env=prod -c skipSeed=true -c maintenance=true -c certArn=<CERT_ARN> -c siteCertArn=<SITE_CERT_ARN> -c sentryDsn=<BACKEND_DSN> -c release=$(git rev-parse HEAD)
 ```
 
 3. In Cloudflare, set DNS-only (grey cloud) CNAMEs:
@@ -203,7 +182,12 @@ cd infra && npx cdk deploy -c env=prod -c skipSeed=true -c certArn=<CERT_ARN> -c
 
 ### 3.11 Open the site and smoke-test
 
-Set `VITE_MAINTENANCE_MODE=false` in `.env.production.local`, then repeat the build, sync and invalidation from 3.9.
+Deploy once more without the maintenance flag (only `config.json` changes):
+
+```bash
+cd infra && npx cdk deploy -c env=prod -c skipSeed=true -c certArn=<CERT_ARN> -c siteCertArn=<SITE_CERT_ARN> -c sentryDsn=<BACKEND_DSN> -c release=$(git rev-parse HEAD)
+```
+
 Check these flows:
 
 - sign in with a password
@@ -245,7 +229,8 @@ Nothing here has touched AWS. Local checks passed:
 
 - `mvn verify`: 59 tests.
 - `cdk synth` for dev, prod, prod without domains, and the import phase.
-- `npm run build`, plus a mock-mode build.
+- `npm run build` in `frontend/`, plus a mock-mode build.
+- `cdk synth` with bundling: Maven built both Lambda zips and npm built the frontend inside CDK.
 
 Not verified:
 

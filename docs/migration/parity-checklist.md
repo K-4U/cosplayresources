@@ -16,15 +16,18 @@ Nothing in this rewrite has been deployed or run against AWS. "covered" means co
 ## Summary and evidence (2026-11-14)
 
 - **Rows:** 85. Covered: 78. Covered with a deliberate difference: 5. Unverified (code done, needs real AWS): 1. Decision only: 1. Decided: O1. Open decisions O2–O5 each have a default implemented.
-- **Backend:** `cd backend && ./mvnw verify` passes, 59 tests.
+- **Backend + infra:** `./mvnw verify` at the root passes: backend 62 tests (core 53, api 7, functions 2), infra 12.
   - `AuthorizationTest`: every rule in sections 1 and 4, plus a consistency check between `Models.java`, the route regex and `api-routes.json`.
   - `CrudServiceTest`: owner, group, soft-delete, pagination, filter and index behaviour.
   - `AccountServicesTest`: every section 2 account operation against a fake Cognito.
   - `TriggersAndJobsTest`: all seven Cognito triggers, the cleanup job, the audit logger, URL metadata, screenshots and Sentry scrubbing.
   - `ApiTest` (HTTP layer) and `HandlersTest` (Lambda runtime).
 - **Infra:** `cdk synth` passes for `env=dev`, `env=prod` (with `certArn`), `env=prod -c customDomains=false` and `env=prod -c importUserPool=true`.
-  `cd infra && ./mvnw test` passes 9 template-assertion tests: pool/group logical ids pinned for the import, prod retention, routes vs `api-routes.json`, SnapStart only via aliases, Cognito admin only on the Account function.
-- **Frontend:** `npm run build` passes, and so does a mock-mode build (`VITE_E2E_MOCK=true`). The Playwright suite itself was not run because it needs a Vite dev server.
+  The 12 infra template-assertion tests check: pool/group logical ids pinned for the import, prod retention, routes vs `api-routes.json`, SnapStart only via aliases, Cognito admin only on the Account function, the two web
+  deployments and every `config.json` key.
+- **Bundled synth:** `cdk synth -c env=dev` built both Lambda zips with Maven and the frontend with npm (54 s; a second
+  synth reused them in 12 s).
+- **Frontend:** `npm run build` in `frontend/` passes, and so does a mock-mode build (`VITE_E2E_MOCK=true`). The Playwright suite itself was not run because it needs a Vite dev server.
 - **Cutover order and commands:** `docs/migration/cutover.md`.
 
 ## 1. Data models
@@ -155,9 +158,9 @@ and user agent of the metadata fetcher.
 | Item | Amplify | Target | Status |
 |---|---|---|---|
 | Asset CDN | CloudFront + OAC on the storage bucket, GET/HEAD, caching optimized, optional alias `cdn.cosplayresources.nl` with `CUSTOM_DOMAINS_CERT_ARN`, output `cdnDomain` | `constructs/Assets` | covered |
-| Web hosting | Amplify Hosting (`amplify.yml`: `npm ci`, `npm run build`, `dist/`) | private S3 bucket + CloudFront (OAC, SPA fallback to `/index.html`, optional aliases `cosplayresources.nl`, `www.cosplayresources.nl`) | covered; DNS/cert steps in `cutover.md` |
-| Build-time env | `VITE_TURNSTILE_SITE_KEY` from SSM on main, `VITE_MAINTENANCE_MODE`, `VITE_SENTRY_RELEASE`, `VITE_SENTRY_BRANCH` | set by you in the build shell – commands in `cutover.md` | covered (manual) |
-| CI/CD | Amplify pipeline on push (`ampx pipeline-deploy`) | none – deploys are run by hand per `cutover.md` | **decision** – O4 |
+| Web hosting | Amplify Hosting (`amplify.yml`: `npm ci`, `npm run build`, `dist/`) | `constructs/WebHosting`: private S3 bucket + CloudFront (OAC, SPA fallback, optional apex/www aliases); the app is built by CDK bundling and deployed with `BucketDeployment` on every `cdk deploy` | covered; DNS/cert steps in `cutover.md` |
+| Build-time env | `VITE_TURNSTILE_SITE_KEY` from SSM on main, `VITE_MAINTENANCE_MODE`, `VITE_SENTRY_RELEASE`, `VITE_SENTRY_BRANCH` | Turnstile site key (SSM in prod) and maintenance (`-c maintenance=true`) in the deployed `config.json`; Sentry release/branch passed to the CDK frontend build | covered |
+| CI/CD | Amplify pipeline on push (`ampx pipeline-deploy`) | one `cdk deploy` builds and ships everything, run by hand; no pipeline yet | **decision** – O4 |
 
 ## 9. Secrets, Sentry and email
 
@@ -175,11 +178,11 @@ and user agent of the metadata fetcher.
 
 | Item | Before | After | Status |
 |---|---|---|---|
-| Data client | `generateClient<Schema>()` behind `useData()` | `src/api/client.ts` – REST client with the same `models` / `queries` / `mutations` surface, typed from `src/api/openapi.d.ts` (generated from `backend` OpenAPI) | covered |
+| Data client | `generateClient<Schema>()` behind `useData()` | `frontend/src/api/client.ts` – REST client with the same `models` / `queries` / `mutations` surface, typed from `frontend/src/api/openapi.d.ts`, generated from the Quarkus records' OpenAPI document | covered |
 | `Schema` type imports (≈50 files) | `@amplify/data/resource` | `@/api/schema` | covered |
 | Storage | `uploadData`, `remove` from `aws-amplify/storage` | `src/api/storage.ts` (presigned PUT, API delete) | covered |
 | Auth | `aws-amplify/auth` | unchanged library; configured from `src/config/backend.ts` (CDK outputs via `VITE_*`) | covered |
-| Config | `amplify_outputs.json` | `.env.*` values written from CDK outputs | covered |
+| Config | `amplify_outputs.json` | `config.json` written by the CDK deploy, loaded by `frontend/src/config/backend.ts` before startup (`VITE_*` only for local dev) | covered |
 | e2e mock | aliases for `aws-amplify/{auth,data,storage,utils}` | `auth`/`utils` aliases kept; data + storage mocked at `@/api/client` and `@/api/storage` | covered |
 
 ## Deliberate differences

@@ -3,11 +3,12 @@
 ## What this mode is
 
 - Frontend E2E run with mocked network handlers.
-- No backend dependency: `aws-amplify/auth`, `@/api/client` and `@/api/storage` are aliased to `src/testing/e2e-mock/`.
+- No backend dependency: `aws-amplify/auth`, `@/api/client` and `@/api/storage` are aliased to `frontend/src/testing/e2e-mock/`.
 - Goal: fast, deterministic checks for UI flow, routing, guards, permissions, empty/loading/error states.
 
 ## Run locally
 
+- Run everything below from `frontend/`.
 - Install deps: `npm install`
 - Run suite:
   - Preferred script: `npm run test:e2e:mock`

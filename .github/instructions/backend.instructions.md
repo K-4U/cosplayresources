@@ -1,5 +1,5 @@
 ---
-applyTo: "backend/**,infra/**,scripts/migrate-data.mjs"
+applyTo: "backend/**,infra/**,pom.xml,scripts/migrate-data.mjs"
 ---
 
 # Backend Architecture (Quarkus on Lambda + CDK Java)
@@ -8,7 +8,8 @@ applyTo: "backend/**,infra/**,scripts/migrate-data.mjs"
 
 | Path                     | What                                                                                     |
 |--------------------------|------------------------------------------------------------------------------------------|
-| `backend/core`           | Plain Java (no Quarkus): models, authorization, services, Cognito trigger logic, tests    |
+| `pom.xml` (root)         | Maven aggregator: `./mvnw verify` builds and tests `backend/` and `infra/`               |
+| `backend/core`           | Plain Java (no Quarkus): model records, authorization, services, trigger logic, tests    |
 | `backend/api`            | `quarkus-amazon-lambda-http` REST API → `api/target/function.zip`                        |
 | `backend/functions`      | `quarkus-amazon-lambda` `@Named` handlers → `functions/target/function.zip`              |
 | `backend/api-routes.json`| Which GET routes need a token at API Gateway (read by infra, checked by a test)          |
@@ -35,17 +36,29 @@ applyTo: "backend/**,infra/**,scripts/migrate-data.mjs"
 
 ## Models and authorization
 
-- **Single source of truth**: `backend/core/.../model/Models.java`. Fields, required fields, indexes and rules live
-  there; validation, authorization and the OpenAPI schema are derived from it.
+- **Single source of truth: the records** in `backend/core/.../model/dto/`. `<Model>Input` defines the fields, their
+  types and which are required (`@Schema(required = true)`); `<Model>` is the response (input fields plus
+  `createdAt`/`updatedAt`). `ModelDef` reads the input record by reflection; `Models.java` adds key, indexes and rules.
+  `ModelRecordsTest` pins the fields and required flags ported from Amplify.
 - Rules (`ModelDef`): `publicRead()` (anyone may read), `ownerRule()` (token `sub` == item `owner`),
   `moderatorWrite()`, `moderatorRead()`. Admin always has full access.
 - All decisions go through `AccessPolicy` — pure functions, unit-tested in `AuthorizationTest`. Never put an
   authorization check anywhere else.
 - Non-admins can never set or change `owner` to someone else, nor create a Profile/UserSettings row for another
   `sub`.
-- **Adding a model**: add it to `Models.ALL` and `PATH_REGEX`, add a `TableSpec` to `Data.TABLES` (infra),
-  add its path to `api-routes.json` if it is not publicly readable, then `just backend && just api-types`.
-  `AuthorizationTest` fails when the registry, regex and route file disagree.
+- **Adding a model**: write `<Model>` + `<Model>Input` records, add a `ModelDef` to `Models.ALL`, add a
+  `<Model>Endpoint extends ModelEndpoint<Model, ModelInput>` in `backend/api/.../models/`, a `TableSpec` in
+  `Data.TABLES` (infra) and its path to `api-routes.json` if it is not publicly readable. Then
+  `just backend && just api-types`. `AuthorizationTest` fails when the registry and route file disagree.
+
+## OpenAPI and the frontend types
+
+- SmallRye generates `backend/api/target/openapi/openapi.json` from the endpoint classes and records at build time;
+  `just api-types` turns it into `frontend/src/api/openapi.d.ts` with `openapi-typescript`.
+- `ModelSchemaFilter` only adds what records cannot express: response fields are always present and may be null
+  (except key, required fields and timestamps), list pages have a nullable `nextToken`, create returns 201.
+- Create/update bodies are read by `ModelInputReader`, which keeps the raw JSON object (`RawJsonBody`) so an update
+  can tell an omitted field from an explicit `null`. `CrudService` validates that object against the `ModelDef`.
 
 ## Identity
 
@@ -77,13 +90,20 @@ applyTo: "backend/**,infra/**,scripts/migrate-data.mjs"
 | `constructs/StoreScreenshots` | L3 | screenshot function, Chromium layer, Store stream; `grantInvoke()` |
 | `constructs/CleanupJob` | L3 | daily cleanup function + schedule |
 | `constructs/TagSeed` | L3 | custom resources writing `infra/seed/*.json` |
-| `constructs/WebHosting` | L3 | site bucket + CloudFront with SPA fallback |
+| `constructs/WebHosting` | L3 | site bucket + CloudFront with SPA fallback; builds `frontend/` (bundled `Asset`) and deploys it plus `config.json` with two `BucketDeployment`s |
+| `constructs/BackendCode` | factory | Lambda `Code` for a backend module, built by CDK bundling (`mvnw package -pl <module> -am`, Docker fallback) |
+| `constructs/LocalCommandBundling` | `ILocalBundling` | runs a build on this machine; CDK falls back to Docker when the tool is missing |
 
 - Each construct takes a small `*Props` record and exposes only what others need. Cross-domain wiring goes through
   those methods (`data.grantReadWriteData(fn)`, `auth.grantUserAdministration(fn, ...)`), never through internals.
 - Pass `this` as the scope of children. Construct ids are part of logical ids: never rename `Data`, `Assets`, `Auth`
   or their children. `CosplayResourcesStackTest` pins the user pool and group logical ids used by the import mapping.
-- `infra/` tests (`./mvnw test`) use `software.amazon.awscdk.assertions.Template`; they need the backend zips built.
+- `infra/` tests (`./mvnw test`) use `software.amazon.awscdk.assertions.Template` and skip bundling
+  (`aws:cdk:bundling-stacks` = `[]`), so they never run the Maven/npm builds.
+- `cdk synth`/`deploy` build the backend and frontend through bundling (cached by source hash);
+  `-c prebuilt=true` deploys existing `*/target/function.zip` and `frontend/dist` instead.
+- `config.json` (written next to the app on every deploy) carries pool ids, API URL, CDN host, the Turnstile site
+  key (SSM in prod) and `maintenance` (`-c maintenance=true`).
 
 ## Infrastructure rules
 
