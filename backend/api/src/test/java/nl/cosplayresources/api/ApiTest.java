@@ -1,0 +1,181 @@
+package nl.cosplayresources.api;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasKey;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.startsWith;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+import com.amazonaws.services.lambda.runtime.events.APIGatewayV2HTTPEvent;
+import io.quarkus.test.InjectMock;
+import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.http.ContentType;
+import io.restassured.specification.RequestSpecification;
+import io.vertx.ext.web.RoutingContext;
+import java.util.Map;
+import nl.cosplayresources.backend.account.UserAdminService;
+import nl.cosplayresources.backend.security.Caller;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/**
+ * End-to-end checks of the HTTP layer: routing, JSON shapes, status codes and that every route consults the caller.
+ * The caller is injected through a mocked {@link CallerResolver} driven by test headers; production code has no
+ * such header.
+ */
+@QuarkusTest
+class ApiTest {
+    @InjectMock
+    CallerResolver callers;
+    @InjectMock
+    UserAdminService users;
+
+    @BeforeEach
+    void callerFromHeaders() {
+        when(callers.resolve(any())).thenAnswer(invocation -> {
+            RoutingContext context = invocation.getArgument(0);
+            String sub = context.request().getHeader("X-Test-Sub");
+            if (sub == null) return Caller.ANONYMOUS;
+            String groups = context.request().getHeader("X-Test-Groups");
+            return Caller.fromClaims(Map.of("sub", sub, "username", sub.replace("sub-", ""),
+                    "cognito:groups", groups == null ? "" : groups));
+        });
+    }
+
+    static RequestSpecification as(String sub, String groups) {
+        RequestSpecification spec = given().contentType(ContentType.JSON);
+        if (sub != null) spec = spec.header("X-Test-Sub", sub).header("X-Test-Groups", groups);
+        return spec;
+    }
+
+    @Test
+    void storeLifecycleOverHttp() {
+        as(null, null).body(Map.of("name", "Shop")).post("/api/stores").then().statusCode(401)
+                .body("message", notNullValue());
+
+        String id = as("sub-alice", "[User]").body(Map.of("name", "Shop", "tagIds", new String[] {"t1"}))
+                .post("/api/stores").then().statusCode(201)
+                .body("owner", equalTo("sub-alice")).body("$", hasKey("deletedAt")).body("deletedAt", nullValue())
+                .extract().path("id");
+
+        as(null, null).get("/api/stores/" + id).then().statusCode(200).body("name", equalTo("Shop"));
+        as(null, null).queryParam("filter", "{\"tagIds\":{\"contains\":\"t1\"}}").get("/api/stores")
+                .then().statusCode(200).body("items.id", hasItem(id)).body("$", hasKey("nextToken"));
+        as(null, null).queryParam("filter", "not-json").get("/api/stores").then().statusCode(400);
+
+        as("sub-bob", "[User]").body(Map.of("name", "Hacked")).patch("/api/stores/" + id).then().statusCode(403);
+        as("sub-mod", "[User Moderator]").body("{\"deletedAt\":\"2026-11-14T00:00:00.000Z\"}")
+                .patch("/api/stores/" + id).then().statusCode(200).body("deletedAt", startsWith("2026-11-14"));
+        as("sub-alice", "[User]").body("{\"deletedAt\":null}").patch("/api/stores/" + id)
+                .then().statusCode(200).body("deletedAt", nullValue());
+        as("sub-alice", "[User]").body(Map.of("bogus", 1)).patch("/api/stores/" + id).then().statusCode(400);
+
+        as("sub-bob", "[User]").delete("/api/stores/" + id).then().statusCode(403);
+        as("sub-alice", "[User]").delete("/api/stores/" + id).then().statusCode(200).body("id", equalTo(id));
+        as(null, null).get("/api/stores/" + id).then().statusCode(404);
+    }
+
+    @Test
+    void privateModelsNeedTheirOwner() {
+        as(null, null).get("/api/tip-favourites").then().statusCode(401);
+        as(null, null).get("/api/audit-logs").then().statusCode(401);
+        as("sub-alice", "[User]").get("/api/audit-logs").then().statusCode(403);
+        as("sub-mod", "[Moderator]").get("/api/audit-logs").then().statusCode(200);
+
+        as("sub-carol", "[User]").body(Map.of("tipId", "t1")).post("/api/tip-favourites").then().statusCode(201);
+        as("sub-carol", "[User]").get("/api/tip-favourites").then().statusCode(200).body("items", hasSize(1));
+        as("sub-dave", "[User]").get("/api/tip-favourites").then().statusCode(200).body("items", hasSize(0));
+
+        as("sub-carol", "[User]").body(Map.of("userId", "sub-carol", "themeMode", "dark")).post("/api/user-settings")
+                .then().statusCode(201);
+        as(null, null).get("/api/user-settings/sub-carol").then().statusCode(401);
+        as("sub-dave", "[User]").get("/api/user-settings/sub-carol").then().statusCode(403);
+        as("sub-carol", "[User]").get("/api/user-settings/sub-carol").then().statusCode(200);
+    }
+
+    @Test
+    void tagsAreAdminOnlyAndUnknownModelsAre404() {
+        Map<String, Object> tag = Map.of("name", "Foam", "slug", "foam");
+        as("sub-mod", "[Moderator]").body(tag).post("/api/store-tags").then().statusCode(403);
+        as("sub-admin", "[Admin]").body(tag).post("/api/store-tags").then().statusCode(201);
+        as(null, null).get("/api/store-tags").then().statusCode(200);
+        as(null, null).get("/api/nonsense").then().statusCode(404);
+    }
+
+    @Test
+    void customOperationsEnforceTheirRules() {
+        as(null, null).queryParam("url", "https://example.org").get("/api/ops/url-metadata").then().statusCode(401);
+        as("sub-alice", "[User]").get("/api/ops/url-metadata").then().statusCode(400);
+        as("sub-alice", "[User]").queryParam("url", "ftp://example.org").get("/api/ops/url-metadata")
+                .then().statusCode(204);
+
+        Map<String, Object> event = Map.of("entityType", "Store", "entityId", "s1", "action", "update");
+        as(null, null).body(event).post("/api/ops/log-audit-event").then().statusCode(401);
+        as("sub-alice", "[User]").body(event).post("/api/ops/log-audit-event").then().statusCode(200)
+                .body(equalTo("true"));
+        as("sub-admin", "[Admin]").queryParam("filter", "{\"entityId\":{\"eq\":\"s1\"}}").get("/api/audit-logs")
+                .then().statusCode(200).body("items.actorId", hasItem("sub-alice"));
+
+        Map<String, Object> retake = Map.of("storeId", "does-not-exist");
+        as("sub-alice", "[User]").body(retake).post("/api/ops/retake-store-screenshot").then().statusCode(403);
+        as("sub-mod", "[Moderator]").body(retake).post("/api/ops/retake-store-screenshot").then().statusCode(200)
+                .body(equalTo("false"));
+    }
+
+    @Test
+    void accountRoutes() {
+        when(users.checkAvailability("alice", null)).thenReturn(new UserAdminService.Availability(false, true));
+        as(null, null).queryParam("username", "alice").get("/api/account/check-availability").then().statusCode(200)
+                .body("usernameAvailable", equalTo(false)).body("emailAvailable", equalTo(true));
+
+        Map<String, Object> request = Map.of("userId", "sub-bob", "groupName", "Moderator", "inGroup", true);
+        when(users.setUserGroup("sub-bob", "Moderator", true)).thenReturn(true);
+        as(null, null).body(request).post("/api/account/set-user-group").then().statusCode(401);
+        as("sub-mod", "[Moderator]").body(request).post("/api/account/set-user-group").then().statusCode(403);
+        as("sub-admin", "[Admin]").body(request).post("/api/account/set-user-group").then().statusCode(200)
+                .body(equalTo("true"));
+
+        for (String route : new String[] {"link-federated-account", "claim-native-username",
+                "abandon-federated-signup", "begin-connect-provider", "link-additional-provider",
+                "set-initial-password", "notify-password-changed"}) {
+            as(null, null).body("{}").post("/api/account/" + route).then().statusCode(401);
+        }
+        as(null, null).get("/api/account/find-link-candidate").then().statusCode(401);
+    }
+
+    @Test
+    void storageRoutes() {
+        Map<String, Object> mine = Map.of("path", "profile-pics/sub-alice/a.png", "contentType", "image/png");
+        as(null, null).body(mine).post("/api/storage/upload-url").then().statusCode(401);
+        as("sub-bob", "[User]").body(mine).post("/api/storage/upload-url").then().statusCode(403);
+        as("sub-alice", "[User]").body(Map.of("path", "../x")).post("/api/storage/upload-url").then().statusCode(400);
+        as("sub-alice", "[User]").body(mine).post("/api/storage/upload-url").then().statusCode(200)
+                .body("method", equalTo("PUT"))
+                .body("url", startsWith("https://test-bucket.s3.eu-central-1.amazonaws.com/profile-pics/sub-alice/a.png?"))
+                .body("headers.Content-Type", equalTo("image/png"));
+        as("sub-alice", "[User]").queryParam("path", "public/tips/images/a.png").delete("/api/storage/object")
+                .then().statusCode(403);
+    }
+
+    @Test
+    void claimsAreReadFromTheApiGatewayEvent() {
+        APIGatewayV2HTTPEvent event = new APIGatewayV2HTTPEvent();
+        Assertions.assertNull(CallerResolver.claims(event));
+        var jwt = new APIGatewayV2HTTPEvent.RequestContext.Authorizer.JWT();
+        jwt.setClaims(Map.of("sub", "s1", "username", "alice", "cognito:groups", "[Admin User]"));
+        var authorizer = new APIGatewayV2HTTPEvent.RequestContext.Authorizer();
+        authorizer.setJwt(jwt);
+        var context = new APIGatewayV2HTTPEvent.RequestContext();
+        context.setAuthorizer(authorizer);
+        event.setRequestContext(context);
+        Caller caller = Caller.fromClaims(CallerResolver.claims(event));
+        Assertions.assertTrue(caller.isAdmin());
+        Assertions.assertEquals("s1", caller.sub());
+    }
+}
