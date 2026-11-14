@@ -329,6 +329,11 @@ const defaultMutations = {
     current.passwordSetAt = new Date().toISOString()
     return {data: {success: true}}
   },
+  async importProviderAvatar(): Promise<GraphQLResult<RecordValue>> {
+    const userId = getMockState().auth.currentUserId
+    if (!userId) return {data: {key: null, reason: 'error'}}
+    return {data: {key: `profile-pics/${userId}/mock-social-avatar.jpg`, reason: null}}
+  },
   async notifyPasswordChanged(): Promise<GraphQLResult<RecordValue>> {
     return {data: {success: true}}
   },

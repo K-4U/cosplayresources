@@ -30,6 +30,8 @@ applyTo: "backend/**,infra/**,pom.xml,scripts/migrate-data.mjs"
 | `Screenshot`        | functions   | `screenshot`                       | Store table stream + async invoke |
 
 - Same zip, different role: only `Account` may call `cognito-idp:Admin*` and SES. Keep Cognito work there.
+  It may also write `profile-pics/*`, for the server-side social-avatar import (`ProviderAvatarImporter`: URL from the
+  caller's Cognito `picture`, provider host allowlist, image types only, 5 MB cap).
 - SnapStart is on for the HTTP functions and triggers. SnapStart only applies to **published versions**, so every
   integration/trigger targets the `live` alias (`JavaFunction.live()`) — never the function itself.
 - Lambda handler string for both packages: `io.quarkus.amazon.lambda.runtime.QuarkusStreamHandler::handleRequest`.

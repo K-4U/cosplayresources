@@ -279,6 +279,8 @@ class CosplayResourcesStackTest {
             if (id.startsWith("ApiAccountServiceRole")) {
                 assertTrue(body.toString().contains("cognito-idp:AdminLinkProviderForUser"), id);
                 assertTrue(body.toString().contains("ses:SendEmail"), id);
+                // Avatar import: S3 writes limited to profile-pics/.
+                assertTrue(body.toString().contains("profile-pics/*"), id);
             }
         });
     }

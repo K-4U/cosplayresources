@@ -51,7 +51,8 @@ public final class AccountLinkingService {
     public record BeginConnectResult(boolean success, String nativeUsername, String token) {
     }
 
-    private record EmailInfo(String email, boolean verified) {
+    /** What the federated shadow user carries over from the identity provider. */
+    private record EmailInfo(String email, boolean verified, String picture) {
     }
 
     private final CognitoIdentityProviderClient cognito;
@@ -153,8 +154,13 @@ public final class AccountLinkingService {
         try {
             // ForceAliasCreation moves the verified email alias from the shadow user to the new native user.
             // MessageAction SUPPRESS: this account is never meant to be used with a password.
+            // The provider picture is carried over so the server-side avatar import (ProviderAvatarImporter) still
+            // finds it once the shadow user is gone, including on a retry after this claim succeeded.
+            List<AttributeType> attributes = new java.util.ArrayList<>(
+                    List.of(attr("email", info.email()), attr("email_verified", "true")));
+            if (info.picture() != null && !info.picture().isBlank()) attributes.add(attr("picture", info.picture()));
             cognito.adminCreateUser(b -> b.userPoolId(userPoolId).username(requested)
-                    .userAttributes(attr("email", info.email()), attr("email_verified", "true"))
+                    .userAttributes(attributes)
                     .forceAliasCreation(true)
                     .messageAction(MessageActionType.SUPPRESS));
             cognito.adminSetUserPassword(b -> b.userPoolId(userPoolId).username(requested)
@@ -239,7 +245,8 @@ public final class AccountLinkingService {
         List<AttributeType> attributes = cognito.adminGetUser(b -> b.userPoolId(userPoolId).username(username))
                 .userAttributes();
         return new EmailInfo(CognitoAttributes.value(attributes, "email"),
-                "true".equals(CognitoAttributes.value(attributes, "email_verified")));
+                "true".equals(CognitoAttributes.value(attributes, "email_verified")),
+                CognitoAttributes.value(attributes, "picture"));
     }
 
     /** The single native user with this email, excluding the caller; null when there is none or several. */

@@ -143,7 +143,7 @@ class ApiTest {
 
         for (String route : new String[] {"link-federated-account", "claim-native-username",
                 "abandon-federated-signup", "begin-connect-provider", "link-additional-provider",
-                "set-initial-password", "notify-password-changed"}) {
+                "set-initial-password", "notify-password-changed", "import-provider-avatar"}) {
             as(null, null).body("{}").post("/api/account/" + route).then().statusCode(401);
         }
         as(null, null).get("/api/account/find-link-candidate").then().statusCode(401);

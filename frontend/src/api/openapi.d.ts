@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/account/import-provider-avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Store the caller's Google/Facebook profile picture under profile-pics/<sub>/. */
+        post: operations["importProviderAvatar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/account/link-additional-provider": {
         parameters: {
             query?: never;
@@ -874,6 +891,10 @@ export interface components {
             usernameAvailable?: boolean;
             emailAvailable?: boolean;
         };
+        AvatarImport: {
+            key?: string;
+            reason?: string;
+        };
         BeginConnectResult: {
             success?: boolean;
             nativeUsername?: string;
@@ -1398,6 +1419,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FindLinkCandidateResult"];
+                };
+            };
+        };
+    };
+    importProviderAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvatarImport"];
                 };
             };
         };

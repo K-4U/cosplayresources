@@ -29,7 +29,8 @@ import software.constructs.Construct;
  *
  * <ul>
  *   <li>{@code Api}: model CRUD, storage URLs and data-only operations. Data and bucket access, no Cognito.</li>
- *   <li>{@code Account}: {@code /api/account/*}. The only role allowed to administer Cognito users and send email.</li>
+ *   <li>{@code Account}: {@code /api/account/*}. The only role allowed to administer Cognito users and send email;
+ *       it may also write {@code profile-pics/*} (social-login avatar import).</li>
  * </ul>
  *
  * Writes always need a token. Reads are public (they replace Amplify's public API key) unless
@@ -72,7 +73,10 @@ public class Api extends Construct {
                 JavaFunctionProps.of(props.defaults(), props.apiCode(), null).withEnvironment(Map.of(
                         "USER_POOL_ID", auth.userPool().getUserPoolId(),
                         "USER_POOL_CLIENT_ID", auth.client().getUserPoolClientId(),
-                        "APP_BASE_URL", settings.appBaseUrl())));
+                        "APP_BASE_URL", settings.appBaseUrl(),
+                        "BUCKET_NAME", props.assets().bucketName())));
+        // Server-side import of the social-login avatar writes only below profile-pics/.
+        props.assets().grantUpload(accountFunction, "profile-pics/*");
         auth.grantUserAdministration(accountFunction,
                 "cognito-idp:ListUsers", "cognito-idp:ListUsersInGroup", "cognito-idp:AdminGetUser",
                 "cognito-idp:AdminCreateUser", "cognito-idp:AdminDeleteUser", "cognito-idp:AdminInitiateAuth",

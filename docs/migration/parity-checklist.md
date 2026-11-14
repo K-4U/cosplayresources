@@ -81,7 +81,17 @@ The `Tag` alias in `Schema` (`Tag` → `StoreTag`) is kept in the frontend clien
 | notifyPasswordChanged (mutation) | context? | `{success}` | authenticated | `POST /api/account/notify-password-changed` | account | covered |
 | fetchUrlMetadata (query) | url* | `{title, description, faviconUrl}` or null | authenticated | `GET /api/ops/url-metadata` | api | covered |
 | logAuditEvent (mutation) | entityType*, entityId*, entityLabel?, action*, field?, oldValue?, newValue? | boolean | authenticated | `POST /api/ops/log-audit-event` | api | covered |
+| importProviderAvatar (new) | – | `{key, reason}` | authenticated | `POST /api/account/import-provider-avatar` | account | added – replaces the browser-side download in the onboarding wizard; see below |
 | retakeStoreScreenshot (mutation) | storeId* | boolean | group Admin or Moderator | `POST /api/ops/retake-store-screenshot` | api → invokes screenshot | covered (changed) – D4 |
+
+Provider avatar (added, 2026-11-14): when a federated user keeps their Google picture in the onboarding wizard, the
+server imports it instead of the browser. `claimNativeUsername` copies `picture` from the shadow user to the new native
+user, so a retry after the claim still finds it. The import reads `picture` from the caller's own Cognito record (never
+from the request), fetches only https URLs on Google's avatar hosts without following redirects, accepts JPEG/PNG/WebP/
+GIF up to 5 MB (content type and file signature must agree), stores it under `profile-pics/<sub>/` and logs every
+failure reason; the wizard then falls back to the default avatar. Facebook's nested-JSON `picture` is already parsed;
+its hosts must be added to `ProviderAvatarImporter.ALLOWED_HOSTS` when Facebook is re-enabled. An image the user
+uploads themself still goes straight to S3 from the browser.
 
 Behaviour carried over line by line from the handlers: federated-username parsing (`Google_…` etc.), provider-name
 casing map, `USERNAME_PATTERN`, masked username, 60 s single-use link token stored in `custom:linkToken` /

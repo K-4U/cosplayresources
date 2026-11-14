@@ -10,6 +10,7 @@
 import {ApiError, apiRequest} from './http'
 import type {
     Availability,
+    AvatarImport,
     FindLinkCandidateResult,
     LinkResult,
     ModelName,
@@ -181,6 +182,9 @@ const mutations = {
         call<LinkResult>('POST', '/api/account/link-additional-provider', {body: args}),
     setInitialPassword: (args: {newPassword: string}, _o?: CallOptions) =>
         call<{success: boolean; reason?: string | null}>('POST', '/api/account/set-initial-password', {body: args}),
+    /** Server-side import of the caller's social-login picture; key is null when it was not imported. */
+    importProviderAvatar: (_o?: CallOptions) =>
+        call<AvatarImport>('POST', '/api/account/import-provider-avatar', {body: {}}),
     notifyPasswordChanged: (args: {context?: string | null}, _o?: CallOptions) =>
         call<{success: boolean}>('POST', '/api/account/notify-password-changed', {body: args}),
 }

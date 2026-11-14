@@ -14,24 +14,6 @@ import {reauthenticateAsLinkedAccount} from '@/modules/users/composables/useAcco
 import {useUsernameAvailability} from '@/modules/users/composables/useUsernameAvailability'
 import {useAuth} from '@/modules/users/composables/useAuth'
 
-function getRemoteAvatarExtension(contentType: string, pictureUrl: string) {
-  if (contentType.includes('png')) return 'png'
-  if (contentType.includes('gif')) return 'gif'
-  if (contentType.includes('webp')) return 'webp'
-  if (contentType.includes('svg')) return 'svg'
-
-  try {
-    const extension = new URL(pictureUrl).pathname.split('.').pop()?.toLowerCase()
-    if (extension && ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(extension)) {
-      return extension
-    }
-  } catch (err) {
-    captureHandledError(err, {context: 'useCompleteProfileFlow.detectImageExtension'})
-  }
-
-  return 'jpg'
-}
-
 export function useCompleteProfileFlow() {
   const {t} = useI18n()
   const router = useRouter()
@@ -234,17 +216,18 @@ export function useCompleteProfileFlow() {
         profilePicPath = `profile-pics/${userId}/${Date.now()}-${sanitized}`
         await uploadFile(profilePicPath, customAvatarFile.value, {contentType: customAvatarFile.value.type || 'application/octet-stream'})
       } else if (providerPictureUrl.value) {
+        // The user kept their Google/Facebook picture: the backend imports it from the identity-provider data it
+        // holds (nothing the browser sends is trusted) and logs why when it cannot.
         try {
-          const response = await fetch(providerPictureUrl.value)
-          if (!response.ok) throw new Error(`Avatar fetch failed with ${response.status}`)
-          const avatarBlob = await response.blob()
-          const contentType = avatarBlob.type || response.headers.get('content-type') || 'image/jpeg'
-          const extension = getRemoteAvatarExtension(contentType, providerPictureUrl.value)
-          profilePicPath = `profile-pics/${userId}/${Date.now()}-social-avatar.${extension}`
-          await uploadFile(profilePicPath, avatarBlob, {contentType})
+          const {data: imported} = await authClient.mutations.importProviderAvatar({authMode: 'userPool'})
+          if (imported?.key) {
+            profilePicPath = imported.key
+          } else {
+            console.warn(`Provider avatar not imported (${imported?.reason ?? 'error'}), using the default avatar.`)
+          }
         } catch (error) {
-          captureHandledError(error, {context: 'useCompleteProfileFlow.importFederatedAvatar'})
-          console.warn('Failed to import federated avatar, falling back to default avatar.', error)
+          captureHandledError(error, {context: 'useCompleteProfileFlow.importProviderAvatar'})
+          console.warn('Provider avatar import failed, using the default avatar.', error)
         }
       }
 

@@ -17,6 +17,8 @@ import nl.cosplayresources.backend.account.AccountLinkingService.LinkResult;
 import nl.cosplayresources.backend.account.AccountLinkingService.SuccessResult;
 import nl.cosplayresources.backend.account.PasswordService;
 import nl.cosplayresources.backend.account.PasswordService.SetInitialPasswordResult;
+import nl.cosplayresources.backend.account.ProviderAvatarImporter;
+import nl.cosplayresources.backend.account.ProviderAvatarImporter.AvatarImport;
 import nl.cosplayresources.backend.account.UserAdminService;
 import nl.cosplayresources.backend.account.UserAdminService.Availability;
 import nl.cosplayresources.backend.crud.ApiException;
@@ -58,6 +60,8 @@ public class AccountResource {
     AccountLinkingService linking;
     @Inject
     PasswordService passwords;
+    @Inject
+    ProviderAvatarImporter avatars;
     @Inject
     CallerResolver callers;
     @Inject
@@ -139,6 +143,20 @@ public class AccountResource {
         Caller caller = signedIn();
         if (request == null) return linking.linkAdditionalProvider(caller.username(), null, null);
         return linking.linkAdditionalProvider(caller.username(), request.nativeUsername(), request.token());
+    }
+
+    /**
+     * Imports the caller's social-login picture. The URL comes from the caller's own Cognito record, never from the
+     * request, so there is no body. {@code key} is null (with a {@code reason}) when nothing was imported; the
+     * frontend then uses the default avatar.
+     */
+    @POST
+    @Path("import-provider-avatar")
+    @Operation(operationId = "importProviderAvatar",
+            summary = "Store the caller's Google/Facebook profile picture under profile-pics/<sub>/.")
+    public AvatarImport importProviderAvatar() {
+        Caller caller = signedIn();
+        return avatars.importFor(caller.username(), caller.sub());
     }
 
     @POST

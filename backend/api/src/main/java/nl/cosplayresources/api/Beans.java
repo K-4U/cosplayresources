@@ -6,6 +6,7 @@ import java.time.Clock;
 import nl.cosplayresources.backend.account.AccountLinkingService;
 import nl.cosplayresources.backend.account.LinkTokens;
 import nl.cosplayresources.backend.account.PasswordService;
+import nl.cosplayresources.backend.account.ProviderAvatarImporter;
 import nl.cosplayresources.backend.account.UserAdminService;
 import nl.cosplayresources.backend.crud.CrudService;
 import nl.cosplayresources.backend.model.ModelDef;
@@ -17,6 +18,8 @@ import nl.cosplayresources.backend.store.ItemStore;
 import org.eclipse.microprofile.config.ConfigProvider;
 import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.sesv2.SesV2Client;
 
 /**
@@ -79,6 +82,16 @@ public class Beans {
         String pool = env("USER_POOL_ID");
         return new AccountLinkingService(cognito, pool, env("USER_POOL_CLIENT_ID"),
                 new LinkTokens(cognito, pool, clock));
+    }
+
+    /** Runs in the Account function; writes to the asset bucket under profile-pics/. */
+    @Produces
+    @ApplicationScoped
+    ProviderAvatarImporter providerAvatarImporter(CognitoIdentityProviderClient cognito, S3Client s3, Clock clock) {
+        String bucket = env("BUCKET_NAME");
+        return new ProviderAvatarImporter(cognito, env("USER_POOL_ID"), ProviderAvatarImporter.httpFetcher(),
+                (key, body, contentType) -> s3.putObject(b -> b.bucket(bucket).key(key).contentType(contentType),
+                        RequestBody.fromBytes(body)), clock);
     }
 
     @Produces
