@@ -1,13 +1,19 @@
 package nl.cosplayresources.backend.model;
 
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.RecordComponent;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import nl.cosplayresources.backend.model.dto.ModelInput;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 /**
- * Describes one persisted model: its REST path, table, fields and authorization rules.
- * This is the single source of truth for validation, authorization and the generated OpenAPI schema.
+ * Describes one persisted model: its REST path, key, fields and authorization rules.
+ * Fields come from the model's input record (package {@code model.dto}). Those records are also what the OpenAPI
+ * document, and the frontend's generated TypeScript, are built from, so the records are the single definition.
  *
  * <p>Authorization rules map one-to-one onto the Amplify rules they replace:
  * <ul>
@@ -34,35 +40,48 @@ public final class ModelDef {
     private boolean moderatorWrite;
     private boolean moderatorRead;
 
-    private ModelDef(String name, String path, String keyField) {
-        this.name = name;
+    private final Class<? extends Record> outputType;
+    private final Class<? extends ModelInput> inputType;
+
+    private ModelDef(String path, String keyField, Class<? extends Record> outputType,
+            Class<? extends ModelInput> inputType) {
+        this.name = outputType.getSimpleName();
         this.path = path;
         this.keyField = keyField;
+        this.outputType = outputType;
+        this.inputType = inputType;
         fields.put(keyField, FieldType.STRING);
+        for (RecordComponent component : inputType.getRecordComponents()) {
+            fields.put(component.getName(), fieldType(component));
+            Schema schema = component.getAccessor().getAnnotation(Schema.class);
+            if (schema != null && schema.required()) required.add(component.getName());
+        }
     }
 
-    public static ModelDef of(String name, String path) {
-        return new ModelDef(name, path, "id");
+    /**
+     * Defines a model from its records. Fields, their types and the required ones are read from
+     * {@code inputType}; {@code outputType} is what the API returns (the input fields plus createdAt/updatedAt).
+     *
+     * @param path     REST collection path segment, e.g. {@code stores}
+     * @param keyField partition key: {@code id} or {@code userId}
+     */
+    public static ModelDef of(String path, String keyField, Class<? extends Record> outputType,
+            Class<? extends ModelInput> inputType) {
+        return new ModelDef(path, keyField, outputType, inputType);
     }
 
-    public static ModelDef of(String name, String path, String keyField) {
-        return new ModelDef(name, path, keyField);
-    }
-
-    public ModelDef field(String field, FieldType type) {
-        fields.put(field, type);
-        return this;
-    }
-
-    public ModelDef required(String field, FieldType type) {
-        fields.put(field, type);
-        required.add(field);
-        return this;
-    }
-
-    public ModelDef strings(String... names) {
-        for (String n : names) fields.put(n, FieldType.STRING);
-        return this;
+    private static FieldType fieldType(RecordComponent component) {
+        Class<?> type = component.getType();
+        if (type == String.class) return FieldType.STRING;
+        if (type == Integer.class || type == Long.class) return FieldType.INT;
+        if (type == Boolean.class) return FieldType.BOOL;
+        if (type == Object.class) return FieldType.JSON;
+        if (type == List.class && component.getGenericType() instanceof ParameterizedType list
+                && list.getActualTypeArguments()[0] == String.class) {
+            return FieldType.STRING_LIST;
+        }
+        throw new IllegalArgumentException("Unsupported field type " + component.getGenericType() + " for "
+                + component.getDeclaringRecord().getSimpleName() + "." + component.getName());
     }
 
     /** Declares a global secondary index on {@code field}; the index name is {@code by<Field>}. */
@@ -93,6 +112,16 @@ public final class ModelDef {
 
     public String name() {
         return name;
+    }
+
+    /** Response type of the REST API. */
+    public Class<? extends Record> outputType() {
+        return outputType;
+    }
+
+    /** Request body type of create and update. */
+    public Class<? extends ModelInput> inputType() {
+        return inputType;
     }
 
     public String path() {

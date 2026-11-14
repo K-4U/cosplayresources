@@ -30,10 +30,9 @@ class AuthorizationTest {
     static final Map<String, Object> ALICES = Map.of("owner", "sub-alice");
 
     @Test
-    void registryHasAllFifteenModelsAndPathRegexMatches() {
+    void registryHasAllFifteenModels() {
         assertEquals(15, Models.ALL.size());
-        Set<String> fromRegex = new LinkedHashSet<>(Arrays.asList(Models.PATH_REGEX.split("\\|")));
-        assertEquals(Models.ALL.stream().map(ModelDef::path).collect(Collectors.toSet()), fromRegex);
+        assertEquals(15, Models.ALL.stream().map(ModelDef::path).collect(Collectors.toSet()).size());
         assertEquals("TABLE_STORE_TAG_CATEGORY", Models.STORE_TAG_CATEGORY.tableEnvVar());
         assertEquals(Map.of("entityType", "byEntityType", "actorId", "byActorId", "entityId", "byEntityId"),
                 Models.AUDIT_LOG.indexes());

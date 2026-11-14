@@ -191,6 +191,154 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["AuditLogEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["AuditLogEndpoint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/audit-logs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["AuditLogEndpoint_get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["AuditLogEndpoint_delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["AuditLogEndpoint_update"];
+        trace?: never;
+    };
+    "/api/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["CommentEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["CommentEndpoint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/comments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["CommentEndpoint_get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["CommentEndpoint_delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["CommentEndpoint_update"];
+        trace?: never;
+    };
+    "/api/material-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["MaterialMappingEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["MaterialMappingEndpoint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/material-mappings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["MaterialMappingEndpoint_get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["MaterialMappingEndpoint_delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["MaterialMappingEndpoint_update"];
+        trace?: never;
+    };
+    "/api/news-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["NewsItemEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["NewsItemEndpoint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/news-items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["NewsItemEndpoint_get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["NewsItemEndpoint_delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["NewsItemEndpoint_update"];
+        trace?: never;
+    };
     "/api/ops/log-audit-event": {
         parameters: {
             query?: never;
@@ -242,6 +390,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["ProfileEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["ProfileEndpoint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profiles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["ProfileEndpoint_get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["ProfileEndpoint_delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["ProfileEndpoint_update"];
+        trace?: never;
+    };
     "/api/storage/object": {
         parameters: {
             query?: never;
@@ -276,414 +461,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/profiles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listProfile"];
-        put?: never;
-        post: operations["createProfile"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/profiles/{userId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        get: operations["getProfile"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteProfile"];
-        options?: never;
-        head?: never;
-        patch: operations["updateProfile"];
-        trace?: never;
-    };
-    "/api/user-settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listUserSettings"];
-        put?: never;
-        post: operations["createUserSettings"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/user-settings/{userId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        get: operations["getUserSettings"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteUserSettings"];
-        options?: never;
-        head?: never;
-        patch: operations["updateUserSettings"];
-        trace?: never;
-    };
-    "/api/store-tags": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listStoreTag"];
-        put?: never;
-        post: operations["createStoreTag"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/store-tags/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get: operations["getStoreTag"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteStoreTag"];
-        options?: never;
-        head?: never;
-        patch: operations["updateStoreTag"];
-        trace?: never;
-    };
-    "/api/store-tag-categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listStoreTagCategory"];
-        put?: never;
-        post: operations["createStoreTagCategory"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/store-tag-categories/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get: operations["getStoreTagCategory"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteStoreTagCategory"];
-        options?: never;
-        head?: never;
-        patch: operations["updateStoreTagCategory"];
-        trace?: never;
-    };
-    "/api/tip-tag-categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listTipTagCategory"];
-        put?: never;
-        post: operations["createTipTagCategory"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tip-tag-categories/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get: operations["getTipTagCategory"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteTipTagCategory"];
-        options?: never;
-        head?: never;
-        patch: operations["updateTipTagCategory"];
-        trace?: never;
-    };
-    "/api/tip-tags": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listTipTag"];
-        put?: never;
-        post: operations["createTipTag"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tip-tags/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get: operations["getTipTag"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteTipTag"];
-        options?: never;
-        head?: never;
-        patch: operations["updateTipTag"];
-        trace?: never;
-    };
-    "/api/stores": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listStore"];
-        put?: never;
-        post: operations["createStore"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/stores/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get: operations["getStore"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteStore"];
-        options?: never;
-        head?: never;
-        patch: operations["updateStore"];
-        trace?: never;
-    };
-    "/api/tips": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listTip"];
-        put?: never;
-        post: operations["createTip"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tips/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get: operations["getTip"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteTip"];
-        options?: never;
-        head?: never;
-        patch: operations["updateTip"];
-        trace?: never;
-    };
-    "/api/news-items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listNewsItem"];
-        put?: never;
-        post: operations["createNewsItem"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/news-items/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get: operations["getNewsItem"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteNewsItem"];
-        options?: never;
-        head?: never;
-        patch: operations["updateNewsItem"];
-        trace?: never;
-    };
-    "/api/comments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listComment"];
-        put?: never;
-        post: operations["createComment"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/comments/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get: operations["getComment"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteComment"];
-        options?: never;
-        head?: never;
-        patch: operations["updateComment"];
-        trace?: never;
-    };
-    "/api/votes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listVote"];
-        put?: never;
-        post: operations["createVote"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/votes/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get: operations["getVote"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteVote"];
-        options?: never;
-        head?: never;
-        patch: operations["updateVote"];
-        trace?: never;
-    };
-    "/api/tip-favourites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listTipFavourite"];
-        put?: never;
-        post: operations["createTipFavourite"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tip-favourites/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get: operations["getTipFavourite"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteTipFavourite"];
-        options?: never;
-        head?: never;
-        patch: operations["updateTipFavourite"];
-        trace?: never;
-    };
     "/api/store-favourites": {
         parameters: {
             query?: never;
@@ -691,9 +468,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listStoreFavourite"];
+        /** List */
+        get: operations["StoreFavouriteEndpoint_list"];
         put?: never;
-        post: operations["createStoreFavourite"];
+        /** Create */
+        post: operations["StoreFavouriteEndpoint_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -704,86 +483,352 @@ export interface paths {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: string;
-            };
+            path?: never;
             cookie?: never;
         };
-        get: operations["getStoreFavourite"];
+        /** Get */
+        get: operations["StoreFavouriteEndpoint_get"];
         put?: never;
         post?: never;
-        delete: operations["deleteStoreFavourite"];
+        /** Delete */
+        delete: operations["StoreFavouriteEndpoint_delete"];
         options?: never;
         head?: never;
-        patch: operations["updateStoreFavourite"];
+        /** Update */
+        patch: operations["StoreFavouriteEndpoint_update"];
         trace?: never;
     };
-    "/api/material-mappings": {
+    "/api/store-tag-categories": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["listMaterialMapping"];
+        /** List */
+        get: operations["StoreTagCategoryEndpoint_list"];
         put?: never;
-        post: operations["createMaterialMapping"];
+        /** Create */
+        post: operations["StoreTagCategoryEndpoint_create"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/material-mappings/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get: operations["getMaterialMapping"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteMaterialMapping"];
-        options?: never;
-        head?: never;
-        patch: operations["updateMaterialMapping"];
-        trace?: never;
-    };
-    "/api/audit-logs": {
+    "/api/store-tag-categories/{id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["listAuditLog"];
+        /** Get */
+        get: operations["StoreTagCategoryEndpoint_get"];
         put?: never;
-        post: operations["createAuditLog"];
+        post?: never;
+        /** Delete */
+        delete: operations["StoreTagCategoryEndpoint_delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["StoreTagCategoryEndpoint_update"];
+        trace?: never;
+    };
+    "/api/store-tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["StoreTagEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["StoreTagEndpoint_create"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/audit-logs/{id}": {
+    "/api/store-tags/{id}": {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: string;
-            };
+            path?: never;
             cookie?: never;
         };
-        get: operations["getAuditLog"];
+        /** Get */
+        get: operations["StoreTagEndpoint_get"];
         put?: never;
         post?: never;
-        delete: operations["deleteAuditLog"];
+        /** Delete */
+        delete: operations["StoreTagEndpoint_delete"];
         options?: never;
         head?: never;
-        patch: operations["updateAuditLog"];
+        /** Update */
+        patch: operations["StoreTagEndpoint_update"];
+        trace?: never;
+    };
+    "/api/stores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["StoreEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["StoreEndpoint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stores/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["StoreEndpoint_get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["StoreEndpoint_delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["StoreEndpoint_update"];
+        trace?: never;
+    };
+    "/api/tip-favourites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["TipFavouriteEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["TipFavouriteEndpoint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tip-favourites/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["TipFavouriteEndpoint_get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["TipFavouriteEndpoint_delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["TipFavouriteEndpoint_update"];
+        trace?: never;
+    };
+    "/api/tip-tag-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["TipTagCategoryEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["TipTagCategoryEndpoint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tip-tag-categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["TipTagCategoryEndpoint_get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["TipTagCategoryEndpoint_delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["TipTagCategoryEndpoint_update"];
+        trace?: never;
+    };
+    "/api/tip-tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["TipTagEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["TipTagEndpoint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tip-tags/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["TipTagEndpoint_get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["TipTagEndpoint_delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["TipTagEndpoint_update"];
+        trace?: never;
+    };
+    "/api/tips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["TipEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["TipEndpoint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tips/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["TipEndpoint_get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["TipEndpoint_delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["TipEndpoint_update"];
+        trace?: never;
+    };
+    "/api/user-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["UserSettingsEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["UserSettingsEndpoint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/user-settings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["UserSettingsEndpoint_get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["UserSettingsEndpoint_delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["UserSettingsEndpoint_update"];
+        trace?: never;
+    };
+    "/api/votes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["VoteEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["VoteEndpoint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/votes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["VoteEndpoint_get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["VoteEndpoint_delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["VoteEndpoint_update"];
         trace?: never;
     };
 }
@@ -799,6 +844,32 @@ export interface components {
             oldValue?: string;
             newValue?: string;
         };
+        AuditLog: {
+            id: string;
+            actorId: string;
+            actorName: string | null;
+            entityType: string;
+            entityId: string;
+            entityLabel: string | null;
+            action: string;
+            field: string | null;
+            oldValue: string | null;
+            newValue: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        AuditLogInput: {
+            id?: string | null;
+            actorId: string;
+            actorName?: string | null;
+            entityType: string;
+            entityId: string;
+            entityLabel?: string | null;
+            action: string;
+            field?: string | null;
+            oldValue?: string | null;
+            newValue?: string | null;
+        };
         Availability: {
             usernameAvailable?: boolean;
             emailAvailable?: boolean;
@@ -807,6 +878,30 @@ export interface components {
             success?: boolean;
             nativeUsername?: string;
             token?: string;
+        };
+        Comment: {
+            id: string;
+            content: string | null;
+            storeId: string | null;
+            tipId: string | null;
+            newsItemId: string | null;
+            commentType: string | null;
+            parentCommentId: string | null;
+            deleted: boolean | null;
+            owner: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        CommentInput: {
+            id?: string | null;
+            content?: string | null;
+            storeId?: string | null;
+            tipId?: string | null;
+            newsItemId?: string | null;
+            commentType?: string | null;
+            parentCommentId?: string | null;
+            deleted?: boolean | null;
+            owner?: string | null;
         };
         DeleteResponse: {
             path?: string;
@@ -828,49 +923,104 @@ export interface components {
             nativeUsername?: string;
             linkToken?: string;
         };
+        MaterialMapping: {
+            id: string;
+            materialName: string;
+            tagId: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        MaterialMappingInput: {
+            id?: string | null;
+            materialName: string;
+            tagId?: string | null;
+        };
+        ModelPageAuditLog: {
+            items: components["schemas"]["AuditLog"][];
+            nextToken: string | null;
+        };
+        ModelPageComment: {
+            items: components["schemas"]["Comment"][];
+            nextToken: string | null;
+        };
+        ModelPageMaterialMapping: {
+            items: components["schemas"]["MaterialMapping"][];
+            nextToken: string | null;
+        };
+        ModelPageNewsItem: {
+            items: components["schemas"]["NewsItem"][];
+            nextToken: string | null;
+        };
+        ModelPageProfile: {
+            items: components["schemas"]["Profile"][];
+            nextToken: string | null;
+        };
+        ModelPageStore: {
+            items: components["schemas"]["Store"][];
+            nextToken: string | null;
+        };
+        ModelPageStoreFavourite: {
+            items: components["schemas"]["StoreFavourite"][];
+            nextToken: string | null;
+        };
+        ModelPageStoreTag: {
+            items: components["schemas"]["StoreTag"][];
+            nextToken: string | null;
+        };
+        ModelPageStoreTagCategory: {
+            items: components["schemas"]["StoreTagCategory"][];
+            nextToken: string | null;
+        };
+        ModelPageTip: {
+            items: components["schemas"]["Tip"][];
+            nextToken: string | null;
+        };
+        ModelPageTipFavourite: {
+            items: components["schemas"]["TipFavourite"][];
+            nextToken: string | null;
+        };
+        ModelPageTipTag: {
+            items: components["schemas"]["TipTag"][];
+            nextToken: string | null;
+        };
+        ModelPageTipTagCategory: {
+            items: components["schemas"]["TipTagCategory"][];
+            nextToken: string | null;
+        };
+        ModelPageUserSettings: {
+            items: components["schemas"]["UserSettings"][];
+            nextToken: string | null;
+        };
+        ModelPageVote: {
+            items: components["schemas"]["Vote"][];
+            nextToken: string | null;
+        };
         NewPasswordRequest: {
             newPassword?: string;
+        };
+        NewsItem: {
+            id: string;
+            title: string;
+            content: string | null;
+            summary: string | null;
+            published: boolean | null;
+            owner: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        NewsItemInput: {
+            id?: string | null;
+            title: string;
+            content?: string | null;
+            summary?: string | null;
+            published?: boolean | null;
+            owner?: string | null;
         };
         NotifyPasswordChangedRequest: {
             context?: string;
         };
         PasswordRequest: {
             password?: string;
-        };
-        RetakeRequest: {
-            storeId?: string;
-        };
-        SetInitialPasswordResult: {
-            success?: boolean;
-            reason?: string;
-        };
-        SetUserGroupRequest: {
-            userId?: string;
-            groupName?: string;
-            inGroup?: boolean;
-        };
-        SuccessResult: {
-            success?: boolean;
-        };
-        UploadUrlRequest: {
-            path?: string;
-            contentType?: string;
-        };
-        UploadUrlResponse: {
-            url?: string;
-            method?: string;
-            headers?: {
-                [key: string]: string;
-            };
-            path?: string;
-        };
-        UrlMetadata: {
-            title?: string;
-            description?: string;
-            faviconUrl?: string;
-        };
-        UsernameRequest: {
-            username?: string;
         };
         Profile: {
             userId: string;
@@ -894,9 +1044,189 @@ export interface components {
             profilePic?: string | null;
             owner?: string | null;
         };
-        ProfileList: {
-            items: components["schemas"]["Profile"][];
-            nextToken?: string | null;
+        RetakeRequest: {
+            storeId?: string;
+        };
+        SetInitialPasswordResult: {
+            success?: boolean;
+            reason?: string;
+        };
+        SetUserGroupRequest: {
+            userId?: string;
+            groupName?: string;
+            inGroup?: boolean;
+        };
+        Store: {
+            id: string;
+            name: string | null;
+            url: string | null;
+            description: string | null;
+            tagIds: string[] | null;
+            screenshotKey: string | null;
+            faviconUrl: string | null;
+            priceRange: string | null;
+            shippingTime: string | null;
+            shipFrom: string[] | null;
+            deletedAt: string | null;
+            owner: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        StoreFavourite: {
+            id: string;
+            storeId: string;
+            owner: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        StoreFavouriteInput: {
+            id?: string | null;
+            storeId: string;
+            owner?: string | null;
+        };
+        StoreInput: {
+            id?: string | null;
+            name?: string | null;
+            url?: string | null;
+            description?: string | null;
+            tagIds?: string[] | null;
+            screenshotKey?: string | null;
+            faviconUrl?: string | null;
+            priceRange?: string | null;
+            shippingTime?: string | null;
+            shipFrom?: string[] | null;
+            deletedAt?: string | null;
+            owner?: string | null;
+        };
+        StoreTag: {
+            id: string;
+            name: string;
+            slug: string;
+            color: string | null;
+            categoryId: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        StoreTagCategory: {
+            id: string;
+            name: string;
+            slug: string;
+            /** Format: int32 */
+            sortOrder: number | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        StoreTagCategoryInput: {
+            id?: string | null;
+            name: string;
+            slug: string;
+            /** Format: int32 */
+            sortOrder?: number | null;
+        };
+        StoreTagInput: {
+            id?: string | null;
+            name: string;
+            slug: string;
+            color?: string | null;
+            categoryId?: string | null;
+        };
+        SuccessResult: {
+            success?: boolean;
+        };
+        Tip: {
+            id: string;
+            title: string | null;
+            content: string | null;
+            imageKeys: string[] | null;
+            tagIds: string[] | null;
+            /** Format: int32 */
+            skillLevel: number | null;
+            timeRequired: string | null;
+            budgetImpact: string | null;
+            requiredMaterials: string[] | null;
+            safetyWarnings: string[] | null;
+            published: boolean | null;
+            deletedAt: string | null;
+            owner: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        TipFavourite: {
+            id: string;
+            tipId: string;
+            owner: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        TipFavouriteInput: {
+            id?: string | null;
+            tipId: string;
+            owner?: string | null;
+        };
+        TipInput: {
+            id?: string | null;
+            title?: string | null;
+            content?: string | null;
+            imageKeys?: string[] | null;
+            tagIds?: string[] | null;
+            /** Format: int32 */
+            skillLevel?: number | null;
+            timeRequired?: string | null;
+            budgetImpact?: string | null;
+            requiredMaterials?: string[] | null;
+            safetyWarnings?: string[] | null;
+            published?: boolean | null;
+            deletedAt?: string | null;
+            owner?: string | null;
+        };
+        TipTag: {
+            id: string;
+            name: string;
+            slug: string;
+            color: string | null;
+            categoryId: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        TipTagCategory: {
+            id: string;
+            name: string;
+            slug: string;
+            /** Format: int32 */
+            sortOrder: number | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        TipTagCategoryInput: {
+            id?: string | null;
+            name: string;
+            slug: string;
+            /** Format: int32 */
+            sortOrder?: number | null;
+        };
+        TipTagInput: {
+            id?: string | null;
+            name: string;
+            slug: string;
+            color?: string | null;
+            categoryId?: string | null;
+        };
+        UploadUrlRequest: {
+            path?: string;
+            contentType?: string;
+        };
+        UploadUrlResponse: {
+            url?: string;
+            method?: string;
+            headers?: {
+                [key: string]: string;
+            };
+            path?: string;
+        };
+        UrlMetadata: {
+            title?: string;
+            description?: string;
+            faviconUrl?: string;
         };
         UserSettings: {
             userId: string;
@@ -928,208 +1258,12 @@ export interface components {
             hasSeenPreferencesHint?: boolean | null;
             owner?: string | null;
         };
-        UserSettingsList: {
-            items: components["schemas"]["UserSettings"][];
-            nextToken?: string | null;
-        };
-        StoreTag: {
-            id: string;
-            name: string;
-            slug: string;
-            color: string | null;
-            categoryId: string | null;
-            createdAt: string;
-            updatedAt: string;
-        };
-        StoreTagInput: {
-            id?: string;
-            name: string;
-            slug: string;
-            color?: string | null;
-            categoryId?: string | null;
-        };
-        StoreTagList: {
-            items: components["schemas"]["StoreTag"][];
-            nextToken?: string | null;
-        };
-        StoreTagCategory: {
-            id: string;
-            name: string;
-            slug: string;
-            sortOrder: number | null;
-            createdAt: string;
-            updatedAt: string;
-        };
-        StoreTagCategoryInput: {
-            id?: string;
-            name: string;
-            slug: string;
-            sortOrder?: number | null;
-        };
-        StoreTagCategoryList: {
-            items: components["schemas"]["StoreTagCategory"][];
-            nextToken?: string | null;
-        };
-        TipTagCategory: {
-            id: string;
-            name: string;
-            slug: string;
-            sortOrder: number | null;
-            createdAt: string;
-            updatedAt: string;
-        };
-        TipTagCategoryInput: {
-            id?: string;
-            name: string;
-            slug: string;
-            sortOrder?: number | null;
-        };
-        TipTagCategoryList: {
-            items: components["schemas"]["TipTagCategory"][];
-            nextToken?: string | null;
-        };
-        TipTag: {
-            id: string;
-            name: string;
-            slug: string;
-            color: string | null;
-            categoryId: string | null;
-            createdAt: string;
-            updatedAt: string;
-        };
-        TipTagInput: {
-            id?: string;
-            name: string;
-            slug: string;
-            color?: string | null;
-            categoryId?: string | null;
-        };
-        TipTagList: {
-            items: components["schemas"]["TipTag"][];
-            nextToken?: string | null;
-        };
-        Store: {
-            id: string;
-            name: string | null;
-            url: string | null;
-            description: string | null;
-            tagIds: string[] | null;
-            screenshotKey: string | null;
-            faviconUrl: string | null;
-            priceRange: string | null;
-            shippingTime: string | null;
-            shipFrom: string[] | null;
-            deletedAt: string | null;
-            owner: string | null;
-            createdAt: string;
-            updatedAt: string;
-        };
-        StoreInput: {
-            id?: string;
-            name?: string | null;
-            url?: string | null;
-            description?: string | null;
-            tagIds?: string[] | null;
-            screenshotKey?: string | null;
-            faviconUrl?: string | null;
-            priceRange?: string | null;
-            shippingTime?: string | null;
-            shipFrom?: string[] | null;
-            deletedAt?: string | null;
-            owner?: string | null;
-        };
-        StoreList: {
-            items: components["schemas"]["Store"][];
-            nextToken?: string | null;
-        };
-        Tip: {
-            id: string;
-            title: string | null;
-            content: string | null;
-            imageKeys: string[] | null;
-            tagIds: string[] | null;
-            skillLevel: number | null;
-            timeRequired: string | null;
-            budgetImpact: string | null;
-            requiredMaterials: string[] | null;
-            safetyWarnings: string[] | null;
-            published: boolean | null;
-            deletedAt: string | null;
-            owner: string | null;
-            createdAt: string;
-            updatedAt: string;
-        };
-        TipInput: {
-            id?: string;
-            title?: string | null;
-            content?: string | null;
-            imageKeys?: string[] | null;
-            tagIds?: string[] | null;
-            skillLevel?: number | null;
-            timeRequired?: string | null;
-            budgetImpact?: string | null;
-            requiredMaterials?: string[] | null;
-            safetyWarnings?: string[] | null;
-            published?: boolean | null;
-            deletedAt?: string | null;
-            owner?: string | null;
-        };
-        TipList: {
-            items: components["schemas"]["Tip"][];
-            nextToken?: string | null;
-        };
-        NewsItem: {
-            id: string;
-            title: string;
-            content: string | null;
-            summary: string | null;
-            published: boolean | null;
-            owner: string | null;
-            createdAt: string;
-            updatedAt: string;
-        };
-        NewsItemInput: {
-            id?: string;
-            title: string;
-            content?: string | null;
-            summary?: string | null;
-            published?: boolean | null;
-            owner?: string | null;
-        };
-        NewsItemList: {
-            items: components["schemas"]["NewsItem"][];
-            nextToken?: string | null;
-        };
-        Comment: {
-            id: string;
-            content: string | null;
-            storeId: string | null;
-            tipId: string | null;
-            newsItemId: string | null;
-            commentType: string | null;
-            parentCommentId: string | null;
-            deleted: boolean | null;
-            owner: string | null;
-            createdAt: string;
-            updatedAt: string;
-        };
-        CommentInput: {
-            id?: string;
-            content?: string | null;
-            storeId?: string | null;
-            tipId?: string | null;
-            newsItemId?: string | null;
-            commentType?: string | null;
-            parentCommentId?: string | null;
-            deleted?: boolean | null;
-            owner?: string | null;
-        };
-        CommentList: {
-            items: components["schemas"]["Comment"][];
-            nextToken?: string | null;
+        UsernameRequest: {
+            username?: string;
         };
         Vote: {
             id: string;
+            /** Format: int32 */
             value: number | null;
             storeId: string | null;
             tipId: string | null;
@@ -1138,93 +1272,12 @@ export interface components {
             updatedAt: string;
         };
         VoteInput: {
-            id?: string;
+            id?: string | null;
+            /** Format: int32 */
             value?: number | null;
             storeId?: string | null;
             tipId?: string | null;
             owner?: string | null;
-        };
-        VoteList: {
-            items: components["schemas"]["Vote"][];
-            nextToken?: string | null;
-        };
-        TipFavourite: {
-            id: string;
-            tipId: string;
-            owner: string | null;
-            createdAt: string;
-            updatedAt: string;
-        };
-        TipFavouriteInput: {
-            id?: string;
-            tipId: string;
-            owner?: string | null;
-        };
-        TipFavouriteList: {
-            items: components["schemas"]["TipFavourite"][];
-            nextToken?: string | null;
-        };
-        StoreFavourite: {
-            id: string;
-            storeId: string;
-            owner: string | null;
-            createdAt: string;
-            updatedAt: string;
-        };
-        StoreFavouriteInput: {
-            id?: string;
-            storeId: string;
-            owner?: string | null;
-        };
-        StoreFavouriteList: {
-            items: components["schemas"]["StoreFavourite"][];
-            nextToken?: string | null;
-        };
-        MaterialMapping: {
-            id: string;
-            materialName: string;
-            tagId: string | null;
-            createdAt: string;
-            updatedAt: string;
-        };
-        MaterialMappingInput: {
-            id?: string;
-            materialName: string;
-            tagId?: string | null;
-        };
-        MaterialMappingList: {
-            items: components["schemas"]["MaterialMapping"][];
-            nextToken?: string | null;
-        };
-        AuditLog: {
-            id: string;
-            actorId: string;
-            actorName: string | null;
-            entityType: string;
-            entityId: string;
-            entityLabel: string | null;
-            action: string;
-            field: string | null;
-            oldValue: string | null;
-            newValue: string | null;
-            createdAt: string;
-            updatedAt: string;
-        };
-        AuditLogInput: {
-            id?: string;
-            actorId: string;
-            actorName?: string | null;
-            entityType: string;
-            entityId: string;
-            entityLabel?: string | null;
-            action: string;
-            field?: string | null;
-            oldValue?: string | null;
-            newValue?: string | null;
-        };
-        AuditLogList: {
-            items: components["schemas"]["AuditLog"][];
-            nextToken?: string | null;
         };
     };
     responses: never;
@@ -1526,6 +1579,522 @@ export interface operations {
             };
         };
     };
+    AuditLogEndpoint_list: {
+        parameters: {
+            query?: {
+                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
+                filter?: string;
+                limit?: number;
+                /** @description nextToken of the previous page */
+                nextToken?: string;
+                /** @description ASC or DESC by createdAt */
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPageAuditLog"];
+                };
+            };
+        };
+    };
+    AuditLogEndpoint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditLogInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLog"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuditLogEndpoint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLog"];
+                };
+            };
+        };
+    };
+    AuditLogEndpoint_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLog"];
+                };
+            };
+        };
+    };
+    AuditLogEndpoint_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditLogInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLog"];
+                };
+            };
+        };
+    };
+    CommentEndpoint_list: {
+        parameters: {
+            query?: {
+                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
+                filter?: string;
+                limit?: number;
+                /** @description nextToken of the previous page */
+                nextToken?: string;
+                /** @description ASC or DESC by createdAt */
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPageComment"];
+                };
+            };
+        };
+    };
+    CommentEndpoint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CommentEndpoint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"];
+                };
+            };
+        };
+    };
+    CommentEndpoint_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"];
+                };
+            };
+        };
+    };
+    CommentEndpoint_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"];
+                };
+            };
+        };
+    };
+    MaterialMappingEndpoint_list: {
+        parameters: {
+            query?: {
+                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
+                filter?: string;
+                limit?: number;
+                /** @description nextToken of the previous page */
+                nextToken?: string;
+                /** @description ASC or DESC by createdAt */
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPageMaterialMapping"];
+                };
+            };
+        };
+    };
+    MaterialMappingEndpoint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialMappingInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialMapping"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MaterialMappingEndpoint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialMapping"];
+                };
+            };
+        };
+    };
+    MaterialMappingEndpoint_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialMapping"];
+                };
+            };
+        };
+    };
+    MaterialMappingEndpoint_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialMappingInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialMapping"];
+                };
+            };
+        };
+    };
+    NewsItemEndpoint_list: {
+        parameters: {
+            query?: {
+                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
+                filter?: string;
+                limit?: number;
+                /** @description nextToken of the previous page */
+                nextToken?: string;
+                /** @description ASC or DESC by createdAt */
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPageNewsItem"];
+                };
+            };
+        };
+    };
+    NewsItemEndpoint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewsItemInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewsItem"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NewsItemEndpoint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewsItem"];
+                };
+            };
+        };
+    };
+    NewsItemEndpoint_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewsItem"];
+                };
+            };
+        };
+    };
+    NewsItemEndpoint_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewsItemInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewsItem"];
+                };
+            };
+        };
+    };
     logAuditEvent: {
         parameters: {
             query?: never;
@@ -1610,6 +2179,135 @@ export interface operations {
             };
         };
     };
+    ProfileEndpoint_list: {
+        parameters: {
+            query?: {
+                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
+                filter?: string;
+                limit?: number;
+                /** @description nextToken of the previous page */
+                nextToken?: string;
+                /** @description ASC or DESC by createdAt */
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPageProfile"];
+                };
+            };
+        };
+    };
+    ProfileEndpoint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProfileEndpoint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    ProfileEndpoint_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    ProfileEndpoint_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
     deleteObject: {
         parameters: {
             query?: {
@@ -1663,13 +2361,13 @@ export interface operations {
             };
         };
     };
-    listProfile: {
+    StoreFavouriteEndpoint_list: {
         parameters: {
             query?: {
                 /** @description JSON filter object, e.g. {"published":{"eq":true}} */
                 filter?: string;
                 limit?: number;
-                /** @description Token from the previous page */
+                /** @description nextToken of the previous page */
                 nextToken?: string;
                 /** @description ASC or DESC by createdAt */
                 sortDirection?: string;
@@ -1686,1476 +2384,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProfileList"];
+                    "application/json": components["schemas"]["ModelPageStoreFavourite"];
                 };
             };
         };
     };
-    createProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ProfileInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Profile"];
-                };
-            };
-        };
-    };
-    getProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Profile"];
-                };
-            };
-        };
-    };
-    deleteProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Profile"];
-                };
-            };
-        };
-    };
-    updateProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ProfileInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Profile"];
-                };
-            };
-        };
-    };
-    listUserSettings: {
-        parameters: {
-            query?: {
-                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
-                filter?: string;
-                limit?: number;
-                /** @description Token from the previous page */
-                nextToken?: string;
-                /** @description ASC or DESC by createdAt */
-                sortDirection?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserSettingsList"];
-                };
-            };
-        };
-    };
-    createUserSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UserSettingsInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserSettings"];
-                };
-            };
-        };
-    };
-    getUserSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserSettings"];
-                };
-            };
-        };
-    };
-    deleteUserSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserSettings"];
-                };
-            };
-        };
-    };
-    updateUserSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UserSettingsInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserSettings"];
-                };
-            };
-        };
-    };
-    listStoreTag: {
-        parameters: {
-            query?: {
-                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
-                filter?: string;
-                limit?: number;
-                /** @description Token from the previous page */
-                nextToken?: string;
-                /** @description ASC or DESC by createdAt */
-                sortDirection?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StoreTagList"];
-                };
-            };
-        };
-    };
-    createStoreTag: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreTagInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StoreTag"];
-                };
-            };
-        };
-    };
-    getStoreTag: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StoreTag"];
-                };
-            };
-        };
-    };
-    deleteStoreTag: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StoreTag"];
-                };
-            };
-        };
-    };
-    updateStoreTag: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreTagInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StoreTag"];
-                };
-            };
-        };
-    };
-    listStoreTagCategory: {
-        parameters: {
-            query?: {
-                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
-                filter?: string;
-                limit?: number;
-                /** @description Token from the previous page */
-                nextToken?: string;
-                /** @description ASC or DESC by createdAt */
-                sortDirection?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StoreTagCategoryList"];
-                };
-            };
-        };
-    };
-    createStoreTagCategory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreTagCategoryInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StoreTagCategory"];
-                };
-            };
-        };
-    };
-    getStoreTagCategory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StoreTagCategory"];
-                };
-            };
-        };
-    };
-    deleteStoreTagCategory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StoreTagCategory"];
-                };
-            };
-        };
-    };
-    updateStoreTagCategory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreTagCategoryInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StoreTagCategory"];
-                };
-            };
-        };
-    };
-    listTipTagCategory: {
-        parameters: {
-            query?: {
-                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
-                filter?: string;
-                limit?: number;
-                /** @description Token from the previous page */
-                nextToken?: string;
-                /** @description ASC or DESC by createdAt */
-                sortDirection?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipTagCategoryList"];
-                };
-            };
-        };
-    };
-    createTipTagCategory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TipTagCategoryInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipTagCategory"];
-                };
-            };
-        };
-    };
-    getTipTagCategory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipTagCategory"];
-                };
-            };
-        };
-    };
-    deleteTipTagCategory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipTagCategory"];
-                };
-            };
-        };
-    };
-    updateTipTagCategory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TipTagCategoryInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipTagCategory"];
-                };
-            };
-        };
-    };
-    listTipTag: {
-        parameters: {
-            query?: {
-                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
-                filter?: string;
-                limit?: number;
-                /** @description Token from the previous page */
-                nextToken?: string;
-                /** @description ASC or DESC by createdAt */
-                sortDirection?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipTagList"];
-                };
-            };
-        };
-    };
-    createTipTag: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TipTagInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipTag"];
-                };
-            };
-        };
-    };
-    getTipTag: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipTag"];
-                };
-            };
-        };
-    };
-    deleteTipTag: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipTag"];
-                };
-            };
-        };
-    };
-    updateTipTag: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TipTagInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipTag"];
-                };
-            };
-        };
-    };
-    listStore: {
-        parameters: {
-            query?: {
-                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
-                filter?: string;
-                limit?: number;
-                /** @description Token from the previous page */
-                nextToken?: string;
-                /** @description ASC or DESC by createdAt */
-                sortDirection?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StoreList"];
-                };
-            };
-        };
-    };
-    createStore: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Store"];
-                };
-            };
-        };
-    };
-    getStore: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Store"];
-                };
-            };
-        };
-    };
-    deleteStore: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Store"];
-                };
-            };
-        };
-    };
-    updateStore: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Store"];
-                };
-            };
-        };
-    };
-    listTip: {
-        parameters: {
-            query?: {
-                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
-                filter?: string;
-                limit?: number;
-                /** @description Token from the previous page */
-                nextToken?: string;
-                /** @description ASC or DESC by createdAt */
-                sortDirection?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipList"];
-                };
-            };
-        };
-    };
-    createTip: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TipInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Tip"];
-                };
-            };
-        };
-    };
-    getTip: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Tip"];
-                };
-            };
-        };
-    };
-    deleteTip: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Tip"];
-                };
-            };
-        };
-    };
-    updateTip: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TipInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Tip"];
-                };
-            };
-        };
-    };
-    listNewsItem: {
-        parameters: {
-            query?: {
-                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
-                filter?: string;
-                limit?: number;
-                /** @description Token from the previous page */
-                nextToken?: string;
-                /** @description ASC or DESC by createdAt */
-                sortDirection?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NewsItemList"];
-                };
-            };
-        };
-    };
-    createNewsItem: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewsItemInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NewsItem"];
-                };
-            };
-        };
-    };
-    getNewsItem: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NewsItem"];
-                };
-            };
-        };
-    };
-    deleteNewsItem: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NewsItem"];
-                };
-            };
-        };
-    };
-    updateNewsItem: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewsItemInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NewsItem"];
-                };
-            };
-        };
-    };
-    listComment: {
-        parameters: {
-            query?: {
-                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
-                filter?: string;
-                limit?: number;
-                /** @description Token from the previous page */
-                nextToken?: string;
-                /** @description ASC or DESC by createdAt */
-                sortDirection?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CommentList"];
-                };
-            };
-        };
-    };
-    createComment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CommentInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Comment"];
-                };
-            };
-        };
-    };
-    getComment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Comment"];
-                };
-            };
-        };
-    };
-    deleteComment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Comment"];
-                };
-            };
-        };
-    };
-    updateComment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CommentInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Comment"];
-                };
-            };
-        };
-    };
-    listVote: {
-        parameters: {
-            query?: {
-                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
-                filter?: string;
-                limit?: number;
-                /** @description Token from the previous page */
-                nextToken?: string;
-                /** @description ASC or DESC by createdAt */
-                sortDirection?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VoteList"];
-                };
-            };
-        };
-    };
-    createVote: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VoteInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vote"];
-                };
-            };
-        };
-    };
-    getVote: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vote"];
-                };
-            };
-        };
-    };
-    deleteVote: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vote"];
-                };
-            };
-        };
-    };
-    updateVote: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VoteInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Vote"];
-                };
-            };
-        };
-    };
-    listTipFavourite: {
-        parameters: {
-            query?: {
-                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
-                filter?: string;
-                limit?: number;
-                /** @description Token from the previous page */
-                nextToken?: string;
-                /** @description ASC or DESC by createdAt */
-                sortDirection?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipFavouriteList"];
-                };
-            };
-        };
-    };
-    createTipFavourite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TipFavouriteInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipFavourite"];
-                };
-            };
-        };
-    };
-    getTipFavourite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipFavourite"];
-                };
-            };
-        };
-    };
-    deleteTipFavourite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipFavourite"];
-                };
-            };
-        };
-    };
-    updateTipFavourite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TipFavouriteInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TipFavourite"];
-                };
-            };
-        };
-    };
-    listStoreFavourite: {
-        parameters: {
-            query?: {
-                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
-                filter?: string;
-                limit?: number;
-                /** @description Token from the previous page */
-                nextToken?: string;
-                /** @description ASC or DESC by createdAt */
-                sortDirection?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StoreFavouriteList"];
-                };
-            };
-        };
-    };
-    createStoreFavourite: {
+    StoreFavouriteEndpoint_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -3168,8 +2402,8 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3177,9 +2411,16 @@ export interface operations {
                     "application/json": components["schemas"]["StoreFavourite"];
                 };
             };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
-    getStoreFavourite: {
+    StoreFavouriteEndpoint_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -3201,7 +2442,7 @@ export interface operations {
             };
         };
     };
-    deleteStoreFavourite: {
+    StoreFavouriteEndpoint_delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -3223,7 +2464,7 @@ export interface operations {
             };
         };
     };
-    updateStoreFavourite: {
+    StoreFavouriteEndpoint_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -3249,13 +2490,13 @@ export interface operations {
             };
         };
     };
-    listMaterialMapping: {
+    StoreTagCategoryEndpoint_list: {
         parameters: {
             query?: {
                 /** @description JSON filter object, e.g. {"published":{"eq":true}} */
                 filter?: string;
                 limit?: number;
-                /** @description Token from the previous page */
+                /** @description nextToken of the previous page */
                 nextToken?: string;
                 /** @description ASC or DESC by createdAt */
                 sortDirection?: string;
@@ -3272,12 +2513,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MaterialMappingList"];
+                    "application/json": components["schemas"]["ModelPageStoreTagCategory"];
                 };
             };
         };
     };
-    createMaterialMapping: {
+    StoreTagCategoryEndpoint_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -3286,22 +2527,29 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MaterialMappingInput"];
+                "application/json": components["schemas"]["StoreTagCategoryInput"];
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MaterialMapping"];
+                    "application/json": components["schemas"]["StoreTagCategory"];
                 };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
-    getMaterialMapping: {
+    StoreTagCategoryEndpoint_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -3318,12 +2566,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MaterialMapping"];
+                    "application/json": components["schemas"]["StoreTagCategory"];
                 };
             };
         };
     };
-    deleteMaterialMapping: {
+    StoreTagCategoryEndpoint_delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -3340,12 +2588,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MaterialMapping"];
+                    "application/json": components["schemas"]["StoreTagCategory"];
                 };
             };
         };
     };
-    updateMaterialMapping: {
+    StoreTagCategoryEndpoint_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -3356,7 +2604,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MaterialMappingInput"];
+                "application/json": components["schemas"]["StoreTagCategoryInput"];
             };
         };
         responses: {
@@ -3366,18 +2614,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MaterialMapping"];
+                    "application/json": components["schemas"]["StoreTagCategory"];
                 };
             };
         };
     };
-    listAuditLog: {
+    StoreTagEndpoint_list: {
         parameters: {
             query?: {
                 /** @description JSON filter object, e.g. {"published":{"eq":true}} */
                 filter?: string;
                 limit?: number;
-                /** @description Token from the previous page */
+                /** @description nextToken of the previous page */
                 nextToken?: string;
                 /** @description ASC or DESC by createdAt */
                 sortDirection?: string;
@@ -3394,12 +2642,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuditLogList"];
+                    "application/json": components["schemas"]["ModelPageStoreTag"];
                 };
             };
         };
     };
-    createAuditLog: {
+    StoreTagEndpoint_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -3408,22 +2656,29 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AuditLogInput"];
+                "application/json": components["schemas"]["StoreTagInput"];
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuditLog"];
+                    "application/json": components["schemas"]["StoreTag"];
                 };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
-    getAuditLog: {
+    StoreTagEndpoint_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -3440,12 +2695,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuditLog"];
+                    "application/json": components["schemas"]["StoreTag"];
                 };
             };
         };
     };
-    deleteAuditLog: {
+    StoreTagEndpoint_delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -3462,12 +2717,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuditLog"];
+                    "application/json": components["schemas"]["StoreTag"];
                 };
             };
         };
     };
-    updateAuditLog: {
+    StoreTagEndpoint_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -3478,7 +2733,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AuditLogInput"];
+                "application/json": components["schemas"]["StoreTagInput"];
             };
         };
         responses: {
@@ -3488,7 +2743,910 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuditLog"];
+                    "application/json": components["schemas"]["StoreTag"];
+                };
+            };
+        };
+    };
+    StoreEndpoint_list: {
+        parameters: {
+            query?: {
+                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
+                filter?: string;
+                limit?: number;
+                /** @description nextToken of the previous page */
+                nextToken?: string;
+                /** @description ASC or DESC by createdAt */
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPageStore"];
+                };
+            };
+        };
+    };
+    StoreEndpoint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Store"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StoreEndpoint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Store"];
+                };
+            };
+        };
+    };
+    StoreEndpoint_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Store"];
+                };
+            };
+        };
+    };
+    StoreEndpoint_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Store"];
+                };
+            };
+        };
+    };
+    TipFavouriteEndpoint_list: {
+        parameters: {
+            query?: {
+                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
+                filter?: string;
+                limit?: number;
+                /** @description nextToken of the previous page */
+                nextToken?: string;
+                /** @description ASC or DESC by createdAt */
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPageTipFavourite"];
+                };
+            };
+        };
+    };
+    TipFavouriteEndpoint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipFavouriteInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipFavourite"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TipFavouriteEndpoint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipFavourite"];
+                };
+            };
+        };
+    };
+    TipFavouriteEndpoint_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipFavourite"];
+                };
+            };
+        };
+    };
+    TipFavouriteEndpoint_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipFavouriteInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipFavourite"];
+                };
+            };
+        };
+    };
+    TipTagCategoryEndpoint_list: {
+        parameters: {
+            query?: {
+                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
+                filter?: string;
+                limit?: number;
+                /** @description nextToken of the previous page */
+                nextToken?: string;
+                /** @description ASC or DESC by createdAt */
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPageTipTagCategory"];
+                };
+            };
+        };
+    };
+    TipTagCategoryEndpoint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipTagCategoryInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipTagCategory"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TipTagCategoryEndpoint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipTagCategory"];
+                };
+            };
+        };
+    };
+    TipTagCategoryEndpoint_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipTagCategory"];
+                };
+            };
+        };
+    };
+    TipTagCategoryEndpoint_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipTagCategoryInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipTagCategory"];
+                };
+            };
+        };
+    };
+    TipTagEndpoint_list: {
+        parameters: {
+            query?: {
+                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
+                filter?: string;
+                limit?: number;
+                /** @description nextToken of the previous page */
+                nextToken?: string;
+                /** @description ASC or DESC by createdAt */
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPageTipTag"];
+                };
+            };
+        };
+    };
+    TipTagEndpoint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipTagInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipTag"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TipTagEndpoint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipTag"];
+                };
+            };
+        };
+    };
+    TipTagEndpoint_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipTag"];
+                };
+            };
+        };
+    };
+    TipTagEndpoint_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipTagInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipTag"];
+                };
+            };
+        };
+    };
+    TipEndpoint_list: {
+        parameters: {
+            query?: {
+                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
+                filter?: string;
+                limit?: number;
+                /** @description nextToken of the previous page */
+                nextToken?: string;
+                /** @description ASC or DESC by createdAt */
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPageTip"];
+                };
+            };
+        };
+    };
+    TipEndpoint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tip"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TipEndpoint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tip"];
+                };
+            };
+        };
+    };
+    TipEndpoint_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tip"];
+                };
+            };
+        };
+    };
+    TipEndpoint_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tip"];
+                };
+            };
+        };
+    };
+    UserSettingsEndpoint_list: {
+        parameters: {
+            query?: {
+                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
+                filter?: string;
+                limit?: number;
+                /** @description nextToken of the previous page */
+                nextToken?: string;
+                /** @description ASC or DESC by createdAt */
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPageUserSettings"];
+                };
+            };
+        };
+    };
+    UserSettingsEndpoint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserSettingsInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSettings"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UserSettingsEndpoint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSettings"];
+                };
+            };
+        };
+    };
+    UserSettingsEndpoint_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSettings"];
+                };
+            };
+        };
+    };
+    UserSettingsEndpoint_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserSettingsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSettings"];
+                };
+            };
+        };
+    };
+    VoteEndpoint_list: {
+        parameters: {
+            query?: {
+                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
+                filter?: string;
+                limit?: number;
+                /** @description nextToken of the previous page */
+                nextToken?: string;
+                /** @description ASC or DESC by createdAt */
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPageVote"];
+                };
+            };
+        };
+    };
+    VoteEndpoint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoteInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vote"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VoteEndpoint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vote"];
+                };
+            };
+        };
+    };
+    VoteEndpoint_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vote"];
+                };
+            };
+        };
+    };
+    VoteEndpoint_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoteInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vote"];
                 };
             };
         };
