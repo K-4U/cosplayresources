@@ -1,3 +1,0 @@
-export const allGroups = ['Admin', 'Moderator', 'User', 'Cosplayer', 'Photographer'] as const;
-
-export type CognitoGroup = typeof allGroups[number];

@@ -24,8 +24,5 @@ dist-ssr
 *.sln
 *.sw?
 
-.amplify
-amplify_outputs.json
-
 # Chromium layer zip — downloaded automatically by postinstall, not committed
-amplify/layers/*.zip
+infra/layers/*.zip
