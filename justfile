@@ -2,40 +2,51 @@
 default:
     @just --list
 
-# Deploy the AWS Amplify Gen 2 sandbox backend (accepts additional ampx sandbox arguments)
-sandbox *args="":
-    npx ampx sandbox {{ args }}
+# Build both Lambda packages and run all backend tests (writes backend/api/target/openapi/openapi.json)
+backend *args="":
+    cd backend && ./mvnw -B verify {{ args }}
 
-# Destroy the AWS Amplify Gen 2 sandbox backend (accepts additional arguments, e.g., -y/--yes)
-destroy-sandbox *args="":
-    npx ampx sandbox delete {{ args }}
+# Regenerate the frontend API types from the backend OpenAPI document (run `just backend` first)
+api-types:
+    npm run generate:api
+
+# Run the CDK template-assertion tests (needs `just backend` first)
+infra-test:
+    cd infra && ./mvnw -B test
+
+# Synthesize the CloudFormation template locally. Never deploys. Example: just synth -c env=prod -c certArn=...
+synth *args="-c env=dev":
+    cd infra && npx cdk synth {{ args }}
+
+# Show what a deploy would change (needs AWS credentials, read-only)
+diff *args="-c env=dev":
+    cd infra && npx cdk diff {{ args }}
+
+# Data migration from the Amplify tables: dry run unless --execute is passed
+migrate-data *args="":
+    node scripts/migrate-data.mjs {{ args }}
 
 # Start the Vue 3 frontend application locally (accepts additional vite/npm run dev arguments)
 frontend *args="":
     npm run dev -- {{ args }}
 
-# Type-check the amplify/ backend directory (vue-tsc/npm run build does NOT cover this,
-# since tsconfig.node.json only includes vite.config.ts)
-check-amplify:
-    npx tsc --noEmit --skipLibCheck --esModuleInterop --module esnext --moduleResolution bundler --target es2022 --resolveJsonModule $(find amplify -name '*.ts' -not -path '*/node_modules/*')
-
 # Type-check the Vue frontend application
 check-frontend:
     npx vue-tsc -b --noEmit
 
-# Validate the full application
+# Validate everything that can be checked locally: backend tests, frontend types, CDK synth
 check:
+    just backend
+    just infra-test
     just check-frontend
-    just check-amplify
+    just synth -c env=dev -c skipChromiumLayer=true --quiet
 
 # Run Playwright mock suite in interactive UI mode
 test-e2e-mock-ui:
     npx playwright test -c playwright.config.ts --ui
 
-# Remove the frontend build output
+# Remove build output
 clean:
-    rm -rf dist
+    rm -rf dist backend/*/target infra/target infra/cdk.out
 
 alias dev := frontend
-alias deploy := sandbox
-alias destroy := destroy-sandbox

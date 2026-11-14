@@ -1,0 +1,8 @@
+{
+  "AuthUserPool8115E87F": {"UserPoolId": "eu-central-1_REPLACE"},
+  "AuthAdminGroup9B286F1A": {"UserPoolId": "eu-central-1_REPLACE", "GroupName": "Admin"},
+  "AuthModeratorGroup40C19C7E": {"UserPoolId": "eu-central-1_REPLACE", "GroupName": "Moderator"},
+  "AuthUserGroup248BAA3C": {"UserPoolId": "eu-central-1_REPLACE", "GroupName": "User"},
+  "AuthCosplayerGroupECE53A4D": {"UserPoolId": "eu-central-1_REPLACE", "GroupName": "Cosplayer"},
+  "AuthPhotographerGroupE22AFC24": {"UserPoolId": "eu-central-1_REPLACE", "GroupName": "Photographer"}
+}

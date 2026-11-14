@@ -1,93 +1,102 @@
 ---
-applyTo: "amplify/**"
+applyTo: "backend/**,infra/**,scripts/migrate-data.mjs"
 ---
 
-# Backend Architecture (Amplify Gen 2)
+# Backend Architecture (Quarkus on Lambda + CDK Java)
 
-## AmplifyModule Pattern
+## Layout
 
-**All Amplify resources MUST be wrapped in `defineModule()` from `amplify/AmplifyModule.ts`.** Never export a raw
-`defineFunction` / `defineAuth` / `defineData` / `defineStorage` result directly.
+| Path                     | What                                                                                     |
+|--------------------------|------------------------------------------------------------------------------------------|
+| `backend/core`           | Plain Java (no Quarkus): models, authorization, services, Cognito trigger logic, tests    |
+| `backend/api`            | `quarkus-amazon-lambda-http` REST API → `api/target/function.zip`                        |
+| `backend/functions`      | `quarkus-amazon-lambda` `@Named` handlers → `functions/target/function.zip`              |
+| `backend/api-routes.json`| Which GET routes need a token at API Gateway (read by infra, checked by a test)          |
+| `infra/`                 | AWS CDK (Java): one thin stack per environment composing L3 constructs (see below)       |
+| `scripts/migrate-data.mjs` | One-off copy from the old Amplify tables (dry run by default)                          |
 
-```ts
-// ✅ Correct
-import {defineModule} from '../AmplifyModule'
+`api` and `functions` are separate modules on purpose: Quarkus fails the build ("Multiple handler classes") when
+`quarkus-amazon-lambda-http` and custom `RequestHandler` classes share one application.
 
-export const myFunc = defineModule({
-    name: 'myFunc',
-    resource: defineFunction({name: 'my-func', entry: './handler.ts'}),
-    postInit(backend) {
-        // CDK wiring here — IAM grants, environment variables, etc.
-        backend.data.resources.tables['Todo'].grantReadData(backend.myFunc.resources.lambda)
-    },
-})
+## Lambda functions
 
-// ❌ Wrong — never export the resource directly
-export const myFunc = defineFunction({...})
-```
+| Function            | Package     | Handler (`QUARKUS_LAMBDA_HANDLER`) | Trigger                         |
+|---------------------|-------------|------------------------------------|---------------------------------|
+| `Api`               | api         | – (HTTP)                           | HTTP API, all `/api/*` except account |
+| `Account`           | api         | – (HTTP)                           | HTTP API, `/api/account/*`      |
+| 7 Cognito triggers  | functions   | `preSignUp`, `postConfirmation`, … | User pool                       |
+| `CleanupUnfinishedSignups` | functions | `cleanupUnfinishedSignups`    | EventBridge, daily              |
+| `Screenshot`        | functions   | `screenshot`                       | Store table stream + async invoke |
 
-Modules are registered in `amplify/backend.ts` by adding them to the `modules` array:
+- Same zip, different role: only `Account` may call `cognito-idp:Admin*` and SES. Keep Cognito work there.
+- SnapStart is on for the HTTP functions and triggers. SnapStart only applies to **published versions**, so every
+  integration/trigger targets the `live` alias (`JavaFunction.live()`) — never the function itself.
+- Lambda handler string for both packages: `io.quarkus.amazon.lambda.runtime.QuarkusStreamHandler::handleRequest`.
 
-```ts
-const modules: AmplifyModule[] = [auth, data, storage, myFunc, ...]
-registerModules(modules)
-const backend = defineBackend(Object.fromEntries(modules.map(m => [m.name, m.resource])) as any)
-for (const mod of modules) mod.postInit?.(backend)
-```
+## Models and authorization
 
-Use `getModule('name').getResource()` to reference another module's resource from within a `postInit` callback or
-elsewhere in `amplify/`.
+- **Single source of truth**: `backend/core/.../model/Models.java`. Fields, required fields, indexes and rules live
+  there; validation, authorization and the OpenAPI schema are derived from it.
+- Rules (`ModelDef`): `publicRead()` (anyone may read), `ownerRule()` (token `sub` == item `owner`),
+  `moderatorWrite()`, `moderatorRead()`. Admin always has full access.
+- All decisions go through `AccessPolicy` — pure functions, unit-tested in `AuthorizationTest`. Never put an
+  authorization check anywhere else.
+- Non-admins can never set or change `owner` to someone else, nor create a Profile/UserSettings row for another
+  `sub`.
+- **Adding a model**: add it to `Models.ALL` and `PATH_REGEX`, add a `TableSpec` to `Data.TABLES` (infra),
+  add its path to `api-routes.json` if it is not publicly readable, then `just backend && just api-types`.
+  `AuthorizationTest` fails when the registry, regex and route file disagree.
 
-| File                              | Purpose                                                                |
-|-----------------------------------|------------------------------------------------------------------------|
-| `amplify/backend.ts`              | `defineBackend()` — wires all resources, grants Lambda IAM permissions |
-| `amplify/auth/resource.ts`        | Cognito user pool, social login, triggers                              |
-| `amplify/data/resource.ts`        | AppSync/DynamoDB schema, authorization rules                           |
-| `amplify/storage/resource.ts`     | S3 bucket access rules                                                 |
-| `amplify/functions/*/resource.ts` | Lambda function definitions                                            |
+## Identity
 
-## Data Schema Models
+- API Gateway's JWT authorizer validates the Cognito **access** token. The functions only read the claims from the
+  event (`CallerResolver`): `sub`, `username`, `cognito:groups`.
+- Public GET routes have no authorizer, so they never see claims — a route that must know the caller needs to be
+  covered by `api-routes.json` (GET) or be a write (always authorized).
+- Quarkus' built-in Lambda security is off (`quarkus.lambda-http.enable-security=false`): it only recognises ID
+  tokens.
 
-Current models: `Profile`, `UserSettings`, `Store`, `Tip`, `NewsItem`, `Comment`, `Vote`, `TipFavourite`,
-`StoreFavourite`, `AuditLog`, `StoreTag`, `TipTag`, `MaterialMapping`.
+## Configuration
 
-Default auth mode: `apiKey` (public reads). Writes require authenticated users. Admin group has full access.
+- Lambdas get table names (`TABLE_<MODEL>`), `USER_POOL_ID`, `BUCKET_NAME` etc. as env vars set in the stack.
+  Never look resources up at runtime.
+- Secrets: Google OAuth in Secrets Manager (resolved by CloudFormation), Turnstile in SSM `/turnstile/*`. Never put
+  secret values in code, context or env vars.
+- Sentry: `Telemetry.capture(...)`; only active when `SENTRY_ENABLED=true` (env=prod) and a DSN is set.
 
-## Authorization Rules — Critical Pitfalls
+## Infrastructure layout (`infra/src/main/java/nl/cosplayresources/infra/`)
 
-**Field-level auth + required fields:** When ANY field has `.authorization()`, ALL `.required()` fields on that model
-MUST also have field-level auth rules with at least read permissions — use `.to(['read', 'delete'])` explicitly on
-required fields. A bare `allow.owner().identityClaim('sub')` without `.to()` does NOT satisfy this requirement.
-Exception: custom identifier fields (`.identifier(['fieldName'])`) cannot have `.authorization()` at all — models using
-a custom identifier (e.g. `userId`) must keep `owner: a.string()` plain.
+| Class | Level | What |
+|---|---|---|
+| `CosplayResourcesStack` | stack | Composes the constructs below and publishes the outputs. No resources of its own. |
+| `constructs/JavaFunction` | extends L2 `Function` | Quarkus handler, Java 21, `QUARKUS_LAMBDA_HANDLER`, Sentry/JVM env, 1-week log group, optional SnapStart, `live()` alias |
+| `constructs/Data` | L3 | 15 tables + AuditLog indexes + Store stream; `table(model)`, `tableEnvironment()`, `grantReadWriteData()` |
+| `constructs/Assets` | L3 | upload bucket + CDN; `grantUpload()`, `grantDelete()` |
+| `constructs/Auth` | L3 | user pool, groups, Google, app client, domain, 7 trigger functions; `grantUserAdministration()` |
+| `constructs/Api` | L3 | HTTP API, JWT authorizer, `Api` + `Account` functions, routes from `api-routes.json` |
+| `constructs/StoreScreenshots` | L3 | screenshot function, Chromium layer, Store stream; `grantInvoke()` |
+| `constructs/CleanupJob` | L3 | daily cleanup function + schedule |
+| `constructs/TagSeed` | L3 | custom resources writing `infra/seed/*.json` |
+| `constructs/WebHosting` | L3 | site bucket + CloudFront with SPA fallback |
 
-**Preventing owner reassignment:**
+- Each construct takes a small `*Props` record and exposes only what others need. Cross-domain wiring goes through
+  those methods (`data.grantReadWriteData(fn)`, `auth.grantUserAdministration(fn, ...)`), never through internals.
+- Pass `this` as the scope of children. Construct ids are part of logical ids: never rename `Data`, `Assets`, `Auth`
+  or their children. `CosplayResourcesStackTest` pins the user pool and group logical ids used by the import mapping.
+- `infra/` tests (`./mvnw test`) use `software.amazon.awscdk.assertions.Template`; they need the backend zips built.
 
-```ts
-owner: a.string().authorization(allow => [allow.owner().to(['read', 'delete'])])
-```
+## Infrastructure rules
 
-Only works on models with no required fields (or where all required fields also have field-level auth).
+- `cdk synth` only. Never `cdk deploy`, `cdk import` or anything that changes AWS — the user runs those from
+  `docs/migration/cutover.md`.
+- Stateful resources (tables, user pool, asset bucket) are `RETAIN` + deletion protection in prod.
+- Do not rename construct ids of stateful resources: a new logical id means CloudFormation replaces the resource
+  (a new user pool loses every user).
+- Cognito user pool settings that cannot change after creation (sign-in aliases, custom attributes) must stay
+  exactly as they are.
 
-**Storage — duplicate group access:** Specifying the same group in multiple `allow.groups([...])` rules on the same path
-causes `InvalidStorageAccessDefinitionError`. Combine into one rule.
+## Tests
 
-**Storage syntax:** `allow.guest` and `allow.authenticated` are PROPERTIES (no parentheses) in storage rules. In data
-rules, `allow.guest()` is a METHOD (with parentheses). Mixing causes TypeScript errors.
-
-## Lambda Triggers
-
-Post-authentication trigger at `amplify/auth/post-authentication/` — updates `lastLogin` on Profile.
-
-Functions defined with `defineFunction`, then registered in `amplify/backend.ts` via `defineBackend()`. IAM grants also
-live in `backend.ts`.
-
-## Environment Variables (Lambda)
-
-Lambdas receive runtime values as **env vars** injected in `postInit` — never via SSM for internal config:
-
-- `USER_POOL_ID` → `backend.auth.resources.userPool.userPoolId` (set on `setUserGroup`, `cleanupUnfinishedSignups`)
-- `PROFILE_TABLE_NAME` → `backend.data.resources.tables['Profile'].tableName` (set on `cleanupUnfinishedSignups`)
-
-Add new env vars in the module's `postInit` with `lambda.addEnvironment(key, value)`. Values are CDK tokens — resolved
-at deploy time, isolated per environment automatically.
+- `backend/core` tests: authorization matrix, CRUD service, account linking against a fake Cognito, triggers, jobs.
+- `backend/api` / `backend/functions`: `@QuarkusTest` against the real HTTP / Lambda runtime with an in-memory store.
+  No Docker or AWS needed (`quarkus.devservices.enabled=false`).

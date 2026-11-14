@@ -4,20 +4,20 @@
 %% sign-in, and social-account linking, and shows exactly when each one runs and what it does.
 %%
 %% Relevant source:
-%% - amplify/auth/pre-signup/handler.ts
-%% - amplify/auth/post-confirmation/handler.ts
-%% - amplify/auth/post-authentication/handler.ts
-%% - amplify/auth/define-auth-challenge/handler.ts
-%% - amplify/auth/create-auth-challenge/handler.ts
-%% - amplify/auth/verify-auth-challenge-response/handler.ts
-%% - amplify/functions/link-federated-account/handler.ts
+%% - backend/core/.../triggers/CognitoTriggers.java#preSignUp
+%% - backend/core/.../triggers/CognitoTriggers.java#postConfirmation
+%% - backend/core/.../triggers/CognitoTriggers.java#postAuthentication
+%% - backend/core/.../triggers/CognitoTriggers.java#defineAuthChallenge
+%% - backend/core/.../triggers/CognitoTriggers.java#createAuthChallenge
+%% - backend/core/.../triggers/CognitoTriggers.java#verifyAuthChallengeResponse
+%% - backend/core/.../account/AccountLinkingService.java
 %% - src/modules/users/composables/useAccountLinking.ts
 %% - src/modules/users/composables/useSignOut.ts
 %% - src/modules/users/views/auth/complete-profile.vue
 %% - src/modules/users/views/auth/logout.vue
 %%
 %% Key gotchas baked into this design:
-%% - AppSync/Amplify's GraphQL client sends the Cognito access token, never the ID token --
+%% - The frontend REST client (src/api/http.ts) sends the Cognito access token, never the ID token --
 %%   so any Lambda resolver reading identity.claims.email gets undefined. Any resolver that
 %%   needs the caller's verified email must call AdminGetUser on the caller's own username
 %%   instead of trusting token claims.
@@ -80,7 +80,7 @@ sequenceDiagram
     FE->>FE: router redirects to /complete-profile
     FE->>GQL: query findLinkCandidate, authMode userPool
     GQL->>LinkFn: invoke (event.identity.username = "google_100089511059763103995")
-    note right of LinkFn: identity.claims has NO email —<br/>Amplify's client sends the ACCESS token,<br/>which never carries email/email_verified.<br/>LinkFn fetches AdminGetUser(caller) itself instead.
+    note right of LinkFn: identity.claims has NO email —<br/>the REST client sends the ACCESS token,<br/>which never carries email/email_verified.<br/>LinkFn fetches AdminGetUser(caller) itself instead.
     LinkFn->>CUP: AdminGetUser(federatedUsername) → email, email_verified
     LinkFn->>CUP: ListUsers(Filter: email = ...) → find native match
     end
