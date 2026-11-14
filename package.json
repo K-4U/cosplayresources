@@ -1,0 +1,20 @@
+{
+  "name": "cosplay-resources",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Repository tooling: AWS CDK CLI, Chromium layer download, Amplify data migration. The web app lives in frontend/.",
+  "scripts": {
+    "preinstall": "npx only-allow npm",
+    "postinstall": "node scripts/download-chromium-layer.mjs",
+    "download-chromium": "node scripts/download-chromium-layer.mjs",
+    "migrate:data": "node scripts/migrate-data.mjs",
+    "cdk": "cd infra && cdk"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1053.0"
+  },
+  "devDependencies": {
+    "aws-cdk": "^2.1148.1"
+  }
+}
