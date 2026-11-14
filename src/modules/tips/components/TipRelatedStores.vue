@@ -2,7 +2,7 @@
 import {onMounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
 

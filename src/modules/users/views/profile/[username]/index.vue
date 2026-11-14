@@ -2,7 +2,7 @@
 definePage({meta: {action: 'read', subject: 'User'}})
 import {computed, ref, watch} from 'vue'
 import {useRoute} from 'vue-router'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
 import type {AppAbility, Subject} from '@/plugins/ability'

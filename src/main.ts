@@ -7,27 +7,14 @@ import i18n from './plugins/i18n'
 import caslPlugin from './plugins/casl'
 import router from './router'
 import {Amplify} from 'aws-amplify'
-import outputs from '../amplify_outputs.json'
 import './plugins/mdEditorLocales'
 import {installPermissionsDevtools} from './plugins/devtools'
 import {initSentry} from './plugins/sentry'
-import {AUTH_CUSTOM_DOMAIN} from '@amplify/shared/config'
-
-const configuredOutputs = {
-    ...outputs,
-    auth: outputs.auth ? {
-        ...outputs.auth,
-        oauth: outputs.auth.oauth && window.location.hostname.endsWith('cosplayresources.nl')
-            ? {
-                ...outputs.auth.oauth,
-                domain: AUTH_CUSTOM_DOMAIN,
-            }
-            : outputs.auth.oauth,
-    } : outputs.auth,
-}
+import {amplifyAuthConfig} from './config/backend'
 
 if (import.meta.env.VITE_E2E_MOCK !== 'true') {
-    Amplify.configure(configuredOutputs)
+    // Amplify is used for Cognito auth only; data and storage go through the REST API (src/api).
+    Amplify.configure(amplifyAuthConfig(window.location.hostname))
 }
 
 const app = createApp(App)

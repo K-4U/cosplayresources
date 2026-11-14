@@ -1,6 +1,6 @@
 import {type MaybeRefOrGetter, ref, toValue, watchEffect} from 'vue'
 import {useData} from './useData'
-import type {Schema} from '../../amplify/data/resource'
+import type {Schema} from '@/api/schema'
 
 type Profile = Schema['Profile']['type']
 

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 
 interface MaterialRowTag {

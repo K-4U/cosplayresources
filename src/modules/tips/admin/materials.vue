@@ -13,7 +13,7 @@ definePage({
 
 import {computed, nextTick, onBeforeUnmount, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import MaterialMappingRow from '@/modules/tips/components/admin/MaterialMappingRow.vue'
 import {useMaterialNames} from '@/modules/tips/composables/useMaterialNames'

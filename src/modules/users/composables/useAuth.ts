@@ -1,7 +1,7 @@
 import {computed, ref} from 'vue'
 import {fetchAuthSession, fetchUserAttributes, getCurrentUser, signInWithRedirect} from 'aws-amplify/auth'
 import {Hub} from 'aws-amplify/utils'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import {useData} from '@/composables/useData'
 import {ability} from '@/plugins/casl'
 import {defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'

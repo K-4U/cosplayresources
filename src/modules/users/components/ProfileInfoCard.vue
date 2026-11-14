@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import UserAvatar from '@/modules/users/components/UserAvatar.vue'
 import ProfileSocialLinks from './ProfileSocialLinks.vue'

@@ -5,7 +5,7 @@ import {Can, useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()

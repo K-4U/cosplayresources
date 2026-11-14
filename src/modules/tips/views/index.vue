@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePage({meta: {action: 'read', subject: 'Tip'}})
 import {computed, onMounted, ref, watch} from 'vue'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import {useI18n} from 'vue-i18n'
 import {useDisplay} from 'vuetify'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'

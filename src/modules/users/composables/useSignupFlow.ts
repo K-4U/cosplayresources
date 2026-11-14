@@ -9,7 +9,7 @@ import {
     signIn,
     signUp,
 } from 'aws-amplify/auth';
-import {uploadData} from 'aws-amplify/storage';
+import {uploadFile} from '@/api/storage'
 import {useI18n} from 'vue-i18n';
 import {useRouter} from 'vue-router';
 import {useData} from '@/composables/useData';
@@ -292,28 +292,18 @@ export function useSignupFlow() {
 
         try {
             const {userId} = await getCurrentUser();
-            const {identityId} = await fetchAuthSession();
-            if (!identityId) throw new Error('Missing identityId for upload path');
 
             let profilePicPath: string;
 
             if (!skipCustomAvatar && customAvatarFile.value) {
                 const sanitized = customAvatarFile.value.name.replace(/\s+/g, '-');
-                profilePicPath = `profile-pics/${identityId}/${Date.now()}-${sanitized}`;
-                await uploadData({
-                    path: profilePicPath,
-                    data: customAvatarFile.value,
-                    options: {contentType: customAvatarFile.value.type || 'application/octet-stream'},
-                }).result;
+                profilePicPath = `profile-pics/${userId}/${Date.now()}-${sanitized}`;
+                await uploadFile(profilePicPath, customAvatarFile.value, {contentType: customAvatarFile.value.type || 'application/octet-stream'});
             } else {
                 const svgUrl = getDefaultAvatarUrl(pronouns.value);
                 const svgContent = await (await fetch(svgUrl)).text();
-                profilePicPath = `profile-pics/${identityId}/default-avatar.svg`;
-                await uploadData({
-                    path: profilePicPath,
-                    data: svgContent,
-                    options: {contentType: 'image/svg+xml'},
-                }).result;
+                profilePicPath = `profile-pics/${userId}/default-avatar.svg`;
+                await uploadFile(profilePicPath, svgContent, {contentType: 'image/svg+xml'});
             }
 
             const authClient = useData({authMode: 'userPool'});

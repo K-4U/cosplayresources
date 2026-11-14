@@ -2,9 +2,9 @@
 definePage({meta: {action: 'update', subject: 'User'}})
 import {computed, onMounted, reactive, ref} from 'vue'
 import {fetchAuthSession, getCurrentUser} from 'aws-amplify/auth'
-import {uploadData} from 'aws-amplify/storage'
+import {uploadFile} from '@/api/storage'
 import {useRoute, useRouter} from 'vue-router'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import {useToastStore} from '@/stores/toast'
 import {useData} from '@/composables/useData'
 import {useAuditLog} from '@/composables/useAuditLog'
@@ -256,23 +256,19 @@ async function onFileChange(event: Event) {
   uploadProgress.value = 0
 
   try {
-    const {identityId} = await fetchAuthSession()
-    if (!identityId) throw new Error('Missing identityId for upload path')
+    // The API only lets users write to profile-pics/<their own sub>/.
+    const {userId: ownFolder} = await getCurrentUser()
 
     const sanitizedFileName = file.name.replace(/\s+/g, '-')
-    const path = `profile-pics/${identityId}/${Date.now()}-${sanitizedFileName}`
+    const path = `profile-pics/${ownFolder}/${Date.now()}-${sanitizedFileName}`
 
-    await uploadData({
-      path,
-      data: file,
-      options: {
-        contentType: file.type,
-        onProgress: ({transferredBytes, totalBytes}) => {
-          if (!totalBytes) return
-          uploadProgress.value = Math.min(100, Math.round((transferredBytes / totalBytes) * 100))
-        }
-      }
-    }).result
+    await uploadFile(path, file, {
+      contentType: file.type,
+      onProgress: ({transferredBytes, totalBytes}) => {
+        if (!totalBytes) return
+        uploadProgress.value = Math.min(100, Math.round((transferredBytes / totalBytes) * 100))
+      },
+    })
 
     form.profilePic = path
     uploadProgress.value = 100

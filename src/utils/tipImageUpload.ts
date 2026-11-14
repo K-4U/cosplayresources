@@ -1,4 +1,4 @@
-import {uploadData} from 'aws-amplify/storage'
+import {uploadFile} from '@/api/storage'
 import {getAssetUrl} from './assetUrl'
 
 export async function uploadTipImage(
@@ -9,17 +9,13 @@ export async function uploadTipImage(
     const uuid = crypto.randomUUID()
     const key = `public/tips/images/${uuid}.${ext}`
 
-    await uploadData({
-        path: key,
-        data: file,
-        options: {
-            contentType: file.type,
-            onProgress: ({transferredBytes, totalBytes}) => {
-                if (!totalBytes || !onProgress) return
-                onProgress(Math.round((transferredBytes / totalBytes) * 100))
-            },
+    await uploadFile(key, file, {
+        contentType: file.type,
+        onProgress: ({transferredBytes, totalBytes}) => {
+            if (!totalBytes || !onProgress) return
+            onProgress(Math.round((transferredBytes / totalBytes) * 100))
         },
-    }).result
+    })
 
     const url = getAssetUrl(key)
     return {key, url}

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
 import {useRouter} from 'vue-router'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import {useProfileCache} from '@/composables/useProfileCache'
 import UserAvatar from '@/modules/users/components/UserAvatar.vue'
 

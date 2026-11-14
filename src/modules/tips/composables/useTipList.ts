@@ -1,5 +1,5 @@
 import {toValue, unref, type ComputedRef, type MaybeRefOrGetter, type Ref} from 'vue'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import {useData} from '@/composables/useData'
 import {useResourceList, type ResourceListLoadDone} from '@/composables/useResourceList'
 

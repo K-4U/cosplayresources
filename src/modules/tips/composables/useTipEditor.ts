@@ -1,7 +1,7 @@
 import {computed, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import {useAutoSave} from '@/composables/useAutoSave'
 import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
@@ -136,8 +136,8 @@ export function useTipEditor() {
         const referenced = extractImageKeysFromContent(markdownContent, CDN_DOMAIN)
         const orphans = currentImageKeys.filter(key => !referenced.includes(key))
         if (orphans.length) {
-            const {remove} = await import('aws-amplify/storage')
-            await Promise.all(orphans.map(key => remove({path: key})))
+            const {removeFile} = await import('@/api/storage')
+            await Promise.all(orphans.map(key => removeFile(key)))
         }
         return referenced
     }
@@ -199,8 +199,8 @@ export function useTipEditor() {
         if (!savedTipId.value) return
         actionLoading.value = 'delete'
         try {
-            const {remove} = await import('aws-amplify/storage')
-            await Promise.all([...new Set(uploadedKeys.value)].map(key => remove({path: key})))
+            const {removeFile} = await import('@/api/storage')
+            await Promise.all([...new Set(uploadedKeys.value)].map(key => removeFile(key)))
             await (client.models.Tip as any).delete({id: savedTipId.value}, {authMode: 'userPool'})
             toast.success(t('tips.deleteSuccess'))
             await router.push('/tips')

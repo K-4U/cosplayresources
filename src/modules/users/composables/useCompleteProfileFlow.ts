@@ -4,7 +4,7 @@ import {toTypedSchema} from '@vee-validate/zod'
 import {useField, useForm} from 'vee-validate'
 import {z} from 'zod'
 import {fetchAuthSession, fetchUserAttributes, getCurrentUser} from 'aws-amplify/auth'
-import {uploadData} from 'aws-amplify/storage'
+import {uploadFile} from '@/api/storage'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import {useData} from '@/composables/useData'
@@ -225,19 +225,14 @@ export function useCompleteProfileFlow() {
       }
 
       const {userId} = currentUser
-      const {identityId} = await fetchAuthSession()
-      if (!identityId) throw new Error('Missing identityId for upload path')
+      // The API only lets users write to profile-pics/<their own sub>/.
 
       let profilePicPath = ''
 
       if (customAvatarFile.value) {
         const sanitized = customAvatarFile.value.name.replace(/\s+/g, '-')
-        profilePicPath = `profile-pics/${identityId}/${Date.now()}-${sanitized}`
-        await uploadData({
-          path: profilePicPath,
-          data: customAvatarFile.value,
-          options: {contentType: customAvatarFile.value.type || 'application/octet-stream'},
-        }).result
+        profilePicPath = `profile-pics/${userId}/${Date.now()}-${sanitized}`
+        await uploadFile(profilePicPath, customAvatarFile.value, {contentType: customAvatarFile.value.type || 'application/octet-stream'})
       } else if (providerPictureUrl.value) {
         try {
           const response = await fetch(providerPictureUrl.value)
@@ -245,12 +240,8 @@ export function useCompleteProfileFlow() {
           const avatarBlob = await response.blob()
           const contentType = avatarBlob.type || response.headers.get('content-type') || 'image/jpeg'
           const extension = getRemoteAvatarExtension(contentType, providerPictureUrl.value)
-          profilePicPath = `profile-pics/${identityId}/${Date.now()}-social-avatar.${extension}`
-          await uploadData({
-            path: profilePicPath,
-            data: avatarBlob,
-            options: {contentType},
-          }).result
+          profilePicPath = `profile-pics/${userId}/${Date.now()}-social-avatar.${extension}`
+          await uploadFile(profilePicPath, avatarBlob, {contentType})
         } catch (error) {
           captureHandledError(error, {context: 'useCompleteProfileFlow.importFederatedAvatar'})
           console.warn('Failed to import federated avatar, falling back to default avatar.', error)
@@ -260,12 +251,8 @@ export function useCompleteProfileFlow() {
       if (!profilePicPath) {
         const svgUrl = getDefaultAvatarUrl(values.pronouns)
         const svgContent = await (await fetch(svgUrl)).text()
-        profilePicPath = `profile-pics/${identityId}/default-avatar.svg`
-        await uploadData({
-          path: profilePicPath,
-          data: svgContent,
-          options: {contentType: 'image/svg+xml'},
-        }).result
+        profilePicPath = `profile-pics/${userId}/default-avatar.svg`
+        await uploadFile(profilePicPath, svgContent, {contentType: 'image/svg+xml'})
       }
 
       await authClient.models.Profile.create({

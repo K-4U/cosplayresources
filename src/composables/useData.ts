@@ -1,5 +1,4 @@
-import {generateClient} from 'aws-amplify/data'
-import type {Schema} from '@amplify/data/resource.ts'
+import {createApiClient, type ApiClient} from '@/api/client'
 import {useToastStore} from '../stores/toast'
 import {fetchAuthSession} from 'aws-amplify/auth'
 import {ref} from 'vue'
@@ -8,13 +7,15 @@ import {captureHandledError} from '@/plugins/sentry'
 const isDevelopment = import.meta.env.VITE_DEV_MODE === 'true'
 
 /**
- * A hook that provides an Amplify Data client with global error handling.
- * Shows toast notifications for GraphQL errors and exceptions when:
+ * The REST API client with global error handling.
+ * Shows toast notifications for API errors and exceptions when:
  * - Running in development mode (VITE_DEV_MODE=true), or
  * - The current user is in the Admin group
+ *
+ * The optional argument is accepted for compatibility with the old Amplify call sites and ignored.
  */
-export function useData(options?: any) {
-    const client = generateClient<Schema>(options)
+export function useData(_options?: unknown): ApiClient {
+    const client = createApiClient()
     const toast = useToastStore()
     const isAdmin = ref(false)
 
@@ -30,39 +31,49 @@ export function useData(options?: any) {
 
     const shouldShowToast = () => isDevelopment || isAdmin.value
 
-    const wrapMethod = (modelName: string, methodName: string, method: Function, thisArg: unknown) => {
+    const wrapMethod = (scope: string, methodName: string, method: Function, thisArg: unknown) => {
         return async (...args: any[]) => {
             try {
                 const result = await method.apply(thisArg, args)
 
                 if (result && result.errors && result.errors.length > 0) {
                     const errorMsg = result.errors[0].message
-                    console.error(`[Amplify Data Error] ${modelName}.${methodName}:`, result.errors)
-                    captureHandledError(new Error(`[Amplify Data Error] ${modelName}.${methodName}: ${errorMsg}`), {
-                        modelName,
+                    console.error(`[API Error] ${scope}.${methodName}:`, result.errors)
+                    captureHandledError(new Error(`[API Error] ${scope}.${methodName}: ${errorMsg}`), {
+                        modelName: scope,
                         methodName,
                         errorCount: result.errors.length,
                         errors: result.errors,
                     })
 
                     if (shouldShowToast()) {
-                        toast.error(`Data Error (${modelName}.${methodName}): ${errorMsg}`)
+                        toast.error(`Data Error (${scope}.${methodName}): ${errorMsg}`)
                     }
                 }
 
                 return result
             } catch (err: any) {
-                console.error(`[Amplify Data Exception] ${modelName}.${methodName}:`, err)
-                captureHandledError(err, {modelName, methodName})
+                console.error(`[API Exception] ${scope}.${methodName}:`, err)
+                captureHandledError(err, {modelName: scope, methodName})
 
                 if (shouldShowToast()) {
-                    toast.error(`Data Exception (${modelName}.${methodName}): ${err.message || 'Unknown error'}`)
+                    toast.error(`Data Exception (${scope}.${methodName}): ${err.message || 'Unknown error'}`)
                 }
 
                 throw err
             }
         }
     }
+
+    const wrapGroup = (scope: string, group: object) => new Proxy(group, {
+        get(target, name, receiver) {
+            const value = Reflect.get(target, name, receiver)
+            if (typeof value === 'function' && typeof name === 'string') {
+                return wrapMethod(scope, name, value, target)
+            }
+            return value
+        },
+    })
 
     return new Proxy(client, {
         get(target, prop, receiver) {
@@ -73,30 +84,16 @@ export function useData(options?: any) {
                     get(modelsTarget, modelName, modelsReceiver) {
                         const resolvedModelName = modelName === 'Tag' ? 'StoreTag' : modelName
                         const model = Reflect.get(modelsTarget, resolvedModelName, modelsReceiver)
-
-                        if (typeof modelName === 'string' && model) {
-                            return new Proxy(model, {
-                                get(modelTarget, methodName, modelReceiver) {
-                                    const method = Reflect.get(modelTarget, methodName, modelReceiver)
-
-                                    if (typeof method === 'function' && typeof methodName === 'string') {
-                                        const asyncMethods = ['list', 'get', 'create', 'update', 'delete']
-                                        if (asyncMethods.includes(methodName)) {
-                                            return wrapMethod(modelName, methodName, method, modelTarget)
-                                        }
-                                    }
-
-                                    return method
-                                }
-                            })
-                        }
-
-                        return model
-                    }
+                        return typeof modelName === 'string' && model ? wrapGroup(modelName, model) : model
+                    },
                 })
             }
 
+            if (prop === 'queries' || prop === 'mutations') {
+                return wrapGroup(prop, value)
+            }
+
             return value
-        }
+        },
     })
 }

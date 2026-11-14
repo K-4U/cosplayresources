@@ -10,7 +10,7 @@ import StoreOptionChipGroup from '@/modules/stores/components/StoreOptionChipGro
 import {useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
 import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {captureHandledError} from '@/plugins/sentry'
 

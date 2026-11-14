@@ -11,7 +11,7 @@ definePage({
   }
 })
 import {onMounted, ref} from 'vue'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import {useData} from '@/composables/useData'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useI18n} from 'vue-i18n'

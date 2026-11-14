@@ -1,5 +1,5 @@
 import type {Component} from 'vue'
-import type {CognitoGroup} from '@amplify/auth/groups'
+import type {CognitoGroup} from '@/api/groups'
 
 export type Action = 'create' | 'read' | 'update' | 'delete' | 'admin'
 

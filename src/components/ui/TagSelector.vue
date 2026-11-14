@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import {useI18n} from 'vue-i18n'
-import type {Schema} from '../../../amplify/data/resource'
+import type {Schema} from '@/api/schema'
 
 const props = defineProps<{
   modelValue: string[]

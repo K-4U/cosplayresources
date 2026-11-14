@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed} from 'vue'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import {useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
 
 const {priceRangeOptions} = useStoreFieldOptions()

@@ -1,8 +1,8 @@
-import outputs from '../../amplify_outputs.json'
+import {backendConfig} from '@/config/backend'
 
 export const CDN_DOMAIN: string = import.meta.env.PROD
     ? 'cdn.cosplayresources.nl'
-    : (outputs as Record<string, unknown> & { custom?: { cdnDomain?: string } }).custom?.cdnDomain ?? ''
+    : backendConfig.cdnDomain
 
 function cleanKey(s3Key: string): string {
   return s3Key.startsWith('/') ? s3Key.slice(1) : s3Key

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import RelativeDate from '@/components/ui/RelativeDate.vue'

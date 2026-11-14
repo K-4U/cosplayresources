@@ -4,7 +4,7 @@ import {useI18n} from 'vue-i18n'
 import {Can, useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()

@@ -1,6 +1,7 @@
 import {__mockInternals, fetchAuthSession} from './auth'
 import {getMockState, nextMockId} from './state'
 
+// In-memory replacement for the REST API client used by the Playwright mock suite.
 type GraphQLError = {message: string}
 
 type GraphQLResult<T> = {
@@ -363,4 +364,9 @@ export function generateClient<TSchema>(_options?: unknown): {
     }),
     __session: fetchAuthSession,
   }
+}
+
+/** Mock stand-in for `@/api/client` (aliased in vite.config.ts when VITE_E2E_MOCK=true). */
+export function createApiClient() {
+  return generateClient()
 }

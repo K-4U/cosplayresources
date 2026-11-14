@@ -5,7 +5,7 @@ import {Can, useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 
 const props = defineProps<{ userId: string }>()
 

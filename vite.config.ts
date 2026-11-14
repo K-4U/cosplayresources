@@ -83,17 +83,17 @@ export default defineConfig(({mode}) => {
 
   return {
     resolve: {
+        // Mock entries come first: the first matching alias wins, and '@' would otherwise match '@/api/...'.
         alias: {
-            '@': resolve(__dirname, 'src'),
-            '@amplify': resolve(__dirname, 'amplify'),
             ...(useE2EMock
                 ? {
                     'aws-amplify/auth': resolve(__dirname, 'src/testing/e2e-mock/auth.ts'),
-                    'aws-amplify/data': resolve(__dirname, 'src/testing/e2e-mock/data.ts'),
-                    'aws-amplify/storage': resolve(__dirname, 'src/testing/e2e-mock/storage.ts'),
                     'aws-amplify/utils': resolve(__dirname, 'src/testing/e2e-mock/utils.ts'),
+                    '@/api/client': resolve(__dirname, 'src/testing/e2e-mock/data.ts'),
+                    '@/api/storage': resolve(__dirname, 'src/testing/e2e-mock/storage.ts'),
                 }
                 : {}),
+            '@': resolve(__dirname, 'src'),
         },
     },
     plugins,

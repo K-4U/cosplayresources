@@ -3,7 +3,7 @@ definePage({meta: {action: 'admin', subject: 'News'}})
 import {onMounted, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'

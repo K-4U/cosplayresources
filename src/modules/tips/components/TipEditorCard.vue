@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import {useI18n} from 'vue-i18n'
 import type {SaveAction} from '../composables/useTipEditor'
 import MarkdownEditor from '../../../components/ui/MarkdownEditor.vue'

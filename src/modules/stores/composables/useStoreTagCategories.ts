@@ -1,5 +1,5 @@
 import {computed, ref, type ComputedRef, type Ref} from 'vue'
-import type {Schema} from '@amplify/data/resource'
+import type {Schema} from '@/api/schema'
 import {useData} from '@/composables/useData'
 
 export type StoreTagRecord = Schema['StoreTag']['type']
