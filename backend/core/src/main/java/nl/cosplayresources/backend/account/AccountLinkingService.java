@@ -1,0 +1,302 @@
+package nl.cosplayresources.backend.account;
+
+import java.security.SecureRandom;
+import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import nl.cosplayresources.backend.account.FederatedUsernames.FederatedUser;
+import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AttributeType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AuthFlowType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.MessageActionType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.NotAuthorizedException;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.ProviderUserIdentifierType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.UserNotFoundException;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.UserType;
+
+/**
+ * Links federated (social) identities to native Cognito accounts. Ported from
+ * {@code amplify/functions/link-federated-account/handler.ts}; the comments there explain each step and are
+ * summarised on the methods below.
+ *
+ * <p>The caller's username always comes from the validated token, never from the request body.
+ */
+public final class AccountLinkingService {
+    private static final Logger LOG = Logger.getLogger(AccountLinkingService.class.getName());
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    public record FindLinkCandidateResult(boolean found, String maskedUsername, Boolean autoLinked,
+            String nativeUsername, String linkToken) {
+        static FindLinkCandidateResult none() {
+            return new FindLinkCandidateResult(false, null, null, null, null);
+        }
+    }
+
+    public record LinkResult(boolean success, String reason, String nativeUsername, String linkToken) {
+        static LinkResult fail(String reason) {
+            return new LinkResult(false, reason, null, null);
+        }
+
+        static LinkResult ok(String nativeUsername, String linkToken) {
+            return new LinkResult(true, null, nativeUsername, linkToken);
+        }
+    }
+
+    public record SuccessResult(boolean success) {
+    }
+
+    public record BeginConnectResult(boolean success, String nativeUsername, String token) {
+    }
+
+    private record EmailInfo(String email, boolean verified) {
+    }
+
+    private final CognitoIdentityProviderClient cognito;
+    private final String userPoolId;
+    private final String userPoolClientId;
+    private final LinkTokens tokens;
+
+    public AccountLinkingService(CognitoIdentityProviderClient cognito, String userPoolId, String userPoolClientId,
+            LinkTokens tokens) {
+        this.cognito = cognito;
+        this.userPoolId = userPoolId;
+        this.userPoolClientId = userPoolClientId;
+        this.tokens = tokens;
+    }
+
+    /**
+     * Looks for the single native account sharing the federated caller's verified email. If that account never
+     * had a password set it is linked immediately; otherwise the caller must prove the password first.
+     */
+    public FindLinkCandidateResult findLinkCandidate(String callerUsername) {
+        Optional<FederatedUser> federated = FederatedUsernames.parse(callerUsername);
+        if (federated.isEmpty()) return FindLinkCandidateResult.none();
+
+        EmailInfo info = emailOf(callerUsername);
+        if (info.email() == null || !info.verified()) return FindLinkCandidateResult.none();
+
+        UserType nativeUser = findNativeUserByEmail(info.email(), callerUsername);
+        if (nativeUser == null) return FindLinkCandidateResult.none();
+
+        if (!CognitoAttributes.hasPasswordSet(nativeUser.attributes())) {
+            deleteUser(callerUsername);
+            linkProvider(nativeUser.username(), federated.get());
+            String linkToken = tokens.issue(nativeUser.username());
+            return new FindLinkCandidateResult(false, null, true, nativeUser.username(), linkToken);
+        }
+        return new FindLinkCandidateResult(true, FederatedUsernames.mask(nativeUser.username()), null, null, null);
+    }
+
+    /** Links the federated caller to the matching native account after verifying that account's password. */
+    public LinkResult linkFederatedAccount(String callerUsername, String password) {
+        if (callerUsername == null || password == null || password.isEmpty()) return LinkResult.fail("no_candidate");
+
+        EmailInfo info = emailOf(callerUsername);
+        if (info.email() == null || !info.verified()) return LinkResult.fail("no_candidate");
+
+        Optional<FederatedUser> federated = FederatedUsernames.parse(callerUsername);
+        if (federated.isEmpty()) return LinkResult.fail("no_candidate");
+
+        UserType nativeUser = findNativeUserByEmail(info.email(), callerUsername);
+        if (nativeUser == null) return LinkResult.fail("no_candidate");
+        String nativeUsername = nativeUser.username();
+
+        try {
+            cognito.adminInitiateAuth(b -> b.userPoolId(userPoolId).clientId(userPoolClientId)
+                    .authFlow(AuthFlowType.ADMIN_USER_PASSWORD_AUTH)
+                    .authParameters(Map.of("USERNAME", nativeUsername, "PASSWORD", password)));
+        } catch (NotAuthorizedException e) {
+            return LinkResult.fail("invalid_password");
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "AdminInitiateAuth failed unexpectedly", e);
+            return LinkResult.fail("error");
+        }
+
+        try {
+            deleteUser(callerUsername);
+            linkProvider(nativeUsername, federated.get());
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "AdminLinkProviderForUser failed", e);
+            return LinkResult.fail("error");
+        }
+        return LinkResult.ok(nativeUsername, issueOrNull(nativeUsername));
+    }
+
+    /**
+     * First-time federated sign-in without an existing native account: creates the permanent native user under the
+     * requested username, moves the verified email onto it, retires the shadow user and links the provider.
+     */
+    public LinkResult claimNativeUsername(String callerUsername, String requestedRaw) {
+        String requested = requestedRaw == null ? null : requestedRaw.trim();
+        if (callerUsername == null || requested == null || requested.isEmpty()) return LinkResult.fail("no_candidate");
+
+        Optional<FederatedUser> federated = FederatedUsernames.parse(callerUsername);
+        if (federated.isEmpty()) return LinkResult.fail("no_candidate");
+        if (!FederatedUsernames.USERNAME_PATTERN.matcher(requested).matches()) return LinkResult.fail("error");
+
+        try {
+            cognito.adminGetUser(b -> b.userPoolId(userPoolId).username(requested));
+            return LinkResult.fail("username_taken");
+        } catch (UserNotFoundException e) {
+            // available
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "claimNativeUsername availability check failed", e);
+            return LinkResult.fail("error");
+        }
+
+        EmailInfo info = emailOf(callerUsername);
+        if (info.email() == null || !info.verified()) return LinkResult.fail("no_candidate");
+
+        try {
+            // ForceAliasCreation moves the verified email alias from the shadow user to the new native user.
+            // MessageAction SUPPRESS: this account is never meant to be used with a password.
+            cognito.adminCreateUser(b -> b.userPoolId(userPoolId).username(requested)
+                    .userAttributes(attr("email", info.email()), attr("email_verified", "true"))
+                    .forceAliasCreation(true)
+                    .messageAction(MessageActionType.SUPPRESS));
+            cognito.adminSetUserPassword(b -> b.userPoolId(userPoolId).username(requested)
+                    .password(generatePassword()).permanent(true));
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "claimNativeUsername failed to create native user", e);
+            return LinkResult.fail("error");
+        }
+
+        try {
+            deleteUser(callerUsername);
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "claimNativeUsername failed to delete federated shadow user", e);
+            rollbackClaim(requested);
+            return LinkResult.fail("error");
+        }
+
+        try {
+            linkProvider(requested, federated.get());
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "claimNativeUsername AdminLinkProviderForUser failed", e);
+            rollbackClaim(requested);
+            return LinkResult.fail("error");
+        }
+        return LinkResult.ok(requested, issueOrNull(requested));
+    }
+
+    /** Deletes the caller's federated shadow user. Refuses to touch anything that is not clearly federated. */
+    public SuccessResult abandonFederatedSignup(String callerUsername) {
+        if (callerUsername == null || FederatedUsernames.isNative(callerUsername)) return new SuccessResult(false);
+        try {
+            deleteUser(callerUsername);
+            return new SuccessResult(true);
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "AdminDeleteUser failed", e);
+            return new SuccessResult(false);
+        }
+    }
+
+    /** A signed-in native user starts attaching another social login; mints the token that proves it later. */
+    public BeginConnectResult beginConnectProvider(String callerUsername) {
+        if (callerUsername == null || !FederatedUsernames.isNative(callerUsername)) {
+            return new BeginConnectResult(false, null, null);
+        }
+        try {
+            return new BeginConnectResult(true, callerUsername, tokens.issue(callerUsername));
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "beginConnectProvider issueLinkToken failed", e);
+            return new BeginConnectResult(false, null, null);
+        }
+    }
+
+    /** Completes "connect provider": the federated caller presents the token minted for the native account. */
+    public LinkResult linkAdditionalProvider(String callerUsername, String nativeUsername, String token) {
+        if (callerUsername == null || FederatedUsernames.isNative(callerUsername)
+                || nativeUsername == null || nativeUsername.isEmpty() || token == null || token.isEmpty()) {
+            return LinkResult.fail("no_candidate");
+        }
+        Optional<FederatedUser> federated = FederatedUsernames.parse(callerUsername);
+        if (federated.isEmpty()) return LinkResult.fail("no_candidate");
+
+        boolean valid;
+        try {
+            valid = tokens.matches(nativeUsername, token);
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "linkAdditionalProvider AdminGetUser failed", e);
+            return LinkResult.fail("error");
+        }
+        if (!valid) return LinkResult.fail("invalid_password");
+
+        try {
+            deleteUser(callerUsername);
+            linkProvider(nativeUsername, federated.get());
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "linkAdditionalProvider AdminLinkProviderForUser failed", e);
+            return LinkResult.fail("error");
+        }
+        return LinkResult.ok(nativeUsername, issueOrNull(nativeUsername));
+    }
+
+    private EmailInfo emailOf(String username) {
+        List<AttributeType> attributes = cognito.adminGetUser(b -> b.userPoolId(userPoolId).username(username))
+                .userAttributes();
+        return new EmailInfo(CognitoAttributes.value(attributes, "email"),
+                "true".equals(CognitoAttributes.value(attributes, "email_verified")));
+    }
+
+    /** The single native user with this email, excluding the caller; null when there is none or several. */
+    private UserType findNativeUserByEmail(String email, String callerUsername) {
+        List<UserType> users = cognito.listUsers(b -> b.userPoolId(userPoolId)
+                .filter(CognitoAttributes.filter("email", email))).users();
+        List<UserType> natives = users.stream()
+                .filter(u -> u.username() != null && !u.username().equals(callerUsername)
+                        && FederatedUsernames.isNative(u.username()))
+                .toList();
+        return natives.size() == 1 ? natives.get(0) : null;
+    }
+
+    /**
+     * Cognito refuses to merge a federated identity that already has its own signed-up shadow user, so the shadow
+     * user is deleted first and the identity re-attached by provider name + subject.
+     */
+    private void linkProvider(String nativeUsername, FederatedUser federated) {
+        cognito.adminLinkProviderForUser(b -> b.userPoolId(userPoolId)
+                .destinationUser(ProviderUserIdentifierType.builder()
+                        .providerName("Cognito").providerAttributeValue(nativeUsername).build())
+                .sourceUser(ProviderUserIdentifierType.builder()
+                        .providerName(federated.providerName())
+                        .providerAttributeName("Cognito_Subject")
+                        .providerAttributeValue(federated.providerUserId()).build()));
+    }
+
+    private void deleteUser(String username) {
+        cognito.adminDeleteUser(b -> b.userPoolId(userPoolId).username(username));
+    }
+
+    private void rollbackClaim(String nativeUsername) {
+        try {
+            deleteUser(nativeUsername);
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "claimNativeUsername cleanup failed", e);
+        }
+    }
+
+    /** Linking already succeeded; without a token the frontend simply asks the user to sign in again. */
+    private String issueOrNull(String nativeUsername) {
+        try {
+            return tokens.issue(nativeUsername);
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "issueLinkToken failed", e);
+            return null;
+        }
+    }
+
+    /** {@code Aa1!} satisfies the pool's character-class policy; the entropy is in the random tail. */
+    private static String generatePassword() {
+        byte[] bytes = new byte[32];
+        RANDOM.nextBytes(bytes);
+        return "Aa1!" + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    private static AttributeType attr(String name, String value) {
+        return AttributeType.builder().name(name).value(value).build();
+    }
+}
