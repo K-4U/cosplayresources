@@ -6,6 +6,7 @@ import nl.cosplayresources.infra.constructs.Assets;
 import nl.cosplayresources.infra.constructs.Assets.AssetsProps;
 import nl.cosplayresources.infra.constructs.Auth;
 import nl.cosplayresources.infra.constructs.Auth.AuthProps;
+import nl.cosplayresources.infra.constructs.BackendCode;
 import nl.cosplayresources.infra.constructs.CleanupJob;
 import nl.cosplayresources.infra.constructs.CleanupJob.CleanupJobProps;
 import nl.cosplayresources.infra.constructs.Data;
@@ -20,7 +21,10 @@ import nl.cosplayresources.infra.constructs.WebHosting.WebHostingProps;
 import software.amazon.awscdk.CfnOutput;
 import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import software.amazon.awscdk.services.lambda.Code;
+import software.amazon.awscdk.services.ssm.StringParameter;
 import software.constructs.Construct;
 
 /**
@@ -31,10 +35,12 @@ import software.constructs.Construct;
  * {@code Auth}: CloudFormation would replace the tables, bucket or user pool.
  */
 public class CosplayResourcesStack extends Stack {
-    /** Built by {@code mvn package} in {@code backend/}; paths are relative to {@code infra/}. */
-    static final String API_ZIP = "../backend/api/target/function.zip";
-    static final String FUNCTIONS_ZIP = "../backend/functions/target/function.zip";
+    /** Paths are relative to {@code infra/}, where cdk runs. */
+    static final String BACKEND_DIR = "../backend";
+    static final String FRONTEND_DIR = "../frontend";
     static final String ROUTES_FILE = "../backend/api-routes.json";
+    /** Cloudflare's published always-pass Turnstile site key, used outside prod. */
+    static final String TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
     static final String CHROMIUM_LAYER_ZIP = "layers/chromium-v133.0.0-layer.zip";
     static final String SEED_DIR = "seed";
 
@@ -49,7 +55,8 @@ public class CosplayResourcesStack extends Stack {
             return;
         }
 
-        Code functionsCode = Code.fromAsset(FUNCTIONS_ZIP);
+        // Both Quarkus packages are built by CDK during synth (see BackendCode), unless prebuilt=true.
+        Code functionsCode = BackendCode.forModule(BACKEND_DIR, "functions", settings.prebuilt());
         Data data = new Data(this, "Data", new DataProps(settings));
         Assets assets = new Assets(this, "Assets", new AssetsProps(settings));
         Auth auth = new Auth(this, "Auth", new AuthProps(settings, defaults, functionsCode));
@@ -57,10 +64,14 @@ public class CosplayResourcesStack extends Stack {
                 defaults, functionsCode, data.table("Store"), assets,
                 settings.skipChromiumLayer() ? null : CHROMIUM_LAYER_ZIP));
         new CleanupJob(this, "CleanupJob", new CleanupJobProps(defaults, functionsCode, auth, data.table("Profile")));
-        Api api = new Api(this, "Api", new ApiProps(settings, defaults, Code.fromAsset(API_ZIP), ROUTES_FILE,
+        Api api = new Api(this, "Api", new ApiProps(settings, defaults,
+                BackendCode.forModule(BACKEND_DIR, "api", settings.prebuilt()), ROUTES_FILE,
                 data, assets, auth, screenshots));
         if (!settings.skipSeed()) new TagSeed(this, "TagSeed", new TagSeedProps(SEED_DIR, data));
-        WebHosting site = new WebHosting(this, "Site", new WebHostingProps(settings));
+        WebHosting site = new WebHosting(this, "Site", new WebHostingProps(settings, FRONTEND_DIR,
+                runtimeConfig(settings, auth, api, assets), Map.of(
+                        "VITE_SENTRY_RELEASE", settings.release(),
+                        "VITE_SENTRY_BRANCH", settings.prod() ? "main" : settings.env())));
 
         output("Region", getRegion(), "VITE_AWS_REGION");
         output("UserPoolId", auth.userPool().getUserPoolId(), "VITE_USER_POOL_ID");
@@ -74,10 +85,30 @@ public class CosplayResourcesStack extends Stack {
         output("CdnDomain", assets.cdnDomainName(),
                 "VITE_CDN_DOMAIN. For prod add a DNS-only CNAME " + Settings.CDN_DOMAIN + " to this value");
         output("AssetBucketName", assets.bucketName(), "Target bucket for the S3 object copy");
-        output("SiteBucketName", site.bucketName(), "Upload the contents of dist/ here");
-        output("SiteDistributionId", site.distributionId(), "Invalidate after each upload");
+        output("SiteBucketName", site.bucketName(), "Web app bucket (filled by the deploy)");
+        output("SiteDistributionId", site.distributionId(), "Web app CloudFront distribution");
         output("SiteDomain", site.domainName(),
                 "Web app URL. With siteCertArn set, point " + Settings.ROOT_DOMAIN + " and www at this value");
+    }
+
+    /**
+     * Contents of the web app's {@code config.json} (read by frontend/src/config/backend.ts). Values that only
+     * exist after deploy are tokens; BucketDeployment resolves them at deploy time.
+     */
+    private Map<String, Object> runtimeConfig(Settings settings, Auth auth, Api api, Assets assets) {
+        Map<String, Object> config = new LinkedHashMap<>();
+        config.put("region", getRegion());
+        config.put("userPoolId", auth.userPool().getUserPoolId());
+        config.put("userPoolClientId", auth.client().getUserPoolClientId());
+        config.put("cognitoDomain", auth.hostedDomain());
+        config.put("apiUrl", api.url());
+        config.put("cdnDomain", settings.useCustomDomains() ? Settings.CDN_DOMAIN : assets.cdnDomainName());
+        // The site key is public; prod reads the real one from SSM at deploy time.
+        config.put("turnstileSiteKey", settings.prod()
+                ? StringParameter.valueForStringParameter(this, "/turnstile/SITE_KEY")
+                : TURNSTILE_TEST_SITE_KEY);
+        config.put("maintenance", settings.maintenance());
+        return config;
     }
 
     private void output(String name, String value, String description) {

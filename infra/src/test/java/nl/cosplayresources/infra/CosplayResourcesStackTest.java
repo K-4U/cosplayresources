@@ -3,11 +3,12 @@ package nl.cosplayresources.infra;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -37,21 +38,25 @@ class CosplayResourcesStackTest {
             "AuthPhotographerGroupE22AFC24", "AWS::Cognito::UserPoolGroup");
 
     private static Template synth(Map<String, String> context) {
+        return synthApp(context).template();
+    }
+
+    private record Synth(App app, Template template) {
+    }
+
+    private static Synth synthApp(Map<String, String> context) {
         Map<String, Object> ctx = new HashMap<>(context);
         ctx.put("skipChromiumLayer", "true");
+        // Do not run the Maven and npm builds during tests: no stack is selected for bundling.
+        ctx.put("aws:cdk:bundling-stacks", List.of());
         App app = App.Builder.create().context(ctx).build();
         Settings settings = Settings.from(app);
         CosplayResourcesStack stack = new CosplayResourcesStack(app, "Test", StackProps.builder()
                 .env(Environment.builder().account("111111111111").region("eu-central-1").build())
                 .build(), settings);
-        return Template.fromStack(stack);
+        return new Synth(app, Template.fromStack(stack));
     }
 
-    private static void assumeBackendBuilt() {
-        assumeTrue(new File(CosplayResourcesStack.API_ZIP).isFile()
-                        && new File(CosplayResourcesStack.FUNCTIONS_ZIP).isFile(),
-                "backend not built; run ./mvnw package in backend/ first");
-    }
 
     @SuppressWarnings("unchecked")
     private static Map<String, Map<String, Object>> resources(Template template, String type) {
@@ -92,7 +97,6 @@ class CosplayResourcesStackTest {
 
     @Test
     void fullStackKeepsPoolAndGroupLogicalIds() {
-        assumeBackendBuilt();
         Template template = synth(Map.of("env", "dev"));
         Set<String> ids = new TreeSet<>(resources(template, "AWS::Cognito::UserPool").keySet());
         ids.addAll(resources(template, "AWS::Cognito::UserPoolGroup").keySet());
@@ -101,7 +105,6 @@ class CosplayResourcesStackTest {
 
     @Test
     void userPoolMatchesTheAmplifyPool() {
-        assumeBackendBuilt();
         Template template = synth(Map.of("env", "dev"));
         template.hasResourceProperties("AWS::Cognito::UserPool", Map.of(
                 "AliasAttributes", List.of("email"),
@@ -127,7 +130,6 @@ class CosplayResourcesStackTest {
 
     @Test
     void tablesHaveTheBackendModelsAndAuditIndexes() {
-        assumeBackendBuilt();
         Template template = synth(Map.of("env", "dev"));
         template.resourceCountIs("AWS::DynamoDB::GlobalTable", 15);
         template.hasResourceProperties("AWS::DynamoDB::GlobalTable", Map.of(
@@ -143,7 +145,6 @@ class CosplayResourcesStackTest {
 
     @Test
     void prodRetainsStatefulResources() {
-        assumeBackendBuilt();
         Template template = synth(Map.of("env", "prod", "customDomains", "false"));
         for (String type : List.of("AWS::DynamoDB::GlobalTable", "AWS::Cognito::UserPool",
                 "AWS::Cognito::UserPoolGroup")) {
@@ -156,7 +157,6 @@ class CosplayResourcesStackTest {
 
     @Test
     void routesFollowApiRoutesJson() throws Exception {
-        assumeBackendBuilt();
         Template template = synth(Map.of("env", "dev"));
         Map<String, String> auth = new HashMap<>();
         resources(template, "AWS::ApiGatewayV2::Route").values().forEach(body -> {
@@ -183,7 +183,6 @@ class CosplayResourcesStackTest {
 
     @Test
     void snapStartFunctionsAreOnlyInvokedThroughTheirAlias() {
-        assumeBackendBuilt();
         Template template = synth(Map.of("env", "dev"));
         Map<String, Map<String, Object>> functions = resources(template, "AWS::Lambda::Function");
         Set<String> snapStart = new TreeSet<>();
@@ -222,8 +221,49 @@ class CosplayResourcesStackTest {
     }
 
     @Test
+    void webAppIsDeployedWithRuntimeConfigAndCacheHeaders() {
+        Template template = synth(Map.of("env", "dev"));
+        template.resourceCountIs("Custom::CDKBucketDeployment", 2);
+        // Hashed build output: cached for a year, old chunks kept for open tabs.
+        template.hasResourceProperties("Custom::CDKBucketDeployment", Map.of(
+                "SystemMetadata", Map.of("cache-control", "public, max-age=31536000, immutable"),
+                "Prune", false,
+                "Include", List.of("assets/*")));
+        // index.html, public files and config.json: always revalidated, and the distribution is invalidated.
+        template.hasResourceProperties("Custom::CDKBucketDeployment", Map.of(
+                "SystemMetadata", Map.of("cache-control", "public, max-age=0, must-revalidate"),
+                "Exclude", List.of("assets/*"),
+                "DistributionPaths", List.of("/*")));
+
+    }
+
+    @Test
+    void configJsonHasEveryValueTheFrontendReads() throws Exception {
+        Synth synth = synthApp(Map.of("env", "dev", "maintenance", "true"));
+        // Source.jsonData stages config.json as an asset file in the cloud assembly.
+        List<Path> configs;
+        try (var files = Files.walk(Path.of(synth.app().getOutdir()))) {
+            configs = files.filter(path -> path.getFileName().toString().equals("config.json")).toList();
+        }
+        assertEquals(1, configs.size(), configs.toString());
+        JsonNode config = new ObjectMapper().readTree(configs.get(0).toFile());
+        Set<String> keys = new TreeSet<>();
+        config.fieldNames().forEachRemaining(keys::add);
+        assertEquals(new TreeSet<>(Set.of("region", "userPoolId", "userPoolClientId", "cognitoDomain", "apiUrl",
+                "cdnDomain", "turnstileSiteKey", "maintenance")), keys);
+        assertTrue(config.get("maintenance").asBoolean());
+        assertEquals("1x00000000000000000000AA", config.get("turnstileSiteKey").asText());
+    }
+
+    @Test
+    void prodTakesTheTurnstileSiteKeyFromSsm() {
+        Template template = synth(Map.of("env", "prod", "customDomains", "false"));
+        String parameters = template.toJSON().get("Parameters").toString();
+        assertTrue(parameters.contains("/turnstile/SITE_KEY"), parameters);
+    }
+
+    @Test
     void accountFunctionIsTheOnlyHttpFunctionWithCognitoAdmin() {
-        assumeBackendBuilt();
         Template template = synth(Map.of("env", "dev"));
         String policies = new ObjectMapper().valueToTree(resources(template, "AWS::IAM::Policy")).toString();
         assertTrue(policies.contains("cognito-idp:AdminLinkProviderForUser"));

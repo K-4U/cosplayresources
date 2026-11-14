@@ -24,12 +24,17 @@ import software.amazon.awscdk.App;
  *   <tr><td>{@code skipSeed}</td><td>{@code true} to leave the tag tables unseeded (use when data is migrated).</td></tr>
  *   <tr><td>{@code customDomains}</td><td>prod only, default {@code true}. {@code false} deploys prod without the
  *       {@code cdn.}/{@code auth.}/site aliases, for while Amplify still holds those names.</td></tr>
+ *   <tr><td>{@code prebuilt}</td><td>{@code true} deploys already-built artifacts (backend
+ *       {@code <module>/target/function.zip}, frontend {@code dist/}) instead of building them during synth.</td></tr>
+ *   <tr><td>{@code maintenance}</td><td>{@code true} makes the web app show the maintenance page (written to
+ *       {@code config.json}, no rebuild needed).</td></tr>
  *   <tr><td>{@code importUserPool}</td><td>{@code true} synthesizes ONLY the user pool and its groups, for
  *       {@code cdk import} of the existing Amplify pool. See docs/migration/cutover.md.</td></tr>
  * </table>
  */
 public record Settings(String env, String certArn, String siteCertArn, String googleSecretName, String sentryDsn,
-        String release, boolean skipChromiumLayer, boolean skipSeed, boolean customDomains, boolean importUserPool) {
+        String release, boolean skipChromiumLayer, boolean skipSeed, boolean customDomains, boolean importUserPool,
+        boolean prebuilt, boolean maintenance) {
 
     public static final String ROOT_DOMAIN = "cosplayresources.nl";
     public static final String CDN_DOMAIN = "cdn." + ROOT_DOMAIN;
@@ -61,7 +66,8 @@ public record Settings(String env, String certArn, String siteCertArn, String go
                 text(node, "googleSecretName", "cosplayresources/" + env + "/google-oauth"),
                 text(node, "sentryDsn", ""), text(node, "release", ""),
                 "true".equals(text(node, "skipChromiumLayer", "false")),
-                "true".equals(text(node, "skipSeed", "false")), customDomains, importUserPool);
+                "true".equals(text(node, "skipSeed", "false")), customDomains, importUserPool,
+                "true".equals(text(node, "prebuilt", "false")), "true".equals(text(node, "maintenance", "false")));
     }
 
     public boolean prod() {
