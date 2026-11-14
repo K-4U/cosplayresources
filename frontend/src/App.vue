@@ -14,8 +14,10 @@ import {useSettingsStore} from './stores/settings'
 import {useRouterLoadingStore} from './stores/routerLoading'
 import type {AppModule} from './modules'
 import {MODULES} from './modules'
+import {backendConfig} from './config/backend'
 
-const isMaintenance = import.meta.env.VITE_MAINTENANCE_MODE === 'true'
+// Set per deploy (cdk deploy -c maintenance=true) through config.json.
+const isMaintenance = backendConfig.maintenance
 
 const {t} = useI18n()
 const {user, isAdmin, signupResume, loading, checkStatus} = useAuth()

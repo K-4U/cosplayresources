@@ -6,7 +6,7 @@ import {useAutoSave} from '@/composables/useAutoSave'
 import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
-import {CDN_DOMAIN} from '@/utils/assetUrl'
+import {cdnDomain} from '@/utils/assetUrl'
 import {extractImageKeysFromContent, uploadTipImage} from '@/utils/tipImageUpload'
 
 export type SaveAction = 'draft' | 'publish' | 'delete' | null
@@ -133,7 +133,7 @@ export function useTipEditor() {
     }
 
     async function cleanupOrphanImages(markdownContent: string, currentImageKeys: string[]) {
-        const referenced = extractImageKeysFromContent(markdownContent, CDN_DOMAIN)
+        const referenced = extractImageKeysFromContent(markdownContent, cdnDomain())
         const orphans = currentImageKeys.filter(key => !referenced.includes(key))
         if (orphans.length) {
             const {removeFile} = await import('@/api/storage')

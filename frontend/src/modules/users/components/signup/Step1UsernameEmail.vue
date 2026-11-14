@@ -2,6 +2,7 @@
 import {computed, onMounted, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
 import TurnstileWidget from '../TurnstileWidget.vue';
+import {backendConfig} from '@/config/backend';
 
 type UsernameStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
 type EmailStatus = 'idle' | 'checking' | 'available' | 'taken';
@@ -24,7 +25,7 @@ const {t} = useI18n();
 const usernameFieldRef = ref();
 onMounted(() => usernameFieldRef.value?.focus());
 
-const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string;
+const siteKey = backendConfig.turnstileSiteKey;
 const isEmailFormatValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(props.email.trim()));
 
 const usernameAppendIcon = computed(() => {
