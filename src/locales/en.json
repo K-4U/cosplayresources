@@ -584,6 +584,8 @@
       "avatarUpload": "Upload a custom avatar",
       "avatarChange": "Change avatar",
       "avatarHint": "JPG, PNG or GIF · Max 5MB",
+      "avatarFromProvider": "We'll use the profile picture from your social account. Upload an image to use your own instead.",
+      "avatarUseProvider": "Use my social account picture",
       "finishSetup": "Finish setup",
       "skipAvatar": "I'll do this later",
       "alreadyHaveAccount": "Already have an account?",

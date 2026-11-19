@@ -11,11 +11,13 @@ import {
     NotAuthorizedException,
     type UserType,
 } from '@aws-sdk/client-cognito-identity-provider';
+import {PutObjectCommand, S3Client} from '@aws-sdk/client-s3';
 import {randomBytes} from 'crypto';
 import {isNativeUsername, parseFederatedUsername} from '../../auth/federated-provider';
 import {withSentry} from '../../shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
+const s3 = new S3Client({});
 
 function getUserPoolId(): string {
     const id = process.env.USER_POOL_ID;
@@ -59,7 +61,11 @@ function hasPasswordSet(user: UserType): boolean {
 // `event.identity.claims.email` is always undefined and must never be relied on. Instead, look
 // the caller up by their own (server-trusted) username via AdminGetUser -- this also means we
 // never trust anything the client could have influenced.
-async function getFederatedUserAttributes(username: string): Promise<{email?: string; emailVerified: boolean}> {
+async function getFederatedUserAttributes(username: string): Promise<{
+    email?: string;
+    emailVerified: boolean;
+    picture?: string
+}> {
     const response = await cognito.send(new AdminGetUserCommand({
         UserPoolId: getUserPoolId(),
         Username: username,
@@ -67,8 +73,9 @@ async function getFederatedUserAttributes(username: string): Promise<{email?: st
 
     const email = response.UserAttributes?.find((attr) => attr.Name === 'email')?.Value;
     const emailVerified = response.UserAttributes?.find((attr) => attr.Name === 'email_verified')?.Value === 'true';
+    const picture = response.UserAttributes?.find((attr) => attr.Name === 'picture')?.Value;
 
-    return {email, emailVerified};
+    return {email, emailVerified, picture};
 }
 
 // Finds the single native (non-federated) Cognito user sharing this verified email, if any.
@@ -300,7 +307,7 @@ async function handleClaimNativeUsername(event: AppSyncEvent): Promise<LinkResul
         return {success: false, reason: 'username_taken'};
     }
 
-    const {email, emailVerified} = await getFederatedUserAttributes(federatedUsername);
+    const {email, emailVerified, picture} = await getFederatedUserAttributes(federatedUsername);
     if (!email || !emailVerified) {
         return {success: false, reason: 'no_candidate'};
     }
@@ -312,6 +319,10 @@ async function handleClaimNativeUsername(event: AppSyncEvent): Promise<LinkResul
             UserAttributes: [
                 {Name: 'email', Value: email},
                 {Name: 'email_verified', Value: 'true'},
+                // The shadow user (and its provider `picture`) is deleted below, so carry the
+                // picture over -- importProviderAvatar reads it from here, including on retries.
+                // Cognito caps standard attributes at 2048 chars; skip rather than fail the claim.
+                ...(picture && picture.length <= 2048 ? [{Name: 'picture', Value: picture}] : []),
             ],
             // The verified email alias already lives on the caller's temporary federated shadow
             // user. ForceAliasCreation intentionally moves that alias to the permanent native user
@@ -555,6 +566,112 @@ async function handleLinkAdditionalProvider(event: AppSyncEvent): Promise<LinkRe
     }
 }
 
+// Social avatars are only ever fetched from the providers' own avatar CDNs. The URL comes from the
+// caller's Cognito `picture` attribute (set by the IdP attribute mapping, or carried over by
+// claimNativeUsername), never from client input -- so this can't be used to fetch arbitrary URLs.
+// Add Facebook's CDN hosts here when it is re-enabled (its `picture` is nested JSON, not a URL).
+const AVATAR_HOST_PATTERN = /^lh\d+\.googleusercontent\.com$/;
+// SVG deliberately excluded: it can carry script and is served from our CDN domain.
+const AVATAR_EXTENSIONS: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/gif': 'gif',
+    'image/webp': 'webp',
+};
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+
+function isAllowedAvatarUrl(value: string): boolean {
+    try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && AVATAR_HOST_PATTERN.test(url.hostname);
+    } catch {
+        return false;
+    }
+}
+
+interface ImportAvatarResult {
+    success: boolean;
+    reason?: 'no_picture' | 'error';
+    profilePicPath?: string;
+}
+
+// Copies the caller's social-provider profile picture into our bucket so Profile.profilePic can
+// point at a stable, CDN-served key instead of a provider URL. Runs server-side so a browser
+// extension, flaky network or CORS change can't silently drop the import, and failures land in
+// this function's logs. Stored under profile-pics/{user pool sub}/, which can't collide with the
+// browser-upload folders (those are keyed by identity-pool ID, "<region>:<uuid>").
+async function handleImportProviderAvatar(event: AppSyncEvent): Promise<ImportAvatarResult> {
+    const username = event.identity?.username;
+    const sub = event.identity?.sub;
+    if (!username || !sub) {
+        return {success: false, reason: 'error'};
+    }
+
+    const bucket = process.env.BUCKET_NAME;
+    if (!bucket) throw new Error('BUCKET_NAME env var not set');
+
+    let picture: string | undefined;
+    try {
+        ({picture} = await getFederatedUserAttributes(username));
+    } catch (error) {
+        console.error('[link-federated-account] importProviderAvatar AdminGetUser failed', error);
+        return {success: false, reason: 'error'};
+    }
+
+    if (!picture) {
+        return {success: false, reason: 'no_picture'};
+    }
+    if (!isAllowedAvatarUrl(picture)) {
+        let host = 'unparseable';
+        try {
+            host = new URL(picture).hostname;
+        } catch {
+            // keep 'unparseable'
+        }
+        console.warn('[link-federated-account] importProviderAvatar rejected picture host', {host});
+        return {success: false, reason: 'no_picture'};
+    }
+
+    try {
+        const response = await fetch(picture, {signal: AbortSignal.timeout(5000)});
+        if (!response.ok) {
+            throw new Error(`Avatar fetch failed with HTTP ${response.status}`);
+        }
+        // Redirects are followed, so re-check where the bytes actually came from.
+        if (!isAllowedAvatarUrl(response.url)) {
+            throw new Error(`Avatar fetch redirected to a disallowed host: ${new URL(response.url).hostname}`);
+        }
+
+        const contentType = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+        const extension = AVATAR_EXTENSIONS[contentType];
+        if (!extension) {
+            throw new Error(`Avatar has unsupported content type "${contentType}"`);
+        }
+
+        const declaredLength = Number(response.headers.get('content-length') ?? 0);
+        if (declaredLength > MAX_AVATAR_BYTES) {
+            throw new Error(`Avatar too large (${declaredLength} bytes)`);
+        }
+        const body = Buffer.from(await response.arrayBuffer());
+        if (body.byteLength > MAX_AVATAR_BYTES) {
+            throw new Error(`Avatar too large (${body.byteLength} bytes)`);
+        }
+
+        const profilePicPath = `profile-pics/${sub}/${Date.now()}-social-avatar.${extension}`;
+        await s3.send(new PutObjectCommand({
+            Bucket: bucket,
+            Key: profilePicPath,
+            Body: body,
+            ContentType: contentType,
+        }));
+
+        return {success: true, profilePicPath};
+    } catch (error) {
+        console.error('[link-federated-account] importProviderAvatar failed', error);
+        return {success: false, reason: 'error'};
+    }
+}
+
 const rawHandler = async (event: AppSyncEvent) => {
     switch (event.fieldName) {
         case 'findLinkCandidate':
@@ -569,6 +686,8 @@ const rawHandler = async (event: AppSyncEvent) => {
             return handleBeginConnectProvider(event);
         case 'linkAdditionalProvider':
             return handleLinkAdditionalProvider(event);
+        case 'importProviderAvatar':
+            return handleImportProviderAvatar(event);
         default:
             throw new Error(`Unsupported field: ${event.fieldName}`);
     }

@@ -20,6 +20,8 @@ const uploadButtonRef = ref<{ focus?: () => void } | null>(null);
 const customAvatarPreview = ref('');
 
 const previewSrc = computed(() => customAvatarPreview.value || props.initialAvatarPreview || props.defaultAvatarPreview);
+const usingProviderAvatar = computed(() => Boolean(props.initialAvatarPreview) && !props.customAvatarFile);
+const canRevertToProviderAvatar = computed(() => Boolean(props.initialAvatarPreview) && Boolean(props.customAvatarFile));
 
 function clearCustomAvatarPreview() {
   if (customAvatarPreview.value) {
@@ -96,6 +98,21 @@ onBeforeUnmount(() => {
     >
       {{ customAvatarFile ? t('auth.signup.avatarChange') : t('auth.signup.avatarUpload') }}
     </v-btn>
+
+    <v-btn
+        v-if="canRevertToProviderAvatar"
+        block
+        class="mb-3"
+        prepend-icon="mdi:account-reactivate"
+        variant="text"
+        @click="emit('update:customAvatarFile', null)"
+    >
+      {{ t('auth.signup.avatarUseProvider') }}
+    </v-btn>
+
+    <p v-if="usingProviderAvatar" aria-live="polite" class="text-body-medium text-center mb-2">
+      {{ t('auth.signup.avatarFromProvider') }}
+    </p>
 
     <p class="text-body-small text-center text-medium-emphasis">
       {{ t('auth.signup.avatarHint') }}

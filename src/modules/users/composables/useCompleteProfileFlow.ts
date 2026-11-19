@@ -9,28 +9,14 @@ import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
-import {createUsernameSchema, getDefaultAvatarUrl, suggestUsernameFromAttributes} from '@/modules/users/constants/signup'
+import {
+  createUsernameSchema,
+  getDefaultAvatarUrl,
+  suggestUsernameFromAttributes
+} from '@/modules/users/constants/signup'
 import {reauthenticateAsLinkedAccount} from '@/modules/users/composables/useAccountLinking'
 import {useUsernameAvailability} from '@/modules/users/composables/useUsernameAvailability'
 import {useAuth} from '@/modules/users/composables/useAuth'
-
-function getRemoteAvatarExtension(contentType: string, pictureUrl: string) {
-  if (contentType.includes('png')) return 'png'
-  if (contentType.includes('gif')) return 'gif'
-  if (contentType.includes('webp')) return 'webp'
-  if (contentType.includes('svg')) return 'svg'
-
-  try {
-    const extension = new URL(pictureUrl).pathname.split('.').pop()?.toLowerCase()
-    if (extension && ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(extension)) {
-      return extension
-    }
-  } catch (err) {
-    captureHandledError(err, {context: 'useCompleteProfileFlow.detectImageExtension'})
-  }
-
-  return 'jpg'
-}
 
 export function useCompleteProfileFlow() {
   const {t} = useI18n()
@@ -239,21 +225,17 @@ export function useCompleteProfileFlow() {
           options: {contentType: customAvatarFile.value.type || 'application/octet-stream'},
         }).result
       } else if (providerPictureUrl.value) {
+        // Imported server-side (link-federated-account Lambda) from the account's Cognito
+        // `picture` attribute; failures are logged there. Falls back to the default avatar.
         try {
-          const response = await fetch(providerPictureUrl.value)
-          if (!response.ok) throw new Error(`Avatar fetch failed with ${response.status}`)
-          const avatarBlob = await response.blob()
-          const contentType = avatarBlob.type || response.headers.get('content-type') || 'image/jpeg'
-          const extension = getRemoteAvatarExtension(contentType, providerPictureUrl.value)
-          profilePicPath = `profile-pics/${identityId}/${Date.now()}-social-avatar.${extension}`
-          await uploadData({
-            path: profilePicPath,
-            data: avatarBlob,
-            options: {contentType},
-          }).result
+          const {data: importResult} = await authClient.mutations.importProviderAvatar({authMode: 'userPool'})
+          if (importResult?.success && importResult.profilePicPath) {
+            profilePicPath = importResult.profilePicPath
+          } else {
+            console.warn('Provider avatar import failed, falling back to default avatar.', importResult?.reason)
+          }
         } catch (error) {
-          captureHandledError(error, {context: 'useCompleteProfileFlow.importFederatedAvatar'})
-          console.warn('Failed to import federated avatar, falling back to default avatar.', error)
+          captureHandledError(error, {context: 'useCompleteProfileFlow.importProviderAvatar'})
         }
       }
 

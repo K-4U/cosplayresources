@@ -581,6 +581,8 @@
       "avatarUpload": "Upload een aangepaste avatar",
       "avatarChange": "Avatar wijzigen",
       "avatarHint": "JPG, PNG of GIF · Max 5MB",
+      "avatarFromProvider": "We gebruiken de profielfoto van je sociale account. Upload een afbeelding om je eigen foto te gebruiken.",
+      "avatarUseProvider": "Gebruik de foto van mijn sociale account",
       "finishSetup": "Installatie voltooien",
       "skipAvatar": "Dit doe ik later",
       "alreadyHaveAccount": "Heb je al een account?",
