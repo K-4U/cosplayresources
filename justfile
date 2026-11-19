@@ -32,6 +32,10 @@ check:
 test-e2e-mock-ui:
     npx playwright test -c playwright.config.ts --ui
 
+# Show main commits not yet on the Quarkus/CDK rewrite branch (P = needs porting, run the rest-sync agent)
+rest-sync-status:
+    node .claude/hooks/rest-sync.mjs status
+
 # Remove the frontend build output
 clean:
     rm -rf dist
