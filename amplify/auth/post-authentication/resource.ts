@@ -11,7 +11,9 @@ export const postAuthentication = defineModule({
     postInit(backend) {
         backend.postAuthentication.resources.lambda.addToRolePolicy(
             new PolicyStatement({
-                actions: ['cognito-idp:AdminUpdateUserAttributes'],
+                // AdminAddUserToGroup: handler.ts ensures the default `User` group on every sign-in,
+                // since federated users skip PostConfirmation entirely.
+                actions: ['cognito-idp:AdminUpdateUserAttributes', 'cognito-idp:AdminAddUserToGroup'],
                 resources: ['*'],
             })
         );
