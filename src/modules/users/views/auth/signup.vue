@@ -25,7 +25,7 @@ const {t} = useI18n();
 const route = useRoute();
 const router = useRouter();
 const client = useData();
-const {signInWithGoogle, signInWithFacebook} = useAuth();
+const {signInWithProvider} = useAuth();
 const {
   step,
   loading,
@@ -51,7 +51,7 @@ const {
   restorePendingSignup,
   resendCode,
 } = useSignupFlow();
-const socialLoading = ref<'google' | 'facebook' | null>(null);
+const socialLoading = ref<string | null>(null);
 const isNonProd = !import.meta.env.PROD;
 const socialError = ref('');
 
@@ -68,17 +68,12 @@ const appTitleParts = computed(() => {
 });
 const signupError = computed(() => socialError.value || error.value);
 
-async function handleSocialSignIn(provider: 'google' | 'facebook') {
-  socialLoading.value = provider;
+async function handleSocialSignIn(providerKey: string) {
+  socialLoading.value = providerKey;
   socialError.value = '';
 
   try {
-    if (provider === 'google') {
-      await signInWithGoogle();
-      return;
-    }
-
-    await signInWithFacebook();
+    await signInWithProvider(providerKey);
   } catch (err: any) {
     captureHandledError(err, { context: 'SignupView.socialOAuth' })
     socialError.value = err.message || t('auth.signup.errorGeneric');
@@ -163,10 +158,8 @@ onMounted(async () => {
           </div>
 
           <SocialLoginButtons
-              :google-loading="socialLoading === 'google'"
-              :facebook-loading="socialLoading === 'facebook'"
-              @google="handleSocialSignIn('google')"
-              @facebook="handleSocialSignIn('facebook')"
+              :loading-provider="socialLoading"
+              @select="handleSocialSignIn"
           />
 
           <v-stepper v-model="step" class="tactile-card" elevation="0" flat>

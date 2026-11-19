@@ -1,13 +1,12 @@
 import {expect, test} from './fixtures/mock-mode'
 
-test.describe('mock-mode account auto-linking', () => {
-  // Regression test for a prod incident (Sentry COSPLAYRESOURCES-FRONTEND-4/8): findLinkCandidate
-  // used to flip `checkingCandidate` false as soon as it resolved, including on the auto-linked
-  // path -- opening a render tick where CompleteProfileWizard's v-stepper mounted and was
-  // immediately unmounted again, crashing Vuetify's dimension ResizeObserver effects mid-teardown
-  // ("too much recursion" / "can't access property emitsOptions of null"). Pins that the page
-  // survives the auto-linked path without ever surfacing a page/console error.
-  test('auto-linked candidate on /complete-profile redirects home without crashing', async ({page}) => {
+test.describe('mock-mode account linking', () => {
+  // Regression test for a prod incident (Sentry COSPLAYRESOURCES-FRONTEND-4/8): the render chain
+  // on /complete-profile used to open a tick where CompleteProfileWizard's v-stepper mounted and
+  // was immediately unmounted again, crashing Vuetify's dimension ResizeObserver effects mid-teardown
+  // ("too much recursion" / "can't access property emitsOptions of null"). findLinkCandidate must
+  // keep the spinner up until it resolves, then show the verify-method picker -- never the wizard.
+  test('existing-account candidate on /complete-profile shows the verify picker without crashing', async ({page}) => {
     const pageErrors: string[] = []
     page.on('pageerror', err => pageErrors.push(err.message))
 
@@ -19,13 +18,17 @@ test.describe('mock-mode account auto-linking', () => {
     await page.goto('/login')
     await page.evaluate(() => {
       window.__E2E_MOCK__?.setCurrentUser('newgooglesignup')
-      window.__E2E_MOCK__?.setFlags({autoLinkTargetUsername: 'cosplayer'})
+      window.__E2E_MOCK__?.setFlags({
+        linkCandidate: {maskedUsername: 'co***r', hasPassword: true, linkedProviders: ['google']},
+      })
     })
 
     // The shadow user has no Profile/passwordSetAt, so the router guard sends it to
-    // /complete-profile, which then silently re-links to 'cosplayer' and redirects home.
+    // /complete-profile, which offers the existing account's methods instead of linking silently.
     await page.goto('/')
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL(/\/complete-profile/)
+    await expect(page.getByRole('button', {name: 'Sign in with Google'})).toBeVisible()
+    await expect(page.getByLabel('Password')).toBeVisible()
 
     expect(pageErrors).toEqual([])
     expect(consoleErrors).toEqual([])

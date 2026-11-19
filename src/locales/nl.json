@@ -456,7 +456,7 @@
       "noAccount": "Nieuw hier?",
       "signUpLink": "Account aanmaken",
       "retrySocialSignIn": "Opnieuw proberen",
-      "socialRedirectError": "Google-login is mislukt. Probeer het opnieuw.",
+      "socialRedirectError": "Inloggen met die provider is mislukt. Probeer het opnieuw.",
       "errorGeneric": "Er is iets misgegaan. Probeer het a.u.b. opnieuw.",
       "continueWith": {
         "google": "Ga verder met Google",
@@ -499,8 +499,7 @@
       }
     },
     "socialLogin": {
-      "continueWithGoogle": "Ga verder met Google",
-      "continueWithFacebook": "Ga verder met Facebook",
+      "continueWith": "Ga verder met {provider}",
       "divider": "of"
     },
     "completeProfile": {
@@ -524,8 +523,8 @@
       }
     },
     "linkAccount": {
-      "title": "Koppelen aan je bestaande account?",
-      "description": "We vonden een bestaand account met e-mailadres {email} (gebruikersnaam {maskedUsername}). Voer het wachtwoord van dat account in om je {provider}-login eraan te koppelen, of annuleer om opnieuw te beginnen.",
+      "title": "Verifieer dat jij het bent",
+      "description": "We vonden een bestaand account met het e-mailadres {email} (gebruikersnaam {maskedUsername}). Log erop in met een van de bestaande methodes om je {provider}-login te koppelen, of annuleer om opnieuw te beginnen.",
       "passwordLabel": "Wachtwoord",
       "linkButton": "Account koppelen",
       "cancelButton": "Annuleren",
@@ -537,7 +536,14 @@
       "cancelConfirmTitle": "Koppelen annuleren?",
       "cancelConfirmMessage": "Hiermee wordt deze inlogpoging verwijderd en word je uitgelogd. Je kunt het daarna opnieuw proberen.",
       "abandonedWarning": "We hebben het koppelen van je account voor de veiligheid geannuleerd. Probeer opnieuw in te loggen.",
-      "contactSupport": "Contact opnemen met support?"
+      "contactSupport": "Contact opnemen met support?",
+      "verifyWithProvider": "Inloggen met {provider}",
+      "orPassword": "of gebruik je wachtwoord",
+      "noMethods": "We hebben je account gevonden, maar kunnen geen methode vinden om het te verifiëren. Neem contact op met support.",
+      "verifyMismatch": "Die login hoort niet bij het account dat we vonden, dus er is niets gekoppeld. Probeer het opnieuw.",
+      "verifyError": "We konden het koppelen niet afronden. Je bent ingelogd op je bestaande account; probeer te koppelen via Voorkeuren.",
+      "reloginHint": "Na het verifiëren moet je waarschijnlijk opnieuw inloggen met {provider} om het koppelen af te ronden.",
+      "reconnecting": "Bijna klaar. Je moet waarschijnlijk opnieuw inloggen met {provider}."
     },
     "signup": {
       "subtitle": "Word lid van de cosplay community",
@@ -855,9 +861,7 @@
       "connectError": "We konden het koppelen van je account niet starten. Probeer het opnieuw.",
       "connectSuccess": "Je account is nu gekoppeld.",
       "methods": {
-        "password": "Wachtwoord",
-        "google": "Google",
-        "facebook": "Facebook"
+        "password": "Wachtwoord"
       }
     },
     "password": {
@@ -866,7 +870,7 @@
       "titleChange": "Wachtwoord wijzigen",
       "titleSet": "Wachtwoord instellen",
       "descriptionChange": "Voer je huidige wachtwoord in om een nieuw wachtwoord in te stellen.",
-      "descriptionSet": "Je account logt nu alleen in via Google of Facebook. Stel ook een wachtwoord in om inloggen met e-mail en wachtwoord te gebruiken.",
+      "descriptionSet": "Je account logt nu alleen in via een gekoppelde provider. Stel ook een wachtwoord in om inloggen met e-mail en wachtwoord te gebruiken.",
       "currentPasswordLabel": "Huidig wachtwoord",
       "submitChange": "Wachtwoord bijwerken",
       "submitSet": "Wachtwoord instellen",

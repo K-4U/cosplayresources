@@ -40,9 +40,9 @@ export interface MockRuntimeState {
   data: MockDataState
   flags: {
     forceSocialRedirectFailure: boolean
-    // Set to a native user's username to make the `findLinkCandidate` query mock report that
-    // user as an auto-linked (silently re-authenticated) candidate -- see useAccountLinking.ts.
-    autoLinkTargetUsername: string | null
+    // Set to make the `findLinkCandidate` query mock report an existing account the signed-in
+    // federated user must verify against -- see useAccountLinking.ts / LinkAccountPrompt.vue.
+    linkCandidate: {maskedUsername: string; hasPassword: boolean; linkedProviders: string[]} | null
   }
   counters: {
     id: number
@@ -243,7 +243,7 @@ const createInitialState = (): MockRuntimeState => {
     },
     flags: {
       forceSocialRedirectFailure: false,
-      autoLinkTargetUsername: null,
+      linkCandidate: null,
     },
     counters: {
       id: 1000,

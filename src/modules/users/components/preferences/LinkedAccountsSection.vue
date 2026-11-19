@@ -7,9 +7,11 @@ import SectionCard from '@/components/layout/SectionCard.vue'
 import {useAccountLinking} from '@/modules/users/composables/useAccountLinking'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
+import {findAuthProviderByKey, getEnabledAuthProviders} from '@amplify/shared/auth-providers'
 import {captureHandledError} from '@/plugins/sentry'
 
-type LinkedMethodKey = 'password' | 'google' | 'facebook'
+// 'password' or a provider registry key (see amplify/shared/auth-providers.ts)
+type LinkedMethodKey = string
 
 interface LinkedMethodRow {
   key: LinkedMethodKey
@@ -26,7 +28,7 @@ interface LinkedMethodRow {
 const {t} = useI18n()
 const router = useRouter()
 const toast = useToastStore()
-const {user, hasPassword, loading, signInWithGoogle, signInWithFacebook} = useAuth()
+const {user, hasPassword, loading, signInWithProvider} = useAuth()
 const {beginConnectProvider} = useAccountLinking()
 
 const idBase = `linked-accounts-${useId().replace(/:/g, '')}`
@@ -39,8 +41,6 @@ const linkedProviderNames = computed(() => new Set(
         .map(value => value.toLowerCase()),
 ))
 
-const hasGoogle = computed(() => linkedProviderNames.value.has('google'))
-const hasFacebook = computed(() => linkedProviderNames.value.has('facebook'))
 
 function getStatusLabel(connected: boolean) {
   return connected
@@ -53,12 +53,16 @@ function getTooltip(key: LinkedMethodKey) {
 }
 
 const methods = computed<LinkedMethodRow[]>(() => ([
-  {key: 'password' as const, icon: 'mdi:lock-outline', connected: hasPassword.value},
-  {key: 'google' as const, icon: 'mdi:google', connected: hasGoogle.value},
-  {key: 'facebook' as const, icon: 'mdi:facebook', connected: hasFacebook.value},
-]).map(({key, icon, connected}) => ({
+  {key: 'password', label: t('preferences.linkedAccounts.methods.password'), icon: 'mdi:lock-outline', connected: hasPassword.value},
+  ...getEnabledAuthProviders().map(provider => ({
+    key: provider.key,
+    label: provider.label,
+    icon: provider.icon,
+    connected: linkedProviderNames.value.has(provider.key),
+  })),
+]).map(({key, label, icon, connected}) => ({
   key,
-  label: t(`preferences.linkedAccounts.methods.${key}`),
+  label,
   icon,
   connected,
   showAction: key === 'password' || !connected,
@@ -66,8 +70,8 @@ const methods = computed<LinkedMethodRow[]>(() => ([
       ? t('preferences.linkedAccounts.managePassword')
       : t('preferences.linkedAccounts.connect'),
   actionAriaLabel: key === 'password'
-      ? `${t('preferences.linkedAccounts.managePassword')} ${t(`preferences.linkedAccounts.methods.${key}`)}`
-      : t('preferences.linkedAccounts.connectMethodAria', {method: t(`preferences.linkedAccounts.methods.${key}`)}),
+      ? `${t('preferences.linkedAccounts.managePassword')} ${label}`
+      : t('preferences.linkedAccounts.connectMethodAria', {method: label}),
   actionDisabled: key === 'password' ? false : actionLoading.value !== null && actionLoading.value !== key,
   tooltip: getTooltip(key),
 })))
@@ -90,15 +94,10 @@ async function connectMethod(key: LinkedMethodKey) {
     }
 
     // `allowWhileSignedIn` bypasses Amplify's "already signed in" guard for this redirect.
-    if (key === 'google') {
-      await signInWithGoogle({allowWhileSignedIn: true})
-      return
+    if (!findAuthProviderByKey(key)) {
+      throw new Error(t('preferences.linkedAccounts.connectError'))
     }
-
-    if (key === 'facebook') {
-      await signInWithFacebook({allowWhileSignedIn: true})
-      return
-    }
+    await signInWithProvider(key, {allowWhileSignedIn: true})
   } catch (error: any) {
     captureHandledError(error, { context: 'LinkedAccountsSection.connectProvider' })
     actionLoading.value = null

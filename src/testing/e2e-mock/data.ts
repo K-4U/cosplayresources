@@ -229,17 +229,13 @@ const defaultQueries = {
     return {data: checkAvailability(input)}
   },
   async findLinkCandidate(): Promise<GraphQLResult<RecordValue>> {
-    const targetUsername = getMockState().flags.autoLinkTargetUsername
-    const target = targetUsername
-      ? Object.values(getMockState().auth.usersById).find((user) => user.username === targetUsername)
-      : null
+    const candidate = getMockState().flags.linkCandidate
 
-    if (target) {
-      const linkToken = __mockInternals.issueOneTimeTokenForUsername(target.username)
-      return {data: {found: false, autoLinked: true, nativeUsername: target.username, linkToken}}
+    if (candidate) {
+      return {data: {found: true, ...candidate}}
     }
 
-    return {data: {found: false, autoLinked: false}}
+    return {data: {found: false}}
   },
   async fetchUrlMetadata(input: {url: string}): Promise<GraphQLResult<RecordValue>> {
     return {

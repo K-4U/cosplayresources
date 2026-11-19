@@ -2,6 +2,7 @@ import {computed, ref} from 'vue'
 import {fetchAuthSession, fetchUserAttributes, getCurrentUser, signInWithRedirect} from 'aws-amplify/auth'
 import {Hub} from 'aws-amplify/utils'
 import type {Schema} from '@amplify/data/resource'
+import {findAuthProviderByKey} from '@amplify/shared/auth-providers'
 import {useData} from '@/composables/useData'
 import {ability} from '@/plugins/casl'
 import {defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
@@ -68,24 +69,28 @@ export function useAuth() {
   const client = useData()
   const hasPassword = computed(() => Boolean(user.value?.passwordSetAt))
 
+  // Starts the OAuth redirect for any provider in the shared registry (amplify/shared/auth-providers.ts):
+  // built-in Cognito providers use Amplify's own provider name, custom OIDC providers the `{custom}` form.
+  //
   // `allowWhileSignedIn` bypasses Amplify's assertUserNotAuthenticated() guard (which otherwise
   // throws "There is already a signed in user.") by setting an OAuth `prompt` param -- needed
   // when an already-signed-in user is proactively connecting an additional IdP to their account
-  // (see LinkedAccountsSection.vue / useAccountLinking's beginConnectProvider).
-  async function signInWithGoogle({allowWhileSignedIn = false} = {}) {
-    try {
-      await signInWithRedirect({provider: 'Google', options: allowWhileSignedIn ? {prompt: 'SELECT_ACCOUNT'} : undefined})
-    } catch (err) {
-      captureHandledError(err, {provider: 'Google', allowWhileSignedIn})
-      throw err
+  // (see LinkedAccountsSection.vue / useAccountLinking's beginConnectProvider) or re-verifying
+  // through an already-linked provider (see LinkAccountPrompt.vue).
+  async function signInWithProvider(providerKey: string, {allowWhileSignedIn = false} = {}) {
+    const definition = findAuthProviderByKey(providerKey)
+    if (!definition) {
+      throw new Error(`Unknown sign-in provider: ${providerKey}`)
     }
-  }
 
-  async function signInWithFacebook({allowWhileSignedIn = false} = {}) {
+    const provider = definition.kind === 'oidc' || !definition.amplifyName
+        ? {custom: definition.cognitoName}
+        : definition.amplifyName
+
     try {
-      await signInWithRedirect({provider: 'Facebook', options: allowWhileSignedIn ? {prompt: 'SELECT_ACCOUNT'} : undefined})
+      await signInWithRedirect({provider, options: allowWhileSignedIn ? {prompt: 'SELECT_ACCOUNT'} : undefined})
     } catch (err) {
-      captureHandledError(err, {provider: 'Facebook', allowWhileSignedIn})
+      captureHandledError(err, {provider: definition.cognitoName, allowWhileSignedIn})
       throw err
     }
   }
@@ -201,7 +206,6 @@ export function useAuth() {
     signupResume,
     loading,
     checkStatus,
-    signInWithGoogle,
-    signInWithFacebook
+    signInWithProvider
   }
 }
