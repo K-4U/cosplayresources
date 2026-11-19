@@ -19,11 +19,12 @@ const {t} = useI18n();
 const router = useRouter();
 const route = useRoute();
 const {identifier, password, loading, error, submitLogin} = useLogin();
-const {signInWithGoogle, signInWithFacebook} = useAuth();
+const {signInWithProvider} = useAuth();
 
 const showPassword = ref(false);
 const identifierField = ref<{ focus?: () => void } | null>(null);
-const socialLoading = ref<'google' | 'facebook' | null>(null);
+const socialLoading = ref<string | null>(null);
+let lastSocialProvider: string | null = null;
 const socialError = ref('');
 const socialRedirectFailed = ref(false);
 const isWelcome = route.query.welcome === '1';
@@ -51,18 +52,14 @@ async function handleSubmitLogin() {
   await submitLogin();
 }
 
-async function handleSocialSignIn(provider: 'google' | 'facebook') {
-  socialLoading.value = provider;
+async function handleSocialSignIn(providerKey: string) {
+  socialLoading.value = providerKey;
+  lastSocialProvider = providerKey;
   socialError.value = '';
   socialRedirectFailed.value = false;
 
   try {
-    if (provider === 'google') {
-      await signInWithGoogle();
-      return;
-    }
-
-    await signInWithFacebook();
+    await signInWithProvider(providerKey);
   } catch (err: any) {
     captureHandledError(err, { context: 'LoginView.socialOAuth' })
     socialError.value = err.message || t('auth.login.errorGeneric');
@@ -141,10 +138,8 @@ onBeforeUnmount(() => {
           </v-alert>
 
           <SocialLoginButtons
-              :google-loading="socialLoading === 'google'"
-              :facebook-loading="socialLoading === 'facebook'"
-              @google="handleSocialSignIn('google')"
-              @facebook="handleSocialSignIn('facebook')"
+              :loading-provider="socialLoading"
+              @select="handleSocialSignIn"
           />
 
           <!-- Login form -->
@@ -209,7 +204,7 @@ onBeforeUnmount(() => {
                   color="error"
                   size="small"
                   variant="text"
-                  @click="handleSocialSignIn('google')"
+                  @click="lastSocialProvider && handleSocialSignIn(lastSocialProvider)"
               >
                 {{ t('auth.login.retrySocialSignIn') }}
               </v-btn>

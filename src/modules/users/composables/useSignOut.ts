@@ -1,6 +1,7 @@
 import {signOut} from 'aws-amplify/auth'
 import {clearCredentials} from '@aws-amplify/core'
 import {captureHandledError} from '@/plugins/sentry'
+import {clearLinkVerification} from '@/modules/users/composables/linkPendingState'
 
 // All Amplify auth keys are prefixed with 'CognitoIdentityServiceProvider' (see
 // @aws-amplify/auth's tokenProvider/constants.ts AUTH_KEY_PREFIX), plus one legacy hosted-UI
@@ -25,6 +26,8 @@ function purgeCognitoStorage(): void {
 // (useAuth's user/profile, CASL ability, cached Data client state, etc.) is guaranteed to reset
 // rather than relying on each of them to be individually reset in-place.
 export async function reallySignOut(): Promise<void> {
+  // A half-finished "verify through a linked provider" step must never resume for whoever signs in next.
+  clearLinkVerification()
   try {
     await signOut({global: true})
   } catch (err) {

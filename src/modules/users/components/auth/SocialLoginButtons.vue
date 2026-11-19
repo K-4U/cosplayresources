@@ -1,51 +1,37 @@
 <script lang="ts" setup>
-import {computed} from 'vue';
 import {useI18n} from 'vue-i18n';
+import {getEnabledAuthProviders} from '@amplify/shared/auth-providers';
 
 const props = withDefaults(defineProps<{
-  googleLoading?: boolean;
-  facebookLoading?: boolean;
+  // Registry key of the provider whose redirect is in flight, if any.
+  loadingProvider?: string | null;
 }>(), {
-  googleLoading: false,
-  facebookLoading: false,
+  loadingProvider: null,
 });
 
 const emit = defineEmits<{
-  google: [];
-  facebook: [];
+  select: [providerKey: string];
 }>();
 
 const {t} = useI18n();
-
-const googleLabel = computed(() => t('auth.socialLogin.continueWithGoogle'));
-const facebookLabel = computed(() => t('auth.socialLogin.continueWithFacebook'));
+const providers = getEnabledAuthProviders();
 </script>
 
 <template>
   <div class="social-login-buttons mb-6">
     <div class="d-flex flex-column ga-3">
       <v-btn
-          :aria-label="googleLabel"
-          :loading="props.googleLoading"
+          v-for="provider in providers"
+          :key="provider.key"
+          :aria-label="t('auth.socialLogin.continueWith', {provider: provider.label})"
+          :loading="props.loadingProvider === provider.key"
+          :prepend-icon="provider.icon"
           block
           class="justify-start px-4 social-login-button"
-          prepend-icon="mdi:google"
           variant="outlined"
-          @click="emit('google')"
+          @click="emit('select', provider.key)"
       >
-        {{ googleLabel }}
-      </v-btn>
-
-      <v-btn
-          :aria-label="facebookLabel"
-          :loading="props.facebookLoading"
-          block
-          class="justify-start px-4 social-login-button"
-          prepend-icon="mdi:facebook"
-          variant="outlined"
-          @click="emit('facebook')"
-      >
-        {{ facebookLabel }}
+        {{ t('auth.socialLogin.continueWith', {provider: provider.label}) }}
       </v-btn>
     </div>
 

@@ -459,7 +459,7 @@
       "noAccount": "New here?",
       "signUpLink": "Create an account",
       "retrySocialSignIn": "Retry",
-      "socialRedirectError": "Google sign-in failed. Please try again.",
+      "socialRedirectError": "Sign-in with that provider failed. Please try again.",
       "errorGeneric": "Something went wrong. Please try again.",
       "continueWith": {
         "google": "Continue with Google",
@@ -502,8 +502,7 @@
       }
     },
     "socialLogin": {
-      "continueWithGoogle": "Continue with Google",
-      "continueWithFacebook": "Continue with Facebook",
+      "continueWith": "Continue with {provider}",
       "divider": "or"
     },
     "completeProfile": {
@@ -527,8 +526,8 @@
       }
     },
     "linkAccount": {
-      "title": "Link to your existing account?",
-      "description": "We found an existing account with the email {email} (username {maskedUsername}). Enter its password to link your {provider} sign-in to that account, or cancel to start over.",
+      "title": "Verify it's you",
+      "description": "We found an existing account with the email {email} (username {maskedUsername}). Sign in to it with one of its existing methods to link your {provider} sign-in, or cancel to start over.",
       "passwordLabel": "Password",
       "linkButton": "Link account",
       "cancelButton": "Cancel",
@@ -540,7 +539,14 @@
       "cancelConfirmTitle": "Cancel account linking?",
       "cancelConfirmMessage": "This will delete this sign-in attempt and sign you out. You can try again from scratch.",
       "abandonedWarning": "We cancelled linking your account for safety. Please try signing in again.",
-      "contactSupport": "Contact support?"
+      "contactSupport": "Contact support?",
+      "verifyWithProvider": "Sign in with {provider}",
+      "orPassword": "or use your password",
+      "noMethods": "We found your account, but couldn't find a method to verify it with. Contact support so we can help.",
+      "verifyMismatch": "That sign-in doesn't belong to the account we found, so nothing was linked. Please try again.",
+      "verifyError": "We couldn't finish linking your account. You're signed in to your existing account; try connecting from Preferences.",
+      "reloginHint": "After verifying, you'll probably have to sign in with {provider} again to finish linking.",
+      "reconnecting": "Almost done. You'll probably have to sign in with {provider} again."
     },
     "signup": {
       "subtitle": "Join the cosplay community",
@@ -893,9 +899,7 @@
       "connectError": "We couldn't start account linking. Please try again.",
       "connectSuccess": "Your account is now connected.",
       "methods": {
-        "password": "Password",
-        "google": "Google",
-        "facebook": "Facebook"
+        "password": "Password"
       }
     },
     "password": {
@@ -904,7 +908,7 @@
       "titleChange": "Change password",
       "titleSet": "Set password",
       "descriptionChange": "Enter your current password to set a new one.",
-      "descriptionSet": "Your account currently signs in only via Google or Facebook. Set a password to also enable email + password sign-in.",
+      "descriptionSet": "Your account currently signs in only via a connected provider. Set a password to also enable email + password sign-in.",
       "currentPasswordLabel": "Current password",
       "submitChange": "Update password",
       "submitSet": "Set password",

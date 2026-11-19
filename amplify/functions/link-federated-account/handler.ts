@@ -6,6 +6,7 @@ import {
     AdminLinkProviderForUserCommand,
     AdminSetUserPasswordCommand,
     AdminUpdateUserAttributesCommand,
+    type AttributeType,
     CognitoIdentityProviderClient,
     ListUsersCommand,
     NotAuthorizedException,
@@ -13,7 +14,7 @@ import {
 } from '@aws-sdk/client-cognito-identity-provider';
 import {PutObjectCommand, S3Client} from '@aws-sdk/client-s3';
 import {randomBytes} from 'crypto';
-import {isNativeUsername, parseFederatedUsername} from '../../auth/federated-provider';
+import {isNativeUsername, parseFederatedUsername, parseLinkedProviders} from '../../auth/federated-provider';
 import {withSentry} from '../../shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
@@ -51,8 +52,8 @@ interface AppSyncEvent {
 
 const USERNAME_PATTERN = /^[a-z0-9_-]{3,20}$/;
 
-function hasPasswordSet(user: UserType): boolean {
-    return Boolean(user.Attributes?.some((attr) => attr.Name === 'custom:passwordSetAt' && attr.Value));
+function hasPasswordSet(attributes: AttributeType[] | undefined): boolean {
+    return Boolean(attributes?.some((attr) => attr.Name === 'custom:passwordSetAt' && attr.Value));
 }
 
 // AppSync's Cognito User Pools auth receives whatever token the frontend's GraphQL client sends
@@ -198,12 +199,14 @@ function maskUsername(username: string): string {
     return `${username.slice(0, 2)}***${username.slice(-1)}`;
 }
 
+// `hasPassword` + `linkedProviders` tell the frontend which methods the user can verify with
+// before anything is linked. No silent linking ever happens here: the caller must prove they own
+// the existing account via one of these methods first.
 interface FindLinkCandidateResult {
     found: boolean;
     maskedUsername?: string;
-    autoLinked?: boolean;
-    nativeUsername?: string;
-    linkToken?: string;
+    hasPassword?: boolean;
+    linkedProviders?: string[];
 }
 
 async function handleFindLinkCandidate(event: AppSyncEvent): Promise<FindLinkCandidateResult> {
@@ -242,24 +245,29 @@ async function handleFindLinkCandidate(event: AppSyncEvent): Promise<FindLinkCan
         return {found: false};
     }
 
+    // ListUsers is only used to locate the account; read the authoritative attributes with
+    // AdminGetUser so the linked-provider list (`identities`) never depends on what ListUsers returns.
+    const nativeAttributes = (await cognito.send(new AdminGetUserCommand({
+        UserPoolId: getUserPoolId(),
+        Username: nativeUser.Username,
+    }))).UserAttributes;
+
+    const passwordSet = hasPasswordSet(nativeAttributes);
+    const linkedProviders = parseLinkedProviders(
+        nativeAttributes?.find((attr) => attr.Name === 'identities')?.Value,
+    ).map((provider) => provider.key);
+
     console.log('[link-federated-account] findLinkCandidate: native match found', {
         username: nativeUser.Username,
-        hasPassword: hasPasswordSet(nativeUser),
+        hasPassword: passwordSet,
+        linkedProviders,
     });
-
-    // If the existing native account has never had a password set (e.g. it was created but
-    // never completed native signup), there's no password to verify against -- safe to link
-    // immediately without prompting.
-    if (!hasPasswordSet(nativeUser)) {
-        await deleteFederatedShadowUser(federatedUsername);
-        await linkProvider(nativeUser.Username, federatedUser.providerName, federatedUser.providerUserId);
-        const linkToken = await issueLinkToken(nativeUser.Username);
-        return {found: false, autoLinked: true, nativeUsername: nativeUser.Username, linkToken};
-    }
 
     return {
         found: true,
         maskedUsername: maskUsername(nativeUser.Username),
+        hasPassword: passwordSet,
+        linkedProviders,
     };
 }
 

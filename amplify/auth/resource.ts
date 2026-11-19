@@ -41,6 +41,28 @@ export const auth = defineModule({
             emailVerified: 'email_verified',
           },
         },
+        // Discord has no built-in Cognito provider, but it publishes OIDC discovery at
+        // https://discord.com/.well-known/openid-configuration, so it is wired as a custom OIDC IdP.
+        // The IdP name ('Discord') becomes the federated username prefix (`Discord_<sub>`) and the
+        // ProviderName for AdminLinkProviderForUser -- it must equal the registry entry's
+        // `cognitoName` in amplify/shared/auth-providers.ts.
+        oidc: [
+          {
+            name: 'Discord',
+            clientId: secret('DISCORD_CLIENT_ID'),
+            clientSecret: secret('DISCORD_CLIENT_SECRET'),
+            issuerUrl: 'https://discord.com',
+            // `openid` -> id_token/userinfo, `identify` -> profile claims, `email` -> email claim.
+            scopes: ['openid', 'identify', 'email'],
+            // Discord's userinfo may omit email_verified; Cognito then marks the email unverified,
+            // so link-federated-account's verified-email gate simply won't offer account linking.
+            attributeMapping: {
+              email: 'email',
+              emailVerified: 'email_verified',
+              profilePicture: 'picture',
+            },
+          },
+        ],
         /*facebook: {
           clientId: secret('FACEBOOK_CLIENT_ID'),
           clientSecret: secret('FACEBOOK_CLIENT_SECRET'),

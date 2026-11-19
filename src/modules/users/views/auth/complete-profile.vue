@@ -15,16 +15,20 @@ import CompleteProfileWizard from '@/modules/users/components/auth/CompleteProfi
 import LinkAccountPrompt from '@/modules/users/components/auth/LinkAccountPrompt.vue'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useAccountLinking} from '@/modules/users/composables/useAccountLinking'
+import {consumeLinkVerification} from '@/modules/users/composables/linkPendingState'
+import {captureHandledError} from '@/plugins/sentry'
+import {findAuthProviderByKey, parseFederatedUsername} from '@amplify/shared/auth-providers'
 import {useToastStore} from '@/stores/toast'
 
 const router = useRouter()
 const {t} = useI18n()
 const toast = useToastStore()
-const {user, checkStatus} = useAuth()
+const {user, checkStatus, signInWithProvider} = useAuth()
 const {
   candidate,
   checkingCandidate,
   findLinkCandidate,
+  beginConnectProvider,
   hasPendingProviderLink,
   completeConnectProvider,
   abandonSignup,
@@ -34,23 +38,25 @@ const {
 // the very first render already shows the spinner instead of flashing CompleteProfileWizard --
 // hasPendingProviderLink() is a plain sessionStorage read, safe to call during setup().
 const autoLinking = ref(hasPendingProviderLink())
+// Set while resuming a verified link, so the spinner can say a second sign-in is coming.
+const reconnectingProviderLabel = ref('')
 
 const providerName = computed(() => user.value?.identities?.[0]?.providerName as string | undefined)
 
 onMounted(async () => {
   await checkStatus({background: true})
 
-  // Landed here via the "connect an additional provider" redirect (started from Preferences)
-  // rather than a normal sign-in/sign-up -- finish that flow instead of the usual
-  // find-a-candidate-to-link-to wizard below.
+  // Landed here via the "connect an additional provider" redirect (started from Preferences, or
+  // by the verify-via-provider step below) rather than a normal sign-in/sign-up -- finish that
+  // flow instead of the usual find-a-candidate-to-link-to wizard below.
   if (hasPendingProviderLink()) {
     autoLinking.value = true
-    const result = await completeConnectProvider()
+    const {result, returnTo} = await completeConnectProvider()
 
     if (result === 'success') {
       await checkStatus({background: true})
       toast.success(t('preferences.linkedAccounts.connectSuccess'))
-      void router.push('/preferences')
+      void router.push(returnTo)
       return
     }
 
@@ -63,16 +69,41 @@ onMounted(async () => {
     return
   }
 
-  const result = await findLinkCandidate()
+  // The user chose to verify ownership of an existing account through one of its already-linked
+  // providers (see LinkAccountPrompt.vue). If that sign-in landed on the existing native account,
+  // reconnect the provider they originally signed in with -- a second redirect, bound to this
+  // now-verified account by a one-time token. If it landed on anything else (e.g. a different
+  // Google account), nothing was proven, so fall through to the normal flow.
+  const verification = consumeLinkVerification()
+  if (verification) {
+    const federated = user.value ? parseFederatedUsername(user.value.username) : undefined
+    const landedOnExistingAccount = user.value !== null && !federated
+    // Back on the temporary session of the provider being linked means the user simply never
+    // completed (or cancelled) the verification redirect -- nothing to warn about.
+    const cameBackUnverified = federated?.providerName === findAuthProviderByKey(verification.targetProvider)?.cognitoName
 
-  if (result === 'auto-linked') {
-    // The account was already silently linked and re-authenticated as the existing native
-    // user -- refresh session/profile state before redirecting so the app reflects that
-    // account immediately, rather than showing a stale view of the old federated session.
-    autoLinking.value = true
-    await checkStatus({background: true})
-    void router.push('/')
+    if (landedOnExistingAccount) {
+      autoLinking.value = true
+      reconnectingProviderLabel.value = findAuthProviderByKey(verification.targetProvider)?.label ?? ''
+      try {
+        const started = await beginConnectProvider('/')
+        if (!started) throw new Error('beginConnectProvider failed')
+        await signInWithProvider(verification.targetProvider, {allowWhileSignedIn: true})
+        return
+      } catch (err) {
+        captureHandledError(err, {context: 'CompleteProfile.resumeVerifiedLink'})
+        toast.error(t('auth.linkAccount.verifyError'))
+        void router.push('/')
+        return
+      }
+    }
+
+    if (!cameBackUnverified) {
+      toast.warning(t('auth.linkAccount.verifyMismatch'))
+    }
   }
+
+  await findLinkCandidate()
 })
 
 function handleLinked() {
@@ -86,7 +117,17 @@ function handleAbandoned() {
 
 <template>
   <v-container v-if="checkingCandidate || autoLinking" class="fill-height py-8">
-    <CenteredSpinner />
+    <div class="d-flex flex-column align-center justify-center w-100 ga-4">
+      <CenteredSpinner />
+      <p
+        v-if="reconnectingProviderLabel"
+        aria-live="polite"
+        class="text-body-medium text-medium-emphasis text-center"
+        role="status"
+      >
+        {{ t('auth.linkAccount.reconnecting', {provider: reconnectingProviderLabel}) }}
+      </p>
+    </div>
   </v-container>
 
   <v-container v-else-if="candidate" class="fill-height py-8">
@@ -94,7 +135,7 @@ function handleAbandoned() {
       <v-col cols="12" lg="6">
         <LinkAccountPrompt
           :email="user?.email"
-          :masked-username="candidate.maskedUsername"
+          :candidate="candidate"
           :provider-name="providerName"
           @abandoned="handleAbandoned"
           @linked="handleLinked"

@@ -5,6 +5,7 @@ import type {Action, Subject} from '@/plugins/ability'
 import {defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
 import {ability} from '@/plugins/casl'
 import {useAuth} from '@/modules/users/composables/useAuth'
+import {hasPendingLinkVerification} from '@/modules/users/composables/linkPendingState'
 import {useRouterLoadingStore} from '@/stores/routerLoading'
 import {captureHandledError} from '@/plugins/sentry'
 
@@ -110,7 +111,7 @@ router.beforeEach(async (to) => {
     }
 
     const needsCompleteProfile = auth.profile.value === null && !auth.user.value?.passwordSetAt
-    if (needsCompleteProfile && to.path !== '/complete-profile') {
+    if ((needsCompleteProfile || hasPendingLinkVerification()) && to.path !== '/complete-profile') {
       return '/complete-profile'
     }
 
@@ -124,11 +125,14 @@ router.beforeEach(async (to) => {
     }
 
     const needsCompleteProfile = auth.profile.value === null && !auth.user.value?.passwordSetAt
-    if (needsCompleteProfile && to.path !== '/complete-profile') {
+    // After verifying ownership through an already-linked provider, the user lands here as their
+    // existing account; /complete-profile resumes reconnecting the provider they started with.
+    const resumingLinkVerification = hasPendingLinkVerification()
+    if ((needsCompleteProfile || resumingLinkVerification) && to.path !== '/complete-profile') {
       return '/complete-profile'
     }
 
-    if (!needsCompleteProfile && to.path === '/complete-profile') {
+    if (!needsCompleteProfile && !resumingLinkVerification && to.path === '/complete-profile') {
       return '/'
     }
   }

@@ -272,9 +272,8 @@ const schema = a.schema({
       .returns(a.customType({
         found: a.boolean().required(),
         maskedUsername: a.string(),
-        autoLinked: a.boolean(),
-        nativeUsername: a.string(),
-        linkToken: a.string(),
+        hasPassword: a.boolean(),
+        linkedProviders: a.string().array(),
       }))
       .handler(a.handler.function(linkFederatedAccount.getResource()))
       .authorization(allow => [allow.authenticated()]),

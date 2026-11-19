@@ -110,7 +110,7 @@ export async function getCurrentUser() {
   }
 }
 
-export async function signInWithRedirect(_: {provider?: string; options?: Record<string, unknown>} = {}) {
+export async function signInWithRedirect(_: {provider?: string | {custom: string}; options?: Record<string, unknown>} = {}) {
   const state = getMockState()
   if (state.flags.forceSocialRedirectFailure) {
     emitAuthEvent('signInWithRedirect_failure')
