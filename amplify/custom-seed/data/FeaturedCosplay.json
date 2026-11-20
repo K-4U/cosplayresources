@@ -1,0 +1,86 @@
+[
+  {
+    "id": "featured-seed-1",
+    "__typename": "FeaturedCosplay",
+    "active": true,
+    "sortOrder": 0,
+    "imageVersion": "seed-v1",
+    "imageWidth": 1600,
+    "imageHeight": 1200,
+    "altText": "Placeholder artwork: a terracotta sun above rolling olive hills",
+    "character": "Captain Marigold",
+    "event": "Sample Con",
+    "year": 2026,
+    "instagramPostUrl": "https://www.instagram.com/p/EXAMPLE0001/",
+    "cosplayer": {
+      "name": "Sample Cosplayer",
+      "instagram": "sample_cosplayer"
+    },
+    "photographer": {
+      "name": "Demo Photographer",
+      "instagram": "demo_photographer"
+    },
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "featured-seed-2",
+    "__typename": "FeaturedCosplay",
+    "active": true,
+    "sortOrder": 1,
+    "imageVersion": "seed-v1",
+    "imageWidth": 1600,
+    "imageHeight": 1200,
+    "altText": "Placeholder artwork: cream, terracotta and dark triangular peaks on an olive sky",
+    "character": "The Clockwork Fox",
+    "event": "Example Expo",
+    "year": 2025,
+    "cosplayer": {
+      "name": "Example Cosplayer",
+      "instagram": "example_cosplayer"
+    },
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "featured-seed-3",
+    "__typename": "FeaturedCosplay",
+    "active": true,
+    "sortOrder": 2,
+    "imageVersion": "seed-v1",
+    "imageWidth": 1600,
+    "imageHeight": 1200,
+    "altText": "Placeholder artwork: concentric glowing rings on a dark background",
+    "character": "Starlight Courier",
+    "event": "Demo Convention",
+    "year": 2026,
+    "cosplayer": {
+      "name": "Jane Placeholder"
+    },
+    "photographer": {
+      "name": "Test Photographer"
+    },
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "featured-seed-4",
+    "__typename": "FeaturedCosplay",
+    "active": true,
+    "sortOrder": 3,
+    "imageVersion": "seed-v1",
+    "imageWidth": 1600,
+    "imageHeight": 1200,
+    "altText": "Placeholder artwork: three overlapping olive, terracotta and dark panels",
+    "character": "Sir Pinecone",
+    "event": "Fictional Fest",
+    "year": 2025,
+    "instagramPostUrl": "https://www.instagram.com/p/EXAMPLE0004/",
+    "cosplayer": {
+      "name": "Demo Cosplayer",
+      "instagram": "demo_cosplayer"
+    },
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  }
+]

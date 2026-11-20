@@ -3,38 +3,8 @@ import * as path from 'path'
 import {fileURLToPath} from 'url'
 import {AwsCustomResource, AwsCustomResourcePolicy, PhysicalResourceId} from 'aws-cdk-lib/custom-resources'
 import {Effect, PolicyStatement} from 'aws-cdk-lib/aws-iam'
-
-// ── DynamoDB attribute-value types supported by this seeder ──────────────────
-
-type DynamoScalar =
-    | { S: string }
-    | { N: string }
-    | { BOOL: boolean }
-    | { NULL: true }
-
-type DynamoItem = Record<string, DynamoScalar>
-
-/**
- * Converts a flat JSON object into a DynamoDB AttributeValue map.
- * Supports: string → S, number → N, boolean → BOOL, null/undefined → NULL.
- * Nested objects and arrays are intentionally omitted — extend if needed.
- */
-function toDynamoItem(obj: Record<string, unknown>): DynamoItem {
-    const out: DynamoItem = {}
-    for (const [key, value] of Object.entries(obj)) {
-        if (value === null || value === undefined) {
-            out[key] = {NULL: true}
-        } else if (typeof value === 'string') {
-            out[key] = {S: value}
-        } else if (typeof value === 'number') {
-            out[key] = {N: String(value)}
-        } else if (typeof value === 'boolean') {
-            out[key] = {BOOL: value}
-        }
-        // Skip arrays/objects — DynamoDB L/M types not needed for basic seeds
-    }
-    return out
-}
+import {toDynamoItem} from './dynamo-marshal'
+import {configureFeaturedPlaceholderDeployment} from './placeholder-deployment'
 
 /**
  * Splits an array into sub-arrays of at most `size` items.
@@ -49,6 +19,20 @@ function chunk<T>(arr: T[], size: number): T[][] {
 }
 
 const BATCH_SIZE = 100
+
+/**
+ * Models whose seed rows (and the matching S3 placeholder images) are demo content: they must only ever be
+ * deployed into `ampx sandbox` environments, never into branch/production backends. The existing tag seeds are
+ * real reference data and keep seeding everywhere.
+ */
+const SANDBOX_ONLY_MODELS = new Set(['FeaturedCosplay'])
+
+/**
+ * CDK context key set by the Amplify deployment engine: 'sandbox' (ampx sandbox), 'branch' (Amplify Hosting
+ * branch deploys, including main/production) or 'standalone'. Mirrors CDKContextKey.DEPLOYMENT_TYPE in
+ * @aws-amplify/platform-core.
+ */
+const DEPLOYMENT_TYPE_CONTEXT_KEY = 'amplify-backend-type'
 const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data')
 
 /**
@@ -68,6 +52,9 @@ const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data')
  * Uses transactWriteItems (not batchWriteItem) so the table name is passed as a
  * VALUE not an object KEY — required for CDK token resolution to work correctly.
  *
+ * Models listed in SANDBOX_ONLY_MODELS (currently `FeaturedCosplay`) are only seeded when the backend is deployed
+ * by `ampx sandbox`; the same gate controls the placeholder image deployment (see placeholder-deployment.ts).
+ *
  * Call this from `amplify/backend.ts` after `defineBackend()` and all `postInit` hooks:
  *   import { configureDataSeeding } from './custom-seed/resource'
  *   configureDataSeeding(backend)
@@ -79,7 +66,10 @@ export function configureDataSeeding(backend: any): void {
         return
     }
 
-    const files = fs.readdirSync(DATA_DIR).filter(f => f.endsWith('.json'))
+    const isSandbox = backend.stack.node.tryGetContext(DEPLOYMENT_TYPE_CONTEXT_KEY) === 'sandbox'
+    const files = fs.readdirSync(DATA_DIR)
+        .filter(f => f.endsWith('.json'))
+        .filter(f => isSandbox || !SANDBOX_ONLY_MODELS.has(path.basename(f, '.json')))
 
     if (files.length === 0) {
         console.warn('[seed] No JSON files found in', DATA_DIR)
@@ -144,5 +134,9 @@ export function configureDataSeeding(backend: any): void {
                 ]),
             })
         }
+    }
+
+    if (isSandbox) {
+        configureFeaturedPlaceholderDeployment(backend, seedStack)
     }
 }
