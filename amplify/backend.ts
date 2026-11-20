@@ -1,5 +1,6 @@
 import {defineBackend} from '@aws-amplify/backend';
 import {Aspects, IAspect, Stack} from 'aws-cdk-lib';
+import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
 import {Function as LambdaFunction} from 'aws-cdk-lib/aws-lambda';
 import {LogRetention, RetentionDays} from 'aws-cdk-lib/aws-logs';
 import type {IConstruct} from 'constructs';
@@ -18,6 +19,8 @@ import {cleanupUnfinishedSignups} from './jobs/cleanup-unfinished-signups/resour
 import {storeScreenshot} from './functions/store-screenshot/resource';
 import {setUserGroup} from './functions/set-user-group/resource';
 import {logAuditEvent} from './functions/log-audit-event/resource';
+import {resizeFeaturedImage} from './functions/resize-featured-image/resource';
+import {featuredCleanup} from './functions/featured-cleanup/resource';
 import {checkAvailability} from './functions/check-availability/resource';
 import {linkFederatedAccount} from './functions/link-federated-account/resource';
 import {notifyPasswordChanged} from './functions/notify-password-changed/resource';
@@ -40,7 +43,7 @@ class LambdaLogRetention implements IAspect {
     }
 }
 
-const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, customMessage, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, fetchUrlMetadata, linkFederatedAccount, setInitialPassword, notifyPasswordChanged];
+const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, customMessage, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, fetchUrlMetadata, linkFederatedAccount, setInitialPassword, notifyPasswordChanged, resizeFeaturedImage, featuredCleanup];
 
 // Populate the global registry so getModule() works in postInit callbacks and elsewhere.
 registerModules(modules);
@@ -73,6 +76,17 @@ const cdnConstruct = new CustomCdn(
   'CustomCdn',
     {bucket: backend.storage.resources.bucket}
 );
+
+// Both featured Lambdas purge CDN paths (resize: replaced versions, cleanup: removed entries).
+// Wired here because the distribution only exists after CustomCdn is created.
+for (const mod of [resizeFeaturedImage, featuredCleanup]) {
+    const lambda = (backend as any)[mod.name].resources.lambda as LambdaFunction;
+    lambda.addEnvironment('CDN_DISTRIBUTION_ID', cdnConstruct.distribution.distributionId);
+    lambda.addToRolePolicy(new PolicyStatement({
+        actions: ['cloudfront:CreateInvalidation'],
+        resources: [cdnConstruct.distribution.distributionArn],
+    }));
+}
 
 // Expose the CloudFront domain in amplify_outputs.json so the frontend can use it
 // directly in dev/sandbox (no custom domain setup required).

@@ -49,7 +49,11 @@ elsewhere in `amplify/`.
 ## Data Schema Models
 
 Current models: `Profile`, `UserSettings`, `Store`, `Tip`, `NewsItem`, `Comment`, `Vote`, `TipFavourite`,
-`StoreFavourite`, `AuditLog`, `StoreTag`, `TipTag`, `MaterialMapping`.
+`StoreFavourite`, `AuditLog`, `StoreTag`, `TipTag`, `MaterialMapping`, `FeaturedCosplay`.
+
+`FeaturedCosplay` has raw `delete` disabled (`.disableOperations(['delete'])`): removal goes through the custom
+mutation `removeFeaturedCosplay(id)` (Admin + Moderator, `featured-cleanup` Lambda), which also deletes the S3 objects
+and invalidates the CDN. Images are processed by the S3/EventBridge-triggered `resize-featured-image` Lambda.
 
 Default auth mode: `apiKey` (public reads). Writes require authenticated users. Admin group has full access.
 
