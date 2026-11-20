@@ -9,7 +9,15 @@ const moduleAdminRoutes = [
   '/admin/users',
   '/admin/news/add',
   '/admin/news/news-1',
+  '/admin/featured',
+  '/admin/featured/add',
+  '/admin/featured/featured-sakura',
 ]
+
+// Admin pages that open for Moderators (they hold the `admin` action on Featured only).
+const featuredAdminRoutes = ['/admin/featured', '/admin/featured/add', '/admin/featured/featured-sakura']
+// Admin pages that stay closed for Moderators.
+const adminOnlyRoutes = ['/admin/news', '/admin/stores', '/admin/tips', '/admin/users', '/admin/news/add', '/admin/news/news-1']
 
 const allProtectedAdminRoutes = ['/admin', ...moduleAdminRoutes]
 
@@ -85,6 +93,18 @@ test.describe('mock-mode admin routes', () => {
         await expect(page.getByRole('textbox', {name: 'Title'})).toBeVisible()
         await expect(page.getByRole('button', {name: 'Save'})).toBeVisible()
       },
+      '/admin/featured': async (page: Page) => {
+        await expect(page.getByRole('heading', {level: 1, name: 'Featured Cosplay'})).toBeVisible()
+        await expect(page.getByRole('heading', {level: 2, name: 'On the home page (4 of 12)'})).toBeVisible()
+      },
+      '/admin/featured/add': async (page: Page) => {
+        await expect(page.getByRole('heading', {level: 1, name: 'Add featured photo'})).toBeVisible()
+        await expect(page.getByRole('button', {name: 'Save'})).toBeVisible()
+      },
+      '/admin/featured/featured-sakura': async (page: Page) => {
+        await expect(page.getByRole('heading', {level: 1, name: 'Edit featured photo'})).toBeVisible()
+        await expect(page.getByRole('textbox', {name: 'Character'})).toHaveValue('Sailor Mercury')
+      },
     } as const
 
     for (const [route, check] of Object.entries(adminRouteChecks)) {
@@ -104,4 +124,92 @@ test.describe('mock-mode admin routes', () => {
       await expect(page.getByRole('button', {name: 'Save'})).toBeVisible()
     })
   })
+  test.describe('signed moderator access', () => {
+    test.beforeEach(async ({page}) => {
+      await signInAsPersona(page, 'moderator')
+    })
+
+    for (const route of featuredAdminRoutes) {
+      test(`moderator can open ${route}`, async ({page}) => {
+        await page.goto(route)
+
+        await expect(page).toHaveURL(route)
+        await expect(page.getByRole('heading', {level: 1})).toHaveCount(1)
+        await expect(page.getByRole('heading', {level: 1, name: /Featured Cosplay|featured photo/})).toBeVisible()
+      })
+    }
+
+    for (const route of adminOnlyRoutes) {
+      test(`moderator denied from ${route}`, async ({page}) => {
+        await page.goto(route)
+
+        await expect(page).toHaveURL('/403')
+        await expect(page.getByRole('heading', {name: /You shall not pass!/i})).toBeVisible()
+      })
+    }
+
+    test('moderator can open the /admin hub, which lists only the Featured card', async ({page}) => {
+      await page.goto('/admin')
+
+      await expect(page).toHaveURL('/admin')
+      await expect(page.getByRole('heading', {name: /Admin Dashboard/i})).toBeVisible()
+      const cards = page.locator('main a[href^="/admin/"]')
+      await expect(cards).toHaveCount(1)
+      await expect(cards.first()).toHaveAttribute('href', '/admin/featured')
+      await expect(cards.first()).toContainText('Featured Cosplay')
+      await expect(cards.first()).toContainText('Choose which cosplay photos appear on the home page.')
+    })
+
+    test('moderator reaches the featured list from the hub', async ({page}) => {
+      await page.goto('/admin')
+      await page.getByRole('link', {name: /Featured Cosplay/}).click()
+
+      await expect(page).toHaveURL('/admin/featured')
+      await expect(page.getByRole('heading', {level: 1, name: 'Featured Cosplay'})).toBeVisible()
+    })
+  })
+
+  test.describe('admin hub', () => {
+    test('admin sees the Featured card next to the others', async ({page}) => {
+      await signInAsPersona(page, 'admin')
+      await page.goto('/admin')
+
+      await expect(page.locator('main a[href="/admin/featured"]')).toContainText('Featured Cosplay')
+      await expect(page.locator('main a[href^="/admin/"]')).not.toHaveCount(1)
+    })
+  })
+
+  for (const navLayout of ['rail', 'topnav'] as const) {
+    test.describe(`Admin nav link in the ${navLayout} layout`, () => {
+      test.use({navLayout})
+
+      const adminLink = (page: Page) =>
+        page.getByRole('navigation', {name: 'Navigation'}).getByRole('link', {name: 'Admin', exact: true})
+
+      for (const persona of ['moderator', 'admin'] as const) {
+        test(`${persona} sees the Admin link and it opens the hub`, async ({page}) => {
+          await signInAsPersona(page, persona)
+
+          await expect(adminLink(page)).toBeVisible()
+          await adminLink(page).click()
+          await expect(page).toHaveURL('/admin')
+          await expect(page.getByRole('heading', {name: /Admin Dashboard/i})).toBeVisible()
+        })
+      }
+
+      test('a regular user does not see the Admin link', async ({page}) => {
+        await signInAsPersona(page, 'user')
+
+        await expect(page.getByRole('navigation', {name: 'Navigation'})).toBeVisible()
+        await expect(adminLink(page)).toHaveCount(0)
+      })
+
+      test('a guest does not see the Admin link', async ({page}) => {
+        await page.goto('/')
+
+        await expect(page.getByRole('navigation', {name: 'Navigation'})).toBeVisible()
+        await expect(adminLink(page)).toHaveCount(0)
+      })
+    })
+  }
 })
