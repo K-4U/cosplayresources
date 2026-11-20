@@ -11,6 +11,11 @@ export const linkFederatedAccount = defineModule({
         lambda.addEnvironment('USER_POOL_ID', backend.auth.resources.userPool.userPoolId);
         lambda.addEnvironment('USER_POOL_CLIENT_ID', backend.auth.resources.userPoolClient.userPoolClientId);
 
+        // importProviderAvatar writes the imported social avatar to profile-pics/{sub}/.
+        const bucket = backend.storage.resources.bucket;
+        bucket.grantPut(lambda, 'profile-pics/*');
+        lambda.addEnvironment('BUCKET_NAME', bucket.bucketName);
+
         lambda.addToRolePolicy(
             new PolicyStatement({
                 actions: [

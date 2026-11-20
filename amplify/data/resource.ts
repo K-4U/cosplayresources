@@ -323,6 +323,18 @@ const schema = a.schema({
       .handler(a.handler.function(linkFederatedAccount.getResource()))
       .authorization(allow => [allow.authenticated()]),
 
+  // Imports the caller's social-provider profile picture (their Cognito `picture` attribute) into
+  // the storage bucket server-side and returns the key to store in Profile.profilePic. Used by the
+  // onboarding wizard when the user keeps the provider picture instead of uploading their own.
+  importProviderAvatar: a.mutation()
+      .returns(a.customType({
+        success: a.boolean().required(),
+        reason: a.string(),
+        profilePicPath: a.string(),
+      }))
+      .handler(a.handler.function(linkFederatedAccount.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
   abandonFederatedSignup: a.mutation()
       .returns(a.customType({
         success: a.boolean().required(),

@@ -269,6 +269,10 @@ const defaultMutations = {
   async abandonFederatedSignup(): Promise<GraphQLResult<RecordValue>> {
     return {data: {success: true}}
   },
+  // Mock users carry no provider picture, so the wizard falls back to the default avatar.
+  async importProviderAvatar(): Promise<GraphQLResult<RecordValue>> {
+    return {data: {success: false, reason: 'no_picture'}}
+  },
   async beginConnectProvider(): Promise<GraphQLResult<RecordValue>> {
     const current = requireCurrentUser()
     if (!current) return {data: {success: false}}
