@@ -1,5 +1,6 @@
 package nl.cosplayresources.backend.storage;
 
+import nl.cosplayresources.backend.featured.FeaturedKeys;
 import nl.cosplayresources.backend.security.Caller;
 
 /**
@@ -10,6 +11,9 @@ import nl.cosplayresources.backend.security.Caller;
  *   <li>{@code screenshots/*} - Admin write/delete (the screenshot Lambda writes with its own role)</li>
  *   <li>{@code profile-pics/{sub}/*} - the user themself writes; Admin write/delete anywhere</li>
  *   <li>{@code public/*} - any signed-in user writes; Admin deletes</li>
+ *   <li>{@code featured/originals/*} - Admin and Moderator write (never served by the CDN; the resize Lambda reads
+ *       them); nobody deletes through the API, the cleanup operation does</li>
+ *   <li>{@code featured/resized/*} - nobody: only the resize Lambda (and the sandbox seed) writes the variants</li>
  * </ul>
  */
 public final class StorageRules {
@@ -29,6 +33,7 @@ public final class StorageRules {
             return caller.isAdmin() || key.startsWith("profile-pics/" + caller.sub() + "/");
         }
         if (key.startsWith("screenshots/")) return caller.isAdmin();
+        if (key.startsWith(FeaturedKeys.ORIGINALS_PREFIX)) return caller.isAdmin() || caller.isModerator();
         return false;
     }
 

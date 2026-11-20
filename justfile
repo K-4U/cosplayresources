@@ -42,14 +42,23 @@ frontend *args="":
 check-frontend:
     cd frontend && npx vue-tsc -b --noEmit
 
-# Everything that can be checked locally: backend + infra tests, frontend types
+# Unit tests of the Node featured-resize Lambda (backend/featured-resize); needs `npm install` at the root
+lambda-test:
+    npm run test:lambda
+
+# Everything that can be checked locally: backend + infra tests, Lambda tests, frontend types
 check:
     just verify
+    just lambda-test
     just check-frontend
 
 # Run the Playwright mock suite in interactive UI mode
 test-e2e-mock-ui:
     cd frontend && npx playwright test -c playwright.config.ts --ui
+
+# Show main commits not yet on the Quarkus/CDK rewrite branch (P = needs porting, run the rest-sync agent)
+rest-sync-status:
+    node .claude/hooks/rest-sync.mjs status
 
 # Remove build output
 clean:

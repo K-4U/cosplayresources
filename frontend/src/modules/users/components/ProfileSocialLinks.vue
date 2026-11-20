@@ -3,35 +3,13 @@ import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@/api/schema'
 import {captureHandledError} from '@/plugins/sentry'
+import {parseSocialLinks} from '@/utils/socialLinks'
 
 const props = defineProps<{
   profile: Schema['Profile']['type']
 }>()
 
 const {t} = useI18n()
-
-interface SocialLinks {
-  instagram?: string
-  facebook?: string
-  tiktok?: string
-  bluesky?: string
-  mastodon?: string
-  discord?: string
-}
-
-function parseSocialLinks(value: unknown): SocialLinks {
-  if (!value) return {}
-  if (typeof value === 'string') {
-    try {
-      const parsed = JSON.parse(value) as SocialLinks
-      return typeof parsed === 'object' && parsed !== null ? parsed : {}
-    } catch (err) {
-      captureHandledError(err, { context: 'ProfileSocialLinks.parseSocialLinks' })
-      return {}
-    }
-  }
-  return typeof value === 'object' && value !== null ? value as SocialLinks : {}
-}
 
 const links = computed(() => parseSocialLinks(props.profile.socialLinks))
 

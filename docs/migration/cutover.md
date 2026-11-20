@@ -27,6 +27,10 @@ aws secretsmanager create-secret --region eu-central-1 --name cosplayresources/p
 
 - `us-east-1` certificate covering `cosplayresources.nl` and `www.cosplayresources.nl` (`<SITE_CERT_ARN>`), DNS-validated in Cloudflare. The existing `<CERT_ARN>` keeps serving `cdn.` and `auth.`.
 - In the Google Cloud console, keep `https://auth.cosplayresources.nl/oauth2/idpresponse` as an authorized redirect URI.
+- Discord sign-in is off by default (open decision O6 in the parity checklist). To switch it on later: register a Discord
+  application with redirect URI `https://auth.cosplayresources.nl/oauth2/idpresponse`, store
+  `{"clientId":"…","clientSecret":"…"}` as secret `cosplayresources/prod/discord-oauth` and add `-c discord=true`
+  to the deploy commands below.
 
 ## 1. Install
 
@@ -38,9 +42,11 @@ npm ci
 cd frontend && npm ci
 ```
 
-The root `npm ci` installs the CDK CLI and the migration script dependency, and downloads the Chromium layer into
-`infra/layers/` (`npm run download-chromium` if that was skipped). Every `cdk deploy` below builds the backend and the
-frontend itself (Maven and npm, or Docker when they are missing) and uploads both.
+The root `npm ci` installs the CDK CLI, esbuild and the migration script dependency, downloads the Chromium layer into
+`infra/layers/` (`npm run download-chromium` if that was skipped) and builds the sharp layer for the featured-photo
+resizer into `infra/layers/sharp/` (`npm run build-sharp-layer`; needs npm 10+ and network). Every `cdk deploy` below
+builds the backend, the resize function (esbuild) and the frontend itself (Maven and npm, or Docker when they are
+missing) and uploads them.
 
 ## 2. Try it in a throwaway environment first (recommended)
 
@@ -85,7 +91,7 @@ for (const table of Object.values(backend.data.resources.cfnResources.amplifyDyn
 ```
 
 After the deploy, confirm in the CloudFormation console that the user pool, the five groups, the bucket and the 15
-tables show `DeletionPolicy: Retain`. The `groups` / `cfnUserGroup` property names are from memory; if
+tables (16 once the featured-cosplay feature is deployed on `main`) show `DeletionPolicy: Retain`. The `groups` / `cfnUserGroup` property names are from memory; if
 `check-amplify` complains, look them up in the Amplify docs before going on.
 
 ### 3.2 Record the old resource names
@@ -159,6 +165,9 @@ node scripts/migrate-data.mjs --source-api-id <APPSYNC_ID> --target-env prod --e
 ```bash
 aws s3 sync s3://<OLD_BUCKET> s3://<AssetBucketName output> --region eu-central-1
 ```
+
+Always copy the data (3.7) BEFORE the files: every copied `featured/originals/…` object triggers the resize function,
+which deletes an original whose entry does not exist yet. With the rows in place it only tidies up older versions.
 
 ### 3.9 Frontend
 

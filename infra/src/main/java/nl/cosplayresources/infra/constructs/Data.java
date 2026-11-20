@@ -42,7 +42,8 @@ public class Data extends Construct {
             TableSpec.of("TipTag"), TableSpec.of("Store"), TableSpec.of("Tip"), TableSpec.of("NewsItem"),
             TableSpec.of("Comment"), TableSpec.of("Vote"), TableSpec.of("TipFavourite"),
             TableSpec.of("StoreFavourite"), TableSpec.of("MaterialMapping"),
-            new TableSpec("AuditLog", "id", List.of("entityType", "actorId", "entityId")));
+            new TableSpec("AuditLog", "id", List.of("entityType", "actorId", "entityId")),
+            TableSpec.of("FeaturedCosplay"));
 
     /** @param settings environment name and whether data is retained */
     public record DataProps(Settings settings) {

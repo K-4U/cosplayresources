@@ -2,10 +2,12 @@ import {computed, ref} from 'vue'
 import {fetchAuthSession, fetchUserAttributes, getCurrentUser, signInWithRedirect} from 'aws-amplify/auth'
 import {Hub} from 'aws-amplify/utils'
 import type {Schema} from '@/api/schema'
+import {findAuthProviderByKey} from '@/config/authProviders'
 import {useData} from '@/composables/useData'
 import {ability} from '@/plugins/casl'
-import {defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
+import {canAccessAdminArea, defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
 import {captureHandledError, clearSentryUserContext, setSentryUserContext} from '@/plugins/sentry'
+import {markHostedUiSession} from '@/modules/users/composables/useSignOut'
 
 export interface LinkedAuthIdentity {
   userId?: string
@@ -55,6 +57,17 @@ const isAdmin = ref(false)
 const isModerator = ref(false)
 const signupResume = ref<number | null>(null)
 const loading = ref(true)
+// CASL abilities are not Vue-reactive on their own: bump a revision on every update so that
+// `canAccessAdmin` re-evaluates whenever the rules change (sign in/out, router guard refresh).
+const abilityRevision = ref(0)
+ability.on('updated', () => {
+  abilityRevision.value += 1
+})
+/** True for Admins and for any group with the `admin` action on at least one module (e.g. Moderators). */
+const canAccessAdmin = computed(() => {
+  void abilityRevision.value
+  return isAdmin.value || canAccessAdminArea(ability)
+})
 let hubListenerRegistered = false
 let inFlightCheckStatus: Promise<void> | null = null
 
@@ -68,24 +81,31 @@ export function useAuth() {
   const client = useData()
   const hasPassword = computed(() => Boolean(user.value?.passwordSetAt))
 
+  // Starts the OAuth redirect for any provider in the shared registry (src/config/authProviders.ts):
+  // built-in Cognito providers use Amplify's own provider name, custom OIDC providers the `{custom}` form.
+  //
   // `allowWhileSignedIn` bypasses Amplify's assertUserNotAuthenticated() guard (which otherwise
   // throws "There is already a signed in user.") by setting an OAuth `prompt` param -- needed
   // when an already-signed-in user is proactively connecting an additional IdP to their account
-  // (see LinkedAccountsSection.vue / useAccountLinking's beginConnectProvider).
-  async function signInWithGoogle({allowWhileSignedIn = false} = {}) {
-    try {
-      await signInWithRedirect({provider: 'Google', options: allowWhileSignedIn ? {prompt: 'SELECT_ACCOUNT'} : undefined})
-    } catch (err) {
-      captureHandledError(err, {provider: 'Google', allowWhileSignedIn})
-      throw err
+  // (see LinkedAccountsSection.vue / useAccountLinking's beginConnectProvider) or re-verifying
+  // through an already-linked provider (see LinkAccountPrompt.vue).
+  async function signInWithProvider(providerKey: string, {allowWhileSignedIn = false} = {}) {
+    const definition = findAuthProviderByKey(providerKey)
+    if (!definition) {
+      throw new Error(`Unknown sign-in provider: ${providerKey}`)
     }
-  }
 
-  async function signInWithFacebook({allowWhileSignedIn = false} = {}) {
+    const provider = definition.kind === 'oidc' || !definition.amplifyName
+        ? {custom: definition.cognitoName}
+        : definition.amplifyName
+
+    // Remember that Cognito's Hosted UI will now hold a session cookie, so sign-out can end it.
+    markHostedUiSession()
+
     try {
-      await signInWithRedirect({provider: 'Facebook', options: allowWhileSignedIn ? {prompt: 'SELECT_ACCOUNT'} : undefined})
+      await signInWithRedirect({provider, options: allowWhileSignedIn ? {prompt: 'SELECT_ACCOUNT'} : undefined})
     } catch (err) {
-      captureHandledError(err, {provider: 'Facebook', allowWhileSignedIn})
+      captureHandledError(err, {provider: definition.cognitoName, allowWhileSignedIn})
       throw err
     }
   }
@@ -198,10 +218,10 @@ export function useAuth() {
     profile,
     isAdmin,
     isModerator,
+    canAccessAdmin,
     signupResume,
     loading,
     checkStatus,
-    signInWithGoogle,
-    signInWithFacebook
+    signInWithProvider
   }
 }

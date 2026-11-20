@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import nl.cosplayresources.backend.model.dto.ModelInput;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
@@ -39,6 +40,10 @@ public final class ModelDef {
     private boolean ownerRule;
     private boolean moderatorWrite;
     private boolean moderatorRead;
+    private boolean deleteDisabled;
+    private final Map<String, Object> defaults = new LinkedHashMap<>();
+    private Consumer<Map<String, Object>> validator = fields -> {
+    };
 
     private final Class<? extends Record> outputType;
     private final Class<? extends ModelInput> inputType;
@@ -110,6 +115,30 @@ public final class ModelDef {
         return this;
     }
 
+    /**
+     * Refuses the generic {@code DELETE} route, like {@code .disableOperations(['delete'])} did. The model is then
+     * removed through a dedicated operation (see {@code FeaturedCleanup}).
+     */
+    public ModelDef withoutDelete() {
+        this.deleteDisabled = true;
+        return this;
+    }
+
+    /** Value used on create when the field is omitted, like an Amplify {@code .default(...)}. */
+    public ModelDef defaultValue(String field, Object value) {
+        defaults.put(field, value);
+        return this;
+    }
+
+    /**
+     * Extra shape check for values the field types cannot describe (nested JSON). Receives the validated fields of
+     * a create, or only the changed fields of an update, and throws {@code ApiException.badRequest} when invalid.
+     */
+    public ModelDef validator(Consumer<Map<String, Object>> value) {
+        this.validator = value;
+        return this;
+    }
+
     public String name() {
         return name;
     }
@@ -158,6 +187,18 @@ public final class ModelDef {
 
     public boolean isModeratorRead() {
         return moderatorRead;
+    }
+
+    public boolean isDeleteDisabled() {
+        return deleteDisabled;
+    }
+
+    public Map<String, Object> defaults() {
+        return defaults;
+    }
+
+    public Consumer<Map<String, Object>> validator() {
+        return validator;
     }
 
     /** Environment variable that carries this model's DynamoDB table name, e.g. {@code TABLE_STORE_TAG}. */

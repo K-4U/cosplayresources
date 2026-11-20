@@ -104,6 +104,9 @@ const createModelApi = (modelName: string) => {
 
   return {
     async list(options: {filter?: RecordValue; limit?: number; nextToken?: string; sortDirection?: 'ASC' | 'DESC'} = {}) {
+      if (modelName === 'FeaturedCosplay' && getMockState().flags.forceFeaturedLoadFailure) {
+        return {data: [], nextToken: null, errors: [{message: 'Mock: forced FeaturedCosplay load failure'}]}
+      }
       const source = getModelRecords(modelName)
       const filtered = source.filter((record) => applyFilter(record, options.filter))
       const sorted = sortRecords(filtered, options.sortDirection)
@@ -114,6 +117,9 @@ const createModelApi = (modelName: string) => {
       }
     },
     async get(identifier: RecordValue) {
+      if (modelName === 'FeaturedCosplay' && getMockState().flags.forceFeaturedLoadFailure) {
+        return {data: null, errors: [{message: 'Mock: forced FeaturedCosplay load failure'}]}
+      }
       const source = getModelRecords(modelName)
       const key = identifier?.[identifierField]
       const found = source.find((record) => record[identifierField] === key) ?? null
@@ -170,7 +176,11 @@ const createModelApi = (modelName: string) => {
     },
     observeQuery(options: {filter?: RecordValue} = {}) {
       return {
-        subscribe(observer: {next?: ObserverHandler} | ObserverHandler) {
+        subscribe(observer: {next?: ObserverHandler; error?: (error: unknown) => void} | ObserverHandler) {
+          if (modelName === 'FeaturedCosplay' && getMockState().flags.forceFeaturedLoadFailure) {
+            if (typeof observer !== 'function') observer.error?.(new Error('Mock: forced FeaturedCosplay load failure'))
+            return {unsubscribe() {}}
+          }
           const callback: ObserverHandler = typeof observer === 'function'
             ? observer
             : observer.next ?? (() => {
@@ -230,17 +240,13 @@ const defaultQueries = {
     return {data: checkAvailability(input)}
   },
   async findLinkCandidate(): Promise<GraphQLResult<RecordValue>> {
-    const targetUsername = getMockState().flags.autoLinkTargetUsername
-    const target = targetUsername
-      ? Object.values(getMockState().auth.usersById).find((user) => user.username === targetUsername)
-      : null
+    const candidate = getMockState().flags.linkCandidate
 
-    if (target) {
-      const linkToken = __mockInternals.issueOneTimeTokenForUsername(target.username)
-      return {data: {found: false, autoLinked: true, nativeUsername: target.username, linkToken}}
+    if (candidate) {
+      return {data: {found: true, ...candidate}}
     }
 
-    return {data: {found: false, autoLinked: false}}
+    return {data: {found: false}}
   },
   async fetchUrlMetadata(input: {url: string}): Promise<GraphQLResult<RecordValue>> {
     return {
@@ -338,6 +344,16 @@ const defaultMutations = {
     return {data: {success: true}}
   },
   async retakeStoreScreenshot(): Promise<GraphQLResult<boolean>> {
+    return {data: true}
+  },
+  // Stands in for the cleanup Lambda: removes the row (the real one also deletes S3 objects and CDN copies).
+  async removeFeaturedCosplay(input: {id: string}): Promise<GraphQLResult<boolean>> {
+    if (getMockState().flags.forceFeaturedRemoveFailure) return {data: false}
+    const source = getModelRecords('FeaturedCosplay')
+    const idx = source.findIndex((record) => record.id === input.id)
+    if (idx === -1) return {data: false}
+    source.splice(idx, 1)
+    notifyModelObservers('FeaturedCosplay')
     return {data: true}
   },
 }

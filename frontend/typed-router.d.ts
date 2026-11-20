@@ -20,9 +20,9 @@ import type {
 
 declare module 'vue-router' {
   interface TypesConfig {
-    ParamParsers:
-      | never
+    _ParamParsers: {}
     RouteNamedMap: import('vue-router/auto-routes').RouteNamedMap
+    _RouteFileInfoMap: import('vue-router/auto-routes')._RouteFileInfoMap
   }
 }
 
@@ -90,6 +90,27 @@ declare module 'vue-router/auto-routes' {
     '/admin/': RouteRecordInfo<
       '/admin/',
       '/admin',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/admin/featured/': RouteRecordInfo<
+      '/admin/featured/',
+      '/admin/featured',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/admin/featured/[id]': RouteRecordInfo<
+      '/admin/featured/[id]',
+      '/admin/featured/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/admin/featured/add': RouteRecordInfo<
+      '/admin/featured/add',
+      '/admin/featured/add',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -280,11 +301,15 @@ declare module 'vue-router/auto-routes' {
         | '//complete-profile'
       views:
         | never
+      pathParamNames:
+        | never
     }
     'src/modules/users/views/auth/forgot-password.vue': {
       routes:
         | '//forgot-password'
       views:
+        | never
+      pathParamNames:
         | never
     }
     'src/modules/users/views/auth/login.vue': {
@@ -292,11 +317,15 @@ declare module 'vue-router/auto-routes' {
         | '//login'
       views:
         | never
+      pathParamNames:
+        | never
     }
     'src/modules/users/views/auth/logout.vue': {
       routes:
         | '//logout'
       views:
+        | never
+      pathParamNames:
         | never
     }
     'src/modules/users/views/auth/signup.vue': {
@@ -304,11 +333,15 @@ declare module 'vue-router/auto-routes' {
         | '//signup'
       views:
         | never
+      pathParamNames:
+        | never
     }
     'src/views/index.vue': {
       routes:
         | '/'
       views:
+        | never
+      pathParamNames:
         | never
     }
     'src/views/[...path].vue': {
@@ -316,11 +349,15 @@ declare module 'vue-router/auto-routes' {
         | '/[...path]'
       views:
         | never
+      pathParamNames:
+        | 'path'
     }
     'src/views/403.vue': {
       routes:
         | '/403'
       views:
+        | never
+      pathParamNames:
         | never
     }
     'src/views/admin/index.vue': {
@@ -328,11 +365,39 @@ declare module 'vue-router/auto-routes' {
         | '/admin/'
       views:
         | never
+      pathParamNames:
+        | never
+    }
+    'src/modules/featured/admin/index.vue': {
+      routes:
+        | '/admin/featured/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/modules/featured/admin/[id].vue': {
+      routes:
+        | '/admin/featured/[id]'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
+    }
+    'src/modules/featured/admin/add.vue': {
+      routes:
+        | '/admin/featured/add'
+      views:
+        | never
+      pathParamNames:
+        | never
     }
     'src/modules/news/admin/index.vue': {
       routes:
         | '/admin/news/'
       views:
+        | never
+      pathParamNames:
         | never
     }
     'src/modules/news/admin/[id].vue': {
@@ -340,11 +405,15 @@ declare module 'vue-router/auto-routes' {
         | '/admin/news/[id]'
       views:
         | never
+      pathParamNames:
+        | 'id'
     }
     'src/modules/news/admin/add.vue': {
       routes:
         | '/admin/news/add'
       views:
+        | never
+      pathParamNames:
         | never
     }
     'src/modules/stores/admin/index.vue': {
@@ -352,11 +421,15 @@ declare module 'vue-router/auto-routes' {
         | '/admin/stores/'
       views:
         | never
+      pathParamNames:
+        | never
     }
     'src/modules/stores/admin/tags.vue': {
       routes:
         | '/admin/stores/tags'
       views:
+        | never
+      pathParamNames:
         | never
     }
     'src/modules/tips/admin/index.vue': {
@@ -364,11 +437,15 @@ declare module 'vue-router/auto-routes' {
         | '/admin/tips/'
       views:
         | never
+      pathParamNames:
+        | never
     }
     'src/modules/tips/admin/materials.vue': {
       routes:
         | '/admin/tips/materials'
       views:
+        | never
+      pathParamNames:
         | never
     }
     'src/modules/tips/admin/tip-tags.vue': {
@@ -376,11 +453,15 @@ declare module 'vue-router/auto-routes' {
         | '/admin/tips/tip-tags'
       views:
         | never
+      pathParamNames:
+        | never
     }
     'src/modules/users/admin/index.vue': {
       routes:
         | '/admin/users/'
       views:
+        | never
+      pathParamNames:
         | never
     }
     'src/modules/users/admin/audit-log.vue': {
@@ -388,11 +469,15 @@ declare module 'vue-router/auto-routes' {
         | '/admin/users/audit-log'
       views:
         | never
+      pathParamNames:
+        | never
     }
     'src/modules/news/views/index.vue': {
       routes:
         | '/news/'
       views:
+        | never
+      pathParamNames:
         | never
     }
     'src/modules/news/views/[id].vue': {
@@ -400,11 +485,15 @@ declare module 'vue-router/auto-routes' {
         | '/news/[id]'
       views:
         | never
+      pathParamNames:
+        | 'id'
     }
     'src/modules/users/views/preferences/index.vue': {
       routes:
         | '/preferences/'
       views:
+        | never
+      pathParamNames:
         | never
     }
     'src/modules/users/views/preferences/password.vue': {
@@ -412,11 +501,15 @@ declare module 'vue-router/auto-routes' {
         | '/preferences/password'
       views:
         | never
+      pathParamNames:
+        | never
     }
     'src/modules/users/views/profile/[username]/index.vue': {
       routes:
         | '/profile/[username]/'
       views:
+        | never
+      pathParamNames:
         | never
     }
     'src/modules/users/views/profile/[username]/edit.vue': {
@@ -424,11 +517,15 @@ declare module 'vue-router/auto-routes' {
         | '/profile/[username]/edit'
       views:
         | never
+      pathParamNames:
+        | never
     }
     'src/modules/stores/views/index.vue': {
       routes:
         | '/stores/'
       views:
+        | never
+      pathParamNames:
         | never
     }
     'src/modules/stores/views/[id]/index.vue': {
@@ -436,11 +533,15 @@ declare module 'vue-router/auto-routes' {
         | '/stores/[id]/'
       views:
         | never
+      pathParamNames:
+        | never
     }
     'src/modules/stores/views/[id]/edit.vue': {
       routes:
         | '/stores/[id]/edit'
       views:
+        | never
+      pathParamNames:
         | never
     }
     'src/modules/stores/views/add.vue': {
@@ -448,11 +549,15 @@ declare module 'vue-router/auto-routes' {
         | '/stores/add'
       views:
         | never
+      pathParamNames:
+        | never
     }
     'src/modules/tips/views/index.vue': {
       routes:
         | '/tips/'
       views:
+        | never
+      pathParamNames:
         | never
     }
     'src/modules/tips/views/[id]/index.vue': {
@@ -460,17 +565,23 @@ declare module 'vue-router/auto-routes' {
         | '/tips/[id]/'
       views:
         | never
+      pathParamNames:
+        | never
     }
     'src/modules/tips/views/[id]/edit.vue': {
       routes:
         | '/tips/[id]/edit'
       views:
         | never
+      pathParamNames:
+        | never
     }
     'src/modules/tips/views/add.vue': {
       routes:
         | '/tips/add'
       views:
+        | never
+      pathParamNames:
         | never
     }
   }

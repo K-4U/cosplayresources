@@ -20,7 +20,7 @@ import {backendConfig} from './config/backend'
 const isMaintenance = backendConfig.maintenance
 
 const {t} = useI18n()
-const {user, isAdmin, signupResume, loading, checkStatus} = useAuth()
+const {user, canAccessAdmin, signupResume, loading, checkStatus} = useAuth()
 const theme = useTheme()
 const {mobile, width} = useDisplay()
 const settings = useSettingsStore()
@@ -72,7 +72,7 @@ const topNavItems = computed(() => {
     {to: '/', icon: 'mdi:home', label: t('common.home'), color: 'primary'},
     ...navItems.value.map(item => ({to: item.to, icon: item.icon, label: t(item.i18nKey), color: 'primary'})),
   ]
-  if (isAdmin.value) {
+  if (canAccessAdmin.value) {
     items.push({to: '/admin', icon: 'mdi:shield-account', label: t('common.admin'), color: 'warning'})
   }
   return items
@@ -223,7 +223,7 @@ onMounted(async () => {
                  ></v-list-item>
                </template>
              </v-tooltip>
-             <template v-if="isAdmin">
+             <template v-if="canAccessAdmin">
                <v-divider class="my-3"></v-divider>
                <v-tooltip :disabled="!drawerRail || mobile" :text="$t('common.admin')" location="end">
                  <template #activator="{ props }">

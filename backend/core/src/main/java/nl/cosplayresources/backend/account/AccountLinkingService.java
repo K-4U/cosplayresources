@@ -28,10 +28,14 @@ public final class AccountLinkingService {
     private static final Logger LOG = Logger.getLogger(AccountLinkingService.class.getName());
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    public record FindLinkCandidateResult(boolean found, String maskedUsername, Boolean autoLinked,
-            String nativeUsername, String linkToken) {
+    /**
+     * An existing native account with the caller's verified email. {@code hasPassword} and {@code linkedProviders}
+     * (registry keys) tell the frontend which methods the caller can verify with before anything is linked.
+     */
+    public record FindLinkCandidateResult(boolean found, String maskedUsername, Boolean hasPassword,
+            List<String> linkedProviders) {
         static FindLinkCandidateResult none() {
-            return new FindLinkCandidateResult(false, null, null, null, null);
+            return new FindLinkCandidateResult(false, null, null, null);
         }
     }
 
@@ -69,8 +73,9 @@ public final class AccountLinkingService {
     }
 
     /**
-     * Looks for the single native account sharing the federated caller's verified email. If that account never
-     * had a password set it is linked immediately; otherwise the caller must prove the password first.
+     * Looks for the single native account sharing the federated caller's verified email. Nothing is ever linked
+     * here: the caller must prove ownership of that account, with its password or through a provider that is
+     * already linked to it, before {@code linkFederatedAccount} / {@code linkAdditionalProvider} link anything.
      */
     public FindLinkCandidateResult findLinkCandidate(String callerUsername) {
         Optional<FederatedUser> federated = FederatedUsernames.parse(callerUsername);
@@ -82,13 +87,13 @@ public final class AccountLinkingService {
         UserType nativeUser = findNativeUserByEmail(info.email(), callerUsername);
         if (nativeUser == null) return FindLinkCandidateResult.none();
 
-        if (!CognitoAttributes.hasPasswordSet(nativeUser.attributes())) {
-            deleteUser(callerUsername);
-            linkProvider(nativeUser.username(), federated.get());
-            String linkToken = tokens.issue(nativeUser.username());
-            return new FindLinkCandidateResult(false, null, true, nativeUser.username(), linkToken);
-        }
-        return new FindLinkCandidateResult(true, FederatedUsernames.mask(nativeUser.username()), null, null, null);
+        // ListUsers only locates the account; the authoritative attributes (including `identities`) come from
+        // AdminGetUser, so the linked-provider list never depends on what ListUsers returns.
+        List<AttributeType> attributes = cognito.adminGetUser(b -> b.userPoolId(userPoolId)
+                .username(nativeUser.username())).userAttributes();
+        boolean passwordSet = CognitoAttributes.hasPasswordSet(attributes);
+        List<String> linked = FederatedUsernames.linkedProviders(CognitoAttributes.value(attributes, "identities"));
+        return new FindLinkCandidateResult(true, FederatedUsernames.mask(nativeUser.username()), passwordSet, linked);
     }
 
     /** Links the federated caller to the matching native account after verifying that account's password. */

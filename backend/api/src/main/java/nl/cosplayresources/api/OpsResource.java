@@ -13,6 +13,7 @@ import jakarta.ws.rs.core.MediaType;
 import java.util.Map;
 import java.util.Optional;
 import nl.cosplayresources.backend.crud.ApiException;
+import nl.cosplayresources.backend.featured.FeaturedCleanup;
 import nl.cosplayresources.backend.model.Models;
 import nl.cosplayresources.backend.ops.AuditLogger;
 import nl.cosplayresources.backend.ops.AuditLogger.AuditEvent;
@@ -33,10 +34,15 @@ public class OpsResource {
     public record RetakeRequest(String storeId) {
     }
 
+    public record RemoveFeaturedRequest(String id) {
+    }
+
     @Inject
     UrlMetadataFetcher metadata;
     @Inject
     AuditLogger audit;
+    @Inject
+    FeaturedCleanup featured;
     @Inject
     ItemStore store;
     @Inject
@@ -93,5 +99,18 @@ public class OpsResource {
                 .invocationType(InvocationType.EVENT)
                 .payload(SdkBytes.fromByteArray(payload)));
         return true;
+    }
+
+    /**
+     * Permanently removes a featured entry: all its S3 objects, the CDN copies, then the row. Replaces the
+     * {@code removeFeaturedCosplay} mutation; the raw delete of the model is disabled.
+     */
+    @POST
+    @Path("remove-featured-cosplay")
+    @Operation(operationId = "removeFeaturedCosplay",
+            summary = "Delete a featured entry with its photos and CDN copies. Admin or Moderator.")
+    public boolean removeFeaturedCosplay(RemoveFeaturedRequest request) {
+        Caller caller = signedIn();
+        return featured.remove(caller, request == null ? null : request.id());
     }
 }

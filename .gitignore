@@ -26,3 +26,6 @@ dist-ssr
 
 # Chromium layer zip — downloaded automatically by postinstall, not committed
 infra/layers/*.zip
+
+# Sharp Lambda layer (linux/arm64) — built by scripts/build-sharp-layer.mjs on postinstall, not committed
+infra/layers/sharp/

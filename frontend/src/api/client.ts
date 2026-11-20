@@ -51,6 +51,7 @@ const PATHS: Record<ModelName, string> = {
     StoreFavourite: 'store-favourites',
     MaterialMapping: 'material-mappings',
     AuditLog: 'audit-logs',
+    FeaturedCosplay: 'featured-cosplays',
 }
 
 const KEY_FIELDS: Partial<Record<ModelName, string>> = {
@@ -169,6 +170,9 @@ const mutations = {
     }, _o?: CallOptions) => call<boolean>('POST', '/api/ops/log-audit-event', {body: args}),
     retakeStoreScreenshot: (args: {storeId: string}, _o?: CallOptions) =>
         call<boolean>('POST', '/api/ops/retake-store-screenshot', {body: args}),
+    /** Deletes the entry with its S3 objects and CDN copies (the raw model delete is disabled). Admin or Moderator. */
+    removeFeaturedCosplay: (args: {id: string}, _o?: CallOptions) =>
+        call<boolean>('POST', '/api/ops/remove-featured-cosplay', {body: args}),
     linkFederatedAccount: (args: {password: string}, _o?: CallOptions) =>
         call<LinkResult>('POST', '/api/account/link-federated-account', {body: args}),
     claimNativeUsername: (args: {username: string}, _o?: CallOptions) =>

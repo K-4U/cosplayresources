@@ -11,6 +11,8 @@ import nl.cosplayresources.infra.constructs.CleanupJob;
 import nl.cosplayresources.infra.constructs.CleanupJob.CleanupJobProps;
 import nl.cosplayresources.infra.constructs.Data;
 import nl.cosplayresources.infra.constructs.Data.DataProps;
+import nl.cosplayresources.infra.constructs.FeaturedImages;
+import nl.cosplayresources.infra.constructs.FeaturedImages.FeaturedImagesProps;
 import nl.cosplayresources.infra.constructs.LambdaDefaults;
 import nl.cosplayresources.infra.constructs.StoreScreenshots;
 import nl.cosplayresources.infra.constructs.StoreScreenshots.StoreScreenshotsProps;
@@ -43,6 +45,10 @@ public class CosplayResourcesStack extends Stack {
     static final String TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
     static final String CHROMIUM_LAYER_ZIP = "layers/chromium-v133.0.0-layer.zip";
     static final String SEED_DIR = "seed";
+    /** Source of the one non-Quarkus function, and the layer and demo images it uses (relative to infra/). */
+    static final String RESIZE_SOURCE_DIR = "../backend/featured-resize";
+    static final String SHARP_LAYER_DIR = "layers/sharp";
+    static final String PLACEHOLDERS_DIR = "seed/featured-placeholders";
 
     public CosplayResourcesStack(Construct scope, String id, StackProps props, Settings settings) {
         super(scope, id, props);
@@ -63,11 +69,14 @@ public class CosplayResourcesStack extends Stack {
         StoreScreenshots screenshots = new StoreScreenshots(this, "Screenshots", new StoreScreenshotsProps(
                 defaults, functionsCode, data.table("Store"), assets,
                 settings.skipChromiumLayer() ? null : CHROMIUM_LAYER_ZIP));
+        new FeaturedImages(this, "FeaturedImages", new FeaturedImagesProps(settings, defaults, assets,
+                data.table("FeaturedCosplay"), RESIZE_SOURCE_DIR,
+                settings.skipSharpLayer() ? null : SHARP_LAYER_DIR, PLACEHOLDERS_DIR));
         new CleanupJob(this, "CleanupJob", new CleanupJobProps(defaults, functionsCode, auth, data.table("Profile")));
         Api api = new Api(this, "Api", new ApiProps(settings, defaults,
                 BackendCode.forModule(BACKEND_DIR, "api", settings.prebuilt()), ROUTES_FILE,
                 data, assets, auth, screenshots));
-        if (!settings.skipSeed()) new TagSeed(this, "TagSeed", new TagSeedProps(SEED_DIR, data));
+        if (!settings.skipSeed()) new TagSeed(this, "TagSeed", new TagSeedProps(SEED_DIR, data, settings.demoContent()));
         WebHosting site = new WebHosting(this, "Site", new WebHostingProps(settings, FRONTEND_DIR,
                 runtimeConfig(settings, auth, api, assets), Map.of(
                         "VITE_SENTRY_RELEASE", settings.release(),
@@ -108,6 +117,7 @@ public class CosplayResourcesStack extends Stack {
                 ? StringParameter.valueForStringParameter(this, "/turnstile/SITE_KEY")
                 : TURNSTILE_TEST_SITE_KEY);
         config.put("maintenance", settings.maintenance());
+        config.put("socialProviders", settings.socialProviders());
         return config;
     }
 

@@ -40,14 +40,28 @@ export interface MockRuntimeState {
   data: MockDataState
   flags: {
     forceSocialRedirectFailure: boolean
-    // Set to a native user's username to make the `findLinkCandidate` query mock report that
-    // user as an auto-linked (silently re-authenticated) candidate -- see useAccountLinking.ts.
-    autoLinkTargetUsername: string | null
+    // Makes the `uploadFile` mock reject, to exercise upload failure UI (featured photo form).
+    forceUploadFailure: boolean
+    // Makes the `removeFeaturedCosplay` mutation mock report failure (it then removes nothing).
+    forceFeaturedRemoveFailure: boolean
+    // Makes `FeaturedCosplay.get` and `.observeQuery` fail (admin list and edit page "could not load" states).
+    forceFeaturedLoadFailure: boolean
+    // Set to make the `findLinkCandidate` query mock report an existing account the signed-in
+    // federated user must verify against -- see useAccountLinking.ts / LinkAccountPrompt.vue.
+    linkCandidate: {maskedUsername: string; hasPassword: boolean; linkedProviders: string[]} | null
   }
+  // Every `uploadFile` call of the mock (path, size, content type), for test assertions.
+  uploads: Array<{path: string; size: number; contentType: string}>
   counters: {
     id: number
     token: number
   }
+}
+
+// Test-only initial data: set `window.__E2E_MOCK_SEED__` with `page.addInitScript` before the app loads
+// to replace whole models (e.g. `{recordsByModel: {FeaturedCosplay: [...]}}`) and/or add mock users.
+export interface MockSeed {
+  recordsByModel?: Record<string, JsonRecord[]>
 }
 
 const now = () => new Date().toISOString()
@@ -55,6 +69,8 @@ const MOCK_CURRENT_USER_STORAGE_KEY = 'e2e-mock-current-user-id'
 
 const createInitialState = (): MockRuntimeState => {
   const adminUserId = 'mock-user-admin'
+  const moderatorUserId = 'mock-user-moderator'
+  const featuredMemberUserId = 'mock-user-featured-member'
   const editorUserId = 'mock-user-editor'
   const otherUserId = 'mock-user-other'
   // No password/passwordSetAt and no matching Profile record below -- the router guard treats
@@ -69,6 +85,17 @@ const createInitialState = (): MockRuntimeState => {
       confirmed: true,
       groups: ['Admin'],
       pronouns: 'they/them',
+      passwordSetAt: now(),
+      lastSeen: now(),
+    },
+    [moderatorUserId]: {
+      userId: moderatorUserId,
+      username: 'moderator',
+      email: 'moderator@example.com',
+      password: 'Password123!',
+      confirmed: true,
+      groups: ['Moderator'],
+      pronouns: 'she/they',
       passwordSetAt: now(),
       lastSeen: now(),
     },
@@ -109,7 +136,7 @@ const createInitialState = (): MockRuntimeState => {
     ? window.localStorage.getItem(MOCK_CURRENT_USER_STORAGE_KEY)
     : null
 
-  return {
+  const initial: MockRuntimeState = {
     auth: {
       currentUserId: persistedCurrentUserId && usersById[persistedCurrentUserId] ? persistedCurrentUserId : null,
       pendingAutoSignInUserId: null,
@@ -133,6 +160,16 @@ const createInitialState = (): MockRuntimeState => {
             updatedAt: now(),
           },
           {
+            userId: moderatorUserId,
+            username: 'moderator',
+            nickname: 'Moderator',
+            pronouns: 'she/they',
+            profilePic: 'profile-pics/mock-user-moderator/default-avatar.svg',
+            owner: moderatorUserId,
+            createdAt: now(),
+            updatedAt: now(),
+          },
+          {
             userId: editorUserId,
             username: 'cosplayer',
             nickname: 'Cosplayer',
@@ -152,8 +189,28 @@ const createInitialState = (): MockRuntimeState => {
             createdAt: now(),
             updatedAt: now(),
           },
+          // Member credited on a featured photo; has an Instagram handle on the profile (no auth user).
+          {
+            userId: featuredMemberUserId,
+            username: 'sakura_cos',
+            nickname: 'Sakura',
+            profilePic: 'profile-pics/mock-user-featured-member/default-avatar.svg',
+            socialLinks: JSON.stringify({instagram: 'sakura_cos'}),
+            owner: featuredMemberUserId,
+            createdAt: now(),
+            updatedAt: now(),
+          },
         ],
         UserSettings: [
+          {
+            userId: moderatorUserId,
+            language: 'en',
+            navLayout: 'rail',
+            hasSeenPreferencesHint: true,
+            owner: moderatorUserId,
+            createdAt: now(),
+            updatedAt: now(),
+          },
           {
             userId: adminUserId,
             language: 'en',
@@ -239,17 +296,129 @@ const createInitialState = (): MockRuntimeState => {
           {id: 'map-1', materialName: 'EVA foam', tagId: 'st-fabric', createdAt: now(), updatedAt: now()},
         ],
         AuditLog: [],
+        // Stable ids: see tests/e2e/helpers/featured.ts. Four ready + active entries (member with profile
+        // Instagram, free text with handle + photographer + post link, plain-text name only, member
+        // photographer without Instagram), one ready but switched off, one processing, one failed.
+        FeaturedCosplay: [
+          {
+            id: 'featured-sakura',
+            imageVersion: 'v1',
+            imageWidth: 1600,
+            imageHeight: 1200,
+            altText: 'Sakura cosplaying Sailor Mercury on a bridge',
+            character: 'Sailor Mercury',
+            event: 'Comic Con',
+            year: 2025,
+            active: true,
+            sortOrder: 0,
+            cosplayer: {userId: featuredMemberUserId, name: 'Sakura'},
+            createdAt: '2026-01-01T10:00:00.000Z',
+            updatedAt: '2026-01-01T10:00:00.000Z',
+          },
+          {
+            id: 'featured-kai',
+            imageVersion: 'v1',
+            imageWidth: 1600,
+            imageHeight: 1200,
+            altText: 'Kai Draven cosplaying Geralt in a forest',
+            instagramPostUrl: 'https://www.instagram.com/p/AbC123/',
+            character: 'Geralt',
+            event: 'Dutch Comic Con',
+            year: 2024,
+            active: true,
+            sortOrder: 1,
+            cosplayer: {name: 'Kai Draven', instagram: 'kai.draven'},
+            photographer: {name: 'Lena Lens', instagram: 'lena.lens'},
+            createdAt: '2026-01-02T10:00:00.000Z',
+            updatedAt: '2026-01-02T10:00:00.000Z',
+          },
+          {
+            id: 'featured-mira',
+            imageVersion: 'v1',
+            imageWidth: 1600,
+            imageHeight: 1200,
+            altText: 'Mira Voss in a handmade armour set',
+            event: 'FACTS',
+            active: true,
+            sortOrder: 2,
+            cosplayer: {name: 'Mira Voss'},
+            createdAt: '2026-01-03T10:00:00.000Z',
+            updatedAt: '2026-01-03T10:00:00.000Z',
+          },
+          {
+            id: 'featured-theo',
+            imageVersion: 'v1',
+            imageWidth: 1600,
+            imageHeight: 1200,
+            altText: 'Theo Brandt as a wizard holding a staff',
+            character: 'Gandalf',
+            year: 2023,
+            active: true,
+            sortOrder: 3,
+            cosplayer: {name: 'Theo Brandt', instagram: 'theo_b'},
+            photographer: {userId: otherUserId, name: 'Maker Two'},
+            createdAt: '2026-01-04T10:00:00.000Z',
+            updatedAt: '2026-01-04T10:00:00.000Z',
+          },
+          {
+            id: 'featured-hidden',
+            imageVersion: 'v1',
+            imageWidth: 1600,
+            imageHeight: 1200,
+            altText: 'Nora Vale as a space pilot',
+            character: 'Space Pilot',
+            active: false,
+            sortOrder: 4,
+            cosplayer: {name: 'Nora Vale'},
+            createdAt: '2026-01-05T10:00:00.000Z',
+            updatedAt: '2026-01-05T10:00:00.000Z',
+          },
+          {
+            id: 'featured-processing',
+            pendingUpload: {version: 'v1', key: 'featured/originals/featured-processing/v1.jpg', state: 'processing', startedAt: now()},
+            altText: 'Ivo Marsh as a knight',
+            character: 'Knight',
+            active: false,
+            sortOrder: 5,
+            cosplayer: {name: 'Ivo Marsh'},
+            createdAt: '2026-01-06T10:00:00.000Z',
+            updatedAt: '2026-01-06T10:00:00.000Z',
+          },
+          {
+            id: 'featured-failed',
+            pendingUpload: {version: 'v1', key: 'featured/originals/featured-failed/v1.jpg', state: 'failed', reason: 'tooSmall', startedAt: now()},
+            altText: 'Pia Lund as a pirate',
+            character: 'Pirate',
+            active: false,
+            sortOrder: 6,
+            cosplayer: {name: 'Pia Lund'},
+            createdAt: '2026-01-07T10:00:00.000Z',
+            updatedAt: '2026-01-07T10:00:00.000Z',
+          },
+        ],
       },
     },
     flags: {
       forceSocialRedirectFailure: false,
-      autoLinkTargetUsername: null,
+      forceUploadFailure: false,
+      forceFeaturedRemoveFailure: false,
+      forceFeaturedLoadFailure: false,
+      linkCandidate: null,
     },
+    uploads: [],
     counters: {
       id: 1000,
       token: 1000,
     },
   }
+
+  // Test-only overrides (see MockSeed): replace whole models before the app starts.
+  const seed = typeof window !== 'undefined' ? window.__E2E_MOCK_SEED__ : undefined
+  for (const [modelName, records] of Object.entries(seed?.recordsByModel ?? {})) {
+    initial.data.recordsByModel[modelName] = clone(records)
+  }
+
+  return initial
 }
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
@@ -290,13 +459,49 @@ export const seedModelRecord = (modelName: string, record: JsonRecord) => {
   runtimeState.data.recordsByModel[modelName] = records
 }
 
+export const recordMockUpload = (upload: {path: string; size: number; contentType: string}) => {
+  runtimeState.uploads.push(upload)
+}
+
+// Stand-in for the resize Lambda (it cannot run in the mock). Like the real one it writes the record
+// directly: no observeQuery event is sent, the admin pages notice it by polling.
+const findFeatured = (id: string) => {
+  const entry = runtimeState.data.recordsByModel.FeaturedCosplay?.find((record) => record.id === id)
+  if (!entry) throw new Error(`FeaturedCosplay ${id} not found`)
+  return entry
+}
+
+const simulateFeaturedProcessed = (id: string, size: {width: number; height: number} = {width: 1600, height: 1200}) => {
+  const entry = findFeatured(id)
+  const pending = entry.pendingUpload as {version?: string} | null | undefined
+  if (!pending?.version) throw new Error(`FeaturedCosplay ${id} has no pending upload`)
+  entry.imageVersion = pending.version
+  entry.imageWidth = size.width
+  entry.imageHeight = size.height
+  delete entry.pendingUpload
+  entry.updatedAt = now()
+}
+
+const simulateFeaturedFailed = (id: string, reason: 'notAnImage' | 'tooSmall' | 'corrupt' | 'error' = 'error') => {
+  const entry = findFeatured(id)
+  const pending = entry.pendingUpload as JsonRecord | null | undefined
+  if (!pending) throw new Error(`FeaturedCosplay ${id} has no pending upload`)
+  entry.pendingUpload = {...pending, state: 'failed', reason}
+  entry.updatedAt = now()
+}
+
 declare global {
   interface Window {
+    __E2E_MOCK_SEED__?: MockSeed
     __E2E_MOCK__?: {
       reset: () => void
       getState: () => MockRuntimeState
       setFlags: (flags: Partial<MockRuntimeState['flags']>) => void
       setCurrentUser: (username: string | null) => void
+      /** Promotes the pending upload of a featured entry to its live image (what the resize Lambda does). */
+      simulateFeaturedProcessed: (id: string, size?: {width: number; height: number}) => void
+      /** Marks the pending upload of a featured entry as failed (what the resize Lambda does for bad files). */
+      simulateFeaturedFailed: (id: string, reason?: 'notAnImage' | 'tooSmall' | 'corrupt' | 'error') => void
     }
   }
 }
@@ -305,6 +510,8 @@ if (typeof window !== 'undefined') {
   window.__E2E_MOCK__ = {
     reset: () => resetMockState(),
     getState: () => clone(runtimeState),
+    simulateFeaturedProcessed,
+    simulateFeaturedFailed,
     setFlags: (flags) => {
       runtimeState.flags = {
         ...runtimeState.flags,

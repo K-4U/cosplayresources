@@ -3,29 +3,27 @@ import {confirmSignIn, signIn} from 'aws-amplify/auth'
 import {captureHandledError} from '@/plugins/sentry'
 import {useData} from '@/composables/useData'
 import {clearLocalAuthState} from '@/modules/users/composables/useSignOut'
+import {
+  consumePendingProviderLink,
+  hasPendingProviderLink,
+  setPendingProviderLink,
+} from '@/modules/users/composables/linkPendingState'
 
 const MAX_ATTEMPTS = 3
 
-// Carries the one-time token + destination account across the full-page OAuth redirect when a
-// signed-in native user proactively connects an additional social login (see
-// LinkedAccountsSection.vue). sessionStorage survives the redirect because Cognito's Hosted UI
-// lands back on the same tab/origin.
-const PENDING_CONNECT_KEY = 'pendingProviderLink'
-
-interface PendingProviderLink {
-  nativeUsername: string
-  token: string
-}
-
+// What the existing account offers as proof of ownership, as reported by findLinkCandidate.
 export interface LinkCandidate {
   maskedUsername?: string | null
+  hasPassword: boolean
+  // Registry keys (see src/config/authProviders.ts) of providers already linked to that account.
+  linkedProviders: string[]
 }
 
 // Silently signs the frontend into the destination native account after the backend has
 // already linked the federated identity to it -- AdminLinkProviderForUser only affects FUTURE
 // sign-ins, so without this the already-issued federated session would stay active and the app
 // would find no Profile for it. Uses Cognito's CUSTOM_AUTH flow with a one-time token minted by
-// link-federated-account/handler.ts (valid ~60s, single-use) instead of asking for a password
+// AccountLinkingService (backend) (valid ~60s, single-use) instead of asking for a password
 // again. Must clear the federated session first -- Amplify refuses signIn() while already
 // authenticated -- but via clearLocalAuthState() (not reallySignOut()/signOut()), since
 // signOut() detects the current session came from signInWithRedirect and unconditionally
@@ -64,35 +62,25 @@ export function useAccountLinking() {
   const linking = ref(false)
   const abandoning = ref(false)
 
-  // Returns 'candidate' when the user should be prompted for a password, 'auto-linked' when the
-  // account was already silently linked and re-authenticated, or 'none' otherwise.
-  async function findLinkCandidate(): Promise<'candidate' | 'auto-linked' | 'none'> {
+  // Returns 'candidate' when an existing account matches the verified email and the user must
+  // prove ownership (password or an already-linked provider) before anything is linked, or
+  // 'none' when this is a brand-new account. Nothing is ever linked silently.
+  async function findLinkCandidate(): Promise<'candidate' | 'none'> {
     checkingCandidate.value = true
     try {
       const {data} = await client.queries.findLinkCandidate({authMode: 'userPool'})
 
       if (data?.found) {
-        candidate.value = {maskedUsername: data.maskedUsername}
+        candidate.value = {
+          maskedUsername: data.maskedUsername,
+          hasPassword: Boolean(data.hasPassword),
+          linkedProviders: (data.linkedProviders ?? []).filter((key): key is string => typeof key === 'string'),
+        }
         checkingCandidate.value = false
         return 'candidate'
       }
 
       candidate.value = null
-
-      if (data?.autoLinked && data.nativeUsername && data.linkToken) {
-        const reauthenticated = await reauthenticateAsLinkedAccount(data.nativeUsername, data.linkToken)
-        // Leave checkingCandidate true on the auto-linked path -- the caller flips `autoLinking`
-        // to true right after this resolves, and complete-profile.vue's template treats both
-        // flags the same way (spinner). Clearing it here first would open a render tick where
-        // neither flag is true yet, mounting-then-immediately-unmounting CompleteProfileWizard's
-        // v-stepper and crashing Vuetify's dimension ResizeObserver effects mid-teardown.
-        if (reauthenticated) {
-          return 'auto-linked'
-        }
-        checkingCandidate.value = false
-        return 'none'
-      }
-
       checkingCandidate.value = false
       return 'none'
     } catch (err) {
@@ -152,7 +140,7 @@ export function useAccountLinking() {
   // a one-time token bound to the caller's own account and stashes it (plus the destination
   // username) in sessionStorage so it survives the upcoming full-page OAuth redirect. Returns
   // false if minting fails, in which case the caller should not proceed to signInWithRedirect.
-  async function beginConnectProvider(): Promise<boolean> {
+  async function beginConnectProvider(returnTo?: string): Promise<boolean> {
     try {
       const {data} = await client.mutations.beginConnectProvider({authMode: 'userPool'})
 
@@ -160,8 +148,7 @@ export function useAccountLinking() {
         return false
       }
 
-      const pending: PendingProviderLink = {nativeUsername: data.nativeUsername, token: data.token}
-      sessionStorage.setItem(PENDING_CONNECT_KEY, JSON.stringify(pending))
+      setPendingProviderLink({nativeUsername: data.nativeUsername, token: data.token, returnTo})
       return true
     } catch (err) {
       captureHandledError(err, {context: 'useAccountLinking.beginConnectProvider'})
@@ -170,29 +157,20 @@ export function useAccountLinking() {
     }
   }
 
-  function hasPendingProviderLink(): boolean {
-    return sessionStorage.getItem(PENDING_CONNECT_KEY) !== null
-  }
-
   // Step 2, run after the OAuth redirect completes (now authenticated as the brand-new
   // federated shadow user). Reads back the pending token, asks the backend to link it to the
   // original native account, then silently re-authenticates as that account so the user ends up
   // right back where they started -- just with one more identity connected. Always clears the
   // pending marker so a stale/used token can never be replayed.
-  async function completeConnectProvider(): Promise<'success' | 'invalid' | 'error' | 'none'> {
-    const raw = sessionStorage.getItem(PENDING_CONNECT_KEY)
-    sessionStorage.removeItem(PENDING_CONNECT_KEY)
+  async function completeConnectProvider(): Promise<{
+    result: 'success' | 'invalid' | 'error' | 'none'
+    returnTo: string
+  }> {
+    const pending = consumePendingProviderLink()
+    const returnTo = pending?.returnTo ?? '/preferences'
 
-    if (!raw) {
-      return 'none'
-    }
-
-    let pending: PendingProviderLink
-    try {
-      pending = JSON.parse(raw)
-    } catch (err) {
-      captureHandledError(err, {context: 'useAccountLinking.sessionStorageParse'})
-      return 'none'
+    if (!pending) {
+      return {result: 'none', returnTo}
     }
 
     try {
@@ -208,14 +186,14 @@ export function useAccountLinking() {
             console.error('[account-linking] silent re-auth after linkAdditionalProvider failed')
           }
         }
-        return 'success'
+        return {result: 'success', returnTo}
       }
 
-      return data?.reason === 'invalid_password' ? 'invalid' : 'error'
+      return {result: data?.reason === 'invalid_password' ? 'invalid' : 'error', returnTo}
     } catch (err) {
       captureHandledError(err, {context: 'useAccountLinking.linkAdditionalProvider'})
       console.error('[account-linking] linkAdditionalProvider failed', err)
-      return 'error'
+      return {result: 'error', returnTo}
     }
   }
 

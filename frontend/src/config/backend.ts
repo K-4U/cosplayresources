@@ -22,6 +22,8 @@ export type BackendConfig = {
     cdnDomain: string
     turnstileSiteKey: string
     maintenance: boolean
+    /** Keys (see config/authProviders.ts) of the social sign-in providers configured on this deployment's user pool. */
+    socialProviders: string[]
 }
 
 const env = import.meta.env
@@ -36,6 +38,9 @@ function fromEnv(): BackendConfig {
         cdnDomain: env.VITE_CDN_DOMAIN ?? '',
         turnstileSiteKey: env.VITE_TURNSTILE_SITE_KEY ?? '',
         maintenance: env.VITE_MAINTENANCE_MODE === 'true',
+        // The mock suite exercises every provider; real local dev only has what the sandbox pool offers.
+        socialProviders: (env.VITE_SOCIAL_PROVIDERS ?? (env.VITE_E2E_MOCK === 'true' ? 'google,discord' : 'google'))
+            .split(',').map((key: string) => key.trim().toLowerCase()).filter(Boolean),
     }
 }
 

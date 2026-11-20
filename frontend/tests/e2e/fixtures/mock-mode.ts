@@ -1,4 +1,5 @@
 import {test as base, expect} from '@playwright/test'
+import {routeFeaturedImages} from '../helpers/featured'
 
 type NavLayout = 'rail' | 'topnav'
 
@@ -29,6 +30,9 @@ export const test = base.extend<MockFixtures>({
       },
       {navLayout},
     )
+
+    // The home page shows seeded featured photos; their CDN host is not part of the mock.
+    await routeFeaturedImages(page)
 
     await use(page)
   },

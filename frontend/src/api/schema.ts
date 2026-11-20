@@ -14,6 +14,22 @@ type Model<T, Input> = {
     updateType: Partial<Input>
 }
 
+/** Cosplayer / photographer credit of a featured photo: a member (`userId`) or free text. */
+export type FeaturedCredit = {userId?: string | null; name?: string | null; instagram?: string | null}
+
+/** Upload awaiting (or failing) processing by the resize Lambda; removed once promoted to `imageVersion`. */
+export type FeaturedPendingUpload = {
+    version: string
+    key: string
+    state?: 'processing' | 'failed' | null
+    reason?: 'notAnImage' | 'tooSmall' | 'corrupt' | 'error' | null
+    startedAt: string
+}
+
+/** The nested JSON fields come out of OpenAPI as `unknown`; type them here like the other JSON field (socialLinks). */
+type FeaturedNested<T> = Omit<T, 'pendingUpload' | 'cosplayer' | 'photographer'>
+    & {pendingUpload?: FeaturedPendingUpload | null; cosplayer: FeaturedCredit; photographer?: FeaturedCredit | null}
+
 export type Schema = {
     Profile: Model<Omit<S['Profile'], 'socialLinks'> & {socialLinks?: any}, Omit<S['ProfileInput'], 'socialLinks'> & {socialLinks?: any}>
     UserSettings: Model<S['UserSettings'], S['UserSettingsInput']>
@@ -30,6 +46,7 @@ export type Schema = {
     StoreFavourite: Model<S['StoreFavourite'], S['StoreFavouriteInput']>
     MaterialMapping: Model<S['MaterialMapping'], S['MaterialMappingInput']>
     AuditLog: Model<S['AuditLog'], S['AuditLogInput']>
+    FeaturedCosplay: Model<FeaturedNested<S['FeaturedCosplay']>, FeaturedNested<S['FeaturedCosplayInput']>>
     /** Historic alias kept from the Amplify schema. */
     Tag: Model<S['StoreTag'], S['StoreTagInput']>
 }

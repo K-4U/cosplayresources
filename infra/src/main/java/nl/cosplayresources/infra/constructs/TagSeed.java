@@ -20,18 +20,25 @@ import software.constructs.Construct;
 
 /**
  * Writes the JSON files in {@code infra/seed/} into their tables on create and whenever a file changes, like
- * {@code amplify/custom-seed} did (parity section 7). File name = model name. Only flat string, number and boolean
- * values are written; the API treats a missing attribute as null.
+ * {@code amplify/custom-seed} did (parity section 7). File name = model name. Strings, numbers, booleans, nulls and
+ * nested objects/lists are written.
+ *
+ * <p>{@code FeaturedCosplay} is demo content (its images are deployed by {@link FeaturedImages}): it is only seeded
+ * when {@code demoContent} is set, which {@code Settings.demoContent()} limits to the dev environment.
  */
 public class TagSeed extends Construct {
     private static final int TRANSACTION_LIMIT = 100;
 
     /**
-     * @param seedDir directory with {@code <Model>.json} files
-     * @param data    the tables to write to
+     * @param seedDir     directory with {@code <Model>.json} files
+     * @param data        the tables to write to
+     * @param demoContent whether the demo-only models ({@link #DEMO_MODELS}) are seeded too
      */
-    public record TagSeedProps(String seedDir, Data data) {
+    public record TagSeedProps(String seedDir, Data data, boolean demoContent) {
     }
+
+    /** Models whose seed rows are demo content, never seeded outside the dev environment. */
+    static final java.util.Set<String> DEMO_MODELS = java.util.Set.of("FeaturedCosplay");
 
     public TagSeed(Construct scope, String id, TagSeedProps props) {
         super(scope, id);
@@ -40,6 +47,7 @@ public class TagSeed extends Construct {
         Arrays.sort(files, Comparator.comparing(File::getName));
         for (File file : files) {
             String model = file.getName().replace(".json", "");
+            if (!props.demoContent() && DEMO_MODELS.contains(model)) continue;
             TableV2 table = props.data().table(model);
             List<Object> puts = new ArrayList<>();
             int chunk = 0;
@@ -77,11 +85,27 @@ public class TagSeed extends Construct {
     private static Map<String, Object> dynamoJson(JsonNode item) {
         Map<String, Object> out = new LinkedHashMap<>();
         item.properties().forEach(field -> {
-            JsonNode value = field.getValue();
-            if (value.isTextual()) out.put(field.getKey(), Map.of("S", value.asText()));
-            else if (value.isNumber()) out.put(field.getKey(), Map.of("N", value.asText()));
-            else if (value.isBoolean()) out.put(field.getKey(), Map.of("BOOL", value.asBoolean()));
+            Map<String, Object> value = attributeValue(field.getValue());
+            if (value != null) out.put(field.getKey(), value);
         });
         return out;
+    }
+
+    /** JSON value to a DynamoDB AttributeValue: S, N, BOOL, NULL, L or M; null for anything else. */
+    private static Map<String, Object> attributeValue(JsonNode value) {
+        if (value.isTextual()) return Map.of("S", value.asText());
+        if (value.isNumber()) return Map.of("N", value.asText());
+        if (value.isBoolean()) return Map.of("BOOL", value.asBoolean());
+        if (value.isNull()) return Map.of("NULL", true);
+        if (value.isArray()) {
+            List<Object> items = new ArrayList<>();
+            value.forEach(element -> {
+                Map<String, Object> converted = attributeValue(element);
+                if (converted != null) items.add(converted);
+            });
+            return Map.of("L", items);
+        }
+        if (value.isObject()) return Map.of("M", dynamoJson(value));
+        return null;
     }
 }

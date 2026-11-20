@@ -36,7 +36,9 @@ import software.amazon.awscdk.services.cognito.UserPoolClientOptions;
 import software.amazon.awscdk.services.cognito.UserPoolDomain;
 import software.amazon.awscdk.services.cognito.UserPoolDomainOptions;
 import software.amazon.awscdk.services.cognito.UserPoolEmail;
+import software.amazon.awscdk.services.cognito.OidcAttributeRequestMethod;
 import software.amazon.awscdk.services.cognito.UserPoolIdentityProviderGoogle;
+import software.amazon.awscdk.services.cognito.UserPoolIdentityProviderOidc;
 import software.amazon.awscdk.services.cognito.UserPoolSESOptions;
 import software.amazon.awscdk.services.cognito.UserPoolTriggers;
 import software.amazon.awscdk.services.iam.Effect;
@@ -46,14 +48,18 @@ import software.amazon.awscdk.services.lambda.Code;
 import software.constructs.Construct;
 
 /**
- * Cognito (parity section 3): the user pool with its attributes, groups, Google federation, the web app client,
- * the hosted domain, and the seven trigger functions.
+ * Cognito (parity section 3): the user pool with its attributes, groups, Google federation (and, when switched on
+ * with {@code -c discord=true}, Discord as a custom OIDC provider), the web app client, the hosted domain, and the
+ * seven trigger functions.
  *
  * <p>The pool's construct id and its create-only settings (sign-in aliases, custom attributes) must never change:
  * CloudFormation would replace the pool, which deletes every user.
  */
 public class Auth extends Construct {
     public static final List<String> GROUPS = List.of("Admin", "Moderator", "User", "Cosplayer", "Photographer");
+
+    /** Identity provider name; see the registry in FederatedUsernames. */
+    public static final String DISCORD = "Discord";
 
     /**
      * @param settings      deployment settings
@@ -176,6 +182,16 @@ public class Auth extends Construct {
                         .build())
                 .build();
 
+        // Discord has no built-in Cognito provider, but publishes OIDC discovery at
+        // https://discord.com/.well-known/openid-configuration. The provider name becomes the federated username
+        // prefix (`Discord_<sub>`) and the ProviderName of AdminLinkProviderForUser: it must equal the registry
+        // entry in FederatedUsernames (backend) and frontend/src/config/authProviders.ts.
+        UserPoolIdentityProviderOidc discord = settings.discord() ? createDiscord(settings) : null;
+
+        List<UserPoolClientIdentityProvider> providers = new java.util.ArrayList<>(List.of(
+                UserPoolClientIdentityProvider.COGNITO, UserPoolClientIdentityProvider.GOOGLE));
+        if (discord != null) providers.add(UserPoolClientIdentityProvider.custom(DISCORD));
+
         UserPoolClient webClient = userPool.addClient("WebClient", UserPoolClientOptions.builder()
                 .userPoolClientName(settings.resourceName("web"))
                 .generateSecret(false)
@@ -197,17 +213,41 @@ public class Auth extends Construct {
                         .callbackUrls(Settings.APP_URLS)
                         .logoutUrls(Settings.APP_URLS)
                         .build())
-                .supportedIdentityProviders(List.of(UserPoolClientIdentityProvider.COGNITO,
-                        UserPoolClientIdentityProvider.GOOGLE))
+                .supportedIdentityProviders(providers)
                 .preventUserExistenceErrors(true)
                 .build());
         webClient.getNode().addDependency(google);
+        if (discord != null) webClient.getNode().addDependency(discord);
         return webClient;
     }
 
+    private UserPoolIdentityProviderOidc createDiscord(Settings settings) {
+        return UserPoolIdentityProviderOidc.Builder.create(this, DISCORD)
+                .userPool(userPool)
+                .name(DISCORD)
+                .clientId(secret(settings.discordSecretName(), "clientId").unsafeUnwrap())
+                // Resolved by CloudFormation at deploy time; the value never enters the template or the code.
+                .clientSecret(secret(settings.discordSecretName(), "clientSecret").unsafeUnwrap())
+                .issuerUrl("https://discord.com")
+                // openid -> id_token/userinfo, identify -> profile claims, email -> email claim.
+                .scopes(List.of("openid", "identify", "email"))
+                .attributeRequestMethod(OidcAttributeRequestMethod.GET)
+                // Discord's userinfo may omit email_verified; Cognito then marks the email unverified, so the
+                // verified-email gate of account linking simply does not offer linking.
+                .attributeMapping(AttributeMapping.builder()
+                        .email(ProviderAttribute.other("email"))
+                        .emailVerified(ProviderAttribute.other("email_verified"))
+                        .profilePicture(ProviderAttribute.other("picture"))
+                        .build())
+                .build();
+    }
+
     private static SecretValue googleSecret(Settings settings, String field) {
-        return SecretValue.secretsManager(settings.googleSecretName(),
-                SecretsManagerSecretOptions.builder().jsonField(field).build());
+        return secret(settings.googleSecretName(), field);
+    }
+
+    private static SecretValue secret(String secretName, String field) {
+        return SecretValue.secretsManager(secretName, SecretsManagerSecretOptions.builder().jsonField(field).build());
     }
 
     /** Returns the host the frontend uses for OAuth redirects. */

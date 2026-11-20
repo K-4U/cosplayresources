@@ -15,7 +15,7 @@
  *   --source-api-id <id>   AppSync API id that is part of the Amplify table names (required)
  *   --target-env <env>     CDK environment name, e.g. dev or prod (required)
  *   --region <region>      default eu-central-1
- *   --models A,B           only these models (default: all 15)
+ *   --models A,B           only these models (default: all 16)
  *   --sub-map <file.json>  {"<old sub>": "<new sub>"}; only needed when users were moved to a NEW user pool.
  *                          Rewrites owner, Profile/UserSettings.userId and AuditLog.actorId.
  *   --execute              actually write
@@ -35,7 +35,7 @@ import {BatchWriteItemCommand, DescribeTableCommand, DynamoDBClient, ScanCommand
 const MODELS = {
     Profile: 'userId', UserSettings: 'userId', StoreTag: 'id', StoreTagCategory: 'id', TipTagCategory: 'id',
     TipTag: 'id', Store: 'id', Tip: 'id', NewsItem: 'id', Comment: 'id', Vote: 'id', TipFavourite: 'id',
-    StoreFavourite: 'id', MaterialMapping: 'id', AuditLog: 'id',
+    StoreFavourite: 'id', MaterialMapping: 'id', AuditLog: 'id', FeaturedCosplay: 'id',
 }
 
 const {values: args} = parseArgs({

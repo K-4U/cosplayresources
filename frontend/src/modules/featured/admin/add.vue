@@ -1,0 +1,42 @@
+<script lang="ts" setup>
+definePage({meta: {action: 'admin', subject: 'Featured'}})
+import {useRouter} from 'vue-router'
+import {useI18n} from 'vue-i18n'
+import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
+import FeaturedForm from '@/modules/featured/components/FeaturedForm.vue'
+
+const {t} = useI18n()
+const router = useRouter()
+
+const breadcrumbs = [
+  {title: t('breadcrumbs.home'), to: '/'},
+  {title: t('admin.breadcrumb'), to: '/admin'},
+  {title: t('admin.featured.breadcrumb'), to: '/admin/featured'},
+  {title: t('featured.admin.addTitle'), disabled: true},
+]
+
+// The entry now exists and its photo is processing: continue on the edit page, which follows the status
+// live and lets the admin switch the photo on once it is ready.
+function onSaved({id}: { id: string }) {
+  void router.replace(`/admin/featured/${id}`)
+}
+</script>
+
+<template>
+  <v-container>
+    <AppBreadcrumbs :items="breadcrumbs"/>
+
+    <v-row justify="center">
+      <v-col cols="12" lg="8" md="10">
+        <v-card class="tactile-card" elevation="0">
+          <v-card-title class="pa-6 pb-2">
+            <h1 class="text-headline-medium">{{ t('featured.admin.addTitle') }}</h1>
+          </v-card-title>
+          <v-card-text class="pa-6 pt-4">
+            <FeaturedForm @saved="onSaved"/>
+          </v-card-text>
+        </v-card>
+      </v-col>
+    </v-row>
+  </v-container>
+</template>

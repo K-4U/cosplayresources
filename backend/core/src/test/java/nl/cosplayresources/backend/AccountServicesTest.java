@@ -169,6 +169,10 @@ class AccountServicesTest {
         assertEquals("Google", FederatedUsernames.parse("google_123").orElseThrow().providerName());
         assertEquals("123", FederatedUsernames.parse("Google_123").orElseThrow().providerUserId());
         assertEquals("SignInWithApple", FederatedUsernames.parse("signinwithapple_x.y").orElseThrow().providerName());
+        assertEquals("Discord", FederatedUsernames.parse("discord_9").orElseThrow().providerName());
+        assertEquals("LoginWithAmazon", FederatedUsernames.parse("loginwithamazon_9").orElseThrow().providerName());
+        assertFalse(FederatedUsernames.isNative("Discord_9"));
+        assertTrue(FederatedUsernames.isNative("discordfan"));
         assertTrue(FederatedUsernames.parse("cool_user").isEmpty());
         assertTrue(FederatedUsernames.parse("google_").isEmpty());
         assertTrue(FederatedUsernames.isNative("cool_user"));
@@ -193,20 +197,32 @@ class AccountServicesTest {
         var result = linking.findLinkCandidate(FED);
         assertTrue(result.found());
         assertEquals("al***e", result.maskedUsername());
-        assertNull(result.linkToken());
+        assertEquals(Boolean.TRUE, result.hasPassword());
+        assertEquals(List.of(), result.linkedProviders());
         assertTrue(fake.calls.isEmpty(), "nothing may be linked or deleted before the password check");
     }
 
     @Test
-    void findLinkCandidateAutoLinksPasswordlessAccount() {
+    void findLinkCandidateNeverLinksSilentlyEvenWithoutAPassword() {
+        // Used to auto-link accounts that never set a password; that let anyone with a verified social email take
+        // such an account over, so the caller must now verify through a linked provider (or password) first.
         fake.add("alice", "email", "a@example.org");
         var result = linking.findLinkCandidate(FED);
-        assertFalse(result.found());
-        assertEquals(Boolean.TRUE, result.autoLinked());
-        assertEquals("alice", result.nativeUsername());
-        assertEquals(List.of("delete:" + FED, "link:Google:12345->alice"), fake.calls);
-        assertEquals(result.linkToken(), fake.attr("alice", LinkTokens.TOKEN_ATTR));
-        assertEquals(String.valueOf(NOW.toEpochMilli() + 60_000), fake.attr("alice", LinkTokens.EXPIRY_ATTR));
+        assertTrue(result.found());
+        assertEquals(Boolean.FALSE, result.hasPassword());
+        assertEquals(List.of(), result.linkedProviders());
+        assertTrue(fake.calls.isEmpty(), "nothing may be linked or deleted");
+        assertNull(fake.attr("alice", LinkTokens.TOKEN_ATTR));
+    }
+
+    @Test
+    void findLinkCandidateListsTheRegisteredProvidersAlreadyLinked() {
+        fake.add("alice", "email", "a@example.org", "custom:passwordSetAt", "2026", "identities",
+                "[{\"userId\":\"1\",\"providerName\":\"Google\",\"providerType\":\"Google\"},"
+                        + "{\"providerName\":\"Discord\"},{\"providerName\":\"Google\"},{\"providerName\":\"Unknown\"}]");
+        assertEquals(List.of("google", "discord"), linking.findLinkCandidate(FED).linkedProviders());
+        fake.add("alice", "email", "a@example.org", "identities", "not json");
+        assertEquals(List.of(), linking.findLinkCandidate(FED).linkedProviders());
     }
 
     @Test

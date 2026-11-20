@@ -52,6 +52,11 @@
       <groupId>software.amazon.awssdk</groupId>
       <artifactId>url-connection-client</artifactId>
     </dependency>
+    <!-- CloudFront has no Quarkus extension; a plain SDK client is built in Beans (invalidations only). -->
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>cloudfront</artifactId>
+    </dependency>
 
     <dependency>
       <groupId>io.quarkus</groupId>

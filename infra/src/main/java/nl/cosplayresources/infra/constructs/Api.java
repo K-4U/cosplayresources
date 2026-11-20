@@ -28,7 +28,8 @@ import software.constructs.Construct;
  * the same Quarkus package.
  *
  * <ul>
- *   <li>{@code Api}: model CRUD, storage URLs and data-only operations. Data and bucket access, no Cognito.</li>
+ *   <li>{@code Api}: model CRUD, storage URLs and data-only operations (including the featured cleanup). Data,
+ *       bucket and CDN access, no Cognito.</li>
  *   <li>{@code Account}: {@code /api/account/*}. The only role allowed to administer Cognito users and send email;
  *       it may also write {@code profile-pics/*} (social-login avatar import).</li>
  * </ul>
@@ -62,11 +63,15 @@ public class Api extends Construct {
         Map<String, String> apiEnv = new LinkedHashMap<>(props.data().tableEnvironment());
         apiEnv.put("BUCKET_NAME", props.assets().bucketName());
         apiEnv.put("SCREENSHOT_FUNCTION", props.screenshots().functionName());
+        apiEnv.put("CDN_DISTRIBUTION_ID", props.assets().cdnDistributionId());
         JavaFunction apiFunction = new JavaFunction(this, "Api",
                 JavaFunctionProps.of(props.defaults(), props.apiCode(), null).withEnvironment(apiEnv));
         props.data().grantReadWriteData(apiFunction);
         props.assets().grantUpload(apiFunction, "*");
         props.assets().grantDelete(apiFunction);
+        // Removing a featured entry lists its objects (featured/ only) and invalidates the CDN.
+        props.assets().grantFeatured(apiFunction);
+        props.assets().grantInvalidate(apiFunction);
         props.screenshots().grantInvoke(apiFunction);
 
         JavaFunction accountFunction = new JavaFunction(this, "Account",

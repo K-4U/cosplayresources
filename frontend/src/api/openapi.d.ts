@@ -282,6 +282,42 @@ export interface paths {
         patch: operations["CommentEndpoint_update"];
         trace?: never;
     };
+    "/api/featured-cosplays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["FeaturedCosplayEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["FeaturedCosplayEndpoint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/featured-cosplays/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["FeaturedCosplayEndpoint_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["FeaturedCosplayEndpoint_update"];
+        trace?: never;
+    };
     "/api/material-mappings": {
         parameters: {
             query?: never;
@@ -367,6 +403,23 @@ export interface paths {
         put?: never;
         /** Append an audit log entry for the caller. */
         post: operations["logAuditEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ops/remove-featured-cosplay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete a featured entry with its photos and CDN copies. Admin or Moderator. */
+        post: operations["removeFeaturedCosplay"];
         delete?: never;
         options?: never;
         head?: never;
@@ -927,12 +980,54 @@ export interface components {
         DeleteResponse: {
             path?: string;
         };
+        FeaturedCosplay: {
+            id: string;
+            imageVersion: string | null;
+            /** Format: int32 */
+            imageWidth: number | null;
+            /** Format: int32 */
+            imageHeight: number | null;
+            pendingUpload: unknown;
+            altText: string;
+            instagramPostUrl: string | null;
+            character: string | null;
+            event: string | null;
+            /** Format: int32 */
+            year: number | null;
+            active: boolean;
+            /** Format: int32 */
+            sortOrder: number;
+            cosplayer: unknown;
+            photographer: unknown;
+            createdAt: string;
+            updatedAt: string;
+        };
+        FeaturedCosplayInput: {
+            id?: string | null;
+            imageVersion?: string | null;
+            /** Format: int32 */
+            imageWidth?: number | null;
+            /** Format: int32 */
+            imageHeight?: number | null;
+            pendingUpload?: unknown;
+            altText: string;
+            instagramPostUrl?: string | null;
+            character?: string | null;
+            event?: string | null;
+            /** Format: int32 */
+            year?: number | null;
+            /** @default false */
+            active: boolean;
+            /** Format: int32 */
+            sortOrder: number;
+            cosplayer: unknown;
+            photographer?: unknown;
+        };
         FindLinkCandidateResult: {
             found?: boolean;
             maskedUsername?: string;
-            autoLinked?: boolean;
-            nativeUsername?: string;
-            linkToken?: string;
+            hasPassword?: boolean;
+            linkedProviders?: string[];
         };
         LinkAdditionalProviderRequest: {
             nativeUsername?: string;
@@ -962,6 +1057,10 @@ export interface components {
         };
         ModelPageComment: {
             items: components["schemas"]["Comment"][];
+            nextToken: string | null;
+        };
+        ModelPageFeaturedCosplay: {
+            items: components["schemas"]["FeaturedCosplay"][];
             nextToken: string | null;
         };
         ModelPageMaterialMapping: {
@@ -1064,6 +1163,9 @@ export interface components {
             socialLinks?: unknown;
             profilePic?: string | null;
             owner?: string | null;
+        };
+        RemoveFeaturedRequest: {
+            id?: string;
         };
         RetakeRequest: {
             storeId?: string;
@@ -1878,6 +1980,113 @@ export interface operations {
             };
         };
     };
+    FeaturedCosplayEndpoint_list: {
+        parameters: {
+            query?: {
+                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
+                filter?: string;
+                limit?: number;
+                /** @description nextToken of the previous page */
+                nextToken?: string;
+                /** @description ASC or DESC by createdAt */
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPageFeaturedCosplay"];
+                };
+            };
+        };
+    };
+    FeaturedCosplayEndpoint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeaturedCosplayInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeaturedCosplay"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FeaturedCosplayEndpoint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeaturedCosplay"];
+                };
+            };
+        };
+    };
+    FeaturedCosplayEndpoint_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeaturedCosplayInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeaturedCosplay"];
+                };
+            };
+        };
+    };
     MaterialMappingEndpoint_list: {
         parameters: {
             query?: {
@@ -2146,6 +2355,37 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["AuditEvent"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": boolean;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeFeaturedCosplay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveFeaturedRequest"];
             };
         };
         responses: {

@@ -8,6 +8,8 @@ import nl.cosplayresources.backend.model.dto.AuditLog;
 import nl.cosplayresources.backend.model.dto.AuditLogInput;
 import nl.cosplayresources.backend.model.dto.Comment;
 import nl.cosplayresources.backend.model.dto.CommentInput;
+import nl.cosplayresources.backend.model.dto.FeaturedCosplay;
+import nl.cosplayresources.backend.model.dto.FeaturedCosplayInput;
 import nl.cosplayresources.backend.model.dto.MaterialMapping;
 import nl.cosplayresources.backend.model.dto.MaterialMappingInput;
 import nl.cosplayresources.backend.model.dto.NewsItem;
@@ -91,9 +93,15 @@ public final class Models {
             .index("entityType").index("actorId").index("entityId")
             .moderatorRead();
 
+    // Amplify: publicApiKey read, Moderator read/create/update/delete, Admin all, raw delete disabled. Removal goes
+    // through FeaturedCleanup (POST /api/ops/remove-featured-cosplay), which also purges S3 and the CDN.
+    public static final ModelDef FEATURED_COSPLAY = ModelDef.of("featured-cosplays", "id", FeaturedCosplay.class, FeaturedCosplayInput.class)
+            .publicRead().moderatorWrite().withoutDelete()
+            .defaultValue("active", false).validator(FeaturedCosplayRules::validate);
+
     public static final List<ModelDef> ALL = List.of(PROFILE, USER_SETTINGS, STORE_TAG, STORE_TAG_CATEGORY,
             TIP_TAG_CATEGORY, TIP_TAG, STORE, TIP, NEWS_ITEM, COMMENT, VOTE, TIP_FAVOURITE, STORE_FAVOURITE,
-            MATERIAL_MAPPING, AUDIT_LOG);
+            MATERIAL_MAPPING, AUDIT_LOG, FEATURED_COSPLAY);
 
     private static final Map<String, ModelDef> BY_PATH = new LinkedHashMap<>();
 

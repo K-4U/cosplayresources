@@ -41,6 +41,7 @@ class ModelRecordsTest {
         }
         assertEquals(new TreeMap<>(Map.ofEntries(
                 Map.entry("AuditLog", Set.of("actorId", "entityType", "entityId", "action")),
+                Map.entry("FeaturedCosplay", Set.of("altText", "active", "sortOrder", "cosplayer")),
                 Map.entry("MaterialMapping", Set.of("materialName")),
                 Map.entry("NewsItem", Set.of("title")),
                 Map.entry("Profile", Set.of("userId")),

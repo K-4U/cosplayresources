@@ -129,6 +129,39 @@ class ApiTest {
     }
 
     @Test
+    void featuredCosplayLifecycleAndCleanup() {
+        Map<String, Object> entry = Map.of("altText", "Photo", "sortOrder", 0, "cosplayer", Map.of("name", "Sakura"));
+        as(null, null).body(entry).post("/api/featured-cosplays").then().statusCode(401);
+        as("sub-alice", "[User]").body(entry).post("/api/featured-cosplays").then().statusCode(403);
+        String id = as("sub-mod", "[Moderator]").body(entry).post("/api/featured-cosplays").then().statusCode(201)
+                .body("active", equalTo(false)).body("cosplayer.name", equalTo("Sakura"))
+                .body("$", hasKey("pendingUpload")).extract().path("id");
+
+        as(null, null).get("/api/featured-cosplays/" + id).then().statusCode(200).body("altText", equalTo("Photo"));
+        as(null, null).queryParam("filter", "{\"active\":{\"eq\":false}}").get("/api/featured-cosplays")
+                .then().statusCode(200).body("items.id", hasItem(id));
+        as("sub-mod", "[Moderator]").body("{\"cosplayer\":{\"name\":5}}").patch("/api/featured-cosplays/" + id)
+                .then().statusCode(400);
+
+        // The raw delete is disabled for everyone; removal goes through the cleanup operation.
+        as("sub-admin", "[Admin]").delete("/api/featured-cosplays/" + id).then().statusCode(405);
+
+        TestBeans.ASSETS.objects.addAll(java.util.List.of("featured/originals/" + id + "/v1.jpg",
+                "featured/resized/480/" + id + "/v1.webp", "featured/originals/other/v1.jpg"));
+        Map<String, Object> remove = Map.of("id", id);
+        as(null, null).body(remove).post("/api/ops/remove-featured-cosplay").then().statusCode(401);
+        as("sub-alice", "[User]").body(remove).post("/api/ops/remove-featured-cosplay").then().statusCode(403);
+        as("sub-mod", "[Moderator]").body(Map.of("id", "../x")).post("/api/ops/remove-featured-cosplay")
+                .then().statusCode(400);
+        as("sub-mod", "[Moderator]").body(remove).post("/api/ops/remove-featured-cosplay").then().statusCode(200)
+                .body(equalTo("true"));
+        Assertions.assertEquals(java.util.List.of("featured/originals/other/v1.jpg"),
+                java.util.List.copyOf(TestBeans.ASSETS.objects));
+        Assertions.assertTrue(TestBeans.ASSETS.invalidations.contains("/featured/resized/480/" + id + "/*"));
+        as(null, null).get("/api/featured-cosplays/" + id).then().statusCode(404);
+    }
+
+    @Test
     void accountRoutes() {
         when(users.checkAvailability("alice", null)).thenReturn(new UserAdminService.Availability(false, true));
         as(null, null).queryParam("username", "alice").get("/api/account/check-availability").then().statusCode(200)
@@ -161,6 +194,14 @@ class ApiTest {
                 .body("headers.Content-Type", equalTo("image/png"));
         as("sub-alice", "[User]").queryParam("path", "public/tips/images/a.png").delete("/api/storage/object")
                 .then().statusCode(403);
+
+        // Featured originals: staff only. Variants are written by the resize Lambda, never through the API.
+        Map<String, Object> original = Map.of("path", "featured/originals/entry-1/v1.jpg", "contentType", "image/jpeg");
+        as("sub-alice", "[User]").body(original).post("/api/storage/upload-url").then().statusCode(403);
+        as("sub-mod", "[Moderator]").body(original).post("/api/storage/upload-url").then().statusCode(200)
+                .body("path", equalTo("featured/originals/entry-1/v1.jpg"));
+        as("sub-admin", "[Admin]").body(Map.of("path", "featured/resized/960/entry-1/v1.webp"))
+                .post("/api/storage/upload-url").then().statusCode(403);
     }
 
     @Test

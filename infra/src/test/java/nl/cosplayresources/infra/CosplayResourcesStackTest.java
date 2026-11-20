@@ -47,6 +47,7 @@ class CosplayResourcesStackTest {
     private static Synth synthApp(Map<String, String> context) {
         Map<String, Object> ctx = new HashMap<>(context);
         ctx.put("skipChromiumLayer", "true");
+        ctx.put("skipSharpLayer", "true");
         // Do not run the Maven and npm builds during tests: no stack is selected for bundling.
         ctx.put("aws:cdk:bundling-stacks", List.of());
         App app = App.Builder.create().context(ctx).build();
@@ -131,7 +132,7 @@ class CosplayResourcesStackTest {
     @Test
     void tablesHaveTheBackendModelsAndAuditIndexes() {
         Template template = synth(Map.of("env", "dev"));
-        template.resourceCountIs("AWS::DynamoDB::GlobalTable", 15);
+        template.resourceCountIs("AWS::DynamoDB::GlobalTable", 16);
         template.hasResourceProperties("AWS::DynamoDB::GlobalTable", Map.of(
                 "TableName", "cosplayresources-dev-AuditLog",
                 "GlobalSecondaryIndexes", Match.arrayWith(List.of(
@@ -223,7 +224,8 @@ class CosplayResourcesStackTest {
     @Test
     void webAppIsDeployedWithRuntimeConfigAndCacheHeaders() {
         Template template = synth(Map.of("env", "dev"));
-        template.resourceCountIs("Custom::CDKBucketDeployment", 2);
+        // Two for the web app, one for the demo images of the featured photos (dev only).
+        template.resourceCountIs("Custom::CDKBucketDeployment", 3);
         // Hashed build output: cached for a year, old chunks kept for open tabs.
         template.hasResourceProperties("Custom::CDKBucketDeployment", Map.of(
                 "SystemMetadata", Map.of("cache-control", "public, max-age=31536000, immutable"),
@@ -250,7 +252,8 @@ class CosplayResourcesStackTest {
         Set<String> keys = new TreeSet<>();
         config.fieldNames().forEachRemaining(keys::add);
         assertEquals(new TreeSet<>(Set.of("region", "userPoolId", "userPoolClientId", "cognitoDomain", "apiUrl",
-                "cdnDomain", "turnstileSiteKey", "maintenance")), keys);
+                "cdnDomain", "turnstileSiteKey", "maintenance", "socialProviders")), keys);
+        assertEquals(List.of("google"), new ObjectMapper().convertValue(config.get("socialProviders"), List.class));
         assertTrue(config.get("maintenance").asBoolean());
         assertEquals("1x00000000000000000000AA", config.get("turnstileSiteKey").asText());
     }
@@ -283,5 +286,151 @@ class CosplayResourcesStackTest {
                 assertTrue(body.toString().contains("profile-pics/*"), id);
             }
         });
+    }
+
+    @Test
+    void discordIsOffByDefaultAndOptInThroughContext() throws Exception {
+        Template off = synth(Map.of("env", "dev"));
+        off.resourceCountIs("AWS::Cognito::UserPoolIdentityProvider", 1);
+        off.hasResourceProperties("AWS::Cognito::UserPoolClient", Map.of(
+                "SupportedIdentityProviders", List.of("COGNITO", "Google")));
+
+        Synth on = synthApp(Map.of("env", "dev", "discord", "true"));
+        on.template().resourceCountIs("AWS::Cognito::UserPoolIdentityProvider", 2);
+        on.template().hasResourceProperties("AWS::Cognito::UserPoolIdentityProvider", Map.of(
+                "ProviderName", "Discord",
+                "ProviderType", "OIDC",
+                "ProviderDetails", Match.objectLike(Map.of(
+                        "oidc_issuer", "https://discord.com",
+                        "authorize_scopes", "openid identify email")),
+                "AttributeMapping", Map.of("email", "email", "email_verified", "email_verified",
+                        "picture", "picture")));
+        on.template().hasResourceProperties("AWS::Cognito::UserPoolClient", Map.of(
+                "SupportedIdentityProviders", List.of("COGNITO", "Google", "Discord")));
+        // The credentials are CloudFormation dynamic references to Secrets Manager, never literal values.
+        String template = new ObjectMapper().writeValueAsString(on.template().toJSON());
+        assertTrue(template.contains("secretsmanager:cosplayresources/dev/discord-oauth:SecretString:clientSecret"),
+                "client secret must come from Secrets Manager");
+
+        List<Path> configs;
+        try (var files = Files.walk(Path.of(on.app().getOutdir()))) {
+            configs = files.filter(path -> path.getFileName().toString().equals("config.json")).toList();
+        }
+        assertEquals(List.of("google", "discord"),
+                new ObjectMapper().convertValue(new ObjectMapper().readTree(configs.get(0).toFile())
+                        .get("socialProviders"), List.class));
+    }
+
+    @Test
+    void featuredPhotosAreNeverServedFromOriginalsAndVariantsAreCachedForAYear() {
+        Template template = synth(Map.of("env", "dev"));
+        // Edge: a CloudFront Function answers 403 for originals; variants get the immutable cache policy.
+        template.hasResourceProperties("AWS::CloudFront::Function", Map.of(
+                "FunctionCode", Match.stringLikeRegexp("statusCode: 403")));
+        assertCacheBehavior(template, Map.of(
+                "PathPattern", "featured/originals/*",
+                "FunctionAssociations", Match.arrayWith(List.of(Match.objectLike(Map.of("EventType", "viewer-request"))))));
+        assertCacheBehavior(template, Map.of("PathPattern", "featured/resized/*", "Compress", true));
+        template.hasResourceProperties("AWS::CloudFront::CachePolicy", Map.of(
+                "CachePolicyConfig", Match.objectLike(Map.of(
+                        "MinTTL", 31536000, "DefaultTTL", 31536000, "MaxTTL", 31536000))));
+        // Origin: a bucket policy Deny for CloudFront on originals, in case a request slips past the behavior.
+        Map<String, Object> deny = Map.of(
+                "Sid", "DenyCloudFrontFeaturedOriginals",
+                "Effect", "Deny",
+                "Action", "s3:GetObject",
+                "Principal", Map.of("Service", "cloudfront.amazonaws.com"));
+        template.hasResourceProperties("AWS::S3::BucketPolicy", Map.of(
+                "PolicyDocument", Match.objectLike(Map.of("Statement",
+                        Match.arrayWith(List.of(Match.objectLike(deny)))))));
+    }
+
+    private static void assertCacheBehavior(Template template, Map<String, Object> behavior) {
+        Object behaviors = Match.arrayWith(List.of(Match.objectLike(behavior)));
+        Object config = Match.objectLike(Map.of("CacheBehaviors", behaviors));
+        template.hasResourceProperties("AWS::CloudFront::Distribution", Map.of("DistributionConfig", config));
+    }
+
+    @Test
+    void resizeFunctionRunsOnUploadsToOriginalsWithLeastPrivilegeAccess() throws Exception {
+        Template template = synth(Map.of("env", "dev"));
+        // The bucket sends its events to EventBridge ...
+        template.hasResourceProperties("Custom::S3BucketNotifications", Map.of(
+                "NotificationConfiguration", Match.objectLike(Map.of("EventBridgeConfiguration", Match.anyValue()))));
+        // ... and the rule only matches "Object Created" below featured/originals/.
+        template.hasResourceProperties("AWS::Events::Rule", Map.of(
+                "EventPattern", Match.objectLike(Map.of(
+                        "source", List.of("aws.s3"),
+                        "detail-type", List.of("Object Created"),
+                        "detail", Match.objectLike(Map.of("object", Map.of("key",
+                                List.of(Map.of("prefix", "featured/originals/")))))))));
+        template.hasResourceProperties("AWS::Lambda::Function", Map.of(
+                "FunctionName", "cosplayresources-dev-FeaturedResize",
+                "Runtime", "nodejs22.x",
+                "Architectures", List.of("arm64"),
+                "Handler", "index.handler",
+                "Environment", Match.objectLike(Map.of("Variables", Match.objectLike(Map.of(
+                        "BUCKET_NAME", Match.anyValue(), "FEATURED_TABLE", Match.anyValue(),
+                        "CDN_DISTRIBUTION_ID", Match.anyValue()))))));
+
+        // Object access is limited to featured/*; listing is limited to that prefix by a condition.
+        String resizePolicy = rolePolicies(template, "FeaturedImagesResizeServiceRole");
+        assertTrue(resizePolicy.contains("s3:PutObject"), resizePolicy);
+        assertTrue(resizePolicy.contains("/featured/*"), resizePolicy);
+        assertTrue(resizePolicy.contains("s3:prefix=[featured/*]"), resizePolicy);
+        assertTrue(resizePolicy.contains("cloudfront:CreateInvalidation"), resizePolicy);
+        assertFalse(resizePolicy.contains("profile-pics") || resizePolicy.contains("screenshots"), resizePolicy);
+    }
+
+    /**
+     * Every statement of the role whose logical id starts with {@code rolePrefix}: the default policy and, when CDK
+     * split a large policy, the overflow managed policy.
+     */
+    private static String rolePolicies(Template template, String rolePrefix) {
+        StringBuilder all = new StringBuilder();
+        for (String type : List.of("AWS::IAM::Policy", "AWS::IAM::ManagedPolicy")) {
+            resources(template, type).forEach((id, body) -> {
+                if (id.startsWith(rolePrefix)) all.append(body);
+            });
+        }
+        assertFalse(all.isEmpty(), "no policy for " + rolePrefix);
+        return all.toString();
+    }
+
+    @Test
+    void apiCanPurgeFeaturedEntriesButOnlyBelowFeatured() {
+        Template template = synth(Map.of("env", "dev"));
+        template.hasResourceProperties("AWS::Lambda::Function", Map.of(
+                "FunctionName", "cosplayresources-dev-Api",
+                "Environment", Match.objectLike(Map.of("Variables", Match.objectLike(Map.of(
+                        "TABLE_FEATURED_COSPLAY", Match.anyValue(), "CDN_DISTRIBUTION_ID", Match.anyValue()))))));
+        String api = rolePolicies(template, "ApiServiceRole");
+        assertTrue(api.contains("cloudfront:CreateInvalidation"), "needs to invalidate removed variants");
+        assertTrue(api.contains("s3:prefix=[featured/*]"), "listing is limited to featured/");
+        assertFalse(api.contains("cognito-idp"));
+    }
+
+    @Test
+    void demoContentIsOnlyDeployedToDev() throws Exception {
+        for (String env : List.of("dev", "staging", "prod")) {
+            Map<String, String> context = env.equals("prod") ? Map.of("env", env, "customDomains", "false")
+                    : Map.of("env", env);
+            Synth synth = synthApp(context);
+            boolean demo = env.equals("dev");
+            // One BucketDeployment copies the placeholder images (the web app has two more).
+            synth.template().resourceCountIs("Custom::CDKBucketDeployment", demo ? 3 : 2);
+            String templates = new ObjectMapper().writeValueAsString(synth.template().toJSON());
+            // The seed rows (including the nested credit objects) are written by AwsCustomResources.
+            long seeds = resources(synth.template(), "Custom::AWS").values().stream()
+                    .filter(body -> body.toString().contains("FeaturedCosplay")).count();
+            assertEquals(demo ? 1 : 0, seeds, env);
+            if (demo) {
+                assertTrue(templates.contains("Captain Marigold"));
+                assertTrue(templates.replace("\\\"", "\"").contains("\"cosplayer\":{\"M\":{"),
+                        "nested cosplayer credit is stored as a DynamoDB map");
+            } else {
+                assertFalse(templates.contains("Captain Marigold"), env);
+            }
+        }
     }
 }

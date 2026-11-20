@@ -1,6 +1,7 @@
 import {signOut} from 'aws-amplify/auth'
 import {clearCredentials} from '@aws-amplify/core'
 import {captureHandledError} from '@/plugins/sentry'
+import {clearLinkVerification} from '@/modules/users/composables/linkPendingState'
 
 // All Amplify auth keys are prefixed with 'CognitoIdentityServiceProvider' (see
 // @aws-amplify/auth's tokenProvider/constants.ts AUTH_KEY_PREFIX), plus one legacy hosted-UI
@@ -15,6 +16,13 @@ function purgeCognitoStorage(): void {
   }
 }
 
+// Placeholder so the build works: main's committed useAuth.ts calls this, but its implementation (remembering that
+// Cognito's Hosted UI holds a session cookie, so sign-out can end it) was still uncommitted on main when this branch
+// was synced. Replace it with main's version once that is committed.
+export function markHostedUiSession(): void {
+  // Intentionally empty.
+}
+
 // A "real" sign-out that clears everything Cognito-related, even when the underlying user no
 // longer exists in Cognito (e.g. right after abandonFederatedSignup's AdminDeleteUser, or a
 // stale/orphan federated account from an earlier failed test). Amplify's signOut() normally
@@ -25,6 +33,8 @@ function purgeCognitoStorage(): void {
 // (useAuth's user/profile, CASL ability, cached Data client state, etc.) is guaranteed to reset
 // rather than relying on each of them to be individually reset in-place.
 export async function reallySignOut(): Promise<void> {
+  // A half-finished "verify through a linked provider" step must never resume for whoever signs in next.
+  clearLinkVerification()
   try {
     await signOut({global: true})
   } catch (err) {

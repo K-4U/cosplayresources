@@ -3,18 +3,25 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Repository tooling: AWS CDK CLI, Chromium layer download, Amplify data migration. The web app lives in frontend/.",
+  "description": "Repository tooling: AWS CDK CLI, Chromium and sharp layer builds, featured-resize Lambda tests, Amplify data migration. The web app lives in frontend/.",
   "scripts": {
     "preinstall": "npx only-allow npm",
-    "postinstall": "node scripts/download-chromium-layer.mjs",
+    "postinstall": "node scripts/download-chromium-layer.mjs && node scripts/build-sharp-layer.mjs",
     "download-chromium": "node scripts/download-chromium-layer.mjs",
     "migrate:data": "node scripts/migrate-data.mjs",
-    "cdk": "cd infra && cdk"
+    "cdk": "cd infra && cdk",
+    "build-sharp-layer": "node scripts/build-sharp-layer.mjs",
+    "test:lambda": "node scripts/test-lambda.mjs",
+    "generate:featured-placeholders": "node scripts/generate-featured-placeholders.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1053.0"
   },
   "devDependencies": {
-    "aws-cdk": "^2.1148.1"
+    "@aws-sdk/client-cloudfront": "3.1173.0",
+    "@aws-sdk/client-s3": "^3.1056.0",
+    "aws-cdk": "^2.1148.1",
+    "esbuild": "^0.28.1",
+    "sharp": "0.34.5"
   }
 }

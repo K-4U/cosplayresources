@@ -29,6 +29,10 @@ public class ApiException extends RuntimeException {
         return new ApiException(404, what + " not found");
     }
 
+    public static ApiException methodNotAllowed(String message) {
+        return new ApiException(405, message);
+    }
+
     public static ApiException conflict(String message) {
         return new ApiException(409, message);
     }

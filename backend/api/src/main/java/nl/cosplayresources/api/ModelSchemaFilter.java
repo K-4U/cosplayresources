@@ -30,6 +30,9 @@ public class ModelSchemaFilter implements OASFilter {
         // Create returns 201 with the model; the shared base method cannot name the record type itself.
         if (openAPI.getPaths() != null) {
             for (ModelDef def : Models.ALL) {
+                PathItem item = openAPI.getPaths().getPathItem("/api/" + def.path() + "/{id}");
+                // Models that cannot be deleted directly have no DELETE route in the contract.
+                if (def.isDeleteDisabled() && item != null) item.setDELETE(null);
                 PathItem collection = openAPI.getPaths().getPathItem("/api/" + def.path());
                 if (collection == null || collection.getPOST() == null) continue;
                 APIResponse created = collection.getPOST().getResponses().getAPIResponse("201");

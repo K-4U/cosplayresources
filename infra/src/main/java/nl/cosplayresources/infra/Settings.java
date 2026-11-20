@@ -17,10 +17,16 @@ import software.amazon.awscdk.App;
  *       the site is served on its cloudfront.net name only.</td></tr>
  *   <tr><td>{@code googleSecretName}</td><td>Secrets Manager secret with JSON keys {@code clientId} and
  *       {@code clientSecret}. Default {@code cosplayresources/<env>/google-oauth}.</td></tr>
+ *   <tr><td>{@code discord}</td><td>{@code true} adds Discord as a custom OIDC identity provider on the user pool
+ *       and offers it in the web app (open decision O6, off by default). Needs the secret below.</td></tr>
+ *   <tr><td>{@code discordSecretName}</td><td>Secrets Manager secret with JSON keys {@code clientId} and
+ *       {@code clientSecret} of the Discord application. Default {@code cosplayresources/<env>/discord-oauth}.</td></tr>
  *   <tr><td>{@code sentryDsn}, {@code release}</td><td>Backend Sentry DSN and release id (was
  *       {@code SENTRY_DSN_BACKEND}, {@code AWS_COMMIT_ID}).</td></tr>
  *   <tr><td>{@code skipChromiumLayer}</td><td>{@code true} to synthesize without the Chromium layer zip
  *       (screenshots will not work). For CI/synth checks only.</td></tr>
+ *   <tr><td>{@code skipSharpLayer}</td><td>{@code true} to synthesize without the sharp layer built by
+ *       {@code scripts/build-sharp-layer.mjs} (featured photos will not be resized). For CI/synth checks only.</td></tr>
  *   <tr><td>{@code skipSeed}</td><td>{@code true} to leave the tag tables unseeded (use when data is migrated).</td></tr>
  *   <tr><td>{@code customDomains}</td><td>prod only, default {@code true}. {@code false} deploys prod without the
  *       {@code cdn.}/{@code auth.}/site aliases, for while Amplify still holds those names.</td></tr>
@@ -34,7 +40,7 @@ import software.amazon.awscdk.App;
  */
 public record Settings(String env, String certArn, String siteCertArn, String googleSecretName, String sentryDsn,
         String release, boolean skipChromiumLayer, boolean skipSeed, boolean customDomains, boolean importUserPool,
-        boolean prebuilt, boolean maintenance) {
+        boolean prebuilt, boolean maintenance, boolean discord, String discordSecretName, boolean skipSharpLayer) {
 
     public static final String ROOT_DOMAIN = "cosplayresources.nl";
     public static final String CDN_DOMAIN = "cdn." + ROOT_DOMAIN;
@@ -67,7 +73,10 @@ public record Settings(String env, String certArn, String siteCertArn, String go
                 text(node, "sentryDsn", ""), text(node, "release", ""),
                 "true".equals(text(node, "skipChromiumLayer", "false")),
                 "true".equals(text(node, "skipSeed", "false")), customDomains, importUserPool,
-                "true".equals(text(node, "prebuilt", "false")), "true".equals(text(node, "maintenance", "false")));
+                "true".equals(text(node, "prebuilt", "false")), "true".equals(text(node, "maintenance", "false")),
+                "true".equals(text(node, "discord", "false")),
+                text(node, "discordSecretName", "cosplayresources/" + env + "/discord-oauth"),
+                "true".equals(text(node, "skipSharpLayer", "false")));
     }
 
     public boolean prod() {
@@ -77,6 +86,19 @@ public record Settings(String env, String certArn, String siteCertArn, String go
     /** Whether the prod custom domain names are attached (needs certArn). */
     public boolean useCustomDomains() {
         return prod() && customDomains && certArn != null;
+    }
+
+    /**
+     * Whether demo content is deployed: the FeaturedCosplay seed rows and their placeholder images. Only the
+     * {@code dev} environment gets it, like Amplify only seeded {@code ampx sandbox} deployments.
+     */
+    public boolean demoContent() {
+        return env.equals("dev");
+    }
+
+    /** Keys of the social sign-in providers on the user pool, as the web app's registry names them. */
+    public List<String> socialProviders() {
+        return discord ? List.of("google", "discord") : List.of("google");
     }
 
     public String appBaseUrl() {

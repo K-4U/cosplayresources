@@ -9,6 +9,8 @@ import nl.cosplayresources.backend.account.PasswordService;
 import nl.cosplayresources.backend.account.ProviderAvatarImporter;
 import nl.cosplayresources.backend.account.UserAdminService;
 import nl.cosplayresources.backend.crud.CrudService;
+import nl.cosplayresources.backend.featured.FeaturedAssets;
+import nl.cosplayresources.backend.featured.FeaturedCleanup;
 import nl.cosplayresources.backend.model.ModelDef;
 import nl.cosplayresources.backend.model.Models;
 import nl.cosplayresources.backend.ops.AuditLogger;
@@ -16,6 +18,9 @@ import nl.cosplayresources.backend.ops.UrlMetadataFetcher;
 import nl.cosplayresources.backend.store.DynamoItemStore;
 import nl.cosplayresources.backend.store.ItemStore;
 import org.eclipse.microprofile.config.ConfigProvider;
+import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.cloudfront.CloudFrontClient;
 import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.core.sync.RequestBody;
@@ -68,6 +73,26 @@ public class Beans {
     @ApplicationScoped
     UrlMetadataFetcher urlMetadataFetcher() {
         return new UrlMetadataFetcher();
+    }
+
+    /** CloudFront is a global service: its API endpoint lives in us-east-1. */
+    @Produces
+    @ApplicationScoped
+    CloudFrontClient cloudFrontClient() {
+        return CloudFrontClient.builder().region(Region.US_EAST_1).httpClient(UrlConnectionHttpClient.create())
+                .build();
+    }
+
+    @Produces
+    @ApplicationScoped
+    FeaturedAssets featuredAssets(S3Client s3, CloudFrontClient cloudFront) {
+        return new AwsFeaturedAssets(s3, cloudFront, env("BUCKET_NAME"), env("CDN_DISTRIBUTION_ID"));
+    }
+
+    @Produces
+    @ApplicationScoped
+    FeaturedCleanup featuredCleanup(ItemStore store, FeaturedAssets assets) {
+        return new FeaturedCleanup(store, table(Models.FEATURED_COSPLAY), assets);
     }
 
     @Produces

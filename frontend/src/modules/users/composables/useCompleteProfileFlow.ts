@@ -9,7 +9,11 @@ import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
-import {createUsernameSchema, getDefaultAvatarUrl, suggestUsernameFromAttributes} from '@/modules/users/constants/signup'
+import {
+  createUsernameSchema,
+  getDefaultAvatarUrl,
+  suggestUsernameFromAttributes
+} from '@/modules/users/constants/signup'
 import {reauthenticateAsLinkedAccount} from '@/modules/users/composables/useAccountLinking'
 import {useUsernameAvailability} from '@/modules/users/composables/useUsernameAvailability'
 import {useAuth} from '@/modules/users/composables/useAuth'

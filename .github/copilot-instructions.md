@@ -4,7 +4,8 @@
 
 - **Frontend**: Vue 3 (Composition API, `<script setup lang="ts">`) + Vuetify 4 + Tailwind CSS 4, in `frontend/`
 - **Backend**: Quarkus (Java 21, Maven) on AWS Lambda in `backend/` — REST API behind an API Gateway HTTP API with a
-  Cognito JWT authorizer, plus named Lambda handlers for Cognito triggers, the cleanup job and screenshots
+  Cognito JWT authorizer, plus named Lambda handlers for Cognito triggers, the cleanup job and screenshots, and one
+  Node 22 function (`backend/featured-resize`, sharp) that resizes featured photos
 - **Infrastructure**: AWS CDK in Java, in `infra/` (Cognito, DynamoDB, S3 + CloudFront, API Gateway, Lambda)
 - **Auth (frontend)**: `aws-amplify` library for Cognito sign-in flows only — data and storage use the REST client in
   `frontend/src/api/`
@@ -13,7 +14,8 @@
 - **i18n**: `vue-i18n` with locale files in `frontend/src/locales/`
 - **Permissions**: CASL (`@casl/ability`, `@casl/vue`)
 - Package manager: **npm only** (`preinstall` enforces this via `only-allow`). The app is the `frontend/` package;
-  the root `package.json` only holds tooling (CDK CLI, data migration, Chromium layer download)
+  the root `package.json` only holds tooling (CDK CLI, data migration, Chromium and sharp layer builds, esbuild for
+  the featured-resize function)
 - Build: root `pom.xml` aggregates `backend/` (Quarkus) and `infra/` (CDK); the CDK deploy builds and ships
   backend, frontend and infrastructure together
 
@@ -27,7 +29,8 @@ cd frontend && npm run build  # Type-check + build (vue-tsc -b && vite build)
 ./mvnw verify                 # Build + test backend and infra (root Maven aggregator)
 just api-types                # Regenerate frontend/src/api/openapi.d.ts from the Quarkus OpenAPI document
 just synth                    # cdk synth; also builds the backend zips and the frontend (local only)
-just check                    # Maven verify + frontend type-check
+just lambda-test              # Unit tests of the Node featured-resize function (needs root npm install)
+just check                    # Maven verify + Lambda tests + frontend type-check
 cdk deploy                    # Build + deploy infra, backend and frontend together (Don't ever run this)
 ```
 

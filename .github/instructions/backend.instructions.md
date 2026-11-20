@@ -1,5 +1,5 @@
 ---
-applyTo: "backend/**,infra/**,pom.xml,scripts/migrate-data.mjs"
+applyTo: "backend/**,infra/**,pom.xml,scripts/**"
 ---
 
 # Backend Architecture (Quarkus on Lambda + CDK Java)
@@ -12,6 +12,7 @@ applyTo: "backend/**,infra/**,pom.xml,scripts/migrate-data.mjs"
 | `backend/core`           | Plain Java (no Quarkus): model records, authorization, services, trigger logic, tests    |
 | `backend/api`            | `quarkus-amazon-lambda-http` REST API → `api/target/function.zip`                        |
 | `backend/functions`      | `quarkus-amazon-lambda` `@Named` handlers → `functions/target/function.zip`              |
+| `backend/featured-resize`| Node 22 / TypeScript: the one non-Quarkus function (featured photo resize with sharp); tests via `npm run test:lambda` |
 | `backend/api-routes.json`| Which GET routes need a token at API Gateway (read by infra, checked by a test)          |
 | `infra/`                 | AWS CDK (Java): one thin stack per environment composing L3 constructs (see below)       |
 | `scripts/migrate-data.mjs` | One-off copy from the old Amplify tables (dry run by default)                          |
@@ -28,7 +29,14 @@ applyTo: "backend/**,infra/**,pom.xml,scripts/migrate-data.mjs"
 | 7 Cognito triggers  | functions   | `preSignUp`, `postConfirmation`, … | User pool                       |
 | `CleanupUnfinishedSignups` | functions | `cleanupUnfinishedSignups`    | EventBridge, daily              |
 | `Screenshot`        | functions   | `screenshot`                       | Store table stream + async invoke |
+| `FeaturedResize`    | featured-resize (Node 22, arm64) | `index.handler`       | EventBridge: S3 "Object Created" under `featured/originals/` |
 
+- `FeaturedResize` is not Quarkus: WebP output needs libvips, which comes from the sharp layer
+  (`infra/layers/sharp`, built by `scripts/build-sharp-layer.mjs` on `npm install`). esbuild bundles
+  `backend/featured-resize/src/handler.ts` during synth (locally, Docker fallback). It validates and resizes an
+  uploaded original to `featured/resized/{480|960|1600}/{id}/{version}.webp`, promotes `pendingUpload` to
+  `imageVersion` with a conditional DynamoDB update, and removes older versions. The key layout exists three times
+  (`FeaturedKeys` in core, `featured-resize/src/featured-keys.ts`, `frontend/src/utils/featuredKeys.ts`): change all.
 - Same zip, different role: only `Account` may call `cognito-idp:Admin*` and SES. Keep Cognito work there.
   It may also write `profile-pics/*`, for the server-side social-avatar import (`ProviderAvatarImporter`: URL from the
   caller's Cognito `picture`, provider host allowlist, image types only, 5 MB cap).
@@ -48,6 +56,10 @@ applyTo: "backend/**,infra/**,pom.xml,scripts/migrate-data.mjs"
   authorization check anywhere else.
 - Non-admins can never set or change `owner` to someone else, nor create a Profile/UserSettings row for another
   `sub`.
+- `FeaturedCosplay` has no raw `DELETE` (`ModelDef.withoutDelete()`, also left out of the OpenAPI document): removal is
+  `POST /api/ops/remove-featured-cosplay` (Admin + Moderator), which purges the entry's S3 objects, invalidates the CDN
+  and deletes the row last (`FeaturedCleanup`). Its nested JSON fields (`cosplayer`, `photographer`, `pendingUpload`)
+  are shape-checked by `FeaturedCosplayRules`; `active` defaults to `false` (`ModelDef.defaultValue`).
 - **Adding a model**: write `<Model>` + `<Model>Input` records, add a `ModelDef` to `Models.ALL`, add a
   `<Model>Endpoint extends ModelEndpoint<Model, ModelInput>` in `backend/api/.../models/`, a `TableSpec` in
   `Data.TABLES` (infra) and its path to `api-routes.json` if it is not publicly readable. Then
@@ -85,13 +97,14 @@ applyTo: "backend/**,infra/**,pom.xml,scripts/migrate-data.mjs"
 |---|---|---|
 | `CosplayResourcesStack` | stack | Composes the constructs below and publishes the outputs. No resources of its own. |
 | `constructs/JavaFunction` | extends L2 `Function` | Quarkus handler, Java 21, `QUARKUS_LAMBDA_HANDLER`, Sentry/JVM env, 1-week log group, optional SnapStart, `live()` alias |
-| `constructs/Data` | L3 | 15 tables + AuditLog indexes + Store stream; `table(model)`, `tableEnvironment()`, `grantReadWriteData()` |
-| `constructs/Assets` | L3 | upload bucket + CDN; `grantUpload()`, `grantDelete()` |
-| `constructs/Auth` | L3 | user pool, groups, Google, app client, domain, 7 trigger functions; `grantUserAdministration()` |
+| `constructs/Data` | L3 | 16 tables + AuditLog indexes + Store stream; `table(model)`, `tableEnvironment()`, `grantReadWriteData()` |
+| `constructs/Assets` | L3 | upload bucket + CDN (`featured/originals/*` blocked at the edge and by a bucket policy, `featured/resized/*` cached a year), bucket events to EventBridge; `grantUpload()`, `grantDelete()`, `grantFeatured()`, `grantInvalidate()` |
+| `constructs/FeaturedImages` | L3 | resize function (Node 22 arm64 + sharp layer), EventBridge rule, `featured/*`-scoped grants; demo images in `dev` |
+| `constructs/Auth` | L3 | user pool, groups, Google (+ Discord OIDC with `-c discord=true`), app client, domain, 7 trigger functions; `grantUserAdministration()` |
 | `constructs/Api` | L3 | HTTP API, JWT authorizer, `Api` + `Account` functions, routes from `api-routes.json` |
 | `constructs/StoreScreenshots` | L3 | screenshot function, Chromium layer, Store stream; `grantInvoke()` |
 | `constructs/CleanupJob` | L3 | daily cleanup function + schedule |
-| `constructs/TagSeed` | L3 | custom resources writing `infra/seed/*.json` |
+| `constructs/TagSeed` | L3 | custom resources writing `infra/seed/*.json`; `FeaturedCosplay.json` only in `dev` |
 | `constructs/WebHosting` | L3 | site bucket + CloudFront with SPA fallback; builds `frontend/` (bundled `Asset`) and deploys it plus `config.json` with two `BucketDeployment`s |
 | `constructs/BackendCode` | factory | Lambda `Code` for a backend module, built by CDK bundling (`mvnw package -pl <module> -am`, Docker fallback) |
 | `constructs/LocalCommandBundling` | `ILocalBundling` | runs a build on this machine; CDK falls back to Docker when the tool is missing |
@@ -105,7 +118,10 @@ applyTo: "backend/**,infra/**,pom.xml,scripts/migrate-data.mjs"
 - `cdk synth`/`deploy` build the backend and frontend through bundling (cached by source hash);
   `-c prebuilt=true` deploys existing `*/target/function.zip` and `frontend/dist` instead.
 - `config.json` (written next to the app on every deploy) carries pool ids, API URL, CDN host, the Turnstile site
-  key (SSM in prod) and `maintenance` (`-c maintenance=true`).
+  key (SSM in prod), `socialProviders` (which social sign-in buttons the app shows; `discord` only with
+  `-c discord=true`) and `maintenance` (`-c maintenance=true`).
+- Social providers: the registry exists twice, `FederatedUsernames` (backend core) and
+  `frontend/src/config/authProviders.ts`; a provider's Cognito name is also its federated username prefix.
 
 ## Infrastructure rules
 
@@ -120,5 +136,6 @@ applyTo: "backend/**,infra/**,pom.xml,scripts/migrate-data.mjs"
 ## Tests
 
 - `backend/core` tests: authorization matrix, CRUD service, account linking against a fake Cognito, triggers, jobs.
+- `backend/featured-resize`: `npm run test:lambda` (node:test on esbuild-bundled TypeScript; real sharp, fake AWS).
 - `backend/api` / `backend/functions`: `@QuarkusTest` against the real HTTP / Lambda runtime with an in-memory store.
   No Docker or AWS needed (`quarkus.devservices.enabled=false`).

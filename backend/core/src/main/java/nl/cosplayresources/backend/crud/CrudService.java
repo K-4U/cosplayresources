@@ -132,9 +132,13 @@ public final class CrudService {
     public Map<String, Object> create(ModelDef def, Caller caller, Map<String, Object> input) {
         if (!AccessPolicy.canCreate(def, caller)) throw denied(caller);
         Map<String, Object> item = validated(def, input);
+        def.defaults().forEach((field, value) -> {
+            if (!item.containsKey(field)) item.put(field, value);
+        });
         for (String field : def.required()) {
             if (item.get(field) == null) throw ApiException.badRequest(field + " is required");
         }
+        def.validator().accept(item);
 
         boolean forOthers = AccessPolicy.canActForOthers(def, caller);
         String keyField = def.keyField();
@@ -171,6 +175,7 @@ public final class CrudService {
         if (!AccessPolicy.canModify(def, caller, existing)) throw ApiException.forbidden();
 
         Map<String, Object> changes = validated(def, input);
+        def.validator().accept(changes);
         Object newKey = changes.remove(def.keyField());
         if (newKey != null && !newKey.equals(key)) throw ApiException.badRequest(def.keyField() + " cannot be changed");
         if (def.hasOwnerRule() && changes.containsKey(ModelDef.OWNER)
@@ -196,6 +201,7 @@ public final class CrudService {
 
     public Map<String, Object> delete(ModelDef def, Caller caller, String key) {
         if (!caller.authenticated()) throw ApiException.unauthorized();
+        if (def.isDeleteDisabled()) throw ApiException.methodNotAllowed(def.name() + " cannot be deleted directly");
         String table = tableNames.apply(def);
         Map<String, Object> existing = store.get(table, def.keyField(), key)
                 .orElseThrow(() -> ApiException.notFound(def.name()));

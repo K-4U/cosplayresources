@@ -2,13 +2,19 @@
 // @level L1-Feature
 import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {useAccountLinking} from '@/modules/users/composables/useAccountLinking'
+import {findAuthProviderByKey} from '@/config/authProviders'
+import {useAccountLinking, type LinkCandidate} from '@/modules/users/composables/useAccountLinking'
+import {startLinkVerification, clearLinkVerification} from '@/modules/users/composables/linkPendingState'
+import {useAuth} from '@/modules/users/composables/useAuth'
+import {captureHandledError} from '@/plugins/sentry'
 import {reallySignOut} from '@/modules/users/composables/useSignOut'
 import {useToastStore} from '@/stores/toast'
 
 const props = defineProps<{
   email?: string
-  maskedUsername?: string | null
+  // What the existing account can be verified with -- password and/or already-linked providers.
+  candidate: LinkCandidate
+  // Name of the provider the user just signed in with (the one being linked), e.g. 'Discord'.
   providerName?: string
 }>()
 
@@ -25,7 +31,36 @@ const password = ref('')
 const errorMessage = ref('')
 const confirmingCancel = ref(false)
 
+const {signInWithProvider} = useAuth()
+
 const providerLabel = computed(() => props.providerName ?? 'social')
+const targetProvider = computed(() => findAuthProviderByKey(props.providerName))
+// Only providers that are linked to the existing account AND still enabled can be used to verify.
+const verifyProviders = computed(() => props.candidate.linkedProviders
+    .map(findAuthProviderByKey)
+    .filter((provider): provider is NonNullable<typeof provider> => Boolean(provider?.enabled)))
+const hasNoMethods = computed(() => !props.candidate.hasPassword && verifyProviders.value.length === 0)
+const redirectingTo = ref<string | null>(null)
+
+// Proves ownership through an already-linked provider. Cognito only holds one session, so this
+// signs the user into the existing account via that provider (replacing the temporary session);
+// complete-profile.vue then resumes by reconnecting the original provider to that account.
+async function handleVerifyWithProvider(providerKey: string) {
+  if (!targetProvider.value) return
+
+  errorMessage.value = ''
+  redirectingTo.value = providerKey
+  startLinkVerification(targetProvider.value.key)
+
+  try {
+    await signInWithProvider(providerKey, {allowWhileSignedIn: true})
+  } catch (err) {
+    clearLinkVerification()
+    redirectingTo.value = null
+    captureHandledError(err, {context: 'LinkAccountPrompt.verifyWithProvider'})
+    errorMessage.value = t('auth.linkAccount.genericError')
+  }
+}
 
 async function handleLink() {
   if (!password.value) return
@@ -74,18 +109,68 @@ async function handleAbandon(exhausted = false) {
       <p class="text-body-medium text-medium-emphasis mb-6">
         {{ t('auth.linkAccount.description', {
           email: props.email ?? '',
-          maskedUsername: props.maskedUsername ?? '',
+          maskedUsername: props.candidate.maskedUsername ?? '',
           provider: providerLabel,
         }) }}
       </p>
 
-      <v-form @submit.prevent="handleLink">
+      <v-alert
+        v-if="hasNoMethods"
+        class="mb-6"
+        type="warning"
+        variant="tonal"
+      >
+        {{ t('auth.linkAccount.noMethods') }}
+      </v-alert>
+
+      <div v-if="verifyProviders.length > 0" class="d-flex flex-column ga-3 mb-4">
+        <v-btn
+          v-for="provider in verifyProviders"
+          :key="provider.key"
+          :aria-label="t('auth.linkAccount.verifyWithProvider', {provider: provider.label})"
+          :disabled="linking || abandoning || redirectingTo !== null"
+          :loading="redirectingTo === provider.key"
+          :prepend-icon="provider.icon"
+          block
+          class="justify-start px-4"
+          variant="outlined"
+          @click="handleVerifyWithProvider(provider.key)"
+        >
+          {{ t('auth.linkAccount.verifyWithProvider', {provider: provider.label}) }}
+        </v-btn>
+      </div>
+
+      <p v-if="verifyProviders.length > 0" class="text-body-small text-medium-emphasis mb-4">
+        {{ t('auth.linkAccount.reloginHint', {provider: targetProvider?.label ?? providerLabel}) }}
+      </p>
+
+      <div
+        v-if="verifyProviders.length > 0 && props.candidate.hasPassword"
+        class="d-flex align-center mb-4"
+      >
+        <v-divider aria-hidden="true" />
+        <span class="px-4 text-body-medium text-medium-emphasis text-no-wrap">
+          {{ t('auth.linkAccount.orPassword') }}
+        </span>
+        <v-divider aria-hidden="true" />
+      </div>
+
+      <v-alert
+        v-if="errorMessage && !props.candidate.hasPassword"
+        class="mb-4"
+        type="error"
+        variant="tonal"
+      >
+        {{ errorMessage }}
+      </v-alert>
+
+      <v-form v-if="props.candidate.hasPassword" @submit.prevent="handleLink">
         <v-text-field
           v-model="password"
           :aria-describedby="errorMessage ? 'link-account-error' : undefined"
           autocomplete="current-password"
-          autofocus
-          :disabled="linking || abandoning"
+          :autofocus="verifyProviders.length === 0"
+          :disabled="linking || abandoning || redirectingTo !== null"
           :error-messages="errorMessage ? [errorMessage] : []"
           :label="t('auth.linkAccount.passwordLabel')"
           type="password"
@@ -114,6 +199,16 @@ async function handleAbandon(exhausted = false) {
           </v-btn>
         </div>
       </v-form>
+
+      <div v-else class="d-flex justify-end">
+        <v-btn
+          :disabled="linking || abandoning"
+          variant="text"
+          @click="confirmingCancel = true"
+        >
+          {{ t('auth.linkAccount.cancelButton') }}
+        </v-btn>
+      </div>
 
       <div class="text-center mt-4">
         <a class="text-body-small text-medium-emphasis" href="mailto:support@cosplayresources.nl">

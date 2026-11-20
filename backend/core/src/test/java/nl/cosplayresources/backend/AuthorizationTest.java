@@ -30,9 +30,9 @@ class AuthorizationTest {
     static final Map<String, Object> ALICES = Map.of("owner", "sub-alice");
 
     @Test
-    void registryHasAllFifteenModels() {
-        assertEquals(15, Models.ALL.size());
-        assertEquals(15, Models.ALL.stream().map(ModelDef::path).collect(Collectors.toSet()).size());
+    void registryHasAllSixteenModels() {
+        assertEquals(16, Models.ALL.size());
+        assertEquals(16, Models.ALL.stream().map(ModelDef::path).collect(Collectors.toSet()).size());
         assertEquals("TABLE_STORE_TAG_CATEGORY", Models.STORE_TAG_CATEGORY.tableEnvVar());
         assertEquals(Map.of("entityType", "byEntityType", "actorId", "byActorId", "entityId", "byEntityId"),
                 Models.AUDIT_LOG.indexes());
@@ -56,7 +56,7 @@ class AuthorizationTest {
     void publicReadModels() {
         for (ModelDef def : List.of(Models.PROFILE, Models.STORE_TAG, Models.STORE_TAG_CATEGORY, Models.TIP_TAG,
                 Models.TIP_TAG_CATEGORY, Models.STORE, Models.TIP, Models.NEWS_ITEM, Models.COMMENT, Models.VOTE,
-                Models.MATERIAL_MAPPING)) {
+                Models.MATERIAL_MAPPING, Models.FEATURED_COSPLAY)) {
             assertTrue(AccessPolicy.canReadAll(def, ANON), def.name());
         }
         for (ModelDef def : List.of(Models.USER_SETTINGS, Models.TIP_FAVOURITE, Models.STORE_FAVOURITE,
@@ -161,5 +161,14 @@ class AuthorizationTest {
         assertFalse(StorageRules.canDelete(MOD, "public/tips/images/a.png"));
         assertTrue(StorageRules.canDelete(ADMIN, "public/tips/images/a.png"));
         assertFalse(StorageRules.canDelete(ADMIN, "other/a.png"));
+
+        // Featured photos: staff upload originals; variants are written by the resize Lambda only.
+        assertTrue(StorageRules.canWrite(MOD, "featured/originals/id-1/v1.jpg"));
+        assertTrue(StorageRules.canWrite(ADMIN, "featured/originals/id-1/v1.jpg"));
+        assertFalse(StorageRules.canWrite(ALICE, "featured/originals/id-1/v1.jpg"));
+        assertFalse(StorageRules.canWrite(ANON, "featured/originals/id-1/v1.jpg"));
+        assertFalse(StorageRules.canWrite(ADMIN, "featured/resized/960/id-1/v1.webp"));
+        assertFalse(StorageRules.canWrite(MOD, "featured/resized/960/id-1/v1.webp"));
+        assertFalse(StorageRules.canDelete(ADMIN, "featured/originals/id-1/v1.jpg"));
     }
 }
