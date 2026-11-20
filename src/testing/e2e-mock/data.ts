@@ -98,11 +98,40 @@ const notifyModelObservers = (modelName: string) => {
   }
 }
 
+type RecordEvent = 'create' | 'update'
+type RecordObserver = {filter?: RecordValue; callback: (record: RecordValue) => void}
+const recordObserversByModel = new Map<string, Record<RecordEvent, Set<RecordObserver>>>()
+
+/** Mirrors the `onCreate` / `onUpdate` subscriptions of the generated models. */
+const notifyRecordObservers = (modelName: string, event: RecordEvent, record: RecordValue) => {
+  for (const observer of recordObserversByModel.get(modelName)?.[event] ?? []) {
+    if (applyFilter(record, observer.filter)) observer.callback(clone(record))
+  }
+}
+
+const subscribeToRecords = (modelName: string, event: RecordEvent, options: {filter?: RecordValue} = {}) => ({
+  subscribe(observer: {next?: (record: RecordValue) => void; error?: (error: unknown) => void}) {
+    if (!recordObserversByModel.has(modelName)) {
+      recordObserversByModel.set(modelName, {create: new Set(), update: new Set()})
+    }
+    const entry: RecordObserver = {filter: options.filter, callback: observer.next ?? (() => {})}
+    recordObserversByModel.get(modelName)![event].add(entry)
+    return {
+      unsubscribe() {
+        recordObserversByModel.get(modelName)?.[event].delete(entry)
+      },
+    }
+  },
+})
+
 const createModelApi = (modelName: string) => {
   const identifierField = getIdentifierField(modelName)
 
   return {
     async list(options: {filter?: RecordValue; limit?: number; nextToken?: string; sortDirection?: 'ASC' | 'DESC'} = {}) {
+      if (modelName === 'FeaturedCosplay' && getMockState().flags.forceFeaturedLoadFailure) {
+        return {data: [], nextToken: null, errors: [{message: 'Mock: forced FeaturedCosplay load failure'}]}
+      }
       const source = getModelRecords(modelName)
       const filtered = source.filter((record) => applyFilter(record, options.filter))
       const sorted = sortRecords(filtered, options.sortDirection)
@@ -113,6 +142,9 @@ const createModelApi = (modelName: string) => {
       }
     },
     async get(identifier: RecordValue) {
+      if (modelName === 'FeaturedCosplay' && getMockState().flags.forceFeaturedLoadFailure) {
+        return {data: null, errors: [{message: 'Mock: forced FeaturedCosplay load failure'}]}
+      }
       const source = getModelRecords(modelName)
       const key = identifier?.[identifierField]
       const found = source.find((record) => record[identifierField] === key) ?? null
@@ -137,6 +169,7 @@ const createModelApi = (modelName: string) => {
 
       source.push(record)
       notifyModelObservers(modelName)
+      notifyRecordObservers(modelName, 'create', record)
       return {data: clone(record)}
     },
     async update(input: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
@@ -153,7 +186,14 @@ const createModelApi = (modelName: string) => {
         updatedAt: new Date().toISOString(),
       }
       notifyModelObservers(modelName)
+      notifyRecordObservers(modelName, 'update', source[idx]!)
       return {data: clone(source[idx])}
+    },
+    onCreate(options: {filter?: RecordValue} = {}) {
+      return subscribeToRecords(modelName, 'create', options)
+    },
+    onUpdate(options: {filter?: RecordValue} = {}) {
+      return subscribeToRecords(modelName, 'update', options)
     },
     async delete(identifier: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
       const source = getModelRecords(modelName)
@@ -169,7 +209,11 @@ const createModelApi = (modelName: string) => {
     },
     observeQuery(options: {filter?: RecordValue} = {}) {
       return {
-        subscribe(observer: {next?: ObserverHandler} | ObserverHandler) {
+        subscribe(observer: {next?: ObserverHandler; error?: (error: unknown) => void} | ObserverHandler) {
+          if (modelName === 'FeaturedCosplay' && getMockState().flags.forceFeaturedLoadFailure) {
+            if (typeof observer !== 'function') observer.error?.(new Error('Mock: forced FeaturedCosplay load failure'))
+            return {unsubscribe() {}}
+          }
           const callback: ObserverHandler = typeof observer === 'function'
             ? observer
             : observer.next ?? (() => {
@@ -332,6 +376,16 @@ const defaultMutations = {
     return {data: {success: true}}
   },
   async retakeStoreScreenshot(): Promise<GraphQLResult<boolean>> {
+    return {data: true}
+  },
+  // Stands in for the cleanup Lambda: removes the row (the real one also deletes S3 objects and CDN copies).
+  async removeFeaturedCosplay(input: {id: string}): Promise<GraphQLResult<boolean>> {
+    if (getMockState().flags.forceFeaturedRemoveFailure) return {data: false}
+    const source = getModelRecords('FeaturedCosplay')
+    const idx = source.findIndex((record) => record.id === input.id)
+    if (idx === -1) return {data: false}
+    source.splice(idx, 1)
+    notifyModelObservers('FeaturedCosplay')
     return {data: true}
   },
 }

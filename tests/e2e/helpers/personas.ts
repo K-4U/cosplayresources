@@ -1,11 +1,12 @@
 import {expect, type Page} from '@playwright/test'
 
-export type Persona = 'guest' | 'user' | 'user2' | 'admin'
+export type Persona = 'guest' | 'user' | 'user2' | 'admin' | 'moderator'
 
 const CREDENTIALS: Record<Exclude<Persona, 'guest'>, {username: string; password: string}> = {
   user: {username: 'cosplayer', password: 'Password123!'},
   user2: {username: 'maker2', password: 'Password123!'},
   admin: {username: 'admin', password: 'Password123!'},
+  moderator: {username: 'moderator', password: 'Password123!'},
 }
 
 export async function signInAsPersona(page: Page, persona: Persona) {
