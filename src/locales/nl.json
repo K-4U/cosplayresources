@@ -8,6 +8,7 @@
     "news": "Nieuws",
     "stores": "Winkels",
     "tips": "Tips & Trucs",
+    "featured": "Uitgelicht",
     "users": "Gebruikers & Beveiliging",
     "profile": "Profiel",
     "admin": "Admin",
@@ -56,6 +57,7 @@
     "heroTitle": "Verbeter Je",
     "heroHighlight": "Cosplay",
     "heroSubtitle": "Jouw centrale hub voor tools, materialen en community-wijsheid. Vind alles wat je nodig hebt voor je volgende meesterwerk.",
+    "primaryActions": "Hoofdacties",
     "modulesKicker": "Wat je hier vindt",
     "modulesTitle": "Ontdek de hub",
     "exploreStores": "Winkels Ontdekken",
@@ -342,6 +344,215 @@
     "saveSuccess": "Nieuwsbericht opgeslagen!",
     "saveFailed": "Nieuwsbericht opslaan mislukt",
     "validationRequired": "Vul a.u.b. de titel en inhoud in."
+  },
+  "featured": {
+    "region": "Uitgelichte cosplayfoto's",
+    "loading": "Uitgelichte foto's laden",
+    "slide": "{current} van {total}",
+    "controls": {
+      "pause": "Diavoorstelling pauzeren",
+      "play": "Diavoorstelling afspelen"
+    },
+    "caption": {
+      "cosplayer": "Cosplayer",
+      "photographer": "Fotograaf",
+      "eventYear": "{event}, {year}"
+    },
+    "links": {
+      "cosplayResources": "{name} op Cosplay Resources",
+      "instagram": "{name} op Instagram (opent in nieuw tabblad)",
+      "photoOnInstagram": "Bekijk deze foto op Instagram (opent in nieuw tabblad)"
+    },
+    "admin": {
+      "addPhoto": "Uitgelichte foto toevoegen",
+      "addTitle": "Uitgelichte foto toevoegen",
+      "editTitle": "Uitgelichte foto bewerken",
+      "untitled": "Foto zonder titel",
+      "help": "De volgorde bepaalt de reeks; de carrousel begint bij een willekeurige foto.",
+      "loadFailed": "De uitgelichte foto's konden niet worden geladen. Probeer het later opnieuw.",
+      "notFound": {
+        "title": "Uitgelichte foto niet gevonden",
+        "text": "Deze foto bestaat niet (meer). Mogelijk is hij verwijderd."
+      },
+      "list": {
+        "onHomeTitle": "Op de homepage ({count} van {max})",
+        "notShownTitle": "Niet getoond ({count})",
+        "onHomeEmpty": "Er staat nog niets op de homepage. Zet een foto aan om hem te tonen.",
+        "notShownEmpty": "Alle foto's staan op de homepage.",
+        "credits": "Cosplayer: {cosplayer} · Foto: {photographer}",
+        "creditsCosplayerOnly": "Cosplayer: {cosplayer}",
+        "thumbnailMissing": "Nog geen foto"
+      },
+      "visibility": {
+        "shown": "Getoond, positie {position} van {total}",
+        "switchedOff": "Verborgen: uitgezet",
+        "processing": "Verborgen: foto wordt nog verwerkt",
+        "processingTooLong": "Verwerken duurt langer dan verwacht",
+        "failed": "Verborgen: verwerken mislukt: {reason}",
+        "noPhoto": "Verborgen: nog geen foto",
+        "replacing": "Getoond met de huidige foto; de nieuwe foto wordt nog verwerkt",
+        "capReached": "De homepage toont maximaal {max} foto's. Zet eerst een andere foto uit."
+      },
+      "status": {
+        "uploading": "Uploaden",
+        "processing": "Verwerken",
+        "ready": "Klaar",
+        "replacing": "Vervangen",
+        "processingTooLong": "Duurt langer dan verwacht",
+        "failed": "Mislukt"
+      },
+      "reasons": {
+        "notAnImage": "dit bestand is geen ondersteunde afbeelding",
+        "tooSmall": "de foto is te klein",
+        "corrupt": "het bestand is beschadigd en kon niet worden gelezen",
+        "error": "er is een onverwachte fout opgetreden"
+      },
+      "switch": {
+        "label": "'{name}' tonen op homepage",
+        "disabledHint": "Kan niet worden getoond: {reason}"
+      },
+      "reorder": {
+        "moveUp": "{name} omhoog verplaatsen",
+        "moveDown": "{name} omlaag verplaatsen",
+        "dragHandle": "Sleep om {name} te herordenen",
+        "moved": "Verplaatst naar positie {position} van {total}"
+      },
+      "actions": {
+        "edit": "{name} bewerken",
+        "delete": "{name} verwijderen",
+        "save": "Opslaan",
+        "saving": "Opslaan...",
+        "retry": "Upload opnieuw proberen",
+        "tryAgain": "Opnieuw proberen",
+        "backToList": "Terug naar de lijst",
+        "replacePhoto": "Foto vervangen",
+        "deactivateInstead": "In plaats daarvan uitzetten"
+      },
+      "announce": {
+        "ready": "{name}: foto is klaar",
+        "failed": "{name}: verwerken mislukt, {reason}"
+      },
+      "form": {
+        "photoSection": "Foto",
+        "detailsSection": "Details",
+        "requiredSuffix": "(verplicht)",
+        "creditsSection": "Vermeldingen",
+        "visibilitySection": "Zichtbaarheid",
+        "photo": {
+          "label": "Foto",
+          "hint": "JPEG, PNG of WebP, maximaal 15 MB en minstens 1200 px breed.",
+          "privacy": "Metadata van de foto, inclusief locatie als die aanwezig is, blijft bewaard in openbare kopieën.",
+          "replaceHint": "De huidige foto blijft op de homepage staan tot de nieuwe klaar is.",
+          "currentPhoto": "Huidige foto",
+          "previewAlt": "Voorbeeld van de gekozen foto",
+          "required": "Kies een foto.",
+          "errors": {
+            "type": "Dit bestandstype wordt niet ondersteund. Gebruik een JPEG-, PNG- of WebP-afbeelding.",
+            "size": "Dit bestand is te groot. De maximale grootte is 15 MB.",
+            "width": "Deze foto is te klein. Hij moet minstens 1200 px breed zijn.",
+            "unreadable": "Dit bestand kon niet als afbeelding worden gelezen."
+          }
+        },
+        "altText": {
+          "label": "Beschrijving van de foto (alt-tekst)",
+          "hint": "Beschrijf wat er te zien is voor mensen die de foto niet kunnen zien: het personage, de pose en de omgeving. Laat zinnen als 'foto van' weg.",
+          "required": "Beschrijf de foto."
+        },
+        "character": {
+          "label": "Personage",
+          "hint": "Optioneel. Het personage dat gecosplayd wordt."
+        },
+        "event": {
+          "label": "Evenement",
+          "hint": "Optioneel. Waar de foto is genomen."
+        },
+        "year": {
+          "label": "Jaar",
+          "hint": "Optioneel. Het jaar waarin de foto is genomen.",
+          "invalid": "Vul een geldig jaar in, bijvoorbeeld 2026."
+        },
+        "instagramPostUrl": {
+          "label": "Foto op Instagram",
+          "hint": "Optioneel. Link naar de post van deze foto, bijvoorbeeld https://www.instagram.com/p/AbC123/",
+          "invalid": "Vul een Instagram-postlink in zoals https://www.instagram.com/p/AbC123/ (posts, reels of tv)."
+        },
+        "active": {
+          "label": "Tonen op homepage",
+          "hint": "Alleen foto's die klaar zijn met verwerken kunnen worden getoond."
+        },
+        "credit": {
+          "optional": "optioneel",
+          "mode": {
+            "label": "Is deze persoon lid?",
+            "member": "Lid",
+            "notMember": "Geen lid"
+          },
+          "member": {
+            "label": "Leden zoeken",
+            "hint": "Typ minstens 2 tekens om op naam of gebruikersnaam te zoeken.",
+            "empty": "Geen leden gevonden",
+            "found": "{count} lid gevonden | {count} leden gevonden",
+            "required": "Kies een lid, of schakel over naar Geen lid.",
+            "selected": "{name} ({username})",
+            "preview": "Getoond als {name}",
+            "noInstagram": "Geen Instagram gekoppeld"
+          },
+          "name": {
+            "label": "Naam",
+            "required": "Vul een naam in."
+          },
+          "instagram": {
+            "label": "Instagram-gebruikersnaam",
+            "hint": "Alleen de gebruikersnaam, bijvoorbeeld cosplay_resources",
+            "overrideHint": "Optioneel. Laat leeg om de Instagram-gebruikersnaam uit het profiel te gebruiken.",
+            "fromProfile": "Uit profiel: instagram.com/{handle}",
+            "display": "instagram.com/{handle}",
+            "invalid": "Vul een geldige Instagram-gebruikersnaam in: letters, cijfers, punten en underscores, maximaal 30 tekens."
+          },
+          "remove": "Fotograaf verwijderen"
+        },
+        "stages": {
+          "uploading": "Uploaden... {percent}%",
+          "processing": "De foto wordt verwerkt. Je kunt deze pagina verlaten; het gaat gewoon door.",
+          "ready": "Klaar",
+          "readyNext": "Klaar. Zet hem aan om hem op de homepage te tonen."
+        },
+        "uploadFailed": "De upload is mislukt. Je wijzigingen blijven bewaard, je kunt het opnieuw proberen.",
+        "processingFailed": "De foto kon niet worden verwerkt: {reason}. Vervang de foto om het opnieuw te proberen.",
+        "errorSummary": "Los deze fout op voordat je opslaat | Los deze {count} fouten op voordat je opslaat"
+      },
+      "unsaved": {
+        "title": "Niet-opgeslagen wijzigingen weggooien?",
+        "text": "Je hebt wijzigingen die nog niet zijn opgeslagen. Als je nu weggaat, gaan ze verloren.",
+        "uploadText": "De foto wordt nog geüpload. Als je nu weggaat, gaat de upload verloren.",
+        "stay": "Verder bewerken",
+        "leave": "Wijzigingen weggooien"
+      },
+      "delete": {
+        "title": "Deze uitgelichte foto verwijderen?",
+        "text": "Hiermee worden de fotobestanden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
+        "onHome": "Deze foto staat momenteel op de homepage.",
+        "confirm": "Definitief verwijderen",
+        "failed": "Deze foto kon niet worden verwijderd. Er is niets verwijderd, probeer het opnieuw."
+      },
+      "empty": {
+        "title": "Nog geen uitgelichte foto's",
+        "text": "Voeg cosplayfoto's toe om ze op de homepage te tonen.",
+        "action": "Voeg de eerste uitgelichte foto toe"
+      },
+      "toasts": {
+        "created": "Uitgelichte foto toegevoegd",
+        "saved": "Uitgelichte foto opgeslagen",
+        "saveFailed": "Uitgelichte foto opslaan mislukt",
+        "deleted": "Uitgelichte foto verwijderd",
+        "deleteFailed": "Uitgelichte foto verwijderen mislukt",
+        "reordered": "Volgorde bijgewerkt",
+        "reorderFailed": "Volgorde bijwerken mislukt. De vorige volgorde is hersteld.",
+        "visibilityChanged": "Zichtbaarheid bijgewerkt",
+        "visibilityFailed": "Zichtbaarheid wijzigen mislukt",
+        "uploadFailed": "Foto uploaden mislukt"
+      }
+    }
   },
   "profile": {
     "title": "Mijn Profiel",
@@ -744,9 +955,22 @@
       "description": "Schrijf en beheer nieuwsberichten voor de community.",
       "breadcrumb": "Nieuwsbeheer"
     },
+    "featured": {
+      "title": "Uitgelichte cosplay",
+      "description": "Kies welke cosplayfoto's op de homepage verschijnen.",
+      "breadcrumb": "Uitgelichte cosplay"
+    },
     "audit": {
       "title": "Audit-logboek",
-      "description": "Bekijk audit-logboekitems voor admin- en moderatiewijzigingen."
+      "description": "Bekijk audit-logboekitems voor admin- en moderatiewijzigingen.",
+      "entityTypes": {
+        "Store": "Winkel",
+        "Comment": "Reactie",
+        "Tip": "Tip",
+        "Profile": "Profiel",
+        "UserGroup": "Gebruikersgroep",
+        "FeaturedCosplay": "Uitgelichte cosplay"
+      }
     },
     "permissions": {
       "title": "Rechten",

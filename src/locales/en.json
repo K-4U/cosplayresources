@@ -8,6 +8,7 @@
     "news": "News",
     "stores": "Stores",
     "tips": "Tips & Tricks",
+    "featured": "Featured",
     "users": "Users & Security",
     "profile": "Profile",
     "admin": "Admin",
@@ -57,6 +58,7 @@
     "heroTitle": "Elevate Your",
     "heroHighlight": "Cosplay",
     "heroSubtitle": "Your centralised hub for tools, materials, and community wisdom. Find everything you need for your next masterpiece.",
+    "primaryActions": "Primary actions",
     "modulesKicker": "What's here",
     "modulesTitle": "Explore the hub",
     "exploreStores": "Explore Stores",
@@ -345,6 +347,215 @@
     "saveSuccess": "News item saved!",
     "saveFailed": "Failed to save news item",
     "validationRequired": "Please fill in title and content."
+  },
+  "featured": {
+    "region": "Featured cosplay photos",
+    "loading": "Loading featured photos",
+    "slide": "{current} of {total}",
+    "controls": {
+      "pause": "Pause slideshow",
+      "play": "Play slideshow"
+    },
+    "caption": {
+      "cosplayer": "Cosplayer",
+      "photographer": "Photographer",
+      "eventYear": "{event}, {year}"
+    },
+    "links": {
+      "cosplayResources": "{name} on Cosplay Resources",
+      "instagram": "{name} on Instagram (opens in new tab)",
+      "photoOnInstagram": "View this photo on Instagram (opens in new tab)"
+    },
+    "admin": {
+      "addPhoto": "Add featured photo",
+      "addTitle": "Add featured photo",
+      "editTitle": "Edit featured photo",
+      "untitled": "Untitled photo",
+      "help": "Order sets the sequence; the carousel starts on a random photo.",
+      "loadFailed": "Could not load the featured photos. Try again later.",
+      "notFound": {
+        "title": "Featured photo not found",
+        "text": "This photo does not exist (any more). It may have been deleted."
+      },
+      "list": {
+        "onHomeTitle": "On the home page ({count} of {max})",
+        "notShownTitle": "Not shown ({count})",
+        "onHomeEmpty": "Nothing is on the home page yet. Switch a photo on to show it.",
+        "notShownEmpty": "All photos are on the home page.",
+        "credits": "Cosplayer: {cosplayer} · Photo: {photographer}",
+        "creditsCosplayerOnly": "Cosplayer: {cosplayer}",
+        "thumbnailMissing": "No photo yet"
+      },
+      "visibility": {
+        "shown": "Shown, position {position} of {total}",
+        "switchedOff": "Hidden: switched off",
+        "processing": "Hidden: photo still processing",
+        "processingTooLong": "Processing is taking longer than expected",
+        "failed": "Hidden: processing failed: {reason}",
+        "noPhoto": "Hidden: no photo yet",
+        "replacing": "Shown with the current photo; the new photo is still processing",
+        "capReached": "The home page shows at most {max} photos. Switch another one off first."
+      },
+      "status": {
+        "uploading": "Uploading",
+        "processing": "Processing",
+        "ready": "Ready",
+        "replacing": "Replacing",
+        "processingTooLong": "Taking longer than expected",
+        "failed": "Failed"
+      },
+      "reasons": {
+        "notAnImage": "this file is not a supported image",
+        "tooSmall": "the photo is too small",
+        "corrupt": "the file is damaged and could not be read",
+        "error": "an unexpected error occurred"
+      },
+      "switch": {
+        "label": "Show '{name}' on home page",
+        "disabledHint": "Cannot be shown: {reason}"
+      },
+      "reorder": {
+        "moveUp": "Move {name} up",
+        "moveDown": "Move {name} down",
+        "dragHandle": "Drag to reorder {name}",
+        "moved": "Moved to position {position} of {total}"
+      },
+      "actions": {
+        "edit": "Edit {name}",
+        "delete": "Delete {name}",
+        "save": "Save",
+        "saving": "Saving...",
+        "retry": "Retry upload",
+        "tryAgain": "Try again",
+        "backToList": "Back to list",
+        "replacePhoto": "Replace photo",
+        "deactivateInstead": "Deactivate instead"
+      },
+      "announce": {
+        "ready": "{name}: photo is ready",
+        "failed": "{name}: processing failed, {reason}"
+      },
+      "form": {
+        "photoSection": "Photo",
+        "detailsSection": "Details",
+        "requiredSuffix": "(required)",
+        "creditsSection": "Credits",
+        "visibilitySection": "Visibility",
+        "photo": {
+          "label": "Photo",
+          "hint": "JPEG, PNG or WebP, up to 15 MB and at least 1200 px wide.",
+          "privacy": "Photo metadata, including location if present, is kept in public copies.",
+          "replaceHint": "The current photo stays on the home page until the new one is ready.",
+          "currentPhoto": "Current photo",
+          "previewAlt": "Preview of the selected photo",
+          "required": "Choose a photo.",
+          "errors": {
+            "type": "This file type is not supported. Use a JPEG, PNG or WebP image.",
+            "size": "This file is too large. The maximum size is 15 MB.",
+            "width": "This photo is too small. It must be at least 1200 px wide.",
+            "unreadable": "This file could not be read as an image."
+          }
+        },
+        "altText": {
+          "label": "Photo description (alt text)",
+          "hint": "Describe what is visible for people who cannot see the photo: the character, pose and setting. Skip phrases like 'photo of'.",
+          "required": "Describe the photo."
+        },
+        "character": {
+          "label": "Character",
+          "hint": "Optional. The character being cosplayed."
+        },
+        "event": {
+          "label": "Event",
+          "hint": "Optional. Where the photo was taken."
+        },
+        "year": {
+          "label": "Year",
+          "hint": "Optional. The year the photo was taken.",
+          "invalid": "Enter a valid year, for example 2026."
+        },
+        "instagramPostUrl": {
+          "label": "Photo on Instagram",
+          "hint": "Optional. Link to this photo's post, for example https://www.instagram.com/p/AbC123/",
+          "invalid": "Enter an Instagram post link like https://www.instagram.com/p/AbC123/ (posts, reels or tv)."
+        },
+        "active": {
+          "label": "Show on home page",
+          "hint": "Only photos that have finished processing can be shown."
+        },
+        "credit": {
+          "optional": "optional",
+          "mode": {
+            "label": "Is this person a member?",
+            "member": "Member",
+            "notMember": "Not a member"
+          },
+          "member": {
+            "label": "Search members",
+            "hint": "Type at least 2 characters to search by name or username.",
+            "empty": "No members found",
+            "found": "{count} member found | {count} members found",
+            "required": "Choose a member, or switch to Not a member.",
+            "selected": "{name} ({username})",
+            "preview": "Shown as {name}",
+            "noInstagram": "No Instagram linked"
+          },
+          "name": {
+            "label": "Name",
+            "required": "Enter a name."
+          },
+          "instagram": {
+            "label": "Instagram handle",
+            "hint": "Just the handle, for example cosplay_resources",
+            "overrideHint": "Optional. Leave empty to use the Instagram handle from their profile.",
+            "fromProfile": "From profile: instagram.com/{handle}",
+            "display": "instagram.com/{handle}",
+            "invalid": "Enter a valid Instagram handle: letters, numbers, periods and underscores, up to 30 characters."
+          },
+          "remove": "Remove photographer"
+        },
+        "stages": {
+          "uploading": "Uploading... {percent}%",
+          "processing": "Processing the photo. You can leave this page; it keeps going.",
+          "ready": "Ready",
+          "readyNext": "Ready. Switch it on to show it on the home page."
+        },
+        "uploadFailed": "The upload failed. Your changes are kept, so you can try again.",
+        "processingFailed": "The photo could not be processed: {reason}. Replace the photo to try again.",
+        "errorSummary": "Fix this error before saving | Fix these {count} errors before saving"
+      },
+      "unsaved": {
+        "title": "Discard unsaved changes?",
+        "text": "You have changes that are not saved yet. If you leave now, they are lost.",
+        "uploadText": "The photo is still uploading. If you leave now, the upload is lost.",
+        "stay": "Keep editing",
+        "leave": "Discard changes"
+      },
+      "delete": {
+        "title": "Delete this featured photo?",
+        "text": "This removes the photo files permanently and cannot be undone.",
+        "onHome": "This photo is currently shown on the home page.",
+        "confirm": "Delete permanently",
+        "failed": "Could not delete this photo. Nothing was removed, please try again."
+      },
+      "empty": {
+        "title": "No featured photos yet",
+        "text": "Add cosplay photos to show them on the home page.",
+        "action": "Add the first featured photo"
+      },
+      "toasts": {
+        "created": "Featured photo added",
+        "saved": "Featured photo saved",
+        "saveFailed": "Could not save the featured photo",
+        "deleted": "Featured photo deleted",
+        "deleteFailed": "Could not delete the featured photo",
+        "reordered": "Order updated",
+        "reorderFailed": "Could not update the order. The previous order was restored.",
+        "visibilityChanged": "Visibility updated",
+        "visibilityFailed": "Could not change visibility",
+        "uploadFailed": "Photo upload failed"
+      }
+    }
   },
   "profile": {
     "title": "My Profile",
@@ -751,6 +962,11 @@
       "description": "Write and manage news posts for the community.",
       "breadcrumb": "News Management"
     },
+    "featured": {
+      "title": "Featured Cosplay",
+      "description": "Choose which cosplay photos appear on the home page.",
+      "breadcrumb": "Featured Cosplay"
+    },
     "audit": {
       "title": "Audit Log",
       "description": "Review audit trail entries for admin and moderation changes.",
@@ -774,7 +990,8 @@
         "Comment": "Comment",
         "Tip": "Tip",
         "Profile": "Profile",
-        "UserGroup": "User group"
+        "UserGroup": "User group",
+        "FeaturedCosplay": "Featured cosplay"
       },
       "actions": {
         "create": "Create",
