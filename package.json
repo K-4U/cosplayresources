@@ -10,8 +10,11 @@
     "test:e2e:mock": "playwright test -c playwright.config.ts",
     "test:e2e:mock:headed": "playwright test -c playwright.config.ts --headed",
     "preinstall": "npx only-allow npm",
-    "postinstall": "node scripts/download-chromium-layer.mjs",
-    "download-chromium": "node scripts/download-chromium-layer.mjs"
+    "postinstall": "node scripts/download-chromium-layer.mjs && node scripts/build-sharp-layer.mjs",
+    "download-chromium": "node scripts/download-chromium-layer.mjs",
+    "build-sharp-layer": "node scripts/build-sharp-layer.mjs",
+    "test:lambda": "node scripts/test-lambda.mjs",
+    "generate:featured-placeholders": "node scripts/generate-featured-placeholders.mjs"
   },
   "dependencies": {
     "@aws-amplify/core": "^6.16.3",
@@ -52,6 +55,7 @@
   "devDependencies": {
     "@aws-amplify/backend": "^1.22.0",
     "@aws-amplify/backend-cli": "^1.8.2",
+    "@aws-sdk/client-cloudfront": "3.1173.0",
     "@aws-sdk/client-s3": "^3.1056.0",
     "@aws-sdk/util-dynamodb": "^3.996.2",
     "@playwright/test": "^1.62.1",
@@ -63,6 +67,7 @@
     "aws-cdk": "^2.1124.1",
     "esbuild": "^0.28.1",
     "puppeteer-core": "^25.1.0",
+    "sharp": "0.34.5",
     "tsx": "^4.19.2",
     "typescript": "~5.7.2",
     "vite": "^8.2.2",
