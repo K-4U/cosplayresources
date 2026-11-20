@@ -45,7 +45,7 @@ const filterEntityType = ref<string>('')
 const filterAction = ref<string>('')
 const filterSearch = ref<string>('')
 
-const entityTypeValues = ['', 'Store', 'Comment', 'Tip', 'Profile', 'UserGroup']
+const entityTypeValues = ['', 'Store', 'Comment', 'Tip', 'Profile', 'UserGroup', 'FeaturedCosplay']
 const actionValues = ['', 'create', 'update', 'delete', 'soft_delete']
 const entityTypes = computed(() => entityTypeValues.map(value => ({
   title: value ? t(`admin.audit.entityTypes.${value}`) : t('admin.audit.filterAll'),
