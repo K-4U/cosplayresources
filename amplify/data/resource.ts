@@ -7,6 +7,7 @@ import {logAuditEvent} from '../functions/log-audit-event/resource';
 import {notifyPasswordChanged} from '../functions/notify-password-changed/resource';
 import {setInitialPassword} from '../functions/set-initial-password/resource';
 import {setUserGroup} from '../functions/set-user-group/resource';
+import {featuredCleanupFn} from '../functions/featured-cleanup/fn';
 import {storeScreenshotFn} from '../functions/store-screenshot/fn';
 
 const schema = a.schema({
@@ -142,6 +143,40 @@ const schema = a.schema({
     allow.group('Admin'),
   ]),
 
+  FeaturedCredit: a.customType({
+    userId: a.string(),
+    name: a.string(),
+    instagram: a.string(),
+  }),
+
+  FeaturedPendingUpload: a.customType({
+    version: a.string().required(),
+    key: a.string().required(),
+    state: a.enum(['processing', 'failed']),
+    reason: a.enum(['notAnImage', 'tooSmall', 'corrupt', 'error']),
+    startedAt: a.datetime().required(),
+  }),
+
+  FeaturedCosplay: a.model({
+    imageVersion: a.string(),
+    imageWidth: a.integer(),
+    imageHeight: a.integer(),
+    pendingUpload: a.ref('FeaturedPendingUpload'),
+    altText: a.string().required(),
+    instagramPostUrl: a.string(),
+    character: a.string(),
+    event: a.string(),
+    year: a.integer(),
+    active: a.boolean().required().default(false),
+    sortOrder: a.integer().required(),
+    cosplayer: a.ref('FeaturedCredit').required(),
+    photographer: a.ref('FeaturedCredit'),
+  }).disableOperations(['delete']).authorization(allow => [
+    allow.publicApiKey().to(['read']),
+    allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
+    allow.group('Admin'),
+  ]),
+
   Comment: a.model({
     content: a.string(),
     storeId: a.id(),
@@ -260,6 +295,12 @@ const schema = a.schema({
       .arguments({storeId: a.string().required()})
       .returns(a.boolean())
       .handler(a.handler.function(storeScreenshotFn))
+      .authorization(allow => [allow.group('Admin'), allow.group('Moderator')]),
+
+  removeFeaturedCosplay: a.mutation()
+      .arguments({id: a.id().required()})
+      .returns(a.boolean())
+      .handler(a.handler.function(featuredCleanupFn))
       .authorization(allow => [allow.group('Admin'), allow.group('Moderator')]),
 
   listGroupMembers: a.query()
