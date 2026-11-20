@@ -29,3 +29,6 @@ amplify_outputs.json
 
 # Chromium layer zip — downloaded automatically by postinstall, not committed
 amplify/layers/*.zip
+
+# Sharp Lambda layer (linux/arm64) — built by scripts/build-sharp-layer.mjs on postinstall, not committed
+amplify/layers/sharp/
