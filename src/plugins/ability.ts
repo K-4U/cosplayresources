@@ -52,3 +52,12 @@ export function defineAbilityFor(groups: string[], userId: string): AppAbility {
 
   return build()
 }
+
+/**
+ * True when the user may open the admin area: Admins (`manage all`) and any group that holds the
+ * `admin` action on at least one module (for example Moderators on Featured). The `/admin` hub only
+ * lists the cards each user can access; every admin page still enforces its own `action`/`subject`.
+ */
+export function canAccessAdminArea(abilityToCheck: Pick<AppAbility, 'can'>): boolean {
+  return abilityToCheck.can('admin', 'all') || MODULES.some(mod => abilityToCheck.can('admin', mod.key as Subject))
+}
