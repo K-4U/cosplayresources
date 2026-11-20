@@ -2,7 +2,7 @@ import {fetchAuthSession} from 'aws-amplify/auth'
 import {createRouter, createWebHistory} from 'vue-router'
 import {routes} from 'vue-router/auto-routes'
 import type {Action, Subject} from '@/plugins/ability'
-import {defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
+import {canAccessAdminArea, defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
 import {ability} from '@/plugins/casl'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {hasPendingLinkVerification} from '@/modules/users/composables/linkPendingState'
@@ -158,9 +158,13 @@ router.beforeEach(async (to) => {
     }
   }
 
-  // Admin section fallback (routes under /admin without explicit action+subject)
-  if (to.path.startsWith('/admin') && !to.meta.action && !ability.can('admin', 'all')) {
-    return '/403'
+  // Admin section fallback (routes under /admin without explicit action+subject).
+  // The /admin hub opens for anyone with admin access to at least one module (e.g. Moderators);
+  // it only lists the cards they can use. Any other route stays Admin-only unless its own
+  // action+subject meta says otherwise.
+  if (to.path.startsWith('/admin') && !to.meta.action) {
+    const allowed = to.path.replace(/\/+$/, '') === '/admin' ? canAccessAdminArea(ability) : ability.can('admin', 'all')
+    if (!allowed) return '/403'
   }
 
   return

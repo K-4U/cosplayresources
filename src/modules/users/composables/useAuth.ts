@@ -5,8 +5,9 @@ import type {Schema} from '@amplify/data/resource'
 import {findAuthProviderByKey} from '@amplify/shared/auth-providers'
 import {useData} from '@/composables/useData'
 import {ability} from '@/plugins/casl'
-import {defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
+import {canAccessAdminArea, defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
 import {captureHandledError, clearSentryUserContext, setSentryUserContext} from '@/plugins/sentry'
+import {markHostedUiSession} from '@/modules/users/composables/useSignOut'
 
 export interface LinkedAuthIdentity {
   userId?: string
@@ -56,6 +57,17 @@ const isAdmin = ref(false)
 const isModerator = ref(false)
 const signupResume = ref<number | null>(null)
 const loading = ref(true)
+// CASL abilities are not Vue-reactive on their own: bump a revision on every update so that
+// `canAccessAdmin` re-evaluates whenever the rules change (sign in/out, router guard refresh).
+const abilityRevision = ref(0)
+ability.on('updated', () => {
+  abilityRevision.value += 1
+})
+/** True for Admins and for any group with the `admin` action on at least one module (e.g. Moderators). */
+const canAccessAdmin = computed(() => {
+  void abilityRevision.value
+  return isAdmin.value || canAccessAdminArea(ability)
+})
 let hubListenerRegistered = false
 let inFlightCheckStatus: Promise<void> | null = null
 
@@ -86,6 +98,9 @@ export function useAuth() {
     const provider = definition.kind === 'oidc' || !definition.amplifyName
         ? {custom: definition.cognitoName}
         : definition.amplifyName
+
+    // Remember that Cognito's Hosted UI will now hold a session cookie, so sign-out can end it.
+    markHostedUiSession()
 
     try {
       await signInWithRedirect({provider, options: allowWhileSignedIn ? {prompt: 'SELECT_ACCOUNT'} : undefined})
@@ -203,6 +218,7 @@ export function useAuth() {
     profile,
     isAdmin,
     isModerator,
+    canAccessAdmin,
     signupResume,
     loading,
     checkStatus,
