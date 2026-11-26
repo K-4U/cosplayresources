@@ -44,27 +44,27 @@ onMounted(() => {
 </script>
 
 <template>
-  <v-container class="fill-height py-8">
+  <v-container class="h-full py-8">
     <v-row align="center" justify="center" style="width: 100%;">
       <v-col cols="12" lg="8">
         <div style="max-width: 720px; margin: 0 auto;">
           <div class="text-center mb-6">
-            <div class="text-headline-medium font-weight-black">
+            <div class="text-[28px] leading-9 font-heading font-black">
               <span class="text-primary">{{ appTitleParts.primary }}</span> {{ appTitleParts.rest }}
             </div>
-            <div class="text-body-large text-medium-emphasis mt-2">{{ t('auth.completeProfile.subtitle') }}</div>
+            <div class="text-base text-medium-emphasis mt-2">{{ t('auth.completeProfile.subtitle') }}</div>
           </div>
 
-          <v-card class="tactile-card" elevation="0">
+          <v-card class="">
             <template v-if="initialLoading">
-              <v-card-text class="pa-8">
+              <v-card-text class="p-8">
                 <CenteredSpinner />
               </v-card-text>
             </template>
 
             <template v-else>
-              <v-card-text class="pa-6 pa-md-8">
-                <div aria-live="polite" class="text-body-small text-medium-emphasis mb-4">
+              <v-card-text class="p-6 md:p-8">
+                <div aria-live="polite" class="text-xs text-medium-emphasis mb-4">
                   {{ t('auth.completeProfile.stepAnnounce', {current: step, total: 3, label: currentStepLabel}) }}
                 </div>
 
@@ -121,7 +121,7 @@ onMounted(() => {
 
               <v-divider />
 
-              <v-card-actions class="pa-6 ga-3">
+              <v-card-actions class="p-6 gap-3">
                 <v-btn
                   v-if="step > 1"
                   class="px-6"
@@ -159,18 +159,9 @@ onMounted(() => {
         </div>
       </v-col>
 
-      <v-col class="d-none d-lg-flex align-end justify-center pa-0" cols="4">
-        <img :alt="t('common.galeAlt')" class="gale-character" src="/gale.png">
+      <v-col class="hidden lg:flex items-end justify-center p-0" cols="4">
+        <img :alt="t('common.galeAlt')" class="w-full max-h-[70vh] object-contain object-bottom" src="/gale.png">
       </v-col>
     </v-row>
   </v-container>
 </template>
-
-<style scoped>
-.gale-character {
-  width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-  object-position: bottom center;
-}
-</style>

@@ -128,7 +128,7 @@ watch(editorAriaLabel, () => {
 </script>
 
 <template>
-  <div ref="editorRoot" class="markdown-editor-wrapper">
+  <div ref="editorRoot" class="rounded-2xl">
     <MdEditor
         :id="editorId"
         v-model="value"
@@ -149,9 +149,3 @@ watch(editorAriaLabel, () => {
     </MdEditor>
   </div>
 </template>
-
-<style scoped>
-.markdown-editor-wrapper {
-  border-radius: 16px;
-}
-</style>

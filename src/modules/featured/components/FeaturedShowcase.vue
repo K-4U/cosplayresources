@@ -52,7 +52,7 @@ const liveText = computed(() =>
   <section
       :aria-label="t('featured.region')"
       :aria-roledescription="multiple ? 'carousel' : undefined"
-      class="featured-showcase"
+      class="w-full max-md:mx-auto max-md:max-w-lg"
       data-testid="featured-showcase"
       role="region"
       @focusin="playback.onFocusIn"
@@ -87,77 +87,34 @@ const liveText = computed(() =>
           :scrim="false"
           :transition="false"
           :z-index="2"
-          class="featured-showcase__overlay"
           contained
-          content-class="featured-showcase__overlay-content"
+          content-class="w-full"
           location="bottom"
           no-click-animation
           persistent
           scroll-strategy="none"
       >
-        <div class="featured-showcase__overlay-stack">
+        <div class="flex flex-col items-end">
           <FeaturedDots
               v-if="multiple"
               v-model="index"
               :count="slides.length"
               :playing="playback.autoplay.value"
-              class="featured-showcase__dots"
+              class="mr-2 mb-2"
               @toggle="playback.toggle"
           />
           <FeaturedCaption
               v-if="overlayCaption"
               :ref="bindCaption"
               :slide="current"
-              class="featured-showcase__caption featured-showcase__caption--overlay"
+              class="self-stretch border-t border-line px-4 py-2"
               clamped
           />
         </div>
       </v-overlay>
       <template v-if="captionMode === 'below' && current" #caption>
-        <FeaturedCaption :slide="current" class="featured-showcase__caption featured-showcase__caption--below"/>
+        <FeaturedCaption :slide="current" class="pt-4"/>
       </template>
     </FeaturedFrame>
   </section>
 </template>
-
-<style scoped>
-.featured-showcase {
-  width: 100%;
-}
-
-@media (max-width: 959px) {
-  .featured-showcase {
-    max-width: 32rem;
-    margin-inline: auto;
-  }
-}
-
-.featured-showcase__caption--below {
-  padding: var(--space-3) 0 0;
-}
-
-/* Opaque bar (no scrim, no translucency) so the text keeps its contrast over any photo. */
-.featured-showcase__caption--overlay {
-  padding: var(--space-2) var(--space-3);
-  border-top: 1px solid var(--color-border);
-}
-
-.featured-showcase__overlay :deep(.featured-showcase__overlay-content) {
-  width: 100%;
-}
-
-/* Dots chip at the bottom-right of the photo, directly above the caption bar. */
-.featured-showcase__overlay-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.featured-showcase__dots {
-  margin: 0 var(--space-2) var(--space-2) 0;
-}
-
-.featured-showcase__overlay-stack > .featured-showcase__caption {
-  align-self: stretch;
-}
-</style>

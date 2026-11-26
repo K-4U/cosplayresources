@@ -1,0 +1,131 @@
+/* Tailwind 4 next to Vuetify, as described in
+   https://vuetifyjs.com/en/features/css-utilities/tailwindcss
+   Preflight is skipped because Vuetify ships its own reset. */
+@import "tailwindcss/theme" layer(tailwind-theme);
+@import "tailwindcss/utilities" layer(tailwind-utilities);
+
+/* dark/light mode: Vuetify uses .v-theme--dark / .v-theme--light instead of .dark */
+@custom-variant light (&:where(.v-theme--light, .v-theme--light *));
+@custom-variant dark (&:where(.v-theme--dark, .v-theme--dark *));
+
+@theme {
+  --breakpoint-*: initial; /* reset Tailwind defaults */
+  /* same as Vuetify's default display thresholds */
+  --breakpoint-xs:  0px;
+  --breakpoint-sm:  600px;
+  --breakpoint-md:  960px;
+  --breakpoint-lg:  1280px;
+  --breakpoint-xl:  1920px;
+  --breakpoint-xxl: 2560px;
+
+  /* Vuetify theme colors as Tailwind colors (bg-primary, text-on-surface/60, border-error, ...).
+     Vuetify stores them as raw RGB channels, so they flip with the light/dark theme on their own. */
+  --color-background:         rgb(var(--v-theme-background));
+  --color-on-background:      rgb(var(--v-theme-on-background));
+  --color-surface:            rgb(var(--v-theme-surface));
+  --color-on-surface:         rgb(var(--v-theme-on-surface));
+  --color-surface-variant:    rgb(var(--v-theme-surface-variant));
+  --color-on-surface-variant: rgb(var(--v-theme-on-surface-variant));
+  --color-primary:            rgb(var(--v-theme-primary));
+  --color-on-primary:         rgb(var(--v-theme-on-primary));
+  --color-secondary:          rgb(var(--v-theme-secondary));
+  --color-on-secondary:       rgb(var(--v-theme-on-secondary));
+  --color-success:            rgb(var(--v-theme-success));
+  --color-on-success:         rgb(var(--v-theme-on-success));
+  --color-warning:            rgb(var(--v-theme-warning));
+  --color-on-warning:         rgb(var(--v-theme-on-warning));
+  --color-error:              rgb(var(--v-theme-error));
+  --color-on-error:           rgb(var(--v-theme-on-error));
+  --color-info:               rgb(var(--v-theme-info));
+  --color-on-info:            rgb(var(--v-theme-on-info));
+  --color-primary-darken-1:   rgb(var(--v-theme-primary-darken-1));
+  --color-line:               rgb(var(--v-theme-line));
+  --color-line-strong:        rgb(var(--v-theme-line-strong));
+
+  /* Vuetify's corner radius for the big steps, so `rounded="xl"` on components keeps its look. */
+  --radius-xl: 1.5rem;
+}
+
+/* Fonts (loaded in index.html). `font-sans` is the body font, `font-heading` the serif for titles. */
+@theme static {
+  --font-sans: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Fraunces', 'Iowan Old Style', ui-serif, serif;
+}
+
+/* Colors Vuetify components ask for by name through their `color="..."` prop. */
+@theme {
+  --color-amber: #FFC107;
+}
+
+/* Text emphasis levels (Vuetify's names, built on the theme's on-surface color). */
+@utility text-high-emphasis   { color: rgb(var(--v-theme-on-surface) / 0.87) }
+@utility text-medium-emphasis { color: rgb(var(--v-theme-on-surface) / 0.6) }
+@utility text-disabled        { color: rgb(var(--v-theme-on-surface) / 0.38) }
+
+@source inline('{bg,text}-{amber,white}');
+
+/* Rounded + elevation names that Vuetify components and our templates use. */
+@utility rounded-pill   { border-radius: 9999px }
+@utility rounded-circle { border-radius: 50%    }
+@utility rounded-shaped { border-radius: 24px 0 }
+@utility rounded-0      { border-radius: 0    }
+
+/* Class names Vuetify components add themselves (VBtn `position`, `elevation`). */
+@utility position-fixed    { position: fixed }
+@utility position-absolute { position: absolute }
+@utility position-relative { position: relative }
+
+@source inline('rounded');
+@source inline('rounded-{0,none,sm,md,lg,xl,2xl,3xl,full,pill,circle,shaped}');
+@source inline('position-{fixed,absolute,relative}');
+
+@utility elevation-0 { box-shadow: none }
+@utility elevation-1 { box-shadow: var(--shadow-xs) }
+@utility elevation-2 { box-shadow: var(--shadow-sm) }
+@utility elevation-3 { box-shadow: var(--shadow-md) }
+@utility elevation-4 { box-shadow: var(--shadow-xl) }
+@utility elevation-5 { box-shadow: var(--shadow-2xl) }
+@utility elevation-24 { box-shadow: var(--shadow-2xl) }
+
+@source inline('elevation-{0,1,2,3,4,5,24}');
+
+/* Colors that are picked at runtime through a component's `color="..."` prop. */
+@source inline('{bg,text,border}-{primary,secondary,success,warning,error,info}');
+
+/* ---- Base: the few global rules that can't live on a single element ---- */
+
+/* The one piece of Tailwind's reset we need: borders start at 0 width but already "solid", so
+   `border-dashed` or `border-b` only draws the sides you ask for. Lowest layer, so Vuetify's
+   components and every Tailwind utility override it. */
+@layer tailwind-reset {
+  *, ::before, ::after {
+    border: 0 solid;
+  }
+}
+
+/* Vuetify reads its font families from these two variables. */
+:root {
+  --v-font-body: var(--font-sans);
+  --v-font-heading: var(--font-heading);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-heading) !important;
+}
+
+a:focus-visible,
+button:focus-visible,
+.v-btn:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -41,11 +41,11 @@ function onUpdate(value: unknown) {
 
 <template>
   <div>
-    <div class="d-flex align-center justify-space-between mb-1">
-      <div :id="captionId" class="text-body-small text-medium-emphasis">{{ label }}</div>
+    <div class="flex items-center justify-between mb-1">
+      <div :id="captionId" class="text-xs text-medium-emphasis">{{ label }}</div>
       <button
           v-if="hasValue"
-          class="clear-btn text-body-small text-medium-emphasis"
+          class="cursor-pointer border-none bg-transparent text-xs text-medium-emphasis underline underline-offset-2 hover:text-primary"
           type="button"
           @click="clear"
       >
@@ -77,17 +77,3 @@ function onUpdate(value: unknown) {
     </v-chip-group>
   </div>
 </template>
-
-<style scoped>
-.clear-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.clear-btn:hover {
-  color: rgb(var(--v-theme-primary));
-}
-</style>

@@ -201,8 +201,8 @@ onMounted(fetchTags)
     <AppBreadcrumbs :items="breadcrumbs"/>
     <v-row align="stretch">
       <v-col cols="12" lg="8">
-        <v-card class="tactile-card" elevation="0">
-          <v-card-title class="text-headline-medium pa-6 pb-2">{{ t('stores.addTitle') }}</v-card-title>
+        <v-card class="">
+          <v-card-title class="text-[28px] leading-9 font-heading p-6 pb-2">{{ t('stores.addTitle') }}</v-card-title>
 
           <v-stepper v-model="step" class="bg-transparent" elevation="0" flat>
             <v-stepper-header>
@@ -223,8 +223,8 @@ onMounted(fetchTags)
 
             <v-stepper-window>
               <v-stepper-window-item :value="1">
-                <div class="pa-4 pa-md-6">
-                  <p class="text-body-medium text-medium-emphasis mb-6">
+                <div class="p-4 md:p-6">
+                  <p class="text-sm text-medium-emphasis mb-6">
                     {{ t('stores.stepUrlHint') }}
                   </p>
                   <v-text-field
@@ -261,18 +261,18 @@ onMounted(fetchTags)
               </v-stepper-window-item>
 
               <v-stepper-window-item :value="2">
-                <div class="pa-4 pa-md-6">
+                <div class="p-4 md:p-6">
                   <!-- URL + favicon preview bar -->
-                  <div class="d-flex align-center gap-3 mb-6 pa-3 rounded-lg url-preview-bar">
+                  <div class="flex items-center gap-3 mb-6 rounded-lg border border-primary/12 bg-primary/6 p-3">
                     <img
                         v-if="faviconUrl"
                         :alt="name"
                         :src="faviconUrl"
-                        class="favicon-img"
+                        class="size-[18px] shrink-0 rounded-[2px] object-contain"
                         @error="($event.target as HTMLImageElement).style.display = 'none'"
                     />
                     <v-icon v-else color="primary" size="18">mdi:web</v-icon>
-                    <span class="text-body-medium text-medium-emphasis text-truncate">{{ url }}</span>
+                    <span class="text-sm text-medium-emphasis truncate">{{ url }}</span>
                     <v-btn
                         :title="t('stores.changeUrl')"
                         color="medium-emphasis"
@@ -302,7 +302,7 @@ onMounted(fetchTags)
                   />
 
                   <v-divider class="mb-4"/>
-                  <div class="text-body-small text-medium-emphasis font-weight-medium mb-3">{{ t('stores.fieldLogistics') }}</div>
+                  <div class="text-xs text-medium-emphasis font-medium mb-3">{{ t('stores.fieldLogistics') }}</div>
                   <StoreOptionChipGroup
                       v-model="priceRange"
                       :label="t('stores.filterPriceRangeHeading')"
@@ -325,7 +325,7 @@ onMounted(fetchTags)
                   <v-divider class="mb-4"/>
 
                   <div class="mb-4">
-                    <div class="text-body-small text-medium-emphasis mb-1 ml-1">{{ t('stores.fieldDescription') }}</div>
+                    <div class="text-xs text-medium-emphasis mb-1 ml-1">{{ t('stores.fieldDescription') }}</div>
                     <MarkdownEditor
                         v-model="description"
                         :aria-label="t('stores.fieldDescription')"
@@ -388,31 +388,9 @@ onMounted(fetchTags)
           </v-stepper>
         </v-card>
       </v-col>
-      <v-col class="d-none d-lg-flex align-end justify-center pa-0" cols="4">
-        <img :alt="t('common.galeAlt')" class="gale-character" src="/gale.png"/>
+      <v-col class="hidden lg:flex items-end justify-center p-0" cols="4">
+        <img :alt="t('common.galeAlt')" class="max-h-[70vh] w-full object-contain object-bottom" src="/gale.png"/>
       </v-col>
     </v-row>
   </v-container>
 </template>
-
-<style scoped>
-.gale-character {
-  width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-  object-position: bottom center;
-}
-
-.url-preview-bar {
-  background: rgba(var(--v-theme-primary), 0.06);
-  border: 1px solid rgba(var(--v-theme-primary), 0.12);
-}
-
-.favicon-img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-  flex-shrink: 0;
-  border-radius: 2px;
-}
-</style>

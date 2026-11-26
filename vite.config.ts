@@ -85,7 +85,7 @@ export default defineConfig(({mode}) => {
       extensions: ['.vue'],
     }),
     vue(),
-    vuetify({autoImport: true}),
+    vuetify({autoImport: true, styles: {configFile: 'src/styles/settings.scss'}}),
     VueDevTools(),
   ]
 

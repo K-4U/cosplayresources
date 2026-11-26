@@ -37,27 +37,27 @@ function onModelUpdate(value: boolean) {
       max-width="520"
       @update:model-value="onModelUpdate"
   >
-    <v-card v-if="entry" class="tactile-card" data-testid="featured-delete-dialog" elevation="0">
-      <v-card-title class="pa-6 pb-2">
-        <h2 id="featured-delete-title" class="text-title-large">{{ t('featured.admin.delete.title') }}</h2>
+    <v-card v-if="entry" class="" data-testid="featured-delete-dialog">
+      <v-card-title class="p-6 pb-2">
+        <h2 id="featured-delete-title" class="text-[22px] leading-7 font-heading">{{ t('featured.admin.delete.title') }}</h2>
       </v-card-title>
-      <v-card-text class="px-6 d-flex flex-column ga-4">
-        <div class="d-flex align-center ga-4">
+      <v-card-text class="px-6 flex flex-col gap-4">
+        <div class="flex items-center gap-4">
           <v-img
               v-if="entry.imageVersion"
               :src="featuredVariantUrl(entry.id, entry.imageVersion, 480)"
               alt=""
-              class="featured-delete__thumb flex-none"
+              class="aspect-[4/3] flex-none rounded-[2px] border border-line"
               cover
               width="96"
           />
-          <p class="text-title-medium font-weight-bold">{{ name }}</p>
+          <p class="text-base font-bold">{{ name }}</p>
         </div>
-        <p class="text-body-large">{{ t('featured.admin.delete.text') }}</p>
-        <p v-if="entry.active" class="text-body-medium font-weight-medium">{{ t('featured.admin.delete.onHome') }}</p>
-        <v-alert v-if="error" class="tactile-card" role="alert" type="error" variant="tonal">{{ error }}</v-alert>
+        <p class="text-base">{{ t('featured.admin.delete.text') }}</p>
+        <p v-if="entry.active" class="text-sm font-medium">{{ t('featured.admin.delete.onHome') }}</p>
+        <v-alert v-if="error" class="relative rounded-[2px] border border-line bg-surface" role="alert" type="error" variant="tonal">{{ error }}</v-alert>
       </v-card-text>
-      <v-card-actions class="pa-4 ga-2 flex-wrap justify-end">
+      <v-card-actions class="p-4 gap-2 flex-wrap justify-end">
         <v-btn :disabled="loading" variant="text" @click="emit('cancel')">{{ t('common.cancel') }}</v-btn>
         <v-btn v-if="entry.active" :disabled="loading" variant="tonal" @click="emit('deactivate')">
           {{ t('featured.admin.actions.deactivateInstead') }}
@@ -69,11 +69,3 @@ function onModelUpdate(value: boolean) {
     </v-card>
   </v-dialog>
 </template>
-
-<style scoped>
-.featured-delete__thumb {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sharp);
-  aspect-ratio: 4 / 3;
-}
-</style>

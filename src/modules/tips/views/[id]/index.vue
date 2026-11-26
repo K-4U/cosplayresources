@@ -165,12 +165,12 @@ onMounted(fetchData)
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
+    <div v-if="loading" class="flex items-center justify-center" style="min-height: 240px;">
       <v-progress-circular :size="64" color="primary" indeterminate/>
     </div>
 
     <template v-else-if="tip">
-      <div class="d-flex align-center ga-2 mb-4">
+      <div class="flex items-center gap-2 mb-4">
         <v-btn prepend-icon="mdi:arrow-left" variant="tonal" @click="goBack">
           {{ t('tips.backToTips') }}
         </v-btn>
@@ -178,29 +178,29 @@ onMounted(fetchData)
 
       <v-row class="mb-6">
         <v-col cols="12" md="9">
-          <v-card class="tactile-card h-100" elevation="0">
+          <v-card class="h-full">
             <v-card-item class="px-6 pt-4 pb-0">
-              <v-card-title class="text-headline-medium font-weight-black text-break px-0 py-0 text-wrap">{{
+              <v-card-title class="text-[28px] leading-9 font-heading font-black break-words px-0 py-0 text-wrap">{{
                   tip.title
                 }}
               </v-card-title>
-              <v-card-subtitle class="d-flex align-center flex-wrap ga-2 px-0 py-0 mt-1 opacity-100">
-                <div class="d-flex align-center ga-1">
+              <v-card-subtitle class="flex items-center flex-wrap gap-2 px-0 py-0 mt-1 opacity-100">
+                <div class="flex items-center gap-1">
                   <v-icon size="13">mdi:calendar-outline</v-icon>
                   <span>{{ formatDate(tip.createdAt) }}</span>
                 </div>
                 <SkillLevelDisplay :level="tip.skillLevel" compact/>
-                <div v-if="tip.timeRequired" class="d-flex align-center ga-1">
+                <div v-if="tip.timeRequired" class="flex items-center gap-1">
                   <v-icon size="13">mdi:clock-outline</v-icon>
                   <span>{{ timeLabel(tip.timeRequired) }}</span>
                 </div>
-                <div v-if="tip.budgetImpact" class="d-flex align-center ga-1">
+                <div v-if="tip.budgetImpact" class="flex items-center gap-1">
                   <v-icon size="13">mdi:currency-eur</v-icon>
                   <span>{{ budgetLabel(tip.budgetImpact) }}</span>
                 </div>
               </v-card-subtitle>
               <template #append>
-                <div class="d-flex align-center ga-1">
+                <div class="flex items-center gap-1">
                   <TipFavouriteButton v-if="user" :tip-id="tip.id" compact/>
                   <v-menu v-if="canEdit || canDelete" location="bottom end">
                     <template #activator="{props: menuProps}">
@@ -229,12 +229,12 @@ onMounted(fetchData)
             <v-card-text class="px-6 pt-4 pb-2">
               <v-row v-if="tip.safetyWarnings?.length || tip.requiredMaterials?.length" class="mb-4" dense>
                 <v-col v-if="tip.safetyWarnings?.length" cols="12" sm="6">
-                  <div class="text-body-small text-medium-emphasis mb-2">{{ t('tips.safetyLabel') }}</div>
+                  <div class="text-xs text-medium-emphasis mb-2">{{ t('tips.safetyLabel') }}</div>
                   <SafetyWarningsDisplay :warnings="tip.safetyWarnings"/>
                 </v-col>
                 <v-col v-if="tip.requiredMaterials?.length" cols="12" sm="6">
-                  <div class="text-body-small text-medium-emphasis mb-2">{{ t('tips.fieldMaterials') }}</div>
-                  <div class="d-flex flex-wrap ga-1">
+                  <div class="text-xs text-medium-emphasis mb-2">{{ t('tips.fieldMaterials') }}</div>
+                  <div class="flex flex-wrap gap-1">
                     <v-chip v-for="material in tip.requiredMaterials" :key="material" size="small" variant="outlined">
                       {{ material }}
                     </v-chip>
@@ -242,7 +242,7 @@ onMounted(fetchData)
                 </v-col>
               </v-row>
 
-              <div v-if="tipTags.length" class="d-flex flex-wrap ga-1 mb-4">
+              <div v-if="tipTags.length" class="flex flex-wrap gap-1 mb-4">
                 <v-chip v-for="tag in tipTags" :key="tag.id" :color="tag.color || undefined" size="small"
                         variant="tonal">
                   {{ tag.name }}
@@ -251,20 +251,20 @@ onMounted(fetchData)
 
               <v-divider class="mb-4"/>
 
-              <MarkdownRenderer :content="tip.content ?? ''" class="text-body-large"/>
+              <MarkdownRenderer :content="tip.content ?? ''" class="text-base"/>
             </v-card-text>
 
             <v-card-actions class="px-6 pb-4 pt-2">
-              <TipVoteButtons :tip-id="tip.id" class="flex-grow-1"/>
+              <TipVoteButtons :tip-id="tip.id" class="grow"/>
             </v-card-actions>
           </v-card>
         </v-col>
 
         <v-col cols="12" md="3">
-          <div class="d-flex flex-column ga-4">
+          <div class="flex flex-col gap-4">
             <ProfileInfoCard v-if="authorProfile" :profile="authorProfile" :show-edit-button="false"/>
-            <v-card v-else-if="tip.owner" class="tactile-card" elevation="0">
-              <v-card-text class="pa-6 d-flex flex-column align-center ga-3">
+            <v-card v-else-if="tip.owner" class="">
+              <v-card-text class="p-6 flex flex-col items-center gap-3">
                 <v-skeleton-loader height="96" type="avatar" width="96"/>
                 <v-skeleton-loader type="text" width="120"/>
                 <v-skeleton-loader type="text" width="80"/>

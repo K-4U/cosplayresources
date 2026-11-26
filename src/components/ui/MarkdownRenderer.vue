@@ -14,18 +14,10 @@ const isDark = computed(() => theme.global.current.value.dark)
 </script>
 
 <template>
-  <div :class="{'md-compact': compact}">
+  <div :class="compact ? '[&_:is(h1,h2,h3)]:text-[1em]!' : ''">
     <MdPreview
         :model-value="content"
         :theme="isDark ? 'dark' : 'light'"
     />
   </div>
 </template>
-
-<style scoped>
-.md-compact :deep(h1),
-.md-compact :deep(h2),
-.md-compact :deep(h3) {
-  font-size: 1em;
-}
-</style>

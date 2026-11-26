@@ -101,12 +101,12 @@ async function handleAbandon(exhausted = false) {
 </script>
 
 <template>
-  <v-card class="tactile-card" elevation="0">
-    <v-card-text class="pa-6 pa-md-8">
-      <div class="text-headline-small font-weight-bold mb-2">
+  <v-card class="">
+    <v-card-text class="p-6 md:p-8">
+      <div class="text-2xl font-heading font-bold mb-2">
         {{ t('auth.linkAccount.title') }}
       </div>
-      <p class="text-body-medium text-medium-emphasis mb-6">
+      <p class="text-sm text-medium-emphasis mb-6">
         {{ t('auth.linkAccount.description', {
           email: props.email ?? '',
           maskedUsername: props.candidate.maskedUsername ?? '',
@@ -123,7 +123,7 @@ async function handleAbandon(exhausted = false) {
         {{ t('auth.linkAccount.noMethods') }}
       </v-alert>
 
-      <div v-if="verifyProviders.length > 0" class="d-flex flex-column ga-3 mb-4">
+      <div v-if="verifyProviders.length > 0" class="flex flex-col gap-3 mb-4">
         <v-btn
           v-for="provider in verifyProviders"
           :key="provider.key"
@@ -140,16 +140,16 @@ async function handleAbandon(exhausted = false) {
         </v-btn>
       </div>
 
-      <p v-if="verifyProviders.length > 0" class="text-body-small text-medium-emphasis mb-4">
+      <p v-if="verifyProviders.length > 0" class="text-xs text-medium-emphasis mb-4">
         {{ t('auth.linkAccount.reloginHint', {provider: targetProvider?.label ?? providerLabel}) }}
       </p>
 
       <div
         v-if="verifyProviders.length > 0 && props.candidate.hasPassword"
-        class="d-flex align-center mb-4"
+        class="flex items-center mb-4"
       >
         <v-divider aria-hidden="true" />
-        <span class="px-4 text-body-medium text-medium-emphasis text-no-wrap">
+        <span class="px-4 text-sm text-medium-emphasis whitespace-nowrap">
           {{ t('auth.linkAccount.orPassword') }}
         </span>
         <v-divider aria-hidden="true" />
@@ -177,11 +177,11 @@ async function handleAbandon(exhausted = false) {
           variant="outlined"
         />
 
-        <div class="text-body-small text-medium-emphasis mb-4">
+        <div class="text-xs text-medium-emphasis mb-4">
           {{ t('auth.linkAccount.attemptsRemaining', attemptsRemaining) }}
         </div>
 
-        <div class="d-flex ga-3 justify-end">
+        <div class="flex gap-3 justify-end">
           <v-btn
             :disabled="linking || abandoning"
             variant="text"
@@ -200,7 +200,7 @@ async function handleAbandon(exhausted = false) {
         </div>
       </v-form>
 
-      <div v-else class="d-flex justify-end">
+      <div v-else class="flex justify-end">
         <v-btn
           :disabled="linking || abandoning"
           variant="text"
@@ -211,21 +211,21 @@ async function handleAbandon(exhausted = false) {
       </div>
 
       <div class="text-center mt-4">
-        <a class="text-body-small text-medium-emphasis" href="mailto:support@cosplayresources.nl">
+        <a class="text-xs text-medium-emphasis" href="mailto:support@cosplayresources.nl">
           {{ t('auth.linkAccount.contactSupport') }}
         </a>
       </div>
     </v-card-text>
 
     <v-dialog v-model="confirmingCancel" max-width="440">
-      <v-card class="tactile-card" elevation="0">
-        <v-card-title class="text-headline-small">
+      <v-card class="">
+        <v-card-title class="text-2xl font-heading">
           {{ t('auth.linkAccount.cancelConfirmTitle') }}
         </v-card-title>
-        <v-card-text class="text-body-medium">
+        <v-card-text class="text-sm">
           {{ t('auth.linkAccount.cancelConfirmMessage') }}
         </v-card-text>
-        <v-card-actions class="pa-4 pt-0 ga-2">
+        <v-card-actions class="p-4 pt-0 gap-2">
           <v-spacer />
           <v-btn variant="text" @click="confirmingCancel = false">
             {{ t('common.cancel') }}

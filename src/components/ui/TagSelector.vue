@@ -46,21 +46,10 @@ const {t} = useI18n()
         <template #prepend>
           <span
               :style="item.color ? {background: item.color} : {}"
-              class="tag-dot mr-3"
+              class="mr-3 inline-block size-2.5 shrink-0 rounded-full bg-primary"
           />
         </template>
       </v-list-item>
     </template>
   </v-autocomplete>
 </template>
-
-<style scoped>
-.tag-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-  background: rgb(var(--v-theme-primary));
-  flex-shrink: 0;
-}
-</style>

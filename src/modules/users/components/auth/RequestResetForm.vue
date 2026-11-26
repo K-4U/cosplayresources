@@ -35,7 +35,7 @@ defineExpose({focusEmailField})
 
 <template>
   <div>
-    <h2 class="text-headline-small font-weight-bold mb-4">{{ t('auth.forgotPassword.columnA.title') }}</h2>
+    <h2 class="text-2xl font-heading font-bold mb-4">{{ t('auth.forgotPassword.columnA.title') }}</h2>
 
     <v-form @submit.prevent="emit('submit')">
       <v-text-field

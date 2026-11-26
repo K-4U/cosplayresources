@@ -55,10 +55,10 @@ function onDragEnd() {
 </script>
 
 <template>
-  <section :aria-labelledby="headingId" :data-testid="`${headingId}-section`" class="d-flex flex-column ga-3">
-    <h2 :id="headingId" class="text-title-large">{{ title }}</h2>
+  <section :aria-labelledby="headingId" :data-testid="`${headingId}-section`" class="flex flex-col gap-3">
+    <h2 :id="headingId" class="text-[22px] leading-7 font-heading">{{ title }}</h2>
     <!-- Explicit role: `list-style: none` makes Safari/VoiceOver drop the list semantics. -->
-    <ul v-if="entries.length" class="featured-section__list d-flex flex-column ga-3" role="list">
+    <ul v-if="entries.length" class="m-0 flex list-none flex-col gap-3 p-0" role="list">
       <FeaturedAdminRow
           v-for="entry in entries"
           :key="entry.id"
@@ -77,14 +77,6 @@ function onDragEnd() {
           @toggle="emit('toggle', entry, $event)"
       />
     </ul>
-    <p v-else class="text-body-medium text-medium-emphasis">{{ emptyText }}</p>
+    <p v-else class="text-sm text-medium-emphasis">{{ emptyText }}</p>
   </section>
 </template>
-
-<style scoped>
-.featured-section__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-</style>

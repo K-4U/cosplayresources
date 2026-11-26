@@ -48,7 +48,7 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div class="d-flex flex-column ga-4">
+  <div class="flex flex-col gap-4">
     <v-text-field
         v-model="title"
         :disabled="loading"
@@ -69,7 +69,7 @@ function handleSubmit() {
     />
 
     <div>
-      <div class="text-body-small text-medium-emphasis mb-1 ml-1">{{ t('news.fieldContent') }}</div>
+      <div class="text-xs text-medium-emphasis mb-1 ml-1">{{ t('news.fieldContent') }}</div>
       <MarkdownEditor
           v-model="content"
           :aria-label="t('news.fieldContent')"
@@ -89,7 +89,7 @@ function handleSubmit() {
 
     <v-alert v-if="validationError" type="error" variant="tonal">{{ validationError }}</v-alert>
 
-    <div class="d-flex justify-end ga-3">
+    <div class="flex justify-end gap-3">
       <v-btn
           :disabled="loading"
 

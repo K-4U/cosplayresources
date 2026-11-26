@@ -19,7 +19,7 @@ const labels = computed<Record<number, string>>(() => ({
 
 <template>
   <div>
-    <div class="text-body-small text-medium-emphasis mb-1">{{ t('tips.fieldSkillLevel') }} *</div>
+    <div class="text-xs text-medium-emphasis mb-1">{{ t('tips.fieldSkillLevel') }} *</div>
     <v-rating
         :model-value="modelValue ?? 0"
         color="warning"
@@ -29,7 +29,7 @@ const labels = computed<Record<number, string>>(() => ({
         size="32"
         @update:model-value="emit('update:modelValue', Number($event))"
     />
-    <div v-if="modelValue" class="text-body-small text-primary font-weight-medium">{{ labels[modelValue] }}</div>
-    <div v-else class="text-body-small text-medium-emphasis">{{ t('tips.fieldSkillLevelHint') }}</div>
+    <div v-if="modelValue" class="text-xs text-primary font-medium">{{ labels[modelValue] }}</div>
+    <div v-else class="text-xs text-medium-emphasis">{{ t('tips.fieldSkillLevelHint') }}</div>
   </div>
 </template>

@@ -8,12 +8,14 @@ import {
     combineFacetPayloads,
     containsField,
     createSetFacetEngine,
+    createTextFacetEngine,
     eqField,
     facetEnginesToUrlSyncFields,
     sumFacetCounts,
     type FacetEngine,
 } from '@/composables/filterFacetEngine'
 import type {FilterUrlSyncField} from '@/composables/useFilterUrlSync'
+import type {Ref} from 'vue'
 import {useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
 import type {StoreTagCategoryGroup} from '@/modules/stores/composables/useStoreTagCategories'
 
@@ -43,6 +45,8 @@ export interface UseStoreFiltersOptions {
  */
 export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
     facets: ComputedRef<FilterFacetConfig[]>
+    /** Free-text search, matched in the browser (see `storeMatchesSearch`). */
+    search: Ref<string>
     clearAll: () => void
     hasActiveFilters: ComputedRef<boolean>
     activeFilterCount: ComputedRef<number>
@@ -63,7 +67,9 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
             : null,
     })
 
-    const engines: FacetEngine[] = [tagsEngine, priceRangeEngine, shippingTimeEngine, shipFromEngine, quickFiltersEngine]
+    const searchEngine = createTextFacetEngine({urlKey: 'q'})
+
+    const engines: FacetEngine[] = [searchEngine, tagsEngine, priceRangeEngine, shippingTimeEngine, shipFromEngine, quickFiltersEngine]
 
     const hasActiveFilters = computed(() => combineFacetActive(engines))
     const activeFilterCount = computed(() => sumFacetCounts(engines))
@@ -154,6 +160,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
 
     return {
         facets,
+        search: searchEngine.value,
         clearAll,
         hasActiveFilters,
         activeFilterCount,

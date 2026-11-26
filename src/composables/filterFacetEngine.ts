@@ -30,6 +30,10 @@ export interface SetFacetEngine extends FacetEngine {
     setSelected: (values: string[], isSelected: boolean) => void
 }
 
+export interface TextFacetEngine extends FacetEngine {
+    value: Ref<string>
+}
+
 export interface NumberFacetEngine extends FacetEngine {
     value: Ref<number | null>
     setValue: (value: number | null) => void
@@ -89,6 +93,25 @@ export function createSetFacetEngine(options: {
         count: computed(() => selected.value.size),
         buildPayload: () => options.buildPayload(selected.value),
         urlSync: {key: options.urlKey, kind: 'set', ref: selected},
+    }
+}
+
+/**
+ * Free-text facet (e.g. a search box). It never adds to the server filter: matching happens in the
+ * browser, so `buildPayload` always returns `null`. It still counts as an active filter, clears
+ * with the others and syncs to the URL.
+ */
+export function createTextFacetEngine(options: {urlKey: string}): TextFacetEngine {
+    const value = ref('')
+
+    return {
+        value,
+        clear: () => {
+            value.value = ''
+        },
+        count: computed(() => value.value.trim() ? 1 : 0),
+        buildPayload: () => null,
+        urlSync: {key: options.urlKey, kind: 'text', ref: value},
     }
 }
 

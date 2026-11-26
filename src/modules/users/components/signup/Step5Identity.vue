@@ -24,8 +24,8 @@ onMounted(() => fieldRef.value?.focus());
   <div>
     <div class="mb-6 text-center">
       <v-icon class="mb-4" color="primary" icon="mdi:account-star-outline" size="56"/>
-      <div class="text-headline-small font-weight-bold">{{ t('auth.signup.step5Title') }}</div>
-      <div class="text-body-medium text-medium-emphasis mt-1">{{ t('auth.signup.step5Subtitle') }}</div>
+      <div class="text-2xl font-heading font-bold">{{ t('auth.signup.step5Title') }}</div>
+      <div class="text-sm text-medium-emphasis mt-1">{{ t('auth.signup.step5Subtitle') }}</div>
     </div>
 
     <v-text-field

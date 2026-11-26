@@ -202,11 +202,11 @@ onMounted(() => {
 
 <template>
   <Can :I="permission.action" :a="permission.subject">
-  <v-card class="tactile-card" elevation="0">
-    <v-card-title class="pa-6 pb-4 text-title-large font-weight-bold">
+  <v-card class="">
+    <v-card-title class="p-6 pb-4 text-[22px] leading-7 font-heading font-bold">
       {{ t('comments.title') }} ({{ totalComments }})
     </v-card-title>
-    <v-card-text class="pa-6 pt-0">
+    <v-card-text class="p-6 pt-0">
       <template v-if="user">
         <!--
           Slot: #editor — override the default CommentEditor.
@@ -221,15 +221,15 @@ onMounted(() => {
           />
         </slot>
       </template>
-      <div v-else class="text-medium-emphasis text-body-medium mb-6">
-        <router-link class="text-primary font-weight-bold text-decoration-none" to="/login">
+      <div v-else class="text-medium-emphasis text-sm mb-6">
+        <router-link class="text-primary font-bold no-underline" to="/login">
           {{ t('auth.loginToComment') }}
         </router-link>
       </div>
 
       <v-progress-linear v-if="loading" class="mb-4" indeterminate/>
 
-      <div class="d-flex flex-column ga-4 mt-4">
+      <div class="flex flex-col gap-4 mt-4">
         <CommentThread v-for="root in commentRoots" :key="root.id" :comment="root"/>
         <v-empty-state
             v-if="!loading && commentRoots.length === 0"

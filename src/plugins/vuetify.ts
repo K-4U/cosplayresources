@@ -8,6 +8,10 @@ const myCustomLightTheme = {
   colors: {
     background: '#F5EFE6', // Kraft cream
     surface: '#FBF7F0', // Raised kraft
+    'on-background': '#2A241E', // Ink
+    'on-surface': '#2A241E',
+    line: '#D9CDBB', // Card and divider borders
+    'line-strong': '#C9B996', // Button, chip and seam borders
     primary: '#B5502F', // Terracotta
     'primary-darken-1': '#9C4527',
     secondary: '#5C6B3C', // Olive
@@ -24,6 +28,10 @@ const myCustomDarkTheme = {
   colors: {
     background: '#211E1B', // Ink charcoal
     surface: '#2B2723', // Raised charcoal
+    'on-background': '#ECE4D8',
+    'on-surface': '#ECE4D8',
+    line: '#45403A',
+    'line-strong': '#5A5349',
     primary: '#E08655', // Terracotta (light)
     'primary-darken-1': '#C96F42',
     secondary: '#92A66C', // Olive (light)
@@ -37,21 +45,25 @@ const myCustomDarkTheme = {
 
 export default createVuetify({
     defaults: {
+        // Looks live here as Tailwind classes (Tailwind's layer sits above Vuetify's components).
         VBtn: {
-            class: 'text-none font-weight-bold',
-            rounded: 'xl',
+            class: 'normal-case font-bold shadow-none [&.v-btn--variant-tonal]:border [&.v-btn--variant-tonal]:border-line-strong [&.v-btn--variant-outlined]:border-line-strong',
+            rounded: 'pill',
             size: 'large',
             variant: 'tonal',
         },
         VBtnToggle: {
             VBtn: {
-                rounded: 'xl',
+                rounded: 'pill',
                 size: 'default',
             },
         },
         VCard: {
-            rounded: '0',
+            class: 'rounded-[2px] border border-line bg-surface shadow-none',
             elevation: 0,
+        },
+        VChip: {
+            class: 'rounded-full! border! border-line-strong! bg-surface! text-on-surface! shadow-none transition-colors hover:border-primary! [&.v-chip--variant-flat]:bg-primary/15! [&.v-chip--variant-flat]:border-primary/50! [&.v-chip--variant-flat]:text-primary-darken-1!',
         },
         VSheet: {
             rounded: '0',
@@ -59,6 +71,7 @@ export default createVuetify({
     },
   theme: {
     defaultTheme: 'light',
+    utilities: false, // Tailwind provides bg-primary, text-error, ...
     themes: {
       light: myCustomLightTheme,
       dark: myCustomDarkTheme,

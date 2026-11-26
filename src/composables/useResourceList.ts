@@ -10,11 +10,15 @@ export function useResourceList<T>(options: {
 }): {
     items: Ref<T[]>
     nextToken: Ref<string | null>
+    /** False once the last page has been fetched. */
+    hasMore: Ref<boolean>
     initialLoading: Ref<boolean>
     loadError: Ref<boolean>
     hasLoadedOnce: Ref<boolean>
     listKey: Ref<number>
     loadMore: ({done}: { done: ResourceListLoadDone }) => Promise<void>
+    /** Fetches every remaining page, one after another, until `shouldContinue` says stop or something fails. */
+    loadAll: (shouldContinue?: () => boolean) => Promise<void>
     reset: () => void
 } {
     const items = shallowRef<T[]>([])
@@ -28,11 +32,11 @@ export function useResourceList<T>(options: {
     // meaning "nothing fetched yet" — this is only set once we've actually fetched the last page,
     // so a fresh `onLoad` call (e.g. from `v-infinite-scroll` mounting after our own explicit
     // initial/reset fetch already completed) can short-circuit instead of re-fetching page one.
-    let hasMore = true
+    const hasMore = ref(true)
 
     async function loadMore({done}: { done: ResourceListLoadDone }) {
         if (isFetching) return
-        if (hasLoadedOnce.value && !hasMore) {
+        if (hasLoadedOnce.value && !hasMore.value) {
             done('empty')
             return
         }
@@ -48,11 +52,11 @@ export function useResourceList<T>(options: {
 
             items.value = [...items.value, ...result.data]
             nextToken.value = result.nextToken ?? null
-            hasMore = nextToken.value !== null
+            hasMore.value = nextToken.value !== null
             hasLoadedOnce.value = true
             initialLoading.value = false
 
-            done(hasMore ? 'ok' : 'empty')
+            done(hasMore.value ? 'ok' : 'empty')
         } catch (error) {
             captureHandledError(error, {context: 'useResourceList.fetch'})
             console.error('Fetch resource list error:', error)
@@ -70,7 +74,7 @@ export function useResourceList<T>(options: {
         initialLoading.value = true
         loadError.value = false
         hasLoadedOnce.value = false
-        hasMore = true
+        hasMore.value = true
         listKey.value += 1
 
         // `v-infinite-scroll` isn't mounted at all while `initialLoading` is true (see
@@ -79,6 +83,18 @@ export function useResourceList<T>(options: {
         // load for the new filters ourselves; `loadMore`'s `isFetching` guard keeps this idempotent
         // if `v-infinite-scroll`'s own `onLoad` also fires once it mounts after this resolves.
         void loadMore({done: () => {}})
+    }
+
+    async function loadAll(shouldContinue: () => boolean = () => true) {
+        while (hasMore.value && !loadError.value && shouldContinue()) {
+            if (isFetching) {
+                // A page is already in flight (e.g. the initial load); wait for it instead of spinning.
+                await new Promise(resolve => setTimeout(resolve, 50))
+                continue
+            }
+
+            await loadMore({done: () => {}})
+        }
     }
 
     watch(() => unref(options.filterPayload), reset, {deep: true})
@@ -91,11 +107,13 @@ export function useResourceList<T>(options: {
     return {
         items,
         nextToken,
+        hasMore,
         initialLoading,
         loadError,
         hasLoadedOnce,
         listKey,
         loadMore,
+        loadAll,
         reset,
     }
 }

@@ -20,22 +20,26 @@ export type StoreListLoadDone = ResourceListLoadDone
 export function useStoreList(filterPayload: StoreListFilterRef): {
     stores: Ref<StoreListRecord[]>
     nextToken: Ref<string | null>
+    hasMore: Ref<boolean>
     initialLoading: Ref<boolean>
     loadError: Ref<boolean>
     hasLoadedOnce: Ref<boolean>
     listKey: Ref<number>
     loadMore: ({done}: { done: StoreListLoadDone }) => Promise<void>
+    loadAll: (shouldContinue?: () => boolean) => Promise<void>
     resetStoreList: () => void
 } {
     const client = useData()
     const {
         items: stores,
         nextToken,
+        hasMore,
         initialLoading,
         loadError,
         hasLoadedOnce,
         listKey,
         loadMore,
+        loadAll,
         reset: resetStoreList,
     } = useResourceList<StoreListRecord>({
         filterPayload,
@@ -59,11 +63,13 @@ export function useStoreList(filterPayload: StoreListFilterRef): {
     return {
         stores,
         nextToken,
+        hasMore,
         initialLoading,
         loadError,
         hasLoadedOnce,
         listKey,
         loadMore,
+        loadAll,
         resetStoreList,
     }
 }

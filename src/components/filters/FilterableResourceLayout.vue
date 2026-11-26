@@ -85,13 +85,13 @@ const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
 
 <template>
   <div class="mb-4">
-    <h1 class="text-display-small font-weight-black">
+    <h1 class="text-4xl font-heading font-black">
       {{ title }}<template v-if="titleAccent"> &amp; <span class="text-primary">{{ titleAccent }}</span></template>
     </h1>
   </div>
 
   <v-btn
-      class="d-md-none mb-4"
+      class="md:hidden mb-4"
       :aria-expanded="mobileFilterOpen"
       prepend-icon="mdi:filter-variant"
       variant="tonal"
@@ -101,23 +101,23 @@ const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
     <span v-if="filterMobileActiveLabel">&nbsp;({{ filterMobileActiveLabel }})</span>
   </v-btn>
 
-  <div class="filterable-resource-layout">
+  <div class="grid grid-cols-[1fr] md:grid-cols-[260px_1fr] gap-10 items-start">
     <aside
         v-show="mobileFilterOpen || mdAndUp"
         :aria-label="filterAriaLabel"
-        class="filter-drawer"
+        class="bg-background border-r border-line p-6"
     >
-      <h2 class="filter-drawer__heading text-title-large">{{ filterHeading }}</h2>
+      <h2 class="mb-4 text-[22px] leading-7 font-heading">{{ filterHeading }}</h2>
       <FilterFacetList :facets="facets"/>
-      <footer class="filter-drawer__actions">
+      <footer class="pt-4">
         <v-btn :disabled="!hasActiveFilters" block size="small" variant="tonal" @click="emit('clear-all')">
           {{ clearAllLabel }}
         </v-btn>
       </footer>
     </aside>
 
-    <section ref="resultsAnchor" :aria-label="resultsAriaLabel" class="filterable-resource-layout__content">
-      <div v-if="hasToolbar" class="d-flex flex-wrap ga-2 mb-4 align-center">
+    <section ref="resultsAnchor" :aria-label="resultsAriaLabel">
+      <div v-if="hasToolbar" class="flex flex-wrap gap-2 mb-4 items-center">
         <slot name="toolbar-extra"/>
         <ViewModeToggle v-if="mdAndUp" v-model="viewModeModel"/>
       </div>
@@ -125,10 +125,10 @@ const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
       <div
           v-if="hasActiveChipBar"
           :aria-label="activeFiltersAriaLabel"
-          class="d-flex flex-wrap ga-2 mb-4 align-center"
+          class="flex flex-wrap gap-2 mb-4 items-center"
           role="group"
       >
-        <span class="text-body-small text-medium-emphasis">{{ activeFiltersHeading }}</span>
+        <span class="text-xs text-medium-emphasis">{{ activeFiltersHeading }}</span>
         <v-chip
             v-for="chip in activeFilterChips"
             :key="chip.key"
@@ -143,7 +143,7 @@ const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
         <v-btn size="small" variant="text" @click="emit('clear-all')">{{ clearAllLabel }}</v-btn>
       </div>
 
-      <p v-if="resultCountText" aria-live="polite" class="text-body-medium text-medium-emphasis mb-4">
+      <p v-if="resultCountText" aria-live="polite" class="text-sm text-medium-emphasis mb-4">
         {{ resultCountText }}
       </p>
 
@@ -169,7 +169,7 @@ const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
             <v-skeleton-loader type="card"/>
           </v-col>
         </v-row>
-        <div v-else class="d-flex flex-column ga-3">
+        <div v-else class="flex flex-col gap-3">
           <v-skeleton-loader v-for="index in 4" :key="`list-skeleton-${index}`" type="list-item-two-line"/>
         </div>
       </template>
@@ -200,7 +200,7 @@ const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
               <v-skeleton-loader type="card"/>
             </v-col>
           </v-row>
-          <div v-else class="d-flex flex-column ga-3">
+          <div v-else class="flex flex-col gap-3">
             <v-skeleton-loader v-for="index in 4" :key="`list-skeleton-${index}`" type="list-item-two-line"/>
           </div>
         </template>
@@ -220,18 +220,3 @@ const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
       :label="scrollNoticeText ?? ''"
   />
 </template>
-
-<style scoped>
-.filterable-resource-layout {
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: var(--space-5);
-  align-items: start;
-}
-
-@media (max-width: 959px) {
-  .filterable-resource-layout {
-    grid-template-columns: 1fr;
-  }
-}
-</style>

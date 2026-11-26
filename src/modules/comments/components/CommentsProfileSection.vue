@@ -69,11 +69,11 @@ onMounted(async () => {
 
 <template>
   <Can :I="permission.action" :a="permission.subject">
-  <v-card class="tactile-card mb-4" elevation="0">
-    <v-card-text class="pa-6">
-      <div class="d-flex align-center ga-2 mb-4">
+  <v-card class="mb-4">
+    <v-card-text class="p-6">
+      <div class="flex items-center gap-2 mb-4">
         <v-icon color="success">mdi:comment-outline</v-icon>
-        <span class="text-title-large font-weight-bold">{{ t('publicProfile.tabs.comments') }}</span>
+        <span class="text-[22px] leading-7 font-heading font-bold">{{ t('publicProfile.tabs.comments') }}</span>
         <v-chip v-if="!loading" color="success" size="small" variant="tonal">{{ items.length }}</v-chip>
       </div>
 
@@ -85,15 +85,15 @@ onMounted(async () => {
                 :to="contextMap[comment.id]?.route"
                 class="mb-3" variant="tonal">
           <v-card-text class="pb-2">
-            <div v-if="contextMap[comment.id]" class="text-body-small text-medium-emphasis mb-1">
+            <div v-if="contextMap[comment.id]" class="text-xs text-medium-emphasis mb-1">
               {{ t('publicProfile.commentOn') }}
               <router-link :to="contextMap[comment.id].route"
-                           class="text-primary text-decoration-none font-weight-medium"
+                           class="text-primary no-underline font-medium"
                            @click.stop>
                 {{ contextMap[comment.id].title }}
               </router-link>
             </div>
-            <div class="text-body-medium">{{ truncate(comment.content, 200) }}</div>
+            <div class="text-sm">{{ truncate(comment.content, 200) }}</div>
           </v-card-text>
         </v-card>
       </template>

@@ -7,20 +7,34 @@ import FeaturedShowcase from '@/modules/featured/components/FeaturedShowcase.vue
 
 const {t} = useI18n()
 const {slides, loading, startIndex, markFailed} = useFeaturedSlides()
+
+// Fade-up entrance, expressed as transitions from @starting-style (`starting:`); the delays stagger the three blocks.
+const fadeInClass = 'transition-[opacity,translate] duration-800 ease-[ease-out] starting:opacity-0 starting:translate-y-5 motion-reduce:transition-none'
+const fadeInDelayClass = 'transition-[opacity,translate] duration-800 delay-200 ease-[ease-out] starting:opacity-0 starting:translate-y-5 motion-reduce:transition-none'
+const fadeInDelay2Class = 'transition-[opacity,translate] duration-800 delay-400 ease-[ease-out] starting:opacity-0 starting:translate-y-5 motion-reduce:transition-none'
 </script>
 
 <template>
-  <header aria-labelledby="page-title" class="intro-banner">
+  <header aria-labelledby="page-title" class="border-b-2 border-dashed border-line-strong py-16">
     <v-container>
-      <div class="intro-banner-layout">
-        <div class="intro-banner-text">
-          <h1 id="page-title" class="intro-heading animate-fade-in">
-            {{ t('home.heroTitle') }} <span class="intro-heading-accent">{{ t('home.heroHighlight') }}</span>
+      <div class="grid grid-cols-1 md:grid-cols-[3fr_2fr] items-center gap-10">
+        <div>
+          <h1
+              id="page-title"
+              :class="fadeInClass"
+              class="font-heading text-[length:clamp(2.5rem,5vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.01em] text-on-surface mb-4"
+          >
+            {{ t('home.heroTitle') }} <span class="text-primary italic">{{ t('home.heroHighlight') }}</span>
           </h1>
-          <p class="intro-description animate-fade-in-delay">
+          <p :class="fadeInDelayClass" class="text-[1.125rem] text-on-surface/60 max-w-[42ch] mb-6">
             {{ t('home.heroSubtitle') }}
           </p>
-          <div :aria-label="t('home.primaryActions')" class="layout-cluster animate-fade-in-delay-2" role="group">
+          <div
+              :aria-label="t('home.primaryActions')"
+              :class="fadeInDelay2Class"
+              class="flex flex-wrap items-center gap-2"
+              role="group"
+          >
             <v-btn class="px-8" color="primary" to="/stores">
               {{ t('home.exploreStores') }}
             </v-btn>
@@ -29,7 +43,7 @@ const {slides, loading, startIndex, markFailed} = useFeaturedSlides()
             </v-btn>
           </div>
         </div>
-        <div class="intro-banner-showcase animate-fade-in-delay-2">
+        <div :class="fadeInDelay2Class" class="intro-banner-showcase min-w-0">
           <FeaturedShowcase
               v-if="slides.length"
               :initial-index="startIndex"
@@ -38,83 +52,9 @@ const {slides, loading, startIndex, markFailed} = useFeaturedSlides()
           />
           <!-- While loading: a same-size placeholder (no layout shift). On error or without entries: today's empty dashed frame (purely decorative). -->
           <FeaturedShowcaseSkeleton v-else-if="loading"/>
-          <FeaturedFrame v-else aria-hidden="true" class="intro-banner-fallback" data-testid="featured-fallback"/>
+          <FeaturedFrame v-else aria-hidden="true" class="max-md:max-w-lg max-md:mx-auto" data-testid="featured-fallback"/>
         </div>
       </div>
     </v-container>
   </header>
 </template>
-
-<style scoped>
-.intro-banner {
-  border-bottom: 2px dashed var(--color-border-strong);
-  padding-block: var(--space-6);
-}
-
-.intro-banner-layout {
-  display: grid;
-  grid-template-columns: 3fr 2fr;
-  align-items: center;
-  gap: var(--space-5);
-}
-
-@media (max-width: 960px) {
-  .intro-banner-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-.intro-banner-showcase {
-  min-width: 0;
-}
-
-@media (max-width: 959px) {
-  .intro-banner-fallback {
-    max-width: 32rem;
-    margin-inline: auto;
-  }
-}
-
-.intro-heading {
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 5vw, 3.75rem);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-  color: var(--color-ink);
-  margin-bottom: var(--space-3);
-}
-
-.intro-heading-accent {
-  color: var(--color-accent);
-  font-style: italic;
-}
-
-.intro-description {
-  font-size: 1.125rem;
-  color: var(--color-ink-muted);
-  max-width: 42ch;
-  margin-bottom: var(--space-4);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .animate-fade-in {
-    animation: fadeIn 0.8s ease-out forwards;
-  }
-
-  .animate-fade-in-delay {
-    opacity: 0;
-    animation: fadeIn 0.8s ease-out 0.2s forwards;
-  }
-
-  .animate-fade-in-delay-2 {
-    opacity: 0;
-    animation: fadeIn 0.8s ease-out 0.4s forwards;
-  }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-</style>

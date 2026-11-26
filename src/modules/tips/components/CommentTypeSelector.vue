@@ -18,7 +18,7 @@ const types = computed(() => [
 
 <template>
   <div>
-    <div class="text-body-small text-medium-emphasis mb-1">{{ t('comments.typePlaceholder') }}</div>
+    <div class="text-xs text-medium-emphasis mb-1">{{ t('comments.typePlaceholder') }}</div>
     <v-chip-group :model-value="modelValue" @update:model-value="emit('update:modelValue', $event as string | null)">
       <v-chip
           v-for="type in types"

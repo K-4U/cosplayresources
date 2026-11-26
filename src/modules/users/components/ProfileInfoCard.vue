@@ -19,18 +19,18 @@ const usernameLabel = computed(() => username.value ? `@${username.value}` : '')
 </script>
 
 <template>
-  <v-card class="tactile-card h-100" elevation="0">
-    <v-card-text class="pa-6">
-      <div class="d-flex flex-column align-center text-center">
+  <v-card class="h-full">
+    <v-card-text class="p-6">
+      <div class="flex flex-col items-center text-center">
         <UserAvatar :user-id="profile.userId" size="96"/>
-        <div class="d-flex align-baseline justify-center flex-wrap gap-2 mt-4">
+        <div class="flex items-baseline justify-center flex-wrap gap-2 mt-4">
           <component :is="username ? 'router-link' : 'h1'" :to="username ? `/profile/@${username}` : undefined"
-                     class="text-body-small font-weight-bold text-decoration-none text-on-surface">
+                     class="text-xs font-bold no-underline text-on-surface">
             {{ displayName }}
           </component>
-          <span v-if="profile.pronouns" class="text-medium-emphasis text-body-small">({{ profile.pronouns }})</span>
+          <span v-if="profile.pronouns" class="text-medium-emphasis text-xs">({{ profile.pronouns }})</span>
         </div>
-        <div v-if="username" class="text-medium-emphasis text-body-small mt-1">{{ usernameLabel }}</div>
+        <div v-if="username" class="text-medium-emphasis text-xs mt-1">{{ usernameLabel }}</div>
         <v-btn
             v-if="isOwner && showEditButton !== false"
             :to="`/profile/@${username}/edit`"

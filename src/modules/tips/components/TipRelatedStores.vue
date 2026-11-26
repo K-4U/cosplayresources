@@ -65,8 +65,8 @@ onMounted(fetchRelatedStores)
 </script>
 
 <template>
-  <v-card v-if="loading || stores.length > 0" class="tactile-card" elevation="0">
-    <v-card-title class="d-flex align-center ga-2 pa-4 pb-2 text-body-medium font-weight-bold">
+  <v-card v-if="loading || stores.length > 0" class="">
+    <v-card-title class="flex items-center gap-2 p-4 pb-2 text-sm font-bold">
       <v-icon color="primary" size="18">mdi:store-outline</v-icon>
       {{ t('tips.relatedStores') }}
     </v-card-title>
@@ -87,14 +87,14 @@ onMounted(fetchRelatedStores)
               v-if="store.faviconUrl"
               :alt="store.name ?? ''"
               :src="store.faviconUrl"
-              class="favicon mr-2"
+              class="mr-2 size-4 shrink-0 rounded-[2px] object-contain"
               @error="($event.target as HTMLImageElement).style.display = 'none'"
           />
           <v-icon v-else color="medium-emphasis" size="16">mdi:web</v-icon>
         </template>
 
-        <v-list-item-title class="text-body-medium font-weight-medium">{{ store.name }}</v-list-item-title>
-        <v-list-item-subtitle v-if="store.url" class="text-body-small text-primary">
+        <v-list-item-title class="text-sm font-medium">{{ store.name }}</v-list-item-title>
+        <v-list-item-subtitle v-if="store.url" class="text-xs text-primary">
           {{ hostname(store.url) }}
         </v-list-item-subtitle>
 
@@ -114,13 +114,3 @@ onMounted(fetchRelatedStores)
     </v-list>
   </v-card>
 </template>
-
-<style scoped>
-.favicon {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-</style>

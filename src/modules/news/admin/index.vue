@@ -90,8 +90,8 @@ onMounted(loadNews)
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div class="d-flex align-center justify-space-between flex-wrap ga-3 mb-6">
-      <h1 class="text-headline-medium font-weight-black">{{ t('admin.news.title') }}</h1>
+    <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
+      <h1 class="text-[28px] leading-9 font-heading font-black">{{ t('admin.news.title') }}</h1>
       <v-btn
 
           color="primary"
@@ -102,11 +102,11 @@ onMounted(loadNews)
       </v-btn>
     </div>
 
-    <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
+    <div v-if="loading" class="flex items-center justify-center" style="min-height: 240px;">
       <v-progress-circular :size="48" color="primary" indeterminate/>
     </div>
 
-    <v-card v-else-if="sortedItems.length" class="tactile-card" elevation="0">
+    <v-card v-else-if="sortedItems.length" class="">
       <v-table>
         <thead>
         <tr>
@@ -118,7 +118,7 @@ onMounted(loadNews)
         </thead>
         <tbody>
         <tr v-for="item in sortedItems" :key="item.id">
-          <td class="font-weight-medium">{{ item.title }}</td>
+          <td class="font-medium">{{ item.title }}</td>
           <td>
             <v-chip
                 :color="item.published ? 'success' : 'warning'"
@@ -130,7 +130,7 @@ onMounted(loadNews)
           </td>
           <td>{{ formatDate(item.createdAt) }}</td>
           <td>
-            <div class="d-flex justify-end ga-2 py-2">
+            <div class="flex justify-end gap-2 py-2">
               <v-btn
                   :to="`/admin/news/${item.id}`"
 

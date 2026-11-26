@@ -51,8 +51,8 @@ const showSuggestions = computed(() => props.status === 'taken' && Boolean(props
   <div>
     <div class="mb-6 text-center">
       <v-icon class="mb-4" color="primary" icon="mdi:at" size="56"/>
-      <div class="text-headline-small font-weight-bold">{{ t('auth.completeProfile.usernameStepTitle') }}</div>
-      <div class="text-body-medium text-medium-emphasis mt-1">{{ t('auth.completeProfile.usernameStepSubtitle') }}</div>
+      <div class="text-2xl font-heading font-bold">{{ t('auth.completeProfile.usernameStepTitle') }}</div>
+      <div class="text-sm text-medium-emphasis mt-1">{{ t('auth.completeProfile.usernameStepSubtitle') }}</div>
     </div>
 
     <v-text-field
@@ -75,9 +75,9 @@ const showSuggestions = computed(() => props.status === 'taken' && Boolean(props
       </template>
     </v-text-field>
 
-    <Transition name="fade">
+    <Transition enter-active-class="transition-opacity duration-200 ease-[ease]" leave-active-class="transition-opacity duration-200 ease-[ease]" enter-from-class="opacity-0" leave-to-class="opacity-0">
       <div v-if="showSuggestions" class="mb-2">
-        <div class="text-body-small text-medium-emphasis mb-2">{{ t('auth.signupWizard.trySuggestion') }}</div>
+        <div class="text-xs text-medium-emphasis mb-2">{{ t('auth.signupWizard.trySuggestion') }}</div>
         <v-chip-group>
           <v-chip
             v-for="suggestion in suggestions"
@@ -93,13 +93,3 @@ const showSuggestions = computed(() => props.status === 'taken' && Boolean(props
     </Transition>
   </div>
 </template>
-
-<style scoped>
-.fade-enter-active, .fade-leave-active {
-  transition: opacity 0.2s ease;
-}
-
-.fade-enter-from, .fade-leave-to {
-  opacity: 0;
-}
-</style>

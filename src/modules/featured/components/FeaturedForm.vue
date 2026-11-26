@@ -135,11 +135,11 @@ async function submit() {
 </script>
 
 <template>
-  <form class="d-flex flex-column ga-8" data-testid="featured-form" novalidate @submit.prevent="submit">
+  <form class="flex flex-col gap-8" data-testid="featured-form" novalidate @submit.prevent="submit">
     <FeaturedErrorSummary ref="summary" :problems="submitted ? problems : []"/>
 
-    <section aria-labelledby="featured-photo-heading" class="d-flex flex-column ga-3">
-      <h2 id="featured-photo-heading" class="text-title-large">{{ t('featured.admin.form.photoSection') }}</h2>
+    <section aria-labelledby="featured-photo-heading" class="flex flex-col gap-3">
+      <h2 id="featured-photo-heading" class="text-[22px] leading-7 font-heading">{{ t('featured.admin.form.photoSection') }}</h2>
       <FeaturedPhotoField
           :disabled="saving"
           :entry="currentEntry"
@@ -152,8 +152,8 @@ async function submit() {
       />
     </section>
 
-    <section aria-labelledby="featured-details-heading" class="d-flex flex-column ga-3">
-      <h2 id="featured-details-heading" class="text-title-large">{{ t('featured.admin.form.detailsSection') }}</h2>
+    <section aria-labelledby="featured-details-heading" class="flex flex-col gap-3">
+      <h2 id="featured-details-heading" class="text-[22px] leading-7 font-heading">{{ t('featured.admin.form.detailsSection') }}</h2>
       <FeaturedDetailsFields
           v-model:alt-text="values.altText"
           v-model:character="values.character"
@@ -165,8 +165,8 @@ async function submit() {
       />
     </section>
 
-    <section aria-labelledby="featured-credits-heading" class="d-flex flex-column ga-4">
-      <h2 id="featured-credits-heading" class="text-title-large">{{ t('featured.admin.form.creditsSection') }}</h2>
+    <section aria-labelledby="featured-credits-heading" class="flex flex-col gap-4">
+      <h2 id="featured-credits-heading" class="text-[22px] leading-7 font-heading">{{ t('featured.admin.form.creditsSection') }}</h2>
       <FeaturedCreditField
           v-model="values.cosplayer"
           :disabled="saving"
@@ -186,8 +186,8 @@ async function submit() {
       />
     </section>
 
-    <section aria-labelledby="featured-visibility-heading" class="d-flex flex-column ga-2">
-      <h2 id="featured-visibility-heading" class="text-title-large">{{ t('featured.admin.form.visibilitySection') }}</h2>
+    <section aria-labelledby="featured-visibility-heading" class="flex flex-col gap-2">
+      <h2 id="featured-visibility-heading" class="text-[22px] leading-7 font-heading">{{ t('featured.admin.form.visibilitySection') }}</h2>
       <v-switch
           :aria-describedby="activeHelp ? 'featured-active-help' : undefined"
           :aria-disabled="!values.active && !canSwitchOn ? 'true' : undefined"
@@ -200,10 +200,10 @@ async function submit() {
           role="switch"
           @update:model-value="onToggleActive"
       />
-      <p v-if="activeHelp" id="featured-active-help" class="text-body-small text-medium-emphasis">{{ activeHelp }}</p>
+      <p v-if="activeHelp" id="featured-active-help" class="text-xs text-medium-emphasis">{{ activeHelp }}</p>
     </section>
 
-    <div class="d-flex justify-end ga-3">
+    <div class="flex justify-end gap-3">
       <!-- "Cancel" only while there is something to cancel; a pristine or just-saved form just goes back. -->
       <v-btn :disabled="saving" to="/admin/featured" variant="tonal">
         {{ t(form.dirty.value || uploading ? 'common.cancel' : 'featured.admin.actions.backToList') }}

@@ -42,10 +42,10 @@ const safetyWarnings = defineModel<string[]>('safetyWarnings', {default: () => [
 </script>
 
 <template>
-  <v-card class="tactile-card" elevation="0">
-    <v-card-title class="d-flex align-center justify-space-between flex-wrap ga-3 pa-6">
-      <span class="text-headline-medium">{{ cardTitle }}</span>
-      <div class="d-flex align-center ga-2 text-body-small">
+  <v-card class="">
+    <v-card-title class="flex items-center justify-between flex-wrap gap-3 p-6">
+      <span class="text-[28px] leading-9 font-heading">{{ cardTitle }}</span>
+      <div class="flex items-center gap-2 text-xs">
         <v-icon :color="saveStatus.color" size="16">{{ saveStatus.icon }}</v-icon>
         <span :class="`text-${saveStatus.color}`">{{ saveStatus.text }}</span>
       </div>
@@ -72,7 +72,7 @@ const safetyWarnings = defineModel<string[]>('safetyWarnings', {default: () => [
         </div>
 
         <div class="mb-2">
-          <div class="text-body-small text-medium-emphasis mb-1">{{ t('tips.fieldTimeRequired') }}</div>
+          <div class="text-xs text-medium-emphasis mb-1">{{ t('tips.fieldTimeRequired') }}</div>
           <v-chip-group
               :model-value="timeRequired"
               color="primary"
@@ -92,7 +92,7 @@ const safetyWarnings = defineModel<string[]>('safetyWarnings', {default: () => [
         </div>
 
         <div class="mb-4">
-          <div class="text-body-small text-medium-emphasis mb-1">{{ t('tips.fieldBudgetImpact') }}</div>
+          <div class="text-xs text-medium-emphasis mb-1">{{ t('tips.fieldBudgetImpact') }}</div>
           <v-chip-group
               :model-value="budgetImpact"
               color="primary"
@@ -118,7 +118,7 @@ const safetyWarnings = defineModel<string[]>('safetyWarnings', {default: () => [
         <MaterialsInput v-model="requiredMaterials" class="mb-4"/>
         <SafetyWarningsInput v-model="safetyWarnings" class="mb-4"/>
 
-        <div class="text-body-small text-medium-emphasis mb-1">{{ t('tips.fieldContent') }}</div>
+        <div class="text-xs text-medium-emphasis mb-1">{{ t('tips.fieldContent') }}</div>
         <MarkdownEditor
             v-model="content"
             :allow-images="true"

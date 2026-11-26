@@ -63,22 +63,25 @@ function handleKeydown(event: KeyboardEvent) {
   <v-card
       :aria-checked="role === 'radio' ? selected : undefined"
       :aria-pressed="role === 'button' ? selected : undefined"
-      :class="['tactile-card selectable-card', selected ? 'selectable-card--active' : '']"
+      :class="[
+        'cursor-pointer border-2 transition-[border-color,translate] duration-200 ease-[ease] hover:-translate-y-0.5',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+        selected ? 'border-primary' : 'border-transparent',
+      ]"
       :role="role"
       :tabindex="0"
-      elevation="0"
-      style="cursor: pointer;"
       @click="select"
       @keydown="handleKeydown"
   >
-    <v-card-text class="pa-4 text-center">
+    <v-card-text class="p-4 text-center">
       <div class="mb-2">
         <span
             v-if="iconText"
             :class="(!iconColor && selected) ? 'text-primary' : ''"
-            :style="iconColor ? {color: iconColor, fontSize: '26px', fontWeight: 'bold', letterSpacing: '-1px'} : {fontSize: '26px', fontWeight: 'bold', letterSpacing: '-1px'}"
+            :style="iconColor ? {color: iconColor} : undefined"
+            class="text-[26px] font-bold tracking-[-1px]"
         >{{ iconText }}</span>
-        <div v-else-if="iconCount && iconCount > 1" class="d-flex justify-center gap-1">
+        <div v-else-if="iconCount && iconCount > 1" class="flex justify-center gap-1">
           <v-icon
               v-for="n in iconCount"
               :key="n"
@@ -96,28 +99,8 @@ function handleKeydown(event: KeyboardEvent) {
         >{{ icon }}
         </v-icon>
       </div>
-      <div class="font-weight-bold text-body-medium">{{ title }}</div>
-      <div v-if="subtitle" class="text-body-small text-medium-emphasis mt-1">{{ subtitle }}</div>
+      <div class="font-bold text-sm">{{ title }}</div>
+      <div v-if="subtitle" class="text-xs text-medium-emphasis mt-1">{{ subtitle }}</div>
     </v-card-text>
   </v-card>
 </template>
-
-<style scoped>
-.selectable-card {
-  border: 2px solid transparent !important;
-  transition: border-color 0.2s ease, transform 0.15s ease;
-}
-
-.selectable-card:hover {
-  transform: translateY(-2px);
-}
-
-.selectable-card:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
-}
-
-.selectable-card--active {
-  border-color: rgb(var(--v-theme-primary)) !important;
-}
-</style>

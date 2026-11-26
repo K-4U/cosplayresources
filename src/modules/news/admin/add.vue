@@ -66,9 +66,9 @@ async function saveNews(payload: { title: string; summary: string; content: stri
 
     <v-row justify="center">
       <v-col cols="12" lg="8" md="10">
-        <v-card class="tactile-card" elevation="0">
-          <v-card-title class="text-headline-medium pa-6 pb-2">{{ t('news.addTitle') }}</v-card-title>
-          <v-card-text class="pa-6 pt-4">
+        <v-card class="">
+          <v-card-title class="text-[28px] leading-9 font-heading p-6 pb-2">{{ t('news.addTitle') }}</v-card-title>
+          <v-card-text class="p-6 pt-4">
             <NewsForm
                 :loading="saving"
                 @cancel="router.push('/admin/news')"

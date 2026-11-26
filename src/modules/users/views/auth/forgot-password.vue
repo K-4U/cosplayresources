@@ -100,20 +100,20 @@ onMounted(async () => {
 </script>
 
 <template>
-  <v-container class="fill-height d-flex align-center justify-center py-8">
+  <v-container class="h-full flex items-center justify-center py-8">
     <div style="width: 100%; max-width: 480px;">
       <div class="text-center mb-6">
-        <h1 class="text-headline-medium font-weight-black">{{ t('auth.forgotPassword.title') }}</h1>
-        <div class="text-body-large text-medium-emphasis mt-2">{{ t('auth.forgotPassword.subtitle') }}</div>
+        <h1 class="text-[28px] leading-9 font-heading font-black">{{ t('auth.forgotPassword.title') }}</h1>
+        <div class="text-base text-medium-emphasis mt-2">{{ t('auth.forgotPassword.subtitle') }}</div>
       </div>
 
-      <v-card class="tactile-card" elevation="0">
-        <v-card-text class="pa-6">
+      <v-card class="">
+        <v-card-text class="p-6">
           <div v-if="mode === 'choice'">
-            <h2 ref="choiceHeadingRef" class="visually-hidden" tabindex="-1">{{ t('auth.forgotPassword.title') }}</h2>
+            <h2 ref="choiceHeadingRef" class="sr-only" tabindex="-1">{{ t('auth.forgotPassword.title') }}</h2>
 
             <v-btn
-                class="choice-btn mb-4 text-none"
+                class="mb-4 normal-case [&_.v-btn__content]:w-full [&_.v-btn__content]:justify-start"
                 block
                 color="primary"
                 height="auto"
@@ -121,18 +121,18 @@ onMounted(async () => {
                 variant="tonal"
                 @click="handleGoToRequest"
             >
-              <div class="d-flex align-center ga-4 py-3 w-100">
+              <div class="flex items-center gap-4 py-3 w-full">
                 <v-icon color="primary" icon="mdi:email-fast-outline" size="28"/>
-                <div class="text-left flex-grow-1">
-                  <div class="text-title-medium font-weight-bold">{{ t('auth.forgotPassword.choice.requestTitle') }}</div>
-                  <div class="text-body-small text-medium-emphasis text-wrap">{{ t('auth.forgotPassword.choice.requestHint') }}</div>
+                <div class="text-left grow">
+                  <div class="text-base font-bold">{{ t('auth.forgotPassword.choice.requestTitle') }}</div>
+                  <div class="text-xs text-medium-emphasis text-wrap">{{ t('auth.forgotPassword.choice.requestHint') }}</div>
                 </div>
                 <v-icon color="medium-emphasis" icon="mdi:chevron-right" size="24"/>
               </div>
             </v-btn>
 
             <v-btn
-                class="choice-btn text-none"
+                class="normal-case [&_.v-btn__content]:w-full [&_.v-btn__content]:justify-start"
                 block
                 color="primary"
                 height="auto"
@@ -140,11 +140,11 @@ onMounted(async () => {
                 variant="outlined"
                 @click="handleGoToConfirm"
             >
-              <div class="d-flex align-center ga-4 py-3 w-100">
+              <div class="flex items-center gap-4 py-3 w-full">
                 <v-icon color="primary" icon="mdi:shield-key-outline" size="28"/>
-                <div class="text-left flex-grow-1">
-                  <div class="text-title-medium font-weight-bold">{{ t('auth.forgotPassword.choice.confirmTitle') }}</div>
-                  <div class="text-body-small text-medium-emphasis text-wrap">{{ t('auth.forgotPassword.choice.confirmHint') }}</div>
+                <div class="text-left grow">
+                  <div class="text-base font-bold">{{ t('auth.forgotPassword.choice.confirmTitle') }}</div>
+                  <div class="text-xs text-medium-emphasis text-wrap">{{ t('auth.forgotPassword.choice.confirmHint') }}</div>
                 </div>
                 <v-icon color="medium-emphasis" icon="mdi:chevron-right" size="24"/>
               </div>
@@ -197,30 +197,11 @@ onMounted(async () => {
         </v-card-text>
       </v-card>
 
-      <div class="text-center mt-6 text-body-medium">
-        <router-link class="text-primary font-weight-bold text-decoration-none" to="/login">
+      <div class="text-center mt-6 text-sm">
+        <router-link class="text-primary font-bold no-underline" to="/login">
           {{ t('auth.forgotPassword.backToLogin') }}
         </router-link>
       </div>
     </div>
   </v-container>
 </template>
-
-<style scoped>
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.choice-btn :deep(.v-btn__content) {
-  width: 100%;
-  justify-content: flex-start;
-}
-</style>

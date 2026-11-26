@@ -102,9 +102,9 @@ onMounted(fetchUsers)
     <AppBreadcrumbs :items="breadcrumbs"/>
     <v-row>
       <v-col cols="12">
-        <h1 class="text-headline-medium mb-6">{{ t('admin.users.title') }}</h1>
+        <h1 class="text-[28px] leading-9 font-heading mb-6">{{ t('admin.users.title') }}</h1>
 
-        <v-card :loading="loading" class="tactile-card" elevation="0">
+        <v-card :loading="loading" class="">
           <v-table>
             <thead>
               <tr>
@@ -120,7 +120,7 @@ onMounted(fetchUsers)
                 <router-link
                     v-if="user.username"
                     :to="`/profile/@${user.username}`"
-                    class="text-primary text-decoration-none font-weight-medium"
+                    class="text-primary no-underline font-medium"
                 >{{ user.nickname || user.username }}
                 </router-link>
                 <span v-else>{{ user.nickname }}</span>

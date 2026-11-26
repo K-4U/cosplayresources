@@ -133,7 +133,7 @@ onMounted(async () => {
       </v-col>
     </v-row>
 
-    <div v-else class="d-flex justify-center py-12">
+    <div v-else class="flex justify-center py-12">
       <v-progress-circular color="primary" indeterminate size="48"/>
     </div>
   </v-container>

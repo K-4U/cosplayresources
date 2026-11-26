@@ -107,7 +107,7 @@ onMounted(loadFavourite)
       :disabled="!user"
       :loading="loading || submitting"
       :variant="isFavourited ? 'flat' : 'tonal'"
-      class="flex-grow-1"
+      class="grow"
       @click="toggleFavourite"
   >
     <template #prepend>

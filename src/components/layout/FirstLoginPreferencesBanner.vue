@@ -54,7 +54,7 @@ watch([() => user.value?.userId, () => settings.hasSeenPreferencesHint], ([userI
 <template>
   <v-container v-if="visible" class="pt-6 pb-0" fluid>
     <v-row justify="center">
-      <v-col cols="12" style="max-width: 1400px;">
+      <v-col class="max-w-[1400px]" cols="12">
         <section
             :aria-label="t('common.preferencesBanner.ariaLabel')"
             aria-atomic="true"
@@ -62,7 +62,7 @@ watch([() => user.value?.userId, () => settings.hasSeenPreferencesHint], ([userI
         >
           <v-alert
               border="start"
-              class="tactile-card first-login-preferences-banner"
+              class="relative w-full rounded-[2px] border border-line bg-surface"
               color="info"
               elevation="0"
               icon="mdi:tune-variant"
@@ -70,12 +70,12 @@ watch([() => user.value?.userId, () => settings.hasSeenPreferencesHint], ([userI
               type="info"
               variant="tonal"
           >
-            <div class="d-flex flex-column flex-md-row align-md-center ga-3 w-100">
-              <div class="text-body-medium font-weight-medium">
+            <div class="flex flex-col md:flex-row md:items-center gap-3 w-full">
+              <div class="text-sm font-medium">
                 {{ t('common.preferencesBanner.message') }}
               </div>
 
-              <div class="d-flex align-center flex-wrap ga-2 ms-md-auto">
+              <div class="flex items-center flex-wrap gap-2 md:ms-auto">
                 <v-btn color="primary" variant="outlined" @click="goToPreferences">
                   {{ t('common.preferencesBanner.action') }}
                 </v-btn>
@@ -93,11 +93,3 @@ watch([() => user.value?.userId, () => settings.hasSeenPreferencesHint], ([userI
     </v-row>
   </v-container>
 </template>
-
-<style scoped>
-.first-login-preferences-banner {
-  width: 100%;
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-}
-</style>

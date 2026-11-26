@@ -61,19 +61,19 @@ function cancelDelete() {
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div class="d-flex align-center justify-space-between flex-wrap ga-3 mb-2">
-      <h1 ref="heading" class="text-headline-medium font-weight-black" tabindex="-1">{{ t('admin.featured.title') }}</h1>
+    <div class="flex items-center justify-between flex-wrap gap-3 mb-2">
+      <h1 ref="heading" class="text-[28px] leading-9 font-heading font-black" tabindex="-1">{{ t('admin.featured.title') }}</h1>
       <v-btn color="primary" prepend-icon="mdi:plus" to="/admin/featured/add">
         {{ t('featured.admin.addPhoto') }}
       </v-btn>
     </div>
-    <p class="text-body-medium text-medium-emphasis mb-6">{{ t('featured.admin.help') }}</p>
+    <p class="text-sm text-medium-emphasis mb-6">{{ t('featured.admin.help') }}</p>
 
-    <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
+    <div v-if="loading" class="flex min-h-[240px] items-center justify-center">
       <v-progress-circular :aria-label="t('featured.loading')" :size="48" color="primary" indeterminate role="progressbar"/>
     </div>
 
-    <v-alert v-else-if="loadFailed" class="tactile-card" role="alert" type="error" variant="tonal">
+    <v-alert v-else-if="loadFailed" class="relative rounded-[2px] border border-line bg-surface" role="alert" type="error" variant="tonal">
       <p>{{ t('featured.admin.loadFailed') }}</p>
       <v-btn class="mt-2" data-testid="featured-retry-load" prepend-icon="mdi:refresh" variant="tonal" @click="list.retryLoad()">
         {{ t('featured.admin.actions.tryAgain') }}
@@ -93,7 +93,7 @@ function cancelDelete() {
       </template>
     </v-empty-state>
 
-    <div v-else class="d-flex flex-column ga-8">
+    <div v-else class="flex flex-col gap-8">
       <FeaturedAdminSection
           :all-entries="entries"
           :empty-text="t('featured.admin.list.onHomeEmpty')"

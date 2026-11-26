@@ -99,7 +99,7 @@ onMounted(async () => {
         />
         <div class="text-center mt-4">
           <v-btn
-              class="text-body-small text-medium-emphasis px-0"
+              class="text-xs text-medium-emphasis px-0"
               density="comfortable"
               variant="text"
               @click="skipWizardExternal"
@@ -108,8 +108,8 @@ onMounted(async () => {
           </v-btn>
         </div>
       </v-col>
-      <v-col class="d-none d-lg-flex align-end justify-center pa-0" cols="4">
-        <img :alt="t('common.galeAlt')" class="gale-character" src="/gale.png"/>
+      <v-col class="hidden lg:flex items-end justify-center p-0" cols="4">
+        <img :alt="t('common.galeAlt')" class="max-h-[70vh] w-full object-contain object-bottom" src="/gale.png"/>
       </v-col>
     </v-row>
 
@@ -154,12 +154,3 @@ onMounted(async () => {
 
   </v-container>
 </template>
-
-<style scoped>
-.gale-character {
-  width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-  object-position: bottom center;
-}
-</style>
