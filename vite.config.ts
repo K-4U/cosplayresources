@@ -40,6 +40,30 @@ function discoverModuleRoutes() {
     })
 }
 
+// Dev-only: pages are lazy routes behind the `vue-router/auto-routes` virtual module, which Vite's
+// dependency scanner can't follow, and vite-plugin-vuetify's auto-import rewrites templates into
+// per-component `vuetify/components/VXxx` imports the scanner never sees either. Anything not
+// pre-bundled up front is discovered the first time its page is opened, which makes Vite re-optimize
+// and force a FULL PAGE RELOAD -- the URL snaps back to wherever you were. Listing everything here
+// up front avoids those mid-session reloads.
+function vuetifyOptimizeDeps() {
+  const componentsDir = resolve(__dirname, 'node_modules/vuetify/lib/components')
+  if (!existsSync(componentsDir)) return []
+
+  return readdirSync(componentsDir, {withFileTypes: true})
+    .filter(d => d.isDirectory())
+    .map(d => `vuetify/components/${d.name}`)
+}
+
+const OPTIMIZE_DEPS_INCLUDE = [
+  '@vavt/v3-extension',
+  '@vee-validate/zod',
+  'marked',
+  'markdown-it',
+  'vee-validate',
+  'zod',
+]
+
 // https://vite.dev/config/
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, process.cwd(), '')
@@ -97,6 +121,9 @@ export default defineConfig(({mode}) => {
         },
     },
     plugins,
+    optimizeDeps: {
+      include: [...OPTIMIZE_DEPS_INCLUDE, ...vuetifyOptimizeDeps()],
+    },
     build: {
       sourcemap: shouldUploadSourcemaps,
     },
