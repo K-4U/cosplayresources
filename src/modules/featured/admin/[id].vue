@@ -86,32 +86,32 @@ onBeforeUnmount(() => {
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
+    <div v-if="loading" class="flex min-h-[240px] items-center justify-center">
       <v-progress-circular :aria-label="t('featured.loading')" :size="48" color="primary" indeterminate role="progressbar"/>
     </div>
 
     <v-row v-else-if="entry" justify="center">
       <v-col cols="12" lg="8" md="10">
-        <v-card class="tactile-card" elevation="0">
-          <v-card-title class="pa-6 pb-2">
-            <h1 ref="heading" class="text-headline-medium" tabindex="-1">{{ t('featured.admin.editTitle') }}</h1>
+        <v-card class="">
+          <v-card-title class="p-6 pb-2">
+            <h1 ref="heading" class="text-[28px] leading-9 font-heading" tabindex="-1">{{ t('featured.admin.editTitle') }}</h1>
           </v-card-title>
-          <v-card-text class="pa-6 pt-4">
+          <v-card-text class="p-6 pt-4">
             <FeaturedForm :entry="entry" @saved="onSaved"/>
           </v-card-text>
         </v-card>
       </v-col>
     </v-row>
 
-    <div v-else-if="notFound" class="d-flex flex-column align-start ga-3" data-testid="featured-not-found">
-      <h1 ref="heading" class="text-headline-medium" tabindex="-1">{{ t('featured.admin.notFound.title') }}</h1>
-      <p class="text-body-large">{{ t('featured.admin.notFound.text') }}</p>
+    <div v-else-if="notFound" class="flex flex-col items-start gap-3" data-testid="featured-not-found">
+      <h1 ref="heading" class="text-[28px] leading-9 font-heading" tabindex="-1">{{ t('featured.admin.notFound.title') }}</h1>
+      <p class="text-base">{{ t('featured.admin.notFound.text') }}</p>
       <v-btn color="primary" to="/admin/featured" variant="tonal">{{ t('featured.admin.actions.backToList') }}</v-btn>
     </div>
 
-    <div v-else-if="loadFailed" class="d-flex flex-column align-start ga-3" data-testid="featured-load-failed">
-      <h1 ref="heading" class="text-headline-medium" tabindex="-1">{{ t('featured.admin.editTitle') }}</h1>
-      <v-alert class="tactile-card" role="alert" type="error" variant="tonal">
+    <div v-else-if="loadFailed" class="flex flex-col items-start gap-3" data-testid="featured-load-failed">
+      <h1 ref="heading" class="text-[28px] leading-9 font-heading" tabindex="-1">{{ t('featured.admin.editTitle') }}</h1>
+      <v-alert class="relative rounded-[2px] border border-line bg-surface" role="alert" type="error" variant="tonal">
         <p>{{ t('featured.admin.loadFailed') }}</p>
         <v-btn class="mt-2" data-testid="featured-retry-load" prepend-icon="mdi:refresh" variant="tonal" @click="load">
           {{ t('featured.admin.actions.tryAgain') }}

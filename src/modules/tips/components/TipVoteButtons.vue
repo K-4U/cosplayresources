@@ -80,12 +80,12 @@ watch(() => props.tipId, loadVotes)
 </script>
 
 <template>
-  <div class="d-flex flex-wrap ga-3">
+  <div class="flex flex-wrap gap-3">
     <v-btn
         :disabled="!user || submitting"
         :loading="loading || (submitting && myVote?.value === 1)"
         :variant="myVote?.value === 1 ? 'flat' : 'tonal'"
-        class="flex-grow-1"
+        class="grow"
         color="success"
         @click="vote(1)"
     >
@@ -99,7 +99,7 @@ watch(() => props.tipId, loadVotes)
         :disabled="!user || submitting"
         :loading="loading || (submitting && myVote?.value === -1)"
         :variant="myVote?.value === -1 ? 'flat' : 'tonal'"
-        class="flex-grow-1"
+        class="grow"
         color="error"
         @click="vote(-1)"
     >

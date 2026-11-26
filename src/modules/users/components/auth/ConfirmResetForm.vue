@@ -44,12 +44,12 @@ onMounted(() => {
 <template>
   <div>
     <div class="mb-6 text-center">
-      <h2 class="text-headline-small font-weight-bold">{{ t('auth.forgotPassword.columnB.title') }}</h2>
-      <div class="text-body-medium text-medium-emphasis mt-1">{{ t('auth.forgotPassword.columnB.subtitle') }}</div>
+      <h2 class="text-2xl font-heading font-bold">{{ t('auth.forgotPassword.columnB.title') }}</h2>
+      <div class="text-sm text-medium-emphasis mt-1">{{ t('auth.forgotPassword.columnB.subtitle') }}</div>
     </div>
 
     <v-form @submit.prevent="emit('submit')">
-      <h3 class="text-title-medium font-weight-bold mb-2">{{ t('auth.forgotPassword.columnB.emailStepTitle') }}</h3>
+      <h3 class="text-base font-bold mb-2">{{ t('auth.forgotPassword.columnB.emailStepTitle') }}</h3>
       <v-text-field
           ref="emailField"
           :label="t('auth.forgotPassword.columnB.emailLabel')"
@@ -63,7 +63,7 @@ onMounted(() => {
           @update:model-value="emit('update:confirmEmail', String($event ?? ''))"
       />
 
-      <h3 class="text-title-medium font-weight-bold mb-2">{{ t('auth.forgotPassword.columnB.codeStepTitle') }}</h3>
+      <h3 class="text-base font-bold mb-2">{{ t('auth.forgotPassword.columnB.codeStepTitle') }}</h3>
       <Step3Verify
           :email="confirmEmail"
           :is-resend-enabled="isResendEnabled"
@@ -76,7 +76,7 @@ onMounted(() => {
           @update:verificationCode="emit('update:verificationCode', $event)"
       />
 
-      <h3 class="text-title-medium font-weight-bold mb-2">{{ t('auth.forgotPassword.columnB.passwordStepTitle') }}</h3>
+      <h3 class="text-base font-bold mb-2">{{ t('auth.forgotPassword.columnB.passwordStepTitle') }}</h3>
       <Step4Password
           :confirm-password="confirmNewPassword"
           :password="newPassword"

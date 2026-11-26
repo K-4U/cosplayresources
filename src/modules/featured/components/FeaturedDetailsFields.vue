@@ -18,7 +18,7 @@ const {t} = useI18n()
 </script>
 
 <template>
-  <div class="d-flex flex-column ga-4">
+  <div class="flex flex-col gap-4">
     <v-textarea
         :id="FEATURED_FIELD_DOM_IDS.altText"
         v-model="altText"

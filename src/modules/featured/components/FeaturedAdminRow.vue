@@ -111,9 +111,12 @@ function onDragStart(event: DragEvent) {
 
 <template>
   <li
-      :class="{'featured-row--dragging': dragging, 'featured-row--drop-target': dropTarget}"
+      :class="{
+        'opacity-50': dragging,
+        'outline-2 -outline-offset-2 outline-primary outline-dashed': dropTarget,
+      }"
       :data-testid="`featured-row-${entry.id}`"
-      class="featured-row tactile-card"
+      class="relative flex list-none flex-wrap items-center gap-x-4 gap-y-3 rounded-[2px] border border-line bg-surface p-3"
       @dragleave="emit('dragleave')"
       @dragover="emit('dragover', $event)"
       @drop="emit('drop', $event)"
@@ -122,7 +125,7 @@ function onDragStart(event: DragEvent) {
         v-if="orderable"
         :title="t('featured.admin.reorder.dragHandle', {name})"
         aria-hidden="true"
-        class="featured-row__handle"
+        class="inline-flex cursor-grab text-on-surface/60 pointer-coarse:hidden"
         draggable="true"
         @dragend="emit('dragend')"
         @dragstart="onDragStart"
@@ -130,33 +133,33 @@ function onDragStart(event: DragEvent) {
       <v-icon icon="mdi:drag"/>
     </span>
 
-    <div class="featured-row__thumb">
+    <div class="aspect-[4/3] w-24 flex-none overflow-hidden rounded-[2px] border border-line bg-background">
       <v-img
           v-if="entry.imageVersion"
           :src="featuredVariantUrl(entry.id, entry.imageVersion, 480)"
           alt=""
-          class="featured-row__image"
+          class="h-full"
           cover
       />
-      <span v-else class="featured-row__placeholder text-label-small text-medium-emphasis">
+      <span v-else class="flex h-full flex-col items-center justify-center gap-0.5 p-1 text-center text-[11px] leading-4 text-medium-emphasis">
         <v-icon icon="mdi:image-off-outline" size="small"/>
         {{ t('featured.admin.list.thumbnailMissing') }}
       </span>
     </div>
 
-    <div class="featured-row__body">
-      <p class="text-title-small font-weight-bold">{{ name }}</p>
-      <p class="text-body-small text-medium-emphasis">{{ creditsText }}</p>
-      <p :id="messageId" :class="state.pending === 'tooLong' || state.pending === 'failed' ? 'text-error' : ''" class="text-body-small">
+    <div class="min-w-0 flex-[1_1_220px]">
+      <p class="text-sm font-bold">{{ name }}</p>
+      <p class="text-xs text-medium-emphasis">{{ creditsText }}</p>
+      <p :id="messageId" :class="state.pending === 'tooLong' || state.pending === 'failed' ? 'text-error' : ''" class="text-xs">
         {{ visibility }}
       </p>
-      <p v-if="replaceFailed" class="text-body-small text-error">
+      <p v-if="replaceFailed" class="text-xs text-error">
         {{ t('featured.admin.form.processingFailed', {reason: failedReason}) }}
       </p>
     </div>
 
-    <div class="featured-row__controls">
-      <div class="featured-row__switch">
+    <div class="ms-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+      <div class="max-w-[260px]">
         <v-switch
             :id="`featured-switch-${entry.id}`"
             :aria-describedby="switchHelp ? `${messageId} ${helpId}` : messageId"
@@ -170,10 +173,10 @@ function onDragStart(event: DragEvent) {
             role="switch"
             @update:model-value="onToggle"
         />
-        <p v-if="switchHelp" :id="helpId" class="text-body-small text-medium-emphasis">{{ switchHelp }}</p>
+        <p v-if="switchHelp" :id="helpId" class="text-xs text-medium-emphasis">{{ switchHelp }}</p>
       </div>
 
-      <div class="d-flex align-center ga-1">
+      <div class="flex items-center gap-1">
         <template v-if="orderable">
           <v-btn
               :id="`featured-move-up-${entry.id}`"
@@ -213,78 +216,3 @@ function onDragStart(event: DragEvent) {
     </div>
   </li>
 </template>
-
-<style scoped>
-.featured-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 16px;
-  padding: 12px;
-  list-style: none;
-}
-
-.featured-row--dragging {
-  opacity: 0.5;
-}
-
-.featured-row--drop-target {
-  outline: 2px dashed rgb(var(--v-theme-primary));
-  outline-offset: -2px;
-}
-
-.featured-row__handle {
-  display: inline-flex;
-  cursor: grab;
-  color: var(--color-ink-muted);
-}
-
-.featured-row__thumb {
-  flex: none;
-  inline-size: 96px;
-  aspect-ratio: 4 / 3;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sharp);
-  background: var(--color-surface);
-  overflow: hidden;
-}
-
-.featured-row__image {
-  block-size: 100%;
-}
-
-.featured-row__placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  block-size: 100%;
-  padding: 4px;
-  text-align: center;
-}
-
-.featured-row__body {
-  flex: 1 1 220px;
-  min-inline-size: 0;
-}
-
-.featured-row__controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px 16px;
-  margin-inline-start: auto;
-}
-
-.featured-row__switch {
-  max-inline-size: 260px;
-}
-
-@media (pointer: coarse) {
-  .featured-row__handle {
-    display: none;
-  }
-}
-</style>

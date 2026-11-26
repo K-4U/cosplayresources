@@ -1,0 +1,129 @@
+/* md-editor-v3 theming. This is third-party widget CSS (its own variables and selectors), so it can't be
+   Tailwind classes. Colors come straight from the Vuetify theme, so light/dark flips on its own. */
+
+/* Light mode — editor only, not MdPreview */
+.md-editor:not(.md-editor-previewOnly) {
+    --md-bk-color: rgb(var(--v-theme-surface)) !important;
+    --md-bk-color-outstand: rgb(var(--v-theme-background)) !important;
+    --md-bk-hover-color: rgb(var(--v-theme-background)) !important;
+    --md-border-color: rgb(var(--v-theme-line)) !important;
+    --md-border-hover-color: rgb(var(--v-theme-line-strong)) !important;
+    --md-border-active-color: rgb(var(--v-theme-primary)) !important;
+    --md-color: rgb(var(--v-theme-on-surface)) !important;
+    --md-hover-color: rgb(var(--v-theme-on-surface)) !important;
+    border: 1px solid rgb(var(--v-theme-line)) !important;
+    border-radius: 2px !important;
+    overflow: visible !important; /* must be visible so popovers/dialogs can escape */
+    background: rgb(var(--v-theme-surface)) !important;
+    box-shadow: none !important;
+}
+
+/* Toolbar wrapper — must be overflow:visible so popups/dropdowns can escape */
+.md-editor:not(.md-editor-previewOnly) .md-editor-toolbar-wrapper {
+    overflow: visible;
+    position: relative;
+    z-index: 10;
+}
+
+/* Clip bottom corners on content area */
+.md-editor:not(.md-editor-previewOnly) .md-editor-content {
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.md-editor .md-editor-toolbar {
+    background: rgb(var(--v-theme-background)) !important;
+    border-bottom: 1px dashed rgb(var(--v-theme-line-strong)) !important;
+    border-radius: 0;
+}
+
+.md-editor .md-editor-toolbar-wrapper {
+    background: transparent !important;
+}
+
+.md-editor .md-editor-input-wrapper,
+.md-editor .md-editor-preview-wrapper {
+    background: transparent !important;
+}
+
+.md-editor .md-editor-input {
+    background: transparent !important;
+    caret-color: currentColor;
+}
+
+/* Dropdown popups (table grid, image menu, etc.) */
+.md-editor .md-editor-dropdown {
+    border-radius: 2px !important;
+    box-shadow: 0 4px 12px rgba(42, 36, 30, 0.15) !important;
+    overflow: hidden;
+    background: rgb(var(--v-theme-surface)) !important;
+    border: 1px solid rgb(var(--v-theme-line)) !important;
+    --md-bk-color: rgb(var(--v-theme-surface)) !important;
+    --md-color: rgb(var(--v-theme-on-surface)) !important;
+    --md-bk-hover-color: rgb(var(--v-theme-background)) !important;
+    --md-border-color: rgb(var(--v-theme-line)) !important;
+    color: rgb(var(--v-theme-on-surface)) !important;
+}
+
+.md-editor:not(.md-editor-dark) .md-editor-table-shape-col-default {
+    background-color: rgba(42, 36, 30, 0.12) !important;
+}
+
+.md-editor:not(.md-editor-dark) .md-editor-table-shape-col-include {
+    background-color: rgb(var(--v-theme-primary)) !important;
+}
+
+.md-editor .md-editor-toolbar-item {
+    border-radius: 2px !important;
+    transition: background 0.15s ease !important;
+}
+
+.md-editor .md-editor-toolbar-item:hover {
+    background: rgb(var(--v-theme-background)) !important;
+}
+
+.md-editor .md-editor-resize-operate {
+    background: rgb(var(--v-theme-line)) !important;
+}
+
+.md-editor .md-editor-preview {
+    background: transparent !important;
+}
+
+/* MdPreview standalone (MarkdownRenderer) — fully transparent, no box */
+.md-editor-previewOnly {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    color: inherit !important;
+    --md-color: currentColor !important;
+    --md-bk-color: transparent !important;
+}
+
+.md-editor-previewOnly .md-editor-preview-wrapper,
+.md-editor-previewOnly .md-editor-preview {
+    background: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: inherit !important;
+}
+
+.md-editor-previewOnly .md-editor-preview *:not(code):not(pre):not(mark):not(a) {
+    color: inherit !important;
+}
+
+.md-editor-preview-wrapper {
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+/* <mark> highlighting from ==text== syntax */
+.md-editor-preview mark {
+    background: rgba(181, 80, 47, 0.25);
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 2px;
+}
+

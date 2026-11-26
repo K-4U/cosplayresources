@@ -31,13 +31,13 @@ function isDraftItem(item: unknown) {
     <v-col
       v-for="(item, index) in items"
       :key="itemKey(item, index)"
-      class="resource-grid-col"
+      class="py-1 overflow-hidden"
       cols="12"
       lg="3"
       md="4"
       sm="6"
     >
-      <div class="resource-grid-item-clip">
+      <div class="h-full flex flex-col">
         <slot
           :is-draft="isDraftItem(item)"
           :is-favourite="isFavouriteItem(item)"
@@ -47,8 +47,8 @@ function isDraftItem(item: unknown) {
       </div>
     </v-col>
   </v-row>
-  <div v-else class="d-flex flex-column ga-3">
-    <div v-for="(item, index) in items" :key="itemKey(item, index)" class="resource-list-item-clip">
+  <div v-else class="flex flex-col gap-3">
+    <div v-for="(item, index) in items" :key="itemKey(item, index)" class="overflow-hidden pr-1">
       <slot
         :is-draft="isDraftItem(item)"
         :is-favourite="isFavouriteItem(item)"
@@ -58,21 +58,3 @@ function isDraftItem(item: unknown) {
     </div>
   </div>
 </template>
-
-<style scoped>
-.resource-grid-col {
-  padding-block: 4px;
-  overflow: hidden;
-}
-
-.resource-grid-item-clip {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.resource-list-item-clip {
-  overflow: hidden;
-  padding-right: 4px;
-}
-</style>

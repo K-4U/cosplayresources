@@ -165,12 +165,12 @@ onMounted(fetchData)
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
+    <div v-if="loading" class="flex items-center justify-center" style="min-height: 240px;">
       <v-progress-circular :size="64" color="primary" indeterminate/>
     </div>
 
     <template v-else-if="store">
-      <div class="d-flex align-center ga-2 mb-4">
+      <div class="flex items-center gap-2 mb-4">
         <v-btn prepend-icon="mdi:arrow-left" variant="tonal" @click="goBack">
           {{ t('stores.backToStores') }}
         </v-btn>
@@ -178,11 +178,11 @@ onMounted(fetchData)
 
       <v-row class="mb-6">
         <v-col cols="12" md="9">
-          <v-card class="tactile-card h-100 overflow-hidden" elevation="0">
-            <div class="d-flex h-100">
+          <v-card class="h-full overflow-hidden">
+            <div class="flex h-full">
 
               <!-- Reddit-style vote column -->
-              <div class="vote-column d-flex flex-column align-center justify-start pa-4 ga-1">
+              <div class="flex min-w-16 flex-col items-center justify-start gap-1 border-r border-[rgb(var(--v-border-color)/var(--v-border-opacity))] p-4">
                 <v-btn
                     :color="myVote?.value === 1 ? 'success' : undefined"
                     :variant="myVote?.value === 1 ? 'tonal' : 'plain'"
@@ -194,7 +194,7 @@ onMounted(fetchData)
                 </v-btn>
                 <span
                     :class="voteCount > 0 ? 'text-success' : voteCount < 0 ? 'text-error' : 'text-medium-emphasis'"
-                    class="font-weight-black vote-score"
+                    class="block w-full text-center text-[1.1rem] leading-none font-black"
                 >{{ voteCount }}</span>
                 <v-btn
                     :color="myVote?.value === -1 ? 'error' : undefined"
@@ -208,21 +208,21 @@ onMounted(fetchData)
               </div>
 
               <!-- Main content -->
-              <div class="flex-grow-1 min-w-0">
+              <div class="grow min-w-0">
                 <v-card-item class="px-6 pt-4 pb-0">
-                  <v-card-title class="text-headline-medium font-weight-black text-break px-0 py-0 text-wrap">{{
+                  <v-card-title class="text-[28px] leading-9 font-heading font-black break-words px-0 py-0 text-wrap">{{
                       store.name
                     }}
                   </v-card-title>
-                  <v-card-subtitle class="d-flex align-center flex-wrap ga-2 px-0 py-0 mt-1 opacity-100">
-                    <div class="d-flex align-center ga-1">
+                  <v-card-subtitle class="flex items-center flex-wrap gap-2 px-0 py-0 mt-1 opacity-100">
+                    <div class="flex items-center gap-1">
                       <v-icon size="13">mdi:calendar-outline</v-icon>
                       <span>{{ formatDate(store.createdAt) }}</span>
                     </div>
                     <a
                         v-if="store.url"
                         :href="store.url"
-                        class="d-flex align-center ga-1 text-primary text-decoration-none"
+                        class="flex items-center gap-1 text-primary no-underline"
                         target="_blank"
                     >
                       <img
@@ -241,7 +241,7 @@ onMounted(fetchData)
                     <StoreShipFromFact :store="store"/>
                   </v-card-subtitle>
                   <template #append>
-                    <div class="d-flex align-center ga-1">
+                    <div class="flex items-center gap-1">
                       <StoreFavouriteButton v-if="user" :store-id="storeId" compact/>
                       <v-menu v-if="canEdit || canDelete || canRetakeScreenshot" location="bottom end">
                         <template #activator="{props: menuProps}">
@@ -270,12 +270,12 @@ onMounted(fetchData)
 
                 <v-card-text class="px-6 pt-4 pb-6">
                   <!-- Description -->
-                  <p v-if="store.description" class="text-body-large text-medium-emphasis mb-4" style="line-height:1.8">
+                  <p v-if="store.description" class="text-base text-medium-emphasis mb-4" style="line-height:1.8">
                     {{ store.description }}
                   </p>
 
                   <!-- Tags -->
-                  <div v-if="storeTags.length" class="d-flex flex-wrap ga-1 mb-4">
+                  <div v-if="storeTags.length" class="flex flex-wrap gap-1 mb-4">
                     <v-chip
                         v-for="tag in storeTags"
                         :key="tag.id"
@@ -288,7 +288,7 @@ onMounted(fetchData)
 
                   <!-- Screenshot preview -->
                   <div v-if="store.screenshotKey" class="mb-4">
-                    <div class="text-body-small text-medium-emphasis mb-1 d-flex align-center ga-1">
+                    <div class="text-xs text-medium-emphasis mb-1 flex items-center gap-1">
                       <v-icon size="12">mdi:image-outline</v-icon>
                       {{ t('stores.websitePreview') }}
                     </div>
@@ -300,7 +300,7 @@ onMounted(fetchData)
                         style="max-width: 420px; opacity: 0.85"
                     >
                       <template #error>
-                        <div class="d-flex align-center justify-center fill-height text-medium-emphasis pa-6"
+                        <div class="flex items-center justify-center h-full text-medium-emphasis p-6"
                              style="height: 80px">
                           <v-icon class="mr-2" size="18">mdi:image-broken-variant</v-icon>
                           {{ t('stores.previewUnavailable') }}
@@ -315,10 +315,10 @@ onMounted(fetchData)
         </v-col>
 
         <v-col cols="12" md="3">
-          <div class="d-flex flex-column ga-4">
+          <div class="flex flex-col gap-4">
             <ProfileInfoCard v-if="storeOwnerProfile" :profile="storeOwnerProfile" :show-edit-button="false"/>
-            <v-card v-else-if="store.owner" class="tactile-card" elevation="0">
-              <v-card-text class="pa-6 d-flex flex-column align-center ga-3">
+            <v-card v-else-if="store.owner" class="">
+              <v-card-text class="p-6 flex flex-col items-center gap-3">
                 <v-skeleton-loader height="96" type="avatar" width="96"/>
                 <v-skeleton-loader type="text" width="120"/>
                 <v-skeleton-loader type="text" width="80"/>
@@ -341,18 +341,3 @@ onMounted(fetchData)
     <NotFoundPage v-else/>
   </v-container>
 </template>
-
-<style scoped>
-.vote-column {
-  min-width: 64px;
-  border-right: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-
-.vote-score {
-  font-size: 1.1rem;
-  line-height: 1;
-  text-align: center;
-  display: block;
-  width: 100%;
-}
-</style>

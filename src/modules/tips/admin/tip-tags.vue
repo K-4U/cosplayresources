@@ -22,7 +22,7 @@ const breadcrumbs = [
 <template>
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
-    <h1 class="text-headline-medium mb-6">{{ t('admin.tipTags.title') }}</h1>
+    <h1 class="text-[28px] leading-9 font-heading mb-6">{{ t('admin.tipTags.title') }}</h1>
 
     <TagTreeEditor category-model-name="TipTagCategory" tag-model-name="TipTag"/>
   </v-container>

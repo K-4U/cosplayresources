@@ -30,7 +30,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <v-container class="fill-height py-8">
+  <v-container class="h-full py-8">
     <CenteredSpinner />
   </v-container>
 </template>

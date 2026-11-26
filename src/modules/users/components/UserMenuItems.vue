@@ -60,7 +60,7 @@ function handleSignOut() {
   </v-list>
 
   <v-divider/>
-  <div class="pa-2">
+  <div class="p-2">
     <v-btn
         block
         color="error"

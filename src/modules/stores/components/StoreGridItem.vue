@@ -39,56 +39,55 @@ function storeTagEntries() {
 
 <template>
   <v-card
-    :class="['tactile-card h-100 d-flex flex-column store-card', isFavourite ? 'store-favourite' : '']"
+    :class="['h-full flex flex-col transition-[translate,box-shadow] duration-200 hover:-translate-y-1', isFavourite ? 'border-error/35!' : '']"
     :to="`/stores/${store.id}`"
-    elevation="0"
     variant="flat"
   >
     <v-img
       v-if="store.screenshotKey"
       :src="getAssetUrl(store.screenshotKey)"
       aspect-ratio="16/9"
-      class="store-screenshot"
+      class="shrink-0 rounded-none"
       cover
     >
       <template #placeholder>
-        <div class="d-flex align-center justify-center fill-height">
+        <div class="flex items-center justify-center h-full">
           <v-progress-circular color="primary" indeterminate size="24"/>
         </div>
       </template>
       <template #error>
-        <div class="screenshot-placeholder d-flex align-center justify-center">
+        <div class="flex h-35 shrink-0 items-center justify-center bg-primary/6">
           <v-icon color="primary" size="28">mdi:web</v-icon>
         </div>
       </template>
     </v-img>
-    <div v-else class="screenshot-placeholder d-flex align-center justify-center">
+    <div v-else class="flex h-35 shrink-0 items-center justify-center bg-primary/6">
       <v-icon color="primary" size="28">mdi:web</v-icon>
     </div>
 
-    <v-card-item class="pa-4 pb-2">
-      <v-card-title class="d-flex align-center ga-2 font-weight-bold text-body-large">
+    <v-card-item class="p-4 pb-2">
+      <v-card-title class="flex items-center gap-2 font-bold text-base">
         <img
           v-if="store.faviconUrl"
           :alt="store.name ?? ''"
           :src="store.faviconUrl"
-          class="favicon-img"
+          class="size-4 shrink-0 rounded-[2px] object-contain"
           @error="($event.target as HTMLImageElement).style.display = 'none'"
         />
-        <span class="flex-grow-1 text-truncate">{{ store.name }}</span>
+        <span class="grow truncate">{{ store.name }}</span>
         <v-icon v-if="isFavourite" color="error" size="16">mdi:heart</v-icon>
       </v-card-title>
-      <v-card-subtitle class="text-primary text-body-small">{{ store.url }}</v-card-subtitle>
+      <v-card-subtitle class="text-primary text-xs">{{ store.url }}</v-card-subtitle>
     </v-card-item>
 
-    <v-card-text class="pa-4 pt-0 flex-grow-1">
-      <div class="d-flex flex-wrap ga-2 text-body-small text-medium-emphasis mb-2">
+    <v-card-text class="p-4 pt-0 grow">
+      <div class="flex flex-wrap gap-2 text-xs text-medium-emphasis mb-2">
         <StorePriceRangeFact :store="store"/>
         <StoreShippingTimeFact :store="store"/>
         <StoreShipFromFact :store="store"/>
       </div>
-      <p class="text-medium-emphasis text-body-medium store-desc-clamp">{{ store.description || t('common.noDescription') }}</p>
-      <div v-if="storeTagEntries().length" class="d-flex flex-wrap ga-1 mt-2">
+      <p class="text-medium-emphasis text-sm line-clamp-2">{{ store.description || t('common.noDescription') }}</p>
+      <div v-if="storeTagEntries().length" class="flex flex-wrap gap-1 mt-2">
         <v-chip
           v-for="tag in storeTagEntries()"
           :key="tag.id"
@@ -99,7 +98,7 @@ function storeTagEntries() {
       </div>
     </v-card-text>
 
-    <v-card-actions class="pa-4 pt-0 gap-3">
+    <v-card-actions class="p-4 pt-0 gap-3">
       <v-chip
         :color="(voteCount ?? 0) > 0 ? 'success' : (voteCount ?? 0) < 0 ? 'error' : undefined"
         density="comfortable"
@@ -129,48 +128,8 @@ function storeTagEntries() {
         @click.stop
       />
     </v-card-actions>
-    <div class="px-4 pb-3 text-body-small text-medium-emphasis">
+    <div class="px-4 pb-3 text-xs text-medium-emphasis">
       <RelativeDate :date="dateInfo.date" :prefix="dateInfo.prefix"/>
     </div>
   </v-card>
 </template>
-
-<style scoped>
-.store-screenshot {
-  border-radius: 0;
-  flex-shrink: 0;
-}
-
-.screenshot-placeholder {
-  height: 140px;
-  background: rgba(var(--v-theme-primary), 0.06);
-  flex-shrink: 0;
-}
-
-.store-desc-clamp {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.store-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.store-card:hover {
-  transform: translateY(-4px);
-}
-
-.store-favourite {
-  border: 1px solid rgba(var(--v-theme-error), 0.35) !important;
-}
-
-.favicon-img {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-</style>

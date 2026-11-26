@@ -19,12 +19,17 @@ const usesListPresentation = computed(() => props.facet.presentation === 'list')
       v-show="!collapsed"
       :id="panelId"
       :aria-label="facet.heading"
-      class="filter-checkbox-list"
+      class="flex flex-col gap-1"
       role="group"
   >
-    <label v-for="option in options" :key="option.value" class="filter-checkbox-row">
+    <label
+        v-for="option in options"
+        :key="option.value"
+        class="flex min-h-6 items-center gap-2 rounded-[2px] px-1 py-[0.35rem] text-[0.875rem] cursor-pointer hover:bg-surface"
+    >
       <input
           :checked="selected.has(option.value)"
+          class="size-[18px] shrink-0 cursor-pointer accent-primary"
           type="checkbox"
           @change="facet.onToggle(option.value)"
       />
@@ -38,17 +43,17 @@ const usesListPresentation = computed(() => props.facet.presentation === 'list')
       v-show="!collapsed"
       :id="panelId"
       :aria-label="facet.heading"
-      class="layout-cluster"
+      class="flex flex-wrap items-center gap-2"
       role="group"
   >
-    <label v-for="option in options" :key="option.value" class="filter-option inline-flex cursor-pointer items-center">
+    <label v-for="option in options" :key="option.value" class="inline-flex cursor-pointer items-center">
       <input
           :checked="selected.has(option.value)"
-          class="sr-only"
+          class="sr-only peer"
           type="checkbox"
           @change="facet.onToggle(option.value)"
       />
-      <span class="v-chip badge-equal">
+      <span class="v-chip inline-flex items-center gap-[0.3rem] h-auto px-3 py-[0.35rem] rounded-full border border-line-strong bg-background text-on-surface text-[0.75rem] leading-[1.2] font-medium shadow-none peer-checked:bg-primary peer-checked:border-primary peer-checked:text-surface peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-darken-1">
         <v-icon v-if="option.icon" size="14">{{ option.icon }}</v-icon>
         {{ option.label }}
       </span>

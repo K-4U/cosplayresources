@@ -13,26 +13,8 @@ withDefaults(defineProps<{
 <template>
   <!-- Placeholder while the entries load: the same frame (caption and controls are overlaid inside it), plus room for
        the caption when it sits below the frame, so the page does not jump when the showcase appears. Decorative. -->
-  <div aria-hidden="true" class="featured-skeleton" data-testid="featured-skeleton">
+  <div aria-hidden="true" class="w-full max-md:mx-auto max-md:max-w-lg" data-testid="featured-skeleton">
     <FeaturedFrame/>
-    <div v-if="captionMode === 'below'" class="featured-skeleton__rest"></div>
+    <div v-if="captionMode === 'below'" class="min-h-[var(--featured-skeleton-rest,4.75rem)]"></div>
   </div>
 </template>
-
-<style scoped>
-.featured-skeleton {
-  width: 100%;
-}
-
-/* Caption (title + two credit lines) below the frame. */
-.featured-skeleton__rest {
-  min-height: var(--featured-skeleton-rest, 4.75rem);
-}
-
-@media (max-width: 959px) {
-  .featured-skeleton {
-    max-width: 32rem;
-    margin-inline: auto;
-  }
-}
-</style>

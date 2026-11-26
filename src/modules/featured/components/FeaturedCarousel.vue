@@ -49,7 +49,7 @@ const SIZES = '(max-width: 959px) calc(100vw - 4rem), 40vw'
       :cycle="false"
       :model-value="modelValue"
       :show-arrows="slides.length > 1"
-      class="featured-carousel"
+      class="absolute inset-0 h-full bg-background [&_.v-window-item]:absolute [&_.v-window-item]:inset-0 [&_.v-window\_\_controls]:h-[calc(100%_-_var(--featured-caption-h,0px))]"
       continuous
       data-testid="featured-carousel"
       height="100%"
@@ -66,7 +66,6 @@ const SIZES = '(max-width: 959px) calc(100vw - 4rem), 40vw'
         :aria-roledescription="slides.length > 1 ? 'slide' : undefined"
         :eager="isPreloaded(i)"
         :role="slides.length > 1 ? 'group' : undefined"
-        class="featured-carousel__item"
         data-testid="featured-slide"
         reverse-transition="fade-transition"
         transition="fade-transition"
@@ -78,7 +77,6 @@ const SIZES = '(max-width: 959px) calc(100vw - 4rem), 40vw'
           :sizes="SIZES"
           :src="featuredVariantUrl(slide.id, slide.imageVersion ?? '', 960)"
           :srcset="featuredSrcset(slide.id, slide.imageVersion ?? '')"
-          class="featured-carousel__image"
           contain
           height="100%"
           @error="onImageError(slide.id)"
@@ -86,24 +84,3 @@ const SIZES = '(max-width: 959px) calc(100vw - 4rem), 40vw'
     </v-window-item>
   </v-carousel>
 </template>
-
-<style scoped>
-.featured-carousel {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  background: var(--color-surface);
-}
-
-/* Vuetify's own arrows stay as they are (the dots live in the overlay chip, see FeaturedDots), except that they centre
-   on the photo area above the caption bar, so the bar never covers them. */
-.featured-carousel :deep(.v-window__controls) {
-  height: calc(100% - var(--featured-caption-h, 0px));
-}
-
-/* Both slides overlap while cross-fading, so keep every item pinned to the frame. */
-.featured-carousel :deep(.v-window-item) {
-  position: absolute;
-  inset: 0;
-}
-</style>

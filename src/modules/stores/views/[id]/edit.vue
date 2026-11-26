@@ -169,25 +169,25 @@ onMounted(loadPage)
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div v-if="pageLoading" class="d-flex align-center justify-center" style="min-height: 240px;">
+    <div v-if="pageLoading" class="flex items-center justify-center" style="min-height: 240px;">
       <v-progress-circular :size="64" color="primary" indeterminate/>
     </div>
 
     <v-row v-else justify="center">
       <v-col cols="12" md="8">
-        <v-card class="tactile-card" elevation="0">
-          <v-card-title class="text-headline-medium pa-6 pb-2">{{ t('stores.editTitle') }}</v-card-title>
-          <v-card-text class="pa-4 pa-md-6">
-            <div v-if="url" class="d-flex align-center gap-3 mb-6 pa-3 rounded-lg url-preview-bar">
+        <v-card class="">
+          <v-card-title class="text-[28px] leading-9 font-heading p-6 pb-2">{{ t('stores.editTitle') }}</v-card-title>
+          <v-card-text class="p-4 md:p-6">
+            <div v-if="url" class="flex items-center gap-3 mb-6 rounded-lg border border-primary/12 bg-primary/6 p-3">
               <img
                   v-if="faviconUrl"
                   :alt="name"
                   :src="faviconUrl"
-                  class="favicon-img"
+                  class="size-[18px] shrink-0 rounded-[2px] object-contain"
                   @error="($event.target as HTMLImageElement).style.display = 'none'"
               />
               <v-icon v-else color="primary" size="18">mdi:web</v-icon>
-              <span class="text-body-medium text-medium-emphasis text-truncate">{{ url }}</span>
+              <span class="text-sm text-medium-emphasis truncate">{{ url }}</span>
             </div>
 
             <v-text-field
@@ -216,7 +216,7 @@ onMounted(loadPage)
             />
 
             <v-divider class="mb-4"/>
-            <div class="text-body-small text-medium-emphasis font-weight-medium mb-3">{{ t('stores.fieldLogistics') }}</div>
+            <div class="text-xs text-medium-emphasis font-medium mb-3">{{ t('stores.fieldLogistics') }}</div>
             <StoreOptionChipGroup
                 v-model="priceRange"
                 :label="t('stores.filterPriceRangeHeading')"
@@ -239,7 +239,7 @@ onMounted(loadPage)
             <v-divider class="mb-4"/>
 
             <div class="mb-4">
-              <div class="text-body-small text-medium-emphasis mb-1 ml-1">{{ t('stores.fieldDescription') }}</div>
+              <div class="text-xs text-medium-emphasis mb-1 ml-1">{{ t('stores.fieldDescription') }}</div>
               <MarkdownEditor
                   v-model="description"
                   :aria-label="t('stores.fieldDescription')"
@@ -274,18 +274,3 @@ onMounted(loadPage)
     </v-row>
   </v-container>
 </template>
-
-<style scoped>
-.url-preview-bar {
-  background: rgba(var(--v-theme-primary), 0.06);
-  border: 1px solid rgba(var(--v-theme-primary), 0.12);
-}
-
-.favicon-img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-  flex-shrink: 0;
-  border-radius: 2px;
-}
-</style>

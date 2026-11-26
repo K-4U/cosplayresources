@@ -30,7 +30,7 @@ const displayWarnings = computed(() => {
 </script>
 
 <template>
-  <div v-if="displayWarnings.length" class="d-flex flex-wrap ga-2">
+  <div v-if="displayWarnings.length" class="flex flex-wrap gap-2">
     <v-chip
         v-for="warning in displayWarnings"
         :key="warning"

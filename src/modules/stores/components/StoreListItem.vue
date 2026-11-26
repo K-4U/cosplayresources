@@ -39,82 +39,81 @@ function storeTagEntries() {
 
 <template>
   <v-card
-    :class="['tactile-card store-list-item', isFavourite ? 'store-favourite' : '']"
+    :class="['overflow-hidden transition-transform duration-150 hover:translate-x-1', isFavourite ? 'border-error/35!' : '']"
     :to="`/stores/${store.id}`"
-    elevation="0"
     variant="flat"
   >
-    <div class="d-flex align-stretch">
-      <div class="store-vote-rail flex-shrink-0 d-flex flex-column align-center justify-center ga-2">
-        <div class="d-flex flex-column align-center">
+    <div class="flex items-stretch">
+      <div class="flex min-h-[120px] w-16 shrink-0 flex-col items-center justify-center gap-2 rounded-l-[12px] border-r border-[rgb(var(--v-border-color)/0.15)] bg-on-surface/2 py-3">
+        <div class="flex flex-col items-center">
           <v-icon
               :color="(voteCount ?? 0) > 0 ? 'success' : (voteCount ?? 0) < 0 ? 'error' : 'medium-emphasis'"
               size="18"
           >mdi:arrow-up-bold</v-icon>
           <span
               :class="(voteCount ?? 0) > 0 ? 'text-success' : (voteCount ?? 0) < 0 ? 'text-error' : 'text-medium-emphasis'"
-              class="text-title-small font-weight-black"
+              class="text-sm font-black"
           >{{ voteCount ?? 0 }}</span>
         </div>
-        <div class="d-flex flex-column align-center text-medium-emphasis">
+        <div class="flex flex-col items-center text-medium-emphasis">
           <v-icon size="15">mdi:comment-outline</v-icon>
-          <span class="text-body-small">{{ commentCount ?? 0 }}</span>
+          <span class="text-xs">{{ commentCount ?? 0 }}</span>
         </div>
       </div>
 
-      <div class="store-thumb flex-shrink-0">
+      <div class="min-h-[120px] w-[180px] shrink-0 overflow-hidden bg-primary/8">
         <v-img
           v-if="store.screenshotKey"
           :src="getAssetUrl(store.screenshotKey)"
-          class="h-100 w-100"
+          class="h-full w-full"
           cover
         >
           <template #error>
-            <div class="d-flex align-center justify-center fill-height">
+            <div class="flex items-center justify-center h-full">
               <v-icon color="primary" size="24">mdi:web</v-icon>
             </div>
           </template>
         </v-img>
-        <div v-else class="d-flex align-center justify-center fill-height">
+        <div v-else class="flex items-center justify-center h-full">
           <v-icon color="primary" size="24">mdi:web</v-icon>
         </div>
       </div>
 
-      <div class="flex-grow-1 min-w-0 pa-5 d-flex flex-column justify-space-between">
+      <div class="grow min-w-0 p-5 flex flex-col justify-between">
         <div>
-          <div class="d-flex align-center ga-2">
-            <span class="font-weight-bold text-title-medium flex-grow-1">{{ store.name }}</span>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base grow">{{ store.name }}</span>
             <v-icon v-if="isFavourite" color="error" size="14">mdi:heart</v-icon>
             <v-spacer/>
-            <span class="text-body-small text-medium-emphasis tip-updated-label">
+            <span class="text-xs text-medium-emphasis whitespace-nowrap">
               <RelativeDate :date="dateInfo.date" :prefix="dateInfo.prefix"/>
             </span>
           </div>
-          <div v-if="store.url" class="d-flex align-center gap-1 mb-2">
+          <div v-if="store.url" class="flex items-center gap-1 mb-2">
             <img
               v-if="store.faviconUrl"
               :alt="store.name ?? ''"
               :src="store.faviconUrl"
-              class="favicon-img"
+              class="size-[13px] shrink-0 rounded-[2px] object-contain"
               @error="($event.target as HTMLImageElement).style.display = 'none'"
             />
             <v-icon v-else color="medium-emphasis" size="13">mdi:web</v-icon>
-            <span class="text-primary text-body-small">{{ store.url }}</span>
+            <span class="text-primary text-xs">{{ store.url }}</span>
           </div>
           <div
-              class="d-flex flex-wrap ga-2 text-body-small text-medium-emphasis mb-2"
+              class="flex flex-wrap gap-2 text-xs text-medium-emphasis mb-2"
           >
             <StorePriceRangeFact :store="store"/>
             <StoreShippingTimeFact :store="store"/>
             <StoreShipFromFact :store="store"/>
           </div>
-          <p v-if="store.description" class="text-medium-emphasis text-body-medium store-desc-clamp">
+          <p v-if="store.description" class="text-medium-emphasis text-sm line-clamp-2">
             {{ store.description }}
           </p>
         </div>
 
-        <div class="d-flex flex-wrap align-end ga-2 mt-2">
-          <div v-if="storeTagEntries().length" class="d-flex flex-wrap ga-1 flex-grow-1">
+        <div class="flex flex-wrap items-end gap-2 mt-2">
+          <div v-if="storeTagEntries().length" class="flex flex-wrap gap-1 grow">
             <v-chip
               v-for="tag in storeTagEntries()"
               :key="tag.id"
@@ -128,7 +127,7 @@ function storeTagEntries() {
             v-if="store.url"
             :href="store.url"
             append-icon="mdi:open-in-new"
-            class="flex-shrink-0"
+            class="shrink-0"
             color="primary"
             size="small"
             target="_blank"
@@ -142,54 +141,3 @@ function storeTagEntries() {
     </div>
   </v-card>
 </template>
-
-<style scoped>
-.store-desc-clamp {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.store-thumb {
-  width: 180px;
-  min-height: 120px;
-  background: rgba(var(--v-theme-primary), 0.08);
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.store-vote-rail {
-  width: 64px;
-  min-height: 120px;
-  padding-block: 12px;
-  border-right: 1px solid rgba(var(--v-border-color), 0.15);
-  border-radius: 12px 0 0 12px;
-  background: rgba(var(--v-theme-on-surface), 0.02);
-}
-
-.tip-updated-label {
-  white-space: nowrap;
-}
-
-.store-list-item {
-  transition: transform 0.15s ease;
-  overflow: hidden;
-}
-
-.store-list-item:hover {
-  transform: translateX(4px);
-}
-
-.store-favourite {
-  border: 1px solid rgba(var(--v-theme-error), 0.35) !important;
-}
-
-.favicon-img {
-  width: 13px;
-  height: 13px;
-  object-fit: contain;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-</style>

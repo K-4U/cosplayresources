@@ -31,12 +31,12 @@ const displayName = computed(() => profile.value?.nickname || profile.value?.use
       </v-btn>
     </template>
 
-    <v-card class="tactile-card user-menu" elevation="0" min-width="280">
-      <div class="px-4 pt-4 pb-3 d-flex align-center ga-3">
+    <v-card class="rounded-[20px]! overflow-hidden" min-width="280">
+      <div class="px-4 pt-4 pb-3 flex items-center gap-3">
         <UserAvatar :user-id="user?.userId" size="48"/>
         <div class="overflow-hidden">
-          <div class="font-weight-bold text-body-medium text-truncate">{{ displayName }}</div>
-          <div v-if="profile?.username" class="text-body-small text-medium-emphasis text-truncate">@{{
+          <div class="font-bold text-sm truncate">{{ displayName }}</div>
+          <div v-if="profile?.username" class="text-xs text-medium-emphasis truncate">@{{
               profile.username
             }}
           </div>
@@ -48,10 +48,3 @@ const displayName = computed(() => profile.value?.nickname || profile.value?.use
     </v-card>
   </v-menu>
 </template>
-
-<style scoped>
-.user-menu {
-  border-radius: 20px !important;
-  overflow: hidden;
-}
-</style>

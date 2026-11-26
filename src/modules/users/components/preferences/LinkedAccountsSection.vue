@@ -108,33 +108,33 @@ async function connectMethod(key: LinkedMethodKey) {
 
 <template>
   <SectionCard :title="t('preferences.linkedAccounts.title')" icon="mdi:link-variant">
-    <div class="text-title-small text-medium-emphasis mb-4">{{ t('preferences.linkedAccounts.hint') }}</div>
+    <div class="text-sm text-medium-emphasis mb-4">{{ t('preferences.linkedAccounts.hint') }}</div>
 
     <div
         v-if="loading && !user"
         aria-live="polite"
-        class="d-flex align-center ga-3 text-body-medium text-medium-emphasis"
+        class="flex items-center gap-3 text-sm text-medium-emphasis"
     >
       <v-progress-circular color="primary" indeterminate size="20"/>
       <span>{{ t('preferences.linkedAccounts.loading') }}</span>
     </div>
 
-    <ul v-else :aria-label="t('preferences.linkedAccounts.listAriaLabel')" class="d-flex flex-column ga-3">
+    <ul v-else :aria-label="t('preferences.linkedAccounts.listAriaLabel')" class="flex flex-col gap-3">
       <li
           v-for="method in methods"
           :key="method.key"
-          class="linked-account-row d-flex flex-column flex-sm-row align-sm-center justify-space-between ga-4 pa-4 rounded-xl"
+          class="border border-line-strong/45 flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl"
       >
-        <div class="d-flex align-center ga-3 min-w-0">
+        <div class="flex items-center gap-3 min-w-0">
           <v-icon :icon="method.icon" color="primary" size="22"/>
           <div class="min-w-0">
-            <div :id="`${idBase}-${method.key}-label`" class="font-weight-medium text-body-medium">
+            <div :id="`${idBase}-${method.key}-label`" class="font-medium text-sm">
               {{ method.label }}
             </div>
           </div>
         </div>
 
-        <div class="d-flex align-center flex-wrap justify-end ga-3">
+        <div class="flex items-center flex-wrap justify-end gap-3">
           <v-chip
               :aria-label="t('preferences.linkedAccounts.statusAriaLabel', {method: method.label, status: getStatusLabel(method.connected)})"
               :color="method.connected ? 'success' : undefined"
@@ -173,13 +173,3 @@ async function connectMethod(key: LinkedMethodKey) {
     </ul>
   </SectionCard>
 </template>
-
-<style scoped>
-.linked-account-row {
-  border: 1px solid color-mix(in srgb, var(--color-border-strong) 45%, transparent);
-}
-
-.min-w-0 {
-  min-width: 0;
-}
-</style>

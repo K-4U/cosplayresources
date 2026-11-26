@@ -123,8 +123,8 @@ watch(() => props.password, (val) => {
   <div>
     <div v-if="!hideHeader" class="mb-6 text-center">
       <v-icon class="mb-4" color="primary" icon="mdi:lock-outline" size="56"/>
-      <div class="text-headline-small font-weight-bold">{{ t('auth.signup.step4Title') }}</div>
-      <div class="text-body-medium text-medium-emphasis mt-1">{{ t('auth.signup.step4Subtitle') }}</div>
+      <div class="text-2xl font-heading font-bold">{{ t('auth.signup.step4Title') }}</div>
+      <div class="text-sm text-medium-emphasis mt-1">{{ t('auth.signup.step4Subtitle') }}</div>
     </div>
 
     <v-text-field
@@ -150,14 +150,14 @@ watch(() => props.password, (val) => {
           height="6"
           rounded
       />
-      <div class="d-flex align-start justify-space-between ga-4">
+      <div class="flex items-start justify-between gap-4">
         <!-- Requirements list -->
-        <div class="d-flex flex-column ga-1">
+        <div class="flex flex-col gap-1">
           <div
               v-for="req in requirements"
               :key="req.label"
               :class="req.met ? 'text-success' : 'text-medium-emphasis'"
-              class="d-flex align-center ga-1 text-body-small"
+              class="flex items-center gap-1 text-xs"
           >
             <v-icon
                 :color="req.met ? 'success' : undefined"
@@ -171,7 +171,7 @@ watch(() => props.password, (val) => {
         <!-- Quirky strength message -->
         <div
             :class="`text-${strengthColor}`"
-            class="text-body-small text-right font-weight-medium flex-shrink-0"
+            class="text-xs text-right font-medium shrink-0"
             style="max-width: 160px;"
         >
           {{ strengthMessage }}
@@ -179,7 +179,7 @@ watch(() => props.password, (val) => {
       </div>
 
       <!-- HIBP breach status -->
-      <div class="d-flex align-center ga-1 mt-2 text-body-small">
+      <div class="flex items-center gap-1 mt-2 text-xs">
         <template v-if="pwnedChecking">
           <v-progress-circular class="mr-1" color="primary" indeterminate size="12" width="2"/>
           <span class="text-medium-emphasis">{{ t('auth.signup.pwnedChecking') }}</span>
@@ -194,7 +194,7 @@ watch(() => props.password, (val) => {
         </template>
         <template v-else>
           <v-icon color="error" icon="mdi:shield-alert" size="14"/>
-          <span class="text-error font-weight-bold">
+          <span class="text-error font-bold">
             {{ t('auth.signup.pwnedFound', {count: pwnedCount.toLocaleString()}) }}
           </span>
         </template>

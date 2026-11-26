@@ -1,6 +1,7 @@
 {
   "breadcrumbs": {
-    "home": "Home"
+    "home": "Home",
+    "label": "Breadcrumb"
   },
   "common": {
     "welcome": "Welcome",
@@ -41,6 +42,8 @@
     "navigation": "Navigation",
     "tags": "Tags",
     "galeAlt": "Gale",
+    "removeFilter": "Remove filter {label}",
+    "loadingMore": "Loading more",
     "userAvatar": "User avatar",
     "userAvatarFor": "Avatar of {name}",
     "expandNavigation": "Expand navigation",
@@ -97,6 +100,12 @@
   },
   "stores": {
     "title": "Stores",
+    "subtitle": "Discover reliable stores for all your cosplay materials: from EVA foam and Worbla to wigs, patterns, contact lenses and airbrush paint.",
+    "viewStore": "View",
+    "searchPlaceholder": "Search stores or materials...",
+    "searchLabel": "Search stores",
+    "filterClear": "Clear",
+    "filterSearchChip": "Search: {query}",
     "breadcrumb": "Stores",
     "filterAll": "All",
     "filterTagsHeading": "Tags",

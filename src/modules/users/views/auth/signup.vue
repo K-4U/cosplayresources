@@ -136,16 +136,16 @@ onMounted(async () => {
 </script>
 
 <template>
-  <v-container class="fill-height py-8" @keydown.enter="onEnterKey">
+  <v-container class="h-full py-8" @keydown.enter="onEnterKey">
     <v-row align="center" style="width: 100%;">
       <!-- Signup form -->
       <v-col cols="12" lg="8">
         <div style="max-width: 720px; margin: 0 auto;">
           <div class="text-center mb-6">
-            <div class="text-headline-medium font-weight-black"><span class="text-primary">{{ appTitleParts.primary }}</span>
+            <div class="text-[28px] leading-9 font-heading font-black"><span class="text-primary">{{ appTitleParts.primary }}</span>
               {{ appTitleParts.rest }}
             </div>
-            <div class="text-body-large text-medium-emphasis mt-2">{{ t('auth.signup.subtitle') }}</div>
+            <div class="text-base text-medium-emphasis mt-2">{{ t('auth.signup.subtitle') }}</div>
             <v-chip
                 v-if="isNonProd"
                 class="mt-3"
@@ -162,7 +162,7 @@ onMounted(async () => {
               @select="handleSocialSignIn"
           />
 
-          <v-stepper v-model="step" class="tactile-card" elevation="0" flat>
+          <v-stepper v-model="step" class="relative rounded-[2px] border border-line bg-surface" elevation="0" flat>
             <v-stepper-header>
             <template v-for="n in 5" :key="n">
                 <v-stepper-item
@@ -242,7 +242,7 @@ onMounted(async () => {
 
             <v-divider/>
 
-            <v-card-actions class="pa-6 ga-3">
+            <v-card-actions class="p-6 gap-3">
               <v-btn v-if="step === 2 || step === 3" class="px-6" variant="tonal" @click="step -= 1">
                 {{ t('auth.signupWizard.back') }}
               </v-btn>
@@ -281,9 +281,9 @@ onMounted(async () => {
             </v-btn>
           </div>
 
-          <div class="text-center mt-6 text-body-medium">
+          <div class="text-center mt-6 text-sm">
             {{ t('auth.signup.alreadyHaveAccount') }}
-            <router-link class="text-primary font-weight-bold text-decoration-none ml-1" to="/login">
+            <router-link class="text-primary font-bold no-underline ml-1" to="/login">
               {{ t('auth.signup.signInLink') }}
             </router-link>
           </div>
@@ -295,18 +295,9 @@ onMounted(async () => {
       </v-col>
 
       <!-- Gale character — desktop only -->
-      <v-col class="d-none d-lg-flex align-end justify-center pa-0" cols="4">
-        <img :alt="t('common.galeAlt')" class="gale-character" src="/gale.png"/>
+      <v-col class="hidden lg:flex items-end justify-center p-0" cols="4">
+        <img :alt="t('common.galeAlt')" class="w-full max-h-[70vh] object-contain object-bottom" src="/gale.png"/>
       </v-col>
     </v-row>
   </v-container>
 </template>
-
-<style scoped>
-.gale-character {
-  width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-  object-position: bottom center;
-}
-</style>

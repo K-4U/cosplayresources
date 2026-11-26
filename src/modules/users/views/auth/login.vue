@@ -89,15 +89,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <v-container class="fill-height d-flex align-center justify-center py-8">
+  <v-container class="h-full flex items-center justify-center py-8">
     <div style="width: 100%; max-width: 480px;">
 
       <!-- Branding -->
       <div class="text-center mb-6">
-        <div class="text-headline-medium font-weight-black">
+        <div class="text-[28px] leading-9 font-heading font-black">
           <span class="text-primary">{{ appTitleParts.primary }}</span> {{ appTitleParts.rest }}
         </div>
-        <div class="text-body-large mt-2" :class="isWelcome ? 'text-success font-weight-medium' : 'text-medium-emphasis'">
+        <div class="text-base mt-2" :class="isWelcome ? 'text-success font-medium' : 'text-medium-emphasis'">
           {{ isWelcome ? t('auth.login.welcomeSubtitle') : t('auth.login.subtitle') }}
         </div>
         <v-chip
@@ -111,8 +111,8 @@ onBeforeUnmount(() => {
         </v-chip>
       </div>
 
-      <v-card class="tactile-card" elevation="0">
-        <v-card-text class="pa-6">
+      <v-card class="">
+        <v-card-text class="p-6">
 
           <!-- Welcome banner after signup -->
           <v-alert
@@ -168,9 +168,9 @@ onBeforeUnmount(() => {
                 @click:append-inner="showPassword = !showPassword"
             />
 
-            <div class="d-flex justify-end mb-5">
+            <div class="flex justify-end mb-5">
               <router-link
-                  class="text-primary font-weight-bold text-decoration-none text-body-medium"
+                  class="text-primary font-bold no-underline text-sm"
                   to="/forgot-password"
               >
                 {{ t('auth.login.forgotPasswordLink') }}
@@ -197,7 +197,7 @@ onBeforeUnmount(() => {
               type="error"
               variant="tonal"
           >
-            <div class="d-flex flex-wrap align-center ga-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span>{{ loginError }}</span>
               <v-btn
                   v-if="socialRedirectFailed"
@@ -213,9 +213,9 @@ onBeforeUnmount(() => {
         </v-card-text>
       </v-card>
 
-      <div class="text-center mt-6 text-body-medium">
+      <div class="text-center mt-6 text-sm">
         {{ t('auth.login.noAccount') }}
-        <router-link class="text-primary font-weight-bold text-decoration-none ml-1" to="/signup">
+        <router-link class="text-primary font-bold no-underline ml-1" to="/signup">
           {{ t('auth.login.signUpLink') }}
         </router-link>
       </div>

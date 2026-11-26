@@ -24,11 +24,11 @@ const open = ref(false);
       <slot :props="dialogProps" name="activator"/>
     </template>
 
-    <v-card class="tactile-card" elevation="0">
-      <v-card-text class="pa-6 text-body-large">
+    <v-card class="">
+      <v-card-text class="p-6 text-base">
         {{ message }}
       </v-card-text>
-      <v-card-actions class="pa-4 pt-0 ga-2">
+      <v-card-actions class="p-4 pt-0 gap-2">
         <v-spacer/>
         <v-btn
 

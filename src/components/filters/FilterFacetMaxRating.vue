@@ -17,7 +17,7 @@ function updateValue(nextValue: number | string) {
 </script>
 
 <template>
-  <div v-show="!collapsed" :id="panelId" class="d-flex flex-column ga-1">
+  <div v-show="!collapsed" :id="panelId" class="flex flex-col gap-1">
     <v-rating
         :model-value="value ?? 0"
         clearable
@@ -28,7 +28,7 @@ function updateValue(nextValue: number | string) {
         size="26"
         @update:model-value="updateValue"
     />
-    <span v-if="value" class="text-body-small text-medium-emphasis mt-1">
+    <span v-if="value" class="text-xs text-medium-emphasis mt-1">
       {{ facet.labelForValue?.(value) ?? value }}
     </span>
   </div>

@@ -45,10 +45,10 @@ watch(() => props.errorField, async errorField => {
 
 <template>
   <v-form @submit.prevent="emit('submit')">
-    <div class="d-flex flex-column flex-sm-row align-sm-start justify-space-between ga-3 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-6">
       <div>
-        <h2 class="text-title-large font-weight-bold mb-2">{{ title }}</h2>
-        <p class="text-body-medium text-medium-emphasis">{{ description }}</p>
+        <h2 class="text-[22px] leading-7 font-heading font-bold mb-2">{{ title }}</h2>
+        <p class="text-sm text-medium-emphasis">{{ description }}</p>
       </div>
 
       <v-btn
@@ -60,7 +60,7 @@ watch(() => props.errorField, async errorField => {
       </v-btn>
     </div>
 
-    <div class="d-flex flex-column ga-4">
+    <div class="flex flex-col gap-4">
       <v-text-field
           v-if="mode === 'change'"
           ref="currentPasswordField"
@@ -80,7 +80,7 @@ watch(() => props.errorField, async errorField => {
       />
 
       <Step4Password
-          class="change-password-step"
+          class="[&>.mb-6.text-center]:hidden"
           :confirm-password="confirmNewPassword"
           :password="newPassword"
           @update:confirmPassword="emit('update:confirmNewPassword', $event)"
@@ -110,9 +110,3 @@ watch(() => props.errorField, async errorField => {
     </div>
   </v-form>
 </template>
-
-<style scoped>
-:deep(.change-password-step > .mb-6.text-center) {
-  display: none;
-}
-</style>

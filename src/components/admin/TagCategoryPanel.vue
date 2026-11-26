@@ -48,14 +48,13 @@ const {t} = useI18n()
 
 <template>
   <v-card
-      :class="{'tag-panel--drop-active': isDropTarget}"
-      class="tag-panel mb-3 tactile-card"
-      elevation="0"
+      :class="isDropTarget ? 'outline-2 outline-dashed outline-primary -outline-offset-2' : ''"
+      class="mb-3"
       @dragleave="emit('panel-dragleave')"
       @dragover="emit('panel-dragover', $event)"
       @drop="emit('panel-drop', $event)"
   >
-    <v-card-title class="d-flex align-center ga-2 py-2">
+    <v-card-title class="flex items-center gap-2 py-2">
       <v-icon
           v-if="category"
           :aria-label="t('admin.content.dragToReorder')"
@@ -67,7 +66,7 @@ const {t} = useI18n()
       />
       <v-icon v-else color="medium-emphasis" icon="mdi:tag-off-outline"/>
 
-      <span class="text-body-large font-weight-medium">
+      <span class="text-base font-medium">
         {{ category ? category.name : t('admin.content.uncategorized') }}
       </span>
 
@@ -124,11 +123,11 @@ const {t} = useI18n()
     <v-divider/>
 
     <v-card-text>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="flex flex-wrap gap-2">
         <div
             v-for="tag in tags"
             :key="tag.id"
-            class="tag-row d-flex align-center ga-1"
+            class="flex items-center gap-1"
             draggable="true"
             @dragend="emit('drag-end')"
             @dragstart="emit('tag-drag-start', tag.id, $event)"
@@ -166,21 +165,10 @@ const {t} = useI18n()
           </v-menu>
         </div>
 
-        <span v-if="tags.length === 0" class="text-body-small text-medium-emphasis font-italic">
+        <span v-if="tags.length === 0" class="text-xs text-medium-emphasis italic">
           {{ t('admin.content.noTagsInCategory') }}
         </span>
       </div>
     </v-card-text>
   </v-card>
 </template>
-
-<style scoped>
-.tag-panel--drop-active {
-  outline: 2px dashed rgb(var(--v-theme-primary));
-  outline-offset: -2px;
-}
-
-.cursor-grab {
-  cursor: grab;
-}
-</style>

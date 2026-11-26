@@ -45,42 +45,44 @@ function budgetLabel(v: string) {
   }
   return map[v] ?? v
 }
+
+// Metadata badges: equal visual weight across facets
+const badgeClass = 'inline-flex! items-center! gap-[0.3rem] px-3! py-[0.35rem]! h-auto! leading-[1.2]! text-xs! font-medium! rounded-full! border! border-line-strong! bg-background! text-on-surface! shadow-none!'
 </script>
 
 <template>
-  <v-card :class="['tactile-card h-100 d-flex flex-column tip-card', draft ? 'tip-draft' : '', isFavourite ? 'tip-favourite' : '']"
-          :to="`/tips/${tip.id}`"
-          elevation="0" variant="flat">
-    <v-card-item class="pa-5 pb-2">
-      <div class="d-flex align-start ga-2 mb-1">
-        <v-card-title class="text-title-large font-weight-bold text-wrap pa-0 tip-card-title">
+  <v-card :class="['h-full flex flex-col transition-[translate,box-shadow] duration-200 hover:-translate-y-1', draft ? 'opacity-80 hover:opacity-100' : '', isFavourite ? 'border-[1.5px]! border-error/35!' : draft ? 'border-[1.5px]! border-dashed! border-warning/50!' : '']"
+          :to="`/tips/${tip.id}`" variant="flat">
+    <v-card-item class="p-5 pb-2">
+      <div class="flex items-start gap-2 mb-1">
+        <v-card-title class="text-[22px] leading-7 font-heading font-bold text-wrap p-0 min-w-0 flex-auto">
           {{ tip.title || $t('tips.draftUntitled') }}
         </v-card-title>
         <v-chip v-if="draft" color="warning" size="x-small" variant="tonal">{{ $t('tips.draftChip') }}</v-chip>
-        <v-icon v-if="isFavourite" class="flex-shrink-0 mt-1" color="error" size="18">mdi:heart</v-icon>
+        <v-icon v-if="isFavourite" class="shrink-0 mt-1" color="error" size="18">mdi:heart</v-icon>
       </div>
-      <div class="badge-row mt-2" aria-label="Tip metadata" role="list">
-        <div v-if="tip.skillLevel" class="d-flex ga-0" role="listitem">
+      <div class="flex flex-wrap items-center gap-1 mt-2" aria-label="Tip metadata" role="list">
+        <div v-if="tip.skillLevel" class="flex gap-0" role="listitem">
           <SkillLevelDisplay :level="tip.skillLevel" compact/>
         </div>
-        <v-chip v-if="tip.timeRequired" class="badge-equal" prepend-icon="mdi:clock-outline" role="listitem"
+        <v-chip v-if="tip.timeRequired" :class="badgeClass" prepend-icon="mdi:clock-outline" role="listitem"
                 size="x-small" variant="tonal">
           {{ timeLabel(tip.timeRequired) }}
         </v-chip>
-        <v-chip v-if="tip.budgetImpact" class="badge-equal" prepend-icon="mdi:currency-usd" role="listitem"
+        <v-chip v-if="tip.budgetImpact" :class="badgeClass" prepend-icon="mdi:currency-usd" role="listitem"
                 size="x-small" variant="tonal">
           {{ budgetLabel(tip.budgetImpact) }}
         </v-chip>
-        <v-chip v-if="tip.safetyWarnings?.length" class="badge-equal" prepend-icon="mdi:alert-outline"
+        <v-chip v-if="tip.safetyWarnings?.length" :class="badgeClass" prepend-icon="mdi:alert-outline"
                 role="listitem" size="x-small" variant="tonal">
           {{ tip.safetyWarnings.length }} warning{{ tip.safetyWarnings.length > 1 ? 's' : '' }}
         </v-chip>
       </div>
     </v-card-item>
-    <v-card-text class="pa-5 pt-0 flex-grow-1">
-      <p class="text-medium-emphasis text-body-medium tip-content-clamp">{{ tip.content ?? '' }}</p>
+    <v-card-text class="p-5 pt-0 grow">
+      <p class="text-medium-emphasis text-sm line-clamp-3">{{ tip.content ?? '' }}</p>
     </v-card-text>
-    <v-card-actions class="pa-5 pt-0 mt-auto d-flex align-center ga-3">
+    <v-card-actions class="p-5 pt-0 mt-auto flex items-center gap-3">
       <v-chip
           :color="(voteCount ?? 0) > 0 ? 'success' : (voteCount ?? 0) < 0 ? 'error' : undefined"
           density="comfortable"
@@ -103,43 +105,8 @@ function budgetLabel(v: string) {
         {{ t('tips.readMore') }}
       </v-btn>
     </v-card-actions>
-    <div class="px-5 pb-3 text-body-small text-medium-emphasis">
+    <div class="px-5 pb-3 text-xs text-medium-emphasis">
       <RelativeDate :date="dateInfo.date" :prefix="dateInfo.prefix"/>
     </div>
   </v-card>
 </template>
-
-<style scoped>
-.tip-content-clamp {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.tip-draft {
-  opacity: 0.8;
-  border: 1.5px dashed rgba(var(--v-theme-warning), 0.5) !important;
-}
-
-.tip-draft:hover {
-  opacity: 1;
-}
-
-.tip-favourite {
-  border: 1.5px solid rgba(var(--v-theme-error), 0.35) !important;
-}
-
-.tip-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.tip-card:hover {
-  transform: translateY(-4px);
-}
-
-.tip-card-title {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-</style>

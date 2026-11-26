@@ -51,16 +51,14 @@ function updatePendingTagIds(value: string[]) {
 <template>
   <v-card
       :id="row.rowId"
-      :class="{'material-row--highlighted': highlighted}"
-      class="tactile-card material-row"
-      elevation="0"
+      :class="highlighted ? 'scroll-mt-[120px] outline-2 -outline-offset-2 outline-primary' : 'scroll-mt-[120px]'"
       tabindex="-1"
   >
-    <v-card-text class="pa-4 pa-sm-5 d-flex flex-column ga-4">
-      <div class="d-flex flex-wrap align-center ga-3">
-        <div class="min-w-0 flex-grow-1 d-flex flex-column ga-1">
-          <div class="d-flex flex-wrap align-center ga-2">
-            <h2 class="text-body-large font-weight-medium">
+    <v-card-text class="p-4 sm:p-5 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="min-w-0 grow flex flex-col gap-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-medium">
               {{ row.name }}
             </h2>
             <v-chip v-if="row.isUnmapped" color="warning" size="small" variant="tonal">
@@ -68,18 +66,18 @@ function updatePendingTagIds(value: string[]) {
               {{ t('admin.materials.unmappedBadge') }}
             </v-chip>
           </div>
-          <p class="text-body-medium text-medium-emphasis">
+          <p class="text-sm text-medium-emphasis">
             {{ validTags.length ? t('admin.materials.linkedTagsCount', {count: validTags.length}) : t('admin.materials.noLinkedTags') }}
           </p>
         </div>
       </div>
 
-      <div v-if="row.tags.length" class="d-flex flex-wrap align-center ga-2">
+      <div v-if="row.tags.length" class="flex flex-wrap items-center gap-2">
         <v-chip
             v-for="tag in row.tags"
             :key="tag.mappingId"
             :color="tag.color || (tag.missing ? 'error' : 'primary')"
-            class="material-tag-chip"
+            class="[&_.v-chip__append]:ms-1"
             size="small"
             variant="tonal"
         >
@@ -94,7 +92,7 @@ function updatePendingTagIds(value: string[]) {
                 <v-btn
                     :aria-label="t('admin.materials.removeTagAriaLabel', {tag: tag.name, material: row.name})"
                     :loading="removingMappingId === tag.mappingId"
-                    class="material-tag-chip__remove"
+                    class="min-w-6"
                     density="compact"
                     icon="mdi:close"
                     size="x-small"
@@ -140,7 +138,7 @@ function updatePendingTagIds(value: string[]) {
             <template #prepend>
               <span
                   :style="item.color ? {background: item.color} : {}"
-                  class="tag-dot mr-3"
+                  class="mr-3 inline-block size-2.5 shrink-0 rounded-full bg-primary"
               />
             </template>
           </v-list-item>
@@ -149,31 +147,3 @@ function updatePendingTagIds(value: string[]) {
     </v-card-text>
   </v-card>
 </template>
-
-<style scoped>
-.material-row {
-  scroll-margin-top: 120px;
-}
-
-.material-row--highlighted {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: -2px;
-}
-
-.material-tag-chip :deep(.v-chip__append) {
-  margin-inline-start: 4px;
-}
-
-.material-tag-chip__remove {
-  min-width: 24px;
-}
-
-.tag-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-  background: rgb(var(--v-theme-primary));
-  flex-shrink: 0;
-}
-</style>

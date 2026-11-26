@@ -14,7 +14,13 @@ export type FilterUrlSyncNumberField = {
     ref: Ref<number | null>
 }
 
-export type FilterUrlSyncField = FilterUrlSyncSetField | FilterUrlSyncNumberField
+export type FilterUrlSyncTextField = {
+    key: string
+    kind: 'text'
+    ref: Ref<string>
+}
+
+export type FilterUrlSyncField = FilterUrlSyncSetField | FilterUrlSyncNumberField | FilterUrlSyncTextField
 
 /**
  * Two-way syncs a set of filter refs with the current route's query string, so that filterable
@@ -67,6 +73,8 @@ export function useFilterUrlSync(fields: FilterUrlSyncField[]): void {
 
             if (field.kind === 'set') {
                 field.ref.value = rawValue ? new Set(rawValue.split(',').filter(Boolean)) : new Set()
+            } else if (field.kind === 'text') {
+                field.ref.value = rawValue ?? ''
             } else {
                 const parsed = rawValue ? Number(rawValue) : NaN
                 field.ref.value = Number.isFinite(parsed) ? parsed : null
@@ -81,6 +89,8 @@ export function useFilterUrlSync(fields: FilterUrlSyncField[]): void {
         for (const field of fields) {
             if (field.kind === 'set') {
                 if (field.ref.value.size > 0) query[field.key] = [...field.ref.value].sort().join(',')
+            } else if (field.kind === 'text') {
+                if (field.ref.value) query[field.key] = field.ref.value
             } else if (field.ref.value !== null) {
                 query[field.key] = String(field.ref.value)
             }
@@ -123,6 +133,8 @@ export function useFilterUrlSync(fields: FilterUrlSyncField[]): void {
         for (const field of fields) {
             if (field.kind === 'set') {
                 if (field.ref.value.size > 0) query[field.key] = [...field.ref.value].join(',')
+            } else if (field.kind === 'text') {
+                if (field.ref.value) query[field.key] = field.ref.value
             } else if (field.ref.value !== null) {
                 query[field.key] = String(field.ref.value)
             }
@@ -132,6 +144,7 @@ export function useFilterUrlSync(fields: FilterUrlSyncField[]): void {
     }
 
     function serializeField(field: FilterUrlSyncField): string {
-        return field.kind === 'set' ? [...field.ref.value].sort().join(',') : String(field.ref.value)
+        if (field.kind === 'set') return [...field.ref.value].sort().join(',')
+        return String(field.ref.value)
     }
 }

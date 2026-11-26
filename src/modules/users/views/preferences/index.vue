@@ -88,14 +88,14 @@ function setNavLayout(value: string) {
     <AppBreadcrumbs :items="breadcrumbs"/>
     <v-row justify="center">
       <v-col cols="12" style="max-width: 1400px">
-        <h1 class="text-headline-medium font-weight-black mb-6">{{ t('preferences.title') }}</h1>
+        <h1 class="text-[28px] leading-9 font-heading font-black mb-6">{{ t('preferences.title') }}</h1>
 
         <v-row>
           <!-- Left column -->
           <v-col cols="12" md="6">
             <div class="mb-6">
               <SectionCard :title="t('preferences.language')" icon="mdi:translate">
-                <div class="text-title-small text-medium-emphasis mb-4">{{ t('preferences.languageHint') }}</div>
+                <div class="text-sm text-medium-emphasis mb-4">{{ t('preferences.languageHint') }}</div>
                 <LanguageSelect
                     :hint="t('language.selectHint')"
                     :model-value="settings.language"
@@ -107,7 +107,7 @@ function setNavLayout(value: string) {
             <!-- Appearance -->
             <div class="mb-6">
               <SectionCard :title="t('preferences.appearance')" icon="mdi:palette">
-                <div class="text-title-small text-medium-emphasis mb-4">{{ t('preferences.themeLabel') }}</div>
+                <div class="text-sm text-medium-emphasis mb-4">{{ t('preferences.themeLabel') }}</div>
                 <v-row :aria-label="t('preferences.themeLabel')" role="radiogroup">
                   <v-col v-for="opt in themeModeOptions" :key="opt.value" cols="12" sm="4">
                     <SelectableOptionCard
@@ -124,21 +124,21 @@ function setNavLayout(value: string) {
 
             <!-- View Preferences -->
             <SectionCard :title="t('preferences.viewPreferences')" icon="mdi:view-dashboard">
-              <div class="d-flex flex-column ga-3">
+              <div class="flex flex-col gap-3">
                 <div
                     v-for="opt in viewPrefOptions"
                     :key="opt.key"
-                    class="pa-4 rounded-xl"
+                    class="p-4 rounded-xl"
                     style="border: 1px solid rgba(128,128,128,0.2);"
                 >
-                  <div class="d-flex align-center ga-3 mb-3">
+                  <div class="flex items-center gap-3 mb-3">
                     <v-icon :icon="opt.icon" color="primary" size="22"/>
                     <div>
-                      <div class="font-weight-medium text-body-medium">{{ opt.label }}</div>
-                      <div class="text-body-small text-medium-emphasis">{{ t('preferences.viewModeHint') }}</div>
+                      <div class="font-medium text-sm">{{ opt.label }}</div>
+                      <div class="text-xs text-medium-emphasis">{{ t('preferences.viewModeHint') }}</div>
                     </div>
                   </div>
-                  <div class="d-flex align-center flex-wrap ga-3">
+                  <div class="flex items-center flex-wrap gap-3">
                     <v-select
                         :aria-label="t('preferences.sortOrderLabel')"
                         :items="opt.sortOptions"
@@ -165,7 +165,7 @@ function setNavLayout(value: string) {
             <!-- Default Page -->
             <div class="mb-6">
               <SectionCard :title="t('preferences.defaultPage')" icon="mdi:home-circle">
-                <div class="text-title-small text-medium-emphasis mb-4">{{ t('preferences.defaultPageHint') }}</div>
+                <div class="text-sm text-medium-emphasis mb-4">{{ t('preferences.defaultPageHint') }}</div>
                 <v-row :aria-label="t('preferences.defaultPage')" role="radiogroup">
                   <v-col v-for="opt in defaultPageOptions" :key="opt.value" cols="12" sm="4">
                     <SelectableOptionCard
@@ -182,7 +182,7 @@ function setNavLayout(value: string) {
             <!-- Navigation Layout -->
             <div class="mb-6">
               <SectionCard :title="t('preferences.navLayout')" icon="mdi:view-dashboard-variant-outline">
-                <div class="text-title-small text-medium-emphasis mb-4">{{ t('preferences.navLayoutHint') }}</div>
+                <div class="text-sm text-medium-emphasis mb-4">{{ t('preferences.navLayoutHint') }}</div>
                 <v-row :aria-label="t('preferences.navLayout')" role="radiogroup">
                   <v-col v-for="opt in navLayoutOptions" :key="opt.value" cols="12" sm="6">
                     <SelectableOptionCard
@@ -204,14 +204,14 @@ function setNavLayout(value: string) {
             <!-- Tips & Tricks -->
             <SectionCard :title="t('preferences.tipCreation')" icon="mdi:lightbulb-on-outline">
               <div
-                  class="d-flex align-center justify-space-between pa-4 rounded-xl"
+                  class="flex items-center justify-between p-4 rounded-xl"
                   style="border: 1px solid rgba(128,128,128,0.2);"
               >
-                <div class="d-flex align-center ga-3">
+                <div class="flex items-center gap-3">
                   <v-icon color="primary" icon="mdi:wizard-hat" size="22"/>
                   <div>
-                    <div class="font-weight-medium text-body-medium">{{ t('preferences.tipWizardLabel') }}</div>
-                    <div class="text-body-small text-medium-emphasis">{{ t('preferences.tipWizardHint') }}</div>
+                    <div class="font-medium text-sm">{{ t('preferences.tipWizardLabel') }}</div>
+                    <div class="text-xs text-medium-emphasis">{{ t('preferences.tipWizardHint') }}</div>
                   </div>
                 </div>
                 <v-switch

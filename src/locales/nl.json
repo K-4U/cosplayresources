@@ -1,6 +1,7 @@
 {
   "breadcrumbs": {
-    "home": "Home"
+    "home": "Home",
+    "label": "Kruimelpad"
   },
   "common": {
     "welcome": "Welkom",
@@ -40,6 +41,8 @@
     "navigation": "Navigatie",
     "tags": "Tags",
     "galeAlt": "Gale",
+    "removeFilter": "Filter {label} verwijderen",
+    "loadingMore": "Meer laden",
     "userAvatar": "Gebruikersavatar",
     "userAvatarFor": "Avatar van {name}",
     "expandNavigation": "Navigatie uitklappen",
@@ -96,6 +99,12 @@
   },
   "stores": {
     "title": "Winkels",
+    "subtitle": "Ontdek betrouwbare winkels voor al je cosplay-materialen: van EVA-foam en Worbla tot pruiken, patronen, contactlenzen en airbrushverf.",
+    "viewStore": "Bekijk",
+    "searchPlaceholder": "Zoek op winkel of materiaal...",
+    "searchLabel": "Zoek winkels",
+    "filterClear": "Wissen",
+    "filterSearchChip": "Zoeken: {query}",
     "breadcrumb": "Winkels",
     "filterAll": "Alles",
     "filterTagsHeading": "Tags",

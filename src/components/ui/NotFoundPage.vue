@@ -7,15 +7,15 @@ const message = messages[Math.floor(Math.random() * messages.length)]
 </script>
 
 <template>
-  <v-container class="fill-height d-flex align-center justify-center">
+  <v-container class="h-full flex items-center justify-center">
     <div class="text-center">
-      <div class="text-display-large font-weight-black text-medium-emphasis mb-2"
+      <div class="text-[57px] leading-[64px] font-heading font-black text-medium-emphasis mb-2"
            style="font-size: 8rem !important; line-height: 1">
         404
       </div>
-      <h1 class="text-headline-medium font-weight-bold mb-2">{{ t('errors.notFound') }}</h1>
-      <p class="text-body-large text-medium-emphasis mb-8">{{ message }}</p>
-      <div class="d-flex justify-center ga-3 flex-wrap">
+      <h1 class="text-[28px] leading-9 font-heading font-bold mb-2">{{ t('errors.notFound') }}</h1>
+      <p class="text-base text-medium-emphasis mb-8">{{ message }}</p>
+      <div class="flex justify-center gap-3 flex-wrap">
         <v-btn color="primary" prepend-icon="mdi:home" to="/">
           {{ t('errors.goHome') }}
         </v-btn>
