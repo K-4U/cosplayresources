@@ -103,7 +103,6 @@ onMounted(() => {
           block
           class="mt-6"
           color="primary"
-          rounded="pill"
           type="submit"
       >
         {{ t('auth.forgotPassword.columnB.submit') }}

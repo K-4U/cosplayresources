@@ -1,4 +1,4 @@
-import {computed, toValue, type ComputedRef, type MaybeRefOrGetter} from 'vue'
+import {computed, toValue, type ComputedRef, type MaybeRefOrGetter, type Ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {FilterFacetConfig} from '@/composables/filterFacets'
 import {
@@ -13,9 +13,9 @@ import {
     facetEnginesToUrlSyncFields,
     sumFacetCounts,
     type FacetEngine,
+    type FilterGroup,
 } from '@/composables/filterFacetEngine'
 import type {FilterUrlSyncField} from '@/composables/useFilterUrlSync'
-import type {Ref} from 'vue'
 import {useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
 import type {StoreTagCategoryGroup} from '@/modules/stores/composables/useStoreTagCategories'
 
@@ -27,6 +27,8 @@ export interface UseStoreFiltersOptions {
     favouriteIds?: MaybeRefOrGetter<ReadonlySet<string>>
     /** Whether the "Favourites" quick filter should be shown (typically: user is signed in). */
     showFavouritesFilter?: MaybeRefOrGetter<boolean>
+    /** Current signed-in user's id — powers the "My Stores" quick filter. */
+    currentUserId?: MaybeRefOrGetter<string | null | undefined>
 }
 
 /**
@@ -54,22 +56,40 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
     urlSyncFields: FilterUrlSyncField[]
 } {
     const {t} = useI18n()
-    const {priceRangeOptions, shippingTimeOptions, shipFromOptions} = useStoreFieldOptions()
+    const {priceRangeOptions, shippingTimeOptions, shipFromOptions, paymentMethodOptions} = useStoreFieldOptions()
 
     const tagsEngine = createSetFacetEngine({urlKey: 'tags', buildPayload: containsField('tagIds')})
     const priceRangeEngine = createSetFacetEngine({urlKey: 'price', buildPayload: eqField('priceRange')})
     const shippingTimeEngine = createSetFacetEngine({urlKey: 'shipping', buildPayload: eqField('shippingTime')})
     const shipFromEngine = createSetFacetEngine({urlKey: 'shipFrom', buildPayload: containsField('shipFrom')})
+    const paymentMethodsEngine = createSetFacetEngine({urlKey: 'payment', buildPayload: containsField('paymentMethods')})
     const quickFiltersEngine = createSetFacetEngine({
         urlKey: 'quick',
-        buildPayload: selected => selected.has('favourites')
-            ? buildFavouritesIdGroup([...toValue(options.favouriteIds ?? new Set<string>())])
-            : null,
+        buildPayload: selected => {
+            const groups: FilterGroup[] = []
+
+            if (selected.has('favourites')) {
+                groups.push(buildFavouritesIdGroup([...toValue(options.favouriteIds ?? new Set<string>())]))
+            }
+            if (selected.has('mine')) {
+                groups.push(buildOwnerGroup(toValue(options.currentUserId)))
+            }
+
+            return groups
+        },
     })
 
     const searchEngine = createTextFacetEngine({urlKey: 'q'})
 
-    const engines: FacetEngine[] = [searchEngine, tagsEngine, priceRangeEngine, shippingTimeEngine, shipFromEngine, quickFiltersEngine]
+    const engines: FacetEngine[] = [
+        searchEngine,
+        tagsEngine,
+        priceRangeEngine,
+        shippingTimeEngine,
+        shipFromEngine,
+        paymentMethodsEngine,
+        quickFiltersEngine,
+    ]
 
     const hasActiveFilters = computed(() => combineFacetActive(engines))
     const activeFilterCount = computed(() => sumFacetCounts(engines))
@@ -86,7 +106,11 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                 domId: 'quick-filters',
                 heading: t('stores.filterQuickFiltersHeading'),
                 headingIcon: 'mdi:tune-variant',
-                options: [{value: 'favourites', label: t('stores.filterFavourites'), icon: 'mdi:heart'}],
+                presentation: 'rows',
+                options: [
+                    {value: 'favourites', label: t('stores.filterFavourites'), icon: 'mdi:heart'},
+                    {value: 'mine', label: t('stores.filterMyStores'), icon: 'mdi:account'},
+                ],
                 selected: quickFiltersEngine.selected,
                 onToggle: quickFiltersEngine.toggle,
             })
@@ -125,6 +149,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                 domId: 'price-range',
                 heading: t('stores.filterPriceRangeHeading'),
                 headingIcon: 'mdi:cash-multiple',
+                presentation: 'segmented',
                 options: priceRangeOptions.value,
                 selected: priceRangeEngine.selected,
                 onToggle: priceRangeEngine.toggle,
@@ -135,6 +160,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                 domId: 'shipping-time',
                 heading: t('stores.filterShippingTimeHeading'),
                 headingIcon: 'mdi:truck-fast-outline',
+                presentation: 'list',
                 options: shippingTimeOptions.value,
                 selected: shippingTimeEngine.selected,
                 onToggle: shippingTimeEngine.toggle,
@@ -145,9 +171,21 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                 domId: 'ship-from',
                 heading: t('stores.filterShipFromHeading'),
                 headingIcon: 'mdi:earth',
+                presentation: 'list',
                 options: shipFromOptions.value,
                 selected: shipFromEngine.selected,
                 onToggle: shipFromEngine.toggle,
+            },
+            {
+                id: 'paymentMethods',
+                type: 'checkbox-group',
+                domId: 'payment-methods',
+                heading: t('stores.filterPaymentMethodsHeading'),
+                headingIcon: 'mdi:credit-card-outline',
+                presentation: 'list',
+                options: paymentMethodOptions.value,
+                selected: paymentMethodsEngine.selected,
+                onToggle: paymentMethodsEngine.toggle,
             },
         )
 
@@ -167,4 +205,13 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
         filterPayload,
         urlSyncFields,
     }
+}
+
+/**
+ * Builds an `owner`-matching filter group for the "My Stores" quick filter. Falls back to the same
+ * sentinel-id pattern as favourites if, for whatever reason, no signed-in user id is available —
+ * the filter is only ever shown to signed-in users, so this is a defensive no-match fallback.
+ */
+function buildOwnerGroup(ownerId: string | null | undefined): FilterGroup {
+    return {owner: {eq: ownerId ?? '00000000-0000-0000-0000-000000000000'}}
 }

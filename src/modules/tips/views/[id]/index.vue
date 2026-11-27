@@ -16,7 +16,7 @@ import {useData} from '@/composables/useData'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
-import ProfileInfoCard from '@/modules/users/components/ProfileInfoCard.vue'
+import ContributorCard from '@/modules/users/components/ContributorCard.vue'
 import SafetyWarningsDisplay from '@/modules/tips/components/SafetyWarningsDisplay.vue'
 import SkillLevelDisplay from '@/modules/tips/components/SkillLevelDisplay.vue'
 import TipCommentEditor from '@/modules/tips/components/TipCommentEditor.vue'
@@ -171,7 +171,7 @@ onMounted(fetchData)
 
     <template v-else-if="tip">
       <div class="flex items-center gap-2 mb-4">
-        <v-btn prepend-icon="mdi:arrow-left" variant="tonal" @click="goBack">
+        <v-btn prepend-icon="mdi:arrow-left" @click="goBack">
           {{ t('tips.backToTips') }}
         </v-btn>
       </div>
@@ -204,12 +204,11 @@ onMounted(fetchData)
                   <TipFavouriteButton v-if="user" :tip-id="tip.id" compact/>
                   <v-menu v-if="canEdit || canDelete" location="bottom end">
                     <template #activator="{props: menuProps}">
-                      <v-btn
+                      <v-btn variant="text"
                           :aria-label="t('common.moreOptions')"
                           icon="mdi:dots-vertical"
                           size="small"
                           v-bind="menuProps"
-                          variant="text"
                       />
                     </template>
                     <v-list density="compact">
@@ -262,7 +261,7 @@ onMounted(fetchData)
 
         <v-col cols="12" md="3">
           <div class="flex flex-col gap-4">
-            <ProfileInfoCard v-if="authorProfile" :profile="authorProfile" :show-edit-button="false"/>
+            <ContributorCard v-if="authorProfile" :profile="authorProfile"/>
             <v-card v-else-if="tip.owner" class="">
               <v-card-text class="p-6 flex flex-col items-center gap-3">
                 <v-skeleton-loader height="96" type="avatar" width="96"/>

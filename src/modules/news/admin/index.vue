@@ -135,7 +135,6 @@ onMounted(loadNews)
                   :to="`/admin/news/${item.id}`"
 
                   prepend-icon="mdi:pencil"
-                  variant="text"
               >
                 {{ t('news.editBreadcrumb') }}
               </v-btn>
@@ -147,7 +146,6 @@ onMounted(loadNews)
                       color="error"
                       prepend-icon="mdi:delete-outline"
                       v-bind="dialogProps"
-                      variant="text"
                   >
                     {{ t('common.delete') }}
                   </v-btn>

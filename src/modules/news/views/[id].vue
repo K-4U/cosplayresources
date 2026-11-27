@@ -17,7 +17,7 @@ import {useAuth} from '@/modules/users/composables/useAuth'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {captureHandledError} from '@/plugins/sentry'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
-import ProfileInfoCard from '@/modules/users/components/ProfileInfoCard.vue'
+import ContributorCard from '@/modules/users/components/ContributorCard.vue'
 import {useToastStore} from '@/stores/toast'
 
 const {t} = useI18n()
@@ -105,7 +105,6 @@ onMounted(fetchData)
 
             prepend-icon="mdi:arrow-left"
             to="/news"
-            variant="tonal"
         >
           {{ t('news.backToNews') }}
         </v-btn>
@@ -129,7 +128,7 @@ onMounted(fetchData)
               <template v-if="can('delete', newsSubject(newsItem))" #append>
                 <ConfirmDialog :message="t('news.deleteConfirm')" @confirm="deleteNewsItem">
                   <template #activator="{props: dialogProps}">
-                    <v-btn color="error" icon="mdi:delete" size="small" v-bind="dialogProps" variant="text"/>
+                    <v-btn variant="text" color="error" icon="mdi:delete" size="small" v-bind="dialogProps"/>
                   </template>
                 </ConfirmDialog>
               </template>
@@ -145,7 +144,7 @@ onMounted(fetchData)
 
         <!-- Author sidebar (right) -->
         <v-col cols="12" md="3">
-          <ProfileInfoCard v-if="authorProfile" :profile="authorProfile"/>
+          <ContributorCard v-if="authorProfile" :profile="authorProfile"/>
           <v-card v-else class="">
             <v-card-text class="p-6 flex flex-col items-center gap-3">
               <v-skeleton-loader height="96" type="avatar" width="96"/>

@@ -4,6 +4,9 @@
 @import "tailwindcss/theme" layer(tailwind-theme);
 @import "tailwindcss/utilities" layer(tailwind-utilities);
 
+/* `icon-[mdi--home]` classes: icons from the installed @iconify-json packages, built into the CSS. */
+@plugin "@iconify/tailwind4";
+
 /* dark/light mode: Vuetify uses .v-theme--dark / .v-theme--light instead of .dark */
 @custom-variant light (&:where(.v-theme--light, .v-theme--light *));
 @custom-variant dark (&:where(.v-theme--dark, .v-theme--dark *));
@@ -50,6 +53,21 @@
 @theme static {
   --font-sans: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
   --font-heading: 'Fraunces', 'Iowan Old Style', ui-serif, serif;
+}
+
+/* Card look: white card, 12px corners, 1px border, soft paper shadow. One class (`paper`) so Vuetify's
+   VCard default, alerts and plain divs share it; `shadow-paper-lifted` is the hover/focus shadow. */
+@theme static {
+  --color-card: rgb(var(--v-theme-card));
+  --shadow-paper: 0 2px 8px -1px rgb(42 36 30 / 0.06), 0 1px 3px -1px rgb(42 36 30 / 0.03);
+  --shadow-paper-lifted: 0 4px 14px -2px rgb(42 36 30 / 0.08), 0 2px 4px -1px rgb(42 36 30 / 0.04);
+}
+
+@utility paper {
+  border: 1px solid rgb(var(--v-theme-line));
+  border-radius: 12px;
+  background-color: rgb(var(--v-theme-card));
+  box-shadow: var(--shadow-paper);
 }
 
 /* Colors Vuetify components ask for by name through their `color="..."` prop. */

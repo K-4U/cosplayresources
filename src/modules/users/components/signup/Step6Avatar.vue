@@ -72,7 +72,7 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="text-center mb-6">
-      <div class="inline-block relative rounded-[2px] border border-line bg-surface p-1" style="border-radius: 50% !important;">
+      <div class="inline-block relative paper p-1" style="border-radius: 50% !important;">
         <v-avatar size="120">
           <v-img :alt="t('auth.signupWizard.avatarPreview')" :src="previewSrc" cover/>
         </v-avatar>
@@ -93,7 +93,6 @@ onBeforeUnmount(() => {
         class="mb-3"
         color="primary"
         prepend-icon="mdi:upload"
-        variant="tonal"
         @click="fileInputRef?.click()"
     >
       {{ customAvatarFile ? t('auth.signup.avatarChange') : t('auth.signup.avatarUpload') }}
@@ -104,7 +103,6 @@ onBeforeUnmount(() => {
         block
         class="mb-3"
         prepend-icon="mdi:account-reactivate"
-        variant="text"
         @click="emit('update:customAvatarFile', null)"
     >
       {{ t('auth.signup.avatarUseProvider') }}

@@ -56,7 +56,6 @@ defineExpose({focusEmailField})
           :loading="loading"
           block
           color="primary"
-          rounded="pill"
           type="submit"
       >
         {{ t('auth.forgotPassword.columnA.submit') }}
@@ -83,8 +82,6 @@ defineExpose({focusEmailField})
           block
           class="mt-4"
           color="primary"
-          rounded="pill"
-          variant="tonal"
           @click="emit('continue-to-confirm')"
       >
         {{ t('auth.forgotPassword.columnA.continueToConfirm') }}

@@ -174,7 +174,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
 <template>
   <div class="relative">
     <!-- Comment body -->
-    <div class="comment-body relative rounded-[2px] border border-line bg-surface mb-1" style="padding: 16px 20px">
+    <div class="comment-body relative paper mb-1" style="padding: 16px 20px">
       <!-- Header: avatar | name (link) | date pushed right -->
       <div class="flex items-center mb-3" style="gap: 10px">
         <template v-if="comment.deleted">
@@ -237,22 +237,20 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
         <div class="flex items-center gap-4">
           <!-- Reply & Quote — only for logged-in users on non-deleted comments -->
           <template v-if="!comment.deleted && !!user">
-            <v-btn
+            <v-btn variant="text"
 
                 density="compact"
                 prepend-icon="mdi:reply"
                 size="x-small"
-                variant="text"
                 @click="openReply(comment)"
             >
               {{ activeReplyId === comment.id ? t('comments.cancelReply') : t('comments.reply') }}
             </v-btn>
-            <v-btn
+            <v-btn variant="text"
 
                 density="compact"
                 prepend-icon="mdi:format-quote-open"
                 size="x-small"
-                variant="text"
                 @click="openQuote(comment)"
             >
               {{ t('comments.quote') }}
@@ -261,26 +259,24 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
 
           <!-- Edit & Delete — for owner/mod/admin on non-deleted comments -->
           <template v-if="canEditComment(comment) || canDeleteComment(comment)">
-            <v-btn
+            <v-btn variant="text"
                 v-if="canEditComment(comment)"
                 density="compact"
                 prepend-icon="mdi:pencil-outline"
                 size="x-small"
-                variant="text"
                 @click="startEdit"
             >
               {{ t('common.edit') }}
             </v-btn>
             <ConfirmDialog v-if="canDeleteComment(comment)" :message="t('comments.deleteConfirm')" @confirm="deleteComment">
               <template #activator="{props: dp}">
-                <v-btn
+                <v-btn variant="text"
                     :loading="deletingId === comment.id"
                     color="error"
                     density="compact"
                     prepend-icon="mdi:delete-outline"
                     size="x-small"
                     v-bind="dp"
-                    variant="text"
                 >
                   {{ t('common.delete') }}
                 </v-btn>

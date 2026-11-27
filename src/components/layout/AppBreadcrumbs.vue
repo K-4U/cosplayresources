@@ -9,11 +9,13 @@ interface BreadcrumbItem {
 
 defineProps<{
   items: BreadcrumbItem[]
+  /** No bottom margin, for when the breadcrumbs share a row with something else. */
+  flush?: boolean
 }>()
 </script>
 
 <template>
-  <v-breadcrumbs :items="items" class="p-0 mb-6">
+  <v-breadcrumbs :class="flush ? 'p-0' : 'p-0 mb-6'" :items="items">
     <template #divider>
       <v-icon color="medium-emphasis" size="x-small">mdi:chevron-right</v-icon>
     </template>

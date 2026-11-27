@@ -97,6 +97,9 @@ const schema = a.schema({
     priceRange: a.string(),
     shippingTime: a.string(),
     shipFrom: a.string().array(),
+    // Required in the add/edit forms (kept nullable here so existing stores keep working).
+    paymentMethods: a.string().array(),
+    customerServiceLanguages: a.string().array(),
     deletedAt: a.string(),
     comments: a.hasMany('Comment', 'storeId'),
     votes: a.hasMany('Vote', 'storeId'),

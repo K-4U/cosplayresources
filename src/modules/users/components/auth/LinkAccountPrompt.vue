@@ -132,8 +132,7 @@ async function handleAbandon(exhausted = false) {
           :loading="redirectingTo === provider.key"
           :prepend-icon="provider.icon"
           block
-          class="justify-start px-4"
-          variant="outlined"
+          class="justify-start"
           @click="handleVerifyWithProvider(provider.key)"
         >
           {{ t('auth.linkAccount.verifyWithProvider', {provider: provider.label}) }}
@@ -184,7 +183,6 @@ async function handleAbandon(exhausted = false) {
         <div class="flex gap-3 justify-end">
           <v-btn
             :disabled="linking || abandoning"
-            variant="text"
             @click="confirmingCancel = true"
           >
             {{ t('auth.linkAccount.cancelButton') }}
@@ -203,7 +201,6 @@ async function handleAbandon(exhausted = false) {
       <div v-else class="flex justify-end">
         <v-btn
           :disabled="linking || abandoning"
-          variant="text"
           @click="confirmingCancel = true"
         >
           {{ t('auth.linkAccount.cancelButton') }}
@@ -227,13 +224,12 @@ async function handleAbandon(exhausted = false) {
         </v-card-text>
         <v-card-actions class="p-4 pt-0 gap-2">
           <v-spacer />
-          <v-btn variant="text" @click="confirmingCancel = false">
+          <v-btn @click="confirmingCancel = false">
             {{ t('common.cancel') }}
           </v-btn>
           <v-btn
             color="error"
             :loading="abandoning"
-            variant="tonal"
             @click="confirmingCancel = false; handleAbandon()"
           >
             {{ t('auth.linkAccount.cancelButton') }}

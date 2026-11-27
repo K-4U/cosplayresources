@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import type {Schema} from '@amplify/data/resource'
-import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
-import RelativeDate from '@/components/ui/RelativeDate.vue'
+import WashiTape from '@/components/ui/WashiTape.vue'
 import {getAssetUrl} from '@/utils/assetUrl'
-import {wasEdited} from '@/utils/dateFormat'
 import StorePriceRangeFact from '@/modules/stores/components/StorePriceRangeFact.vue'
 import StoreShippingTimeFact from '@/modules/stores/components/StoreShippingTimeFact.vue'
 import StoreShipFromFact from '@/modules/stores/components/StoreShipFromFact.vue'
@@ -25,10 +23,6 @@ const props = defineProps<{
   isFavourite?: boolean
 }>()
 
-const dateInfo = computed(() => wasEdited(props.store.createdAt, props.store.updatedAt)
-    ? {prefix: t('common.updated'), date: props.store.updatedAt}
-    : {prefix: t('common.added'), date: props.store.createdAt})
-
 function storeTagEntries() {
   return (props.store.tagIds ?? [])
     .filter((tagId): tagId is string => Boolean(tagId))
@@ -38,98 +32,98 @@ function storeTagEntries() {
 </script>
 
 <template>
-  <v-card
-    :class="['h-full flex flex-col transition-[translate,box-shadow] duration-200 hover:-translate-y-1', isFavourite ? 'border-error/35!' : '']"
-    :to="`/stores/${store.id}`"
-    variant="flat"
-  >
-    <v-img
-      v-if="store.screenshotKey"
-      :src="getAssetUrl(store.screenshotKey)"
-      aspect-ratio="16/9"
-      class="shrink-0 rounded-none"
-      cover
+  <!-- Tape sits outside the card: v-card clips its overflow, so tape inside it would be cut in half. -->
+  <div class="group relative h-full transition-transform duration-200 hover:-translate-y-1">
+    <WashiTape :seed="store.id"/>
+    <v-card
+      :class="['flex h-full flex-col transition-shadow duration-200 group-hover:shadow-paper-lifted', isFavourite ? 'border-error/35!' : '']"
+      :to="`/stores/${store.id}`"
+      variant="flat"
     >
-      <template #placeholder>
-        <div class="flex items-center justify-center h-full">
-          <v-progress-circular color="primary" indeterminate size="24"/>
-        </div>
-      </template>
-      <template #error>
-        <div class="flex h-35 shrink-0 items-center justify-center bg-primary/6">
-          <v-icon color="primary" size="28">mdi:web</v-icon>
-        </div>
-      </template>
-    </v-img>
-    <div v-else class="flex h-35 shrink-0 items-center justify-center bg-primary/6">
-      <v-icon color="primary" size="28">mdi:web</v-icon>
-    </div>
-
-    <v-card-item class="p-4 pb-2">
-      <v-card-title class="flex items-center gap-2 font-bold text-base">
-        <img
-          v-if="store.faviconUrl"
-          :alt="store.name ?? ''"
-          :src="store.faviconUrl"
-          class="size-4 shrink-0 rounded-[2px] object-contain"
-          @error="($event.target as HTMLImageElement).style.display = 'none'"
-        />
-        <span class="grow truncate">{{ store.name }}</span>
-        <v-icon v-if="isFavourite" color="error" size="16">mdi:heart</v-icon>
-      </v-card-title>
-      <v-card-subtitle class="text-primary text-xs">{{ store.url }}</v-card-subtitle>
-    </v-card-item>
-
-    <v-card-text class="p-4 pt-0 grow">
-      <div class="flex flex-wrap gap-2 text-xs text-medium-emphasis mb-2">
-        <StorePriceRangeFact :store="store"/>
-        <StoreShippingTimeFact :store="store"/>
-        <StoreShipFromFact :store="store"/>
-      </div>
-      <p class="text-medium-emphasis text-sm line-clamp-2">{{ store.description || t('common.noDescription') }}</p>
-      <div v-if="storeTagEntries().length" class="flex flex-wrap gap-1 mt-2">
-        <v-chip
-          v-for="tag in storeTagEntries()"
-          :key="tag.id"
-          :color="tag.meta?.color || undefined"
-          size="x-small"
-          variant="tonal"
-        >{{ tag.meta?.name }}</v-chip>
-      </div>
-    </v-card-text>
-
-    <v-card-actions class="p-4 pt-0 gap-3">
-      <v-chip
-        :color="(voteCount ?? 0) > 0 ? 'success' : (voteCount ?? 0) < 0 ? 'error' : undefined"
-        density="comfortable"
-        size="small"
-        variant="tonal"
+      <v-img
+        v-if="store.screenshotKey"
+        :src="getAssetUrl(store.screenshotKey)"
+        class="shrink-0 rounded-none border-b border-line"
+        cover
+        height="160"
       >
-        <template #prepend>
-          <v-icon size="13" style="margin-inline-end: 5px">mdi:arrow-up-bold</v-icon>
+        <template #placeholder>
+          <div class="flex items-center justify-center h-full">
+            <v-progress-circular color="primary" indeterminate size="24"/>
+          </div>
         </template>
-        {{ voteCount ?? 0 }}
-      </v-chip>
-      <v-chip density="comfortable" size="small" variant="tonal">
-        <template #prepend>
-          <v-icon size="13" style="margin-inline-end: 5px; vertical-align: middle">mdi:comment-outline</v-icon>
+        <template #error>
+          <div class="flex h-40 shrink-0 items-center justify-center bg-primary/6">
+            <v-icon color="primary" size="28">mdi:web</v-icon>
+          </div>
         </template>
-        {{ commentCount ?? 0 }}
-      </v-chip>
-      <v-spacer/>
-      <v-btn
-        v-if="store.url"
-        :href="store.url || undefined"
-        color="medium-emphasis"
-        icon="mdi:open-in-new"
-        size="small"
-        target="_blank"
-        variant="text"
-        @click.stop
-      />
-    </v-card-actions>
-    <div class="px-4 pb-3 text-xs text-medium-emphasis">
-      <RelativeDate :date="dateInfo.date" :prefix="dateInfo.prefix"/>
-    </div>
-  </v-card>
+      </v-img>
+      <div v-else class="flex h-40 shrink-0 items-center justify-center border-b border-line bg-primary/6">
+        <v-icon color="primary" size="28">mdi:web</v-icon>
+      </div>
+
+      <div class="flex grow flex-col gap-3 p-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <img
+              v-if="store.faviconUrl"
+              :alt="store.name ?? ''"
+              :src="store.faviconUrl"
+              class="size-4 shrink-0 rounded-sm object-contain"
+              @error="($event.target as HTMLImageElement).style.display = 'none'"
+            />
+            <h3 class="m-0 min-w-0 grow truncate text-base leading-tight font-heading font-bold">{{ store.name }}</h3>
+            <v-icon v-if="isFavourite" color="error" size="16">mdi:heart</v-icon>
+          </div>
+          <p v-if="store.url" class="mt-1 mb-0 truncate text-xs font-medium text-primary">{{ store.url }}</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 text-xs [&>div]:rounded-full [&>div]:bg-background [&>div]:px-2.5 [&>div]:py-0.5 [&>div]:font-medium [&>div]:text-medium-emphasis">
+          <StorePriceRangeFact :store="store"/>
+          <StoreShippingTimeFact :store="store"/>
+          <StoreShipFromFact :store="store"/>
+        </div>
+
+        <p class="m-0 line-clamp-3 text-sm text-medium-emphasis">{{ store.description || t('common.noDescription') }}</p>
+
+        <div v-if="storeTagEntries().length" class="flex flex-wrap gap-1">
+          <v-chip
+            v-for="tag in storeTagEntries()"
+            :key="tag.id"
+            :color="tag.meta?.color || undefined"
+            size="x-small"
+            variant="tonal"
+          >{{ tag.meta?.name }}</v-chip>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 border-t border-line bg-on-surface/[0.02] px-4 py-2 text-xs text-medium-emphasis">
+        <span :class="(voteCount ?? 0) > 0 ? 'text-success' : (voteCount ?? 0) < 0 ? 'text-error' : ''" class="inline-flex items-center gap-1 font-bold">
+          <v-icon size="14">mdi:arrow-up-bold</v-icon>
+          {{ voteCount ?? 0 }}
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <v-icon size="14">mdi:comment-outline</v-icon>
+          {{ commentCount ?? 0 }}
+        </span>
+
+        <span class="ml-auto flex items-center gap-1">
+          <v-btn variant="text"
+            v-if="store.url"
+            :aria-label="t('stores.visitStore')"
+            :href="store.url || undefined"
+            color="medium-emphasis"
+            icon="mdi:open-in-new"
+            size="x-small"
+            target="_blank"
+            @click.stop
+          />
+          <span aria-hidden="true" class="inline-flex items-center gap-1 font-semibold text-primary">
+            {{ t('stores.viewStore') }}
+            <v-icon size="14">mdi:arrow-right</v-icon>
+          </span>
+        </span>
+      </div>
+    </v-card>
+  </div>
 </template>

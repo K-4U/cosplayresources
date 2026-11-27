@@ -55,14 +55,14 @@ function onModelUpdate(value: boolean) {
         </div>
         <p class="text-base">{{ t('featured.admin.delete.text') }}</p>
         <p v-if="entry.active" class="text-sm font-medium">{{ t('featured.admin.delete.onHome') }}</p>
-        <v-alert v-if="error" class="relative rounded-[2px] border border-line bg-surface" role="alert" type="error" variant="tonal">{{ error }}</v-alert>
+        <v-alert v-if="error" class="relative paper" role="alert" type="error" variant="tonal">{{ error }}</v-alert>
       </v-card-text>
       <v-card-actions class="p-4 gap-2 flex-wrap justify-end">
-        <v-btn :disabled="loading" variant="text" @click="emit('cancel')">{{ t('common.cancel') }}</v-btn>
-        <v-btn v-if="entry.active" :disabled="loading" variant="tonal" @click="emit('deactivate')">
+        <v-btn :disabled="loading" @click="emit('cancel')">{{ t('common.cancel') }}</v-btn>
+        <v-btn v-if="entry.active" :disabled="loading" @click="emit('deactivate')">
           {{ t('featured.admin.actions.deactivateInstead') }}
         </v-btn>
-        <v-btn :loading="loading" color="error" variant="tonal" @click="emit('confirm')">
+        <v-btn :loading="loading" color="error" @click="emit('confirm')">
           {{ t('featured.admin.delete.confirm') }}
         </v-btn>
       </v-card-actions>

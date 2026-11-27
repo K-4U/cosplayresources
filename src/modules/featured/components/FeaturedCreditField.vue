@@ -136,7 +136,6 @@ function onPick(picked: Schema['Profile']['type'] | null) {
         v-if="props.removable && creditDraftHasValues(draft)"
         class="mt-3"
         prepend-icon="mdi:close"
-        variant="text"
         @click="emit('remove')"
     >
       {{ t('featured.admin.form.credit.remove') }}

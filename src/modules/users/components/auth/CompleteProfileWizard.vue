@@ -134,7 +134,7 @@ onMounted(() => {
                 <v-btn
                   v-if="step === 3"
                   :loading="isSubmitting"
-                  class="px-10"
+                 
                   color="primary"
                   @click="complete"
                 >
@@ -143,7 +143,7 @@ onMounted(() => {
                 <v-btn
                   v-else
                   :loading="isSubmitting"
-                  class="px-10"
+                 
                   color="primary"
                   @click="nextStep"
                 >

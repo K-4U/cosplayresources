@@ -19,6 +19,8 @@ const props = withDefaults(defineProps<{
   parentField: ParentField
   // Used as the entityLabel in audit log entries — pass the human-readable parent title
   parentLabel?: string
+  // Heading text; falls back to the generic "Comments"
+  title?: string
   // When true, comment creates are written to the audit log
   enableAudit?: boolean
 }>(), {
@@ -202,10 +204,11 @@ onMounted(() => {
 
 <template>
   <Can :I="permission.action" :a="permission.subject">
-  <v-card class="">
-    <v-card-title class="p-6 pb-4 text-[22px] leading-7 font-heading font-bold">
-      {{ t('comments.title') }} ({{ totalComments }})
-    </v-card-title>
+  <v-card>
+    <header class="mx-6 mt-6 mb-5 flex items-center gap-3 border-b border-line pb-4">
+      <v-icon color="primary" size="28">mdi:comment-text-multiple-outline</v-icon>
+      <h2 class="m-0 text-[22px] leading-7 font-heading font-bold">{{ title ?? t('comments.title') }} ({{ totalComments }})</h2>
+    </header>
     <v-card-text class="p-6 pt-0">
       <template v-if="user">
         <!--
@@ -221,10 +224,19 @@ onMounted(() => {
           />
         </slot>
       </template>
-      <div v-else class="text-medium-emphasis text-sm mb-6">
-        <router-link class="text-primary font-bold no-underline" to="/login">
-          {{ t('auth.loginToComment') }}
-        </router-link>
+      <!-- Signed out: a read-only look-alike of the editor whose footer is the way to sign in. -->
+      <div v-else class="mb-6 overflow-hidden rounded-lg border border-line">
+        <p class="m-0 min-h-20 px-4 pt-3 text-sm text-medium-emphasis">{{ t('comments.placeholder') }}</p>
+        <div class="flex items-center justify-between gap-3 border-t border-line px-3 py-2">
+          <router-link
+              class="inline-flex items-center gap-1.5 text-xs font-medium text-medium-emphasis no-underline hover:text-primary"
+              to="/login"
+          >
+            <v-icon size="14">mdi:lock-outline</v-icon>
+            {{ t('comments.loginToJoin') }}
+          </router-link>
+          <v-btn disabled size="small">{{ t('comments.post') }}</v-btn>
+        </div>
       </div>
 
       <v-progress-linear v-if="loading" class="mb-4" indeterminate/>

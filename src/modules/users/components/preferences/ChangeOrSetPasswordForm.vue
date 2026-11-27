@@ -53,8 +53,6 @@ watch(() => props.errorField, async errorField => {
 
       <v-btn
           :to="'/preferences'"
-          rounded="pill"
-          variant="text"
       >
         {{ t('preferences.password.cancel') }}
       </v-btn>
@@ -102,7 +100,6 @@ watch(() => props.errorField, async errorField => {
           :loading="loading"
           block
           color="primary"
-          rounded="pill"
           type="submit"
       >
         {{ t(mode === 'change' ? 'preferences.password.submitChange' : 'preferences.password.submitSet') }}

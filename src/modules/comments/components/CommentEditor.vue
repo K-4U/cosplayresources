@@ -77,7 +77,7 @@ function expand() {
         <v-btn
             :disabled="!content.trim()"
             :loading="loading"
-            class="px-5"
+           
             color="primary"
             density="comfortable"
             size="small"
@@ -88,7 +88,6 @@ function expand() {
         <v-btn
             density="comfortable"
             size="small"
-            variant="text"
             @click="handleCancel"
         >
           {{ t('common.cancel') }}

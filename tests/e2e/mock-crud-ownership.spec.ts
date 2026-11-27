@@ -13,6 +13,7 @@ test.describe('mock-mode CRUD and ownership behavior', () => {
     await page.getByRole('textbox', {name: 'Store Name'}).fill('Maker Supply Hub')
     await page.getByRole('combobox', {name: 'Tags'}).click()
     await page.getByRole('option', {name: 'Fabric'}).click()
+    await page.getByRole('option', {name: 'iDEAL'}).click()
     await page.getByRole('button', {name: 'Save Store'}).click()
 
     await expect(page).toHaveURL(/\/stores\/store-\d+$/)

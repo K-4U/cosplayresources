@@ -53,7 +53,7 @@ onMounted(async () => {
             <v-icon color="warning">mdi:newspaper-variant-outline</v-icon>
             <v-card-title class="p-0 text-[22px] leading-7 font-heading font-bold">{{ t('home.dashboard.recentNews') }}</v-card-title>
             <v-spacer/>
-            <v-btn append-icon="mdi:arrow-right" color="warning" to="/news" variant="text">
+            <v-btn append-icon="mdi:arrow-right" color="warning" to="/news">
               {{ t('home.readNews') }}
             </v-btn>
           </div>
@@ -75,7 +75,7 @@ onMounted(async () => {
                 class="text-sm mb-3 [&_:is(h1,h2,h3)]:mb-1! [&_:is(h1,h2,h3)]:text-base! [&_:is(h1,h2,h3)]:font-semibold! [&_p]:mb-2! [&_:is(ul,ol)]:mb-2! [&_:is(ul,ol)]:pl-5!"
             />
             <p v-else-if="item.summary" class="text-sm text-medium-emphasis mb-3">{{ item.summary }}</p>
-            <v-btn :to="`/news/${item.id}`" append-icon="mdi:arrow-right" color="warning" variant="text">
+            <v-btn :to="`/news/${item.id}`" append-icon="mdi:arrow-right" color="warning">
               {{ t('home.dashboard.readMore') }}
             </v-btn>
           </template>

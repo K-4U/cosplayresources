@@ -200,42 +200,38 @@ onMounted(loadData)
         <!-- Actions column -->
         <template #item.actions="{item}">
           <div class="flex gap-1 justify-end">
-            <v-btn
+            <v-btn variant="text"
                 :to="`/stores/${item.id}/edit?from=admin`"
                 density="compact"
                 icon="mdi:pencil"
-                variant="text"
             />
             <template v-if="!item.deletedAt">
               <ConfirmDialog :message="t('admin.allStores.softDeleteConfirm')" @confirm="softDelete(item)">
                 <template #activator="{props: dp}">
-                  <v-btn
+                  <v-btn variant="text"
                       color="warning"
                       density="compact"
                       icon="mdi:delete-outline"
                       v-bind="dp"
-                      variant="text"
                   />
                 </template>
               </ConfirmDialog>
             </template>
             <template v-else>
-              <v-btn
+              <v-btn variant="text"
                   :title="t('admin.allStores.restore')"
                   color="success"
                   density="compact"
                   icon="mdi:restore"
-                  variant="text"
                   @click="restore(item)"
               />
               <ConfirmDialog :message="t('admin.allStores.hardDeleteConfirm')" @confirm="hardDelete(item)">
                 <template #activator="{props: dp}">
-                  <v-btn
+                  <v-btn variant="text"
                       color="error"
                       density="compact"
                       icon="mdi:delete-forever"
                       v-bind="dp"
-                      variant="text"
                   />
                 </template>
               </ConfirmDialog>

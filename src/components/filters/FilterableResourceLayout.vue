@@ -17,6 +17,8 @@ const props = withDefaults(defineProps<{
   viewMode: ViewMode
   title: string
   titleAccent?: string
+  /** Muted line under the title. */
+  subtitle?: string
   facets: FilterFacetConfig[]
   loading?: boolean
   loadError?: boolean
@@ -33,7 +35,14 @@ const props = withDefaults(defineProps<{
   resultCountText?: string | null
   activeFiltersHeading: string
   activeFiltersAriaLabel: string
+  /** Full label, used by the button at the bottom of the filter panel and next to the active chips. */
   clearAllLabel: string
+  /** Short label for the link in the filter panel header. Falls back to `clearAllLabel`. */
+  clearLabel?: string
+  /** Set `searchPlaceholder` to show a search field at the top of the filter panel. */
+  searchQuery?: string
+  searchPlaceholder?: string
+  searchLabel?: string
   emptyStateTitle: string
   emptyStateIcon: string
   errorMessage: string
@@ -44,6 +53,7 @@ const props = withDefaults(defineProps<{
   isDraft?: (item: unknown) => boolean
 }>(), {
   titleAccent: undefined,
+  subtitle: undefined,
   loading: false,
   loadError: false,
   hasLoadedOnce: false,
@@ -53,6 +63,10 @@ const props = withDefaults(defineProps<{
   hasActiveFilters: false,
   filterMobileActiveLabel: null,
   resultCountText: null,
+  clearLabel: undefined,
+  searchQuery: undefined,
+  searchPlaceholder: undefined,
+  searchLabel: undefined,
   scrollNoticeText: null,
   scrollNoticeEnabled: true,
   getItemKey: undefined,
@@ -62,6 +76,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:viewMode': [value: ViewMode]
+  'update:searchQuery': [value: string]
   'clear-all': []
 }>()
 
@@ -84,68 +99,113 @@ const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
 </script>
 
 <template>
-  <div class="mb-4">
-    <h1 class="text-4xl font-heading font-black">
-      {{ title }}<template v-if="titleAccent"> &amp; <span class="text-primary">{{ titleAccent }}</span></template>
-    </h1>
-  </div>
+  <header class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+    <div>
+      <h1 class="m-0 text-4xl font-heading font-extrabold tracking-tight">
+        {{ title }}<template v-if="titleAccent"> &amp; <span class="text-primary">{{ titleAccent }}</span></template>
+      </h1>
+      <p v-if="subtitle" class="mt-1.5 mb-0 max-w-[650px] text-sm text-medium-emphasis">{{ subtitle }}</p>
+    </div>
+    <div v-if="slots['header-actions']">
+      <slot name="header-actions"/>
+    </div>
+  </header>
 
   <v-btn
       class="md:hidden mb-4"
       :aria-expanded="mobileFilterOpen"
       prepend-icon="mdi:filter-variant"
-      variant="tonal"
       @click="toggleMobileFilter"
   >
     {{ filterMobileToggleLabel }}
     <span v-if="filterMobileActiveLabel">&nbsp;({{ filterMobileActiveLabel }})</span>
   </v-btn>
 
-  <div class="grid grid-cols-[1fr] md:grid-cols-[260px_1fr] gap-10 items-start">
+  <div class="grid grid-cols-[1fr] md:grid-cols-[18rem_minmax(0,1fr)] gap-8 items-start">
     <aside
         v-show="mobileFilterOpen || mdAndUp"
         :aria-label="filterAriaLabel"
-        class="bg-background border-r border-line p-6"
+        class="paper p-4"
     >
-      <h2 class="mb-4 text-[22px] leading-7 font-heading">{{ filterHeading }}</h2>
+      <div class="flex items-center justify-between gap-2 pb-3">
+        <h2 class="m-0 flex items-center gap-2 text-lg font-heading font-bold">
+          <v-icon color="primary" size="20">mdi:tune-variant</v-icon>
+          {{ filterHeading }}
+        </h2>
+        <v-btn
+            v-if="hasActiveFilters"
+           
+            color="primary"
+            size="x-small"
+            @click="emit('clear-all')"
+        >
+          {{ clearLabel ?? clearAllLabel }}
+        </v-btn>
+      </div>
+
+      <v-text-field
+          v-if="searchPlaceholder !== undefined"
+          :aria-label="searchLabel ?? searchPlaceholder"
+          :model-value="searchQuery ?? ''"
+          :placeholder="searchPlaceholder"
+          class="mb-3 [&_input]:text-xs"
+          clearable
+          density="compact"
+          hide-details
+          prepend-inner-icon="mdi:magnify"
+          rounded="lg"
+          variant="outlined"
+          @update:model-value="emit('update:searchQuery', $event ?? '')"
+      />
+
       <FilterFacetList :facets="facets"/>
-      <footer class="pt-4">
-        <v-btn :disabled="!hasActiveFilters" block size="small" variant="tonal" @click="emit('clear-all')">
+
+      <footer class="border-t border-dashed border-line-strong pt-3">
+        <v-btn
+            :disabled="!hasActiveFilters"
+            block
+           
+            size="small"
+            @click="emit('clear-all')"
+        >
           {{ clearAllLabel }}
         </v-btn>
       </footer>
     </aside>
 
-    <section ref="resultsAnchor" :aria-label="resultsAriaLabel">
-      <div v-if="hasToolbar" class="flex flex-wrap gap-2 mb-4 items-center">
-        <slot name="toolbar-extra"/>
-        <ViewModeToggle v-if="mdAndUp" v-model="viewModeModel"/>
-      </div>
+    <section ref="resultsAnchor" :aria-label="resultsAriaLabel" class="min-w-0">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+          <p v-if="resultCountText" aria-live="polite" class="m-0 text-xs font-semibold text-medium-emphasis">
+            {{ resultCountText }}
+          </p>
+          <div
+              v-if="hasActiveChipBar"
+              :aria-label="activeFiltersAriaLabel"
+              class="flex flex-wrap items-center gap-2"
+              role="group"
+          >
+            <span class="text-xs text-medium-emphasis">{{ activeFiltersHeading }}</span>
+            <v-chip
+                v-for="chip in activeFilterChips"
+                :key="chip.key"
+                closable
+                size="small"
+                variant="tonal"
+                @click:close="chip.remove()"
+            >
+              <v-icon v-if="chip.icon" size="14" start>{{ chip.icon }}</v-icon>
+              {{ chip.label }}
+            </v-chip>
+            <v-btn size="x-small" @click="emit('clear-all')">{{ clearAllLabel }}</v-btn>
+          </div>
+        </div>
 
-      <div
-          v-if="hasActiveChipBar"
-          :aria-label="activeFiltersAriaLabel"
-          class="flex flex-wrap gap-2 mb-4 items-center"
-          role="group"
-      >
-        <span class="text-xs text-medium-emphasis">{{ activeFiltersHeading }}</span>
-        <v-chip
-            v-for="chip in activeFilterChips"
-            :key="chip.key"
-            closable
-            size="small"
-            variant="tonal"
-            @click:close="chip.remove()"
-        >
-          <v-icon v-if="chip.icon" size="14" start>{{ chip.icon }}</v-icon>
-          {{ chip.label }}
-        </v-chip>
-        <v-btn size="small" variant="text" @click="emit('clear-all')">{{ clearAllLabel }}</v-btn>
+        <div v-if="hasToolbar" class="flex items-center gap-2">
+          <slot name="toolbar-extra"/>
+          <ViewModeToggle v-if="mdAndUp" v-model="viewModeModel"/>
+        </div>
       </div>
-
-      <p v-if="resultCountText" aria-live="polite" class="text-sm text-medium-emphasis mb-4">
-        {{ resultCountText }}
-      </p>
 
       <slot v-if="hasBeforeResults" name="before-results"/>
 

@@ -84,7 +84,6 @@ watch(() => props.tipId, loadVotes)
     <v-btn
         :disabled="!user || submitting"
         :loading="loading || (submitting && myVote?.value === 1)"
-        :variant="myVote?.value === 1 ? 'flat' : 'tonal'"
         class="grow"
         color="success"
         @click="vote(1)"
@@ -98,7 +97,6 @@ watch(() => props.tipId, loadVotes)
     <v-btn
         :disabled="!user || submitting"
         :loading="loading || (submitting && myVote?.value === -1)"
-        :variant="myVote?.value === -1 ? 'flat' : 'tonal'"
         class="grow"
         color="error"
         @click="vote(-1)"

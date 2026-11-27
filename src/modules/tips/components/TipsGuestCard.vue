@@ -12,7 +12,7 @@ const permission = {action: 'read', subject: 'Tip'} as const
       <v-icon class="mb-2 text-primary" size="28">mdi:lightbulb-on-outline</v-icon>
       <h2 class="mb-2 font-heading text-[1.375rem] font-semibold text-on-surface">{{ t('home.featureTipsTitle') }}</h2>
       <p class="mb-6 text-on-surface/60">{{ t('home.featureTipsDesc') }}</p>
-      <v-btn append-icon="mdi:arrow-right" class="mt-auto self-start px-0" color="secondary" to="/tips" variant="text">
+      <v-btn append-icon="mdi:arrow-right" class="mt-auto self-start" color="secondary" to="/tips">
         {{ t('home.featureTipsCta') }}
       </v-btn>
     </article>

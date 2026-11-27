@@ -62,7 +62,7 @@ onMounted(async () => {
                 {{ truncate(store.description, 120) || t('common.noDescription') }}
               </v-card-text>
               <v-card-actions class="px-4 pb-3">
-                <v-btn :to="`/stores/${store.id}`" color="primary" size="small" variant="text">
+                <v-btn :to="`/stores/${store.id}`" color="primary" size="small">
                   {{ t('publicProfile.actions.viewStore') }}
                 </v-btn>
               </v-card-actions>
@@ -77,7 +77,7 @@ onMounted(async () => {
               }}
             </v-card-text>
             <v-card-actions class="px-4 pb-3">
-              <v-btn :to="`/stores/${store.id}`" color="primary" size="small" variant="text">
+              <v-btn :to="`/stores/${store.id}`" color="primary" size="small">
                 {{ t('publicProfile.actions.viewStore') }}
               </v-btn>
             </v-card-actions>

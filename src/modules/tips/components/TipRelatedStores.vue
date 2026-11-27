@@ -99,14 +99,13 @@ onMounted(fetchRelatedStores)
         </v-list-item-subtitle>
 
         <template #append>
-          <v-btn
+          <v-btn variant="text"
               v-if="store.url"
               :href="store.url"
               color="medium-emphasis"
               icon="mdi:open-in-new"
               size="x-small"
               target="_blank"
-              variant="text"
               @click.stop
           />
         </template>

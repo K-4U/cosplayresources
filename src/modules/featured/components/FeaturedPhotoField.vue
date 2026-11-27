@@ -131,9 +131,9 @@ function openPicker() {
 
     <div v-if="error" :id="errorId" class="text-error text-xs" role="alert">{{ error }}</div>
 
-    <v-alert v-if="uploadFailed" class="relative rounded-[2px] border border-line bg-surface" role="alert" type="error" variant="tonal">
+    <v-alert v-if="uploadFailed" class="relative paper" role="alert" type="error" variant="tonal">
       <p>{{ t('featured.admin.form.uploadFailed') }}</p>
-      <v-btn class="mt-2" prepend-icon="mdi:refresh" variant="tonal" @click="emit('retry')">
+      <v-btn class="mt-2" prepend-icon="mdi:refresh" @click="emit('retry')">
         {{ t('featured.admin.actions.retry') }}
       </v-btn>
     </v-alert>
@@ -162,9 +162,9 @@ function openPicker() {
       </p>
     </div>
 
-    <v-alert v-if="state?.pending === 'failed'" class="relative rounded-[2px] border border-line bg-surface" role="alert" type="error" variant="tonal">
+    <v-alert v-if="state?.pending === 'failed'" class="relative paper" role="alert" type="error" variant="tonal">
       <p>{{ t('featured.admin.form.processingFailed', {reason: failedReason}) }}</p>
-      <v-btn class="mt-2" prepend-icon="mdi:image-plus" variant="tonal" @click="openPicker">
+      <v-btn class="mt-2" prepend-icon="mdi:image-plus" @click="openPicker">
         {{ t('featured.admin.actions.replacePhoto') }}
       </v-btn>
     </v-alert>

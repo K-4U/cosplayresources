@@ -18,7 +18,7 @@ const toast = useToastStore()
       <AppToast :item="item"/>
     </template>
     <template #actions="{ props }">
-      <v-btn icon="mdi:close" size="small" v-bind="props" variant="text"/>
+      <v-btn variant="text" icon="mdi:close" size="small" v-bind="props"/>
     </template>
   </v-snackbar-queue>
 </template>

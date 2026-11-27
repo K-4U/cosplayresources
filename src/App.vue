@@ -171,10 +171,9 @@ onMounted(async () => {
               :class="drawerRail ? 'justify-center' : 'justify-end'"
               class="flex px-2 pt-2"
           >
-            <v-btn
+            <v-btn variant="text"
                 :aria-label="railToggleLabel"
                 :icon="drawerRail ? 'mdi:chevron-right' : 'mdi:chevron-left'"
-                variant="text"
                 @click="drawerRail = !drawerRail"
             ></v-btn>
           </div>
@@ -261,12 +260,11 @@ onMounted(async () => {
               <UserMenu v-if="user"/>
               <v-tooltip v-else :disabled="!drawerRail" :text="$t('common.signIn')" location="end">
                 <template #activator="{ props }">
-                  <v-btn
+                  <v-btn variant="text"
                       v-if="drawerRail"
                       color="primary"
                       icon="mdi:login"
                       to="/login"
-                      variant="text"
                       v-bind="props"
                   ></v-btn>
                   <v-btn

@@ -1,4 +1,4 @@
-import {computed, toValue, type ComputedRef, type MaybeRefOrGetter} from 'vue'
+import {computed, toValue, type ComputedRef, type MaybeRefOrGetter, type Ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {FilterFacetConfig} from '@/composables/filterFacets'
 import {
@@ -9,6 +9,7 @@ import {
     containsField,
     createNumberFacetEngine,
     createSetFacetEngine,
+    createTextFacetEngine,
     eqField,
     facetEnginesToUrlSyncFields,
     sumFacetCounts,
@@ -62,6 +63,8 @@ const SAFETY_WARNING_OPTIONS = [
 export function useTipFilters(options: UseTipFiltersOptions = {}): {
     isViewingMine: ComputedRef<boolean>
     facets: ComputedRef<FilterFacetConfig[]>
+    /** Free-text search, matched in the browser (see `tipMatchesSearch`). */
+    search: Ref<string>
     clearAll: () => void
     hasActiveFilters: ComputedRef<boolean>
     activeFilterCount: ComputedRef<number>
@@ -94,9 +97,12 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
         },
     })
 
+    const searchEngine = createTextFacetEngine({urlKey: 'q'})
+
     const isViewingMine = computed(() => quickFiltersEngine.selected.value.has('mine'))
 
     const engines: FacetEngine[] = [
+        searchEngine,
         tagsEngine,
         skillLevelEngine,
         timeRequiredEngine,
@@ -120,6 +126,7 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 domId: 'quick-filters',
                 heading: t('tips.filterQuickFiltersHeading'),
                 headingIcon: 'mdi:tune-variant',
+                presentation: 'rows',
                 options: [
                     {value: 'favourites', label: t('tips.filterFavourites'), icon: 'mdi:heart'},
                     {value: 'mine', label: t('tips.filterMyTips'), icon: 'mdi:account'},
@@ -274,6 +281,7 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
     return {
         isViewingMine,
         facets,
+        search: searchEngine.value,
         clearAll,
         hasActiveFilters,
         activeFilterCount,

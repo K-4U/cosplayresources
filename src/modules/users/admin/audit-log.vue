@@ -169,7 +169,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
 
     <div class="flex items-center mb-6 gap-4">
       <h1 class="text-[28px] leading-9 font-heading font-bold">{{ t('admin.audit.title') }}</h1>
-      <v-btn :loading="loading" icon="mdi:refresh" variant="text" @click="loadLogs"/>
+      <v-btn variant="text" :loading="loading" icon="mdi:refresh" @click="loadLogs"/>
     </div>
 
     <v-row class="mb-4" dense>

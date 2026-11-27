@@ -111,16 +111,16 @@ onMounted(async () => {
             <ConfirmDialog :loading="actionLoading === 'delete'" :message="t('tips.deleteConfirm')"
                            @confirm="deleteTip">
               <template #activator="{props}">
-                <v-btn color="error" v-bind="props" variant="text">
+                <v-btn color="error" v-bind="props">
                   {{ t('common.delete') }}
                 </v-btn>
               </template>
             </ConfirmDialog>
             <v-spacer/>
-            <v-btn variant="text" @click="cancelEdit">
+            <v-btn @click="cancelEdit">
               {{ t('common.cancel') }}
             </v-btn>
-            <v-btn :loading="actionLoading === 'draft'" variant="outlined"
+            <v-btn :loading="actionLoading === 'draft'"
                    @click="runSave(false, {navigate: cancelEdit})">
               {{ t('tips.saveDraft') }}
             </v-btn>

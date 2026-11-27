@@ -131,7 +131,6 @@ function storeTagEntries() {
             color="primary"
             size="small"
             target="_blank"
-            variant="tonal"
             @click.stop
           >
             {{ t('stores.visitStore') }}
