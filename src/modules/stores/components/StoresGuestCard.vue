@@ -12,7 +12,7 @@ const permission = {action: 'read', subject: 'Store'} as const
       <v-icon class="mb-2 text-primary" size="28">mdi:storefront-outline</v-icon>
       <h2 class="mb-2 font-heading text-[1.375rem] font-semibold text-on-surface">{{ t('home.featureStoresTitle') }}</h2>
       <p class="mb-6 text-on-surface/60">{{ t('home.featureStoresDesc') }}</p>
-      <v-btn append-icon="mdi:arrow-right" class="mt-auto self-start px-0" color="primary" to="/stores" variant="text">
+      <v-btn append-icon="mdi:arrow-right" class="mt-auto self-start" color="primary" to="/stores">
         {{ t('home.featureStoresCta') }}
       </v-btn>
     </article>

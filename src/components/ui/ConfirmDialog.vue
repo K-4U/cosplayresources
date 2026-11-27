@@ -31,8 +31,6 @@ const open = ref(false);
       <v-card-actions class="p-4 pt-0 gap-2">
         <v-spacer/>
         <v-btn
-
-            variant="text"
             @click="open = false"
         >
           {{ cancelLabel ?? t('common.cancel') }}
@@ -40,8 +38,6 @@ const open = ref(false);
         <v-btn
             :color="color ?? 'error'"
             :loading="loading"
-
-            variant="tonal"
             @click="emit('confirm'); open = false"
         >
           {{ confirmLabel ?? t('common.delete') }}

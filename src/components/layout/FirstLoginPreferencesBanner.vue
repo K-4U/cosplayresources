@@ -62,7 +62,7 @@ watch([() => user.value?.userId, () => settings.hasSeenPreferencesHint], ([userI
         >
           <v-alert
               border="start"
-              class="relative w-full rounded-[2px] border border-line bg-surface"
+              class="relative w-full paper"
               color="info"
               elevation="0"
               icon="mdi:tune-variant"
@@ -76,13 +76,12 @@ watch([() => user.value?.userId, () => settings.hasSeenPreferencesHint], ([userI
               </div>
 
               <div class="flex items-center flex-wrap gap-2 md:ms-auto">
-                <v-btn color="primary" variant="outlined" @click="goToPreferences">
+                <v-btn color="primary" @click="goToPreferences">
                   {{ t('common.preferencesBanner.action') }}
                 </v-btn>
-                <v-btn
+                <v-btn variant="text"
                     :aria-label="t('common.preferencesBanner.dismiss')"
                     icon="mdi:close"
-                    variant="text"
                     @click="markSeen"
                 />
               </div>

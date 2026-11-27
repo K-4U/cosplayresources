@@ -117,8 +117,6 @@ onMounted(async () => {
                 block
                 color="primary"
                 height="auto"
-                rounded="xl"
-                variant="tonal"
                 @click="handleGoToRequest"
             >
               <div class="flex items-center gap-4 py-3 w-full">
@@ -136,8 +134,6 @@ onMounted(async () => {
                 block
                 color="primary"
                 height="auto"
-                rounded="xl"
-                variant="outlined"
                 @click="handleGoToConfirm"
             >
               <div class="flex items-center gap-4 py-3 w-full">
@@ -187,8 +183,6 @@ onMounted(async () => {
           <div v-if="mode !== 'choice'" class="text-center mt-6">
             <v-btn
                 color="primary"
-                rounded="pill"
-                variant="text"
                 @click="handleBackToChoice"
             >
               {{ t('auth.forgotPassword.backToChoice') }}

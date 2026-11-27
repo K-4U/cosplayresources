@@ -3,7 +3,7 @@ import {computed} from 'vue'
 import type {Schema} from '@amplify/data/resource'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import UserAvatar from '@/modules/users/components/UserAvatar.vue'
-import ProfileSocialLinks from './ProfileSocialLinks.vue'
+import ProfileSocialLinks from '@/modules/users/components/ProfileSocialLinks.vue'
 
 const props = defineProps<{
   profile: Schema['Profile']['type']
@@ -37,7 +37,6 @@ const usernameLabel = computed(() => username.value ? `@${username.value}` : '')
             class="mt-4"
             color="primary"
             prepend-icon="mdi:pencil"
-            variant="tonal"
         >
           {{ $t('publicProfile.editProfile') }}
         </v-btn>

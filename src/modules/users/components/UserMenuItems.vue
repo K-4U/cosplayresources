@@ -65,7 +65,6 @@ function handleSignOut() {
         block
         color="error"
         prepend-icon="mdi:logout"
-        variant="tonal"
         @click="handleSignOut"
     >
       {{ t('common.signOut') }}

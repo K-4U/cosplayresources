@@ -99,9 +99,8 @@ onMounted(async () => {
         />
         <div class="text-center mt-4">
           <v-btn
-              class="text-xs text-medium-emphasis px-0"
+             
               density="comfortable"
-              variant="text"
               @click="skipWizardExternal"
           >
             {{ t('tips.wizard.skipWizard') }} →
@@ -135,11 +134,11 @@ onMounted(async () => {
             :tip-tags="tipTags"
         >
           <template #actions>
-            <v-btn to="/tips" variant="text">
+            <v-btn to="/tips">
               {{ t('common.cancel') }}
             </v-btn>
             <v-spacer/>
-            <v-btn :loading="actionLoading === 'draft'" variant="outlined"
+            <v-btn :loading="actionLoading === 'draft'"
                    @click="runSave(false, {draftUrlOnly: true})">
               {{ t('tips.saveDraft') }}
             </v-btn>

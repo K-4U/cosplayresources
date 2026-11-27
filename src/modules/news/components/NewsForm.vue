@@ -92,8 +92,6 @@ function handleSubmit() {
     <div class="flex justify-end gap-3">
       <v-btn
           :disabled="loading"
-
-          variant="tonal"
           @click="emit('cancel')"
       >
         {{ t('common.cancel') }}

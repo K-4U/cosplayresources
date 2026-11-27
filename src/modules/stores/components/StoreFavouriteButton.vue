@@ -80,12 +80,11 @@ onMounted(loadFavourite)
 </script>
 
 <template>
-  <v-btn
+  <v-btn variant="text"
       v-if="props.compact"
       :color="isFavourited ? 'error' : undefined"
       :disabled="!user"
       :loading="loading || submitting"
-      :variant="isFavourited ? 'flat' : 'text'"
       icon
       size="small"
       @click="toggleFavourite"
@@ -98,7 +97,6 @@ onMounted(loadFavourite)
       :color="isFavourited ? 'error' : undefined"
       :disabled="!user"
       :loading="loading || submitting"
-      :variant="isFavourited ? 'flat' : 'tonal'"
       class="grow"
       @click="toggleFavourite"
   >

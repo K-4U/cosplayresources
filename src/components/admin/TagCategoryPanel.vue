@@ -74,18 +74,17 @@ const {t} = useI18n()
 
       <v-spacer/>
 
-      <v-btn
+      <v-btn variant="text"
           v-if="category"
           :title="t('admin.content.addTag')"
           density="comfortable"
           icon="mdi:plus"
-          variant="text"
           @click="emit('add-tag')"
       />
 
       <v-menu v-if="category">
         <template #activator="{props: mp}">
-          <v-btn density="comfortable" icon="mdi:dots-vertical" v-bind="mp" variant="text"/>
+          <v-btn variant="text" density="comfortable" icon="mdi:dots-vertical" v-bind="mp"/>
         </template>
         <v-list density="compact">
           <v-list-item
@@ -137,7 +136,7 @@ const {t} = useI18n()
           </v-chip>
           <v-menu>
             <template #activator="{props: mp}">
-              <v-btn density="compact" icon="mdi:dots-vertical" size="small" v-bind="mp" variant="text"/>
+              <v-btn variant="text" density="compact" icon="mdi:dots-vertical" size="small" v-bind="mp"/>
             </template>
             <v-list density="compact">
               <v-list-item :title="t('admin.content.editTag')" prepend-icon="mdi:pencil" @click="emit('edit-tag', tag.id)"/>

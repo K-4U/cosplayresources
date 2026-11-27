@@ -23,15 +23,16 @@ const {t: tVuetify} = useLocale()
 </script>
 
 <template>
+  <!-- Same segmented look as the grid/list switch: bordered 8px frame, 28px buttons with 6px corners. -->
   <div
-      class="inline-flex max-w-full items-center overflow-x-auto rounded-full border border-line bg-surface [scrollbar-width:thin]"
+      class="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-line-strong bg-card p-1 [scrollbar-width:thin]"
       data-testid="featured-dots"
   >
-    <!-- First in the chip (and before the photo's credit links in tab order). -->
+    <!-- First in the strip (and before the photo's credit links in tab order). -->
     <v-btn
         :aria-label="t(playing ? 'featured.controls.pause' : 'featured.controls.play')"
         :icon="playing ? 'mdi:pause' : 'mdi:play'"
-        class="flex-none"
+        class="size-7! min-w-0! flex-none rounded-md! pointer-coarse:size-9!"
         data-testid="featured-toggle"
         size="x-small"
         variant="text"
@@ -43,7 +44,7 @@ const {t: tVuetify} = useLocale()
         :active="n - 1 === modelValue"
         :aria-current="n - 1 === modelValue ? 'true' : undefined"
         :aria-label="tVuetify('$vuetify.carousel.ariaLabel.delimiter', n, count)"
-        class="size-5 flex-none pointer-coarse:size-8 [&_.v-icon]:text-[8px]"
+        class="size-7! min-w-0! flex-none rounded-md! pointer-coarse:size-9! [&.v-btn--active]:bg-line-strong/45 [&_.v-icon]:text-[8px]"
         data-testid="featured-dot"
         icon="$delimiter"
         size="x-small"

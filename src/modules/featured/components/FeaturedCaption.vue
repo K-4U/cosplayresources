@@ -30,8 +30,8 @@ const titleClampedClass = 'line-clamp-1'
 const creditsClass = 'flex-wrap'
 const creditsClampedClass =
     'flex-nowrap overflow-hidden [&_.featured-credit-row]:flex-[1_1_0] [&_.featured-credit]:min-w-0 [&_.featured-credit]:flex-nowrap [&_.featured-credit-name]:min-w-0 [&_.featured-credit-name]:truncate [&_.featured-credit-row_dt]:min-w-0 [&_.featured-credit-row_dt]:flex-[0_1_auto] [&_.featured-credit-row_dt]:truncate [&_.featured-credit-links]:flex-none'
-const linkClass =
-    'inline-flex min-h-[28px] min-w-[28px] flex-none items-center justify-center rounded-full border border-line-strong bg-surface text-on-surface no-underline hover:border-primary hover:text-primary-darken-1 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px]'
+// Standard bordered icon button, sized like the carousel buttons (44px on touch screens).
+const linkClass = 'size-7! min-w-0! flex-none pointer-coarse:size-11!'
 </script>
 
 <template>
@@ -57,16 +57,18 @@ const linkClass =
         />
       </dl>
     </div>
-    <a
+    <v-btn
         v-if="postUrl"
         :aria-label="t('featured.links.photoOnInstagram')"
-        :href="postUrl"
         :class="linkClass"
+        :href="postUrl"
         data-testid="featured-post-link"
+        icon
         rel="noopener noreferrer"
+        size="x-small"
         target="_blank"
     >
       <v-icon size="20">mdi:instagram</v-icon>
-    </a>
+    </v-btn>
   </div>
 </template>

@@ -203,7 +203,6 @@ onBeforeUnmount(() => {
                   v-if="socialRedirectFailed"
                   color="error"
                   size="small"
-                  variant="text"
                   @click="lastSocialProvider && handleSocialSignIn(lastSocialProvider)"
               >
                 {{ t('auth.login.retrySocialSignIn') }}

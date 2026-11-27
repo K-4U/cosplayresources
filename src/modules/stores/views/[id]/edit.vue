@@ -27,7 +27,13 @@ const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
 const {user, checkStatus} = useAuth()
-const {priceRangeOptions, shippingTimeOptions, shipFromOptions} = useStoreFieldOptions()
+const {
+  priceRangeOptions,
+  shippingTimeOptions,
+  shipFromOptions,
+  paymentMethodOptions,
+  customerServiceLanguageOptions,
+} = useStoreFieldOptions()
 const storeId = String((route.params as { id?: string }).id ?? '')
 const fromAdmin = (route.query.from as string) === 'admin'
 const {goBack: cancelEdit} = useBackNavigation(fromAdmin ? '/admin/stores' : `/stores/${storeId}`)
@@ -38,6 +44,7 @@ const pageLoading = ref(true)
 const submitLoading = ref(false)
 const submitError = ref('')
 const tagError = ref('')
+const paymentError = ref('')
 
 const url = ref('')
 const name = ref('')
@@ -47,6 +54,8 @@ const priceRange = ref<string | null>(null)
 const selectedTagIds = ref<string[]>([])
 const shippingTime = ref<string | null>(null)
 const shipFrom = ref<string[]>([])
+const paymentMethods = ref<string[]>([])
+const customerServiceLanguages = ref<string[]>([])
 const storeSubject = (value: Schema['Store']['type']) => subject('Store', value) as any
 
 const breadcrumbs = computed(() => [
@@ -99,6 +108,12 @@ async function loadPage() {
     shipFrom.value = Array.isArray(storeData.shipFrom)
         ? storeData.shipFrom.filter((v): v is string => v != null)
         : []
+    paymentMethods.value = Array.isArray(storeData.paymentMethods)
+        ? storeData.paymentMethods.filter((v): v is string => v != null)
+        : []
+    customerServiceLanguages.value = Array.isArray(storeData.customerServiceLanguages)
+        ? storeData.customerServiceLanguages.filter((v): v is string => v != null)
+        : []
   } catch (error) {
     captureHandledError(error, { context: 'StoreEdit.load' })
     console.error('Failed to load store:', error)
@@ -111,6 +126,7 @@ async function loadPage() {
 async function handleSubmit() {
   submitError.value = ''
   tagError.value = ''
+  paymentError.value = ''
 
   if (!name.value) {
     submitError.value = t('stores.validationRequired')
@@ -119,6 +135,11 @@ async function handleSubmit() {
 
   if (selectedTagIds.value.length === 0) {
     tagError.value = t('stores.validationTagRequired')
+    return
+  }
+
+  if (paymentMethods.value.length === 0) {
+    paymentError.value = t('stores.validationPaymentRequired')
     return
   }
 
@@ -134,6 +155,8 @@ async function handleSubmit() {
       priceRange: priceRange.value || undefined,
       shippingTime: shippingTime.value || undefined,
       shipFrom: shipFrom.value.length > 0 ? shipFrom.value : null,
+      paymentMethods: paymentMethods.value,
+      customerServiceLanguages: customerServiceLanguages.value.length > 0 ? customerServiceLanguages.value : null,
       tagIds: selectedTagIds.value,
       owner: store.value?.owner ?? user.value?.userId,
     }, {authMode: 'userPool'})
@@ -236,6 +259,21 @@ onMounted(loadPage)
                 class="mb-4"
                 multiple
             />
+            <StoreOptionChipGroup
+                v-model="paymentMethods"
+                :error="paymentError"
+                :label="`${t('stores.paymentMethodsHeading')} *`"
+                :options="paymentMethodOptions"
+                class="mb-4"
+                multiple
+            />
+            <StoreOptionChipGroup
+                v-model="customerServiceLanguages"
+                :label="t('stores.customerServiceLanguagesHeading')"
+                :options="customerServiceLanguageOptions"
+                class="mb-4"
+                multiple
+            />
             <v-divider class="mb-4"/>
 
             <div class="mb-4">
@@ -253,7 +291,6 @@ onMounted(loadPage)
 
           <v-card-actions class="px-6 pb-6 pt-0 gap-3">
             <v-btn
-                variant="tonal"
                 @click="cancelEdit"
             >
               {{ t('common.cancel') }}

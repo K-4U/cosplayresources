@@ -89,7 +89,7 @@ function updatePendingTagIds(value: string[]) {
                 @confirm="emit('remove-tag', tag.mappingId)"
             >
               <template #activator="{props: dialogProps}">
-                <v-btn
+                <v-btn variant="text"
                     :aria-label="t('admin.materials.removeTagAriaLabel', {tag: tag.name, material: row.name})"
                     :loading="removingMappingId === tag.mappingId"
                     class="min-w-6"
@@ -97,7 +97,6 @@ function updatePendingTagIds(value: string[]) {
                     icon="mdi:close"
                     size="x-small"
                     v-bind="dialogProps"
-                    variant="text"
                     @click.stop
                 />
               </template>

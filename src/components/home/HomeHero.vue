@@ -35,10 +35,10 @@ const fadeInDelay2Class = 'transition-[opacity,translate] duration-800 delay-400
               class="flex flex-wrap items-center gap-2"
               role="group"
           >
-            <v-btn class="px-8" color="primary" to="/stores">
+            <v-btn color="primary" to="/stores">
               {{ t('home.exploreStores') }}
             </v-btn>
-            <v-btn class="px-8" to="/tips" variant="outlined">
+            <v-btn to="/tips">
               {{ t('home.getTips') }}
             </v-btn>
           </div>

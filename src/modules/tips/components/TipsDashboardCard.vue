@@ -60,7 +60,7 @@ onMounted(async () => {
         <p v-else class="text-sm text-medium-emphasis italic">{{ t('home.dashboard.noTips') }}</p>
       </v-card-text>
       <v-card-actions class="px-6 pb-4">
-        <v-btn :slim="false" append-icon="mdi:arrow-right" color="secondary" to="/tips" variant="text">
+        <v-btn :slim="false" append-icon="mdi:arrow-right" color="secondary" to="/tips">
           {{ t('home.getTips') }}
         </v-btn>
       </v-card-actions>

@@ -162,7 +162,7 @@ onMounted(async () => {
               @select="handleSocialSignIn"
           />
 
-          <v-stepper v-model="step" class="relative rounded-[2px] border border-line bg-surface" elevation="0" flat>
+          <v-stepper v-model="step" class="relative paper" elevation="0" flat>
             <v-stepper-header>
             <template v-for="n in 5" :key="n">
                 <v-stepper-item
@@ -243,14 +243,14 @@ onMounted(async () => {
             <v-divider/>
 
             <v-card-actions class="p-6 gap-3">
-              <v-btn v-if="step === 2 || step === 3" class="px-6" variant="tonal" @click="step -= 1">
+              <v-btn v-if="step === 2 || step === 3" @click="step -= 1">
                 {{ t('auth.signupWizard.back') }}
               </v-btn>
               <v-spacer/>
               <v-btn
                   v-if="step === 5"
                   :loading="loading"
-                  class="px-10"
+                 
                   color="primary"
                   @click="handleFinish(false)"
               >
@@ -260,7 +260,7 @@ onMounted(async () => {
                   v-else
                   :disabled="!canProceedCurrent"
                   :loading="loading"
-                  class="px-10"
+                 
                   color="primary"
                   @click="nextStep"
               >
@@ -272,9 +272,8 @@ onMounted(async () => {
           <div v-if="step === 5" class="text-center mt-4">
             <v-btn
                 :loading="loading"
-                class="text-medium-emphasis"
+               
                 size="small"
-                variant="text"
                 @click="skipAvatarStep"
             >
               {{ t('auth.signup.skipAvatar') }}

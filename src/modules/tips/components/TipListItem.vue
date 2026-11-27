@@ -108,7 +108,7 @@ const badgeClass = 'inline-flex! items-center! gap-[0.3rem] px-3! py-[0.35rem]! 
 
           <div class="flex items-center mt-3 grow" style="align-items: flex-end">
             <v-spacer/>
-            <v-btn append-icon="mdi:arrow-right" class="shrink-0" color="primary" size="small" variant="tonal">
+            <v-btn append-icon="mdi:arrow-right" class="shrink-0" color="primary" size="small">
               {{ t('tips.readMore') }}
             </v-btn>
           </div>

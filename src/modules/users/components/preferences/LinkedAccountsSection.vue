@@ -162,8 +162,6 @@ async function connectMethod(key: LinkedMethodKey) {
               :aria-label="method.actionAriaLabel"
               :disabled="method.actionDisabled"
               :loading="actionLoading === method.key"
-              rounded="pill"
-              variant="outlined"
               @click="connectMethod(method.key)"
           >
             {{ method.actionLabel }}

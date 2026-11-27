@@ -31,7 +31,7 @@ function isDraftItem(item: unknown) {
     <v-col
       v-for="(item, index) in items"
       :key="itemKey(item, index)"
-      class="py-1 overflow-hidden"
+      class="pt-4 pb-3"
       cols="12"
       lg="3"
       md="4"
@@ -48,7 +48,7 @@ function isDraftItem(item: unknown) {
     </v-col>
   </v-row>
   <div v-else class="flex flex-col gap-3">
-    <div v-for="(item, index) in items" :key="itemKey(item, index)" class="overflow-hidden pr-1">
+    <div v-for="(item, index) in items" :key="itemKey(item, index)" class="pb-1">
       <slot
         :is-draft="isDraftItem(item)"
         :is-favourite="isFavouriteItem(item)"

@@ -60,7 +60,7 @@ onMounted(async () => {
               <v-card-title class="text-base font-semibold pb-1">{{ tip.title }}</v-card-title>
               <v-card-text class="text-medium-emphasis pt-0">{{ truncate(tip.content, 120) }}</v-card-text>
               <v-card-actions class="px-4 pb-3">
-                <v-btn :to="`/tips/${tip.id}`" color="secondary" size="small" variant="text">
+                <v-btn :to="`/tips/${tip.id}`" color="secondary" size="small">
                   {{ t('publicProfile.actions.viewTip') }}
                 </v-btn>
               </v-card-actions>
@@ -72,7 +72,7 @@ onMounted(async () => {
             <v-card-title class="text-base font-semibold pb-1">{{ tip.title }}</v-card-title>
             <v-card-text class="text-medium-emphasis pt-0">{{ truncate(tip.content) }}</v-card-text>
             <v-card-actions class="px-4 pb-3">
-              <v-btn :to="`/tips/${tip.id}`" color="secondary" size="small" variant="text">
+              <v-btn :to="`/tips/${tip.id}`" color="secondary" size="small">
                 {{ t('publicProfile.actions.viewTip') }}
               </v-btn>
             </v-card-actions>

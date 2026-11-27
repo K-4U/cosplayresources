@@ -38,7 +38,8 @@ interface FilterFacetConfigBase {
 
 export interface CheckboxGroupFacetConfig extends FilterFacetConfigBase {
     type: 'checkbox-group'
-    presentation?: 'pills' | 'list'
+    /** `pills` = wrapped chips, `list` = checkbox rows, `rows` = full-width toggle rows, `segmented` = one equal-width button group (2-4 short options). */
+    presentation?: 'pills' | 'list' | 'rows' | 'segmented'
     options: MaybeRefOrGetter<FilterFacetOption[]>
     selected: MaybeRefOrGetter<ReadonlySet<string>>
     onToggle: (value: string) => void

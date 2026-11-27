@@ -7,6 +7,8 @@ const props = defineProps<{
   label: string
   options: StoreFieldOption[]
   multiple?: boolean
+  /** Shown under the chips (e.g. for a required group with nothing selected). */
+  error?: string
 }>()
 
 const {t} = useI18n()
@@ -75,5 +77,6 @@ function onUpdate(value: unknown) {
         {{ opt.label }}
       </v-chip>
     </v-chip-group>
+    <p v-if="error" class="m-0 mt-1 text-xs text-error" role="alert">{{ error }}</p>
   </div>
 </template>

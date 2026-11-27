@@ -73,9 +73,9 @@ function cancelDelete() {
       <v-progress-circular :aria-label="t('featured.loading')" :size="48" color="primary" indeterminate role="progressbar"/>
     </div>
 
-    <v-alert v-else-if="loadFailed" class="relative rounded-[2px] border border-line bg-surface" role="alert" type="error" variant="tonal">
+    <v-alert v-else-if="loadFailed" class="relative paper" role="alert" type="error" variant="tonal">
       <p>{{ t('featured.admin.loadFailed') }}</p>
-      <v-btn class="mt-2" data-testid="featured-retry-load" prepend-icon="mdi:refresh" variant="tonal" @click="list.retryLoad()">
+      <v-btn class="mt-2" data-testid="featured-retry-load" prepend-icon="mdi:refresh" @click="list.retryLoad()">
         {{ t('featured.admin.actions.tryAgain') }}
       </v-btn>
     </v-alert>

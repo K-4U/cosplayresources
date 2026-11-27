@@ -416,7 +416,6 @@ onMounted(fetchProfile)
               :to="`/profile/@${routeUsername}`"
               color="error"
               size="x-large"
-              variant="tonal"
           >
             {{ t('common.cancel') }}
           </v-btn>

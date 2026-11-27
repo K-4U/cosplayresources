@@ -205,7 +205,7 @@ async function submit() {
 
     <div class="flex justify-end gap-3">
       <!-- "Cancel" only while there is something to cancel; a pristine or just-saved form just goes back. -->
-      <v-btn :disabled="saving" to="/admin/featured" variant="tonal">
+      <v-btn :disabled="saving" to="/admin/featured">
         {{ t(form.dirty.value || uploading ? 'common.cancel' : 'featured.admin.actions.backToList') }}
       </v-btn>
       <v-btn :loading="saving" color="primary" prepend-icon="mdi:content-save" type="submit">

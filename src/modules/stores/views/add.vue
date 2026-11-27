@@ -19,7 +19,13 @@ const client = useData()
 const audit = useAuditLog()
 const toast = useToastStore()
 const router = useRouter()
-const {priceRangeOptions, shippingTimeOptions, shipFromOptions} = useStoreFieldOptions()
+const {
+  priceRangeOptions,
+  shippingTimeOptions,
+  shipFromOptions,
+  paymentMethodOptions,
+  customerServiceLanguageOptions,
+} = useStoreFieldOptions()
 
 const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},
@@ -42,6 +48,8 @@ const priceRange = ref<string | null>(null)
 const selectedTagIds = ref<string[]>([])
 const shippingTime = ref<string | null>(null)
 const shipFrom = ref<string[]>([])
+const paymentMethods = ref<string[]>([])
+const customerServiceLanguages = ref<string[]>([])
 
 // UI state
 const fetchLoading = ref(false)
@@ -50,6 +58,7 @@ const urlError = ref('')
 const urlUnreachable = ref(false)
 const submitError = ref('')
 const tagError = ref('')
+const paymentError = ref('')
 const urlField = ref<{ focus?: () => void } | null>(null)
 
 watch(url, () => {
@@ -149,6 +158,7 @@ function handleUrlEnter() {
 async function handleSubmit() {
   submitError.value = ''
   tagError.value = ''
+  paymentError.value = ''
 
   if (!name.value) {
     submitError.value = t('stores.validationRequired')
@@ -157,6 +167,11 @@ async function handleSubmit() {
 
   if (selectedTagIds.value.length === 0) {
     tagError.value = t('stores.validationTagRequired')
+    return
+  }
+
+  if (paymentMethods.value.length === 0) {
+    paymentError.value = t('stores.validationPaymentRequired')
     return
   }
 
@@ -171,6 +186,8 @@ async function handleSubmit() {
       priceRange: priceRange.value || undefined,
       shippingTime: shippingTime.value || undefined,
       shipFrom: shipFrom.value.length > 0 ? shipFrom.value : undefined,
+      paymentMethods: paymentMethods.value,
+      customerServiceLanguages: customerServiceLanguages.value.length > 0 ? customerServiceLanguages.value : undefined,
       tagIds: selectedTagIds.value,
     }, {authMode: 'userPool'})
     if (newStore) {
@@ -273,13 +290,12 @@ onMounted(fetchTags)
                     />
                     <v-icon v-else color="primary" size="18">mdi:web</v-icon>
                     <span class="text-sm text-medium-emphasis truncate">{{ url }}</span>
-                    <v-btn
+                    <v-btn variant="text"
                         :title="t('stores.changeUrl')"
                         color="medium-emphasis"
                         density="compact"
                         icon="mdi:pencil"
                         size="x-small"
-                        variant="text"
                         @click="step = 1"
                     />
                   </div>
@@ -322,6 +338,21 @@ onMounted(fetchTags)
                       class="mb-4"
                       multiple
                   />
+                  <StoreOptionChipGroup
+                      v-model="paymentMethods"
+                      :error="paymentError"
+                      :label="`${t('stores.paymentMethodsHeading')} *`"
+                      :options="paymentMethodOptions"
+                      class="mb-4"
+                      multiple
+                  />
+                  <StoreOptionChipGroup
+                      v-model="customerServiceLanguages"
+                      :label="t('stores.customerServiceLanguagesHeading')"
+                      :options="customerServiceLanguageOptions"
+                      class="mb-4"
+                      multiple
+                  />
                   <v-divider class="mb-4"/>
 
                   <div class="mb-4">
@@ -347,7 +378,6 @@ onMounted(fetchTags)
                    
                     color="error"
                     to="/stores"
-                    variant="tonal"
                 >
                   {{ t('common.cancel') }}
                 </v-btn>
@@ -355,7 +385,6 @@ onMounted(fetchTags)
                     v-else
 
                     prepend-icon="mdi:arrow-left"
-                    variant="tonal"
                     @click="step = 1"
                 >
                   {{ t('common.back') }}

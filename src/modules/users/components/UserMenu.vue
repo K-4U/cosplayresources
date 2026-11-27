@@ -25,7 +25,6 @@ const displayName = computed(() => profile.value?.nickname || profile.value?.use
           class="mr-2"
           icon
           v-bind="menuProps"
-          variant="text"
       >
         <UserAvatar :user-id="user?.userId" size="36"/>
       </v-btn>

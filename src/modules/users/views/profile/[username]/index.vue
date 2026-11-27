@@ -11,7 +11,7 @@ import type {AppModule} from '@/modules'
 import {MODULES} from '@/modules'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
-import ProfileInfoCard from '@/modules/users/components/ProfileInfoCard.vue'
+import ProfileInfoCard from '@/modules/users/components/profile/ProfileInfoCard.vue'
 import ProfileBioCard from '@/modules/users/components/ProfileBioCard.vue'
 import {captureHandledError} from '@/plugins/sentry'
 

@@ -145,7 +145,7 @@ defineExpose({collectData})
 </script>
 
 <template>
-  <v-stepper v-model="step" class="relative rounded-[2px] border border-line bg-surface" elevation="0">
+  <v-stepper v-model="step" class="relative paper" elevation="0">
     <v-stepper-header>
       <template v-for="(icon, idx) in stepIcons" :key="idx">
         <v-stepper-item
@@ -300,7 +300,6 @@ defineExpose({collectData})
             v-if="step === 6"
             :disabled="false"
             class="mr-2"
-            variant="outlined"
             @click="skipCurrentStep"
         >
           {{ t('tips.wizard.step6Skip') }}
@@ -309,7 +308,6 @@ defineExpose({collectData})
             v-if="step === 7"
             :disabled="false"
             class="mr-2"
-            variant="outlined"
             @click="skipCurrentStep"
         >
           {{ t('tips.wizard.step7Skip') }}

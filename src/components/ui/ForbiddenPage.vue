@@ -21,7 +21,7 @@ const message = messages[Math.floor(Math.random() * messages.length)]
         <v-btn color="primary" prepend-icon="mdi:home" to="/">
           {{ t('errors.goHome') }}
         </v-btn>
-        <v-btn prepend-icon="mdi:arrow-left" variant="tonal" @click="router.back()">
+        <v-btn prepend-icon="mdi:arrow-left" @click="router.back()">
           {{ t('errors.goBack') }}
         </v-btn>
       </div>

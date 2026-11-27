@@ -66,7 +66,6 @@ const hasLinks = computed(() => externalLinks.value.length > 0 || textLinks.valu
           icon
           rel="noopener noreferrer"
           target="_blank"
-          variant="tonal"
       >
         <v-icon>{{ link.icon }}</v-icon>
       </v-btn>

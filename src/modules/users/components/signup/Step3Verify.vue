@@ -57,7 +57,6 @@ function onOtpFinish() {
           class="ml-1"
           density="compact"
           size="small"
-          variant="text"
           @click="emit('resend')"
       >
         <template v-if="isResendEnabled">{{ t('auth.signup.resendCode') }}</template>

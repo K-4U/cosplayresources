@@ -1,5 +1,6 @@
 /* md-editor-v3 theming. This is third-party widget CSS (its own variables and selectors), so it can't be
    Tailwind classes. Colors come straight from the Vuetify theme, so light/dark flips on its own. */
+@reference "./tailwind.css";
 
 /* Light mode — editor only, not MdPreview */
 .md-editor:not(.md-editor-previewOnly) {
@@ -12,7 +13,7 @@
     --md-color: rgb(var(--v-theme-on-surface)) !important;
     --md-hover-color: rgb(var(--v-theme-on-surface)) !important;
     border: 1px solid rgb(var(--v-theme-line)) !important;
-    border-radius: 2px !important;
+    border-radius: 8px !important;
     overflow: visible !important; /* must be visible so popovers/dialogs can escape */
     background: rgb(var(--v-theme-surface)) !important;
     box-shadow: none !important;
@@ -25,16 +26,16 @@
     z-index: 10;
 }
 
-/* Clip bottom corners on content area */
+/* Clip bottom corners on content area (7px = 8px frame minus its 1px border) */
 .md-editor:not(.md-editor-previewOnly) .md-editor-content {
-    border-radius: 0;
+    border-radius: 0 0 7px 7px;
     overflow: hidden;
 }
 
 .md-editor .md-editor-toolbar {
     background: rgb(var(--v-theme-background)) !important;
     border-bottom: 1px dashed rgb(var(--v-theme-line-strong)) !important;
-    border-radius: 0;
+    border-radius: 7px 7px 0 0;
 }
 
 .md-editor .md-editor-toolbar-wrapper {
@@ -53,7 +54,7 @@
 
 /* Dropdown popups (table grid, image menu, etc.) */
 .md-editor .md-editor-dropdown {
-    border-radius: 2px !important;
+    border-radius: 8px !important;
     box-shadow: 0 4px 12px rgba(42, 36, 30, 0.15) !important;
     overflow: hidden;
     background: rgb(var(--v-theme-surface)) !important;
@@ -74,7 +75,7 @@
 }
 
 .md-editor .md-editor-toolbar-item {
-    border-radius: 2px !important;
+    border-radius: 6px !important;
     transition: background 0.15s ease !important;
 }
 
@@ -127,3 +128,95 @@
     padding: 0 2px;
 }
 
+
+/* Admonitions (`!!! info "Title"`, also note, abstract, tip, success, question, warning, failure, danger, bug,
+   example, quote): md-editor-v3 colors the box per type but ships no icons. Each icon is an `icon-[mdi--...]`
+   utility (Material Design Icons, built into the CSS), so it follows the type's theme color and light/dark. */
+.md-editor-admonition-title::before {
+    content: '';
+    margin-right: 0.4em;
+    font-size: 1.2em; /* the icon utilities are 1em wide and high */
+    vertical-align: -0.15em;
+    color: var(--admonition-icon-color, rgb(var(--v-theme-on-surface)));
+}
+
+.md-editor-admonition-note {
+    --admonition-icon-color: rgb(var(--v-theme-on-surface));
+}
+.md-editor-admonition-note .md-editor-admonition-title::before {
+    @apply icon-[mdi--pencil];
+}
+.md-editor-admonition-abstract {
+    --admonition-icon-color: rgb(var(--v-theme-info));
+}
+.md-editor-admonition-abstract .md-editor-admonition-title::before {
+    @apply icon-[mdi--clipboard-text-outline];
+}
+.md-editor-admonition-info {
+    --admonition-icon-color: rgb(var(--v-theme-info));
+}
+.md-editor-admonition-info .md-editor-admonition-title::before {
+    @apply icon-[mdi--information];
+}
+.md-editor-admonition-tip {
+    --admonition-icon-color: rgb(var(--v-theme-success));
+}
+.md-editor-admonition-tip .md-editor-admonition-title::before {
+    @apply icon-[mdi--lightbulb-on-outline];
+}
+.md-editor-admonition-success {
+    --admonition-icon-color: rgb(var(--v-theme-success));
+}
+.md-editor-admonition-success .md-editor-admonition-title::before {
+    @apply icon-[mdi--check-circle];
+}
+.md-editor-admonition-question {
+    --admonition-icon-color: rgb(var(--v-theme-info));
+}
+.md-editor-admonition-question .md-editor-admonition-title::before {
+    @apply icon-[mdi--help-circle];
+}
+.md-editor-admonition-warning {
+    --admonition-icon-color: rgb(var(--v-theme-warning));
+}
+.md-editor-admonition-warning .md-editor-admonition-title::before {
+    @apply icon-[mdi--alert];
+}
+.md-editor-admonition-failure {
+    --admonition-icon-color: rgb(var(--v-theme-error));
+}
+.md-editor-admonition-failure .md-editor-admonition-title::before {
+    @apply icon-[mdi--close-circle];
+}
+.md-editor-admonition-danger {
+    --admonition-icon-color: rgb(var(--v-theme-error));
+}
+.md-editor-admonition-danger .md-editor-admonition-title::before {
+    @apply icon-[mdi--alert-octagon];
+}
+.md-editor-admonition-bug {
+    --admonition-icon-color: rgb(var(--v-theme-error));
+}
+.md-editor-admonition-bug .md-editor-admonition-title::before {
+    @apply icon-[mdi--bug];
+}
+.md-editor-admonition-example {
+    --admonition-icon-color: rgb(var(--v-theme-secondary));
+}
+.md-editor-admonition-example .md-editor-admonition-title::before {
+    @apply icon-[mdi--format-list-bulleted];
+}
+.md-editor-admonition-quote {
+    --admonition-icon-color: rgb(var(--v-theme-on-surface));
+}
+.md-editor-admonition-quote .md-editor-admonition-title::before {
+    @apply icon-[mdi--format-quote-open];
+}
+
+/* md-editor-v3 breaks lines anywhere (`word-break: break-all`). Break between words instead; a word is only
+   split when it is longer than the whole line. */
+.md-editor .md-editor-preview,
+.md-editor .md-editor-html {
+    word-break: normal;
+    overflow-wrap: break-word;
+}

@@ -106,18 +106,18 @@ onBeforeUnmount(() => {
     <div v-else-if="notFound" class="flex flex-col items-start gap-3" data-testid="featured-not-found">
       <h1 ref="heading" class="text-[28px] leading-9 font-heading" tabindex="-1">{{ t('featured.admin.notFound.title') }}</h1>
       <p class="text-base">{{ t('featured.admin.notFound.text') }}</p>
-      <v-btn color="primary" to="/admin/featured" variant="tonal">{{ t('featured.admin.actions.backToList') }}</v-btn>
+      <v-btn color="primary" to="/admin/featured">{{ t('featured.admin.actions.backToList') }}</v-btn>
     </div>
 
     <div v-else-if="loadFailed" class="flex flex-col items-start gap-3" data-testid="featured-load-failed">
       <h1 ref="heading" class="text-[28px] leading-9 font-heading" tabindex="-1">{{ t('featured.admin.editTitle') }}</h1>
-      <v-alert class="relative rounded-[2px] border border-line bg-surface" role="alert" type="error" variant="tonal">
+      <v-alert class="relative paper" role="alert" type="error" variant="tonal">
         <p>{{ t('featured.admin.loadFailed') }}</p>
-        <v-btn class="mt-2" data-testid="featured-retry-load" prepend-icon="mdi:refresh" variant="tonal" @click="load">
+        <v-btn class="mt-2" data-testid="featured-retry-load" prepend-icon="mdi:refresh" @click="load">
           {{ t('featured.admin.actions.tryAgain') }}
         </v-btn>
       </v-alert>
-      <v-btn to="/admin/featured" variant="text">{{ t('featured.admin.actions.backToList') }}</v-btn>
+      <v-btn to="/admin/featured">{{ t('featured.admin.actions.backToList') }}</v-btn>
     </div>
   </v-container>
 </template>

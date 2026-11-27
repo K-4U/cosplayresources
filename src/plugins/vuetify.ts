@@ -8,6 +8,7 @@ const myCustomLightTheme = {
   colors: {
     background: '#F5EFE6', // Kraft cream
     surface: '#FBF7F0', // Raised kraft
+    card: '#FFFFFF', // Cards
     'on-background': '#2A241E', // Ink
     'on-surface': '#2A241E',
     line: '#D9CDBB', // Card and divider borders
@@ -28,6 +29,7 @@ const myCustomDarkTheme = {
   colors: {
     background: '#211E1B', // Ink charcoal
     surface: '#2B2723', // Raised charcoal
+    card: '#2B2723',
     'on-background': '#ECE4D8',
     'on-surface': '#ECE4D8',
     line: '#45403A',
@@ -47,20 +49,26 @@ export default createVuetify({
     defaults: {
         // Looks live here as Tailwind classes (Tailwind's layer sits above Vuetify's components).
         VBtn: {
-            class: 'normal-case font-bold shadow-none [&.v-btn--variant-tonal]:border [&.v-btn--variant-tonal]:border-line-strong [&.v-btn--variant-outlined]:border-line-strong',
-            rounded: 'pill',
+            // The one button look: tonal with a border, 8px corners, bold, no shadow. Only the color varies.
+            // Icon-only and quiet inline actions opt out of fill and border with variant="text" (same corners).
+            class: 'normal-case font-bold shadow-none border border-line-strong [&.v-btn--variant-text]:border-transparent',
+            rounded: 'lg',
             size: 'large',
             variant: 'tonal',
         },
         VBtnToggle: {
             VBtn: {
-                rounded: 'pill',
+                rounded: 'lg',
                 size: 'default',
             },
         },
         VCard: {
-            class: 'rounded-[2px] border border-line bg-surface shadow-none',
+            class: 'paper',
             elevation: 0,
+        },
+        VCardTitle: {
+            // Vuetify hyphenates card titles ("aanbren-gen"); wrap between words instead.
+            class: 'hyphens-manual',
         },
         VChip: {
             class: 'rounded-full! border! border-line-strong! bg-surface! text-on-surface! shadow-none transition-colors hover:border-primary! [&.v-chip--variant-flat]:bg-primary/15! [&.v-chip--variant-flat]:border-primary/50! [&.v-chip--variant-flat]:text-primary-darken-1!',

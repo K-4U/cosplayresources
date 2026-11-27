@@ -178,38 +178,34 @@ function onDragStart(event: DragEvent) {
 
       <div class="flex items-center gap-1">
         <template v-if="orderable">
-          <v-btn
+          <v-btn variant="text"
               :id="`featured-move-up-${entry.id}`"
               :aria-label="t('featured.admin.reorder.moveUp', {name})"
               :disabled="position === 1"
               :title="t('featured.admin.reorder.moveUp', {name})"
               icon="mdi:arrow-up"
-              variant="text"
               @click="emit('move', 'up')"
           />
-          <v-btn
+          <v-btn variant="text"
               :id="`featured-move-down-${entry.id}`"
               :aria-label="t('featured.admin.reorder.moveDown', {name})"
               :disabled="position === onHome.length"
               :title="t('featured.admin.reorder.moveDown', {name})"
               icon="mdi:arrow-down"
-              variant="text"
               @click="emit('move', 'down')"
           />
         </template>
-        <v-btn
+        <v-btn variant="text"
             :aria-label="t('featured.admin.actions.edit', {name})"
             :title="t('featured.admin.actions.edit', {name})"
             :to="`/admin/featured/${entry.id}`"
             icon="mdi:pencil"
-            variant="text"
         />
-        <v-btn
+        <v-btn variant="text"
             :aria-label="t('featured.admin.actions.delete', {name})"
             :title="t('featured.admin.actions.delete', {name})"
             color="error"
             icon="mdi:delete-outline"
-            variant="text"
             @click="emit('delete')"
         />
       </div>

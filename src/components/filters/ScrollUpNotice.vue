@@ -27,9 +27,7 @@ const {showNotice, scrollToResults} = useScrollToResults({
         v-if="showNotice && label"
         class="fixed top-[calc(2.5rem+64px)] left-1/2 -translate-x-1/2 z-10"
         color="primary"
-        elevation="4"
         prepend-icon="mdi:arrow-up"
-        rounded="pill"
         @click="scrollToResults"
     >
       {{ label }}

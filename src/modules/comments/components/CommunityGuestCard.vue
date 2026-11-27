@@ -12,7 +12,7 @@ const permission = {action: 'read', subject: 'Comment'} as const
       <v-icon class="mb-2 text-primary" size="28">mdi:account-group-outline</v-icon>
       <h2 class="mb-2 font-heading text-[1.375rem] font-semibold text-on-surface">{{ t('home.featureCommunityTitle') }}</h2>
       <p class="mb-6 text-on-surface/60">{{ t('home.featureCommunityDesc') }}</p>
-      <v-btn append-icon="mdi:arrow-right" class="mt-auto self-start px-0" color="success" variant="text">
+      <v-btn append-icon="mdi:arrow-right" class="mt-auto self-start" color="success">
         {{ t('home.featureCommunityCta') }}
       </v-btn>
     </article>

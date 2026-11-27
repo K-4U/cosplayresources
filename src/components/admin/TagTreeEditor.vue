@@ -480,7 +480,7 @@ onMounted(loadData)
           <div class="flex items-center gap-2">
             <v-menu :close-on-content-click="false" location="bottom">
               <template #activator="{props: mp}">
-                <v-btn :style="{background: tagDialogColor}" :title="t('admin.content.tagColor')" icon size="small" v-bind="mp" variant="tonal"/>
+                <v-btn :style="{background: tagDialogColor}" :title="t('admin.content.tagColor')" icon size="small" v-bind="mp"/>
               </template>
               <v-color-picker v-model="tagDialogColor" :modes="['hex']" mode="hex"/>
             </v-menu>
@@ -489,8 +489,8 @@ onMounted(loadData)
         </v-card-text>
         <v-card-actions class="p-4 pt-0">
           <v-spacer/>
-          <v-btn variant="text" @click="tagDialogOpen = false">{{ t('common.cancel') }}</v-btn>
-          <v-btn :loading="tagDialogSaving" color="primary" variant="tonal" @click="saveTagDialog">
+          <v-btn @click="tagDialogOpen = false">{{ t('common.cancel') }}</v-btn>
+          <v-btn :loading="tagDialogSaving" color="primary" @click="saveTagDialog">
             {{ t('common.save') }}
           </v-btn>
         </v-card-actions>
@@ -516,8 +516,8 @@ onMounted(loadData)
         </v-card-text>
         <v-card-actions class="p-4 pt-0">
           <v-spacer/>
-          <v-btn variant="text" @click="categoryDialogOpen = false">{{ t('common.cancel') }}</v-btn>
-          <v-btn :loading="categoryDialogSaving" color="primary" variant="tonal" @click="saveCategoryDialog">
+          <v-btn @click="categoryDialogOpen = false">{{ t('common.cancel') }}</v-btn>
+          <v-btn :loading="categoryDialogSaving" color="primary" @click="saveCategoryDialog">
             {{ t('common.save') }}
           </v-btn>
         </v-card-actions>

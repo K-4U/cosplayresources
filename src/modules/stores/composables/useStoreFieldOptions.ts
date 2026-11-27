@@ -4,6 +4,8 @@ import {useI18n} from 'vue-i18n'
 export const PRICE_RANGE_VALUES = ['budget', 'mid-range', 'premium'] as const
 export const SHIPPING_TIME_VALUES = ['same_day', 'next_day', 'several_days', 'several_weeks', 'months'] as const
 export const SHIP_FROM_VALUES = ['eu', 'china', 'us', 'canada'] as const
+export const PAYMENT_METHOD_VALUES = ['ideal', 'paypal', 'credit_card', 'bancontact', 'apple_pay', 'google_pay', 'bank_transfer'] as const
+export const CUSTOMER_SERVICE_LANGUAGE_VALUES = ['en', 'nl', 'de', 'fr', 'zh'] as const
 
 export interface StoreFieldOption {
     value: string
@@ -20,6 +22,8 @@ export function useStoreFieldOptions(): {
     priceRangeOptions: ComputedRef<StoreFieldOption[]>
     shippingTimeOptions: ComputedRef<StoreFieldOption[]>
     shipFromOptions: ComputedRef<StoreFieldOption[]>
+    paymentMethodOptions: ComputedRef<StoreFieldOption[]>
+    customerServiceLanguageOptions: ComputedRef<StoreFieldOption[]>
 } {
     const {t} = useI18n()
 
@@ -62,6 +66,40 @@ export function useStoreFieldOptions(): {
         canada: 'circle-flags:ca',
     }
 
+    const paymentMethodLabels: Record<string, string> = {
+        ideal: t('stores.paymentIdeal'),
+        paypal: t('stores.paymentPaypal'),
+        credit_card: t('stores.paymentCreditCard'),
+        bancontact: t('stores.paymentBancontact'),
+        apple_pay: t('stores.paymentApplePay'),
+        google_pay: t('stores.paymentGooglePay'),
+        bank_transfer: t('stores.paymentBankTransfer'),
+    }
+    const paymentMethodIcons: Record<string, string> = {
+        ideal: 'cib:ideal',
+        paypal: 'logos:paypal',
+        credit_card: 'mdi:credit-card-outline',
+        bancontact: 'mdi:credit-card-chip-outline',
+        apple_pay: 'mdi:apple',
+        google_pay: 'mdi:google',
+        bank_transfer: 'mdi:bank-outline',
+    }
+
+    const customerServiceLanguageLabels: Record<string, string> = {
+        en: t('stores.langEnglish'),
+        nl: t('stores.langDutch'),
+        de: t('stores.langGerman'),
+        fr: t('stores.langFrench'),
+        zh: t('stores.langChinese'),
+    }
+    const customerServiceLanguageIcons: Record<string, string> = {
+        en: 'circle-flags:gb',
+        nl: 'circle-flags:nl',
+        de: 'circle-flags:de',
+        fr: 'circle-flags:fr',
+        zh: 'circle-flags:cn',
+    }
+
     const priceRangeOptions = computed<StoreFieldOption[]>(() => PRICE_RANGE_VALUES.map(value => ({
         value,
         label: priceRangeLabels[value] ?? value,
@@ -80,5 +118,17 @@ export function useStoreFieldOptions(): {
         icon: shipFromIcons[value] ?? 'mdi:map-marker-outline',
     })))
 
-    return {priceRangeOptions, shippingTimeOptions, shipFromOptions}
+    const paymentMethodOptions = computed<StoreFieldOption[]>(() => PAYMENT_METHOD_VALUES.map(value => ({
+        value,
+        label: paymentMethodLabels[value] ?? value,
+        icon: paymentMethodIcons[value] ?? 'mdi:credit-card-outline',
+    })))
+
+    const customerServiceLanguageOptions = computed<StoreFieldOption[]>(() => CUSTOMER_SERVICE_LANGUAGE_VALUES.map(value => ({
+        value,
+        label: customerServiceLanguageLabels[value] ?? value,
+        icon: customerServiceLanguageIcons[value] ?? 'mdi:translate',
+    })))
+
+    return {priceRangeOptions, shippingTimeOptions, shipFromOptions, paymentMethodOptions, customerServiceLanguageOptions}
 }

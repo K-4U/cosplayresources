@@ -27,8 +27,7 @@ const providers = getEnabledAuthProviders();
           :loading="props.loadingProvider === provider.key"
           :prepend-icon="provider.icon"
           block
-          class="justify-start px-4 min-h-[48px]"
-          variant="outlined"
+          class="justify-start"
           @click="emit('select', provider.key)"
       >
         {{ t('auth.socialLogin.continueWith', {provider: provider.label}) }}
