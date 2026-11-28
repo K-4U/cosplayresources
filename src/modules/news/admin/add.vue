@@ -8,6 +8,7 @@ import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import NewsForm from '@/modules/news/components/NewsForm.vue'
+import type {NewsFormValues} from '@/modules/news/composables/useNewsForm'
 import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
 
@@ -27,7 +28,7 @@ const breadcrumbs = [
   {title: t('news.addBreadcrumb'), disabled: true},
 ]
 
-async function saveNews(payload: { title: string; summary: string; content: string; published: boolean }) {
+async function saveNews(payload: NewsFormValues) {
   saving.value = true
   try {
     const {data} = await client.models.NewsItem.create({

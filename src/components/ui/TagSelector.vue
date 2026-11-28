@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import {useI18n} from 'vue-i18n'
+import RemovableChip from './RemovableChip.vue'
 import type {Schema} from '../../../amplify/data/resource'
 
 const props = defineProps<{
@@ -33,13 +34,13 @@ const {t} = useI18n()
       @update:model-value="emit('update:modelValue', $event as string[])"
   >
     <template #chip="{props: chipProps, item}">
-      <v-chip
+      <RemovableChip
           :color="item.color || 'primary'"
-          v-bind="chipProps"
+          :label="item.name"
+          :slot-props="chipProps"
+          :remove-label="t('common.removeNamed', {name: item.name})"
           variant="tonal"
-      >
-        {{ item.name }}
-      </v-chip>
+      />
     </template>
     <template #item="{props: itemProps, item}">
       <v-list-item v-bind="itemProps">

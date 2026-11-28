@@ -2,6 +2,7 @@
 import {onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useMaterialNames} from '../composables/useMaterialNames'
+import RemovableChip from '../../../components/ui/RemovableChip.vue'
 
 const materials = defineModel<string[]>({default: () => []})
 const {t} = useI18n()
@@ -107,5 +108,13 @@ onMounted(async () => {
       persistent-hint
       variant="outlined"
       @update:model-value="syncMaterials(Array.isArray($event) ? $event : [])"
-  />
+  >
+    <template #chip="{props: chipProps, item}">
+      <RemovableChip
+          :label="item"
+          :slot-props="chipProps"
+          :remove-label="t('common.removeNamed', {name: item})"
+      />
+    </template>
+  </v-combobox>
 </template>

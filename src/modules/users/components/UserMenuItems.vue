@@ -40,23 +40,6 @@ function handleSignOut() {
         rounded="lg"
         to="/preferences"
     />
-    <v-list-item
-        :title="t('userMenu.darkMode')"
-        class="mx-2 mb-1"
-        prepend-icon="mdi:theme-light-dark"
-        rounded="lg"
-        @click.stop="settings.toggleTheme()"
-    >
-      <template #append>
-        <v-switch
-            :model-value="settings.isDark"
-            color="primary"
-            density="compact"
-            hide-details
-            @click.stop="settings.toggleTheme()"
-        />
-      </template>
-    </v-list-item>
   </v-list>
 
   <v-divider/>

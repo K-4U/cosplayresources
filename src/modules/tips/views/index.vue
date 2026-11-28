@@ -16,6 +16,7 @@ import {useTipFilters} from '@/modules/tips/composables/useTipFilters'
 import {useTipList, type TipListRecord} from '@/modules/tips/composables/useTipList'
 import {useTipTagCategories} from '@/modules/tips/composables/useTipTagCategories'
 import {tipMatchesSearch} from '@/modules/tips/utils/tipSearch'
+import type {TipTagLookup} from '@/modules/tips/utils/tipTags'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {captureHandledError} from '@/plugins/sentry'
 
@@ -91,12 +92,16 @@ const sortOptions = computed(() => [
   {title: t('tips.sortVotesAsc'), value: 'votes-asc'},
 ])
 
-const tagNameById = computed(() => {
-  const lookup = new Map<string, string>()
+const tagLookup = computed<TipTagLookup>(() => {
+  const lookup: TipTagLookup = new Map()
 
   for (const category of tagCategories.value) {
     for (const tag of category.tags) {
-      if (tag.id) lookup.set(tag.id, tag.name ?? tag.id)
+      if (!tag.id) continue
+      lookup.set(tag.id, {
+        name: tag.name ?? tag.id,
+        color: tag.color ?? undefined,
+      })
     }
   }
 
@@ -142,7 +147,7 @@ function searchedTips() {
 
 function tagNamesOf(tip: TipListRecord): string[] {
   return (tip.tagIds ?? [])
-    .map(tagId => (tagId ? tagNameById.value.get(tagId) : undefined))
+    .map(tagId => (tagId ? tagLookup.value.get(tagId)?.name : undefined))
     .filter((name): name is string => !!name)
 }
 
@@ -278,6 +283,7 @@ onMounted(() => {
         :search-label="t('tips.searchLabel')"
         :search-placeholder="t('tips.searchPlaceholder')"
         :search-query="search"
+        :subtitle="t('tips.subtitle')"
         :title="tipsTitleParts.title"
         :title-accent="tipsTitleParts.titleAccent"
         :view-mode="settings.tipsViewMode"
@@ -313,6 +319,7 @@ onMounted(() => {
             :comment-count="commentCounts[asTip(item).id]"
             :draft="isDraft"
             :is-favourite="isFavourite"
+            :tag-lookup="tagLookup"
             :tip="asTip(item)"
             :vote-count="voteCounts[asTip(item).id]"
         />
@@ -323,6 +330,7 @@ onMounted(() => {
             :comment-count="commentCounts[asTip(item).id]"
             :draft="isDraft"
             :is-favourite="isFavourite"
+            :tag-lookup="tagLookup"
             :tip="asTip(item)"
             :vote-count="voteCounts[asTip(item).id]"
         />

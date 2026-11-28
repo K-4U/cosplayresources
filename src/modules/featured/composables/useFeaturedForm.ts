@@ -1,10 +1,12 @@
-import {computed, reactive, ref, shallowRef} from 'vue'
+import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {toTypedSchema} from '@vee-validate/zod'
+import {useForm} from 'vee-validate'
+import {z} from 'zod'
 import type {FeaturedCreditInput, FeaturedEntryInput} from '@/modules/featured/composables/useFeaturedAdmin'
 import type {FeaturedCosplayRecord, FeaturedCreditRecord} from '@/modules/featured/types'
 import {normalizeInstagramHandle, normalizeInstagramPostUrl} from '@/utils/featured'
 import {validateFeaturedFile} from '@/utils/featuredUpload'
-import type {FeaturedFileError} from '@/utils/featuredUpload'
 
 export type CreditMode = 'member' | 'free'
 
@@ -22,7 +24,9 @@ export interface CreditDraft {
     instagram: string
 }
 
-export interface FeaturedFormValues {
+interface FeaturedFormValues {
+    /** The newly chosen, already accepted file; null while there is none. */
+    photo: File | null
     altText: string
     character: string
     event: string
@@ -33,30 +37,30 @@ export interface FeaturedFormValues {
     photographer: CreditDraft
 }
 
+export type CreditRole = 'cosplayer' | 'photographer'
+
+/** Form paths that can carry an error; credit paths are `<role>.<CreditDraft key>`. */
 export type FeaturedFieldId =
     | 'photo'
     | 'altText'
     | 'year'
     | 'instagramPostUrl'
-    | 'cosplayerMember'
-    | 'cosplayerName'
-    | 'cosplayerInstagram'
-    | 'photographerMember'
-    | 'photographerName'
-    | 'photographerInstagram'
+    | `${CreditRole}.${'userId' | 'name' | 'memberInstagram' | 'instagram'}`
 
-/** DOM id of the focusable control of each field (used by the error summary links). */
+/** DOM id of the focusable control of each field, in page order (used by the error summary). */
 export const FEATURED_FIELD_DOM_IDS: Record<FeaturedFieldId, string> = {
-    photo: 'featured-photo',
-    altText: 'featured-alt-text',
-    year: 'featured-year',
-    instagramPostUrl: 'featured-instagram-post-url',
-    cosplayerMember: 'featured-cosplayer-member',
-    cosplayerName: 'featured-cosplayer-name',
-    cosplayerInstagram: 'featured-cosplayer-instagram',
-    photographerMember: 'featured-photographer-member',
-    photographerName: 'featured-photographer-name',
-    photographerInstagram: 'featured-photographer-instagram',
+    'photo': 'featured-photo',
+    'altText': 'featured-alt-text',
+    'year': 'featured-year',
+    'instagramPostUrl': 'featured-instagram-post-url',
+    'cosplayer.userId': 'featured-cosplayer-member',
+    'cosplayer.name': 'featured-cosplayer-name',
+    'cosplayer.memberInstagram': 'featured-cosplayer-instagram',
+    'cosplayer.instagram': 'featured-cosplayer-instagram',
+    'photographer.userId': 'featured-photographer-member',
+    'photographer.name': 'featured-photographer-name',
+    'photographer.memberInstagram': 'featured-photographer-instagram',
+    'photographer.instagram': 'featured-photographer-instagram',
 }
 
 export interface FeaturedFormProblem {
@@ -109,6 +113,7 @@ export const creditDraftHasValues = (draft: CreditDraft): boolean =>
 
 function initialValues(entry?: FeaturedCosplayRecord | null): FeaturedFormValues {
     return {
+        photo: null,
         altText: entry?.altText ?? '',
         character: entry?.character ?? '',
         event: entry?.event ?? '',
@@ -120,105 +125,142 @@ function initialValues(entry?: FeaturedCosplayRecord | null): FeaturedFormValues
     }
 }
 
-/**
- * Form state, validation and dirty tracking of the featured-photo form. Errors are only filled in by
- * `validate()` (submit, then live while the user corrects them); photo errors appear on selection.
- */
-export function useFeaturedForm(entry?: FeaturedCosplayRecord | null) {
-    const {t} = useI18n()
-    const values = reactive<FeaturedFormValues>(initialValues(entry))
-    const file = shallowRef<File | null>(null)
-    const fileError = ref<FeaturedFileError | null>(null)
-    const errors = ref<Partial<Record<FeaturedFieldId, string>>>({})
-    const problems = ref<FeaturedFormProblem[]>([])
+const isValidYear = (year: string) => /^\d{4}$/.test(year) && Number(year) >= 1900 && Number(year) <= new Date().getFullYear() + 1
 
-    const snapshot = () => JSON.stringify(values)
-    // A ref, so `dirty` re-evaluates when the form is marked as saved (a plain variable would leave it stale).
-    const baseline = ref(snapshot())
-    const dirty = computed(() => file.value !== null || snapshot() !== baseline.value)
+/** Non-empty but not a usable Instagram handle. */
+const isInvalidHandle = (handle: string) => handle.trim() !== '' && !normalizeInstagramHandle(handle)
+
+/**
+ * Form state, validation and dirty tracking of the featured-photo form. Errors only appear once a submit was
+ * attempted (then live while the user corrects them); the chosen photo is checked on selection.
+ * `entry` is the saved entry (it may appear after the first save); a new entry requires a photo.
+ */
+export function useFeaturedForm(entry: () => FeaturedCosplayRecord | null | undefined) {
+    const {t} = useI18n()
+
+    const creditSchema = (optional: boolean) => z.object({
+        mode: z.enum(['member', 'free']),
+        userId: z.string(),
+        memberName: z.string(),
+        memberInstagram: z.string(),
+        name: z.string(),
+        instagram: z.string(),
+    }).superRefine((draft, ctx) => {
+        const fail = (path: keyof CreditDraft, message: string) => ctx.addIssue({code: z.ZodIssueCode.custom, path: [path], message})
+        const invalidHandle = t('featured.admin.form.credit.instagram.invalid')
+        if (draft.mode === 'member') {
+            if (!draft.userId && !optional) fail('userId', t('featured.admin.form.credit.member.required'))
+            if (draft.userId && isInvalidHandle(draft.memberInstagram)) fail('memberInstagram', invalidHandle)
+            return
+        }
+        const hasContent = Boolean(draft.name.trim() || draft.instagram.trim())
+        if (!draft.name.trim() && (!optional || hasContent)) fail('name', t('featured.admin.form.credit.name.required'))
+        if (isInvalidHandle(draft.instagram)) fail('instagram', invalidHandle)
+    })
+
+    const schema = computed(() => toTypedSchema(z.object({
+        photo: z.custom<File | null>().refine(file => file !== null || Boolean(entry()), t('featured.admin.form.photo.required')),
+        altText: z.string().trim().min(1, t('featured.admin.form.altText.required')),
+        character: z.string(),
+        event: z.string(),
+        year: z.string().refine(year => !year.trim() || isValidYear(year.trim()), t('featured.admin.form.year.invalid')),
+        instagramPostUrl: z.string().refine(
+            url => !url.trim() || Boolean(normalizeInstagramPostUrl(url)),
+            t('featured.admin.form.instagramPostUrl.invalid'),
+        ),
+        active: z.boolean(),
+        cosplayer: creditSchema(false),
+        photographer: creditSchema(true),
+    })))
+
+    const {defineField, errors, handleSubmit, isSubmitting, meta, resetForm, setFieldError, setFieldValue, submitCount, values} =
+        useForm<FeaturedFormValues>({validationSchema: schema, initialValues: initialValues(entry())})
+
+    // Stay quiet until a submit attempt, then re-validate on every change so messages (and the summary) track the fixes.
+    const eager = () => ({validateOnModelUpdate: submitCount.value > 0})
+
+    const [photo] = defineField('photo', eager)
+    const [altText] = defineField('altText', eager)
+    const [character] = defineField('character')
+    const [event] = defineField('event')
+    const [year] = defineField('year', eager)
+    const [instagramPostUrl] = defineField('instagramPostUrl', eager)
+    const [active] = defineField('active')
+
+    /** One credit as a single model; each of its values is its own field so it can carry its own error. */
+    function defineCredit(role: CreditRole) {
+        const [mode] = defineField(`${role}.mode`, eager)
+        const [userId] = defineField(`${role}.userId`, eager)
+        const [memberName] = defineField(`${role}.memberName`, eager)
+        const [memberInstagram] = defineField(`${role}.memberInstagram`, eager)
+        const [name] = defineField(`${role}.name`, eager)
+        const [instagram] = defineField(`${role}.instagram`, eager)
+        return computed<CreditDraft>({
+            get: () => ({
+                mode: mode.value,
+                userId: userId.value,
+                memberName: memberName.value,
+                memberInstagram: memberInstagram.value,
+                name: name.value,
+                instagram: instagram.value,
+            }),
+            set: (draft) => {
+                mode.value = draft.mode
+                userId.value = draft.userId
+                memberName.value = draft.memberName
+                memberInstagram.value = draft.memberInstagram
+                name.value = draft.name
+                instagram.value = draft.instagram
+            },
+        })
+    }
+
+    const cosplayer = defineCredit('cosplayer')
+    const photographer = defineCredit('photographer')
+
+    /** Errors of a credit under the names `FeaturedCreditField` shows them with. */
+    const creditErrors = (role: CreditRole) => computed(() => ({
+        member: errors.value[`${role}.userId`],
+        name: errors.value[`${role}.name`],
+        instagram: errors.value[`${role}.memberInstagram`] ?? errors.value[`${role}.instagram`],
+    }))
+
+    /** Every current error in page order; empty until a submit was attempted. */
+    const problems = computed<FeaturedFormProblem[]>(() => {
+        if (submitCount.value === 0) return []
+        return (Object.keys(FEATURED_FIELD_DOM_IDS) as FeaturedFieldId[]).flatMap((field) => {
+            const message = errors.value[field]
+            return message ? [{field, message}] : []
+        })
+    })
+
+    const dirty = computed(() => meta.value.dirty)
 
     /** Treat the current values (and no pending file) as saved. */
     function markSaved() {
-        file.value = null
-        baseline.value = snapshot()
+        resetForm({values: {...values, photo: null}})
     }
 
-    /** Validates and applies a newly chosen file. Invalid files are rejected and announced. */
+    /** Checks a newly chosen file (type, size, width). A rejected file is dropped and the reason shown at the photo field. */
     async function selectFile(candidate: File | null): Promise<void> {
-        fileError.value = null
-        if (!candidate) {
-            file.value = null
-            return
-        }
-        const problem = await validateFeaturedFile(candidate)
+        setFieldError('photo', undefined)
+        const problem = candidate ? await validateFeaturedFile(candidate) : null
         if (problem) {
-            file.value = null
-            fileError.value = problem
+            setFieldValue('photo', null, false)
+            setFieldError('photo', t(`featured.admin.form.photo.errors.${problem}`))
             return
         }
-        file.value = candidate
+        photo.value = candidate
     }
 
-    const photoErrorMessage = computed(() => fileError.value ? t(`featured.admin.form.photo.errors.${fileError.value}`) : '')
-
-    function creditProblems(who: 'cosplayer' | 'photographer', optional: boolean): FeaturedFormProblem[] {
-        const draft = values[who]
-        const found: FeaturedFormProblem[] = []
-        const field = (suffix: 'Member' | 'Name' | 'Instagram') => `${who}${suffix}` as FeaturedFieldId
-        if (draft.mode === 'member') {
-            if (!draft.userId && !optional) {
-                found.push({field: field('Member'), message: t('featured.admin.form.credit.member.required')})
-            }
-            if (draft.userId && draft.memberInstagram.trim() && !normalizeInstagramHandle(draft.memberInstagram)) {
-                found.push({field: field('Instagram'), message: t('featured.admin.form.credit.instagram.invalid')})
-            }
-            return found
-        }
-        const hasContent = Boolean(draft.name.trim() || draft.instagram.trim())
-        if (!draft.name.trim() && (!optional || hasContent)) {
-            found.push({field: field('Name'), message: t('featured.admin.form.credit.name.required')})
-        }
-        if (draft.instagram.trim() && !normalizeInstagramHandle(draft.instagram)) {
-            found.push({field: field('Instagram'), message: t('featured.admin.form.credit.instagram.invalid')})
-        }
-        return found
-    }
-
-    /**
-     * Validates every field; fills `errors`/`problems` (in page order) and returns the problems.
-     * `photoRequired` defaults to "this is a new entry"; pass false once the entry exists.
-     */
-    function validate({photoRequired = !entry}: { photoRequired?: boolean } = {}): FeaturedFormProblem[] {
-        const found: FeaturedFormProblem[] = []
-        if (fileError.value) found.push({field: 'photo', message: photoErrorMessage.value})
-        else if (photoRequired && !file.value) found.push({field: 'photo', message: t('featured.admin.form.photo.required')})
-
-        if (!values.altText.trim()) found.push({field: 'altText', message: t('featured.admin.form.altText.required')})
-
-        const year = values.year.trim()
-        if (year) {
-            const parsed = Number(year)
-            const valid = /^\d{4}$/.test(year) && parsed >= 1900 && parsed <= new Date().getFullYear() + 1
-            if (!valid) found.push({field: 'year', message: t('featured.admin.form.year.invalid')})
-        }
-        if (values.instagramPostUrl.trim() && !normalizeInstagramPostUrl(values.instagramPostUrl)) {
-            found.push({field: 'instagramPostUrl', message: t('featured.admin.form.instagramPostUrl.invalid')})
-        }
-        found.push(...creditProblems('cosplayer', false), ...creditProblems('photographer', true))
-
-        problems.value = found
-        errors.value = Object.fromEntries(found.map(problem => [problem.field, problem.message]))
-        return found
-    }
-
-    /** The persisted fields; call after `validate()` returned no problems. */
+    /** The persisted fields; call once validation passed. */
     function toInput(): FeaturedEntryInput {
-        const year = values.year.trim()
+        const yearValue = values.year.trim()
         return {
             altText: values.altText.trim(),
             character: values.character.trim() || null,
             event: values.event.trim() || null,
-            year: year ? Number(year) : null,
+            year: yearValue ? Number(yearValue) : null,
             instagramPostUrl: normalizeInstagramPostUrl(values.instagramPostUrl) || null,
             cosplayer: creditDraftToInput(values.cosplayer) ?? {},
             photographer: creditDraftToInput(values.photographer),
@@ -226,19 +268,27 @@ export function useFeaturedForm(entry?: FeaturedCosplayRecord | null) {
     }
 
     function removePhotographer() {
-        Object.assign(values.photographer, emptyCreditDraft())
+        photographer.value = emptyCreditDraft()
     }
 
     return {
-        values,
-        file,
-        fileError,
+        photo,
+        altText,
+        character,
+        event,
+        year,
+        instagramPostUrl,
+        active,
+        cosplayer,
+        photographer,
+        cosplayerErrors: creditErrors('cosplayer'),
+        photographerErrors: creditErrors('photographer'),
         errors,
         problems,
         dirty,
-        photoErrorMessage,
+        isSubmitting,
+        handleSubmit,
         selectFile,
-        validate,
         toInput,
         markSaved,
         removePhotographer,

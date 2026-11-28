@@ -1,0 +1,54 @@
+import {z} from 'zod'
+import {createUsernameSchema} from '@/modules/users/constants/signup'
+
+export const PASSWORD_MIN_LENGTH = 8
+export const VERIFICATION_CODE_LENGTH = 6
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const VERIFICATION_CODE_PATTERN = new RegExp(`^\\d{${VERIFICATION_CODE_LENGTH}}$`)
+
+type Translate = (key: string) => string
+
+/** Validates only the given fields of a form whose schema covers more than the part currently on screen. */
+export async function validateFields<Field extends string>(
+  validateField: (field: Field) => Promise<{valid: boolean}>,
+  fields: readonly Field[],
+) {
+  const results = await Promise.all(fields.map(field => validateField(field)))
+  return results.every(result => result.valid)
+}
+
+export const createEmailSchema = (t: Translate) => z.string().trim().regex(EMAIL_PATTERN, t('auth.signup.invalidEmail'))
+
+export const createVerificationCodeSchema = (t: Translate) =>
+  z.string().regex(VERIFICATION_CODE_PATTERN, t('auth.validation.codeInvalid'))
+
+/** An existing password (login, current password, account linking): any non-empty value, no policy checks. */
+export const createExistingPasswordSchema = (t: Translate) => z.string().min(1, t('auth.validation.passwordRequired'))
+
+export const usernameFields = (t: Translate) => ({
+  username: createUsernameSchema(t('auth.signupWizard.usernameInvalid')),
+})
+
+export const identityFields = (t: Translate) => ({
+  nickname: z.string().trim().min(1, t('auth.completeProfile.validation.nicknameRequired')),
+  pronouns: z.string().trim().min(1, t('auth.completeProfile.validation.pronounsRequired')),
+})
+
+/** A new password and its confirmation; wrap the schema containing them in `withMatchingPasswords`. */
+export const passwordFields = (t: Translate) => ({
+  password: z.string().min(PASSWORD_MIN_LENGTH, t('auth.signup.reqLength')),
+  confirmPassword: z.string(),
+})
+
+type PasswordFieldsShape = ReturnType<typeof passwordFields>
+
+export function withMatchingPasswords<Shape extends z.ZodRawShape & PasswordFieldsShape>(
+  schema: z.ZodObject<Shape>,
+  t: Translate,
+) {
+  return schema.refine(
+    values => values.password === values.confirmPassword,
+    {message: t('auth.signup.passwordMismatch'), path: ['confirmPassword']},
+  )
+}

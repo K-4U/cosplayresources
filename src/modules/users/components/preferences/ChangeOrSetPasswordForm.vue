@@ -5,19 +5,16 @@ import Step4Password from '@/modules/users/components/signup/Step4Password.vue'
 
 const props = defineProps<{
   mode: 'change' | 'set'
-  currentPassword: string
-  newPassword: string
-  confirmNewPassword: string
-  canSubmit: boolean
   loading: boolean
   error: string
-  errorField: 'currentPassword' | null
+  errors: Partial<Record<'currentPassword' | 'password' | 'confirmPassword', string>>
 }>()
 
+const currentPassword = defineModel<string>('currentPassword', {required: true})
+const password = defineModel<string>('password', {required: true})
+const confirmPassword = defineModel<string>('confirmPassword', {required: true})
+
 const emit = defineEmits<{
-  'update:currentPassword': [value: string]
-  'update:newPassword': [value: string]
-  'update:confirmNewPassword': [value: string]
   'submit': []
 }>()
 
@@ -36,8 +33,8 @@ const description = computed(() => t(
         : 'preferences.password.descriptionSet',
 ))
 
-watch(() => props.errorField, async errorField => {
-  if (errorField !== 'currentPassword') return
+watch(() => props.errors.currentPassword, async message => {
+  if (!message) return
   await nextTick()
   currentPasswordField.value?.focus?.()
 })
@@ -63,30 +60,28 @@ watch(() => props.errorField, async errorField => {
           v-if="mode === 'change'"
           ref="currentPasswordField"
           :append-inner-icon="showCurrentPassword ? 'mdi:eye-off-outline' : 'mdi:eye-outline'"
-          :error="errorField === 'currentPassword'"
-          :hint="errorField === 'currentPassword' ? error : ''"
+          :error-messages="errors.currentPassword"
           :label="t('preferences.password.currentPasswordLabel')"
           :model-value="currentPassword"
           :type="showCurrentPassword ? 'text' : 'password'"
           autocomplete="current-password"
-          persistent-hint
           prepend-inner-icon="mdi:lock-outline"
           rounded="xl"
           variant="outlined"
           @click:append-inner="showCurrentPassword = !showCurrentPassword"
-          @update:model-value="emit('update:currentPassword', String($event ?? ''))"
+          @update:model-value="currentPassword = String($event ?? '')"
       />
 
       <Step4Password
-          class="[&>.mb-6.text-center]:hidden"
-          :confirm-password="confirmNewPassword"
-          :password="newPassword"
-          @update:confirmPassword="emit('update:confirmNewPassword', $event)"
-          @update:password="emit('update:newPassword', $event)"
+          v-model:confirm-password="confirmPassword"
+          v-model:password="password"
+          :confirm-password-error-messages="errors.confirmPassword"
+          :password-error-messages="errors.password"
+          hide-header
       />
 
       <v-alert
-          v-if="error && errorField !== 'currentPassword'"
+          v-if="error"
           aria-live="assertive"
           rounded="xl"
           type="error"
@@ -96,7 +91,6 @@ watch(() => props.errorField, async errorField => {
       </v-alert>
 
       <v-btn
-          :disabled="!canSubmit"
           :loading="loading"
           block
           color="primary"

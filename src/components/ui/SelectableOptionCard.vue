@@ -6,7 +6,8 @@ const props = withDefaults(defineProps<{
   subtitle?: string
   iconSize?: number
   iconText?: string
-  iconColor?: string
+  /** Vuetify theme color (e.g. `success`) that sets this option apart: tinted card, colored icon and title. */
+  color?: string
   iconCount?: number
   role?: 'button' | 'radio'
 }>(), {
@@ -66,26 +67,34 @@ function handleKeydown(event: KeyboardEvent) {
       :class="[
         'cursor-pointer border-2 transition-[border-color,translate] duration-200 ease-[ease] hover:-translate-y-0.5',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
-        selected ? 'border-primary' : 'border-transparent',
+        selected ? 'border-primary' : 'border-line-strong hover:border-primary/50',
       ]"
+      :style="color ? {backgroundColor: `rgba(var(--v-theme-${color}), 0.14)`} : undefined"
       :role="role"
       :tabindex="0"
       @click="select"
       @keydown="handleKeydown"
   >
+    <!-- Selection mark, so an unselected card still reads as a choice and hover is not mistaken for selected. -->
+    <v-icon
+        :color="selected ? 'primary' : undefined"
+        :class="['absolute top-2 right-2', selected ? '' : 'text-medium-emphasis']"
+        :icon="selected ? 'mdi:check-circle' : 'mdi:circle-outline'"
+        aria-hidden="true"
+        size="20"
+    />
     <v-card-text class="p-4 text-center">
       <div class="mb-2">
         <span
             v-if="iconText"
-            :class="(!iconColor && selected) ? 'text-primary' : ''"
-            :style="iconColor ? {color: iconColor} : undefined"
+            :class="color ? `text-${color}` : selected ? 'text-primary' : ''"
             class="text-[26px] font-bold tracking-[-1px]"
         >{{ iconText }}</span>
         <div v-else-if="iconCount && iconCount > 1" class="flex justify-center gap-1">
           <v-icon
               v-for="n in iconCount"
               :key="n"
-              :color="iconColor ?? (selected ? 'primary' : undefined)"
+              :color="color ?? (selected ? 'primary' : undefined)"
               :size="iconSize ?? 24"
               class="text-medium-emphasis"
           >{{ icon }}
@@ -93,13 +102,13 @@ function handleKeydown(event: KeyboardEvent) {
         </div>
         <v-icon
             v-else
-            :color="iconColor ?? (selected ? 'primary' : undefined)"
+            :color="color ?? (selected ? 'primary' : undefined)"
             :size="iconSize ?? 30"
             class="text-medium-emphasis"
         >{{ icon }}
         </v-icon>
       </div>
-      <div class="font-bold text-sm">{{ title }}</div>
+      <div :class="color ? `text-${color}` : ''" class="font-bold text-sm">{{ title }}</div>
       <div v-if="subtitle" class="text-xs text-medium-emphasis mt-1">{{ subtitle }}</div>
     </v-card-text>
   </v-card>

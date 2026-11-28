@@ -1,5 +1,8 @@
 import 'vuetify/styles'
 import {createVuetify} from 'vuetify'
+import {createVueI18nAdapter} from 'vuetify/locale/adapters/vue-i18n'
+import {useI18n} from 'vue-i18n'
+import i18n from './i18n'
 import {markRaw} from 'vue'
 import {Icon} from '@iconify/vue'
 
@@ -46,6 +49,7 @@ const myCustomDarkTheme = {
 }
 
 export default createVuetify({
+    locale: {adapter: createVueI18nAdapter({i18n, useI18n})},
     defaults: {
         // Looks live here as Tailwind classes (Tailwind's layer sits above Vuetify's components).
         VBtn: {
@@ -65,6 +69,13 @@ export default createVuetify({
         VCard: {
             class: 'paper',
             elevation: 0,
+        },
+        VCardActions: {
+            // Vuetify makes every button in a card's action row a slim text button; keep the one button look.
+            VBtn: {
+                slim: false,
+                variant: 'tonal',
+            },
         },
         VCardTitle: {
             // Vuetify hyphenates card titles ("aanbren-gen"); wrap between words instead.

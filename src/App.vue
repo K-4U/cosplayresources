@@ -4,6 +4,7 @@ import {useDisplay, useTheme} from 'vuetify'
 import {useI18n} from 'vue-i18n'
 import {useRoute, useRouter} from 'vue-router'
 import {useAuth} from './modules/users/composables/useAuth'
+import ThemeToggle from './components/ui/ThemeToggle.vue'
 import UserMenu from './modules/users/components/UserMenu.vue'
 import RailUserMenu from './modules/users/components/RailUserMenu.vue'
 import MaintenancePage from './components/feedback/MaintenancePage.vue'
@@ -53,7 +54,8 @@ const showAppBar = computed(() => showAppChrome.value && (mobile.value || navLay
 const showRailUserMenu = computed(() => !mobile.value && navLayout.value === 'rail')
 
 // Paper-grain noise overlay on the shell (an ::after layer, multiply in light mode and overlay in dark mode).
-const appShellClass = 'relative w-full min-h-screen overflow-x-hidden after:absolute after:inset-0 after:pointer-events-none after:opacity-50 after:mix-blend-multiply after:bg-[url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27120%27%20height=%27120%27%3E%3Cfilter%20id=%27n%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%270.9%27%20numOctaves=%272%27%20stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url%28%23n%29%27%20opacity=%270.05%27/%3E%3C/svg%3E)] dark:after:mix-blend-overlay dark:after:opacity-30'
+// overflow-x-clip, not -hidden: hidden makes this shell a scroll container, which stops `sticky` children (like the editor's action bar) from sticking.
+const appShellClass = 'relative w-full min-h-screen overflow-x-clip after:absolute after:inset-0 after:pointer-events-none after:opacity-50 after:mix-blend-multiply after:bg-[url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27120%27%20height=%27120%27%3E%3Cfilter%20id=%27n%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%270.9%27%20numOctaves=%272%27%20stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url%28%23n%29%27%20opacity=%270.05%27/%3E%3C/svg%3E)] dark:after:mix-blend-overlay dark:after:opacity-30'
 
 // Collapsed rail: the item is centred as an icon-only square (no padding, label/append columns collapsed).
 const railItemCollapsedClass = String.raw`px-0 grid-cols-[minmax(0,1fr)_0_0] [&_.v-list-item\_\_prepend]:w-full [&_.v-list-item\_\_prepend]:justify-center [&_.v-list-item\_\_prepend>.v-list-item\_\_spacer]:w-0!`
@@ -255,6 +257,9 @@ onMounted(async () => {
                keeps the user menu in the app-bar, same as it always has). -->
           <div v-if="showRailUserMenu" class="mt-auto px-2 pb-2">
             <v-divider class="mb-2 mx-2"></v-divider>
+            <div :class="drawerRail ? 'justify-center' : 'px-2'" class="mb-2 flex">
+              <ThemeToggle :dark="settings.isDark" @toggle="settings.toggleTheme()"/>
+            </div>
             <RailUserMenu v-if="user && !drawerRail"/>
             <div v-else :class="drawerRail ? 'justify-center' : 'px-2'" class="flex items-center">
               <UserMenu v-if="user"/>
@@ -328,6 +333,8 @@ onMounted(async () => {
         </nav>
 
         <v-spacer></v-spacer>
+
+          <ThemeToggle :dark="settings.isDark" class="mr-3" @toggle="settings.toggleTheme()"/>
 
           <!-- Logged-in user menu -->
           <UserMenu v-if="user"/>

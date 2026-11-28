@@ -1,32 +1,26 @@
 <script lang="ts" setup>
 import {useI18n} from 'vue-i18n';
+import {VERIFICATION_CODE_LENGTH} from '@/modules/users/constants/authValidation';
 
 withDefaults(defineProps<{
-  verificationCode: string;
   email: string;
   resendCooldown: number;
   isResendEnabled: boolean;
   resendLoading: boolean;
   hideHeader?: boolean;
+  errorMessage?: string;
 }>(), {
   hideHeader: false,
 });
 
+const verificationCode = defineModel<string>('verificationCode', {required: true});
+
 const emit = defineEmits<{
-  'update:verificationCode': [value: string];
   'finish': [];
   'resend': [];
 }>();
 
 const {t} = useI18n();
-
-function onOtpUpdate(value: string) {
-  emit('update:verificationCode', value);
-}
-
-function onOtpFinish() {
-  emit('finish');
-}
 </script>
 
 <template>
@@ -41,13 +35,14 @@ function onOtpFinish() {
     </div>
 
     <v-otp-input
-        :length="6"
-        :model-value="verificationCode"
+        v-model="verificationCode"
+        :error="!!errorMessage"
+        :length="VERIFICATION_CODE_LENGTH"
         autofocus
         variant="outlined"
-        @finish="onOtpFinish"
-        @update:model-value="onOtpUpdate"
+        @finish="emit('finish')"
     />
+    <div v-if="errorMessage" class="text-error text-xs text-center mt-2" role="alert">{{ errorMessage }}</div>
 
     <div class="text-center mt-5">
       <span class="text-sm text-medium-emphasis">{{ t('auth.signup.noEmailReceived') }}</span>

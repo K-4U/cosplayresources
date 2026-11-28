@@ -1,51 +1,27 @@
 <script lang="ts" setup>
-import {computed, onMounted, ref} from 'vue';
+import {computed} from 'vue';
 import {useI18n} from 'vue-i18n';
+import type {UsernameStatus} from '@/modules/users/composables/useUsernameAvailability';
 import TurnstileWidget from '../TurnstileWidget.vue';
+import UsernameField from './UsernameField.vue';
 
-type UsernameStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
 type EmailStatus = 'idle' | 'checking' | 'available' | 'taken';
 
 const props = defineProps<{
-  username: string;
   status: UsernameStatus;
   suggestions?: string[];
-  email: string;
   emailStatus: EmailStatus;
+  usernameErrorMessages?: string;
+  emailErrorMessages?: string;
 }>();
 
-const emit = defineEmits<{
-  'update:username': [value: string];
-  'update:email': [value: string];
-  'update:turnstileToken': [value: string];
-}>();
+const username = defineModel<string>('username', {required: true});
+const email = defineModel<string>('email', {required: true});
+const turnstileToken = defineModel<string>('turnstileToken', {required: true});
 
 const {t} = useI18n();
-const usernameFieldRef = ref();
-onMounted(() => usernameFieldRef.value?.focus());
 
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY as string;
-const isEmailFormatValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(props.email.trim()));
-
-const usernameAppendIcon = computed(() => {
-  if (props.status === 'available') return 'mdi:check-circle';
-  if (props.status === 'taken' || props.status === 'invalid') return 'mdi:close-circle';
-  return undefined;
-});
-
-const usernameColor = computed(() => {
-  if (props.status === 'available') return 'success';
-  if (props.status === 'taken' || props.status === 'invalid') return 'error';
-  return 'primary';
-});
-
-const usernameHint = computed(() => {
-  if (props.status === 'checking') return t('auth.signupWizard.usernameChecking');
-  if (props.status === 'available') return t('auth.signupWizard.usernameAvailable');
-  if (props.status === 'taken') return t('auth.signupWizard.usernameTaken');
-  if (props.status === 'invalid') return t('auth.signupWizard.usernameInvalid');
-  return t('auth.signupWizard.usernameHint');
-});
 
 const emailAppendIcon = computed(() => {
   if (props.emailStatus === 'available') return 'mdi:check-circle';
@@ -63,11 +39,8 @@ const emailHint = computed(() => {
   if (props.emailStatus === 'checking') return t('auth.signupWizard.emailChecking');
   if (props.emailStatus === 'available') return t('auth.signupWizard.emailAvailable');
   if (props.emailStatus === 'taken') return t('auth.signupWizard.emailTaken');
-  if (props.email && !isEmailFormatValid.value) return t('auth.signup.invalidEmail');
   return '';
 });
-
-const showSuggestions = computed(() => props.status === 'taken' && props.suggestions && props.suggestions.length > 0);
 </script>
 
 <template>
@@ -79,46 +52,18 @@ const showSuggestions = computed(() => props.status === 'taken' && props.suggest
     </div>
 
     <div class="flex flex-col gap-4">
-      <v-text-field
-          ref="usernameFieldRef"
-          :append-inner-icon="status === 'checking' ? undefined : usernameAppendIcon"
-          :color="usernameColor"
-          :error="status === 'taken' || status === 'invalid'"
-          :hint="usernameHint"
-          :label="t('auth.signupWizard.usernameLabel')"
-          :model-value="username"
-          persistent-hint
-          prepend-inner-icon="mdi:at"
-          rounded="xl"
-          variant="outlined"
-          @update:model-value="emit('update:username', String($event ?? '').toLowerCase())"
-      >
-        <template v-if="status === 'checking'" #append-inner>
-          <v-progress-circular color="primary" indeterminate size="18" width="2"/>
-        </template>
-      </v-text-field>
-
-      <Transition enter-active-class="transition-opacity duration-200 ease-[ease]" leave-active-class="transition-opacity duration-200 ease-[ease]" enter-from-class="opacity-0" leave-to-class="opacity-0">
-        <div v-if="showSuggestions" class="mb-2">
-          <div class="text-xs text-medium-emphasis mb-2">{{ t('auth.signupWizard.trySuggestion') }}</div>
-          <v-chip-group>
-            <v-chip
-                v-for="s in suggestions"
-                :key="s"
-                color="primary"
-                variant="tonal"
-                @click="emit('update:username', s)"
-            >
-              @{{ s }}
-            </v-chip>
-          </v-chip-group>
-        </div>
-      </Transition>
+      <UsernameField
+          v-model="username"
+          :error-messages="usernameErrorMessages"
+          :status="status"
+          :suggestions="suggestions"
+      />
 
       <v-text-field
           :append-inner-icon="emailStatus === 'checking' ? undefined : emailAppendIcon"
           :color="emailColor"
-          :error="emailStatus === 'taken' || (!!email && !isEmailFormatValid)"
+          :error="emailStatus === 'taken'"
+          :error-messages="emailErrorMessages"
           :hint="emailHint"
           :label="t('auth.signup.emailLabel')"
           :model-value="email"
@@ -127,7 +72,7 @@ const showSuggestions = computed(() => props.status === 'taken' && props.suggest
           rounded="xl"
           type="email"
           variant="outlined"
-          @update:model-value="emit('update:email', String($event ?? ''))"
+          @update:model-value="email = String($event ?? '')"
       >
         <template v-if="emailStatus === 'checking'" #append-inner>
           <v-progress-circular color="primary" indeterminate size="18" width="2"/>
@@ -139,8 +84,8 @@ const showSuggestions = computed(() => props.status === 'taken' && props.suggest
         v-if="siteKey"
         :site-key="siteKey"
         class="mt-6"
-        @expired="emit('update:turnstileToken', '')"
-        @token="emit('update:turnstileToken', $event)"
+        @expired="turnstileToken = ''"
+        @token="turnstileToken = $event"
     />
   </div>
 </template>

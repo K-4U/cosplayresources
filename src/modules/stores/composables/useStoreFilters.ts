@@ -107,6 +107,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                 heading: t('stores.filterQuickFiltersHeading'),
                 headingIcon: 'mdi:tune-variant',
                 presentation: 'rows',
+                openOnSmallScreens: true,
                 options: [
                     {value: 'favourites', label: t('stores.filterFavourites'), icon: 'mdi:heart'},
                     {value: 'mine', label: t('stores.filterMyStores'), icon: 'mdi:account'},

@@ -5,108 +5,108 @@ import SafetyWarningsInput from './SafetyWarningsInput.vue'
 import MaterialsInput from './MaterialsInput.vue'
 import SelectableOptionCard from '../../../components/ui/SelectableOptionCard.vue'
 import TagSelector from '../../../components/ui/TagSelector.vue'
+import TipWizardStepHeading from './TipWizardStepHeading.vue'
+import TipWizardSummary from './TipWizardSummary.vue'
 import type {Schema} from '@amplify/data/resource'
+import {skillLevelIcon} from '../utils/skillLevel'
+import {useTipWizardForm} from '../composables/useTipWizardForm'
+import type {WizardData} from '../composables/useTipWizardForm'
+
+const CHOICE_ERROR_ID = 'wizard-step-error'
 
 type TipTagRecord = Schema['TipTag']['type']
 
-export interface WizardData {
-  title: string
-  tagIds: string[]
-  skillLevel: number | null
-  timeRequired: string | null
-  budgetImpact: string | null
-  safetyWarnings: string[]
-  requiredMaterials: string[]
-}
-
-const props = defineProps<{
+defineProps<{
   tipTags: TipTagRecord[]
   timeRequiredOptions: { title: string; value: string; iconCount?: number }[]
-  budgetImpactOptions: { title: string; value: string; iconText?: string; iconColor?: string }[]
+  budgetImpactOptions: { title: string; value: string; iconText?: string; color?: string }[]
 }>()
 
 const emit = defineEmits<{
   complete: [data: WizardData]
-  skip: [partial: WizardData]
 }>()
 
 const {t} = useI18n()
 
-const TOTAL_STEPS = 8
 const step = ref(1)
 
-const title = ref('')
-const tagIds = ref<string[]>([])
-const skillLevel = ref<number | null>(null)
-const timeRequired = ref<string | null>(null)
-const budgetImpact = ref<string | null>(null)
-const safetyWarnings = ref<string[]>([])
-const requiredMaterials = ref<string[]>([])
+const {
+  title, tagIds, skillLevel, timeRequired, budgetImpact, safetyWarnings, requiredMaterials,
+  stepError, validate, collectData,
+} = useTipWizardForm(step)
+
 const titleField = ref<{ focus?: () => void } | null>(null)
+const root = ref<{ $el: HTMLElement } | null>(null)
+const returnToSummary = ref(false)
 
 const stepIcons = [
   'mdi:text',
   'mdi:tag-multiple',
-  'mdi:star-outline',
+  'mdi:gauge',
   'mdi:clock-outline',
   'mdi:currency-eur',
   'mdi:shield-alert-outline',
   'mdi:puzzle-outline',
   'mdi:check-circle-outline',
 ]
+const TOTAL_STEPS = stepIcons.length
 
-const canProceed = computed(() => {
-  switch (step.value) {
-    case 1:
-      return title.value.trim().length > 0
-    case 2:
-      return tagIds.value.length > 0
-    case 3:
-      return skillLevel.value !== null
-    case 4:
-      return timeRequired.value !== null
-    case 5:
-      return budgetImpact.value !== null
-    default:
-      return true
-  }
+const isLastStep = computed(() => step.value === TOTAL_STEPS)
+
+/** Steps 3-5 are choices between cards, not fields. */
+const choiceError = computed(() => step.value >= 3 ? stepError.value : '')
+
+const requirement = (n: number) => (n <= 5 ? 'required' : n <= 7 ? 'optional' : undefined)
+
+/** Optional steps read as "skip" while nothing is filled in, so Next never looks like a near-duplicate of a skip button. */
+const nextLabel = computed(() => {
+  if (isLastStep.value) return t('tips.wizard.startWriting')
+  if (returnToSummary.value) return t('tips.wizard.backToSummary')
+  if (step.value === 6 && !safetyWarnings.value.length) return t('tips.wizard.step6Skip')
+  if (step.value === 7 && !requiredMaterials.value.length) return t('tips.wizard.step7Skip')
+  return t('common.next')
 })
 
-const skillLevelLabel = computed(() => {
-  if (skillLevel.value === null) return ''
-  const map: Record<number, string> = {
-    1: t('tips.skillLevel1'),
-    2: t('tips.skillLevel2'),
-    3: t('tips.skillLevel3'),
-    4: t('tips.skillLevel4'),
-    5: t('tips.skillLevel5'),
-  }
-  return map[skillLevel.value] ?? ''
+const nextIcon = computed(() => {
+  if (isLastStep.value) return 'mdi:pencil'
+  return returnToSummary.value ? undefined : 'mdi:arrow-right'
 })
 
-watch(step, async (value) => {
-  if (value !== 1) return
+async function focusStep() {
   await nextTick()
-  titleField.value?.focus?.()
-}, {immediate: true})
-
-function collectData(): WizardData {
-  return {
-    title: title.value.trim(),
-    tagIds: tagIds.value,
-    skillLevel: skillLevel.value,
-    timeRequired: timeRequired.value,
-    budgetImpact: budgetImpact.value,
-    safetyWarnings: safetyWarnings.value,
-    requiredMaterials: requiredMaterials.value,
+  // Wait one frame so the incoming window item is mounted.
+  await new Promise(resolve => requestAnimationFrame(resolve))
+  if (step.value === 1) {
+    titleField.value?.focus?.()
+    return
   }
+  root.value?.$el.querySelector<HTMLElement>('.v-window-item--active [data-step-heading]')?.focus()
 }
 
-function next() {
-  if (step.value < TOTAL_STEPS) {
-    step.value++
-  } else {
+async function focusFirstInvalid() {
+  await nextTick()
+  const active = root.value?.$el.querySelector<HTMLElement>('.v-window-item--active')
+  const target = active?.querySelector<HTMLElement>('.v-input--error input, [aria-invalid="true"]')
+      ?? active?.querySelector<HTMLElement>('[role="radio"]')
+  target?.focus()
+}
+
+watch(step, (value) => {
+  if (value === TOTAL_STEPS) returnToSummary.value = false
+  void focusStep()
+}, {immediate: true})
+
+async function next() {
+  if (!(await validate()).valid) {
+    void focusFirstInvalid()
+    return
+  }
+  if (isLastStep.value) {
     emit('complete', collectData())
+  } else if (returnToSummary.value) {
+    step.value = TOTAL_STEPS
+  } else {
+    step.value++
   }
 }
 
@@ -114,38 +114,16 @@ function prev() {
   if (step.value > 1) step.value--
 }
 
-function skipCurrentStep() {
-  if (step.value === 6) {
-    safetyWarnings.value = []
-  }
-  step.value++
+function editFromSummary(target: number) {
+  returnToSummary.value = true
+  step.value = target
 }
 
-function skipWizard() {
-  emit('skip', collectData())
-}
-
-function handleTitleEnter() {
-  if (canProceed.value) next()
-}
-
-function summaryTagNames(): string {
-  if (!tagIds.value.length) return t('tips.wizard.noneSpecified')
-  return tagIds.value
-      .map(id => props.tipTags.find(tag => tag.id === id)?.name ?? id)
-      .join(', ')
-}
-
-function summaryOption(value: string | null, options: { title: string; value: string }[]): string {
-  if (!value) return t('tips.wizard.noneSpecified')
-  return options.find(o => o.value === value)?.title ?? value
-}
-
-defineExpose({collectData})
+defineExpose({collectData, isLastStep})
 </script>
 
 <template>
-  <v-stepper v-model="step" class="relative paper" elevation="0">
+  <v-stepper ref="root" v-model="step" class="relative paper overflow-visible!" elevation="0">
     <v-stepper-header>
       <template v-for="(icon, idx) in stepIcons" :key="idx">
         <v-stepper-item
@@ -163,54 +141,53 @@ defineExpose({collectData})
 
       <!-- Step 1: Title -->
       <v-stepper-window-item :value="1" class="p-4 md:p-6">
-        <p class="text-[22px] leading-7 font-heading font-bold mb-6">{{ t('tips.wizard.step1Question') }}</p>
+        <TipWizardStepHeading :question="t('tips.wizard.step1Question')" :requirement="requirement(1)" :step="1" :total="TOTAL_STEPS"/>
         <v-text-field
             ref="titleField"
             v-model="title"
+            :error-messages="stepError ? [stepError] : []"
+            :hint="t('tips.wizard.step1Hint')"
             :label="t('tips.fieldTitle')"
             hide-details="auto"
+            persistent-hint
             variant="outlined"
-            @keydown.enter.prevent="handleTitleEnter"
+            @keydown.enter.prevent="next"
         />
       </v-stepper-window-item>
 
       <!-- Step 2: Tags -->
       <v-stepper-window-item :value="2" class="p-4 md:p-6">
-        <p class="text-[22px] leading-7 font-heading font-bold mb-6">{{ t('tips.wizard.step2Question') }}</p>
+        <TipWizardStepHeading :question="t('tips.wizard.step2Question')" :requirement="requirement(2)" :step="2" :total="TOTAL_STEPS"/>
         <TagSelector
             v-model="tagIds"
+            :error-messages="stepError"
+            :hint="t('tips.wizard.step2Hint')"
             :label="t('tips.fieldTags')"
             :tags="tipTags as any"
-            hide-details="auto"
+            persistent-hint
         />
       </v-stepper-window-item>
 
       <!-- Step 3: Skill Level -->
       <v-stepper-window-item :value="3" class="p-4 md:p-6">
-        <p class="text-[22px] leading-7 font-heading font-bold mb-6">{{ t('tips.wizard.step3Question') }}</p>
-        <div class="flex flex-col items-center gap-3 py-4">
-          <v-rating
-              :empty-icon="'mdi:star-outline'"
-              :full-icon="'mdi:star'"
-              :model-value="skillLevel ?? undefined"
-              color="amber"
-              hover
-              size="48"
-              @update:model-value="skillLevel = Number($event)"
-          />
-          <span v-if="skillLevel" class="text-base font-medium text-medium-emphasis">
-            {{ skillLevelLabel }}
-          </span>
-          <span v-else class="text-sm text-disabled">
-            {{ t('tips.fieldSkillLevelHint') }}
-          </span>
-        </div>
+        <TipWizardStepHeading :question="t('tips.wizard.step3Question')" :requirement="requirement(3)" :step="3" :total="TOTAL_STEPS"/>
+        <v-row :aria-label="t('tips.wizard.step3Question')" :aria-describedby="choiceError ? CHOICE_ERROR_ID : undefined" role="radiogroup">
+          <v-col v-for="level in 5" :key="level" cols="12" sm="6">
+            <SelectableOptionCard
+                :icon="skillLevelIcon(level)"
+                :selected="skillLevel === level"
+                :subtitle="t(`tips.skillLevelDesc${level}`)"
+                :title="t(`tips.skillLevel${level}`)"
+                @select="skillLevel = level"
+            />
+          </v-col>
+        </v-row>
       </v-stepper-window-item>
 
       <!-- Step 4: Time Required -->
       <v-stepper-window-item :value="4" class="p-4 md:p-6">
-        <p class="text-[22px] leading-7 font-heading font-bold mb-6">{{ t('tips.wizard.step4Question') }}</p>
-        <v-row :aria-label="t('tips.wizard.step4Question')" role="radiogroup">
+        <TipWizardStepHeading :question="t('tips.wizard.step4Question')" :requirement="requirement(4)" :step="4" :total="TOTAL_STEPS"/>
+        <v-row :aria-label="t('tips.wizard.step4Question')" :aria-describedby="choiceError ? CHOICE_ERROR_ID : undefined" role="radiogroup">
           <v-col v-for="opt in timeRequiredOptions" :key="opt.value" cols="12">
             <SelectableOptionCard
                 :icon="'mdi:clock-outline'"
@@ -225,12 +202,12 @@ defineExpose({collectData})
 
       <!-- Step 5: Budget Impact -->
       <v-stepper-window-item :value="5" class="p-4 md:p-6">
-        <p class="text-[22px] leading-7 font-heading font-bold mb-6">{{ t('tips.wizard.step5Question') }}</p>
-        <v-row :aria-label="t('tips.wizard.step5Question')" role="radiogroup">
+        <TipWizardStepHeading :question="t('tips.wizard.step5Question')" :requirement="requirement(5)" :step="5" :total="TOTAL_STEPS"/>
+        <v-row :aria-label="t('tips.wizard.step5Question')" :aria-describedby="choiceError ? CHOICE_ERROR_ID : undefined" role="radiogroup">
           <v-col v-for="opt in budgetImpactOptions" :key="opt.value" cols="12" sm="6">
             <SelectableOptionCard
                 :icon="'mdi:currency-eur'"
-                :icon-color="opt.iconColor"
+                :color="opt.color"
                 :icon-text="opt.iconText"
                 :selected="budgetImpact === opt.value"
                 :title="opt.title"
@@ -242,86 +219,57 @@ defineExpose({collectData})
 
       <!-- Step 6: Safety Warnings -->
       <v-stepper-window-item :value="6" class="p-4 md:p-6">
-        <p class="text-[22px] leading-7 font-heading font-bold mb-6">{{ t('tips.wizard.step6Question') }}</p>
-        <SafetyWarningsInput v-model="safetyWarnings"/>
+        <TipWizardStepHeading :question="t('tips.wizard.step6Question')" :requirement="requirement(6)" :step="6" :total="TOTAL_STEPS"/>
+        <SafetyWarningsInput v-model="safetyWarnings" :error-message="stepError"/>
       </v-stepper-window-item>
 
       <!-- Step 7: Required Materials -->
       <v-stepper-window-item :value="7" class="p-4 md:p-6">
-        <p class="text-[22px] leading-7 font-heading font-bold mb-6">{{ t('tips.wizard.step7Question') }}</p>
+        <TipWizardStepHeading :question="t('tips.wizard.step7Question')" :requirement="requirement(7)" :step="7" :total="TOTAL_STEPS"/>
         <MaterialsInput v-model="requiredMaterials"/>
       </v-stepper-window-item>
 
       <!-- Step 8: Summary -->
       <v-stepper-window-item :value="8" class="p-4 md:p-6">
-        <p class="text-[22px] leading-7 font-heading font-bold mb-2">{{ t('tips.wizard.step8Title') }}</p>
-        <p class="text-sm text-medium-emphasis mb-4">{{ t('tips.wizard.step8Subtitle') }}</p>
-        <v-list class="bg-transparent p-0" density="compact">
-          <v-list-item
-              v-for="row in [
-                {icon: 'mdi:text-box-outline',        label: t('tips.wizard.summaryTitle'),        value: title || t('tips.wizard.noneSpecified')},
-                {icon: 'mdi:tag-multiple-outline',    label: t('tips.wizard.summaryTags'),         value: summaryTagNames()},
-                {icon: 'mdi:star-outline',            label: t('tips.wizard.summarySkillLevel'),   value: skillLevelLabel || t('tips.wizard.noneSpecified')},
-                {icon: 'mdi:clock-outline',           label: t('tips.wizard.summaryTimeRequired'), value: summaryOption(timeRequired, timeRequiredOptions)},
-                {icon: 'mdi:currency-eur',            label: t('tips.wizard.summaryBudget'),       value: summaryOption(budgetImpact, budgetImpactOptions)},
-                {icon: 'mdi:shield-alert-outline',    label: t('tips.wizard.summarySafety'),       value: safetyWarnings.length ? String(safetyWarnings.length) + ' ' + t('tips.wizard.summarySelected') : t('tips.wizard.noneSpecified')},
-                {icon: 'mdi:puzzle-outline',          label: t('tips.wizard.summaryMaterials'),    value: requiredMaterials.length ? requiredMaterials.join(', ') : t('tips.wizard.noneSpecified')},
-              ]"
-              :key="row.label"
-              class="px-0"
-          >
-            <template #prepend>
-              <v-icon :icon="row.icon" class="mr-3" color="primary" size="18"/>
-              <span class="text-xs text-medium-emphasis mr-4" style="min-width:90px;">{{ row.label }}</span>
-            </template>
-            <v-list-item-title class="text-sm">{{ row.value }}</v-list-item-title>
-          </v-list-item>
-        </v-list>
+        <TipWizardStepHeading
+            :description="t('tips.wizard.step8Subtitle')"
+            :question="t('tips.wizard.step8Title')"
+            :step="8"
+            :total="TOTAL_STEPS"
+        />
+        <TipWizardSummary
+            :budget-impact-options="budgetImpactOptions"
+            :data="collectData()"
+            :time-required-options="timeRequiredOptions"
+            :tip-tags="tipTags"
+            @edit="editFromSummary"
+        />
       </v-stepper-window-item>
 
     </v-stepper-window>
 
-    <v-stepper-actions>
-      <template #prev>
-        <v-btn
-            v-if="step > 1"
-            :disabled="false"
-            :prepend-icon="'mdi:arrow-left'"
-            class="normal-case"
-            variant="text"
-            @click="prev"
-        >
-          {{ t('common.back') }}
-        </v-btn>
-        <span v-else/>
-      </template>
-      <template #next>
-        <v-btn
-            v-if="step === 6"
-            :disabled="false"
-            class="mr-2"
-            @click="skipCurrentStep"
-        >
-          {{ t('tips.wizard.step6Skip') }}
-        </v-btn>
-        <v-btn
-            v-if="step === 7"
-            :disabled="false"
-            class="mr-2"
-            @click="skipCurrentStep"
-        >
-          {{ t('tips.wizard.step7Skip') }}
-        </v-btn>
-        <v-btn
-            :append-icon="step < TOTAL_STEPS ? 'mdi:arrow-right' : 'mdi:pencil'"
-            :disabled="step === TOTAL_STEPS ? false : !canProceed"
+    <!-- Steps 3-5 have no field to hang a message on, so it sits under the options and the radio group points at it. -->
+    <p v-if="choiceError" :id="CHOICE_ERROR_ID" class="mx-4 mt-0 mb-4 text-sm text-error md:mx-6" role="alert">{{ choiceError }}</p>
 
-            color="primary"
-            @click="next"
-        >
-          {{ step === TOTAL_STEPS ? t('tips.wizard.startWriting') : t('common.next') }}
-        </v-btn>
-      </template>
-    </v-stepper-actions>
+    <!-- Wraps instead of clipping on narrow screens; sticks to the bottom so "Next" stays in view on tall steps. -->
+    <div class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-line-strong bg-card p-4 md:px-6">
+      <v-btn
+          v-if="step > 1"
+          prepend-icon="mdi:arrow-left"
+          class="normal-case"
+          variant="text"
+          @click="prev"
+      >
+        {{ t('common.back') }}
+      </v-btn>
+      <v-btn
+          :append-icon="nextIcon"
+          class="ml-auto"
+          color="primary"
+          @click="next"
+      >
+        {{ nextLabel }}
+      </v-btn>
+    </div>
   </v-stepper>
 </template>
