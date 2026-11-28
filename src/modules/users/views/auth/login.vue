@@ -18,7 +18,7 @@ import {captureHandledError} from '@/plugins/sentry'
 const {t} = useI18n();
 const router = useRouter();
 const route = useRoute();
-const {identifier, password, loading, error, submitLogin} = useLogin();
+const {identifier, password, errors, loading, error, submitLogin} = useLogin();
 const {signInWithProvider} = useAuth();
 
 const showPassword = ref(false);
@@ -147,6 +147,7 @@ onBeforeUnmount(() => {
             <v-text-field
                 ref="identifierField"
                 v-model="identifier"
+                :error-messages="errors.identifier"
                 :label="t('auth.login.usernameOrEmail')"
                 autocomplete="username"
                 class="mb-2"
@@ -158,6 +159,7 @@ onBeforeUnmount(() => {
             <v-text-field
                 v-model="password"
                 :append-inner-icon="showPassword ? 'mdi:eye-off-outline' : 'mdi:eye-outline'"
+                :error-messages="errors.password"
                 :label="t('auth.login.password')"
                 :type="showPassword ? 'text' : 'password'"
                 autocomplete="current-password"
@@ -178,7 +180,6 @@ onBeforeUnmount(() => {
             </div>
 
             <v-btn
-                :disabled="!identifier.trim() || !password"
                 :loading="loading"
                 block
 

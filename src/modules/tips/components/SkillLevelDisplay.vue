@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {skillLevelIcon} from '../utils/skillLevel'
 
 const props = defineProps<{
   level: number | null | undefined
-  compact?: boolean
 }>()
 
 const {t} = useI18n()
@@ -18,17 +18,8 @@ const label = computed(() => normalizedLevel.value ? t(`tips.skillLevel${normali
 </script>
 
 <template>
-  <div v-if="normalizedLevel" class="inline-flex items-center gap-1">
-    <v-rating
-        :class="compact ? '[&_.v-rating__item]:me-[0.15rem] [&_.v-rating__item:last-child]:me-0' : '[&_.v-rating__item]:me-[0.2rem] [&_.v-rating__item:last-child]:me-0'"
-        :model-value="normalizedLevel"
-        :size="compact ? 13 : 18"
-        color="warning"
-        density="default"
-        empty-icon="mdi:star-outline"
-        full-icon="mdi:star"
-        readonly
-    />
-    <span class="text-xs text-medium-emphasis">{{ label }}</span>
+  <div v-if="normalizedLevel" class="flex items-center gap-1">
+    <v-icon size="13">{{ skillLevelIcon(normalizedLevel) }}</v-icon>
+    <span><span class="sr-only">{{ t('tips.fieldSkillLevel') }}: </span>{{ label }}</span>
   </div>
 </template>

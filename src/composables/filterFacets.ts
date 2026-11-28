@@ -34,6 +34,8 @@ interface FilterFacetConfigBase {
     /** Stable DOM id fragment for aria-controls / aria-labelledby. Falls back to `id`. */
     domId?: string
     excludeFromChips?: boolean
+    /** Stays open when the filter panel starts folded on small screens. */
+    openOnSmallScreens?: boolean
 }
 
 export interface CheckboxGroupFacetConfig extends FilterFacetConfigBase {
@@ -53,13 +55,15 @@ export interface CategorizedCheckboxGroupFacetConfig extends FilterFacetConfigBa
     onSetGroupSelected: (values: string[], selected: boolean) => void
 }
 
-export interface MaxRatingFacetConfig extends FilterFacetConfigBase {
-    type: 'max-rating'
+export interface MaxLevelFacetConfig extends FilterFacetConfigBase {
+    type: 'max-level'
+    /** The selectable levels, lowest first; `value` is the level number as a string. Picking one shows everything up to it. */
+    options: MaybeRefOrGetter<FilterFacetOption[]>
     value: MaybeRefOrGetter<number | null>
     onSetValue: (value: number | null) => void
     /**
      * Human-readable label for the selected threshold, reused for both the inline caption
-     * below the stars and the active-filter chip text.
+     * below the options and the active-filter chip text.
      */
     labelForValue?: (value: number) => string
 }
@@ -67,7 +71,7 @@ export interface MaxRatingFacetConfig extends FilterFacetConfigBase {
 export type FilterFacetConfig
     = CheckboxGroupFacetConfig
     | CategorizedCheckboxGroupFacetConfig
-    | MaxRatingFacetConfig
+    | MaxLevelFacetConfig
 
 export function combineFacetChips(facets: FilterFacetDefinition[]): ComputedRef<ActiveFilterChip[]> {
     return computed(() => facets.flatMap(facet => facet.chips.value))
@@ -92,7 +96,7 @@ export function getFacetConfigChips(facet: FilterFacetConfig): ActiveFilterChip[
             return buildCheckboxFacetChips(facet, toValue(facet.options))
         case 'categorized-checkbox-group':
             return buildCheckboxFacetChips(facet, toValue(facet.groups).flatMap(group => group.options))
-        case 'max-rating': {
+        case 'max-level': {
             const value = toValue(facet.value)
 
             if (value === null) return []
@@ -112,12 +116,13 @@ function buildCheckboxFacetChips(
     options: FilterFacetOption[],
 ): ActiveFilterChip[] {
     const selected = toValue(facet.selected)
-    const labelsByValue = new Map(options.map(option => [option.value, option.label]))
+    const optionsByValue = new Map(options.map(option => [option.value, option]))
 
+    // An option's own icon (as shown in the filter panel) wins over the section's heading icon.
     return [...selected].map(value => ({
         key: `${facet.id}-${value}`,
-        label: labelsByValue.get(value) ?? value,
-        icon: facet.headingIcon,
+        label: optionsByValue.get(value)?.label ?? value,
+        icon: optionsByValue.get(value)?.icon ?? facet.headingIcon,
         remove: () => facet.onToggle(value),
     }))
 }

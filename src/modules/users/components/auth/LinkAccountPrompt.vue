@@ -1,8 +1,13 @@
 <script lang="ts" setup>
 // @level L1-Feature
 import {computed, ref} from 'vue'
+import {toTypedSchema} from '@vee-validate/zod'
+import {useForm} from 'vee-validate'
 import {useI18n} from 'vue-i18n'
+import {z} from 'zod'
 import {findAuthProviderByKey} from '@amplify/shared/auth-providers'
+import {createExistingPasswordSchema} from '@/modules/users/constants/authValidation'
+import {validateOnceFlagged} from '@/utils/formValidation'
 import {useAccountLinking, type LinkCandidate} from '@/modules/users/composables/useAccountLinking'
 import {startLinkVerification, clearLinkVerification} from '@/modules/users/composables/linkPendingState'
 import {useAuth} from '@/modules/users/composables/useAuth'
@@ -27,8 +32,13 @@ const {t} = useI18n()
 const toast = useToastStore()
 const {attemptsRemaining, linking, abandoning, linkAccount, abandonSignup} = useAccountLinking()
 
-const password = ref('')
-const errorMessage = ref('')
+const schema = z.object({password: createExistingPasswordSchema(t)})
+const {defineField, errors, handleSubmit, setFieldError} = useForm<z.infer<typeof schema>>({
+  validationSchema: toTypedSchema(schema),
+  initialValues: {password: ''},
+})
+const [password] = defineField('password', validateOnceFlagged)
+const verifyError = ref('')
 const confirmingCancel = ref(false)
 
 const {signInWithProvider} = useAuth()
@@ -48,7 +58,7 @@ const redirectingTo = ref<string | null>(null)
 async function handleVerifyWithProvider(providerKey: string) {
   if (!targetProvider.value) return
 
-  errorMessage.value = ''
+  verifyError.value = ''
   redirectingTo.value = providerKey
   startLinkVerification(targetProvider.value.key)
 
@@ -58,15 +68,12 @@ async function handleVerifyWithProvider(providerKey: string) {
     clearLinkVerification()
     redirectingTo.value = null
     captureHandledError(err, {context: 'LinkAccountPrompt.verifyWithProvider'})
-    errorMessage.value = t('auth.linkAccount.genericError')
+    verifyError.value = t('auth.linkAccount.genericError')
   }
 }
 
-async function handleLink() {
-  if (!password.value) return
-
-  errorMessage.value = ''
-  const result = await linkAccount(password.value)
+const handleLink = handleSubmit(async values => {
+  const result = await linkAccount(values.password)
 
   if (result === 'success') {
     toast.success(t('auth.linkAccount.successMessage'))
@@ -77,7 +84,7 @@ async function handleLink() {
   password.value = ''
 
   if (result === 'invalid_password') {
-    errorMessage.value = t('auth.linkAccount.invalidPassword')
+    setFieldError('password', t('auth.linkAccount.invalidPassword'))
     return
   }
 
@@ -86,8 +93,8 @@ async function handleLink() {
     return
   }
 
-  errorMessage.value = t('auth.linkAccount.genericError')
-}
+  setFieldError('password', t('auth.linkAccount.genericError'))
+})
 
 async function handleAbandon(exhausted = false) {
   await abandonSignup()
@@ -155,22 +162,21 @@ async function handleAbandon(exhausted = false) {
       </div>
 
       <v-alert
-        v-if="errorMessage && !props.candidate.hasPassword"
+        v-if="verifyError"
         class="mb-4"
         type="error"
         variant="tonal"
       >
-        {{ errorMessage }}
+        {{ verifyError }}
       </v-alert>
 
       <v-form v-if="props.candidate.hasPassword" @submit.prevent="handleLink">
         <v-text-field
           v-model="password"
-          :aria-describedby="errorMessage ? 'link-account-error' : undefined"
           autocomplete="current-password"
           :autofocus="verifyProviders.length === 0"
           :disabled="linking || abandoning || redirectingTo !== null"
-          :error-messages="errorMessage ? [errorMessage] : []"
+          :error-messages="errors.password"
           :label="t('auth.linkAccount.passwordLabel')"
           type="password"
           variant="outlined"
@@ -189,7 +195,6 @@ async function handleAbandon(exhausted = false) {
           </v-btn>
           <v-btn
             color="primary"
-            :disabled="!password"
             :loading="linking"
             type="submit"
           >

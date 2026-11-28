@@ -4,7 +4,7 @@
 
 /* Light mode — editor only, not MdPreview */
 .md-editor:not(.md-editor-previewOnly) {
-    --md-bk-color: rgb(var(--v-theme-surface)) !important;
+    --md-bk-color: var(--field-bg) !important;
     --md-bk-color-outstand: rgb(var(--v-theme-background)) !important;
     --md-bk-hover-color: rgb(var(--v-theme-background)) !important;
     --md-border-color: rgb(var(--v-theme-line)) !important;
@@ -12,11 +12,21 @@
     --md-border-active-color: rgb(var(--v-theme-primary)) !important;
     --md-color: rgb(var(--v-theme-on-surface)) !important;
     --md-hover-color: rgb(var(--v-theme-on-surface)) !important;
-    border: 1px solid rgb(var(--v-theme-line)) !important;
+    /* The same box as the app's other inputs (see "Form fields" in tailwind.css). */
+    border: 1px solid var(--field-border) !important;
     border-radius: 8px !important;
     overflow: visible !important; /* must be visible so popovers/dialogs can escape */
-    background: rgb(var(--v-theme-surface)) !important;
+    background: var(--field-bg) !important;
     box-shadow: none !important;
+    transition: border-color 150ms;
+}
+
+.md-editor:not(.md-editor-previewOnly):hover { border-color: rgb(var(--v-theme-on-surface)) !important; }
+
+.md-editor:not(.md-editor-previewOnly):focus-within {
+    border-color: rgb(var(--v-theme-primary)) !important;
+    outline: 2px solid rgb(var(--v-theme-primary));
+    outline-offset: 1px;
 }
 
 /* Toolbar wrapper — must be overflow:visible so popups/dropdowns can escape */
@@ -33,7 +43,7 @@
 }
 
 .md-editor .md-editor-toolbar {
-    background: rgb(var(--v-theme-background)) !important;
+    background: var(--card-warm) !important;
     border-bottom: 1px dashed rgb(var(--v-theme-line-strong)) !important;
     border-radius: 7px 7px 0 0;
 }
@@ -55,11 +65,12 @@
 /* Dropdown popups (table grid, image menu, etc.) */
 .md-editor .md-editor-dropdown {
     border-radius: 8px !important;
-    box-shadow: 0 4px 12px rgba(42, 36, 30, 0.15) !important;
+    /* Same flat paper panel as every other popover (see "Popovers" in tailwind.css). */
+    box-shadow: var(--shadow-paper-lifted) !important;
     overflow: hidden;
-    background: rgb(var(--v-theme-surface)) !important;
-    border: 1px solid rgb(var(--v-theme-line)) !important;
-    --md-bk-color: rgb(var(--v-theme-surface)) !important;
+    background: rgb(var(--v-theme-card)) !important;
+    border: 1px solid rgb(var(--v-theme-line-strong)) !important;
+    --md-bk-color: rgb(var(--v-theme-card)) !important;
     --md-color: rgb(var(--v-theme-on-surface)) !important;
     --md-bk-hover-color: rgb(var(--v-theme-background)) !important;
     --md-border-color: rgb(var(--v-theme-line)) !important;

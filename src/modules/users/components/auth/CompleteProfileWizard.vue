@@ -86,22 +86,19 @@ onMounted(() => {
                   <v-stepper-window>
                     <v-stepper-window-item :value="1">
                       <CompleteProfileUsernameStep
+                        v-model:username="username"
                         :error-messages="usernameError"
                         :status="usernameStatus"
                         :suggestions="usernameSuggestions"
-                        :username="username"
-                        @update:username="username = $event"
                       />
                     </v-stepper-window-item>
 
                     <v-stepper-window-item :value="2">
                       <Step5Identity
-                        :nickname="nickname"
+                        v-model:nickname="nickname"
+                        v-model:pronouns="pronouns"
                         :nickname-error-messages="nicknameError"
-                        :pronouns="pronouns"
                         :pronouns-error-messages="pronounsError"
-                        @update:nickname="nickname = $event"
-                        @update:pronouns="pronouns = $event"
                       />
                     </v-stepper-window-item>
 

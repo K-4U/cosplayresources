@@ -26,7 +26,7 @@ const emit = defineEmits<{
   'update:modelValue': [string]
 }>()
 
-const {locale} = useI18n()
+const {locale, t} = useI18n()
 const theme = useTheme()
 const isDark = computed(() => theme.global.current.value.dark)
 const editorId = `markdown-editor-${useId().replace(/:/g, '')}`
@@ -128,24 +128,37 @@ watch(editorAriaLabel, () => {
 </script>
 
 <template>
-  <div ref="editorRoot" class="rounded-2xl">
-    <MdEditor
-        :id="editorId"
-        v-model="value"
-        :disabled="disabled"
-        :language="editorLanguage"
-        :no-upload-img="!allowImages || !onImageUpload"
-        :on-upload-img="handleUploadImg"
-        :placeholder="placeholder"
-        :preview="false"
-        :theme="isDark ? 'dark' : 'light'"
-        :toolbars="toolbars"
-        @on-remount="queueAccessibilityFixes"
+  <div>
+    <div ref="editorRoot" class="rounded-2xl">
+      <MdEditor
+          :id="editorId"
+          v-model="value"
+          :disabled="disabled"
+          :language="editorLanguage"
+          :no-upload-img="!allowImages || !onImageUpload"
+          :on-upload-img="handleUploadImg"
+          :placeholder="placeholder"
+          :preview="false"
+          :theme="isDark ? 'dark' : 'light'"
+          :toolbars="toolbars"
+          @on-remount="queueAccessibilityFixes"
+      >
+        <template #defToolbars>
+          <Mark/>
+          <Emoji/>
+        </template>
+      </MdEditor>
+    </div>
+
+    <a
+        v-if="variant === 'full'"
+        class="mt-1.5 inline-flex items-center gap-1 text-xs text-medium-emphasis underline underline-offset-2 hover:text-primary"
+        href="https://www.markdownguide.org/basic-syntax/"
+        rel="noopener noreferrer"
+        target="_blank"
     >
-      <template #defToolbars>
-        <Mark/>
-        <Emoji/>
-      </template>
-    </MdEditor>
+      {{ t('common.markdownHelp') }}
+      <v-icon size="12">mdi:open-in-new</v-icon>
+    </a>
   </div>
 </template>

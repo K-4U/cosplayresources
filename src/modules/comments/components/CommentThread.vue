@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {subject} from '@casl/ability'
-import {computed, inject, ref} from 'vue'
+import {computed, inject, ref, type Ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
@@ -47,6 +47,10 @@ const submitReply = inject<(parentId: string, content: string) => Promise<void>>
 const activeReplyId = inject<ReturnType<typeof ref<string | null>>>('activeReplyId')!
 const activeReplyContent = inject<ReturnType<typeof ref<string>>>('activeReplyContent')!
 const submittingReply = inject<ReturnType<typeof ref<boolean>>>('submittingReply')!
+
+// What the author voted on this tip (tips only; empty elsewhere): +1 worked, -1 didn't work
+const voteByOwner = inject<Ref<Map<string, number>>>('voteByOwner', ref(new Map()))
+const authorVote = computed(() => voteByOwner.value.get(props.comment.owner ?? ''))
 
 // Self-fetching author profile — used for display name and link only
 const {profile: authorProfile} = useProfileCache(() => props.comment.owner)
@@ -200,6 +204,15 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
           >
             {{ t(COMMENT_TYPE_META[comment.commentType].labelKey) }}
           </v-chip>
+          <!-- A plain span, not a v-chip: the global chip style forces a neutral fill that a color can't override. -->
+          <span
+              v-if="authorVote"
+              :class="authorVote > 0 ? 'border-success bg-success text-on-success' : 'border-error bg-error text-on-error'"
+              class="inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] leading-4 font-semibold whitespace-nowrap"
+          >
+            <v-icon size="13">{{ authorVote > 0 ? 'mdi:check-circle' : 'mdi:close-circle' }}</v-icon>
+            {{ authorVote > 0 ? t('tips.workedForMe') : t('tips.didNotWork') }}
+          </span>
         </template>
         <span class="text-xs text-medium-emphasis" style="margin-left: auto; white-space: nowrap">
           <RelativeDate :date="comment.createdAt"/>

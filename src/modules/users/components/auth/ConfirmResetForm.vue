@@ -5,11 +5,7 @@ import Step3Verify from '@/modules/users/components/signup/Step3Verify.vue'
 import Step4Password from '@/modules/users/components/signup/Step4Password.vue'
 
 const props = defineProps<{
-  confirmEmail: string
-  verificationCode: string
-  newPassword: string
-  confirmNewPassword: string
-  canSubmitReset: boolean
+  errors: Partial<Record<'confirmEmail' | 'verificationCode' | 'password' | 'confirmPassword', string>>
   confirmLoading: boolean
   confirmError: string
   resendCooldown: number
@@ -17,11 +13,12 @@ const props = defineProps<{
   resendLoading: boolean
 }>()
 
+const confirmEmail = defineModel<string>('confirmEmail', {required: true})
+const verificationCode = defineModel<string>('verificationCode', {required: true})
+const password = defineModel<string>('password', {required: true})
+const confirmPassword = defineModel<string>('confirmPassword', {required: true})
+
 const emit = defineEmits<{
-  'update:confirmEmail': [value: string]
-  'update:verificationCode': [value: string]
-  'update:newPassword': [value: string]
-  'update:confirmNewPassword': [value: string]
   'submit': []
   'resend': []
 }>()
@@ -37,7 +34,7 @@ watch(() => props.confirmError, async (message) => {
 })
 
 onMounted(() => {
-  if (!props.confirmEmail.trim()) emailField.value?.focus?.()
+  if (!confirmEmail.value.trim()) emailField.value?.focus?.()
 })
 </script>
 
@@ -52,6 +49,7 @@ onMounted(() => {
       <h3 class="text-base font-bold mb-2">{{ t('auth.forgotPassword.columnB.emailStepTitle') }}</h3>
       <v-text-field
           ref="emailField"
+          :error-messages="errors.confirmEmail"
           :label="t('auth.forgotPassword.columnB.emailLabel')"
           :model-value="confirmEmail"
           autocomplete="username"
@@ -60,29 +58,29 @@ onMounted(() => {
           rounded="xl"
           type="email"
           variant="outlined"
-          @update:model-value="emit('update:confirmEmail', String($event ?? ''))"
+          @update:model-value="confirmEmail = String($event ?? '')"
       />
 
       <h3 class="text-base font-bold mb-2">{{ t('auth.forgotPassword.columnB.codeStepTitle') }}</h3>
       <Step3Verify
+          v-model:verification-code="verificationCode"
           :email="confirmEmail"
+          :error-message="errors.verificationCode"
           :is-resend-enabled="isResendEnabled"
           :resend-cooldown="resendCooldown"
           :resend-loading="resendLoading"
-          :verification-code="verificationCode"
           class="mb-6"
           hide-header
           @resend="emit('resend')"
-          @update:verificationCode="emit('update:verificationCode', $event)"
       />
 
       <h3 class="text-base font-bold mb-2">{{ t('auth.forgotPassword.columnB.passwordStepTitle') }}</h3>
       <Step4Password
-          :confirm-password="confirmNewPassword"
-          :password="newPassword"
+          v-model:confirm-password="confirmPassword"
+          v-model:password="password"
+          :confirm-password-error-messages="errors.confirmPassword"
+          :password-error-messages="errors.password"
           hide-header
-          @update:confirmPassword="emit('update:confirmNewPassword', $event)"
-          @update:password="emit('update:newPassword', $event)"
       />
 
       <div
@@ -98,7 +96,6 @@ onMounted(() => {
       </div>
 
       <v-btn
-          :disabled="!canSubmitReset"
           :loading="confirmLoading"
           block
           class="mt-6"

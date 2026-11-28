@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, useSlots, useTemplateRef} from 'vue'
+import {computed, nextTick, useId, useSlots, useTemplateRef} from 'vue'
 import {useDisplay} from 'vuetify'
 import FilterFacetList from '@/components/filters/FilterFacetList.vue'
 import ResourceItemsGrid from '@/components/filters/ResourceItemsGrid.vue'
@@ -81,8 +81,11 @@ const emit = defineEmits<{
 }>()
 
 const slots = useSlots()
-const {mdAndUp} = useDisplay()
-const {isOpen: mobileFilterOpen, toggle: toggleMobileFilter} = useFilterDrawerDisclosure()
+// Below `lg` (so on tablets too) the filter panel is toggled open and closed; from `lg` it is a docked sidebar.
+const {mdAndUp, lgAndUp} = useDisplay()
+const {isOpen: mobileFilterOpen, toggle: toggleMobileFilter, close: closeMobileFilter} = useFilterDrawerDisclosure()
+const filterPanelId = useId()
+const filterToggle = useTemplateRef<{ $el: HTMLElement }>('filterToggle')
 const resultsAnchor = useTemplateRef<HTMLElement>('resultsAnchor')
 
 const viewModeModel = computed({
@@ -96,6 +99,13 @@ const scrollNoticeActive = computed(() => props.scrollNoticeEnabled && props.has
 const hasToolbar = computed(() => Boolean(slots['toolbar-extra']) || mdAndUp.value)
 const hasBeforeResults = computed(() => Boolean(slots['before-results']))
 const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
+
+/** Escape inside the panel folds it and hands focus back to the toggle. */
+async function closeFilterPanel() {
+  closeMobileFilter()
+  await nextTick()
+  filterToggle.value?.$el.focus()
+}
 </script>
 
 <template>
@@ -112,8 +122,10 @@ const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
   </header>
 
   <v-btn
-      class="md:hidden mb-4"
+      ref="filterToggle"
+      :aria-controls="filterPanelId"
       :aria-expanded="mobileFilterOpen"
+      class="lg:hidden mb-4"
       prepend-icon="mdi:filter-variant"
       @click="toggleMobileFilter"
   >
@@ -121,11 +133,13 @@ const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
     <span v-if="filterMobileActiveLabel">&nbsp;({{ filterMobileActiveLabel }})</span>
   </v-btn>
 
-  <div class="grid grid-cols-[1fr] md:grid-cols-[18rem_minmax(0,1fr)] gap-8 items-start">
+  <div class="grid grid-cols-[1fr] lg:grid-cols-[18rem_minmax(0,1fr)] gap-8 items-start">
     <aside
-        v-show="mobileFilterOpen || mdAndUp"
+        v-show="mobileFilterOpen || lgAndUp"
+        :id="filterPanelId"
         :aria-label="filterAriaLabel"
         class="paper p-4"
+        @keydown.esc="closeFilterPanel"
     >
       <div class="flex items-center justify-between gap-2 pb-3">
         <h2 class="m-0 flex items-center gap-2 text-lg font-heading font-bold">

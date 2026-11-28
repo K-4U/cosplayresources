@@ -80,31 +80,42 @@ watch(() => props.tipId, loadVotes)
 </script>
 
 <template>
-  <div class="flex flex-wrap gap-3">
-    <v-btn
-        :disabled="!user || submitting"
-        :loading="loading || (submitting && myVote?.value === 1)"
-        class="grow"
-        color="success"
-        @click="vote(1)"
-    >
-      <template #prepend>
-        <v-icon>mdi:check-circle-outline</v-icon>
-      </template>
-      {{ t('tips.workedForMe') }} ({{ workedCount }})
-    </v-btn>
+  <div>
+    <div class="flex flex-wrap gap-3">
+      <v-btn
+          :disabled="!user || submitting"
+          :loading="loading || (submitting && myVote?.value === 1)"
+          class="grow"
+          color="success"
+          @click="vote(1)"
+      >
+        <template #prepend>
+          <v-icon>mdi:check-circle-outline</v-icon>
+        </template>
+        {{ t('tips.workedForMe') }} ({{ workedCount }})
+      </v-btn>
 
-    <v-btn
-        :disabled="!user || submitting"
-        :loading="loading || (submitting && myVote?.value === -1)"
-        class="grow"
-        color="error"
-        @click="vote(-1)"
+      <v-btn
+          :disabled="!user || submitting"
+          :loading="loading || (submitting && myVote?.value === -1)"
+          class="grow"
+          color="error"
+          @click="vote(-1)"
+      >
+        <template #prepend>
+          <v-icon>mdi:close-circle-outline</v-icon>
+        </template>
+        {{ t('tips.didNotWork') }} ({{ didntWorkCount }})
+      </v-btn>
+    </div>
+
+    <router-link
+        v-if="!user"
+        class="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary no-underline hover:underline"
+        to="/login"
     >
-      <template #prepend>
-        <v-icon>mdi:close-circle-outline</v-icon>
-      </template>
-      {{ t('tips.didNotWork') }} ({{ didntWorkCount }})
-    </v-btn>
+      <v-icon size="14">mdi:lock-outline</v-icon>
+      {{ t('tips.signInToVote') }}
+    </router-link>
   </div>
 </template>

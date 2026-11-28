@@ -3,16 +3,12 @@ import {computed, onMounted, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
 
 defineProps<{
-  nickname: string;
-  pronouns: string;
-  nicknameErrorMessages?: string | string[];
-  pronounsErrorMessages?: string | string[];
+  nicknameErrorMessages?: string;
+  pronounsErrorMessages?: string;
 }>();
 
-const emit = defineEmits<{
-  'update:nickname': [value: string];
-  'update:pronouns': [value: string];
-}>();
+const nickname = defineModel<string>('nickname', {required: true});
+const pronouns = defineModel<string>('pronouns', {required: true});
 
 const {t, tm} = useI18n();
 const pronounOptions = computed(() => tm('profile.pronounOptions') as string[]);
@@ -37,7 +33,7 @@ onMounted(() => fieldRef.value?.focus());
         prepend-inner-icon="mdi:account-edit-outline"
         rounded="xl"
         variant="outlined"
-        @update:model-value="emit('update:nickname', String($event ?? ''))"
+        @update:model-value="nickname = String($event ?? '')"
     />
 
     <v-select
@@ -48,7 +44,7 @@ onMounted(() => fieldRef.value?.focus());
         prepend-inner-icon="mdi:account-heart-outline"
         rounded="xl"
         variant="outlined"
-        @update:model-value="emit('update:pronouns', String($event ?? ''))"
+        @update:model-value="pronouns = String($event ?? '')"
     />
   </div>
 </template>

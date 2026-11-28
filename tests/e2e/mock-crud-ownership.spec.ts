@@ -35,7 +35,7 @@ test.describe('mock-mode CRUD and ownership behavior', () => {
     await page.getByRole('textbox', {name: 'What problem are you solving?'}).fill('Seal foam edges cleanly')
     await page.getByRole('combobox', {name: 'Tags'}).click()
     await page.getByRole('option', {name: 'Painting'}).click()
-    await page.locator('.v-rating button').nth(2).click()
+    await page.locator('.v-chip', {hasText: 'Intermediate'}).click()
     await page.getByRole('textbox', {name: 'Content'}).fill('Use heat sealing first, then a thin filler pass.')
     await page.getByRole('button', {name: 'Publish'}).click()
 
