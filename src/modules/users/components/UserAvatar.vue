@@ -79,11 +79,11 @@ const badgeIcon = computed(() => {
   >
     <v-avatar :color="color" :size="size ?? 40">
       <v-img v-if="resolvedSrc" :alt="imageAlt" :src="resolvedSrc" cover/>
-      <span v-else class="font-weight-bold text-white" style="font-size: 0.8em;">{{ initials }}</span>
+      <span v-else class="font-bold text-white" style="font-size: 0.8em;">{{ initials }}</span>
     </v-avatar>
   </v-badge>
   <v-avatar v-else :color="color" :size="size ?? 40">
     <v-img v-if="resolvedSrc" :alt="imageAlt" :src="resolvedSrc" cover/>
-    <span v-else class="font-weight-bold text-white" style="font-size: 0.8em;">{{ initials }}</span>
+    <span v-else class="font-bold text-white" style="font-size: 0.8em;">{{ initials }}</span>
   </v-avatar>
 </template>

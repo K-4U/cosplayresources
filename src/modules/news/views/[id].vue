@@ -13,11 +13,10 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
-import {useAuth} from '@/modules/users/composables/useAuth'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {captureHandledError} from '@/plugins/sentry'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
-import ProfileInfoCard from '@/modules/users/components/ProfileInfoCard.vue'
+import ContributorCard from '@/modules/users/components/ContributorCard.vue'
 import {useToastStore} from '@/stores/toast'
 
 const {t} = useI18n()
@@ -27,7 +26,6 @@ const audit = useAuditLog()
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
-const {user} = useAuth()
 const newsId = (route.params as { id: string }).id
 
 const newsItem = ref<Schema['NewsItem']['type'] | null>(null)
@@ -95,17 +93,16 @@ onMounted(fetchData)
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
+    <div v-if="loading" class="flex items-center justify-center" style="min-height: 240px;">
       <v-progress-circular :size="64" color="primary" indeterminate/>
     </div>
 
     <template v-else-if="newsItem">
-      <div class="d-flex align-center ga-2 mb-4">
+      <div class="flex items-center gap-2 mb-4">
         <v-btn
 
             prepend-icon="mdi:arrow-left"
             to="/news"
-            variant="tonal"
         >
           {{ t('news.backToNews') }}
         </v-btn>
@@ -114,14 +111,14 @@ onMounted(fetchData)
       <v-row class="mb-6">
         <!-- Article card: title + date + content -->
         <v-col cols="12" md="9">
-          <v-card class="tactile-card h-100" elevation="0">
+          <v-card class="h-full">
             <v-card-item class="px-6 pt-4 pb-0">
-              <v-card-title class="text-headline-medium font-weight-black text-break px-0 py-0 text-wrap">{{
+              <v-card-title class="text-[28px] leading-9 font-heading font-black break-words px-0 py-0 text-wrap">{{
                   newsItem.title
                 }}
               </v-card-title>
               <v-card-subtitle class="px-0 py-0 mt-1 opacity-100">
-                <div class="d-flex align-center ga-1">
+                <div class="flex items-center gap-1">
                   <v-icon size="13">mdi:calendar-outline</v-icon>
                   <span>{{ formatDate(newsItem.createdAt) }}</span>
                 </div>
@@ -129,25 +126,25 @@ onMounted(fetchData)
               <template v-if="can('delete', newsSubject(newsItem))" #append>
                 <ConfirmDialog :message="t('news.deleteConfirm')" @confirm="deleteNewsItem">
                   <template #activator="{props: dialogProps}">
-                    <v-btn color="error" icon="mdi:delete" size="small" v-bind="dialogProps" variant="text"/>
+                    <v-btn variant="text" color="error" icon="mdi:delete" size="small" v-bind="dialogProps"/>
                   </template>
                 </ConfirmDialog>
               </template>
             </v-card-item>
             <v-card-text class="px-6 pt-4 pb-8">
-              <div v-if="newsItem.summary" class="text-title-medium text-medium-emphasis mb-6">
+              <div v-if="newsItem.summary" class="text-base text-medium-emphasis mb-6">
                 {{ newsItem.summary }}
               </div>
-              <MarkdownRenderer :content="newsItem.content ?? ''" class="text-body-large"/>
+              <MarkdownRenderer :content="newsItem.content ?? ''" class="text-base"/>
             </v-card-text>
           </v-card>
         </v-col>
 
         <!-- Author sidebar (right) -->
         <v-col cols="12" md="3">
-          <ProfileInfoCard v-if="authorProfile" :profile="authorProfile"/>
-          <v-card v-else class="tactile-card" elevation="0">
-            <v-card-text class="pa-6 d-flex flex-column align-center ga-3">
+          <ContributorCard v-if="authorProfile" :profile="authorProfile"/>
+          <v-card v-else class="">
+            <v-card-text class="p-6 flex flex-col items-center gap-3">
               <v-skeleton-loader height="96" type="avatar" width="96"/>
               <v-skeleton-loader type="text" width="120"/>
               <v-skeleton-loader type="text" width="80"/>

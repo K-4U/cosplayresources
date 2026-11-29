@@ -85,14 +85,13 @@ onMounted(loadFavourite)
 
 <template>
   <!-- Compact: icon-only, for embedding in card headers -->
-  <v-btn
+  <v-btn variant="text"
       v-if="props.compact"
       :aria-label="isFavourited ? t('tips.unfavourite') : t('tips.favourite')"
       :aria-pressed="isFavourited"
       :color="isFavourited ? 'error' : undefined"
       :disabled="!user"
       :loading="loading || submitting"
-      :variant="isFavourited ? 'flat' : 'text'"
       icon
       size="small"
       @click="toggleFavourite"
@@ -106,8 +105,7 @@ onMounted(loadFavourite)
       :color="isFavourited ? 'error' : undefined"
       :disabled="!user"
       :loading="loading || submitting"
-      :variant="isFavourited ? 'flat' : 'tonal'"
-      class="flex-grow-1"
+      class="grow"
       @click="toggleFavourite"
   >
     <template #prepend>

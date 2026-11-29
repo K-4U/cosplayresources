@@ -67,12 +67,12 @@ onBeforeUnmount(() => {
   <div>
     <div class="mb-6 text-center">
       <v-icon class="mb-4" color="primary" icon="mdi:camera-account" size="56"/>
-      <div class="text-headline-small font-weight-bold">{{ t('auth.signup.step6Title') }}</div>
-      <div class="text-body-medium text-medium-emphasis mt-1">{{ t('auth.signup.step6Subtitle') }}</div>
+      <div class="text-2xl font-heading font-bold">{{ t('auth.signup.step6Title') }}</div>
+      <div class="text-sm text-medium-emphasis mt-1">{{ t('auth.signup.step6Subtitle') }}</div>
     </div>
 
     <div class="text-center mb-6">
-      <div class="d-inline-block tactile-card pa-1" style="border-radius: 50% !important;">
+      <div class="inline-block relative paper p-1" style="border-radius: 50% !important;">
         <v-avatar size="120">
           <v-img :alt="t('auth.signupWizard.avatarPreview')" :src="previewSrc" cover/>
         </v-avatar>
@@ -82,7 +82,7 @@ onBeforeUnmount(() => {
     <input
         ref="fileInputRef"
         accept="image/*"
-        class="d-none"
+        class="hidden"
         type="file"
         @change="onAvatarFileChange"
     >
@@ -93,7 +93,6 @@ onBeforeUnmount(() => {
         class="mb-3"
         color="primary"
         prepend-icon="mdi:upload"
-        variant="tonal"
         @click="fileInputRef?.click()"
     >
       {{ customAvatarFile ? t('auth.signup.avatarChange') : t('auth.signup.avatarUpload') }}
@@ -104,17 +103,16 @@ onBeforeUnmount(() => {
         block
         class="mb-3"
         prepend-icon="mdi:account-reactivate"
-        variant="text"
         @click="emit('update:customAvatarFile', null)"
     >
       {{ t('auth.signup.avatarUseProvider') }}
     </v-btn>
 
-    <p v-if="usingProviderAvatar" aria-live="polite" class="text-body-medium text-center mb-2">
+    <p v-if="usingProviderAvatar" aria-live="polite" class="text-sm text-center mb-2">
       {{ t('auth.signup.avatarFromProvider') }}
     </p>
 
-    <p class="text-body-small text-center text-medium-emphasis">
+    <p class="text-xs text-center text-medium-emphasis">
       {{ t('auth.signup.avatarHint') }}
     </p>
   </div>

@@ -1,0 +1,233 @@
+/* md-editor-v3 theming. This is third-party widget CSS (its own variables and selectors), so it can't be
+   Tailwind classes. Colors come straight from the Vuetify theme, so light/dark flips on its own. */
+@reference "./tailwind.css";
+
+/* Light mode — editor only, not MdPreview */
+.md-editor:not(.md-editor-previewOnly) {
+    --md-bk-color: var(--field-bg) !important;
+    --md-bk-color-outstand: rgb(var(--v-theme-background)) !important;
+    --md-bk-hover-color: rgb(var(--v-theme-background)) !important;
+    --md-border-color: rgb(var(--v-theme-line)) !important;
+    --md-border-hover-color: rgb(var(--v-theme-line-strong)) !important;
+    --md-border-active-color: rgb(var(--v-theme-primary)) !important;
+    --md-color: rgb(var(--v-theme-on-surface)) !important;
+    --md-hover-color: rgb(var(--v-theme-on-surface)) !important;
+    /* The same box as the app's other inputs (see "Form fields" in tailwind.css). */
+    border: 1px solid var(--field-border) !important;
+    border-radius: 8px !important;
+    overflow: visible !important; /* must be visible so popovers/dialogs can escape */
+    background: var(--field-bg) !important;
+    box-shadow: none !important;
+    transition: border-color 150ms;
+}
+
+.md-editor:not(.md-editor-previewOnly):hover { border-color: rgb(var(--v-theme-on-surface)) !important; }
+
+.md-editor:not(.md-editor-previewOnly):focus-within {
+    border-color: rgb(var(--v-theme-primary)) !important;
+    outline: 2px solid rgb(var(--v-theme-primary));
+    outline-offset: 1px;
+}
+
+/* Toolbar wrapper — must be overflow:visible so popups/dropdowns can escape */
+.md-editor:not(.md-editor-previewOnly) .md-editor-toolbar-wrapper {
+    overflow: visible;
+    position: relative;
+    z-index: 10;
+}
+
+/* Clip bottom corners on content area (7px = 8px frame minus its 1px border) */
+.md-editor:not(.md-editor-previewOnly) .md-editor-content {
+    border-radius: 0 0 7px 7px;
+    overflow: hidden;
+}
+
+.md-editor .md-editor-toolbar {
+    background: var(--card-warm) !important;
+    border-bottom: 1px dashed rgb(var(--v-theme-line-strong)) !important;
+    border-radius: 7px 7px 0 0;
+}
+
+.md-editor .md-editor-toolbar-wrapper {
+    background: transparent !important;
+}
+
+.md-editor .md-editor-input-wrapper,
+.md-editor .md-editor-preview-wrapper {
+    background: transparent !important;
+}
+
+.md-editor .md-editor-input {
+    background: transparent !important;
+    caret-color: currentColor;
+}
+
+/* Dropdown popups (table grid, image menu, etc.) */
+.md-editor .md-editor-dropdown {
+    border-radius: 8px !important;
+    /* Same flat paper panel as every other popover (see "Popovers" in tailwind.css). */
+    box-shadow: var(--shadow-paper-lifted) !important;
+    overflow: hidden;
+    background: rgb(var(--v-theme-card)) !important;
+    border: 1px solid rgb(var(--v-theme-line-strong)) !important;
+    --md-bk-color: rgb(var(--v-theme-card)) !important;
+    --md-color: rgb(var(--v-theme-on-surface)) !important;
+    --md-bk-hover-color: rgb(var(--v-theme-background)) !important;
+    --md-border-color: rgb(var(--v-theme-line)) !important;
+    color: rgb(var(--v-theme-on-surface)) !important;
+}
+
+.md-editor:not(.md-editor-dark) .md-editor-table-shape-col-default {
+    background-color: rgba(42, 36, 30, 0.12) !important;
+}
+
+.md-editor:not(.md-editor-dark) .md-editor-table-shape-col-include {
+    background-color: rgb(var(--v-theme-primary)) !important;
+}
+
+.md-editor .md-editor-toolbar-item {
+    border-radius: 6px !important;
+    transition: background 0.15s ease !important;
+}
+
+.md-editor .md-editor-toolbar-item:hover {
+    background: rgb(var(--v-theme-background)) !important;
+}
+
+.md-editor .md-editor-resize-operate {
+    background: rgb(var(--v-theme-line)) !important;
+}
+
+.md-editor .md-editor-preview {
+    background: transparent !important;
+}
+
+/* MdPreview standalone (MarkdownRenderer) — fully transparent, no box */
+.md-editor-previewOnly {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    color: inherit !important;
+    --md-color: currentColor !important;
+    --md-bk-color: transparent !important;
+}
+
+.md-editor-previewOnly .md-editor-preview-wrapper,
+.md-editor-previewOnly .md-editor-preview {
+    background: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: inherit !important;
+}
+
+.md-editor-previewOnly .md-editor-preview *:not(code):not(pre):not(mark):not(a) {
+    color: inherit !important;
+}
+
+.md-editor-preview-wrapper {
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+/* <mark> highlighting from ==text== syntax */
+.md-editor-preview mark {
+    background: rgba(181, 80, 47, 0.25);
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 2px;
+}
+
+
+/* Admonitions (`!!! info "Title"`, also note, abstract, tip, success, question, warning, failure, danger, bug,
+   example, quote): md-editor-v3 colors the box per type but ships no icons. Each icon is an `icon-[mdi--...]`
+   utility (Material Design Icons, built into the CSS), so it follows the type's theme color and light/dark. */
+.md-editor-admonition-title::before {
+    content: '';
+    margin-right: 0.4em;
+    font-size: 1.2em; /* the icon utilities are 1em wide and high */
+    vertical-align: -0.15em;
+    color: var(--admonition-icon-color, rgb(var(--v-theme-on-surface)));
+}
+
+.md-editor-admonition-note {
+    --admonition-icon-color: rgb(var(--v-theme-on-surface));
+}
+.md-editor-admonition-note .md-editor-admonition-title::before {
+    @apply icon-[mdi--pencil];
+}
+.md-editor-admonition-abstract {
+    --admonition-icon-color: rgb(var(--v-theme-info));
+}
+.md-editor-admonition-abstract .md-editor-admonition-title::before {
+    @apply icon-[mdi--clipboard-text-outline];
+}
+.md-editor-admonition-info {
+    --admonition-icon-color: rgb(var(--v-theme-info));
+}
+.md-editor-admonition-info .md-editor-admonition-title::before {
+    @apply icon-[mdi--information];
+}
+.md-editor-admonition-tip {
+    --admonition-icon-color: rgb(var(--v-theme-success));
+}
+.md-editor-admonition-tip .md-editor-admonition-title::before {
+    @apply icon-[mdi--lightbulb-on-outline];
+}
+.md-editor-admonition-success {
+    --admonition-icon-color: rgb(var(--v-theme-success));
+}
+.md-editor-admonition-success .md-editor-admonition-title::before {
+    @apply icon-[mdi--check-circle];
+}
+.md-editor-admonition-question {
+    --admonition-icon-color: rgb(var(--v-theme-info));
+}
+.md-editor-admonition-question .md-editor-admonition-title::before {
+    @apply icon-[mdi--help-circle];
+}
+.md-editor-admonition-warning {
+    --admonition-icon-color: rgb(var(--v-theme-warning));
+}
+.md-editor-admonition-warning .md-editor-admonition-title::before {
+    @apply icon-[mdi--alert];
+}
+.md-editor-admonition-failure {
+    --admonition-icon-color: rgb(var(--v-theme-error));
+}
+.md-editor-admonition-failure .md-editor-admonition-title::before {
+    @apply icon-[mdi--close-circle];
+}
+.md-editor-admonition-danger {
+    --admonition-icon-color: rgb(var(--v-theme-error));
+}
+.md-editor-admonition-danger .md-editor-admonition-title::before {
+    @apply icon-[mdi--alert-octagon];
+}
+.md-editor-admonition-bug {
+    --admonition-icon-color: rgb(var(--v-theme-error));
+}
+.md-editor-admonition-bug .md-editor-admonition-title::before {
+    @apply icon-[mdi--bug];
+}
+.md-editor-admonition-example {
+    --admonition-icon-color: rgb(var(--v-theme-secondary));
+}
+.md-editor-admonition-example .md-editor-admonition-title::before {
+    @apply icon-[mdi--format-list-bulleted];
+}
+.md-editor-admonition-quote {
+    --admonition-icon-color: rgb(var(--v-theme-on-surface));
+}
+.md-editor-admonition-quote .md-editor-admonition-title::before {
+    @apply icon-[mdi--format-quote-open];
+}
+
+/* md-editor-v3 breaks lines anywhere (`word-break: break-all`). Break between words instead; a word is only
+   split when it is longer than the whole line. */
+.md-editor .md-editor-preview,
+.md-editor .md-editor-html {
+    word-break: normal;
+    overflow-wrap: break-word;
+}

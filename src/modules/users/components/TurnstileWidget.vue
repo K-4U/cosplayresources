@@ -74,7 +74,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="d-flex justify-center">
+  <div class="flex justify-center">
     <div ref="container"/>
   </div>
 </template>

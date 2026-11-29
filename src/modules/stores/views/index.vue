@@ -6,7 +6,7 @@ import {useI18n} from 'vue-i18n'
 import {useDisplay} from 'vuetify'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import FilterableResourceLayout from '@/components/filters/FilterableResourceLayout.vue'
-import {combineFacetChips, facetConfigsToDefinitions} from '@/composables/filterFacets'
+import {combineFacetChips, facetConfigsToDefinitions, type ActiveFilterChip} from '@/composables/filterFacets'
 import {useData} from '@/composables/useData'
 import {useFilterUrlSync} from '@/composables/useFilterUrlSync'
 import StoreGridItem from '@/modules/stores/components/StoreGridItem.vue'
@@ -14,6 +14,7 @@ import StoreListItem from '@/modules/stores/components/StoreListItem.vue'
 import {useStoreFilters} from '@/modules/stores/composables/useStoreFilters'
 import {useStoreList, type StoreListRecord} from '@/modules/stores/composables/useStoreList'
 import {useStoreTagCategories} from '@/modules/stores/composables/useStoreTagCategories'
+import {storeMatchesSearch} from '@/modules/stores/utils/storeSearch'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useSettingsStore, type StoresSortKey, type ViewMode} from '@/stores/settings'
 import {captureHandledError} from '@/plugins/sentry'
@@ -50,12 +51,18 @@ const {categories: tagCategories} = useStoreTagCategories()
 
 const {
   facets,
+  search,
   clearAll,
   hasActiveFilters,
   activeFilterCount,
   filterPayload,
   urlSyncFields,
-} = useStoreFilters({tagCategories, favouriteIds, showFavouritesFilter: () => !!user.value})
+} = useStoreFilters({
+  tagCategories,
+  favouriteIds,
+  showFavouritesFilter: () => !!user.value,
+  currentUserId: () => user.value?.userId,
+})
 
 useFilterUrlSync(urlSyncFields)
 
@@ -66,6 +73,7 @@ const {
   hasLoadedOnce,
   listKey,
   loadMore,
+  loadAll,
 } = useStoreList(filterPayload)
 
 const sortOptions = computed(() => [
@@ -76,7 +84,21 @@ const sortOptions = computed(() => [
   {title: t('stores.sortVotesAsc'), value: 'votes-asc'},
 ])
 
-const activeFilterChips = computed(() => combineFacetChips(facetConfigsToDefinitions(facets.value)).value)
+const searchQuery = computed(() => search.value.trim())
+const isSearching = computed(() => searchQuery.value.length > 0)
+
+const activeFilterChips = computed<ActiveFilterChip[]>(() => {
+  const chips = combineFacetChips(facetConfigsToDefinitions(facets.value)).value
+
+  if (!isSearching.value) return chips
+
+  return [{
+    key: 'search',
+    label: t('stores.filterSearchChip', {query: searchQuery.value}),
+    icon: 'mdi:magnify',
+    remove: () => { search.value = '' },
+  }, ...chips]
+})
 const tagLookup = computed<StoreTagLookup>(() => {
   const lookup: StoreTagLookup = new Map()
 
@@ -93,15 +115,28 @@ const tagLookup = computed<StoreTagLookup>(() => {
   return lookup
 })
 
-const displayedStores = computed<StoreListRecord[]>(() => sortStores(stores.value))
+const displayedStores = computed<StoreListRecord[]>(() => sortStores(searchedStores()))
 const displayedEmptyTitle = computed(() => hasActiveFilters.value
   ? t('stores.filterNoResults')
   : t('stores.noStores'))
-const resultCountText = computed(() => t('stores.filterShowingCount', {count: stores.value.length}))
-const scrollNoticeText = computed(() => stores.value.length > 0
-    ? t('stores.scrollUpToShowResults', {count: stores.value.length})
+const resultCountText = computed(() => t('stores.filterShowingCount', {count: displayedStores.value.length}))
+const scrollNoticeText = computed(() => displayedStores.value.length > 0
+    ? t('stores.scrollUpToShowResults', {count: displayedStores.value.length})
     : t('stores.scrollUpNoResults'))
 const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('stores.filterMobileActive', {count: activeFilterCount.value}) : null)
+
+/** Search is matched in the browser (DynamoDB `contains` is case-sensitive), so it needs every store loaded. */
+function searchedStores() {
+  if (!isSearching.value) return stores.value
+
+  return stores.value.filter(store => storeMatchesSearch(store, searchQuery.value, tagNamesOf(store)))
+}
+
+function tagNamesOf(store: StoreListRecord): string[] {
+  return (store.tagIds ?? [])
+    .map(tagId => (tagId ? tagLookup.value.get(tagId)?.name : undefined))
+    .filter((name): name is string => !!name)
+}
 
 function sortStores(items: StoreListRecord[]) {
   const sorted = [...items]
@@ -179,6 +214,12 @@ function updateViewMode(mode: ViewMode) {
 
 watch(() => user.value?.userId, () => void loadFavouriteIds())
 
+// While a search is active (or the list was reset by a filter change), pull in every remaining page so
+// the in-browser search can see all stores.
+watch([isSearching, listKey], ([searching]) => {
+  if (searching) void loadAll(() => isSearching.value)
+}, {immediate: true})
+
 onMounted(() => {
   void loadVotes()
   void loadCommentCounts()
@@ -195,6 +236,7 @@ onMounted(() => {
       :active-filters-aria-label="ACTIVE_FILTERS_ARIA_LABEL"
       :active-filters-heading="t('stores.filterActiveHeading')"
       :clear-all-label="t('stores.filterClearAll')"
+      :clear-label="t('stores.filterClear')"
       :empty-state-icon="EMPTY_STATE_ICON"
       :empty-state-title="displayedEmptyTitle"
       :error-message="t('stores.loadFailed')"
@@ -215,22 +257,27 @@ onMounted(() => {
       :result-count-text="resultCountText"
       :results-aria-label="RESULTS_ARIA_LABEL"
       :scroll-notice-text="scrollNoticeText"
+      :search-label="t('stores.searchLabel')"
+      :search-placeholder="t('stores.searchPlaceholder')"
+      :search-query="search"
+      :subtitle="t('stores.subtitle')"
       :title="t('stores.title')"
       :view-mode="settings.storesViewMode"
       @clear-all="clearAll"
+      @update:search-query="search = $event"
       @update:view-mode="updateViewMode"
     >
-      <template #toolbar-extra>
+      <template v-if="user && smAndUp" #header-actions>
         <v-btn
-            v-if="user && smAndUp"
             color="primary"
             prepend-icon="mdi:plus"
             to="/stores/add"
-            variant="elevated"
         >
           {{ t('stores.addStore') }}
         </v-btn>
-        <v-spacer/>
+      </template>
+
+      <template #toolbar-extra>
         <v-select
             v-model="sortBy"
             :aria-label="t('stores.sortBy')"
@@ -268,13 +315,11 @@ onMounted(() => {
       v-if="user && !smAndUp"
       :aria-label="t('stores.addStore')"
       color="primary"
-      elevation="4"
       icon="mdi:plus"
       location="bottom end"
       position="fixed"
       style="margin: 1.5rem"
       to="/stores/add"
-      variant="elevated"
     />
   </v-container>
 </template>

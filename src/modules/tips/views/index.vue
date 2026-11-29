@@ -6,7 +6,7 @@ import {useI18n} from 'vue-i18n'
 import {useDisplay} from 'vuetify'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import FilterableResourceLayout from '@/components/filters/FilterableResourceLayout.vue'
-import {combineFacetChips, facetConfigsToDefinitions} from '@/composables/filterFacets'
+import {combineFacetChips, facetConfigsToDefinitions, type ActiveFilterChip} from '@/composables/filterFacets'
 import {useData} from '@/composables/useData'
 import {useFilterUrlSync} from '@/composables/useFilterUrlSync'
 import {useSettingsStore, type TipsSortKey, type ViewMode} from '@/stores/settings'
@@ -15,6 +15,8 @@ import TipListItem from '@/modules/tips/components/TipListItem.vue'
 import {useTipFilters} from '@/modules/tips/composables/useTipFilters'
 import {useTipList, type TipListRecord} from '@/modules/tips/composables/useTipList'
 import {useTipTagCategories} from '@/modules/tips/composables/useTipTagCategories'
+import {tipMatchesSearch} from '@/modules/tips/utils/tipSearch'
+import type {TipTagLookup} from '@/modules/tips/utils/tipTags'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {captureHandledError} from '@/plugins/sentry'
 
@@ -57,6 +59,7 @@ const {categories: tagCategories} = useTipTagCategories()
 const {
   isViewingMine,
   facets,
+  search,
   clearAll,
   hasActiveFilters,
   activeFilterCount,
@@ -78,6 +81,7 @@ const {
   hasLoadedOnce,
   listKey,
   loadMore,
+  loadAll,
 } = useTipList(filterPayload, {restrictToPublished: () => !isViewingMine.value})
 
 const sortOptions = computed(() => [
@@ -88,21 +92,64 @@ const sortOptions = computed(() => [
   {title: t('tips.sortVotesAsc'), value: 'votes-asc'},
 ])
 
-const activeFilterChips = computed(() => combineFacetChips(facetConfigsToDefinitions(facets.value)).value)
-const displayedTips = computed<TipListRecord[]>(() => sortTips(tips.value))
+const tagLookup = computed<TipTagLookup>(() => {
+  const lookup: TipTagLookup = new Map()
+
+  for (const category of tagCategories.value) {
+    for (const tag of category.tags) {
+      if (!tag.id) continue
+      lookup.set(tag.id, {
+        name: tag.name ?? tag.id,
+        color: tag.color ?? undefined,
+      })
+    }
+  }
+
+  return lookup
+})
+
+const searchQuery = computed(() => search.value.trim())
+const isSearching = computed(() => searchQuery.value.length > 0)
+
+const activeFilterChips = computed<ActiveFilterChip[]>(() => {
+  const chips = combineFacetChips(facetConfigsToDefinitions(facets.value)).value
+
+  if (!isSearching.value) return chips
+
+  return [{
+    key: 'search',
+    label: t('tips.filterSearchChip', {query: searchQuery.value}),
+    icon: 'mdi:magnify',
+    remove: () => { search.value = '' },
+  }, ...chips]
+})
+const displayedTips = computed<TipListRecord[]>(() => sortTips(searchedTips()))
 
 const displayedEmptyTitle = computed(() => hasActiveFilters.value
     ? t('tips.filterNoResults')
     : t('tips.noTips'))
-const resultCountText = computed(() => t('tips.filterShowingCount', {count: tips.value.length}))
-const scrollNoticeText = computed(() => tips.value.length > 0
-    ? t('tips.scrollUpToShowResults', {count: tips.value.length})
+const resultCountText = computed(() => t('tips.filterShowingCount', {count: displayedTips.value.length}))
+const scrollNoticeText = computed(() => displayedTips.value.length > 0
+    ? t('tips.scrollUpToShowResults', {count: displayedTips.value.length})
     : t('tips.scrollUpNoResults'))
 const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('tips.filterMobileActive', {count: activeFilterCount.value}) : null)
 const tipsTitleParts = computed(() => {
   const [title, titleAccent] = t('tips.title').split(' & ')
   return {title, titleAccent}
 })
+
+/** Search is matched in the browser (DynamoDB `contains` is case-sensitive), so it needs every tip loaded. */
+function searchedTips() {
+  if (!isSearching.value) return tips.value
+
+  return tips.value.filter(tip => tipMatchesSearch(tip, searchQuery.value, tagNamesOf(tip)))
+}
+
+function tagNamesOf(tip: TipListRecord): string[] {
+  return (tip.tagIds ?? [])
+    .map(tagId => (tagId ? tagLookup.value.get(tagId)?.name : undefined))
+    .filter((name): name is string => !!name)
+}
 
 function sortTips(items: TipListRecord[]) {
   const sorted = [...items]
@@ -189,6 +236,12 @@ function updateViewMode(mode: ViewMode) {
 
 watch(() => user.value?.userId, () => void loadFavouriteIds())
 
+// While a search is active (or the list was reset by a filter change), pull in every remaining page so
+// the in-browser search can see all tips.
+watch([isSearching, listKey], ([searching]) => {
+  if (searching) void loadAll(() => isSearching.value)
+}, {immediate: true})
+
 onMounted(() => {
   void loadVotes()
   void loadCommentCounts()
@@ -205,6 +258,7 @@ onMounted(() => {
         :active-filters-aria-label="ACTIVE_FILTERS_ARIA_LABEL"
         :active-filters-heading="t('tips.filterActiveHeading')"
         :clear-all-label="t('tips.filterClearAll')"
+        :clear-label="t('tips.filterClear')"
         :empty-state-icon="EMPTY_STATE_ICON"
         :empty-state-title="displayedEmptyTitle"
         :error-message="t('tips.loadFailed')"
@@ -226,23 +280,28 @@ onMounted(() => {
         :result-count-text="resultCountText"
         :results-aria-label="RESULTS_ARIA_LABEL"
         :scroll-notice-text="scrollNoticeText"
+        :search-label="t('tips.searchLabel')"
+        :search-placeholder="t('tips.searchPlaceholder')"
+        :search-query="search"
+        :subtitle="t('tips.subtitle')"
         :title="tipsTitleParts.title"
         :title-accent="tipsTitleParts.titleAccent"
         :view-mode="settings.tipsViewMode"
         @clear-all="clearAll"
+        @update:search-query="search = $event"
         @update:view-mode="updateViewMode"
     >
-      <template #toolbar-extra>
+      <template v-if="user && smAndUp" #header-actions>
         <v-btn
-            v-if="user && smAndUp"
             color="primary"
             prepend-icon="mdi:plus"
             to="/tips/add"
-            variant="elevated"
         >
           {{ t('tips.addTip') }}
         </v-btn>
-        <v-spacer/>
+      </template>
+
+      <template #toolbar-extra>
         <v-select
             v-model="sortBy"
             :aria-label="t('tips.sortBy')"
@@ -260,6 +319,7 @@ onMounted(() => {
             :comment-count="commentCounts[asTip(item).id]"
             :draft="isDraft"
             :is-favourite="isFavourite"
+            :tag-lookup="tagLookup"
             :tip="asTip(item)"
             :vote-count="voteCounts[asTip(item).id]"
         />
@@ -270,6 +330,7 @@ onMounted(() => {
             :comment-count="commentCounts[asTip(item).id]"
             :draft="isDraft"
             :is-favourite="isFavourite"
+            :tag-lookup="tagLookup"
             :tip="asTip(item)"
             :vote-count="voteCounts[asTip(item).id]"
         />
@@ -280,13 +341,11 @@ onMounted(() => {
         v-if="user && !smAndUp"
         :aria-label="t('tips.addTip')"
         color="primary"
-        elevation="4"
         icon="mdi:plus"
         location="bottom end"
         position="fixed"
         style="margin: 1.5rem"
         to="/tips/add"
-        variant="elevated"
     />
   </v-container>
 </template>

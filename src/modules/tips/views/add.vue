@@ -7,7 +7,7 @@ import {useTipEditor} from '@/modules/tips/composables/useTipEditor'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useSettingsStore} from '@/stores/settings'
 import TipEditorCard from '@/modules/tips/components/TipEditorCard.vue'
-import type {WizardData} from '@/modules/tips/components/TipAddWizard.vue'
+import type {WizardData} from '@/modules/tips/composables/useTipWizardForm'
 import TipAddWizard from '@/modules/tips/components/TipAddWizard.vue'
 
 const {t} = useI18n()
@@ -16,9 +16,9 @@ const settings = useSettingsStore()
 
 const {
   title, content, tagIds, skillLevel, timeRequired, budgetImpact,
-  requiredMaterials, safetyWarnings, tipTags, actionLoading, savedTipId,
-  readyForAutoSave, timeRequiredOptions, budgetImpactOptions, canPublish,
-  saveStatus, loadTipTags, handleImageUpload, runSave,
+  requiredMaterials, safetyWarnings, tipTags, published, lastSavedAt, actionLoading, savedTipId,
+  readyForAutoSave, timeRequiredOptions, budgetImpactOptions, errors,
+  saveStatus, loadTipTags, handleImageUpload, saveDraft, publish,
 } = useTipEditor()
 
 // When the autosave creates the tip for the first time, silently update
@@ -85,7 +85,15 @@ onMounted(async () => {
 
 <template>
   <v-container class="py-8">
-    <AppBreadcrumbs :items="breadcrumbs"/>
+    <!-- Breadcrumbs on the left, back button on the right -->
+    <div class="mb-8 flex items-center justify-between gap-3 max-md:justify-start">
+      <AppBreadcrumbs :items="breadcrumbs" class="min-w-0 max-md:hidden" flush/>
+      <v-btn class="shrink-0" prepend-icon="mdi:arrow-left" to="/tips">
+        {{ t('tips.backToTips') }}
+      </v-btn>
+    </div>
+
+    <h1 v-if="showWizard" class="sr-only">{{ t('tips.addTip') }}</h1>
 
     <!-- Wizard layout: wizard left, Gale right (desktop only) -->
     <v-row v-if="showWizard" align="stretch" class="mt-2">
@@ -94,72 +102,64 @@ onMounted(async () => {
             ref="wizardRef"
             :budget-impact-options="budgetImpactOptions"
             :time-required-options="timeRequiredOptions"
-            :tip-tags="tipTags"
+            v-model:tip-tags="tipTags"
             @complete="onWizardComplete"
         />
-        <div class="text-center mt-4">
+        <!-- The summary is the last step: nothing left to skip. -->
+        <div v-if="!wizardRef?.isLastStep" class="mt-4 text-center">
           <v-btn
-              class="text-body-small text-medium-emphasis px-0"
+              append-icon="mdi:arrow-right"
               density="comfortable"
-              variant="text"
               @click="skipWizardExternal"
           >
-            {{ t('tips.wizard.skipWizard') }} →
+            {{ t('tips.wizard.skipWizard') }}
           </v-btn>
+          <p class="mt-2 mb-0 text-sm text-medium-emphasis">{{ t('tips.wizard.skipWizardHint') }}</p>
         </div>
       </v-col>
-      <v-col class="d-none d-lg-flex align-end justify-center pa-0" cols="4">
-        <img :alt="t('common.galeAlt')" class="gale-character" src="/gale.png"/>
+      <v-col class="hidden lg:flex items-end justify-center p-0" cols="4">
+        <img :alt="t('common.galeAlt')" class="max-h-[70vh] w-full object-contain object-bottom" src="/gale.png"/>
       </v-col>
     </v-row>
 
-    <!-- Editor layout: centered single column -->
-    <v-row v-else justify="center">
-      <v-col cols="12" md="8">
-        <TipEditorCard
-            v-model:budget-impact="budgetImpact"
-            v-model:content="content"
-            v-model:required-materials="requiredMaterials"
-            v-model:safety-warnings="safetyWarnings"
-            v-model:skill-level="skillLevel"
-            v-model:tag-ids="tagIds"
-            v-model:time-required="timeRequired"
-            v-model:title="title"
-            :action-loading="actionLoading"
-            :budget-impact-options="budgetImpactOptions"
-            :can-publish="canPublish"
-            :card-title="t('tips.shareTitle')"
-            :on-image-upload="handleImageUpload"
-            :save-status="saveStatus"
-            :time-required-options="timeRequiredOptions"
-            :tip-tags="tipTags"
-        >
-          <template #actions>
-            <v-btn to="/tips" variant="text">
-              {{ t('common.cancel') }}
-            </v-btn>
-            <v-spacer/>
-            <v-btn :loading="actionLoading === 'draft'" variant="outlined"
-                   @click="runSave(false, {draftUrlOnly: true})">
-              {{ t('tips.saveDraft') }}
-            </v-btn>
-            <v-btn :disabled="!canPublish" :loading="actionLoading === 'publish'"
-                   color="primary" @click="runSave(true)">
-              {{ t('tips.publish') }}
-            </v-btn>
-          </template>
-        </TipEditorCard>
-      </v-col>
-    </v-row>
+    <!-- Editor layout: one full-width card -->
+    <template v-else>
+      <TipEditorCard
+          v-model:budget-impact="budgetImpact"
+          v-model:content="content"
+          v-model:required-materials="requiredMaterials"
+          v-model:safety-warnings="safetyWarnings"
+          v-model:skill-level="skillLevel"
+          v-model:tag-ids="tagIds"
+          v-model:time-required="timeRequired"
+          v-model:title="title"
+          :action-loading="actionLoading"
+          :budget-impact-options="budgetImpactOptions"
+          :errors="errors"
+          :card-title="t('tips.shareTitle')"
+          :last-saved-at="lastSavedAt"
+          :published="published"
+          :on-image-upload="handleImageUpload"
+          :save-status="saveStatus"
+          :time-required-options="timeRequiredOptions"
+          v-model:tip-tags="tipTags"
+      >
+        <template #cancel>
+          <v-btn :aria-label="t('common.cancel')" icon="mdi:close" size="default" to="/tips"></v-btn>
+        </template>
+
+        <template #actions>
+          <v-btn :loading="actionLoading === 'draft'" variant="text"
+                 @click="saveDraft({draftUrlOnly: true})">
+            {{ t('tips.saveDraft') }}
+          </v-btn>
+          <v-btn :loading="actionLoading === 'publish'"
+                 color="primary" @click="publish()">
+            {{ t('tips.publish') }}
+          </v-btn>
+        </template>
+      </TipEditorCard>
+    </template>
 
   </v-container>
 </template>
-
-<style scoped>
-.gale-character {
-  width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-  object-position: bottom center;
-}
-</style>

@@ -50,12 +50,6 @@ const visibleStores = computed(() =>
     stores.value.filter(s => showDeleted.value ? true : !s.deletedAt)
 )
 
-const tagById = computed(() =>
-    storeTags.value.reduce<Record<string, Schema['StoreTag']['type']>>((acc, t) => {
-      acc[t.id] = t
-      return acc
-    }, {})
-)
 
 function formatDate(iso: string | null | undefined) {
   if (!iso) return '—'
@@ -116,8 +110,8 @@ onMounted(loadData)
 <template>
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
-    <div class="d-flex align-center gap-3 mb-6 flex-wrap">
-      <h1 class="text-headline-medium">{{ t('admin.allStores.title') }}</h1>
+    <div class="flex items-center gap-3 mb-6 flex-wrap">
+      <h1 class="text-[28px] leading-9 font-heading">{{ t('admin.allStores.title') }}</h1>
       <v-spacer/>
       <v-switch
           v-model="showDeleted"
@@ -129,7 +123,7 @@ onMounted(loadData)
       />
     </div>
 
-    <v-card class="tactile-card" elevation="0">
+    <v-card class="">
       <v-card-text class="pb-0">
         <v-text-field
             v-model="search"
@@ -167,7 +161,7 @@ onMounted(loadData)
         <template #item.name="{item}">
           <a
               :href="`/stores/${item.id}`"
-              class="font-weight-medium text-decoration-none text-high-emphasis"
+              class="font-medium no-underline text-high-emphasis"
               target="_blank"
           >{{ item.name }}</a>
         </template>
@@ -177,7 +171,7 @@ onMounted(loadData)
           <a
               v-if="item.url"
               :href="item.url"
-              class="text-body-small text-medium-emphasis text-decoration-none"
+              class="text-xs text-medium-emphasis no-underline"
               rel="noopener"
               target="_blank"
           >{{ item.url }}</a>
@@ -185,7 +179,7 @@ onMounted(loadData)
 
         <!-- Status column -->
         <template #item.status="{item}">
-          <div v-if="item.deletedAt" class="d-flex gap-1 flex-wrap">
+          <div v-if="item.deletedAt" class="flex gap-1 flex-wrap">
             <v-chip color="error" size="x-small" variant="tonal">
               {{ t('admin.allStores.statusDeleted') }}
             </v-chip>
@@ -194,48 +188,44 @@ onMounted(loadData)
 
         <!-- Created at column -->
         <template #item.createdAt="{item}">
-          <span class="text-body-small text-medium-emphasis">{{ formatDate(item.createdAt) }}</span>
+          <span class="text-xs text-medium-emphasis">{{ formatDate(item.createdAt) }}</span>
         </template>
 
         <!-- Actions column -->
         <template #item.actions="{item}">
-          <div class="d-flex gap-1 justify-end">
-            <v-btn
+          <div class="flex gap-1 justify-end">
+            <v-btn variant="text"
                 :to="`/stores/${item.id}/edit?from=admin`"
                 density="compact"
                 icon="mdi:pencil"
-                variant="text"
             />
             <template v-if="!item.deletedAt">
               <ConfirmDialog :message="t('admin.allStores.softDeleteConfirm')" @confirm="softDelete(item)">
                 <template #activator="{props: dp}">
-                  <v-btn
+                  <v-btn variant="text"
                       color="warning"
                       density="compact"
                       icon="mdi:delete-outline"
                       v-bind="dp"
-                      variant="text"
                   />
                 </template>
               </ConfirmDialog>
             </template>
             <template v-else>
-              <v-btn
+              <v-btn variant="text"
                   :title="t('admin.allStores.restore')"
                   color="success"
                   density="compact"
                   icon="mdi:restore"
-                  variant="text"
                   @click="restore(item)"
               />
               <ConfirmDialog :message="t('admin.allStores.hardDeleteConfirm')" @confirm="hardDelete(item)">
                 <template #activator="{props: dp}">
-                  <v-btn
+                  <v-btn variant="text"
                       color="error"
                       density="compact"
                       icon="mdi:delete-forever"
                       v-bind="dp"
-                      variant="text"
                   />
                 </template>
               </ConfirmDialog>

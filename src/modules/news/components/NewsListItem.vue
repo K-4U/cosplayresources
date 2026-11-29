@@ -32,23 +32,22 @@ function formatDate(value: string) {
 
 <template>
   <v-card
-      class="tactile-card news-list-item"
-      elevation="0"
+      class="cursor-pointer transition-transform duration-150 hover:translate-x-1"
       variant="flat"
       @click="router.push(`/news/${item.id}`)"
   >
-    <v-card-text class="pa-6">
-      <h2 class="text-title-large font-weight-bold mb-2">{{ item.title }}</h2>
+    <v-card-text class="p-6">
+      <h2 class="text-[22px] leading-7 font-heading font-bold mb-2">{{ item.title }}</h2>
 
-      <p v-if="excerpt" class="text-body-medium text-medium-emphasis news-excerpt mb-4">{{ excerpt }}</p>
+      <p v-if="excerpt" class="text-sm text-medium-emphasis line-clamp-3 mb-4">{{ excerpt }}</p>
 
-      <div class="d-flex align-center justify-space-between flex-wrap ga-3">
+      <div class="flex items-center justify-between flex-wrap gap-3">
         <!-- Author + date -->
-        <div class="d-flex align-center ga-2">
+        <div class="flex items-center gap-2">
           <UserAvatar :user-id="item.owner ?? undefined" size="24"/>
-          <span class="text-body-medium font-weight-medium">{{ authorName }}</span>
-          <span class="text-medium-emphasis text-body-small">·</span>
-          <span class="text-body-small text-medium-emphasis">{{ formatDate(item.createdAt) }}</span>
+          <span class="text-sm font-medium">{{ authorName }}</span>
+          <span class="text-medium-emphasis text-xs">·</span>
+          <span class="text-xs text-medium-emphasis">{{ formatDate(item.createdAt) }}</span>
         </div>
 
         <!-- Comment count -->
@@ -62,21 +61,3 @@ function formatDate(value: string) {
     </v-card-text>
   </v-card>
 </template>
-
-<style scoped>
-.news-list-item {
-  cursor: pointer;
-  transition: transform 0.15s ease;
-}
-
-.news-list-item:hover {
-  transform: translateX(4px);
-}
-
-.news-excerpt {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-</style>

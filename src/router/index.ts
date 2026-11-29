@@ -68,7 +68,6 @@ router.beforeEach(async (to) => {
   }
 
   const needsAuth = Boolean(to.meta.requiresAuth || (to.meta.action && to.meta.subject))
-  const needsAuthState = Boolean(to.meta.redirectIfAuthenticated || needsAuth || to.path.startsWith('/admin'))
 
   // Determine authentication state
   let isAuthenticated = false

@@ -6,9 +6,11 @@ const props = defineProps<{
   date: string | null | undefined
   /** Optional label prefix, e.g. "Added", "Updated". Rendered before the relative time. */
   prefix?: string
+  /** Abbreviated units ("3d ago") for tight spots. */
+  short?: boolean
 }>()
 
-const relative = computed(() => formatRelativeDate(props.date))
+const relative = computed(() => formatRelativeDate(props.date, 'en', props.short ? 'narrow' : 'long'))
 const absolute = computed(() => formatAbsoluteDate(props.date))
 const text = computed(() => props.prefix ? `${props.prefix} ${relative.value}` : relative.value)
 </script>
@@ -16,7 +18,7 @@ const text = computed(() => props.prefix ? `${props.prefix} ${relative.value}` :
 <template>
   <v-tooltip v-if="date" :text="absolute" location="top">
     <template #activator="{ props: tooltipProps }">
-      <span v-bind="tooltipProps">{{ text }}</span>
+      <time :datetime="date" v-bind="tooltipProps">{{ text }}</time>
     </template>
   </v-tooltip>
 </template>

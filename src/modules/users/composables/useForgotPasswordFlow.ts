@@ -1,12 +1,27 @@
 import {computed, ref, watch} from 'vue';
 import {captureHandledError} from '@/plugins/sentry';
+import {toTypedSchema} from '@vee-validate/zod';
 import {confirmResetPassword, resetPassword} from 'aws-amplify/auth';
+import {useForm} from 'vee-validate';
 import {useI18n} from 'vue-i18n';
+import {z} from 'zod';
+import {
+    createEmailSchema,
+    createVerificationCodeSchema,
+    passwordFields,
+    validateFields,
+    withMatchingPasswords,
+} from '@/modules/users/constants/authValidation';
+import {validateOnceFlagged} from '@/utils/formValidation';
 import {useResendCooldown} from '@/modules/users/composables/useResendCooldown';
 import {useToastStore} from '@/stores/toast';
 
 type RequestState = 'idle' | 'requested' | 'error';
 type FlowMode = 'choice' | 'request' | 'confirm';
+
+/** "Request" only needs the email; "confirm" needs email, code and new password together. */
+const REQUEST_FIELDS = ['email'] as const;
+const CONFIRM_FIELDS = ['confirmEmail', 'verificationCode', 'password', 'confirmPassword'] as const;
 
 function isUserNotFoundError(error: unknown) {
     return typeof error === 'object'
@@ -44,30 +59,35 @@ export function useForgotPasswordFlow() {
 
     const mode = ref<FlowMode>('choice');
 
-    const email = ref('');
     const requestLoading = ref(false);
     const requestState = ref<RequestState>('idle');
     const requestError = ref('');
 
-    const confirmEmail = ref('');
-    const verificationCode = ref('');
-    const newPassword = ref('');
-    const confirmNewPassword = ref('');
     const confirmLoading = ref(false);
     const confirmError = ref('');
     const resendLoading = ref(false);
+
+    const schema = withMatchingPasswords(z.object({
+        email: createEmailSchema(t),
+        confirmEmail: createEmailSchema(t),
+        verificationCode: createVerificationCodeSchema(t),
+        ...passwordFields(t),
+    }), t);
+
+    const {defineField, errors, validateField, setFieldError, resetField} = useForm<z.infer<typeof schema>>({
+        validationSchema: toTypedSchema(schema),
+        initialValues: {email: '', confirmEmail: '', verificationCode: '', password: '', confirmPassword: ''},
+    });
+    const [email] = defineField('email', validateOnceFlagged);
+    const [confirmEmail] = defineField('confirmEmail', validateOnceFlagged);
+    const [verificationCode] = defineField('verificationCode', validateOnceFlagged);
+    const [password] = defineField('password', validateOnceFlagged);
+    const [confirmPassword] = defineField('confirmPassword', validateOnceFlagged);
 
     const requestSuccessMessage = computed(() => {
         return requestState.value === 'requested'
             ? t('auth.forgotPassword.columnA.successMessage')
             : '';
-    });
-    const passwordsMatch = computed(() => newPassword.value === confirmNewPassword.value);
-    const canSubmitReset = computed(() => {
-        return confirmEmail.value.trim() !== ''
-            && verificationCode.value.length === 6
-            && newPassword.value.length >= 8
-            && passwordsMatch.value;
     });
 
     watch(verificationCode, (value) => {
@@ -90,9 +110,10 @@ export function useForgotPasswordFlow() {
         mode.value = 'choice';
     }
 
-    async function requestReset(nextEmail = email.value) {
-        const normalizedEmail = nextEmail.trim();
-        if (!normalizedEmail) return false;
+    async function requestReset() {
+        if (!await validateFields(validateField, REQUEST_FIELDS)) return false;
+
+        const normalizedEmail = email.value.trim();
 
         requestLoading.value = true;
         requestError.value = '';
@@ -153,8 +174,9 @@ export function useForgotPasswordFlow() {
     }
 
     async function confirmReset() {
+        if (!await validateFields(validateField, CONFIRM_FIELDS)) return false;
+
         const targetEmail = confirmEmail.value.trim();
-        if (!canSubmitReset.value) return false;
 
         confirmLoading.value = true;
         confirmError.value = '';
@@ -163,19 +185,19 @@ export function useForgotPasswordFlow() {
             await confirmResetPassword({
                 username: targetEmail,
                 confirmationCode: verificationCode.value,
-                newPassword: newPassword.value,
+                newPassword: password.value,
             });
             return true;
         } catch (err: any) {
             captureHandledError(err, {context: 'useForgotPasswordFlow.confirmReset'});
             if (isInvalidResetCodeError(err)) {
-                verificationCode.value = '';
-                confirmError.value = t('auth.forgotPassword.columnB.codeInvalid');
+                resetField('verificationCode');
+                setFieldError('verificationCode', t('auth.forgotPassword.columnB.codeInvalid'));
+                toast.error(t('auth.forgotPassword.columnB.codeInvalid'));
             } else {
                 confirmError.value = t('auth.forgotPassword.columnB.errorGeneric');
+                toast.error(confirmError.value);
             }
-
-            toast.error(confirmError.value);
             return false;
         } finally {
             confirmLoading.value = false;
@@ -183,7 +205,7 @@ export function useForgotPasswordFlow() {
     }
 
     // Step3Verify props: verificationCode, email=confirmEmail, resendCooldown, isResendEnabled, resendLoading.
-    // Step4Password props use newPassword + confirmNewPassword.
+    // Step4Password props use password + confirmPassword.
     return {
         mode,
         email,
@@ -193,10 +215,9 @@ export function useForgotPasswordFlow() {
         requestSuccessMessage,
         confirmEmail,
         verificationCode,
-        newPassword,
-        confirmNewPassword,
-        passwordsMatch,
-        canSubmitReset,
+        password,
+        confirmPassword,
+        errors,
         confirmLoading,
         confirmError,
         resendCooldown,

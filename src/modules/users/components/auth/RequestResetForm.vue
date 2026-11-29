@@ -3,15 +3,16 @@ import {nextTick, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 
 const props = defineProps<{
-  email: string
   loading: boolean
   state: 'idle' | 'requested' | 'error'
   errorMessage: string
   successMessage: string
+  emailErrorMessages?: string
 }>()
 
+const email = defineModel<string>('email', {required: true})
+
 const emit = defineEmits<{
-  'update:email': [value: string]
   'submit': []
   'continue-to-confirm': []
 }>()
@@ -35,11 +36,12 @@ defineExpose({focusEmailField})
 
 <template>
   <div>
-    <h2 class="text-headline-small font-weight-bold mb-4">{{ t('auth.forgotPassword.columnA.title') }}</h2>
+    <h2 class="text-2xl font-heading font-bold mb-4">{{ t('auth.forgotPassword.columnA.title') }}</h2>
 
     <v-form @submit.prevent="emit('submit')">
       <v-text-field
           ref="emailField"
+          :error-messages="emailErrorMessages"
           :label="t('auth.forgotPassword.columnA.emailLabel')"
           :model-value="email"
           autocomplete="username"
@@ -48,15 +50,13 @@ defineExpose({focusEmailField})
           rounded="xl"
           type="email"
           variant="outlined"
-          @update:model-value="emit('update:email', String($event ?? ''))"
+          @update:model-value="email = String($event ?? '')"
       />
 
       <v-btn
-          :disabled="!email.trim()"
           :loading="loading"
           block
           color="primary"
-          rounded="pill"
           type="submit"
       >
         {{ t('auth.forgotPassword.columnA.submit') }}
@@ -83,8 +83,6 @@ defineExpose({focusEmailField})
           block
           class="mt-4"
           color="primary"
-          rounded="pill"
-          variant="tonal"
           @click="emit('continue-to-confirm')"
       >
         {{ t('auth.forgotPassword.columnA.continueToConfirm') }}

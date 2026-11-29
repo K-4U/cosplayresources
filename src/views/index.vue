@@ -43,38 +43,19 @@ const guestModules = computed(() =>
 
   <!-- ── GUEST LANDING PAGE ─────────────────────────────────────── -->
   <template v-else>
-    <div class="guest-landing">
+    <div>
       <HomeHero/>
 
       <v-container class="pb-16">
-        <p class="module-grid-label">{{ t('home.modulesKicker') }}</p>
-        <section aria-labelledby="module-grid-title" class="layout-bordered-grid module-grid">
-          <h2 class="visually-hidden" id="module-grid-title">{{ t('home.modulesTitle') }}</h2>
+        <p class="font-heading italic text-on-surface/60 mt-16 mb-2">{{ t('home.modulesKicker') }}</p>
+        <section
+            aria-labelledby="module-grid-title"
+            class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 border-t border-l border-line"
+        >
+          <h2 class="sr-only" id="module-grid-title">{{ t('home.modulesTitle') }}</h2>
           <component :is="m.guestFrontPageComponent" v-for="m in guestModules" :key="m.key"/>
         </section>
       </v-container>
     </div>
   </template>
 </template>
-
-<style scoped>
-.module-grid-label {
-  font-family: var(--font-display);
-  font-style: italic;
-  color: var(--color-ink-muted);
-  margin-top: var(--space-6);
-  margin-bottom: var(--space-2);
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-</style>

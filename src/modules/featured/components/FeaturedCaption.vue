@@ -22,17 +22,27 @@ const eventYear = computed(() => {
 const character = computed(() => props.slide.character?.trim() ?? '')
 const hasTitle = computed(() => !!character.value || !!eventYear.value)
 const postUrl = computed(() => normalizeInstagramPostUrl(props.slide.instagramPostUrl))
+
+// Overlay variant: title on one line, credits on one line; long names ellipsise but the link icons never get clipped.
+// Credits share the line equally, so a long name in one cannot push the other (or its link icons) out of view, and the
+// role label gives way before the link icons do. The `featured-credit*` hooks come from FeaturedCredit.
+const titleClampedClass = 'line-clamp-1'
+const creditsClass = 'flex-wrap'
+const creditsClampedClass =
+    'flex-nowrap overflow-hidden [&_.featured-credit-row]:flex-[1_1_0] [&_.featured-credit]:min-w-0 [&_.featured-credit]:flex-nowrap [&_.featured-credit-name]:min-w-0 [&_.featured-credit-name]:truncate [&_.featured-credit-row_dt]:min-w-0 [&_.featured-credit-row_dt]:flex-[0_1_auto] [&_.featured-credit-row_dt]:truncate [&_.featured-credit-links]:flex-none'
+// Standard bordered icon button, sized like the carousel buttons (44px on touch screens).
+const linkClass = 'size-7! min-w-0! flex-none pointer-coarse:size-11!'
 </script>
 
 <template>
-  <div :class="{'featured-caption--clamped': clamped}" class="featured-caption" data-testid="featured-caption">
-    <div class="featured-caption__text">
-      <p v-if="hasTitle" class="featured-caption__title text-title-small font-weight-bold">
+  <div class="flex items-start justify-between gap-2 bg-surface text-on-surface" data-testid="featured-caption">
+    <div class="min-w-0 flex-auto">
+      <p v-if="hasTitle" :class="clamped ? titleClampedClass : ''" class="m-0 mb-1 text-sm font-bold">
         <span v-if="character">{{ character }}</span>
-        <span v-if="character && eventYear" aria-hidden="true" class="featured-caption__sep">·</span>
-        <span v-if="eventYear" :class="{'featured-caption__event': !!character}">{{ eventYear }}</span>
+        <span v-if="character && eventYear" aria-hidden="true" class="mx-2 text-on-surface/60">·</span>
+        <span v-if="eventYear" :class="character ? 'font-normal text-on-surface/60' : ''">{{ eventYear }}</span>
       </p>
-      <dl class="featured-caption__credits text-body-small">
+      <dl :class="clamped ? creditsClampedClass : creditsClass" class="m-0 flex gap-x-4 gap-y-1 text-xs text-on-surface/60">
         <!-- Each credit renders its own label and drops out entirely when it has neither a name nor a handle. -->
         <FeaturedCredit
             :credit="slide.cosplayer"
@@ -47,129 +57,18 @@ const postUrl = computed(() => normalizeInstagramPostUrl(props.slide.instagramPo
         />
       </dl>
     </div>
-    <a
+    <v-btn
         v-if="postUrl"
         :aria-label="t('featured.links.photoOnInstagram')"
+        :class="linkClass"
         :href="postUrl"
-        class="featured-caption__post"
         data-testid="featured-post-link"
+        icon
         rel="noopener noreferrer"
+        size="x-small"
         target="_blank"
     >
       <v-icon size="20">mdi:instagram</v-icon>
-    </a>
+    </v-btn>
   </div>
 </template>
-
-<style scoped>
-.featured-caption {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-  background: var(--color-surface-raised);
-  color: var(--color-ink);
-}
-
-.featured-caption__text {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.featured-caption__title {
-  margin: 0 0 var(--space-1);
-}
-
-.featured-caption__sep {
-  margin-inline: var(--space-2);
-  color: var(--color-ink-muted);
-}
-
-.featured-caption__event {
-  font-weight: 400;
-  color: var(--color-ink-muted);
-}
-
-.featured-caption__credits {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--space-3);
-  row-gap: var(--space-1);
-  margin: 0;
-  color: var(--color-ink-muted);
-}
-
-.featured-caption__credits :deep(.featured-credit) {
-  color: var(--color-ink);
-}
-
-/* Overlay: title on one line, credits on one line; long names ellipsise but the link icons never get clipped. */
-.featured-caption--clamped .featured-caption__title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-  overflow: hidden;
-}
-
-.featured-caption--clamped .featured-caption__credits {
-  flex-wrap: nowrap;
-  overflow: hidden;
-}
-
-/* Credits share the line equally, so a long name in one cannot push the other (or its link icons) out of view. */
-.featured-caption--clamped .featured-caption__credits :deep(.featured-credit-row) {
-  flex: 1 1 0;
-}
-
-.featured-caption--clamped .featured-caption__credits :deep(.featured-credit) {
-  flex-wrap: nowrap;
-  min-width: 0;
-}
-
-.featured-caption--clamped .featured-caption__credits :deep(.featured-credit__name) {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* The role label gives way before the link icons do. */
-.featured-caption--clamped .featured-caption__credits :deep(.featured-credit-row dt) {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.featured-caption--clamped .featured-caption__credits :deep(.featured-credit__links) {
-  flex: none;
-}
-
-.featured-caption__post {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  min-width: 28px;
-  min-height: 28px;
-  color: var(--color-ink);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-raised);
-  text-decoration: none;
-}
-
-.featured-caption__post:hover {
-  color: var(--color-accent-strong);
-  border-color: var(--color-accent);
-}
-
-@media (pointer: coarse) {
-  .featured-caption__post {
-    min-width: 44px;
-    min-height: 44px;
-  }
-}
-</style>

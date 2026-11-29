@@ -4,9 +4,12 @@ import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import RelativeDate from '@/components/ui/RelativeDate.vue'
 import {wasEdited} from '@/utils/dateFormat'
+import {useTipLabels} from '@/modules/tips/composables/useTipLabels'
+import {tipTagEntries, type TipTagLookup} from '@/modules/tips/utils/tipTags'
 import SkillLevelDisplay from './SkillLevelDisplay.vue'
 
 type Tip = Schema['Tip']['type'] & {
+  tagIds?: string[] | null
   skillLevel?: number | null
   timeRequired?: string | null
   budgetImpact?: string | null
@@ -14,6 +17,7 @@ type Tip = Schema['Tip']['type'] & {
 }
 
 const {t} = useI18n()
+const {timeLabel, budgetLabel} = useTipLabels()
 
 const props = defineProps<{
   tip: Tip
@@ -21,155 +25,83 @@ const props = defineProps<{
   isFavourite?: boolean
   voteCount?: number
   commentCount?: number
+  tagLookup?: TipTagLookup
 }>()
 
 const dateInfo = computed(() => wasEdited(props.tip.createdAt, props.tip.updatedAt)
     ? {prefix: t('common.updated'), date: props.tip.updatedAt}
     : {prefix: t('common.added'), date: props.tip.createdAt})
-
-function timeLabel(v: string) {
-  const map: Record<string, string> = {
-    short: t('tips.timeShort'),
-    medium: t('tips.timeMedium'),
-    long: t('tips.timeLong'),
-  }
-  return map[v] ?? v
-}
-
-function budgetLabel(v: string) {
-  const map: Record<string, string> = {
-    saves_money: t('tips.budgetSavesMoney'),
-    cheap: t('tips.budgetCheap'),
-    average: t('tips.budgetAverage'),
-    investment: t('tips.budgetInvestment'),
-  }
-  return map[v] ?? v
-}
 </script>
 
 <template>
-  <v-card :class="['tactile-card tip-list-item', {'tip-draft': draft, 'tip-favourite': isFavourite}]"
-          :to="`/tips/${tip.id}`"
-          elevation="0" variant="flat">
-    <div class="d-flex align-stretch">
-      <div class="tip-vote-rail flex-shrink-0 d-flex flex-column align-center justify-center ga-2">
-        <div class="d-flex flex-column align-center">
+  <v-card
+    :class="['overflow-hidden transition-transform duration-150 hover:translate-x-1', draft ? 'opacity-80 hover:opacity-100 border-dashed! border-warning/50!' : '', isFavourite ? 'border-error/35!' : '']"
+    :to="`/tips/${tip.id}`"
+    variant="flat"
+  >
+    <div class="flex items-stretch">
+      <div class="flex min-h-[120px] w-16 shrink-0 flex-col items-center justify-center gap-2 rounded-l-[12px] border-r border-[rgb(var(--v-border-color)/0.15)] bg-on-surface/2 py-3">
+        <div class="flex flex-col items-center">
           <v-icon
               :color="(voteCount ?? 0) > 0 ? 'success' : (voteCount ?? 0) < 0 ? 'error' : 'medium-emphasis'"
               size="18"
           >mdi:arrow-up-bold</v-icon>
           <span
               :class="(voteCount ?? 0) > 0 ? 'text-success' : (voteCount ?? 0) < 0 ? 'text-error' : 'text-medium-emphasis'"
-              class="text-title-small font-weight-black"
+              class="text-sm font-black"
           >{{ voteCount ?? 0 }}</span>
         </div>
-        <div class="d-flex flex-column align-center text-medium-emphasis">
+        <div class="flex flex-col items-center text-medium-emphasis">
           <v-icon size="15">mdi:comment-outline</v-icon>
-          <span class="text-body-small">{{ commentCount ?? 0 }}</span>
+          <span class="text-xs">{{ commentCount ?? 0 }}</span>
         </div>
       </div>
 
-      <div class="d-flex align-start pa-5 ga-4 flex-grow-1 min-w-0">
-        <div :class="['tip-icon-circle flex-shrink-0', draft ? 'tip-icon-circle--draft' : '']">
-          <v-icon :color="draft ? 'medium-emphasis' : 'primary'" size="24">
-            {{ draft ? 'mdi:pencil-outline' : 'mdi:lightbulb' }}
-          </v-icon>
-        </div>
-        <div class="flex-grow-1 min-w-0 d-flex flex-column h-100">
-          <div class="d-flex align-center ga-2 mb-1">
-            <span class="text-title-large font-weight-bold">{{ tip.title || $t('tips.draftUntitled') }}</span>
-            <v-chip v-if="draft" color="warning" size="x-small" variant="tonal">{{ $t('tips.draftChip') }}</v-chip>
-            <v-icon v-if="isFavourite" color="error" size="16">mdi:heart</v-icon>
+      <div class="grow min-w-0 p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="font-bold text-base grow">{{ tip.title || t('tips.draftUntitled') }}</span>
+            <v-chip v-if="draft" color="warning" size="x-small" variant="tonal">{{ t('tips.draftChip') }}</v-chip>
+            <v-icon v-if="isFavourite" color="error" size="14">mdi:heart</v-icon>
             <v-spacer/>
-            <span class="text-body-small text-medium-emphasis tip-updated-label">
+            <span class="text-xs text-medium-emphasis whitespace-nowrap">
               <RelativeDate :date="dateInfo.date" :prefix="dateInfo.prefix"/>
             </span>
           </div>
-          <div class="badge-row mb-2" aria-label="Tip metadata" role="list">
-            <div v-if="tip.skillLevel" class="d-flex ga-0" role="listitem">
-              <SkillLevelDisplay :level="tip.skillLevel" compact/>
+          <div class="flex flex-wrap gap-2 text-xs text-medium-emphasis mb-2">
+            <SkillLevelDisplay :level="tip.skillLevel"/>
+            <div v-if="tip.timeRequired" class="flex items-center gap-1">
+              <v-icon size="13">mdi:clock-outline</v-icon>
+              <span>{{ timeLabel(tip.timeRequired) }}</span>
             </div>
-            <v-chip v-if="tip.timeRequired" class="badge-equal" prepend-icon="mdi:clock-outline" role="listitem"
-                    size="x-small" variant="tonal">
-              {{ timeLabel(tip.timeRequired) }}
-            </v-chip>
-            <v-chip v-if="tip.budgetImpact" class="badge-equal" prepend-icon="mdi:currency-usd" role="listitem"
-                    size="x-small" variant="tonal">
-              {{ budgetLabel(tip.budgetImpact) }}
-            </v-chip>
-            <v-chip v-if="tip.safetyWarnings?.length" class="badge-equal" prepend-icon="mdi:alert-outline"
-                    role="listitem" size="x-small" variant="tonal">
-              {{ tip.safetyWarnings.length }} warning{{ tip.safetyWarnings.length > 1 ? 's' : '' }}
-            </v-chip>
+            <div v-if="tip.budgetImpact" class="flex items-center gap-1">
+              <v-icon size="13">mdi:currency-usd</v-icon>
+              <span>{{ budgetLabel(tip.budgetImpact) }}</span>
+            </div>
+            <div v-if="tip.safetyWarnings?.length" class="flex items-center gap-1">
+              <v-icon size="13">mdi:alert-outline</v-icon>
+              <span>{{ t('tips.warningCount', tip.safetyWarnings.length) }}</span>
+            </div>
           </div>
-          <p class="text-medium-emphasis text-body-medium tip-content-clamp mb-0">{{ tip.content ?? '' }}</p>
+          <p class="text-medium-emphasis text-sm line-clamp-2">{{ tip.content ?? '' }}</p>
+        </div>
 
-          <div class="d-flex align-center mt-3 flex-grow-1" style="align-items: flex-end">
-            <v-spacer/>
-            <v-btn append-icon="mdi:arrow-right" class="flex-shrink-0" color="primary" size="small" variant="tonal">
-              {{ t('tips.readMore') }}
-            </v-btn>
+        <div class="flex flex-wrap items-end gap-2 mt-2">
+          <div v-if="tipTagEntries(tip, tagLookup).length" class="flex flex-wrap gap-1 grow">
+            <v-chip
+              v-for="tag in tipTagEntries(tip, tagLookup)"
+              :key="tag.id"
+              :color="tag.meta?.color || undefined"
+              size="x-small"
+              variant="tonal"
+            >{{ tag.meta?.name }}</v-chip>
           </div>
+          <v-spacer v-else/>
+          <v-btn append-icon="mdi:arrow-right" class="shrink-0" color="primary" size="small">
+            {{ t('tips.readMore') }}
+          </v-btn>
         </div>
       </div>
     </div>
   </v-card>
 </template>
-
-<style scoped>
-.tip-content-clamp {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.tip-vote-rail {
-  width: 64px;
-  min-height: 120px;
-  padding-block: 12px;
-  border-right: 1px solid rgba(var(--v-border-color), 0.15);
-  border-radius: 12px 0 0 12px;
-  background: rgba(var(--v-theme-on-surface), 0.02);
-}
-
-.tip-icon-circle {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: rgba(var(--v-theme-primary), 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tip-draft {
-  opacity: 0.8;
-  border: 1.5px dashed rgba(var(--v-theme-warning), 0.5) !important;
-}
-
-.tip-draft:hover {
-  opacity: 1;
-}
-
-.tip-favourite {
-  border: 1.5px solid rgba(var(--v-theme-error), 0.35) !important;
-}
-
-.tip-icon-circle--draft {
-  background: rgba(var(--v-theme-on-surface), 0.08);
-}
-
-.tip-list-item {
-  transition: transform 0.15s ease;
-  overflow: hidden;
-}
-
-.tip-list-item:hover {
-  transform: translateX(4px);
-}
-
-.tip-updated-label {
-  white-space: nowrap;
-}
-</style>

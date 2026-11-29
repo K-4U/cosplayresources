@@ -4,6 +4,7 @@ import {useDisplay, useTheme} from 'vuetify'
 import {useI18n} from 'vue-i18n'
 import {useRoute, useRouter} from 'vue-router'
 import {useAuth} from './modules/users/composables/useAuth'
+import ThemeToggle from './components/ui/ThemeToggle.vue'
 import UserMenu from './modules/users/components/UserMenu.vue'
 import RailUserMenu from './modules/users/components/RailUserMenu.vue'
 import MaintenancePage from './components/feedback/MaintenancePage.vue'
@@ -52,6 +53,18 @@ const showNavDrawer = computed(() => showAppChrome.value && (mobile.value || nav
 const showAppBar = computed(() => showAppChrome.value && (mobile.value || navLayout.value === 'topnav'))
 const showRailUserMenu = computed(() => !mobile.value && navLayout.value === 'rail')
 
+// Paper-grain noise overlay on the shell (an ::after layer, multiply in light mode and overlay in dark mode).
+// overflow-x-clip, not -hidden: hidden makes this shell a scroll container, which stops `sticky` children (like the editor's action bar) from sticking.
+const appShellClass = 'relative w-full min-h-screen overflow-x-clip after:absolute after:inset-0 after:pointer-events-none after:opacity-50 after:mix-blend-multiply after:bg-[url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27120%27%20height=%27120%27%3E%3Cfilter%20id=%27n%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%270.9%27%20numOctaves=%272%27%20stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url%28%23n%29%27%20opacity=%270.05%27/%3E%3C/svg%3E)] dark:after:mix-blend-overlay dark:after:opacity-30'
+
+// Collapsed rail: the item is centred as an icon-only square (no padding, label/append columns collapsed).
+const railItemCollapsedClass = String.raw`px-0 grid-cols-[minmax(0,1fr)_0_0] [&_.v-list-item\_\_prepend]:w-full [&_.v-list-item\_\_prepend]:justify-center [&_.v-list-item\_\_prepend>.v-list-item\_\_spacer]:w-0!`
+
+// Top-nav links: underline indicator, dashed hairline between items.
+const topNavItemClass = 'inline-flex items-center gap-[0.4rem] px-3 no-underline font-semibold border-b-[3px] transition-[opacity,border-color] duration-150 ease-[ease] not-last:[border-inline-end:1px_dashed_color-mix(in_srgb,rgb(var(--v-theme-line-strong))_35%,transparent)]'
+const topNavItemActiveClass = 'opacity-100 border-b-current'
+const topNavItemInactiveClass = 'opacity-75 hover:opacity-100 border-b-transparent'
+
 const appTitleParts = computed(() => {
   const [primary, ...rest] = t('common.appTitle').split(' ')
   return {primary, rest: rest.join(' ')}
@@ -67,11 +80,11 @@ const navItems = computed(() =>
 // label (no rail-collapse/tooltip logic needed like the drawer variant).
 const topNavItems = computed(() => {
   const items = [
-    {to: '/', icon: 'mdi:home', label: t('common.home'), color: 'primary'},
-    ...navItems.value.map(item => ({to: item.to, icon: item.icon, label: t(item.i18nKey), color: 'primary'})),
+    {to: '/', icon: 'mdi:home', label: t('common.home'), colorClass: 'text-primary'},
+    ...navItems.value.map(item => ({to: item.to, icon: item.icon, label: t(item.i18nKey), colorClass: 'text-primary'})),
   ]
   if (canAccessAdmin.value) {
-    items.push({to: '/admin', icon: 'mdi:shield-account', label: t('common.admin'), color: 'warning'})
+    items.push({to: '/admin', icon: 'mdi:shield-account', label: t('common.admin'), colorClass: 'text-warning'})
   }
   return items
 })
@@ -136,50 +149,49 @@ onMounted(async () => {
           color="primary"
           height="3"
           indeterminate
-          style="position: fixed; top: 0; left: 0; right: 0; z-index: 9999;"
+          class="fixed inset-x-0 top-0 z-[9999]"
       />
 
-      <div v-if="loading" class="d-flex align-center justify-center" style="height: 100vh;">
+      <div v-if="loading" class="flex items-center justify-center h-screen">
         <v-progress-circular color="primary" indeterminate size="48"></v-progress-circular>
     </div>
 
-      <div v-else class="app-shell paper-grain">
+      <div v-else :class="appShellClass">
         <!-- Overlay navigation drawer (rail layout on desktop, always shown on mobile) -->
         <v-navigation-drawer
             v-if="showNavDrawer"
             :model-value="mobile ? mobileDrawerOpen : true"
             :rail="!mobile && drawerRail"
             :temporary="mobile"
-            class="kraft-nav"
+            class="bg-surface border-r border-line shadow-none"
             elevation="0"
             @update:model-value="(v) => { if (mobile) mobileDrawerOpen = v }"
         >
-          <div class="d-flex flex-column h-100">
+          <div class="flex flex-col h-full">
           <div
               v-if="!mobile"
               :class="drawerRail ? 'justify-center' : 'justify-end'"
-              class="d-flex px-2 pt-2"
+              class="flex px-2 pt-2"
           >
-            <v-btn
+            <v-btn variant="text"
                 :aria-label="railToggleLabel"
                 :icon="drawerRail ? 'mdi:chevron-right' : 'mdi:chevron-left'"
-                variant="text"
                 @click="drawerRail = !drawerRail"
             ></v-btn>
           </div>
           <template v-if="!drawerRail || mobile">
             <div class="px-4 pt-6 pb-2">
-              <div class="text-title-large font-weight-black app-logo-text">
+              <div class="text-[22px] leading-7 font-heading font-black">
                 <span class="text-primary">{{ appTitleParts.primary }}</span> {{ appTitleParts.rest }}
               </div>
-              <div class="text-body-small text-medium-emphasis mt-1">{{ t('common.navigation') }}</div>
+              <div class="text-xs text-medium-emphasis mt-1">{{ t('common.navigation') }}</div>
             </div>
             <v-divider class="my-3 mx-4"></v-divider>
           </template>
           <!-- Collapsed-rail compact logo (desktop rail layout only) -->
           <template v-else>
-            <div class="d-flex justify-center pb-2">
-              <span class="text-title-large font-weight-black app-logo-text">
+            <div class="flex justify-center pb-2">
+              <span class="text-[22px] leading-7 font-heading font-black">
                 <span class="text-primary">C</span><span class="text-secondary">R</span>
               </span>
             </div>
@@ -192,7 +204,7 @@ onMounted(async () => {
                  <v-list-item
                      :aria-current="isNavItemCurrent('/') ? 'page' : undefined"
                      :title="$t('common.home')"
-                     :class="['mb-1 mx-2', {'kraft-nav-rail-item': isDrawerRailCollapsed}]"
+                     :class="['mb-1 mx-2', isDrawerRailCollapsed && railItemCollapsedClass]"
                      color="primary"
                      prepend-icon="mdi:home"
                      rounded="pill"
@@ -214,7 +226,7 @@ onMounted(async () => {
                      :prepend-icon="item.icon"
                      :title="$t(item.i18nKey)"
                      :to="item.to"
-                     :class="['mb-1 mx-2', {'kraft-nav-rail-item': isDrawerRailCollapsed}]"
+                     :class="['mb-1 mx-2', isDrawerRailCollapsed && railItemCollapsedClass]"
                      color="primary"
                      rounded="pill"
                      v-bind="props"
@@ -228,7 +240,7 @@ onMounted(async () => {
                    <v-list-item
                        :aria-current="isNavItemCurrent('/admin') ? 'page' : undefined"
                        :title="$t('common.admin')"
-                       :class="['mx-2', {'kraft-nav-rail-item': isDrawerRailCollapsed}]"
+                       :class="['mx-2', isDrawerRailCollapsed && railItemCollapsedClass]"
                        color="warning"
                        prepend-icon="mdi:shield-account"
                        rounded="pill"
@@ -245,17 +257,19 @@ onMounted(async () => {
                keeps the user menu in the app-bar, same as it always has). -->
           <div v-if="showRailUserMenu" class="mt-auto px-2 pb-2">
             <v-divider class="mb-2 mx-2"></v-divider>
+            <div :class="drawerRail ? 'justify-center' : 'px-2'" class="mb-2 flex">
+              <ThemeToggle :dark="settings.isDark" @toggle="settings.toggleTheme()"/>
+            </div>
             <RailUserMenu v-if="user && !drawerRail"/>
-            <div v-else :class="drawerRail ? 'justify-center' : 'px-2'" class="d-flex align-center">
+            <div v-else :class="drawerRail ? 'justify-center' : 'px-2'" class="flex items-center">
               <UserMenu v-if="user"/>
               <v-tooltip v-else :disabled="!drawerRail" :text="$t('common.signIn')" location="end">
                 <template #activator="{ props }">
-                  <v-btn
+                  <v-btn variant="text"
                       v-if="drawerRail"
                       color="primary"
                       icon="mdi:login"
                       to="/login"
-                      variant="text"
                       v-bind="props"
                   ></v-btn>
                   <v-btn
@@ -275,7 +289,12 @@ onMounted(async () => {
       </v-navigation-drawer>
 
        <!-- App bar (top-nav layout on desktop, always shown on mobile) -->
-       <v-app-bar v-if="showAppBar" :height="64" class="kraft-app-bar" elevation="0">
+       <v-app-bar
+           v-if="showAppBar"
+           :height="64"
+           class="bg-surface border-b-2 border-dashed border-line-strong shadow-none"
+           elevation="0"
+       >
          <v-app-bar-nav-icon
              v-if="mobile"
              :aria-label="mobileNavToggleLabel"
@@ -283,28 +302,28 @@ onMounted(async () => {
              @click="toggleNav"
          ></v-app-bar-nav-icon>
 
-         <v-app-bar-title class="flex-0-0" style="width: auto;">
-           <router-link class="app-title-link app-logo-text" to="/">
+         <v-app-bar-title class="flex-none w-auto">
+           <router-link class="inline-flex items-center gap-[0.2rem] no-underline text-inherit whitespace-nowrap font-heading" to="/">
              <template v-if="showCompactAppTitle">
-               <span class="text-primary font-weight-black">CR</span>
+               <span class="text-primary font-black">CR</span>
              </template>
              <template v-else>
-               <span class="text-primary font-weight-black">{{ appTitleParts.primary }}</span>
-               <span class="font-weight-bold"> {{ appTitleParts.rest }}</span>
+               <span class="text-primary font-black">{{ appTitleParts.primary }}</span>
+               <span class="font-bold"> {{ appTitleParts.rest }}</span>
              </template>
            </router-link>
         </v-app-bar-title>
 
         <!-- Horizontal top navigation (top-nav layout only) -->
-        <nav v-if="!mobile" :aria-label="t('common.navigation')" class="kraft-topnav ml-6">
+        <nav v-if="!mobile" :aria-label="t('common.navigation')" class="kraft-topnav flex items-stretch h-full gap-1 ml-6">
           <router-link
               v-for="item in topNavItems"
               :key="item.to"
               :aria-current="isNavItemCurrent(item.to) ? 'page' : undefined"
               :class="[
-                'kraft-topnav-item',
-                `text-${item.color}`,
-                {'kraft-topnav-item--active': isNavItemCurrent(item.to)},
+                topNavItemClass,
+                item.colorClass,
+                isNavItemCurrent(item.to) ? topNavItemActiveClass : topNavItemInactiveClass,
               ]"
               :to="item.to"
           >
@@ -314,6 +333,8 @@ onMounted(async () => {
         </nav>
 
         <v-spacer></v-spacer>
+
+          <ThemeToggle :dark="settings.isDark" class="mr-3" @toggle="settings.toggleTheme()"/>
 
           <!-- Logged-in user menu -->
           <UserMenu v-if="user"/>
@@ -329,7 +350,7 @@ onMounted(async () => {
         </v-btn>
       </v-app-bar>
 
-      <v-main>
+      <v-main class="relative z-1">
         <FirstLoginPreferencesBanner v-if="showAppChrome"/>
         <router-view v-slot="{ Component }">
           <v-fade-transition>
@@ -352,78 +373,3 @@ onMounted(async () => {
     </template>
   </v-app>
 </template>
-
-<style>
-#app {
-  width: 100%;
-  min-height: 100%;
-}
-
-.app-shell {
-  position: relative;
-  width: 100%;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-.app-title-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  text-decoration: none;
-  color: inherit;
-  white-space: nowrap;
-}
-
-.app-logo-text {
-  font-family: var(--font-display);
-}
-
-.kraft-nav .kraft-nav-rail-item {
-  padding-inline: 0 !important;
-  grid-template-columns: minmax(0, 1fr) 0 0;
-}
-
-.kraft-nav .kraft-nav-rail-item .v-list-item__prepend {
-  width: 100%;
-  justify-content: center;
-}
-
-.kraft-nav .kraft-nav-rail-item .v-list-item__prepend > .v-list-item__spacer {
-  width: 0 !important;
-}
-
-/* Top-nav layout (Option 2 spike): horizontal nav bar in the app-bar,
-   tweakers.net-style underline active indicator instead of a filled pill. */
-.kraft-topnav {
-  display: flex;
-  align-items: stretch;
-  height: 100%;
-  gap: 0.25rem;
-}
-
-.kraft-topnav-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding-inline: 0.75rem;
-  text-decoration: none;
-  font-weight: 600;
-  border-bottom: 3px solid transparent;
-  opacity: 0.75;
-  transition: opacity 0.15s ease, border-color 0.15s ease;
-}
-
-.kraft-topnav-item:not(:last-child) {
-  border-inline-end: 1px dashed color-mix(in srgb, var(--color-border-strong) 35%, transparent);
-}
-
-.kraft-topnav-item:hover {
-  opacity: 1;
-}
-
-.kraft-topnav-item--active {
-  opacity: 1;
-  border-bottom-color: currentColor;
-}
-</style>

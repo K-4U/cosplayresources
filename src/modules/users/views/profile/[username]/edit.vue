@@ -296,25 +296,25 @@ onMounted(fetchProfile)
     <AppBreadcrumbs :items="breadcrumbs"/>
 
     <div class="mb-8">
-      <h1 class="text-display-small font-weight-bold">{{ t('profile.title') }}</h1>
-      <p class="text-body-large text-medium-emphasis mt-2">{{ t('profile.subtitle') }}</p>
+      <h1 class="text-4xl font-heading font-bold">{{ t('profile.title') }}</h1>
+      <p class="text-base text-medium-emphasis mt-2">{{ t('profile.subtitle') }}</p>
     </div>
 
     <v-row justify="center">
       <v-col cols="12" lg="10" xl="8">
-        <v-card class="tactile-card mb-6" elevation="0">
-          <v-card-text class="pa-6 pa-md-8">
-            <v-row class="align-start" dense>
+        <v-card class="mb-6">
+          <v-card-text class="p-6 md:p-8">
+            <v-row class="items-start" dense>
               <v-col class="text-center pt-4" cols="6" md="2">
                 <input
                     ref="fileInput"
                     accept="image/*"
-                    class="d-none"
+                    class="hidden"
                     type="file"
                     @change="onFileChange"
                 />
 
-                <div class="avatar-uploader mx-auto" @click="openFilePicker">
+                <div class="group relative inline-flex cursor-pointer mx-auto" @click="openFilePicker">
                   <UserAvatar
                       :alt="form.nickname || form.username
                         ? t('common.userAvatarFor', {name: form.nickname || form.username})
@@ -322,17 +322,17 @@ onMounted(fetchProfile)
                       :src="profilePicUrl || null"
                       size="120"
                   />
-                  <div class="avatar-overlay">
+                  <div class="absolute inset-0 flex items-center justify-center rounded-full bg-[rgba(15,23,42,0.42)] opacity-0 transition-opacity duration-200 ease-[ease] group-hover:opacity-100 group-focus-within:opacity-100">
                     <v-progress-circular v-if="uploadingAvatar" color="white" indeterminate size="36" width="3"/>
                     <v-icon v-else color="white" size="30">mdi:camera</v-icon>
                   </div>
                 </div>
 
-                <div class="text-title-medium font-weight-medium mt-4">{{
+                <div class="text-base font-medium mt-4">{{
                     form.nickname || form.username || 'Profile'
                   }}
                 </div>
-                <div class="text-body-medium text-medium-emphasis">@{{ form.username || 'username' }}</div>
+                <div class="text-sm text-medium-emphasis">@{{ form.username || 'username' }}</div>
 
                 <v-progress-linear
                     v-if="uploadingAvatar || uploadProgress > 0"
@@ -383,13 +383,13 @@ onMounted(fetchProfile)
           </v-card-text>
         </v-card>
 
-        <v-card class="tactile-card mb-6" elevation="0">
-          <v-card-text class="pa-6 pa-md-8">
-            <div class="d-flex align-center mb-6">
+        <v-card class="mb-6">
+          <v-card-text class="p-6 md:p-8">
+            <div class="flex items-center mb-6">
               <v-icon color="primary" size="24" start>mdi:link-variant</v-icon>
               <div>
-                <div class="text-title-large font-weight-bold">{{ t('profile.socialMedia') }}</div>
-                <div class="text-body-medium text-medium-emphasis">{{ t('profile.socialMediaHint') }}</div>
+                <div class="text-[22px] leading-7 font-heading font-bold">{{ t('profile.socialMedia') }}</div>
+                <div class="text-sm text-medium-emphasis">{{ t('profile.socialMediaHint') }}</div>
               </div>
             </div>
 
@@ -411,12 +411,11 @@ onMounted(fetchProfile)
 
         <v-alert v-if="error" class="mb-6" type="error" variant="tonal">{{ error }}</v-alert>
 
-        <div class="d-flex ga-3 mb-6">
+        <div class="flex gap-3 mb-6">
           <v-btn
               :to="`/profile/@${routeUsername}`"
               color="error"
               size="x-large"
-              variant="tonal"
           >
             {{ t('common.cancel') }}
           </v-btn>
@@ -435,28 +434,3 @@ onMounted(fetchProfile)
     </v-row>
   </v-container>
 </template>
-
-<style scoped>
-.avatar-uploader {
-  position: relative;
-  display: inline-flex;
-  cursor: pointer;
-}
-
-.avatar-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9999px;
-  background: rgba(15, 23, 42, 0.42);
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.avatar-uploader:hover .avatar-overlay,
-.avatar-uploader:focus-within .avatar-overlay {
-  opacity: 1;
-}
-</style>

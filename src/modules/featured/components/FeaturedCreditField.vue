@@ -55,10 +55,10 @@ function onPick(picked: Schema['Profile']['type'] | null) {
 </script>
 
 <template>
-  <fieldset :data-testid="`${idPrefix}-credit`" class="featured-credit tactile-card pa-4" :disabled="disabled">
-    <legend class="text-title-medium px-2">
+  <fieldset :data-testid="`${idPrefix}-credit`" class="relative min-w-0 rounded-[2px] border border-line bg-surface p-4" :disabled="disabled">
+    <legend class="text-base px-2">
       {{ title }}
-      <span v-if="optional" class="text-body-small text-medium-emphasis">({{ t('featured.admin.form.credit.optional') }})</span>
+      <span v-if="optional" class="text-xs text-medium-emphasis">({{ t('featured.admin.form.credit.optional') }})</span>
     </legend>
 
     <v-radio-group
@@ -73,7 +73,7 @@ function onPick(picked: Schema['Profile']['type'] | null) {
       <v-radio :label="t('featured.admin.form.credit.mode.notMember')" value="free"/>
     </v-radio-group>
 
-    <div v-if="draft.mode === 'member'" class="d-flex flex-column ga-3 mt-3">
+    <div v-if="draft.mode === 'member'" class="flex flex-col gap-3 mt-3">
       <FeaturedMemberPicker
           :id="`${idPrefix}-member`"
           :error="errors?.member"
@@ -83,13 +83,13 @@ function onPick(picked: Schema['Profile']['type'] | null) {
           :user-id="draft.userId"
           @pick="onPick"
       />
-      <div v-if="draft.userId" class="d-flex align-center ga-3 featured-credit__preview">
+      <div v-if="draft.userId" class="flex items-center gap-3">
         <UserAvatar :size="40" :user-id="draft.userId"/>
         <div>
-          <div class="text-body-medium font-weight-medium">
+          <div class="text-sm font-medium">
             {{ t('featured.admin.form.credit.member.preview', {name: memberName}) }}
           </div>
-          <div class="text-body-small text-medium-emphasis">{{ instagramSummary }}</div>
+          <div class="text-xs text-medium-emphasis">{{ instagramSummary }}</div>
         </div>
       </div>
       <v-text-field
@@ -107,7 +107,7 @@ function onPick(picked: Schema['Profile']['type'] | null) {
       />
     </div>
 
-    <div v-else class="d-flex flex-column ga-3 mt-3">
+    <div v-else class="flex flex-col gap-3 mt-3">
       <v-text-field
           :id="`${idPrefix}-name`"
           :aria-required="optional ? undefined : 'true'"
@@ -136,16 +136,9 @@ function onPick(picked: Schema['Profile']['type'] | null) {
         v-if="props.removable && creditDraftHasValues(draft)"
         class="mt-3"
         prepend-icon="mdi:close"
-        variant="text"
         @click="emit('remove')"
     >
       {{ t('featured.admin.form.credit.remove') }}
     </v-btn>
   </fieldset>
 </template>
-
-<style scoped>
-.featured-credit {
-  min-inline-size: 0;
-}
-</style>

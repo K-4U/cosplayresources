@@ -1,0 +1,5 @@
+// Vuetify Sass settings. Tailwind provides the utility classes and the color palette instead.
+@use 'vuetify/settings' with (
+  $color-pack: false,
+  $utilities: false,
+);

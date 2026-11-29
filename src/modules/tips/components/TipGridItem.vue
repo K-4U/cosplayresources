@@ -1,12 +1,14 @@
 <script lang="ts" setup>
+import WashiTape from '@/components/ui/WashiTape.vue'
 import type {Schema} from '@amplify/data/resource'
-import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import RelativeDate from '@/components/ui/RelativeDate.vue'
-import {wasEdited} from '@/utils/dateFormat'
+import {useTipLabels} from '@/modules/tips/composables/useTipLabels'
+import {tipTagEntries, type TipTagLookup} from '@/modules/tips/utils/tipTags'
 import SkillLevelDisplay from './SkillLevelDisplay.vue'
 
 type Tip = Schema['Tip']['type'] & {
+  tagIds?: string[] | null
   skillLevel?: number | null
   timeRequired?: string | null
   budgetImpact?: string | null
@@ -14,132 +16,83 @@ type Tip = Schema['Tip']['type'] & {
 }
 
 const {t} = useI18n()
+const {timeLabel, budgetLabel} = useTipLabels()
 
-const props = defineProps<{
+defineProps<{
   tip: Tip
   draft?: boolean
   isFavourite?: boolean
   voteCount?: number
   commentCount?: number
+  tagLookup?: TipTagLookup
 }>()
-
-const dateInfo = computed(() => wasEdited(props.tip.createdAt, props.tip.updatedAt)
-    ? {prefix: t('common.updated'), date: props.tip.updatedAt}
-    : {prefix: t('common.added'), date: props.tip.createdAt})
-
-function timeLabel(v: string) {
-  const map: Record<string, string> = {
-    short: t('tips.timeShort'),
-    medium: t('tips.timeMedium'),
-    long: t('tips.timeLong'),
-  }
-  return map[v] ?? v
-}
-
-function budgetLabel(v: string) {
-  const map: Record<string, string> = {
-    saves_money: t('tips.budgetSavesMoney'),
-    cheap: t('tips.budgetCheap'),
-    average: t('tips.budgetAverage'),
-    investment: t('tips.budgetInvestment'),
-  }
-  return map[v] ?? v
-}
 </script>
 
 <template>
-  <v-card :class="['tactile-card h-100 d-flex flex-column tip-card', draft ? 'tip-draft' : '', isFavourite ? 'tip-favourite' : '']"
-          :to="`/tips/${tip.id}`"
-          elevation="0" variant="flat">
-    <v-card-item class="pa-5 pb-2">
-      <div class="d-flex align-start ga-2 mb-1">
-        <v-card-title class="text-title-large font-weight-bold text-wrap pa-0 tip-card-title">
-          {{ tip.title || $t('tips.draftUntitled') }}
-        </v-card-title>
-        <v-chip v-if="draft" color="warning" size="x-small" variant="tonal">{{ $t('tips.draftChip') }}</v-chip>
-        <v-icon v-if="isFavourite" class="flex-shrink-0 mt-1" color="error" size="18">mdi:heart</v-icon>
-      </div>
-      <div class="badge-row mt-2" aria-label="Tip metadata" role="list">
-        <div v-if="tip.skillLevel" class="d-flex ga-0" role="listitem">
-          <SkillLevelDisplay :level="tip.skillLevel" compact/>
+  <!-- Tape sits outside the card: v-card clips its overflow, so tape inside it would be cut in half. -->
+  <div class="group relative h-full transition-transform duration-200 hover:-translate-y-1">
+    <WashiTape :label="draft ? t('tips.draftChip') : undefined" :seed="tip.id"/>
+    <v-card
+      :class="['flex h-full flex-col transition-shadow duration-200 group-hover:shadow-paper-lifted', draft ? 'opacity-80 hover:opacity-100 border-dashed! border-warning/50!' : '', isFavourite ? 'border-error/35!' : '']"
+      :to="`/tips/${tip.id}`"
+      variant="flat"
+    >
+      <div class="flex grow flex-col gap-3 p-4">
+        <div class="flex items-center gap-2">
+          <h3 class="m-0 min-w-0 grow text-base leading-tight font-heading font-bold">{{ tip.title || t('tips.draftUntitled') }}</h3>
+          <v-icon v-if="isFavourite" color="error" size="16">mdi:heart</v-icon>
         </div>
-        <v-chip v-if="tip.timeRequired" class="badge-equal" prepend-icon="mdi:clock-outline" role="listitem"
-                size="x-small" variant="tonal">
-          {{ timeLabel(tip.timeRequired) }}
-        </v-chip>
-        <v-chip v-if="tip.budgetImpact" class="badge-equal" prepend-icon="mdi:currency-usd" role="listitem"
-                size="x-small" variant="tonal">
-          {{ budgetLabel(tip.budgetImpact) }}
-        </v-chip>
-        <v-chip v-if="tip.safetyWarnings?.length" class="badge-equal" prepend-icon="mdi:alert-outline"
-                role="listitem" size="x-small" variant="tonal">
-          {{ tip.safetyWarnings.length }} warning{{ tip.safetyWarnings.length > 1 ? 's' : '' }}
-        </v-chip>
+
+        <div class="flex flex-wrap gap-2 text-xs [&>div]:rounded-full [&>div]:bg-background [&>div]:px-2.5 [&>div]:py-0.5 [&>div]:font-medium [&>div]:text-medium-emphasis">
+          <SkillLevelDisplay :level="tip.skillLevel"/>
+          <div v-if="tip.timeRequired" class="flex items-center gap-1">
+            <v-icon size="13">mdi:clock-outline</v-icon>
+            <span>{{ timeLabel(tip.timeRequired) }}</span>
+          </div>
+          <div v-if="tip.budgetImpact" class="flex items-center gap-1">
+            <v-icon size="13">mdi:currency-usd</v-icon>
+            <span>{{ budgetLabel(tip.budgetImpact) }}</span>
+          </div>
+          <div v-if="tip.safetyWarnings?.length" class="flex items-center gap-1">
+            <v-icon size="13">mdi:alert-outline</v-icon>
+            <span>{{ t('tips.warningCount', tip.safetyWarnings.length) }}</span>
+          </div>
+        </div>
+
+        <p class="m-0 line-clamp-3 text-sm text-medium-emphasis">{{ tip.content ?? '' }}</p>
+
+        <div v-if="tipTagEntries(tip, tagLookup).length" class="flex flex-wrap gap-1">
+          <v-chip
+            v-for="tag in tipTagEntries(tip, tagLookup)"
+            :key="tag.id"
+            :color="tag.meta?.color || undefined"
+            size="x-small"
+            variant="tonal"
+          >{{ tag.meta?.name }}</v-chip>
+        </div>
       </div>
-    </v-card-item>
-    <v-card-text class="pa-5 pt-0 flex-grow-1">
-      <p class="text-medium-emphasis text-body-medium tip-content-clamp">{{ tip.content ?? '' }}</p>
-    </v-card-text>
-    <v-card-actions class="pa-5 pt-0 mt-auto d-flex align-center ga-3">
-      <v-chip
-          :color="(voteCount ?? 0) > 0 ? 'success' : (voteCount ?? 0) < 0 ? 'error' : undefined"
-          density="comfortable"
-          size="small"
-          variant="tonal"
-      >
-        <template #prepend>
-          <v-icon size="13" style="margin-inline-end: 5px">mdi:arrow-up-bold</v-icon>
-        </template>
-        {{ voteCount ?? 0 }}
-      </v-chip>
-      <v-chip density="comfortable" size="small" variant="tonal">
-        <template #prepend>
-          <v-icon size="13" style="margin-inline-end: 5px; vertical-align: middle">mdi:comment-outline</v-icon>
-        </template>
-        {{ commentCount ?? 0 }}
-      </v-chip>
-      <v-spacer/>
-      <v-btn append-icon="mdi:arrow-right" color="primary" size="small" variant="tonal">
-        {{ t('tips.readMore') }}
-      </v-btn>
-    </v-card-actions>
-    <div class="px-5 pb-3 text-body-small text-medium-emphasis">
-      <RelativeDate :date="dateInfo.date" :prefix="dateInfo.prefix"/>
-    </div>
-  </v-card>
+
+      <div class="@container flex items-center gap-3 border-t border-line bg-on-surface/[0.02] px-4 py-2 text-xs text-medium-emphasis">
+        <span :class="(voteCount ?? 0) > 0 ? 'text-success' : (voteCount ?? 0) < 0 ? 'text-error' : ''" class="inline-flex items-center gap-1 font-bold">
+          <v-icon size="14">mdi:arrow-up-bold</v-icon>
+          {{ voteCount ?? 0 }}
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <v-icon size="14">mdi:comment-outline</v-icon>
+          {{ commentCount ?? 0 }}
+        </span>
+        <!-- Created date, because that is what the "Newest" sort uses. -->
+        <span class="inline-flex min-w-0 items-center gap-1 truncate">
+          <v-icon size="14">mdi:calendar-outline</v-icon>
+          <RelativeDate :date="tip.createdAt" short/>
+        </span>
+
+        <span aria-hidden="true" class="ml-auto shrink-0 inline-flex items-center gap-1 font-semibold text-primary">
+          <!-- The label only fits on wider cards; the whole card is the link, so the arrow alone is enough. -->
+          <span class="hidden @min-[260px]:inline">{{ t('tips.readMore') }}</span>
+          <v-icon size="14">mdi:arrow-right</v-icon>
+        </span>
+      </div>
+    </v-card>
+  </div>
 </template>
-
-<style scoped>
-.tip-content-clamp {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.tip-draft {
-  opacity: 0.8;
-  border: 1.5px dashed rgba(var(--v-theme-warning), 0.5) !important;
-}
-
-.tip-draft:hover {
-  opacity: 1;
-}
-
-.tip-favourite {
-  border: 1.5px solid rgba(var(--v-theme-error), 0.35) !important;
-}
-
-.tip-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.tip-card:hover {
-  transform: translateY(-4px);
-}
-
-.tip-card-title {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-</style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {subject} from '@casl/ability'
-import {computed, inject, ref} from 'vue'
+import {computed, inject, ref, type Ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
@@ -47,6 +47,10 @@ const submitReply = inject<(parentId: string, content: string) => Promise<void>>
 const activeReplyId = inject<ReturnType<typeof ref<string | null>>>('activeReplyId')!
 const activeReplyContent = inject<ReturnType<typeof ref<string>>>('activeReplyContent')!
 const submittingReply = inject<ReturnType<typeof ref<boolean>>>('submittingReply')!
+
+// What the author voted on this tip (tips only; empty elsewhere): +1 worked, -1 didn't work
+const voteByOwner = inject<Ref<Map<string, number>>>('voteByOwner', ref(new Map()))
+const authorVote = computed(() => voteByOwner.value.get(props.comment.owner ?? ''))
 
 // Self-fetching author profile — used for display name and link only
 const {profile: authorProfile} = useProfileCache(() => props.comment.owner)
@@ -172,14 +176,14 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
 </script>
 
 <template>
-  <div :class="['comment-node', depth > 0 && 'comment-node--reply']">
+  <div class="relative">
     <!-- Comment body -->
-    <div class="comment-body tactile-card mb-1" style="padding: 16px 20px">
+    <div class="comment-body relative paper mb-1" style="padding: 16px 20px">
       <!-- Header: avatar | name (link) | date pushed right -->
-      <div class="d-flex align-center mb-3" style="gap: 10px">
+      <div class="flex items-center mb-3" style="gap: 10px">
         <template v-if="comment.deleted">
           <v-icon color="medium-emphasis" size="32" style="flex-shrink: 0">mdi:account-off-outline</v-icon>
-          <span class="font-weight-semibold text-body-medium text-medium-emphasis">{{ t('comments.deletedMarker') }}</span>
+          <span class="font-semibold text-sm text-medium-emphasis">{{ t('comments.deletedMarker') }}</span>
         </template>
         <template v-else>
           <UserAvatar :user-id="comment.owner" size="32" style="flex-shrink: 0"/>
@@ -187,7 +191,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
               :is="authorUsername ? 'router-link' : 'span'"
               :class="authorUsername ? 'text-primary' : ''"
               :to="authorUsername ? `/profile/@${authorUsername}` : undefined"
-              class="font-weight-semibold text-body-medium text-decoration-none"
+              class="font-semibold text-sm no-underline"
           >
             {{ authorLabel }}
           </component>
@@ -200,8 +204,17 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
           >
             {{ t(COMMENT_TYPE_META[comment.commentType].labelKey) }}
           </v-chip>
+          <!-- A plain span, not a v-chip: the global chip style forces a neutral fill that a color can't override. -->
+          <span
+              v-if="authorVote"
+              :class="authorVote > 0 ? 'border-success bg-success text-on-success' : 'border-error bg-error text-on-error'"
+              class="inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] leading-4 font-semibold whitespace-nowrap"
+          >
+            <v-icon size="13">{{ authorVote > 0 ? 'mdi:check-circle' : 'mdi:close-circle' }}</v-icon>
+            {{ authorVote > 0 ? t('tips.workedForMe') : t('tips.didNotWork') }}
+          </span>
         </template>
-        <span class="text-body-small text-medium-emphasis" style="margin-left: auto; white-space: nowrap">
+        <span class="text-xs text-medium-emphasis" style="margin-left: auto; white-space: nowrap">
           <RelativeDate :date="comment.createdAt"/>
           <span v-if="commentWasEdited(comment)">&nbsp;{{ t('common.edited') }}</span>
         </span>
@@ -209,7 +222,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
 
       <!-- Deleted placeholder -->
       <template v-if="comment.deleted">
-        <p class="text-body-medium text-medium-emphasis font-italic">{{ t('comments.deletedPlaceholder') }}</p>
+        <p class="text-sm text-medium-emphasis italic">{{ t('comments.deletedPlaceholder') }}</p>
       </template>
 
       <!-- Inline edit mode -->
@@ -227,32 +240,30 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
 
       <!-- Normal content -->
       <template v-else>
-        <MarkdownRenderer :content="comment.content ?? ''" class="text-body-medium" compact/>
+        <MarkdownRenderer :content="comment.content ?? ''" class="text-sm" compact/>
       </template>
 
       <!-- Divider + action buttons — hidden when editing or deleted -->
       <template v-if="!editing">
         <v-divider class="mt-4 mb-2" opacity="0.25"/>
 
-        <div class="d-flex align-center gap-4">
+        <div class="flex items-center gap-4">
           <!-- Reply & Quote — only for logged-in users on non-deleted comments -->
           <template v-if="!comment.deleted && !!user">
-            <v-btn
+            <v-btn variant="text"
 
                 density="compact"
                 prepend-icon="mdi:reply"
                 size="x-small"
-                variant="text"
                 @click="openReply(comment)"
             >
               {{ activeReplyId === comment.id ? t('comments.cancelReply') : t('comments.reply') }}
             </v-btn>
-            <v-btn
+            <v-btn variant="text"
 
                 density="compact"
                 prepend-icon="mdi:format-quote-open"
                 size="x-small"
-                variant="text"
                 @click="openQuote(comment)"
             >
               {{ t('comments.quote') }}
@@ -261,26 +272,24 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
 
           <!-- Edit & Delete — for owner/mod/admin on non-deleted comments -->
           <template v-if="canEditComment(comment) || canDeleteComment(comment)">
-            <v-btn
+            <v-btn variant="text"
                 v-if="canEditComment(comment)"
                 density="compact"
                 prepend-icon="mdi:pencil-outline"
                 size="x-small"
-                variant="text"
                 @click="startEdit"
             >
               {{ t('common.edit') }}
             </v-btn>
             <ConfirmDialog v-if="canDeleteComment(comment)" :message="t('comments.deleteConfirm')" @confirm="deleteComment">
               <template #activator="{props: dp}">
-                <v-btn
+                <v-btn variant="text"
                     :loading="deletingId === comment.id"
                     color="error"
                     density="compact"
                     prepend-icon="mdi:delete-outline"
                     size="x-small"
                     v-bind="dp"
-                    variant="text"
                 >
                   {{ t('common.delete') }}
                 </v-btn>
@@ -292,7 +301,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
     </div>
 
     <!-- Inline reply editor -->
-    <div v-if="activeReplyId === comment.id" class="reply-editor-wrap mb-2">
+    <div v-if="activeReplyId === comment.id" class="mb-2 ml-3.5 mt-1 border-l-2 border-primary/40 pl-5">
       <CommentEditor
           :initial-content="activeReplyContent"
           :loading="submittingReply"
@@ -306,7 +315,10 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
     </div>
 
     <!-- Nested replies -->
-    <div v-if="comment.replies.length" :class="['replies-container', depth < MAX_INDENT && 'replies-indented']">
+    <div
+        v-if="comment.replies.length"
+        :class="depth < MAX_INDENT ? 'ml-3.5 mt-1 border-l-2 border-[rgb(var(--v-border-color)/0.2)] pl-5' : ''"
+    >
       <CommentThread
           v-for="reply in comment.replies"
           :key="reply.id"
@@ -316,27 +328,3 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
     </div>
   </div>
 </template>
-
-<style scoped>
-.comment-node {
-  position: relative;
-}
-
-.comment-node--reply {
-  position: relative;
-}
-
-.replies-indented {
-  padding-left: 20px;
-  border-left: 2px solid rgba(var(--v-border-color), 0.2);
-  margin-left: 14px;
-  margin-top: 4px;
-}
-
-.reply-editor-wrap {
-  margin-left: 14px;
-  margin-top: 4px;
-  padding-left: 20px;
-  border-left: 2px solid rgb(var(--v-theme-primary), 0.4);
-}
-</style>

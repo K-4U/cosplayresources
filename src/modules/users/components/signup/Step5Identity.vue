@@ -3,16 +3,12 @@ import {computed, onMounted, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
 
 defineProps<{
-  nickname: string;
-  pronouns: string;
-  nicknameErrorMessages?: string | string[];
-  pronounsErrorMessages?: string | string[];
+  nicknameErrorMessages?: string;
+  pronounsErrorMessages?: string;
 }>();
 
-const emit = defineEmits<{
-  'update:nickname': [value: string];
-  'update:pronouns': [value: string];
-}>();
+const nickname = defineModel<string>('nickname', {required: true});
+const pronouns = defineModel<string>('pronouns', {required: true});
 
 const {t, tm} = useI18n();
 const pronounOptions = computed(() => tm('profile.pronounOptions') as string[]);
@@ -24,8 +20,8 @@ onMounted(() => fieldRef.value?.focus());
   <div>
     <div class="mb-6 text-center">
       <v-icon class="mb-4" color="primary" icon="mdi:account-star-outline" size="56"/>
-      <div class="text-headline-small font-weight-bold">{{ t('auth.signup.step5Title') }}</div>
-      <div class="text-body-medium text-medium-emphasis mt-1">{{ t('auth.signup.step5Subtitle') }}</div>
+      <div class="text-2xl font-heading font-bold">{{ t('auth.signup.step5Title') }}</div>
+      <div class="text-sm text-medium-emphasis mt-1">{{ t('auth.signup.step5Subtitle') }}</div>
     </div>
 
     <v-text-field
@@ -37,7 +33,7 @@ onMounted(() => fieldRef.value?.focus());
         prepend-inner-icon="mdi:account-edit-outline"
         rounded="xl"
         variant="outlined"
-        @update:model-value="emit('update:nickname', String($event ?? ''))"
+        @update:model-value="nickname = String($event ?? '')"
     />
 
     <v-select
@@ -48,7 +44,7 @@ onMounted(() => fieldRef.value?.focus());
         prepend-inner-icon="mdi:account-heart-outline"
         rounded="xl"
         variant="outlined"
-        @update:model-value="emit('update:pronouns', String($event ?? ''))"
+        @update:model-value="pronouns = String($event ?? '')"
     />
   </div>
 </template>

@@ -10,37 +10,36 @@ const appTitleParts = computed(() => {
 </script>
 
 <template>
-  <div class="maintenance-shell">
-    <div class="d-flex align-center justify-center" style="min-height: 100vh;">
+  <div class="relative w-full min-h-screen overflow-hidden">
+    <div class="flex items-center justify-center min-h-screen">
       <v-card
-          class="tactile-card text-center pa-12"
-          elevation="0"
+          class="text-center p-12"
           max-width="520"
           width="100%"
       >
         <div class="mb-6">
           <v-icon
-              class="maintenance-icon"
+              class="animate-[maintenance-float_3s_ease-in-out_infinite]"
               color="primary"
               icon="mdi:wrench-clock"
               size="72"
           />
         </div>
 
-        <div class="text-headline-medium font-weight-black mb-2">
+        <div class="text-[28px] leading-9 font-heading font-black mb-2">
           <span class="text-primary">{{ appTitleParts.primary }}</span> {{ appTitleParts.rest }}
         </div>
 
         <v-divider class="my-6"/>
 
-        <div class="text-title-large font-weight-bold mb-3">
+        <div class="text-[22px] leading-7 font-heading font-bold mb-3">
           {{ t('maintenance.title') }}
         </div>
-        <div class="text-body-large text-medium-emphasis">
+        <div class="text-base text-medium-emphasis">
           {{ t('maintenance.message') }}
         </div>
 
-        <div class="mt-8 text-body-small text-medium-emphasis">
+        <div class="mt-8 text-xs text-medium-emphasis">
           <v-icon class="mr-1" color="primary" icon="mdi:heart" size="12"/>
           {{ t('maintenance.gratitude') }}
         </div>
@@ -49,24 +48,10 @@ const appTitleParts = computed(() => {
   </div>
 </template>
 
-<style scoped>
-.maintenance-shell {
-  position: relative;
-  width: 100%;
-  min-height: 100vh;
-  overflow: hidden;
-}
-
-.maintenance-icon {
-  animation: float 3s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
+<style>
+/* Keyframes cannot be expressed as Tailwind utilities; the animation itself is the arbitrary-value class above. */
+@keyframes maintenance-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 </style>

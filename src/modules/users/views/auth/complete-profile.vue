@@ -116,13 +116,13 @@ function handleAbandoned() {
 </script>
 
 <template>
-  <v-container v-if="checkingCandidate || autoLinking" class="fill-height py-8">
-    <div class="d-flex flex-column align-center justify-center w-100 ga-4">
+  <v-container v-if="checkingCandidate || autoLinking" class="h-full py-8">
+    <div class="flex flex-col items-center justify-center w-full gap-4">
       <CenteredSpinner />
       <p
         v-if="reconnectingProviderLabel"
         aria-live="polite"
-        class="text-body-medium text-medium-emphasis text-center"
+        class="text-sm text-medium-emphasis text-center"
         role="status"
       >
         {{ t('auth.linkAccount.reconnecting', {provider: reconnectingProviderLabel}) }}
@@ -130,7 +130,7 @@ function handleAbandoned() {
     </div>
   </v-container>
 
-  <v-container v-else-if="candidate" class="fill-height py-8">
+  <v-container v-else-if="candidate" class="h-full py-8">
     <v-row align="center" justify="center" style="width: 100%;">
       <v-col cols="12" lg="6">
         <LinkAccountPrompt
