@@ -3,7 +3,7 @@ import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {AppLanguage} from '../../stores/settings'
 
-const props = withDefaults(defineProps<{
+withDefaults(defineProps<{
   modelValue: AppLanguage
   label?: string
   hint?: string

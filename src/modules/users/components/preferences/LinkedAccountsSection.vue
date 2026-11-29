@@ -48,7 +48,7 @@ function getStatusLabel(connected: boolean) {
       : t('preferences.linkedAccounts.notConnected')
 }
 
-function getTooltip(key: LinkedMethodKey) {
+function getTooltip(_key: LinkedMethodKey) {
   return ''
 }
 
