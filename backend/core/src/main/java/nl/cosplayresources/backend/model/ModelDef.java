@@ -22,6 +22,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *   <li>{@code ownerRule} = {@code allow.owner().identityClaim('sub')}</li>
  *   <li>{@code moderatorWrite} = {@code allow.group('Moderator').to(['read','create','update','delete'])}</li>
  *   <li>{@code moderatorRead} = {@code allow.group('Moderator').to(['read'])}</li>
+ *   <li>{@code authenticatedCreate} = {@code allow.authenticated().to(['create'])}</li>
  *   <li>Admin always has full access ({@code allow.group('Admin')}).</li>
  * </ul>
  */
@@ -40,6 +41,7 @@ public final class ModelDef {
     private boolean ownerRule;
     private boolean moderatorWrite;
     private boolean moderatorRead;
+    private boolean authenticatedCreate;
     private boolean deleteDisabled;
     private final Map<String, Object> defaults = new LinkedHashMap<>();
     private Consumer<Map<String, Object>> validator = fields -> {
@@ -115,6 +117,12 @@ public final class ModelDef {
         return this;
     }
 
+    /** Any signed-in user may create rows; update and delete stay with the groups (and owner, if any). */
+    public ModelDef authenticatedCreate() {
+        this.authenticatedCreate = true;
+        return this;
+    }
+
     /**
      * Refuses the generic {@code DELETE} route, like {@code .disableOperations(['delete'])} did. The model is then
      * removed through a dedicated operation (see {@code FeaturedCleanup}).
@@ -187,6 +195,10 @@ public final class ModelDef {
 
     public boolean isModeratorRead() {
         return moderatorRead;
+    }
+
+    public boolean isAuthenticatedCreate() {
+        return authenticatedCreate;
     }
 
     public boolean isDeleteDisabled() {

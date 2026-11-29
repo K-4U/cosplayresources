@@ -3,7 +3,6 @@ import {computed} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useAuth} from '../composables/useAuth'
-import {useSettingsStore} from '@/stores/settings'
 
 // Shared menu contents (Profile / Settings / Dark mode / Sign out), used by
 // both the popover `UserMenu` (mobile app-bar, top-nav layout) and the
@@ -12,7 +11,6 @@ import {useSettingsStore} from '@/stores/settings'
 // entry in the rail/top-nav.
 const {t} = useI18n()
 const {profile} = useAuth()
-const settings = useSettingsStore()
 const router = useRouter()
 
 const profileLink = computed(() => profile.value?.username ? `/profile/@${profile.value.username}` : '/profile')
@@ -40,32 +38,14 @@ function handleSignOut() {
         rounded="lg"
         to="/preferences"
     />
-    <v-list-item
-        :title="t('userMenu.darkMode')"
-        class="mx-2 mb-1"
-        prepend-icon="mdi:theme-light-dark"
-        rounded="lg"
-        @click.stop="settings.toggleTheme()"
-    >
-      <template #append>
-        <v-switch
-            :model-value="settings.isDark"
-            color="primary"
-            density="compact"
-            hide-details
-            @click.stop="settings.toggleTheme()"
-        />
-      </template>
-    </v-list-item>
   </v-list>
 
   <v-divider/>
-  <div class="pa-2">
+  <div class="p-2">
     <v-btn
         block
         color="error"
         prepend-icon="mdi:logout"
-        variant="tonal"
         @click="handleSignOut"
     >
       {{ t('common.signOut') }}

@@ -15,12 +15,11 @@ const {
   mode,
   authLoading,
   currentPassword,
-  newPassword,
-  confirmNewPassword,
-  canSubmit,
+  password,
+  confirmPassword,
+  errors,
   loading,
   error,
-  errorField,
   submit,
 } = useChangePassword()
 
@@ -69,7 +68,7 @@ const stopLoadingWatch = watch(authLoading, isLoading => {
       <v-col cols="12" style="max-width: 960px">
         <h1
             ref="pageHeading"
-            class="text-headline-medium font-weight-black mb-6"
+            class="text-[28px] leading-9 font-heading font-black mb-6"
             tabindex="-1"
         >
           {{ t('preferences.password.breadcrumb') }}
@@ -79,7 +78,7 @@ const stopLoadingWatch = watch(authLoading, isLoading => {
           <div
               v-if="authLoading"
               aria-live="polite"
-              class="d-flex align-center ga-3 text-body-medium text-medium-emphasis"
+              class="flex items-center gap-3 text-sm text-medium-emphasis"
           >
             <v-progress-circular color="primary" indeterminate size="20"/>
             <span>{{ t('preferences.password.loading') }}</span>
@@ -87,18 +86,14 @@ const stopLoadingWatch = watch(authLoading, isLoading => {
 
           <ChangeOrSetPasswordForm
               v-else
-              :can-submit="canSubmit"
-              :confirm-new-password="confirmNewPassword"
-              :current-password="currentPassword"
+              v-model:confirm-password="confirmPassword"
+              v-model:current-password="currentPassword"
+              v-model:password="password"
               :error="error"
-              :error-field="errorField"
+              :errors="errors"
               :loading="loading"
               :mode="mode"
-              :new-password="newPassword"
               @submit="handleSubmit"
-              @update:confirmNewPassword="confirmNewPassword = $event"
-              @update:currentPassword="currentPassword = $event"
-              @update:newPassword="newPassword = $event"
           />
         </SectionCard>
       </v-col>

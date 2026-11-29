@@ -16,20 +16,14 @@ const showColumn = computed(() => loading.value || slides.value.length > 0)
   <div class="dashboard-intro">
     <v-row align="center">
       <v-col :md="showColumn ? 7 : 12" cols="12">
-        <h1 class="text-headline-medium font-weight-black mb-2">{{ t('home.dashboard.title') }}</h1>
+        <h1 class="text-[28px] leading-9 font-heading font-black mb-2">{{ t('home.dashboard.title') }}</h1>
         <p class="text-medium-emphasis">{{ t('home.dashboard.subtitle') }}</p>
       </v-col>
       <!-- Loading: placeholder. Resolved without entries (or failed): the column is not rendered at all (no empty box). -->
-      <v-col v-if="showColumn" class="dashboard-intro__showcase" cols="12" md="5">
+      <v-col v-if="showColumn" class="dashboard-intro__showcase min-w-0" cols="12" md="5">
         <FeaturedShowcaseSkeleton v-if="loading"/>
         <FeaturedShowcase v-else :initial-index="startIndex" :slides="slides" @image-error="markFailed"/>
       </v-col>
     </v-row>
   </div>
 </template>
-
-<style scoped>
-.dashboard-intro__showcase {
-  min-width: 0;
-}
-</style>

@@ -1,35 +1,49 @@
 <script lang="ts" setup>
-import {computed} from 'vue'
+import {useId} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {skillLevelIcon} from '../utils/skillLevel'
 
-defineProps<{ modelValue: number | null }>()
+defineProps<{ modelValue: number | null; errorMessage?: string }>()
 const emit = defineEmits<{
   'update:modelValue': [number]
 }>()
 const {t} = useI18n()
+const labelId = useId()
 
-const labels = computed<Record<number, string>>(() => ({
-  1: t('tips.skillLevel1'),
-  2: t('tips.skillLevel2'),
-  3: t('tips.skillLevel3'),
-  4: t('tips.skillLevel4'),
-  5: t('tips.skillLevel5'),
-}))
+// One scale of five steps; each step is a radio hidden behind its label, so the arrow keys move along it.
+const STEP = 'flex h-11 cursor-pointer items-center justify-center rounded-lg border transition-colors duration-150 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary'
+const STEP_ON = 'border-primary bg-primary/10 text-primary'
+const STEP_OFF = 'border-line-strong bg-card text-medium-emphasis hover:bg-line-strong/25'
 </script>
 
 <template>
   <div>
-    <div class="text-body-small text-medium-emphasis mb-1">{{ t('tips.fieldSkillLevel') }} *</div>
-    <v-rating
-        :model-value="modelValue ?? 0"
-        color="warning"
-        density="comfortable"
-        empty-icon="mdi:star-outline"
-        full-icon="mdi:star"
-        size="32"
-        @update:model-value="emit('update:modelValue', Number($event))"
-    />
-    <div v-if="modelValue" class="text-body-small text-primary font-weight-medium">{{ labels[modelValue] }}</div>
-    <div v-else class="text-body-small text-medium-emphasis">{{ t('tips.fieldSkillLevelHint') }}</div>
+    <div :id="labelId" class="text-xs text-medium-emphasis mb-2">
+      {{ t('tips.fieldSkillLevel') }} <span class="text-primary">({{ t('tips.requiredLabel') }})</span>
+    </div>
+    <div :aria-labelledby="labelId" class="grid grid-cols-5 gap-1.5" role="radiogroup">
+      <label
+          v-for="level in 5"
+          :key="level"
+          :class="[STEP, modelValue === level ? STEP_ON : STEP_OFF]"
+          :title="t(`tips.skillLevel${level}`)"
+      >
+        <input
+            :aria-label="t(`tips.skillLevel${level}`)"
+            :checked="modelValue === level"
+            :name="labelId"
+            class="sr-only"
+            type="radio"
+            @change="emit('update:modelValue', level)"
+        />
+        <v-icon size="22">{{ skillLevelIcon(level) }}</v-icon>
+      </label>
+    </div>
+    <p aria-hidden="true" class="m-0 mt-1.5 flex justify-between text-[11px] text-medium-emphasis">
+      <span>{{ t('tips.skillLevel1') }}</span>
+      <span>{{ t('tips.skillLevel5') }}</span>
+    </p>
+    <p aria-live="polite" class="m-0 mt-1 min-h-5 text-sm font-medium">{{ modelValue ? t(`tips.skillLevel${modelValue}`) : '' }}</p>
+    <p v-if="errorMessage" class="m-0 text-sm text-error" role="alert">{{ errorMessage }}</p>
   </div>
 </template>

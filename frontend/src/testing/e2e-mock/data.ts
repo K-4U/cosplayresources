@@ -363,7 +363,7 @@ const buildModels = () => {
   return Object.fromEntries(modelNames.map((name) => [name, createModelApi(name)]))
 }
 
-export function generateClient<TSchema>(_options?: unknown): {
+export function generateClient<_TSchema>(_options?: unknown): {
   models: Record<string, ReturnType<typeof createModelApi>>
   queries: typeof defaultQueries & Record<string, (...args: any[]) => Promise<GraphQLResult<any>>>
   mutations: typeof defaultMutations & Record<string, (...args: any[]) => Promise<GraphQLResult<any>>>

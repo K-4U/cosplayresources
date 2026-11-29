@@ -146,8 +146,10 @@ class CrudServiceTest {
 
     @Test
     void tagsAndNewsRequireTheRightGroup() {
-        assertStatus(403, () -> crud.create(Models.STORE_TAG, ALICE, map("name", "n", "slug", "s")));
-        assertStatus(403, () -> crud.create(Models.STORE_TAG, MOD, map("name", "n", "slug", "s")));
+        assertStatus(401, () -> crud.create(Models.STORE_TAG, ANON, map("name", "n", "slug", "s")));
+        crud.create(Models.STORE_TAG, ALICE, map("id", "storetag-alice", "name", "n", "slug", "s"));
+        assertStatus(403, () -> crud.update(Models.STORE_TAG, ALICE, "storetag-alice", map("name", "other")));
+        assertStatus(403, () -> crud.delete(Models.STORE_TAG, ALICE, "storetag-alice"));
         assertStatus(400, () -> crud.create(Models.STORE_TAG, ADMIN, map("name", "n")));
         Map<String, Object> tag = crud.create(Models.STORE_TAG, ADMIN, map("id", "storetag-x", "name", "n", "slug", "s"));
         assertEquals("storetag-x", tag.get("id"));

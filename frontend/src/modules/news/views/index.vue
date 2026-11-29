@@ -94,8 +94,8 @@ onMounted(() => {
   <v-container class="py-4" fluid>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div class="d-flex align-center mb-6 flex-wrap ga-3">
-      <h1 class="text-display-small font-weight-black">{{ t('news.title') }}</h1>
+    <div class="flex items-center mb-6 flex-wrap gap-3">
+      <h1 class="text-4xl font-heading font-black">{{ t('news.title') }}</h1>
       <v-spacer/>
       <v-select
           v-model="sortBy"
@@ -110,7 +110,7 @@ onMounted(() => {
     </div>
 
     <template v-if="initialLoading">
-      <div class="d-flex flex-column ga-4">
+      <div class="flex flex-col gap-4">
         <v-skeleton-loader v-for="index in 4" :key="`news-skeleton-${index}`" type="list-item-two-line"/>
       </div>
     </template>
@@ -127,7 +127,7 @@ onMounted(() => {
 
     <v-infinite-scroll v-else :key="listKey" :items="displayedItems" :onLoad="loadMore" empty-text="">
       <template #default>
-        <div class="d-flex flex-column ga-4">
+        <div class="flex flex-col gap-4">
           <NewsListItem
               v-for="item in displayedItems"
               :key="item.id"
@@ -138,7 +138,7 @@ onMounted(() => {
       </template>
 
       <template #loading>
-        <div class="d-flex flex-column ga-4">
+        <div class="flex flex-col gap-4">
           <v-skeleton-loader v-for="index in 3" :key="`news-loading-${index}`" type="list-item-two-line"/>
         </div>
       </template>

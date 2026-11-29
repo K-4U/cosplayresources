@@ -9,6 +9,7 @@ import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import NewsForm from '@/modules/news/components/NewsForm.vue'
+import type {NewsFormValues} from '@/modules/news/composables/useNewsForm'
 import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
 
@@ -46,7 +47,7 @@ async function loadNewsItem() {
   }
 }
 
-async function saveNews(payload: { title: string; summary: string; content: string; published: boolean }) {
+async function saveNews(payload: NewsFormValues) {
   if (!newsItem.value) return
 
   saving.value = true
@@ -89,21 +90,18 @@ onMounted(loadNewsItem)
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
+    <div v-if="loading" class="flex items-center justify-center" style="min-height: 240px;">
       <v-progress-circular :size="48" color="primary" indeterminate/>
     </div>
 
     <v-row v-else-if="newsItem" justify="center">
       <v-col cols="12" lg="8" md="10">
-        <v-card class="tactile-card" elevation="0">
-          <v-card-title class="text-headline-medium pa-6 pb-2">{{ t('news.editBreadcrumb') }}</v-card-title>
-          <v-card-text class="pa-6 pt-4">
+        <v-card class="">
+          <v-card-title class="text-[28px] leading-9 font-heading p-6 pb-2">{{ t('news.editBreadcrumb') }}</v-card-title>
+          <v-card-text class="p-6 pt-4">
             <NewsForm
-                :initial-content="newsItem.content ?? ''"
-                :initial-published="newsItem.published ?? false"
-                :initial-summary="newsItem.summary ?? ''"
-                :initial-title="newsItem.title"
                 :loading="saving"
+                :news-item="newsItem"
                 @cancel="router.push('/admin/news')"
                 @submit="saveNews"
             />

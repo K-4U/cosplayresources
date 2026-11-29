@@ -1190,6 +1190,8 @@ export interface components {
             priceRange: string | null;
             shippingTime: string | null;
             shipFrom: string[] | null;
+            paymentMethods: string[] | null;
+            customerServiceLanguages: string[] | null;
             deletedAt: string | null;
             owner: string | null;
             createdAt: string;
@@ -1218,6 +1220,8 @@ export interface components {
             priceRange?: string | null;
             shippingTime?: string | null;
             shipFrom?: string[] | null;
+            paymentMethods?: string[] | null;
+            customerServiceLanguages?: string[] | null;
             deletedAt?: string | null;
             owner?: string | null;
         };

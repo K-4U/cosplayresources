@@ -1,12 +1,18 @@
 <script lang="ts" setup>
-import {computed} from 'vue'
+import {computed, nextTick, ref, useId, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 
-const props = defineProps<{ modelValue: string[] }>()
+const props = defineProps<{ modelValue: string[]; errorMessage?: string }>()
 const emit = defineEmits<{
   'update:modelValue': [string[]]
 }>()
 const {t} = useI18n()
+const otherFieldId = useId()
+
+// A row is a label around the app's switch, so the whole row toggles it; the focus ring shows when the switch has keyboard focus.
+const ROW = 'flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-4 py-1.5 text-sm transition-colors duration-150 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary'
+const ROW_ON = 'border-warning/60 bg-warning/10'
+const ROW_OFF = 'border-line-strong bg-card hover:bg-line-strong/25'
 
 const otherPrefix = 'other:'
 
@@ -23,6 +29,22 @@ const otherEntry = computed(() => props.modelValue.find(value => value.startsWit
 const otherChecked = computed(() => otherEntry.value.length > 0)
 const otherText = computed(() => otherEntry.value.slice(otherPrefix.length))
 
+// What was typed stays around while "Other" is switched off, so switching it back on restores it.
+const otherDraft = ref(otherText.value)
+watch(otherText, text => { if (text) otherDraft.value = text })
+
+const otherTouched = ref(false)
+const otherField = ref<{focus?: () => void} | null>(null)
+
+/** Warnings that will actually show: the switched-on presets, plus "Other" once it has text. */
+const shownCount = computed(() => presets.value.filter(preset => props.modelValue.includes(preset.value)).length
+  + (otherText.value.trim() ? 1 : 0))
+
+const otherErrors = computed(() => {
+  if (props.errorMessage) return [props.errorMessage]
+  return otherTouched.value && !otherText.value.trim() ? [t('tips.safetyOtherRequired')] : []
+})
+
 function emitValue(next: string[]) {
   emit('update:modelValue', next)
 }
@@ -34,13 +56,20 @@ function updatePreset(value: string, checked: boolean) {
   emitValue(next)
 }
 
-function updateOther(checked: boolean) {
+async function updateOther(checked: boolean) {
   const next = props.modelValue.filter(item => !item.startsWith(otherPrefix))
-  if (checked) next.push(otherEntry.value || otherPrefix)
+  if (checked) next.push(`${otherPrefix}${otherDraft.value}`)
+  otherTouched.value = false
   emitValue(next)
+
+  if (checked) {
+    await nextTick()
+    otherField.value?.focus?.()
+  }
 }
 
 function updateOtherText(value: string) {
+  otherDraft.value = value
   const next = props.modelValue.filter(item => !item.startsWith(otherPrefix))
   next.push(`${otherPrefix}${value}`)
   emitValue(next)
@@ -48,56 +77,58 @@ function updateOtherText(value: string) {
 </script>
 
 <template>
-  <div>
-    <div class="text-body-small text-medium-emphasis mb-2">{{ t('tips.fieldSafetyWarnings') }}</div>
-    <v-row density="comfortable">
-      <v-col v-for="preset in presets" :key="preset.value" cols="12" md="6">
-        <v-sheet class="d-flex align-center px-4 py-3 rounded-lg tactile-row" elevation="0">
-          <v-icon
-              :color="modelValue.includes(preset.value) ? 'warning' : 'medium-emphasis'"
-              class="me-4"
-              size="24"
-          >{{ preset.icon }}
-          </v-icon>
-          <span class="text-body-medium flex-grow-1">{{ preset.label }}</span>
-          <v-switch
-              :model-value="modelValue.includes(preset.value)"
-              color="warning"
-              density="compact"
-              hide-details
-              @update:model-value="updatePreset(preset.value, Boolean($event))"
-          />
-        </v-sheet>
-      </v-col>
+  <div :aria-label="t('tips.fieldSafetyWarnings')" class="@container" role="group">
+    <div class="grid grid-cols-1 gap-2 @md:grid-cols-2">
+      <label
+          v-for="preset in presets"
+          :key="preset.value"
+          :class="[ROW, modelValue.includes(preset.value) ? ROW_ON : ROW_OFF]"
+      >
+        <v-icon :color="modelValue.includes(preset.value) ? 'warning' : undefined" size="20">{{ preset.icon }}</v-icon>
+        <span class="grow">{{ preset.label }}</span>
+        <v-switch
+            :aria-label="preset.label"
+            :model-value="modelValue.includes(preset.value)"
+            color="warning"
+            density="compact"
+            hide-details
+            role="switch"
+            @update:model-value="updatePreset(preset.value, Boolean($event))"
+        />
+      </label>
 
-      <v-col cols="12" md="6">
-        <v-sheet class="px-4 py-3 rounded-lg tactile-row" elevation="0">
-          <div class="d-flex align-center">
-            <v-icon
-                :color="otherChecked ? 'warning' : 'medium-emphasis'"
-                class="me-4"
-                size="24"
-            >mdi:dots-horizontal-circle-outline
-            </v-icon>
-            <span class="text-body-medium flex-grow-1">{{ t('common.other') }}</span>
-            <v-switch
-                :model-value="otherChecked"
-                color="warning"
-                density="compact"
-                hide-details
-                @update:model-value="updateOther(Boolean($event))"
-            />
-          </div>
-          <v-text-field
-              v-if="otherChecked"
-              :model-value="otherText"
-              class="mt-2"
-              hide-details="auto"
-              variant="outlined"
-              @update:model-value="updateOtherText(String($event ?? ''))"
-          />
-        </v-sheet>
-      </v-col>
-    </v-row>
+      <label :class="[ROW, otherChecked ? ROW_ON : ROW_OFF]">
+        <v-icon :color="otherChecked ? 'warning' : undefined" size="20">mdi:dots-horizontal-circle-outline</v-icon>
+        <span class="grow">{{ t('common.other') }}</span>
+        <v-switch
+            :aria-controls="otherChecked ? otherFieldId : undefined"
+            :aria-label="t('common.other')"
+            :model-value="otherChecked"
+            color="warning"
+            density="compact"
+            hide-details
+            role="switch"
+            @update:model-value="updateOther(Boolean($event))"
+        />
+      </label>
+
+      <v-text-field
+          v-if="otherChecked"
+          :id="otherFieldId"
+          ref="otherField"
+          :error-messages="otherErrors"
+          :label="t('tips.safetyOtherLabel')"
+          :model-value="otherText"
+          class="@md:col-span-2"
+          hide-details="auto"
+          variant="outlined"
+          @blur="otherTouched = true"
+          @update:model-value="updateOtherText(String($event ?? ''))"
+      />
+    </div>
+
+    <p aria-live="polite" class="m-0 mt-3 text-xs text-medium-emphasis">
+      {{ shownCount ? t('tips.safetyShown', shownCount) : t('tips.safetyNone') }}
+    </p>
   </div>
 </template>

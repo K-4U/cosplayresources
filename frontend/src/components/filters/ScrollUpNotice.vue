@@ -17,38 +17,20 @@ const {showNotice, scrollToResults} = useScrollToResults({
 </script>
 
 <template>
-  <Transition name="scroll-up-notice-fade">
+  <Transition
+      enter-active-class="transition-[opacity,translate] duration-200 ease-[ease]"
+      enter-from-class="opacity-0 -translate-y-2"
+      leave-active-class="transition-[opacity,translate] duration-200 ease-[ease]"
+      leave-to-class="opacity-0 -translate-y-2"
+  >
     <v-btn
         v-if="showNotice && label"
-        class="scroll-up-notice"
+        class="fixed top-[calc(2.5rem+64px)] left-1/2 -translate-x-1/2 z-10"
         color="primary"
-        elevation="4"
         prepend-icon="mdi:arrow-up"
-        rounded="pill"
         @click="scrollToResults"
     >
       {{ label }}
     </v-btn>
   </Transition>
 </template>
-
-<style scoped>
-.scroll-up-notice {
-  position: fixed;
-  top: calc(var(--space-5, 1.25rem) + 64px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-}
-
-.scroll-up-notice-fade-enter-active,
-.scroll-up-notice-fade-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.scroll-up-notice-fade-enter-from,
-.scroll-up-notice-fade-leave-to {
-  opacity: 0;
-  transform: translateX(-50%) translateY(-8px);
-}
-</style>

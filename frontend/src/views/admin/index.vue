@@ -49,12 +49,12 @@ const sections = computed(() => {
 <template>
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
-    <h1 class="text-headline-medium mb-6">{{ t('admin.title') }}</h1>
+    <h1 class="text-[28px] leading-9 font-heading mb-6">{{ t('admin.title') }}</h1>
 
     <template v-for="section in sections" :key="section.key">
-      <div class="d-flex align-center gap-2 mt-6 mb-3">
+      <div class="flex items-center gap-2 mt-6 mb-3">
         <v-icon :icon="section.icon" color="medium-emphasis" size="small"/>
-        <span class="text-label-small text-medium-emphasis font-weight-bold">{{ section.label }}</span>
+        <span class="text-[11px] leading-4 text-medium-emphasis font-bold">{{ section.label }}</span>
       </div>
       <v-divider class="mb-4"/>
       <v-row class="mb-2">
@@ -63,8 +63,7 @@ const sections = computed(() => {
               :prepend-icon="item.icon"
               :title="item.title"
               :to="item.to"
-              class="tactile-card h-100"
-              elevation="0"
+              class="h-full"
           >
             <v-card-text>{{ item.description }}</v-card-text>
           </v-card>

@@ -1,9 +1,11 @@
 import {computed, onBeforeUnmount, ref, watch} from 'vue';
+import {toTypedSchema} from '@vee-validate/zod';
+import {useForm} from 'vee-validate';
+import {z} from 'zod';
 import {captureHandledError} from '@/plugins/sentry';
 import {
     autoSignIn,
     confirmSignUp,
-    fetchAuthSession,
     getCurrentUser,
     resendSignUpCode,
     signIn,
@@ -22,6 +24,16 @@ import {
 import type {AppLanguage, NavLayout} from '@/stores/settings';
 import {useToastStore} from '@/stores/toast';
 import {usePendingVerificationStore} from '@/stores/pendingVerification';
+import {
+    createEmailSchema,
+    createVerificationCodeSchema,
+    identityFields,
+    passwordFields,
+    usernameFields,
+    validateFields,
+    withMatchingPasswords,
+} from '@/modules/users/constants/authValidation';
+import {validateOnceFlagged} from '@/utils/formValidation';
 import {getDefaultAvatarUrl} from '@/modules/users/constants/signup';
 import {useResendCooldown} from '@/modules/users/composables/useResendCooldown';
 import {useUsernameAvailability} from '@/modules/users/composables/useUsernameAvailability';
@@ -34,7 +46,15 @@ interface PendingSignup {
     email: string;
 }
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** The fields each wizard step asks for; "Next" only validates the current step's. Step 5 (avatar) is optional. */
+const STEP_FIELDS = {
+    1: ['username', 'email'],
+    2: ['password', 'confirmPassword'],
+    3: ['verificationCode'],
+    4: ['nickname', 'pronouns'],
+} as const;
+
+type SignupField = (typeof STEP_FIELDS)[keyof typeof STEP_FIELDS][number];
 
 const supportedLanguages: AppLanguage[] = ['en', 'nl'];
 
@@ -59,29 +79,36 @@ export function useSignupFlow() {
     const loading = ref(false);
     const error = ref('');
 
-    const username = ref('');
-    const {normalizedUsername, isUsernameFormatValid, usernameStatus, usernameSuggestions} = useUsernameAvailability(username);
+    const emailSchema = createEmailSchema(t);
+    const schema = withMatchingPasswords(z.object({
+        ...usernameFields(t),
+        email: emailSchema,
+        ...passwordFields(t),
+        verificationCode: createVerificationCodeSchema(t),
+        ...identityFields(t),
+    }), t);
 
-    const email = ref('');
+    const {defineField, errors, setFieldError, validateField} = useForm<z.infer<typeof schema>>({
+        validationSchema: toTypedSchema(schema),
+        initialValues: {username: '', email: '', password: '', confirmPassword: '', verificationCode: '', nickname: '', pronouns: ''},
+    });
+
+    // Username and email show their format errors live (they sit next to availability feedback); the rest stay quiet until "Next" flags them.
+    const [username] = defineField('username');
+    const [email] = defineField('email');
+    const [verificationCode] = defineField('verificationCode', validateOnceFlagged);
+    const [password] = defineField('password', validateOnceFlagged);
+    const [confirmPassword] = defineField('confirmPassword', validateOnceFlagged);
+    const [nickname] = defineField('nickname', validateOnceFlagged);
+    const [pronouns] = defineField('pronouns', validateOnceFlagged);
+
+    const {normalizedUsername, usernameStatus, usernameSuggestions} = useUsernameAvailability(username);
+
     const emailStatus = ref<'idle' | 'checking' | 'available' | 'taken'>('idle');
     let emailCheckTimer: ReturnType<typeof setTimeout> | null = null;
     let emailCheckSeq = 0;
     const turnstileToken = ref('');
-    const isEmailValid = computed(() => emailPattern.test(email.value.trim()));
-    const canProceedStep1 = computed(() => {
-        return isUsernameFormatValid.value
-            && usernameStatus.value === 'available'
-            && isEmailValid.value
-            && emailStatus.value === 'available'
-            && !!turnstileToken.value;
-    });
-    const verificationCode = ref('');
-    const password = ref('');
-    const confirmPassword = ref('');
-    const passwordsMatch = computed(() => password.value === confirmPassword.value);
 
-    const nickname = ref('');
-    const pronouns = ref('');
     const language = ref<AppLanguage>(getDefaultSignupLanguage());
     const navLayout = ref<NavLayout>(DEFAULT_NAV_LAYOUT);
 
@@ -93,19 +120,19 @@ export function useSignupFlow() {
     const {resendCooldown, isResendEnabled, startResendCountdown} = useResendCooldown();
 
     // Step order: 1=username+email+captcha, 2=password->signUp, 3=verify->signIn, 4=identity, 5=avatar
+    // Step 1 also waits on the server-side availability checks and the captcha; every other step is gated by its schema on "Next".
     const canProceedCurrent = computed(() => {
-        if (step.value === 1) return canProceedStep1.value;
-        if (step.value === 2) return password.value.length >= 8 && passwordsMatch.value;
-        if (step.value === 3) return verificationCode.value.length === 6;
-        if (step.value === 4) return !!nickname.value.trim() && !!pronouns.value;
-        return true; // step 5 (avatar) always optional
+        if (step.value !== 1) return true;
+        return usernameStatus.value === 'available'
+            && emailStatus.value === 'available'
+            && !!turnstileToken.value;
     });
 
     watch(email, (value) => {
         if (emailCheckTimer) clearTimeout(emailCheckTimer);
         emailCheckSeq += 1;
 
-        if (!emailPattern.test(value.trim())) {
+        if (!emailSchema.safeParse(value).success) {
             emailStatus.value = 'idle';
             return;
         }
@@ -131,10 +158,20 @@ export function useSignupFlow() {
         }
     });
 
+    /** A failure that is not tied to one field: shown in the wizard's alert and as a toast. */
+    function reportError(message: string) {
+        error.value = message;
+        toast.error(message);
+    }
+
+    /** A server-side rejection of one field: shown under that field and as a toast. */
+    function rejectField(field: SignupField, message: string) {
+        setFieldError(field, message);
+        toast.error(message);
+    }
+
     /** Step 2: collect real password then call signUp — no temp password ever created */
     async function submitPasswordAndSignupStep() {
-        if (!passwordsMatch.value || password.value.length < 8) return;
-
         loading.value = true;
         error.value = '';
 
@@ -183,18 +220,18 @@ export function useSignupFlow() {
                     // User is confirmed (truly taken) — go back to step 1
                     usernameStatus.value = 'taken';
                     usernameSuggestions.value = [];
-                    error.value = t('auth.signupWizard.usernameTaken');
                     step.value = 1;
-                    toast.error(error.value);
+                    rejectField('username', t('auth.signupWizard.usernameTaken'));
                     return;
                 }
             } else if (isEmailConflict) {
-                error.value = t('auth.signup.emailAlreadyExists');
                 step.value = 1;
+                rejectField('email', t('auth.signup.emailAlreadyExists'));
+            } else if (err.name === 'InvalidPasswordException') {
+                rejectField('password', err.message || t('auth.signup.errorGeneric'));
             } else {
-                error.value = err.message || t('auth.signup.errorGeneric');
+                reportError(err.message || t('auth.signup.errorGeneric'));
             }
-            toast.error(error.value);
         } finally {
             loading.value = false;
         }
@@ -235,8 +272,7 @@ export function useSignupFlow() {
             step.value = 4;
         } catch (err: any) {
             captureHandledError(err, {context: 'useSignupFlow.confirmSignUp'});
-            error.value = err.message || t('auth.signup.errorGeneric');
-            toast.error(error.value);
+            rejectField('verificationCode', err.message || t('auth.signup.errorGeneric'));
         } finally {
             loading.value = false;
         }
@@ -252,8 +288,7 @@ export function useSignupFlow() {
             startResendCountdown(false);
         } catch (err: any) {
             captureHandledError(err, {context: 'useSignupFlow.resendCode'});
-            error.value = err.message || t('auth.signup.errorGeneric');
-            toast.error(error.value);
+            reportError(err.message || t('auth.signup.errorGeneric'));
         } finally {
             loading.value = false;
         }
@@ -342,8 +377,7 @@ export function useSignupFlow() {
             return true;
         } catch (err: any) {
             captureHandledError(err, {context: 'useSignupFlow.finishSetup'});
-            error.value = err.message || t('auth.signup.errorGeneric');
-            toast.error(error.value);
+            reportError(err.message || t('auth.signup.errorGeneric'));
             return false;
         } finally {
             loading.value = false;
@@ -353,21 +387,14 @@ export function useSignupFlow() {
     async function nextStep() {
         error.value = '';
 
-        if (step.value === 1) {
-            step.value = 2;
-            return;
-        }
-        if (step.value === 2) {
+        if (!await validateFields(validateField, STEP_FIELDS[step.value as keyof typeof STEP_FIELDS] ?? [])) return;
+
+        if (step.value === 1 || step.value === 4) {
+            step.value += 1;
+        } else if (step.value === 2) {
             await submitPasswordAndSignupStep();
-            return;
-        }
-        if (step.value === 3) {
+        } else if (step.value === 3) {
             await submitVerificationStep();
-            return;
-        }
-        if (step.value === 4) {
-            step.value = 5;
-            return;
         }
     }
 
@@ -396,6 +423,7 @@ export function useSignupFlow() {
         defaultAvatarPreview,
         resendCooldown,
         isResendEnabled,
+        errors,
         canProceedCurrent,
         nextStep,
         finishSetup,

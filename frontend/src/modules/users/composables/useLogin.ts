@@ -1,7 +1,12 @@
 import {ref} from 'vue';
+import {toTypedSchema} from '@vee-validate/zod';
 import {signIn} from 'aws-amplify/auth';
+import {useForm} from 'vee-validate';
 import {useI18n} from 'vue-i18n';
 import {useRouter} from 'vue-router';
+import {z} from 'zod';
+import {createExistingPasswordSchema} from '@/modules/users/constants/authValidation';
+import {validateOnceFlagged} from '@/utils/formValidation';
 import {usePendingVerificationStore} from '@/stores/pendingVerification';
 import {captureHandledError} from '@/plugins/sentry';
 
@@ -10,12 +15,23 @@ export function useLogin() {
     const router = useRouter();
     const pendingVerification = usePendingVerificationStore();
 
-    const identifier = ref('');
-    const password = ref('');
+    const schema = z.object({
+        identifier: z.string().trim().min(1, t('auth.validation.identifierRequired')),
+        password: createExistingPasswordSchema(t),
+    });
+    const {defineField, errors, validate} = useForm<z.infer<typeof schema>>({
+        validationSchema: toTypedSchema(schema),
+        initialValues: {identifier: '', password: ''},
+    });
+    const [identifier] = defineField('identifier', validateOnceFlagged);
+    const [password] = defineField('password', validateOnceFlagged);
+
     const loading = ref(false);
     const error = ref('');
 
     async function submitLogin() {
+        if (!(await validate()).valid) return;
+
         loading.value = true;
         error.value = '';
         try {
@@ -43,6 +59,7 @@ export function useLogin() {
     return {
         identifier,
         password,
+        errors,
         loading,
         error,
         submitLogin,

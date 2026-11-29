@@ -14,6 +14,8 @@ public record Store(
         String priceRange,
         String shippingTime,
         List<String> shipFrom,
+        List<String> paymentMethods,
+        List<String> customerServiceLanguages,
         String deletedAt,
         String owner,
         String createdAt,

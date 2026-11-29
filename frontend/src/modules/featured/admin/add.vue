@@ -28,11 +28,11 @@ function onSaved({id}: { id: string }) {
 
     <v-row justify="center">
       <v-col cols="12" lg="8" md="10">
-        <v-card class="tactile-card" elevation="0">
-          <v-card-title class="pa-6 pb-2">
-            <h1 class="text-headline-medium">{{ t('featured.admin.addTitle') }}</h1>
+        <v-card class="">
+          <v-card-title class="p-6 pb-2">
+            <h1 class="text-[28px] leading-9 font-heading">{{ t('featured.admin.addTitle') }}</h1>
           </v-card-title>
-          <v-card-text class="pa-6 pt-4">
+          <v-card-text class="p-6 pt-4">
             <FeaturedForm @saved="onSaved"/>
           </v-card-text>
         </v-card>

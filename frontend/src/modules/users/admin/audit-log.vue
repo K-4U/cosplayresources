@@ -167,9 +167,9 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
   <v-container fluid>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div class="d-flex align-center mb-6 gap-4">
-      <h1 class="text-headline-medium font-weight-bold">{{ t('admin.audit.title') }}</h1>
-      <v-btn :loading="loading" icon="mdi:refresh" variant="text" @click="loadLogs"/>
+    <div class="flex items-center mb-6 gap-4">
+      <h1 class="text-[28px] leading-9 font-heading font-bold">{{ t('admin.audit.title') }}</h1>
+      <v-btn variant="text" :loading="loading" icon="mdi:refresh" @click="loadLogs"/>
     </div>
 
     <v-row class="mb-4" dense>
@@ -212,7 +212,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
       </v-col>
     </v-row>
 
-    <v-card :loading="loading" class="tactile-card" elevation="0">
+    <v-card :loading="loading" class="">
       <v-table density="compact" fixed-header height="600">
         <thead>
         <tr>
@@ -231,15 +231,15 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
           <td class="text-center text-medium-emphasis py-8" colspan="8">{{ t('admin.audit.noEntries') }}</td>
         </tr>
         <tr v-for="log in paginatedLogs" :key="log.id">
-          <td class="text-body-small text-no-wrap">{{ formatDate(log.createdAt) }}</td>
+          <td class="text-xs whitespace-nowrap">{{ formatDate(log.createdAt) }}</td>
           <td>
             <router-link
                 v-if="log.actorName && log.actorName !== 'unknown'"
                 :to="`/profile/@${log.actorName}`"
-                class="text-primary text-decoration-none text-body-medium"
+                class="text-primary no-underline text-sm"
             >{{ log.actorName }}
             </router-link>
-            <span v-else class="text-body-small text-medium-emphasis">{{ log.actorId || '—' }}</span>
+            <span v-else class="text-xs text-medium-emphasis">{{ log.actorId || '—' }}</span>
           </td>
           <td>
             <v-chip density="compact" size="small" variant="tonal">{{ formatEntityType(log.entityType) }}</v-chip>
@@ -249,7 +249,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
                 :is="entityRoute(log) ? 'router-link' : 'span'"
                 :class="entityRoute(log) ? 'text-primary' : ''"
                 :to="entityRoute(log) ?? undefined"
-                class="text-decoration-none text-body-medium"
+                class="no-underline text-sm"
             >{{ log.entityLabel || log.entityId }}
             </component>
           </td>
@@ -258,15 +258,15 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
               {{ formatAction(log.action) }}
             </v-chip>
           </td>
-          <td class="text-body-medium text-medium-emphasis">{{ log.field || '—' }}</td>
+          <td class="text-sm text-medium-emphasis">{{ log.field || '—' }}</td>
           <td>
-              <span v-if="log.oldValue" class="text-body-small text-truncate d-block" style="max-width: 220px">
+              <span v-if="log.oldValue" class="text-xs truncate block" style="max-width: 220px">
                 {{ log.oldValue }}
               </span>
             <span v-else class="text-medium-emphasis">—</span>
           </td>
           <td>
-              <span v-if="log.newValue" class="text-body-small text-truncate d-block" style="max-width: 220px">
+              <span v-if="log.newValue" class="text-xs truncate block" style="max-width: 220px">
                 {{ log.newValue }}
               </span>
             <span v-else class="text-medium-emphasis">—</span>
@@ -275,8 +275,8 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
         </tbody>
       </v-table>
 
-      <v-card-text class="d-flex flex-column flex-md-row align-md-center justify-space-between gap-4">
-        <span class="text-body-small text-medium-emphasis">
+      <v-card-text class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <span class="text-xs text-medium-emphasis">
           {{
             t('admin.audit.paginationInfo', {
               start: showingStart,
@@ -287,7 +287,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
           }}
         </span>
 
-        <div class="d-flex align-center gap-4 flex-wrap justify-end">
+        <div class="flex items-center gap-4 flex-wrap justify-end">
           <v-select
               v-model="itemsPerPage"
               :items="itemsPerPageOptions"

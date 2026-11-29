@@ -1,4 +1,5 @@
 import {signOut} from 'aws-amplify/auth'
+import {Amplify} from 'aws-amplify'
 import {clearCredentials} from '@aws-amplify/core'
 import {captureHandledError} from '@/plugins/sentry'
 import {clearLinkVerification} from '@/modules/users/composables/linkPendingState'
@@ -16,11 +17,52 @@ function purgeCognitoStorage(): void {
   }
 }
 
-// Placeholder so the build works: main's committed useAuth.ts calls this, but its implementation (remembering that
-// Cognito's Hosted UI holds a session cookie, so sign-out can end it) was still uncommitted on main when this branch
-// was synced. Replace it with main's version once that is committed.
+// Cognito's Hosted UI keeps its own ~1h session cookie on the Cognito domain, set whenever the user
+// passes through signInWithRedirect (Google/Discord). Amplify only visits the Hosted UI's /logout
+// endpoint (which deletes that cookie) when it believes the *current* session came from OAuth. That
+// belief is lost whenever the user ends up signed in natively afterwards -- after account linking
+// (useAccountLinking's silent CUSTOM_AUTH re-auth), or once purgeCognitoStorage() drops the
+// `amplify-signin-with-hostedUI` flag. The cookie then outlives the logout and still points at the
+// deleted federated shadow user, so the next "Continue with Google" gets an auth code for a user
+// that no longer exists and the token exchange fails with `invalid_grant` (silently: the callback
+// lands on `/`, where nothing shows signInWithRedirect_failure).
+// This marker records "a Hosted UI session may exist in this browser" independently of Amplify's
+// own flags, so sign-out can still end it.
+const HOSTED_UI_SESSION_KEY = 'cr-hosted-ui-session'
+
 export function markHostedUiSession(): void {
-  // Intentionally empty.
+  try {
+    window.localStorage.setItem(HOSTED_UI_SESSION_KEY, '1')
+  } catch {
+    // Storage unavailable (private mode, blocked) -- nothing to remember.
+  }
+}
+
+// Navigates to Cognito's Hosted UI /logout endpoint to delete its session cookie, then back to the
+// app. Returns true when the browser is navigating away (callers must not navigate themselves),
+// false when there is nothing to end (no marker, or Amplify has no OAuth domain configured, e.g.
+// the e2e mock) -- in which case the caller carries on as usual.
+export function redirectToHostedUiLogout(): boolean {
+  let marked = false
+  try {
+    marked = window.localStorage.getItem(HOSTED_UI_SESSION_KEY) !== null
+    window.localStorage.removeItem(HOSTED_UI_SESSION_KEY)
+  } catch {
+    return false
+  }
+  if (!marked) return false
+
+  const cognito = Amplify.getConfig().Auth?.Cognito
+  const oauth = cognito?.loginWith?.oauth
+  if (!oauth?.domain || !cognito?.userPoolClientId) return false
+
+  // logout_uri must exactly match one of the app client's registered logout URLs.
+  const logoutUri = oauth.redirectSignOut.find(uri => uri.startsWith(window.location.origin))
+  if (!logoutUri) return false
+
+  const params = new URLSearchParams({client_id: cognito.userPoolClientId, logout_uri: logoutUri})
+  window.location.assign(`https://${oauth.domain}/logout?${params}`)
+  return true
 }
 
 // A "real" sign-out that clears everything Cognito-related, even when the underlying user no

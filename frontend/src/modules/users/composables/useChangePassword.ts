@@ -1,12 +1,23 @@
 import {computed, ref} from 'vue';
 import {captureHandledError} from '@/plugins/sentry';
+import {toTypedSchema} from '@vee-validate/zod';
 import {updatePassword} from 'aws-amplify/auth';
+import {useForm} from 'vee-validate';
 import {useI18n} from 'vue-i18n';
+import {z} from 'zod';
 import {useData} from '@/composables/useData';
+import {
+    createExistingPasswordSchema,
+    passwordFields,
+    validateFields,
+    withMatchingPasswords,
+} from '@/modules/users/constants/authValidation';
+import {validateOnceFlagged} from '@/utils/formValidation';
 import {useAuth} from '@/modules/users/composables/useAuth';
 import {useToastStore} from '@/stores/toast';
 
-type ErrorField = 'currentPassword' | null;
+const SET_FIELDS = ['password', 'confirmPassword'] as const;
+const CHANGE_FIELDS = ['currentPassword', ...SET_FIELDS] as const;
 
 function isWrongCurrentPasswordError(error: unknown) {
     return typeof error === 'object'
@@ -22,37 +33,41 @@ export function useChangePassword() {
     const client = useData({authMode: 'userPool'});
     const {hasPassword, loading: authLoading, checkStatus} = useAuth();
 
-    const currentPassword = ref('');
-    const newPassword = ref('');
-    const confirmNewPassword = ref('');
     const loading = ref(false);
     const error = ref('');
-    const errorField = ref<ErrorField>(null);
 
     const mode = computed<'change' | 'set'>(() => hasPassword.value ? 'change' : 'set');
-    const passwordsMatch = computed(() => newPassword.value === confirmNewPassword.value);
-    const canSubmit = computed(() => {
-        return newPassword.value.length >= 8
-            && passwordsMatch.value
-            && (mode.value === 'set' || currentPassword.value.length > 0);
+
+    const schema = withMatchingPasswords(z.object({
+        currentPassword: createExistingPasswordSchema(t),
+        ...passwordFields(t),
+    }), t);
+
+    const {defineField, errors, validateField, setFieldError, resetForm} = useForm<z.infer<typeof schema>>({
+        validationSchema: toTypedSchema(schema),
+        initialValues: {currentPassword: '', password: '', confirmPassword: ''},
     });
+    const [currentPassword] = defineField('currentPassword', validateOnceFlagged);
+    const [password] = defineField('password', validateOnceFlagged);
+    const [confirmPassword] = defineField('confirmPassword', validateOnceFlagged);
 
     async function submit() {
-        if (!canSubmit.value) return false;
+        // Setting a first password has no current password to ask for.
+        const fields = mode.value === 'change' ? CHANGE_FIELDS : SET_FIELDS;
+        if (!await validateFields(validateField, fields)) return false;
 
         loading.value = true;
         error.value = '';
-        errorField.value = null;
 
         try {
             if (mode.value === 'change') {
                 await updatePassword({
                     oldPassword: currentPassword.value,
-                    newPassword: newPassword.value,
+                    newPassword: password.value,
                 });
             } else {
                 const {data} = await client.mutations.setInitialPassword(
-                    {newPassword: newPassword.value},
+                    {newPassword: password.value},
                     {authMode: 'userPool'},
                 );
 
@@ -75,21 +90,18 @@ export function useChangePassword() {
                 void checkStatus({background: true});
             }
 
-            currentPassword.value = '';
-            newPassword.value = '';
-            confirmNewPassword.value = '';
+            resetForm();
             toast.success(t('preferences.password.successMessage'));
             return true;
         } catch (err: any) {
             captureHandledError(err, {context: 'useChangePassword.updatePassword'});
             if (mode.value === 'change' && isWrongCurrentPasswordError(err)) {
-                errorField.value = 'currentPassword';
-                error.value = t('preferences.password.errorWrongCurrent');
+                setFieldError('currentPassword', t('preferences.password.errorWrongCurrent'));
+                toast.error(t('preferences.password.errorWrongCurrent'));
             } else {
                 error.value = t('preferences.password.errorGeneric');
+                toast.error(error.value);
             }
-
-            toast.error(error.value);
             return false;
         } finally {
             loading.value = false;
@@ -100,13 +112,11 @@ export function useChangePassword() {
         mode,
         authLoading,
         currentPassword,
-        newPassword,
-        confirmNewPassword,
-        passwordsMatch,
-        canSubmit,
+        password,
+        confirmPassword,
+        errors,
         loading,
         error,
-        errorField,
         submit,
     };
 }

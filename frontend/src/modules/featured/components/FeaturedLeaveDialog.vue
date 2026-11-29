@@ -31,19 +31,19 @@ function focusStay() {
       @after-enter="focusStay"
       @keydown.esc="emit('stay')"
   >
-    <v-card class="tactile-card" data-testid="featured-leave-dialog" elevation="0">
-      <v-card-title class="pa-6 pb-2">
-        <h2 id="featured-leave-title" class="text-title-large">{{ t('featured.admin.unsaved.title') }}</h2>
+    <v-card class="" data-testid="featured-leave-dialog">
+      <v-card-title class="p-6 pb-2">
+        <h2 id="featured-leave-title" class="text-[22px] leading-7 font-heading">{{ t('featured.admin.unsaved.title') }}</h2>
       </v-card-title>
-      <v-card-text class="px-6 text-body-large">
+      <v-card-text class="px-6 text-base">
         {{ uploading ? t('featured.admin.unsaved.uploadText') : t('featured.admin.unsaved.text') }}
       </v-card-text>
-      <v-card-actions class="pa-4 ga-2">
+      <v-card-actions class="p-4 gap-2">
         <v-spacer/>
-        <v-btn ref="stayButton" color="primary" variant="tonal" @click="emit('stay')">
+        <v-btn ref="stayButton" color="primary" @click="emit('stay')">
           {{ t('featured.admin.unsaved.stay') }}
         </v-btn>
-        <v-btn color="error" variant="text" @click="emit('leave')">
+        <v-btn color="error" @click="emit('leave')">
           {{ t('featured.admin.unsaved.leave') }}
         </v-btn>
       </v-card-actions>

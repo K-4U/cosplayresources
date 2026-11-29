@@ -120,7 +120,6 @@ export function useUsernameAvailability(username: Ref<string>) {
 
   return {
     normalizedUsername,
-    isUsernameFormatValid,
     usernameStatus,
     usernameSuggestions,
     checkUsernameAvailabilityNow,

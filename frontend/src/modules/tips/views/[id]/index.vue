@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 definePage({meta: {action: 'read', subject: 'Tip'}})
 import {subject} from '@casl/ability'
-import {computed, onMounted, ref} from 'vue'
+import {computed, onMounted, ref, useId} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
+import {useDisplay} from 'vuetify'
 import {useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import type {Schema} from '@/api/schema'
@@ -11,19 +12,23 @@ import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
+import RelativeDate from '@/components/ui/RelativeDate.vue'
+import WashiTape from '@/components/ui/WashiTape.vue'
 import {useBackNavigation} from '@/composables/useBackNavigation'
 import {useData} from '@/composables/useData'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
-import ProfileInfoCard from '@/modules/users/components/ProfileInfoCard.vue'
+import ContributorCard from '@/modules/users/components/ContributorCard.vue'
 import SafetyWarningsDisplay from '@/modules/tips/components/SafetyWarningsDisplay.vue'
-import SkillLevelDisplay from '@/modules/tips/components/SkillLevelDisplay.vue'
 import TipCommentEditor from '@/modules/tips/components/TipCommentEditor.vue'
+import TipDetailsCard from '@/modules/tips/components/TipDetailsCard.vue'
 import TipFavouriteButton from '@/modules/tips/components/TipFavouriteButton.vue'
 import TipRelatedStores from '@/modules/tips/components/TipRelatedStores.vue'
+import TipRelatedTipsCard from '@/modules/tips/components/TipRelatedTipsCard.vue'
 import TipVoteButtons from '@/modules/tips/components/TipVoteButtons.vue'
 import {useToastStore} from '@/stores/toast'
+import {wasEdited} from '@/utils/dateFormat'
 import {captureHandledError} from '@/plugins/sentry'
 
 type Tip = Schema['Tip']['type'] & {
@@ -48,6 +53,8 @@ type TipTag = {
 }
 
 const {t} = useI18n()
+const {mdAndUp} = useDisplay()
+const warningsLabelId = useId()
 const {can} = useAbility<AppAbility>()
 const client = useData()
 const toast = useToastStore()
@@ -73,31 +80,16 @@ const tipSubject = (value: Tip) => subject('Tip', value) as any
 const canEdit = computed(() => !!tip.value && can('update', tipSubject(tip.value)))
 const canDelete = computed(() => !!tip.value && can('delete', tipSubject(tip.value)))
 
+/** A tip only counts as updated when it was edited well after it was posted, so quick touch-ups stay quiet. */
+const EDITED_AFTER_MS = 60 * 60 * 1000
+const edited = computed(() => !!tip.value && wasEdited(tip.value.createdAt, tip.value.updatedAt, EDITED_AFTER_MS))
+
 function formatDate(value: string) {
   return new Intl.DateTimeFormat('en-GB', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
   }).format(new Date(value))
-}
-
-function timeLabel(value: string) {
-  const map: Record<string, string> = {
-    short: t('tips.timeShort'),
-    medium: t('tips.timeMedium'),
-    long: t('tips.timeLong'),
-  }
-  return map[value] ?? value
-}
-
-function budgetLabel(value: string) {
-  const map: Record<string, string> = {
-    saves_money: t('tips.budgetSavesMoney'),
-    cheap: t('tips.budgetCheap'),
-    average: t('tips.budgetAverage'),
-    investment: t('tips.budgetInvestment'),
-  }
-  return map[value] ?? value
 }
 
 async function loadTipTags(currentTip: Tip) {
@@ -163,124 +155,120 @@ onMounted(fetchData)
 
 <template>
   <v-container>
-    <AppBreadcrumbs :items="breadcrumbs"/>
+    <!-- Breadcrumbs on the left, back button on the right -->
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
+      <AppBreadcrumbs :items="breadcrumbs" flush/>
+      <v-btn v-if="tip && !loading" prepend-icon="mdi:arrow-left" @click="goBack">
+        {{ t('tips.backToTips') }}
+      </v-btn>
+    </div>
 
-    <div v-if="loading" class="d-flex align-center justify-center" style="min-height: 240px;">
+    <div v-if="loading" class="flex min-h-60 items-center justify-center">
       <v-progress-circular :size="64" color="primary" indeterminate/>
     </div>
 
-    <template v-else-if="tip">
-      <div class="d-flex align-center ga-2 mb-4">
-        <v-btn prepend-icon="mdi:arrow-left" variant="tonal" @click="goBack">
-          {{ t('tips.backToTips') }}
-        </v-btn>
-      </div>
-
-      <v-row class="mb-6">
-        <v-col cols="12" md="9">
-          <v-card class="tactile-card h-100" elevation="0">
-            <v-card-item class="px-6 pt-4 pb-0">
-              <v-card-title class="text-headline-medium font-weight-black text-break px-0 py-0 text-wrap">{{
-                  tip.title
-                }}
-              </v-card-title>
-              <v-card-subtitle class="d-flex align-center flex-wrap ga-2 px-0 py-0 mt-1 opacity-100">
-                <div class="d-flex align-center ga-1">
-                  <v-icon size="13">mdi:calendar-outline</v-icon>
-                  <span>{{ formatDate(tip.createdAt) }}</span>
+    <div v-else-if="tip" class="grid grid-cols-1 items-start gap-8 md:grid-cols-12">
+      <!-- Main column -->
+      <div class="wired-stack max-md:wired-stack-tail flex flex-col gap-8 md:col-span-8">
+        <!-- Tape sits outside the card: v-card clips its overflow, so tape inside it would be cut off. -->
+        <div class="relative">
+          <WashiTape :label="tip.published === false ? t('tips.draftChip') : undefined" :seed="tip.id"/>
+          <v-card class="p-6 md:p-8">
+            <header class="flex items-start justify-between gap-4">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold tracking-widest text-primary uppercase">{{ t('tips.profileLabel') }}</span>
+                  <v-chip v-if="tip.published === false" color="warning" size="x-small" variant="tonal">{{ t('tips.draftChip') }}</v-chip>
                 </div>
-                <SkillLevelDisplay :level="tip.skillLevel" compact/>
-                <div v-if="tip.timeRequired" class="d-flex align-center ga-1">
-                  <v-icon size="13">mdi:clock-outline</v-icon>
-                  <span>{{ timeLabel(tip.timeRequired) }}</span>
-                </div>
-                <div v-if="tip.budgetImpact" class="d-flex align-center ga-1">
-                  <v-icon size="13">mdi:currency-eur</v-icon>
-                  <span>{{ budgetLabel(tip.budgetImpact) }}</span>
-                </div>
-              </v-card-subtitle>
-              <template #append>
-                <div class="d-flex align-center ga-1">
-                  <TipFavouriteButton v-if="user" :tip-id="tip.id" compact/>
-                  <v-menu v-if="canEdit || canDelete" location="bottom end">
-                    <template #activator="{props: menuProps}">
-                      <v-btn
-                          :aria-label="t('common.moreOptions')"
-                          icon="mdi:dots-vertical"
-                          size="small"
-                          v-bind="menuProps"
-                          variant="text"
-                      />
-                    </template>
-                    <v-list density="compact">
-                      <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`/tips/${tip.id}/edit`" prepend-icon="mdi:pencil"/>
-                      <ConfirmDialog v-if="canDelete" :message="t('tips.deleteConfirm')" @confirm="deleteTip">
-                        <template #activator="{props: dialogProps}">
-                          <v-list-item :loading="deleting" :title="t('common.delete')" base-color="error"
-                                       prepend-icon="mdi:delete" v-bind="dialogProps"/>
-                        </template>
-                      </ConfirmDialog>
-                    </v-list>
-                  </v-menu>
-                </div>
-              </template>
-            </v-card-item>
-
-            <v-card-text class="px-6 pt-4 pb-2">
-              <v-row v-if="tip.safetyWarnings?.length || tip.requiredMaterials?.length" class="mb-4" dense>
-                <v-col v-if="tip.safetyWarnings?.length" cols="12" sm="6">
-                  <div class="text-body-small text-medium-emphasis mb-2">{{ t('tips.safetyLabel') }}</div>
-                  <SafetyWarningsDisplay :warnings="tip.safetyWarnings"/>
-                </v-col>
-                <v-col v-if="tip.requiredMaterials?.length" cols="12" sm="6">
-                  <div class="text-body-small text-medium-emphasis mb-2">{{ t('tips.fieldMaterials') }}</div>
-                  <div class="d-flex flex-wrap ga-1">
-                    <v-chip v-for="material in tip.requiredMaterials" :key="material" size="small" variant="outlined">
-                      {{ material }}
-                    </v-chip>
-                  </div>
-                </v-col>
-              </v-row>
-
-              <div v-if="tipTags.length" class="d-flex flex-wrap ga-1 mb-4">
-                <v-chip v-for="tag in tipTags" :key="tag.id" :color="tag.color || undefined" size="small"
-                        variant="tonal">
-                  {{ tag.name }}
-                </v-chip>
+                <h1 class="mt-1 mb-0 text-3xl leading-tight font-bold break-words md:text-4xl">{{ tip.title }}</h1>
               </div>
 
-              <v-divider class="mb-4"/>
+              <div class="flex shrink-0 items-center gap-1">
+                <TipFavouriteButton v-if="user" :tip-id="tip.id" compact/>
+                <v-menu v-if="canEdit || canDelete" location="bottom end">
+                  <template #activator="{props: menuProps}">
+                    <v-btn variant="text" :aria-label="t('common.moreOptions')" icon="mdi:dots-vertical" size="small" v-bind="menuProps"/>
+                  </template>
+                  <v-list density="compact">
+                    <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`/tips/${tip.id}/edit`" prepend-icon="mdi:pencil"/>
+                    <ConfirmDialog v-if="canDelete" :message="t('tips.deleteConfirm')" @confirm="deleteTip">
+                      <template #activator="{props: dialogProps}">
+                        <v-list-item :loading="deleting" :title="t('common.delete')" base-color="error"
+                                     prepend-icon="mdi:delete" v-bind="dialogProps"/>
+                      </template>
+                    </ConfirmDialog>
+                  </v-list>
+                </v-menu>
+              </div>
+            </header>
 
-              <MarkdownRenderer :content="tip.content ?? ''" class="text-body-large"/>
-            </v-card-text>
+            <!-- Date -->
+            <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line/60 pb-4 text-sm text-medium-emphasis">
+              <span class="inline-flex items-center gap-1.5">
+                <v-icon size="16">mdi:calendar-outline</v-icon>
+                <time :datetime="tip.createdAt">{{ formatDate(tip.createdAt) }}</time>
+              </span>
+              <template v-if="edited">
+                <span aria-hidden="true">•</span>
+                <RelativeDate :date="tip.updatedAt" :prefix="t('common.updated')"/>
+              </template>
+            </div>
 
-            <v-card-actions class="px-6 pb-4 pt-2">
-              <TipVoteButtons :tip-id="tip.id" class="flex-grow-1"/>
-            </v-card-actions>
+            <ul v-if="tipTags.length" :aria-label="t('tips.fieldTags')" class="m-0 mt-5 flex list-none flex-wrap gap-2 p-0">
+              <li v-for="tag in tipTags" :key="tag.id">
+                <v-chip :color="tag.color || undefined" size="small" variant="tonal">{{ tag.name }}</v-chip>
+              </li>
+            </ul>
+
+            <div
+                v-if="tip.safetyWarnings?.length"
+                :aria-labelledby="warningsLabelId"
+                class="mt-5 rounded-lg border border-warning/50 bg-warning/10 p-4"
+                role="group"
+            >
+              <p :id="warningsLabelId" class="m-0 mb-2 flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase">
+                <v-icon color="warning" size="16">mdi:shield-alert-outline</v-icon>
+                {{ t('tips.safetyLabel') }}
+              </p>
+              <SafetyWarningsDisplay :warnings="tip.safetyWarnings"/>
+            </div>
+
+            <div class="my-6 border-t-2 border-dashed border-line"/>
+            <MarkdownRenderer :content="tip.content ?? ''" :heading-offset="1" class="text-base"/>
+
+            <div class="mt-8 border-t border-line pt-6">
+              <TipVoteButtons :tip-id="tip.id"/>
+            </div>
           </v-card>
-        </v-col>
+        </div>
 
-        <v-col cols="12" md="3">
-          <div class="d-flex flex-column ga-4">
-            <ProfileInfoCard v-if="authorProfile" :profile="authorProfile" :show-edit-button="false"/>
-            <v-card v-else-if="tip.owner" class="tactile-card" elevation="0">
-              <v-card-text class="pa-6 d-flex flex-column align-center ga-3">
-                <v-skeleton-loader height="96" type="avatar" width="96"/>
-                <v-skeleton-loader type="text" width="120"/>
-                <v-skeleton-loader type="text" width="80"/>
-              </v-card-text>
-            </v-card>
-            <TipRelatedStores v-if="tip.requiredMaterials?.length" :materials="tip.requiredMaterials"/>
-          </div>
-        </v-col>
-      </v-row>
+        <!-- Below the article on small screens, where the sidebar would otherwise end up after the comments. -->
+        <TipDetailsCard v-if="!mdAndUp" :tip="tip"/>
 
-      <CommentSection :parent-id="tipId" :parent-label="tip?.title ?? undefined" parent-field="tipId">
-        <template #editor="{ loading: submitting, submit }">
-          <TipCommentEditor :loading="submitting" class="mb-6" @submit="submit"/>
-        </template>
-      </CommentSection>
-    </template>
+        <CommentSection :parent-id="tipId" :parent-label="tip?.title ?? undefined" parent-field="tipId">
+          <template #editor="{ loading: submitting, submit }">
+            <TipCommentEditor :loading="submitting" class="mb-6" @submit="submit"/>
+          </template>
+        </CommentSection>
+      </div>
+
+      <!-- Sidebar -->
+      <aside :aria-label="t('tips.sidebarLabel')" class="wired-stack flex flex-col gap-6 [--wire-gap:1.5rem] md:col-span-4">
+        <TipDetailsCard v-if="mdAndUp" :tip="tip"/>
+
+        <ContributorCard v-if="authorProfile" :profile="authorProfile"/>
+        <v-card v-else-if="tip.owner">
+          <v-card-text class="p-6 flex flex-col items-center gap-3">
+            <v-skeleton-loader height="96" type="avatar" width="96"/>
+            <v-skeleton-loader type="text" width="120"/>
+            <v-skeleton-loader type="text" width="80"/>
+          </v-card-text>
+        </v-card>
+
+        <TipRelatedStores v-if="tip.requiredMaterials?.length" :materials="tip.requiredMaterials"/>
+        <TipRelatedTipsCard :tags="tipTags" :tip="tip"/>
+      </aside>
+    </div>
 
     <NotFoundPage v-else/>
   </v-container>

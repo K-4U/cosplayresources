@@ -111,8 +111,8 @@ onMounted(loadData)
 <template>
   <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
-    <div class="d-flex align-center gap-3 mb-6 flex-wrap">
-      <h1 class="text-headline-medium">{{ t('admin.allTips.title') }}</h1>
+    <div class="flex items-center gap-3 mb-6 flex-wrap">
+      <h1 class="text-[28px] leading-9 font-heading">{{ t('admin.allTips.title') }}</h1>
       <v-spacer/>
       <v-switch
           v-model="showDeleted"
@@ -124,7 +124,7 @@ onMounted(loadData)
       />
     </div>
 
-    <v-card class="tactile-card" elevation="0">
+    <v-card class="">
       <v-card-text class="pb-0">
         <v-text-field
             v-model="search"
@@ -148,14 +148,14 @@ onMounted(loadData)
         <template #item.title="{item}">
           <a
               :href="`/tips/${item.id}`"
-              class="font-weight-medium text-decoration-none text-high-emphasis"
+              class="font-medium no-underline text-high-emphasis"
               target="_blank"
           >{{ item.title || t('admin.allTips.untitled') }}</a>
         </template>
 
         <!-- Status column -->
         <template #item.status="{item}">
-          <div class="d-flex gap-1 flex-wrap">
+          <div class="flex gap-1 flex-wrap">
             <v-chip
                 :color="item.deletedAt ? 'error' : (item.published ? 'success' : 'warning')"
                 size="x-small"
@@ -170,64 +170,59 @@ onMounted(loadData)
 
         <!-- Skill level column -->
         <template #item.skillLevel="{item}">
-          <div v-if="item.skillLevel" class="d-flex align-center gap-1">
+          <div v-if="item.skillLevel" class="flex items-center gap-1">
             <v-icon color="amber" size="14">mdi:star</v-icon>
-            <span class="text-body-small">{{ item.skillLevel }}/5</span>
+            <span class="text-xs">{{ item.skillLevel }}/5</span>
           </div>
-          <span v-else class="text-body-small text-disabled">—</span>
+          <span v-else class="text-xs text-disabled">—</span>
         </template>
 
         <!-- Created at column -->
         <template #item.createdAt="{item}">
-          <span class="text-body-small text-medium-emphasis">{{ formatDate(item.createdAt) }}</span>
+          <span class="text-xs text-medium-emphasis">{{ formatDate(item.createdAt) }}</span>
         </template>
 
         <!-- Actions column -->
         <template #item.actions="{item}">
-          <div class="d-flex gap-1 justify-end">
-            <v-btn
+          <div class="flex gap-1 justify-end">
+            <v-btn variant="text"
                 :to="`/tips/${item.id}/edit?from=admin`"
                 density="compact"
                 icon="mdi:pencil"
-                variant="text"
             />
-            <v-btn
+            <v-btn variant="text"
                 :icon="item.published ? 'mdi:eye-off-outline' : 'mdi:eye-outline'"
                 :title="item.published ? t('admin.allTips.unpublish') : t('admin.allTips.publish')"
                 density="compact"
-                variant="text"
                 @click="togglePublished(item)"
             />
             <template v-if="!item.deletedAt">
               <ConfirmDialog :message="t('admin.allTips.softDeleteConfirm')" @confirm="softDelete(item)">
                 <template #activator="{props: dp}">
-                  <v-btn
+                  <v-btn variant="text"
                       color="warning"
                       density="compact"
                       icon="mdi:delete-outline"
                       v-bind="dp"
-                      variant="text"
                   />
                 </template>
               </ConfirmDialog>
             </template>
             <template v-else>
-              <v-btn
+              <v-btn variant="text"
                   :title="t('admin.allTips.restore')"
                   color="success"
                   density="compact"
                   icon="mdi:restore"
-                  variant="text"
                   @click="restore(item)"
               />
               <ConfirmDialog :message="t('admin.allTips.hardDeleteConfirm')" @confirm="hardDelete(item)">
                 <template #activator="{props: dp}">
-                  <v-btn
+                  <v-btn variant="text"
                       color="error"
                       density="compact"
                       icon="mdi:delete-forever"
                       v-bind="dp"
-                      variant="text"
                   />
                 </template>
               </ConfirmDialog>

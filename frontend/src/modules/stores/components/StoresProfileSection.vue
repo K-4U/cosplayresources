@@ -40,11 +40,11 @@ onMounted(async () => {
 
 <template>
   <Can :I="permission.action" :a="permission.subject">
-  <v-card class="tactile-card mb-4" elevation="0">
-    <v-card-text class="pa-6">
-      <div class="d-flex align-center ga-2 mb-4">
+  <v-card class="mb-4">
+    <v-card-text class="p-6">
+      <div class="flex items-center gap-2 mb-4">
         <v-icon color="primary">mdi:store-outline</v-icon>
-        <span class="text-title-large font-weight-bold">{{ t('publicProfile.tabs.stores') }}</span>
+        <span class="text-[22px] leading-7 font-heading font-bold">{{ t('publicProfile.tabs.stores') }}</span>
         <v-chip v-if="!loading" color="primary" size="small" variant="tonal">{{ items.length }}</v-chip>
         <v-spacer/>
         <ViewModeToggle v-if="items.length" v-model="settings.storesViewMode"/>
@@ -56,13 +56,13 @@ onMounted(async () => {
       <template v-else-if="items.length">
         <v-row v-if="settings.storesViewMode === 'grid'" dense>
           <v-col v-for="store in items" :key="store.id" cols="12" md="4" sm="6">
-            <v-card class="h-100" variant="tonal">
-              <v-card-title class="text-body-large font-weight-semibold pb-1">{{ store.name }}</v-card-title>
+            <v-card class="h-full" variant="tonal">
+              <v-card-title class="text-base font-semibold pb-1">{{ store.name }}</v-card-title>
               <v-card-text class="text-medium-emphasis pt-1">
                 {{ truncate(store.description, 120) || t('common.noDescription') }}
               </v-card-text>
               <v-card-actions class="px-4 pb-3">
-                <v-btn :to="`/stores/${store.id}`" color="primary" size="small" variant="text">
+                <v-btn :to="`/stores/${store.id}`" color="primary" size="small">
                   {{ t('publicProfile.actions.viewStore') }}
                 </v-btn>
               </v-card-actions>
@@ -71,13 +71,13 @@ onMounted(async () => {
         </v-row>
         <template v-else>
           <v-card v-for="store in items" :key="store.id" class="mb-3" variant="tonal">
-            <v-card-title class="text-body-large font-weight-semibold pb-1">{{ store.name }}</v-card-title>
+            <v-card-title class="text-base font-semibold pb-1">{{ store.name }}</v-card-title>
             <v-card-text class="text-medium-emphasis pt-1">{{
                 truncate(store.description) || t('common.noDescription')
               }}
             </v-card-text>
             <v-card-actions class="px-4 pb-3">
-              <v-btn :to="`/stores/${store.id}`" color="primary" size="small" variant="text">
+              <v-btn :to="`/stores/${store.id}`" color="primary" size="small">
                 {{ t('publicProfile.actions.viewStore') }}
               </v-btn>
             </v-card-actions>

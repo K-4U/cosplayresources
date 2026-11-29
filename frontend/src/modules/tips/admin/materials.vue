@@ -302,16 +302,16 @@ onBeforeUnmount(() => {
     <AppBreadcrumbs :items="breadcrumbs" class="mb-4"/>
 
     <div class="mb-6">
-      <h1 class="text-headline-medium font-weight-bold mb-2">{{ t('admin.materials.title') }}</h1>
-      <p class="text-body-large text-medium-emphasis">{{ t('admin.materials.description') }}</p>
+      <h1 class="text-[28px] leading-9 font-heading font-bold mb-2">{{ t('admin.materials.title') }}</h1>
+      <p class="text-base text-medium-emphasis">{{ t('admin.materials.description') }}</p>
     </div>
 
-    <v-card class="tactile-card" elevation="0">
-      <v-card-text class="pa-4 pa-sm-5 d-flex flex-column ga-4">
-        <div class="d-flex flex-column flex-lg-row align-lg-center ga-4 justify-space-between">
+    <v-card class="">
+      <v-card-text class="p-4 sm:p-5 flex flex-col gap-4">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-4 justify-between">
           <div>
-            <h2 class="text-body-large font-weight-medium">{{ t('admin.materials.title') }}</h2>
-            <p class="text-body-medium text-medium-emphasis">
+            <h2 class="text-base font-medium">{{ t('admin.materials.title') }}</h2>
+            <p class="text-sm text-medium-emphasis">
               {{ t('admin.materials.listDescription') }}
             </p>
           </div>
@@ -334,7 +334,7 @@ onBeforeUnmount(() => {
                 variant="outlined"
             />
           </v-col>
-          <v-col class="d-flex align-center" cols="12" lg="4">
+          <v-col class="flex items-center" cols="12" lg="4">
             <v-switch
                 v-model="unmappedOnly"
                 :label="t('admin.materials.unmappedOnly')"
@@ -352,7 +352,7 @@ onBeforeUnmount(() => {
         <div
             v-else
             ref="listContainer"
-            class="d-flex flex-column ga-3"
+            class="flex flex-col gap-3"
             tabindex="-1"
         >
           <MaterialMappingRow
@@ -378,12 +378,12 @@ onBeforeUnmount(() => {
     </v-card>
 
     <v-dialog v-model="addMaterialDialogOpen" max-width="460">
-      <v-card class="tactile-card" elevation="0">
-        <v-card-title class="pa-4 text-body-large font-weight-medium">
+      <v-card class="">
+        <v-card-title class="p-4 text-base font-medium">
           {{ t('admin.materials.addMaterialDialogTitle') }}
         </v-card-title>
-        <v-card-text class="px-4 pb-0 d-flex flex-column ga-4">
-          <p class="text-body-medium text-medium-emphasis">
+        <v-card-text class="px-4 pb-0 flex flex-col gap-4">
+          <p class="text-sm text-medium-emphasis">
             {{ t('admin.materials.addMaterialDialogDescription') }}
           </p>
           <v-text-field
@@ -396,10 +396,10 @@ onBeforeUnmount(() => {
               @keydown.enter.prevent="saveMaterialName"
           />
         </v-card-text>
-        <v-card-actions class="pa-4 ga-2">
+        <v-card-actions class="p-4 gap-2">
           <v-spacer/>
-          <v-btn variant="text" @click="addMaterialDialogOpen = false">{{ t('common.cancel') }}</v-btn>
-          <v-btn :loading="savingMaterialName" color="primary" variant="tonal" @click="saveMaterialName">
+          <v-btn @click="addMaterialDialogOpen = false">{{ t('common.cancel') }}</v-btn>
+          <v-btn :loading="savingMaterialName" color="primary" @click="saveMaterialName">
             {{ t('admin.materials.addMaterialName') }}
           </v-btn>
         </v-card-actions>

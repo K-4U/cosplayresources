@@ -13,7 +13,7 @@ const option = computed(() => priceRangeOptions.value.find(o => o.value === prop
 </script>
 
 <template>
-  <div v-if="option" class="d-flex align-center ga-1">
+  <div v-if="option" class="flex items-center gap-1">
     <v-icon size="13">{{ option.icon }}</v-icon>
     <span>{{ option.label }}</span>
   </div>

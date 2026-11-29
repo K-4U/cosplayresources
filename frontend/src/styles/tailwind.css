@@ -1,0 +1,420 @@
+/* Tailwind 4 next to Vuetify, as described in
+   https://vuetifyjs.com/en/features/css-utilities/tailwindcss
+   Preflight is skipped because Vuetify ships its own reset. */
+@import "tailwindcss/theme" layer(tailwind-theme);
+@import "tailwindcss/utilities" layer(tailwind-utilities);
+
+/* `icon-[mdi--home]` classes: icons from the installed @iconify-json packages, built into the CSS. */
+@plugin "@iconify/tailwind4";
+
+/* dark/light mode: Vuetify uses .v-theme--dark / .v-theme--light instead of .dark */
+@custom-variant light (&:where(.v-theme--light, .v-theme--light *));
+@custom-variant dark (&:where(.v-theme--dark, .v-theme--dark *));
+
+@theme {
+  --breakpoint-*: initial; /* reset Tailwind defaults */
+  /* same as Vuetify's default display thresholds */
+  --breakpoint-xs:  0px;
+  --breakpoint-sm:  600px;
+  --breakpoint-md:  960px;
+  --breakpoint-lg:  1280px;
+  --breakpoint-xl:  1920px;
+  --breakpoint-xxl: 2560px;
+
+  /* Vuetify theme colors as Tailwind colors (bg-primary, text-on-surface/60, border-error, ...).
+     Vuetify stores them as raw RGB channels, so they flip with the light/dark theme on their own. */
+  --color-background:         rgb(var(--v-theme-background));
+  --color-on-background:      rgb(var(--v-theme-on-background));
+  --color-surface:            rgb(var(--v-theme-surface));
+  --color-on-surface:         rgb(var(--v-theme-on-surface));
+  --color-surface-variant:    rgb(var(--v-theme-surface-variant));
+  --color-on-surface-variant: rgb(var(--v-theme-on-surface-variant));
+  --color-primary:            rgb(var(--v-theme-primary));
+  --color-on-primary:         rgb(var(--v-theme-on-primary));
+  --color-secondary:          rgb(var(--v-theme-secondary));
+  --color-on-secondary:       rgb(var(--v-theme-on-secondary));
+  --color-success:            rgb(var(--v-theme-success));
+  --color-on-success:         rgb(var(--v-theme-on-success));
+  --color-warning:            rgb(var(--v-theme-warning));
+  --color-on-warning:         rgb(var(--v-theme-on-warning));
+  --color-error:              rgb(var(--v-theme-error));
+  --color-on-error:           rgb(var(--v-theme-on-error));
+  --color-info:               rgb(var(--v-theme-info));
+  --color-on-info:            rgb(var(--v-theme-on-info));
+  --color-primary-darken-1:   rgb(var(--v-theme-primary-darken-1));
+  --color-line:               rgb(var(--v-theme-line));
+  --color-line-strong:        rgb(var(--v-theme-line-strong));
+
+  /* Vuetify's corner radius for the big steps, so `rounded="xl"` on components keeps its look. */
+  --radius-xl: 1.5rem;
+}
+
+/* Fonts (loaded in index.html). `font-sans` is the body font, `font-heading` the serif for titles. */
+@theme static {
+  --font-sans: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Fraunces', 'Iowan Old Style', ui-serif, serif;
+}
+
+/* Card look: white card, 12px corners, 1px border, soft paper shadow. One class (`paper`) so Vuetify's
+   VCard default, alerts and plain divs share it; `shadow-paper-lifted` is the hover/focus shadow. */
+@theme static {
+  --color-card: rgb(var(--v-theme-card));
+  --shadow-paper: 0 2px 8px -1px rgb(42 36 30 / 0.06), 0 1px 3px -1px rgb(42 36 30 / 0.03);
+  --shadow-paper-lifted: 0 4px 14px -2px rgb(42 36 30 / 0.08), 0 2px 4px -1px rgb(42 36 30 / 0.04);
+}
+
+@utility paper {
+  border: 1px solid rgb(var(--v-theme-line));
+  border-radius: 12px;
+  background-color: rgb(var(--v-theme-card));
+  box-shadow: var(--shadow-paper);
+}
+
+/* Two little twisted wires that hang a card on the card below it, through holes punched near the corners:
+   bottom corners to top corners. Set --wire-gap to the gap between the two cards (2rem by default). The card must
+   not clip overflow or form its own stacking context, so Vuetify's `overflow: hidden` and `z-index: 0` are lifted. */
+@utility wired-card {
+  position: relative;
+  overflow: visible !important;
+  /* Vuetify's `z-index: 0` makes every card its own stacking context, which would paint the next card over the wires. */
+  z-index: auto !important;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: 10;
+    top: calc(100% - 20px);
+    width: 12px;
+    height: calc(var(--wire-gap, 2rem) + 40px);
+    pointer-events: none;
+    --wire-hole: radial-gradient(circle, rgb(var(--v-theme-background)) 0 3px, rgba(0, 0, 0, 0.4) 4.5px, rgb(var(--v-theme-line-strong)) 5px 6px, transparent 6.5px);
+    /* The thread ends in a round cap (a circle as wide as the thread, centered on each hole's center), so it
+       no longer ends square inside the hole. The cap is the average of the two stripe colors. */
+    --wire-cap: radial-gradient(circle, rgba(var(--v-theme-on-surface), 0.55) 0 1.9px, transparent 2.1px);
+    background:
+      var(--wire-cap) 50% 4px / 4px 4px no-repeat,
+      var(--wire-cap) center bottom 4px / 4px 4px no-repeat,
+      repeating-linear-gradient(135deg, rgba(var(--v-theme-on-surface), 0.75) 0 2px, rgba(var(--v-theme-on-surface), 0.35) 2px 4px) 50% 6px / 4px calc(100% - 12px) no-repeat,
+      var(--wire-hole) top / 12px 12px no-repeat,
+      var(--wire-hole) bottom / 12px 12px no-repeat;
+  }
+
+  &::before { left: calc(1.25rem - 6px) }
+  &::after { right: calc(1.25rem - 6px) }
+}
+
+/* Hangs every card of a flex column on the card below it; the last card gets nothing. */
+@utility wired-stack {
+  & > :not(:last-child) {
+    @apply wired-card;
+  }
+}
+
+/* Also hangs the last card of the column on whatever follows it, e.g. the first card of the next column once
+   the columns stack on small screens (`max-md:wired-stack-tail`). Use it next to `wired-stack`. */
+@utility wired-stack-tail {
+  & > :last-child {
+    @apply wired-card;
+  }
+}
+
+/* The store and tip editors: the form as one stack of wired cards on the left, a sticky sidebar on the right from lg,
+   one column below that. `editor-action-bar` sticks to the bottom on phones and tablets, where the sidebar is not shown. */
+@utility editor-layout {
+  @apply grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem];
+}
+
+@utility editor-main {
+  @apply wired-stack max-lg:wired-stack-tail flex min-w-0 flex-col gap-8;
+}
+
+@utility editor-sidebar {
+  @apply flex flex-col gap-8 lg:wired-stack lg:sticky lg:top-24;
+}
+
+@utility editor-action-bar {
+  @apply paper sticky bottom-3 z-10 mt-8 flex items-center gap-1.5 px-4 py-3 lg:hidden;
+
+  & .v-btn {
+    @apply h-10 px-3 text-sm;
+  }
+}
+
+/* Colors Vuetify components ask for by name through their `color="..."` prop. */
+@theme {
+  --color-amber: #FFC107;
+}
+
+/* Text emphasis levels (Vuetify's names, built on the theme's on-surface color). Vuetify stores theme colors as
+   comma-separated channels, so the alpha goes through rgba(), not the `/ alpha` syntax. */
+@utility text-high-emphasis   { color: rgba(var(--v-theme-on-surface), 0.87) }
+@utility text-medium-emphasis { color: rgba(var(--v-theme-on-surface), 0.7) }
+@utility text-disabled        { color: rgba(var(--v-theme-on-surface), 0.38) }
+
+@source inline('{bg,text}-{amber,white}');
+
+/* Rounded + elevation names that Vuetify components and our templates use. */
+@utility rounded-pill   { border-radius: 9999px }
+@utility rounded-circle { border-radius: 50%    }
+@utility rounded-shaped { border-radius: 24px 0 }
+@utility rounded-0      { border-radius: 0    }
+
+/* Class names Vuetify components add themselves (VBtn `position`, `elevation`). */
+@utility position-fixed    { position: fixed }
+@utility position-absolute { position: absolute }
+@utility position-relative { position: relative }
+
+@source inline('rounded');
+@source inline('rounded-{0,none,sm,md,lg,xl,2xl,3xl,full,pill,circle,shaped}');
+@source inline('position-{fixed,absolute,relative}');
+
+@utility elevation-0 { box-shadow: none }
+@utility elevation-1 { box-shadow: var(--shadow-xs) }
+@utility elevation-2 { box-shadow: var(--shadow-sm) }
+@utility elevation-3 { box-shadow: var(--shadow-md) }
+@utility elevation-4 { box-shadow: var(--shadow-xl) }
+@utility elevation-5 { box-shadow: var(--shadow-2xl) }
+@utility elevation-24 { box-shadow: var(--shadow-2xl) }
+
+@source inline('elevation-{0,1,2,3,4,5,24}');
+
+/* Colors that are picked at runtime through a component's `color="..."` prop. */
+@source inline('{bg,text,border}-{primary,secondary,success,warning,error,info}');
+
+/* ---- Base: the few global rules that can't live on a single element ---- */
+
+/* The one piece of Tailwind's reset we need: borders start at 0 width but already "solid", so
+   `border-dashed` or `border-b` only draws the sides you ask for. Lowest layer, so Vuetify's
+   components and every Tailwind utility override it. */
+@layer tailwind-reset {
+  *, ::before, ::after {
+    border: 0 solid;
+  }
+}
+
+/* Vuetify reads its font families from these two variables. */
+:root {
+  --v-font-body: var(--font-sans);
+  --v-font-heading: var(--font-heading);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-heading) !important;
+}
+
+a:focus-visible,
+button:focus-visible,
+.v-btn:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Form fields: a plain bordered box with the label above, not Material's floating label ----
+   Restyles Vuetify's outlined fields (text field, select, combobox, textarea) in place so every
+   input in the app looks the same. Resting border is darker than the card borders so it clears 3:1. */
+.v-input:has(> .v-input__control > .v-field--variant-outlined) {
+  --v-input-control-height: 40px;
+  position: relative;
+}
+
+/* Room for the label above the box, only when there is one. */
+.v-input:has(> .v-input__control > .v-field--variant-outlined .v-field-label) { padding-top: 22px; }
+
+.v-field--variant-outlined {
+  --v-field-padding-top: 8px;
+  --v-field-padding-bottom: 8px;
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  background: var(--field-bg);
+  transition: border-color 150ms;
+}
+
+.v-field--variant-outlined:hover { border-color: rgb(var(--v-theme-on-surface)); }
+
+/* No room reserved for a floating label inside the box. */
+.v-field--variant-outlined .v-field__input {
+  --v-field-input-padding-top: 0px;
+  --v-field-input-padding-bottom: 0px;
+  min-height: var(--v-input-control-height, 40px);
+  padding-top: 0;
+  padding-bottom: 0;
+  align-items: center;
+}
+
+/* The card is white, so a card that holds fields is warmed slightly toward the page colour; the fields stay lighter than it. */
+.v-theme--light,
+.v-theme--dark {
+  --card-warm: color-mix(in srgb, rgb(var(--v-theme-card)), rgb(var(--v-theme-background)) 60%);
+  --field-border: color-mix(in srgb, rgb(var(--v-theme-line-strong)) 55%, rgb(var(--v-theme-on-surface)));
+  /* Lighter than the card it sits on (nearly white in light mode), so it still reads as a field. */
+  --field-bg: color-mix(in srgb, rgb(var(--v-theme-card)), white 70%);
+}
+
+.v-theme--dark { --field-bg: color-mix(in srgb, rgb(var(--v-theme-card)), white 7%); }
+
+.v-card:has(.v-field--variant-outlined) { background: var(--card-warm); }
+
+/* The notched outline goes; the box above is the border. */
+.v-field--variant-outlined .v-field__outline__start,
+.v-field--variant-outlined .v-field__outline__end,
+.v-field--variant-outlined .v-field__outline__notch,
+.v-field--variant-outlined .v-field__outline__notch::before,
+.v-field--variant-outlined .v-field__outline__notch::after {
+  border: 0 !important;
+}
+
+/* The label sits above the box, always. Only the floating copy is kept. */
+.v-field--variant-outlined .v-field__field > .v-field-label:not(.v-field-label--floating) { display: none; }
+
+/* The notch was the label's positioning box; taking its position away makes the field itself the box. */
+.v-field--variant-outlined .v-field__outline,
+.v-field--variant-outlined .v-field__outline__notch { position: static !important; contain: none !important; }
+
+.v-field--variant-outlined .v-field-label--floating {
+  position: absolute;
+  top: -22px;
+  left: 0;
+  max-width: none;
+  white-space: nowrap;
+  transform: none;
+  visibility: visible;
+  opacity: 1;
+  color: rgb(var(--v-theme-on-surface));
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.v-field--variant-outlined.v-field--focused {
+  border-color: rgb(var(--v-theme-primary));
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 1px;
+}
+
+.v-input--error .v-field--variant-outlined {
+  border-color: rgb(var(--v-theme-error));
+  outline: 2px solid rgb(var(--v-theme-error));
+  outline-offset: 1px;
+}
+
+.v-input--disabled .v-field--variant-outlined {
+  border-style: dashed;
+  background: rgba(var(--v-theme-on-surface), 0.05);
+}
+
+@media (max-width: 599px) {
+  .v-input:has(> .v-input__control > .v-field--variant-outlined) { --v-input-control-height: 44px; }
+}
+
+/* ---- Popovers: select lists and menus share the flat paper look ---- */
+.v-overlay__content > .v-sheet,
+.v-overlay__content > .v-list,
+.v-overlay__content > .v-card {
+  overflow: hidden;
+  border: 1px solid rgb(var(--v-theme-line-strong));
+  border-radius: 8px;
+  background: rgb(var(--v-theme-card));
+  box-shadow: var(--shadow-paper-lifted);
+}
+
+.v-overlay__content .v-list { padding: 4px; }
+.v-overlay__content > .v-sheet > .v-list { background: transparent; }
+
+.v-overlay__content .v-list-item {
+  min-height: 36px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.v-overlay__content .v-list-item__overlay,
+.v-overlay__content .v-list-item .v-ripple__container { display: none; }
+
+.v-overlay__content .v-list-item:hover { background: rgba(var(--v-theme-line-strong), 0.25); }
+
+.v-overlay__content .v-list-item--active {
+  background: rgba(var(--v-theme-primary), 0.1);
+  color: rgb(var(--v-theme-primary));
+  font-weight: 600;
+}
+
+/* A check mark on the chosen option of a select. */
+.v-select__content .v-list-item--active::after {
+  content: "\2713";
+  inset: 50% 12px auto auto;
+  width: auto;
+  height: auto;
+  border: 0;
+  opacity: 1;
+  transform: translateY(-50%);
+}
+
+.v-tooltip > .v-overlay__content { border-radius: 6px; font-size: 12px; }
+
+/* ---- Switches: the same flat pill-track toggle everywhere, not Material's ----
+   The track and the thumb Vuetify draws are kept (so loading, disabled and colors still work) and re-sized. */
+.v-switch .v-selection-control__wrapper { position: relative; width: 36px; height: 20px; }
+
+.v-switch .v-switch__track {
+  position: absolute;
+  inset: 0;
+  width: 36px;
+  min-width: 0;
+  height: 20px;
+  padding: 0;
+  opacity: 1;
+  border: 1px solid var(--field-border, color-mix(in srgb, rgb(var(--v-theme-line-strong)) 55%, rgb(var(--v-theme-on-surface))));
+  border-radius: 999px;
+  transition: background-color 150ms;
+}
+
+.v-switch .v-selection-control:not(.v-selection-control--dirty) .v-switch__track { background: rgb(var(--v-theme-background)); }
+
+.v-switch .v-switch__track-true,
+.v-switch .v-switch__track-false { display: none; }
+
+.v-switch .v-selection-control__input {
+  position: absolute;
+  inset: 0;
+  width: 36px;
+  height: 20px;
+  transform: none;
+}
+
+.v-switch .v-selection-control__input::before { display: none; }
+
+.v-switch .v-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgb(var(--v-theme-line-strong));
+  background: rgb(var(--v-theme-card));
+  color: rgb(var(--v-theme-on-surface));
+  box-shadow: none;
+  transform: none;
+  transition: transform 150ms;
+}
+
+.v-switch .v-selection-control--dirty .v-switch__thumb { transform: translateX(16px); }
+
+.v-switch .v-selection-control--focus-visible .v-switch__track {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 2px;
+}
+
+.v-switch .v-selection-control--disabled { opacity: 0.5; }
+
+/* Popovers live in their own container after the app. It has no z-index, so `v-main` (z-1) and the positioned parts
+   of a page (inputs, cards, tape) painted over open menus; lift the whole container above the page. */
+.v-overlay-container { z-index: 2000; }

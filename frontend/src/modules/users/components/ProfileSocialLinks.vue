@@ -2,7 +2,6 @@
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@/api/schema'
-import {captureHandledError} from '@/plugins/sentry'
 import {parseSocialLinks} from '@/utils/socialLinks'
 
 const props = defineProps<{
@@ -55,9 +54,9 @@ const hasLinks = computed(() => externalLinks.value.length > 0 || textLinks.valu
 
 <template>
   <div v-if="hasLinks">
-    <div class="text-title-small font-weight-bold mb-3">{{ $t('publicProfile.social.title') }}</div>
+    <div class="text-sm font-bold mb-3">{{ $t('publicProfile.social.title') }}</div>
 
-    <div v-if="externalLinks.length" class="d-flex flex-wrap ga-2">
+    <div v-if="externalLinks.length" class="flex flex-wrap gap-2">
       <v-btn
           v-for="link in externalLinks"
           :key="link.key"
@@ -67,14 +66,13 @@ const hasLinks = computed(() => externalLinks.value.length > 0 || textLinks.valu
           icon
           rel="noopener noreferrer"
           target="_blank"
-          variant="tonal"
       >
         <v-icon>{{ link.icon }}</v-icon>
       </v-btn>
     </div>
 
-    <div v-if="textLinks.length" class="d-flex flex-column ga-2 mt-4">
-      <div v-for="link in textLinks" :key="link.key" class="d-flex align-center text-body-medium">
+    <div v-if="textLinks.length" class="flex flex-col gap-2 mt-4">
+      <div v-for="link in textLinks" :key="link.key" class="flex items-center text-sm">
         <v-icon class="mr-2" size="18">{{ link.icon }}</v-icon>
         <span class="text-medium-emphasis mr-2">{{ link.label }}:</span>
         <span>{{ link.value }}</span>

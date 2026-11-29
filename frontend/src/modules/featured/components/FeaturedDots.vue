@@ -23,12 +23,16 @@ const {t: tVuetify} = useLocale()
 </script>
 
 <template>
-  <div class="featured-dots" data-testid="featured-dots">
-    <!-- First in the chip (and before the photo's credit links in tab order). -->
+  <!-- Same segmented look as the grid/list switch: bordered 8px frame, 28px buttons with 6px corners. -->
+  <div
+      class="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-line-strong bg-card p-1 [scrollbar-width:thin]"
+      data-testid="featured-dots"
+  >
+    <!-- First in the strip (and before the photo's credit links in tab order). -->
     <v-btn
         :aria-label="t(playing ? 'featured.controls.pause' : 'featured.controls.play')"
         :icon="playing ? 'mdi:pause' : 'mdi:play'"
-        class="featured-dots__btn"
+        class="size-7! min-w-0! flex-none rounded-md! pointer-coarse:size-9!"
         data-testid="featured-toggle"
         size="x-small"
         variant="text"
@@ -40,7 +44,7 @@ const {t: tVuetify} = useLocale()
         :active="n - 1 === modelValue"
         :aria-current="n - 1 === modelValue ? 'true' : undefined"
         :aria-label="tVuetify('$vuetify.carousel.ariaLabel.delimiter', n, count)"
-        class="featured-dots__btn featured-dots__dot"
+        class="size-7! min-w-0! flex-none rounded-md! pointer-coarse:size-9! [&.v-btn--active]:bg-line-strong/45 [&_.v-icon]:text-[8px]"
         data-testid="featured-dot"
         icon="$delimiter"
         size="x-small"
@@ -49,38 +53,3 @@ const {t: tVuetify} = useLocale()
     />
   </div>
 </template>
-
-<style scoped>
-/* A small opaque chip (Kraft: no translucency) so the controls keep their contrast over any photo. */
-.featured-dots {
-  display: inline-flex;
-  align-items: center;
-  max-width: 100%;
-  overflow-x: auto;
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  scrollbar-width: thin;
-}
-
-/* Small dots: a 20px target with an 8px glyph. */
-.featured-dots__dot {
-  width: 20px;
-  height: 20px;
-}
-
-.featured-dots__dot :deep(.v-icon) {
-  font-size: 8px;
-}
-
-.featured-dots__btn {
-  flex: none;
-}
-
-@media (pointer: coarse) {
-  .featured-dots__dot {
-    width: 32px;
-    height: 32px;
-  }
-}
-</style>

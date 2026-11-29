@@ -49,12 +49,12 @@ function expand() {
 </script>
 
 <template>
-  <div class="comment-editor">
+  <div>
     <!-- Collapsed: simple text field -->
     <v-text-field
         v-if="!expanded"
         :placeholder="placeholder ?? t('comments.placeholder')"
-        class="comment-collapsed-field"
+        class="cursor-text [&_input]:cursor-text!"
         density="comfortable"
         hide-details
         readonly
@@ -73,11 +73,11 @@ function expand() {
           variant="compact"
           style="min-height: unset"
       />
-      <div class="d-flex align-center gap-2 mt-2">
+      <div class="flex items-center gap-2 mt-2">
         <v-btn
             :disabled="!content.trim()"
             :loading="loading"
-            class="px-5"
+           
             color="primary"
             density="comfortable"
             size="small"
@@ -88,7 +88,6 @@ function expand() {
         <v-btn
             density="comfortable"
             size="small"
-            variant="text"
             @click="handleCancel"
         >
           {{ t('common.cancel') }}
@@ -97,13 +96,3 @@ function expand() {
     </template>
   </div>
 </template>
-
-<style scoped>
-.comment-collapsed-field {
-  cursor: text;
-}
-
-.comment-collapsed-field :deep(input) {
-  cursor: text !important;
-}
-</style>

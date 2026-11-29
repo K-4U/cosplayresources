@@ -92,10 +92,23 @@ class AuthorizationTest {
 
     @Test
     void adminOnlyModels() {
-        for (ModelDef def : List.of(Models.STORE_TAG, Models.STORE_TAG_CATEGORY, Models.TIP_TAG,
-                Models.TIP_TAG_CATEGORY, Models.MATERIAL_MAPPING, Models.AUDIT_LOG)) {
+        for (ModelDef def : List.of(Models.STORE_TAG_CATEGORY, Models.TIP_TAG_CATEGORY, Models.MATERIAL_MAPPING,
+                Models.AUDIT_LOG)) {
             assertFalse(AccessPolicy.canCreate(def, ALICE), def.name());
             assertFalse(AccessPolicy.canCreate(def, MOD), def.name());
+            assertFalse(AccessPolicy.canModify(def, MOD, Map.of()), def.name());
+            assertTrue(AccessPolicy.canCreate(def, ADMIN), def.name());
+            assertTrue(AccessPolicy.canModify(def, ADMIN, Map.of()), def.name());
+        }
+    }
+
+    @Test
+    void anySignedInUserMayCreateTagsButOnlyAdminsModifyThem() {
+        for (ModelDef def : List.of(Models.STORE_TAG, Models.TIP_TAG)) {
+            assertFalse(AccessPolicy.canCreate(def, ANON), def.name());
+            assertTrue(AccessPolicy.canCreate(def, ALICE), def.name());
+            assertTrue(AccessPolicy.canCreate(def, MOD), def.name());
+            assertFalse(AccessPolicy.canModify(def, ALICE, Map.of()), def.name());
             assertFalse(AccessPolicy.canModify(def, MOD, Map.of()), def.name());
             assertTrue(AccessPolicy.canCreate(def, ADMIN), def.name());
             assertTrue(AccessPolicy.canModify(def, ADMIN, Map.of()), def.name());

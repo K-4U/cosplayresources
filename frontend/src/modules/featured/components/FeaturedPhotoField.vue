@@ -78,27 +78,30 @@ function onChange(value: File | File[] | null | undefined) {
   emit('select', (Array.isArray(value) ? value[0] : value) ?? null)
 }
 
+const imageClass =
+    'block max-h-[180px] max-w-[240px] rounded-[2px] border border-line bg-background object-contain'
+
 function openPicker() {
   document.getElementById(inputId)?.click()
 }
 </script>
 
 <template>
-  <div class="d-flex flex-column ga-3">
-    <div v-if="entry?.imageVersion || previewUrl" class="d-flex flex-wrap ga-4">
-      <figure v-if="entry?.imageVersion" class="featured-photo-figure">
+  <div class="flex flex-col gap-3">
+    <div v-if="entry?.imageVersion || previewUrl" class="flex flex-wrap gap-4">
+      <figure v-if="entry?.imageVersion" class="m-0">
         <v-img
             :alt="entry.altText"
             :src="featuredVariantUrl(entry.id, entry.imageVersion, 480)"
-            class="featured-photo-figure__image"
+            :class="imageClass"
             width="240"
         />
-        <figcaption class="text-body-small text-medium-emphasis mt-1">
+        <figcaption class="text-xs text-medium-emphasis mt-1">
           {{ t('featured.admin.form.photo.currentPhoto') }}
         </figcaption>
       </figure>
-      <figure v-if="previewUrl" class="featured-photo-figure">
-        <img :alt="t('featured.admin.form.photo.previewAlt')" :src="previewUrl" class="featured-photo-figure__image"/>
+      <figure v-if="previewUrl" class="m-0">
+        <img :alt="t('featured.admin.form.photo.previewAlt')" :class="imageClass" :src="previewUrl"/>
       </figure>
     </div>
 
@@ -120,17 +123,17 @@ function openPicker() {
         @update:model-value="onChange"
     />
 
-    <div :id="hintId" class="text-body-small text-medium-emphasis">
+    <div :id="hintId" class="text-xs text-medium-emphasis">
       <p>{{ t('featured.admin.form.photo.hint') }}</p>
       <p>{{ t('featured.admin.form.photo.privacy') }}</p>
       <p v-if="entry?.imageVersion">{{ t('featured.admin.form.photo.replaceHint') }}</p>
     </div>
 
-    <div v-if="error" :id="errorId" class="text-error text-body-small" role="alert">{{ error }}</div>
+    <div v-if="error" :id="errorId" class="text-error text-xs" role="alert">{{ error }}</div>
 
-    <v-alert v-if="uploadFailed" class="tactile-card" role="alert" type="error" variant="tonal">
+    <v-alert v-if="uploadFailed" class="relative paper" role="alert" type="error" variant="tonal">
       <p>{{ t('featured.admin.form.uploadFailed') }}</p>
-      <v-btn class="mt-2" prepend-icon="mdi:refresh" variant="tonal" @click="emit('retry')">
+      <v-btn class="mt-2" prepend-icon="mdi:refresh" @click="emit('retry')">
         {{ t('featured.admin.actions.retry') }}
       </v-btn>
     </v-alert>
@@ -140,46 +143,30 @@ function openPicker() {
     <div class="featured-photo-stage" data-testid="featured-photo-stage" role="status">
       <template v-if="uploadPercent !== null">
         <v-progress-linear :model-value="uploadPercent" aria-hidden="true" color="primary" height="8"/>
-        <p class="text-body-small mt-1">
+        <p class="text-xs mt-1">
           <span class="sr-only">{{ t('featured.admin.status.uploading') }}</span>
           <span aria-hidden="true">{{ t('featured.admin.form.stages.uploading', {percent: uploadPercent}) }}</span>
         </p>
       </template>
       <template v-else-if="state?.pending === 'processing' || state?.pending === 'tooLong'">
         <v-progress-linear aria-hidden="true" color="primary" height="8" indeterminate/>
-        <p class="text-body-small mt-1">
+        <p class="text-xs mt-1">
           {{ t(state.pending === 'tooLong' ? 'featured.admin.status.processingTooLong' : 'featured.admin.form.stages.processing') }}
         </p>
       </template>
       <p
           v-else-if="state?.hasPhoto && state.pending === 'none' && (!entry?.active || justFinished)"
-          class="text-body-small text-success"
+          class="text-xs text-success"
       >
         {{ t(entry?.active ? 'featured.admin.form.stages.ready' : 'featured.admin.form.stages.readyNext') }}
       </p>
     </div>
 
-    <v-alert v-if="state?.pending === 'failed'" class="tactile-card" role="alert" type="error" variant="tonal">
+    <v-alert v-if="state?.pending === 'failed'" class="relative paper" role="alert" type="error" variant="tonal">
       <p>{{ t('featured.admin.form.processingFailed', {reason: failedReason}) }}</p>
-      <v-btn class="mt-2" prepend-icon="mdi:image-plus" variant="tonal" @click="openPicker">
+      <v-btn class="mt-2" prepend-icon="mdi:image-plus" @click="openPicker">
         {{ t('featured.admin.actions.replacePhoto') }}
       </v-btn>
     </v-alert>
   </div>
 </template>
-
-<style scoped>
-.featured-photo-figure {
-  margin: 0;
-}
-
-.featured-photo-figure__image {
-  display: block;
-  max-width: 240px;
-  max-height: 180px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sharp);
-  object-fit: contain;
-  background: var(--color-surface);
-}
-</style>

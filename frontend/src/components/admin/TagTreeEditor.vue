@@ -4,6 +4,7 @@ import {useI18n} from 'vue-i18n'
 import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
 import {useToastStore} from '@/stores/toast'
+import {slugify} from '@/utils/slugify'
 import TagCategoryPanel from '@/components/admin/TagCategoryPanel.vue'
 
 interface TagRow {
@@ -58,10 +59,6 @@ function hslToHex(h: number, s: number, l: number): string {
   const a = s * Math.min(l, 1 - l)
   const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))
   return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('')
-}
-
-function slugify(value: string) {
-  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 }
 
 function sortCategories(items: CategoryRow[]) {
@@ -395,7 +392,7 @@ onMounted(loadData)
             variant="outlined"
         />
       </v-col>
-      <v-col class="ml-sm-auto mt-2 mt-sm-0" cols="12" sm="auto">
+      <v-col class="sm:ml-auto mt-2 sm:mt-0" cols="12" sm="auto">
         <v-btn color="primary" prepend-icon="mdi:folder-plus-outline" @click="openAddCategoryDialog">
           {{ t('admin.content.addCategory') }}
         </v-btn>
@@ -453,11 +450,11 @@ onMounted(loadData)
 
     <!-- Add/Edit tag dialog -->
     <v-dialog v-model="tagDialogOpen" max-width="480">
-      <v-card class="tactile-card" elevation="0">
-        <v-card-title class="pa-4">
+      <v-card class="">
+        <v-card-title class="p-4">
           {{ tagDialogMode === 'add' ? t('admin.content.addTag') : t('admin.content.editTag') }}
         </v-card-title>
-        <v-card-text class="d-flex flex-column ga-4">
+        <v-card-text class="flex flex-col gap-4">
           <v-text-field
               v-model="tagDialogName"
               :label="t('admin.content.newTag')"
@@ -477,20 +474,20 @@ onMounted(loadData)
               item-value="value"
               variant="outlined"
           />
-          <div class="d-flex align-center ga-2">
+          <div class="flex items-center gap-2">
             <v-menu :close-on-content-click="false" location="bottom">
               <template #activator="{props: mp}">
-                <v-btn :style="{background: tagDialogColor}" :title="t('admin.content.tagColor')" icon size="small" v-bind="mp" variant="tonal"/>
+                <v-btn :style="{background: tagDialogColor}" :title="t('admin.content.tagColor')" icon size="small" v-bind="mp"/>
               </template>
               <v-color-picker v-model="tagDialogColor" :modes="['hex']" mode="hex"/>
             </v-menu>
-            <span class="text-body-small text-medium-emphasis text-uppercase">{{ tagDialogColor }}</span>
+            <span class="text-xs text-medium-emphasis uppercase">{{ tagDialogColor }}</span>
           </div>
         </v-card-text>
-        <v-card-actions class="pa-4 pt-0">
+        <v-card-actions class="p-4 pt-0">
           <v-spacer/>
-          <v-btn variant="text" @click="tagDialogOpen = false">{{ t('common.cancel') }}</v-btn>
-          <v-btn :loading="tagDialogSaving" color="primary" variant="tonal" @click="saveTagDialog">
+          <v-btn @click="tagDialogOpen = false">{{ t('common.cancel') }}</v-btn>
+          <v-btn :loading="tagDialogSaving" color="primary" @click="saveTagDialog">
             {{ t('common.save') }}
           </v-btn>
         </v-card-actions>
@@ -499,8 +496,8 @@ onMounted(loadData)
 
     <!-- Add/Edit category dialog -->
     <v-dialog v-model="categoryDialogOpen" max-width="440">
-      <v-card class="tactile-card" elevation="0">
-        <v-card-title class="pa-4">
+      <v-card class="">
+        <v-card-title class="p-4">
           {{ categoryDialogMode === 'add' ? t('admin.content.addCategory') : t('admin.content.editCategory') }}
         </v-card-title>
         <v-card-text>
@@ -514,10 +511,10 @@ onMounted(loadData)
               @keyup.enter="saveCategoryDialog"
           />
         </v-card-text>
-        <v-card-actions class="pa-4 pt-0">
+        <v-card-actions class="p-4 pt-0">
           <v-spacer/>
-          <v-btn variant="text" @click="categoryDialogOpen = false">{{ t('common.cancel') }}</v-btn>
-          <v-btn :loading="categoryDialogSaving" color="primary" variant="tonal" @click="saveCategoryDialog">
+          <v-btn @click="categoryDialogOpen = false">{{ t('common.cancel') }}</v-btn>
+          <v-btn :loading="categoryDialogSaving" color="primary" @click="saveCategoryDialog">
             {{ t('common.save') }}
           </v-btn>
         </v-card-actions>

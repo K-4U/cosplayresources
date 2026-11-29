@@ -100,10 +100,19 @@ class ApiTest {
     }
 
     @Test
-    void tagsAreAdminOnlyAndUnknownModelsAre404() {
-        Map<String, Object> tag = Map.of("name", "Foam", "slug", "foam");
-        as("sub-mod", "[Moderator]").body(tag).post("/api/store-tags").then().statusCode(403);
-        as("sub-admin", "[Admin]").body(tag).post("/api/store-tags").then().statusCode(201);
+    void anyoneSignedInMayAddTagsButOnlyAdminsEditThemAndUnknownModelsAre404() {
+        Map<String, Object> tag = Map.of("id", "storetag-foam", "name", "Foam", "slug", "foam");
+        as(null, null).body(tag).post("/api/store-tags").then().statusCode(401);
+        as("sub-alice", "[User]").body(tag).post("/api/store-tags").then().statusCode(201);
+        as("sub-alice", "[User]").body(Map.of("name", "Other")).patch("/api/store-tags/storetag-foam").then().statusCode(403);
+        as("sub-alice", "[User]").delete("/api/store-tags/storetag-foam").then().statusCode(403);
+        as("sub-alice", "[User]").body(Map.of("name", "Tip foam", "slug", "tip-foam")).post("/api/tip-tags")
+                .then().statusCode(201);
+        as("sub-mod", "[Moderator]").body(Map.of("name", "Cat", "slug", "cat")).post("/api/store-tag-categories")
+                .then().statusCode(403);
+        as("sub-admin", "[Admin]").body(Map.of("name", "Cat", "slug", "cat")).post("/api/store-tag-categories")
+                .then().statusCode(201);
+        as("sub-admin", "[Admin]").body(Map.of("name", "Renamed")).patch("/api/store-tags/storetag-foam").then().statusCode(200);
         as(null, null).get("/api/store-tags").then().statusCode(200);
         as(null, null).get("/api/nonsense").then().statusCode(404);
     }

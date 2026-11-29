@@ -129,7 +129,8 @@ await client.mutations.logAuditEvent({entityType: 'Store', entityId: id, action:
 | `RailUserMenu`       | Inline accordion variant of the user menu for the expanded desktop rail (expands in place instead of popping over the page) | — |
 | `UserMenuItems`      | Shared menu contents (Profile/Preferences/Dark mode/Sign out) used by both `UserMenu` and `RailUserMenu` so they can't drift apart | — |
 | `TurnstileWidget`    | Cloudflare Turnstile CAPTCHA                      | `siteKey`                                              |
-| `ProfileInfoCard`    | Left-sidebar profile card                         | `profile`, `profilePicUrl`, `isOwner`, `routeUsername` |
+| `ContributorCard`    | "Contributed by" card on store/tip/news detail    | `profile`                                              |
+| `ProfileInfoCard`    | Left-sidebar card on the profile page only (`components/profile/`) | `profile`, `showEditButton?`  |
 | `ProfileBioCard`     | Bio (markdown) + social links                     | `profile`                                              |
 | `ProfileSocialLinks` | Social links display                              | `profile`                                              |
 

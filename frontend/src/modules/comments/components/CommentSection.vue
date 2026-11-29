@@ -19,6 +19,8 @@ const props = withDefaults(defineProps<{
   parentField: ParentField
   // Used as the entityLabel in audit log entries — pass the human-readable parent title
   parentLabel?: string
+  // Heading text; falls back to the generic "Comments"
+  title?: string
   // When true, comment creates are written to the audit log
   enableAudit?: boolean
 }>(), {
@@ -48,6 +50,10 @@ provide('submitReply', submitReply)
 provide('activeReplyId', activeReplyId)
 provide('activeReplyContent', activeReplyContent)
 provide('submittingReply', submittingReply)
+
+// Tips only: what each person voted ("worked" +1 / "didn't work" -1), so their comment can show it.
+const voteByOwner = ref(new Map<string, number>())
+provide('voteByOwner', voteByOwner)
 provide('onCommentDeleted', (id: string) => {
   if (removeFromTree(commentRoots.value, id)) {
     totalComments.value = Math.max(0, totalComments.value - 1)
@@ -117,6 +123,27 @@ async function loadComments() {
     console.error('Failed to load comments:', err)
   } finally {
     loading.value = false
+  }
+}
+
+async function loadVotes() {
+  if (props.parentField !== 'tipId') return
+
+  try {
+    const votes = new Map<string, number>()
+    let token: string | null | undefined = undefined
+    do {
+      const page: {data?: {owner?: string | null; value?: number | null}[]; nextToken?: string | null} =
+        await (client.models.Vote as any).list({filter: {tipId: {eq: props.parentId}}, nextToken: token})
+      for (const vote of page.data ?? []) {
+        if (vote.owner && vote.value) votes.set(vote.owner, vote.value)
+      }
+      token = page.nextToken
+    } while (token)
+
+    voteByOwner.value = votes
+  } catch (err) {
+    captureHandledError(err, {context: 'CommentSection.loadVotes'})
   }
 }
 
@@ -196,17 +223,20 @@ async function submitReply(parentId: string, content: string) {
 }
 
 onMounted(() => {
-  if (permitted.value) loadComments()
+  if (!permitted.value) return
+  loadComments()
+  loadVotes()
 })
 </script>
 
 <template>
   <Can :I="permission.action" :a="permission.subject">
-  <v-card class="tactile-card" elevation="0">
-    <v-card-title class="pa-6 pb-4 text-title-large font-weight-bold">
-      {{ t('comments.title') }} ({{ totalComments }})
-    </v-card-title>
-    <v-card-text class="pa-6 pt-0">
+  <v-card>
+    <header class="mx-6 mt-6 mb-5 flex items-center gap-3 border-b border-line pb-4">
+      <v-icon color="primary" size="28">mdi:comment-text-multiple-outline</v-icon>
+      <h2 class="m-0 text-[22px] leading-7 font-heading font-bold">{{ title ?? t('comments.title') }} ({{ totalComments }})</h2>
+    </header>
+    <v-card-text class="p-6 pt-0">
       <template v-if="user">
         <!--
           Slot: #editor — override the default CommentEditor.
@@ -221,15 +251,24 @@ onMounted(() => {
           />
         </slot>
       </template>
-      <div v-else class="text-medium-emphasis text-body-medium mb-6">
-        <router-link class="text-primary font-weight-bold text-decoration-none" to="/login">
-          {{ t('auth.loginToComment') }}
-        </router-link>
+      <!-- Signed out: a read-only look-alike of the editor whose footer is the way to sign in. -->
+      <div v-else class="mb-6 overflow-hidden rounded-lg border border-line">
+        <p class="m-0 min-h-20 px-4 pt-3 text-sm text-medium-emphasis">{{ t('comments.placeholder') }}</p>
+        <div class="flex items-center justify-between gap-3 border-t border-line px-3 py-2">
+          <router-link
+              class="inline-flex items-center gap-1.5 text-xs font-medium text-medium-emphasis no-underline hover:text-primary"
+              to="/login"
+          >
+            <v-icon size="14">mdi:lock-outline</v-icon>
+            {{ t('comments.loginToJoin') }}
+          </router-link>
+          <v-btn disabled size="small">{{ t('comments.post') }}</v-btn>
+        </div>
       </div>
 
       <v-progress-linear v-if="loading" class="mb-4" indeterminate/>
 
-      <div class="d-flex flex-column ga-4 mt-4">
+      <div class="flex flex-col gap-4 mt-4">
         <CommentThread v-for="root in commentRoots" :key="root.id" :comment="root"/>
         <v-empty-state
             v-if="!loading && commentRoots.length === 0"

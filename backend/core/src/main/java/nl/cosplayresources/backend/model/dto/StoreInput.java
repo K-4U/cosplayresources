@@ -18,6 +18,8 @@ public record StoreInput(
         String priceRange,
         String shippingTime,
         List<String> shipFrom,
+        List<String> paymentMethods,
+        List<String> customerServiceLanguages,
         String deletedAt,
         String owner) implements ModelInput {
 }

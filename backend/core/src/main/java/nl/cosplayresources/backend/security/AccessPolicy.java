@@ -31,7 +31,8 @@ public final class AccessPolicy {
     }
 
     public static boolean canCreate(ModelDef def, Caller caller) {
-        return groupCanWrite(def, caller) || (def.hasOwnerRule() && caller.authenticated());
+        return groupCanWrite(def, caller)
+                || ((def.hasOwnerRule() || def.isAuthenticatedCreate()) && caller.authenticated());
     }
 
     /** Whether the caller may create rows for, or hand rows to, somebody else. */

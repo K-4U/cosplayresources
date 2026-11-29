@@ -62,8 +62,8 @@ class ModelRecordsTest {
         assertEquals(FieldType.BOOL, Models.COMMENT.fields().get("deleted"));
         assertEquals(FieldType.STRING, Models.STORE.fields().get("deletedAt"));
         assertTrue(Models.ALL.stream().allMatch(def -> def.fields().get(def.keyField()) == FieldType.STRING));
-        // Amplify: Store had 11 fields and Tip 12, each plus the generated id.
-        assertEquals(12, Models.STORE.fields().size());
+        // Amplify: Store had 13 fields (11 plus paymentMethods and customerServiceLanguages) and Tip 12, each plus the generated id.
+        assertEquals(14, Models.STORE.fields().size());
         assertEquals(13, Models.TIP.fields().size());
     }
 

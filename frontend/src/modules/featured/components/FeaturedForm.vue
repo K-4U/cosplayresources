@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {computed, onMounted, ref, useTemplateRef, watch} from 'vue'
+import {computed, onMounted, ref, useTemplateRef} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {getFeaturedActivationBlock} from '@/modules/featured/adminState'
 import {FEATURED_MAX_ACTIVE} from '@/modules/featured/config'
@@ -27,20 +27,20 @@ const emit = defineEmits<{
 const {t} = useI18n()
 const toast = useToastStore()
 const admin = useFeaturedAdmin()
-const form = useFeaturedForm(props.entry)
-const {values, file, errors, problems, photoErrorMessage} = form
-
 const siblings = ref<FeaturedCosplayRecord[]>([])
 const createdEntry = ref<FeaturedCosplayRecord | null>(null)
-const saving = ref(false)
-const submitted = ref(false)
 const uploadPercent = ref<number | null>(null)
 const uploadFailed = ref(false)
 const summary = useTemplateRef<InstanceType<typeof FeaturedErrorSummary>>('summary')
 
 const currentEntry = computed(() => props.entry ?? createdEntry.value)
+const form = useFeaturedForm(() => currentEntry.value)
+const {
+  photo, altText, character, event, year, instagramPostUrl, active, cosplayer, photographer,
+  cosplayerErrors, photographerErrors, errors, problems, dirty, isSubmitting,
+} = form
 const uploading = computed(() => uploadPercent.value !== null)
-const {leaveDialogOpen, stay, leave} = useUnsavedChangesGuard(() => uploading.value || form.dirty.value)
+const {leaveDialogOpen, stay, leave} = useUnsavedChangesGuard(() => uploading.value || dirty.value)
 
 const activeOthers = computed(() =>
     siblings.value.filter(sibling => sibling.active && sibling.id !== currentEntry.value?.id).length,
@@ -48,20 +48,15 @@ const activeOthers = computed(() =>
 const activationBlock = computed(() => getFeaturedActivationBlock(currentEntry.value, activeOthers.value))
 const canSwitchOn = computed(() => activationBlock.value === null)
 const activeHelp = computed(() => {
-  if (values.active) return ''
+  if (active.value) return ''
   if (activationBlock.value === 'cap') return t('featured.admin.visibility.capReached', {max: FEATURED_MAX_ACTIVE})
   return activationBlock.value === 'noPhoto' ? t('featured.admin.form.active.hint') : ''
 })
 
 function onToggleActive(value: boolean | null) {
   // Stays focusable instead of `disabled`: switching off is always allowed, switching on only when permitted.
-  if (!value || canSwitchOn.value) values.active = Boolean(value)
+  if (!value || canSwitchOn.value) active.value = Boolean(value)
 }
-
-// After a failed submit, keep the error list in sync while the user corrects the fields.
-watch([values, file, form.fileError], () => {
-  if (submitted.value) form.validate({photoRequired: !currentEntry.value})
-}, {deep: true})
 
 onMounted(async () => {
   try {
@@ -82,7 +77,7 @@ async function saveFields(): Promise<string> {
   }
   const updated = await admin.updateEntry(base.id, input, base)
   if (!props.entry) createdEntry.value = updated
-  if (values.active !== base.active) await admin.setActive(updated, values.active)
+  if (active.value !== base.active) await admin.setActive(updated, active.value)
   return base.id
 }
 
@@ -102,49 +97,40 @@ async function uploadPhoto(id: string, photo: File): Promise<boolean> {
   }
 }
 
-async function submit() {
-  if (saving.value) return
-  submitted.value = true
-  if (form.validate({photoRequired: !currentEntry.value}).length > 0) {
-    await summary.value?.focus()
+async function save() {
+  uploadFailed.value = false
+  const wasNew = !currentEntry.value
+  let id: string
+  try {
+    id = await saveFields()
+  } catch (error) {
+    admin.reportError(error, 'FeaturedForm.save', t('featured.admin.toasts.saveFailed'))
     return
   }
 
-  saving.value = true
-  uploadFailed.value = false
-  try {
-    const wasNew = !currentEntry.value
-    let id: string
-    try {
-      id = await saveFields()
-    } catch (error) {
-      admin.reportError(error, 'FeaturedForm.save', t('featured.admin.toasts.saveFailed'))
-      return
-    }
+  const file = photo.value
+  if (file && !(await uploadPhoto(id, file))) return
 
-    const photo = file.value
-    if (photo && !(await uploadPhoto(id, photo))) return
-
-    form.markSaved()
-    toast.success(t(wasNew ? 'featured.admin.toasts.created' : 'featured.admin.toasts.saved'))
-    emit('saved', {id, uploaded: Boolean(photo)})
-  } finally {
-    saving.value = false
-  }
+  form.markSaved()
+  toast.success(t(wasNew ? 'featured.admin.toasts.created' : 'featured.admin.toasts.saved'))
+  emit('saved', {id, uploaded: Boolean(file)})
 }
+
+const onSubmit = form.handleSubmit(save, () => summary.value?.focus())
+const submit = (submitEvent?: Event) => (isSubmitting.value ? undefined : onSubmit(submitEvent))
 </script>
 
 <template>
-  <form class="d-flex flex-column ga-8" data-testid="featured-form" novalidate @submit.prevent="submit">
-    <FeaturedErrorSummary ref="summary" :problems="submitted ? problems : []"/>
+  <form class="flex flex-col gap-8" data-testid="featured-form" novalidate @submit.prevent="submit">
+    <FeaturedErrorSummary ref="summary" :problems="problems"/>
 
-    <section aria-labelledby="featured-photo-heading" class="d-flex flex-column ga-3">
-      <h2 id="featured-photo-heading" class="text-title-large">{{ t('featured.admin.form.photoSection') }}</h2>
+    <section aria-labelledby="featured-photo-heading" class="flex flex-col gap-3">
+      <h2 id="featured-photo-heading" class="text-[22px] leading-7 font-heading">{{ t('featured.admin.form.photoSection') }}</h2>
       <FeaturedPhotoField
-          :disabled="saving"
+          :disabled="isSubmitting"
           :entry="currentEntry"
-          :error="photoErrorMessage || errors.photo"
-          :file="file"
+          :error="errors.photo"
+          :file="photo"
           :upload-failed="uploadFailed"
           :upload-percent="uploadPercent"
           @retry="submit"
@@ -152,32 +138,32 @@ async function submit() {
       />
     </section>
 
-    <section aria-labelledby="featured-details-heading" class="d-flex flex-column ga-3">
-      <h2 id="featured-details-heading" class="text-title-large">{{ t('featured.admin.form.detailsSection') }}</h2>
+    <section aria-labelledby="featured-details-heading" class="flex flex-col gap-3">
+      <h2 id="featured-details-heading" class="text-[22px] leading-7 font-heading">{{ t('featured.admin.form.detailsSection') }}</h2>
       <FeaturedDetailsFields
-          v-model:alt-text="values.altText"
-          v-model:character="values.character"
-          v-model:event="values.event"
-          v-model:instagram-post-url="values.instagramPostUrl"
-          v-model:year="values.year"
-          :disabled="saving"
+          v-model:alt-text="altText"
+          v-model:character="character"
+          v-model:event="event"
+          v-model:instagram-post-url="instagramPostUrl"
+          v-model:year="year"
+          :disabled="isSubmitting"
           :errors="errors"
       />
     </section>
 
-    <section aria-labelledby="featured-credits-heading" class="d-flex flex-column ga-4">
-      <h2 id="featured-credits-heading" class="text-title-large">{{ t('featured.admin.form.creditsSection') }}</h2>
+    <section aria-labelledby="featured-credits-heading" class="flex flex-col gap-4">
+      <h2 id="featured-credits-heading" class="text-[22px] leading-7 font-heading">{{ t('featured.admin.form.creditsSection') }}</h2>
       <FeaturedCreditField
-          v-model="values.cosplayer"
-          :disabled="saving"
-          :errors="{member: errors.cosplayerMember, name: errors.cosplayerName, instagram: errors.cosplayerInstagram}"
+          v-model="cosplayer"
+          :disabled="isSubmitting"
+          :errors="cosplayerErrors"
           :title="t('featured.caption.cosplayer')"
           id-prefix="featured-cosplayer"
       />
       <FeaturedCreditField
-          v-model="values.photographer"
-          :disabled="saving"
-          :errors="{member: errors.photographerMember, name: errors.photographerName, instagram: errors.photographerInstagram}"
+          v-model="photographer"
+          :disabled="isSubmitting"
+          :errors="photographerErrors"
           :title="t('featured.caption.photographer')"
           id-prefix="featured-photographer"
           optional
@@ -186,30 +172,30 @@ async function submit() {
       />
     </section>
 
-    <section aria-labelledby="featured-visibility-heading" class="d-flex flex-column ga-2">
-      <h2 id="featured-visibility-heading" class="text-title-large">{{ t('featured.admin.form.visibilitySection') }}</h2>
+    <section aria-labelledby="featured-visibility-heading" class="flex flex-col gap-2">
+      <h2 id="featured-visibility-heading" class="text-[22px] leading-7 font-heading">{{ t('featured.admin.form.visibilitySection') }}</h2>
       <v-switch
           :aria-describedby="activeHelp ? 'featured-active-help' : undefined"
-          :aria-disabled="!values.active && !canSwitchOn ? 'true' : undefined"
-          :disabled="saving"
+          :aria-disabled="!active && !canSwitchOn ? 'true' : undefined"
+          :disabled="isSubmitting"
           :label="t('featured.admin.form.active.label')"
-          :model-value="values.active"
+          :model-value="active"
           color="primary"
           hide-details
           inset
           role="switch"
           @update:model-value="onToggleActive"
       />
-      <p v-if="activeHelp" id="featured-active-help" class="text-body-small text-medium-emphasis">{{ activeHelp }}</p>
+      <p v-if="activeHelp" id="featured-active-help" class="text-xs text-medium-emphasis">{{ activeHelp }}</p>
     </section>
 
-    <div class="d-flex justify-end ga-3">
+    <div class="flex justify-end gap-3">
       <!-- "Cancel" only while there is something to cancel; a pristine or just-saved form just goes back. -->
-      <v-btn :disabled="saving" to="/admin/featured" variant="tonal">
-        {{ t(form.dirty.value || uploading ? 'common.cancel' : 'featured.admin.actions.backToList') }}
+      <v-btn :disabled="isSubmitting" to="/admin/featured">
+        {{ t(dirty || uploading ? 'common.cancel' : 'featured.admin.actions.backToList') }}
       </v-btn>
-      <v-btn :loading="saving" color="primary" prepend-icon="mdi:content-save" type="submit">
-        {{ t(saving ? 'featured.admin.actions.saving' : 'featured.admin.actions.save') }}
+      <v-btn :loading="isSubmitting" color="primary" prepend-icon="mdi:content-save" type="submit">
+        {{ t(isSubmitting ? 'featured.admin.actions.saving' : 'featured.admin.actions.save') }}
       </v-btn>
     </div>
 

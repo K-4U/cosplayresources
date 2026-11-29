@@ -1,5 +1,6 @@
-import {computed, toValue, type ComputedRef, type MaybeRefOrGetter} from 'vue'
+import {computed, toValue, type ComputedRef, type MaybeRefOrGetter, type Ref} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {skillLevelIcon} from '@/modules/tips/utils/skillLevel'
 import type {FilterFacetConfig} from '@/composables/filterFacets'
 import {
     buildFavouritesIdGroup,
@@ -9,6 +10,7 @@ import {
     containsField,
     createNumberFacetEngine,
     createSetFacetEngine,
+    createTextFacetEngine,
     eqField,
     facetEnginesToUrlSyncFields,
     sumFacetCounts,
@@ -44,9 +46,9 @@ const SAFETY_WARNING_OPTIONS = [
 /**
  * Tip list filter state for the public tips index.
  *
- * `maxSkillLevel` is a single threshold (not a multi-select set) — the UI presents it as a star
- * rating meaning "show tips at or below this skill level", matching how skill level is displayed
- * elsewhere (SkillLevelDisplay/SkillLevelInput use the same 1-5 star scale).
+ * `maxSkillLevel` is a single threshold (not a multi-select set) — the UI presents it as a list of
+ * the five skill levels meaning "show tips at or below this skill level", using the same icons and
+ * labels as SkillLevelDisplay/SkillLevelInput.
  *
  * `safetyWarnings` is a free-form string array on `Tip`, so this composable treats safety-warning
  * filtering as exact string matching against known warning values surfaced by the UI.
@@ -62,6 +64,8 @@ const SAFETY_WARNING_OPTIONS = [
 export function useTipFilters(options: UseTipFiltersOptions = {}): {
     isViewingMine: ComputedRef<boolean>
     facets: ComputedRef<FilterFacetConfig[]>
+    /** Free-text search, matched in the browser (see `tipMatchesSearch`). */
+    search: Ref<string>
     clearAll: () => void
     hasActiveFilters: ComputedRef<boolean>
     activeFilterCount: ComputedRef<number>
@@ -94,9 +98,12 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
         },
     })
 
+    const searchEngine = createTextFacetEngine({urlKey: 'q'})
+
     const isViewingMine = computed(() => quickFiltersEngine.selected.value.has('mine'))
 
     const engines: FacetEngine[] = [
+        searchEngine,
         tagsEngine,
         skillLevelEngine,
         timeRequiredEngine,
@@ -120,6 +127,8 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 domId: 'quick-filters',
                 heading: t('tips.filterQuickFiltersHeading'),
                 headingIcon: 'mdi:tune-variant',
+                presentation: 'rows',
+                openOnSmallScreens: true,
                 options: [
                     {value: 'favourites', label: t('tips.filterFavourites'), icon: 'mdi:heart'},
                     {value: 'mine', label: t('tips.filterMyTips'), icon: 'mdi:account'},
@@ -154,10 +163,15 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
         nextFacets.push(
             {
                 id: 'skillLevel',
-                type: 'max-rating',
+                type: 'max-level',
                 domId: 'skill',
                 heading: t('tips.filterSkillLevelHeading'),
-                headingIcon: 'mdi:star-outline',
+                headingIcon: 'mdi:gauge',
+                options: [1, 2, 3, 4, 5].map(level => ({
+                    value: String(level),
+                    label: t(`tips.skillLevel${level}`),
+                    icon: skillLevelIcon(level),
+                })),
                 value: skillLevelEngine.value,
                 onSetValue: skillLevelEngine.setValue,
                 labelForValue: skillLevelLabel,
@@ -274,6 +288,7 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
     return {
         isViewingMine,
         facets,
+        search: searchEngine.value,
         clearAll,
         hasActiveFilters,
         activeFilterCount,

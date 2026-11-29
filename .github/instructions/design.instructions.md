@@ -33,7 +33,7 @@ and dashed "stitch" seams instead.
 |-----------------------|-----------------|-----------------|-----------------------------------|
 | `background`/surface  | `#F5EFE6` cream | `#211E1B` ink   | Page background                  |
 | `surface-raised`      | `#FBF7F0`       | `#2B2723`       | Cards, raised surfaces            |
-| `primary` (terracotta)| `#B5502F`       | `#E08655`       | Primary actions, accents          |
+| `primary` (terracotta)| `#C8663F`       | `#E08655`       | Primary actions, accents          |
 | `secondary` (olive)   | `#5C6B3C`       | `#92A66C`       | Secondary actions                 |
 | `ink` (text)          | `#2A241E`       | `#ECE4D8`       | Body text                         |
 | `ink-muted`           | `#6B5F52`       | `#B3A692`       | Secondary/metadata text           |

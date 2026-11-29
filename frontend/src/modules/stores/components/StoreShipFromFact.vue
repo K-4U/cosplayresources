@@ -26,7 +26,7 @@ const label = computed(() => {
 </script>
 
 <template>
-  <div v-if="label" class="d-flex align-center ga-1">
+  <div v-if="label" class="flex items-center gap-1">
     <v-icon size="13">mdi:earth</v-icon>
     <span>{{ label }}</span>
   </div>

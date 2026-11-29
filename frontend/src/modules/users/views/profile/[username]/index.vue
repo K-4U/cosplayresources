@@ -11,7 +11,7 @@ import type {AppModule} from '@/modules'
 import {MODULES} from '@/modules'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
-import ProfileInfoCard from '@/modules/users/components/ProfileInfoCard.vue'
+import ProfileInfoCard from '@/modules/users/components/profile/ProfileInfoCard.vue'
 import ProfileBioCard from '@/modules/users/components/ProfileBioCard.vue'
 import {captureHandledError} from '@/plugins/sentry'
 
@@ -79,7 +79,7 @@ watch(routeUsername, () => {
   <v-container class="py-6">
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div v-if="profileLoading" class="d-flex align-center justify-center" style="min-height: 240px;">
+    <div v-if="profileLoading" class="flex items-center justify-center" style="min-height: 240px;">
       <v-progress-circular :size="56" color="primary" indeterminate/>
     </div>
 
@@ -88,7 +88,7 @@ watch(routeUsername, () => {
     <NotFoundPage v-else-if="profileNotFound"/>
 
     <template v-else-if="profile">
-      <v-row class="align-stretch mb-4">
+      <v-row class="items-stretch mb-4">
         <v-col cols="12" md="4">
           <ProfileInfoCard :profile="profile" :show-edit-button="true"/>
         </v-col>

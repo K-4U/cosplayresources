@@ -19,7 +19,7 @@ const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const route = useRoute()
 const router = useRouter()
-const {user, checkStatus} = useAuth()
+const {checkStatus} = useAuth()
 const client = useData()
 const tipId = String((route.params as { id?: string }).id ?? '')
 const fromAdmin = (route.query.from as string) === 'admin'
@@ -28,9 +28,9 @@ const {goBack: cancelEdit} = useBackNavigation(fromAdmin ? '/admin/tips' : `/tip
 const {
   title, content, tagIds, skillLevel, timeRequired, budgetImpact,
   requiredMaterials, safetyWarnings, tipTags, savedTipId, uploadedKeys,
-  published, actionLoading, readyForAutoSave,
-  timeRequiredOptions, budgetImpactOptions, canPublish, saveStatus,
-  loadTipTags, handleImageUpload, runSave, deleteTip, stringList,
+  published, lastSavedAt, actionLoading, readyForAutoSave,
+  timeRequiredOptions, budgetImpactOptions, errors, saveStatus,
+  loadTipTags, handleImageUpload, saveDraft, publish, deleteTip, stringList,
 } = useTipEditor()
 
 const pageLoading = ref(true)
@@ -85,55 +85,64 @@ onMounted(async () => {
 
 <template>
   <v-container class="py-8">
-    <AppBreadcrumbs :items="breadcrumbs"/>
+    <!-- Breadcrumbs on the left, back button on the right -->
+    <div class="mb-8 flex items-center justify-between gap-3 max-md:justify-start">
+      <AppBreadcrumbs :items="breadcrumbs" class="min-w-0 max-md:hidden" flush/>
+      <v-btn class="shrink-0" prepend-icon="mdi:arrow-left" @click="cancelEdit">
+        {{ t('common.back') }}
+      </v-btn>
+    </div>
 
-    <v-row v-if="!pageLoading" justify="center">
-      <v-col cols="12" md="8">
-        <TipEditorCard
-            v-model:budget-impact="budgetImpact"
-            v-model:content="content"
-            v-model:required-materials="requiredMaterials"
-            v-model:safety-warnings="safetyWarnings"
-            v-model:skill-level="skillLevel"
-            v-model:tag-ids="tagIds"
-            v-model:time-required="timeRequired"
-            v-model:title="title"
-            :action-loading="actionLoading"
-            :budget-impact-options="budgetImpactOptions"
-            :can-publish="canPublish"
-            :card-title="t('tips.editTitle')"
-            :on-image-upload="handleImageUpload"
-            :save-status="saveStatus"
-            :time-required-options="timeRequiredOptions"
-            :tip-tags="tipTags"
-        >
-          <template #actions>
-            <ConfirmDialog :loading="actionLoading === 'delete'" :message="t('tips.deleteConfirm')"
-                           @confirm="deleteTip">
-              <template #activator="{props}">
-                <v-btn color="error" v-bind="props" variant="text">
-                  {{ t('common.delete') }}
-                </v-btn>
-              </template>
-            </ConfirmDialog>
-            <v-spacer/>
-            <v-btn variant="text" @click="cancelEdit">
-              {{ t('common.cancel') }}
-            </v-btn>
-            <v-btn :loading="actionLoading === 'draft'" variant="outlined"
-                   @click="runSave(false, {navigate: cancelEdit})">
-              {{ t('tips.saveDraft') }}
-            </v-btn>
-            <v-btn :disabled="!canPublish" :loading="actionLoading === 'publish'"
-                   color="primary" @click="runSave(true, {navigate: cancelEdit})">
-              {{ t('tips.publish') }}
-            </v-btn>
-          </template>
-        </TipEditorCard>
-      </v-col>
-    </v-row>
+    <template v-if="!pageLoading">
+      <TipEditorCard
+          v-model:budget-impact="budgetImpact"
+          v-model:content="content"
+          v-model:required-materials="requiredMaterials"
+          v-model:safety-warnings="safetyWarnings"
+          v-model:skill-level="skillLevel"
+          v-model:tag-ids="tagIds"
+          v-model:time-required="timeRequired"
+          v-model:title="title"
+          :action-loading="actionLoading"
+          :budget-impact-options="budgetImpactOptions"
+          :errors="errors"
+          :last-saved-at="lastSavedAt"
+          :published="published"
+          :card-title="t('tips.editTitle')"
+          :on-image-upload="handleImageUpload"
+          :save-status="saveStatus"
+          :time-required-options="timeRequiredOptions"
+          v-model:tip-tags="tipTags"
+      >
+        <template #danger>
+          <ConfirmDialog :loading="actionLoading === 'delete'" :message="t('tips.deleteConfirm')"
+                         @confirm="deleteTip">
+            <template #activator="{props}">
+              <v-btn color="error" v-bind="props">
+                {{ t('common.delete') }}
+              </v-btn>
+            </template>
+          </ConfirmDialog>
+        </template>
 
-    <div v-else class="d-flex justify-center py-12">
+        <template #cancel>
+          <v-btn :aria-label="t('common.cancel')" icon="mdi:close" size="default" @click="cancelEdit"></v-btn>
+        </template>
+
+        <template #actions>
+          <v-btn :loading="actionLoading === 'draft'" variant="text"
+                 @click="saveDraft({navigate: cancelEdit})">
+            {{ t('tips.saveDraft') }}
+          </v-btn>
+          <v-btn :loading="actionLoading === 'publish'"
+                 color="primary" @click="publish({navigate: cancelEdit})">
+            {{ t('tips.publish') }}
+          </v-btn>
+        </template>
+      </TipEditorCard>
+    </template>
+
+    <div v-else class="flex justify-center py-12">
       <v-progress-circular color="primary" indeterminate size="48"/>
     </div>
   </v-container>

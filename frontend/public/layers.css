@@ -1,0 +1,14 @@
+/* CSS cascade layer order. Linked from index.html before every other stylesheet.
+   Tailwind utilities sit above Vuetify's components and utilities, below vuetify-final.
+   See https://vuetifyjs.com/en/features/css-utilities/tailwindcss */
+@layer tailwind-theme;
+@layer tailwind-reset;
+
+@layer vuetify-core;
+@layer vuetify-components;
+@layer vuetify-overrides;
+@layer vuetify-utilities;
+
+@layer tailwind-utilities;
+
+@layer vuetify-final;

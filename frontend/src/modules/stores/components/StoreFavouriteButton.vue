@@ -3,14 +3,12 @@ import {onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useData} from '@/composables/useData'
 import {useAuth} from '@/modules/users/composables/useAuth'
-import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
 
 const props = defineProps<{ storeId: string; compact?: boolean }>()
 
 const {t} = useI18n()
 const client = useData()
-const toast = useToastStore()
 const {user} = useAuth()
 
 const isFavourited = ref(false)
@@ -80,12 +78,11 @@ onMounted(loadFavourite)
 </script>
 
 <template>
-  <v-btn
+  <v-btn variant="text"
       v-if="props.compact"
       :color="isFavourited ? 'error' : undefined"
       :disabled="!user"
       :loading="loading || submitting"
-      :variant="isFavourited ? 'flat' : 'text'"
       icon
       size="small"
       @click="toggleFavourite"
@@ -98,8 +95,7 @@ onMounted(loadFavourite)
       :color="isFavourited ? 'error' : undefined"
       :disabled="!user"
       :loading="loading || submitting"
-      :variant="isFavourited ? 'flat' : 'tonal'"
-      class="flex-grow-1"
+      class="grow"
       @click="toggleFavourite"
   >
     <template #prepend>

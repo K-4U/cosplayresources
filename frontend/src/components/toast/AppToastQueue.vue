@@ -9,7 +9,7 @@ const toast = useToastStore()
   <v-snackbar-queue
       v-model="toast.messages"
       :loading="false"
-      class="mt-4"
+      class="mt-4 [&_.v-progress-linear]:hidden"
       elevation="24"
       location="top right"
       rounded="xl"
@@ -18,13 +18,7 @@ const toast = useToastStore()
       <AppToast :item="item"/>
     </template>
     <template #actions="{ props }">
-      <v-btn icon="mdi:close" size="small" v-bind="props" variant="text"/>
+      <v-btn variant="text" icon="mdi:close" size="small" v-bind="props"/>
     </template>
   </v-snackbar-queue>
 </template>
-
-<style>
-.v-snackbar .v-progress-linear {
-  display: none !important;
-}
-</style>

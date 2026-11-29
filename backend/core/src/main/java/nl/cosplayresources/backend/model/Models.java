@@ -54,7 +54,7 @@ public final class Models {
             .ownerRule();
 
     public static final ModelDef STORE_TAG = ModelDef.of("store-tags", "id", StoreTag.class, StoreTagInput.class)
-            .publicRead();
+            .publicRead().authenticatedCreate();
 
     public static final ModelDef STORE_TAG_CATEGORY = ModelDef.of("store-tag-categories", "id", StoreTagCategory.class, StoreTagCategoryInput.class)
             .publicRead();
@@ -63,7 +63,7 @@ public final class Models {
             .publicRead();
 
     public static final ModelDef TIP_TAG = ModelDef.of("tip-tags", "id", TipTag.class, TipTagInput.class)
-            .publicRead();
+            .publicRead().authenticatedCreate();
 
     public static final ModelDef STORE = ModelDef.of("stores", "id", Store.class, StoreInput.class)
             .publicRead().ownerRule().moderatorWrite();

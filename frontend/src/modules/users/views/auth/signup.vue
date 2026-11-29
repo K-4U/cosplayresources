@@ -43,6 +43,7 @@ const {
   pronouns,
   customAvatarFile,
   defaultAvatarPreview,
+  errors,
   resendCooldown,
   isResendEnabled,
   canProceedCurrent,
@@ -136,16 +137,16 @@ onMounted(async () => {
 </script>
 
 <template>
-  <v-container class="fill-height py-8" @keydown.enter="onEnterKey">
+  <v-container class="h-full py-8" @keydown.enter="onEnterKey">
     <v-row align="center" style="width: 100%;">
       <!-- Signup form -->
       <v-col cols="12" lg="8">
         <div style="max-width: 720px; margin: 0 auto;">
           <div class="text-center mb-6">
-            <div class="text-headline-medium font-weight-black"><span class="text-primary">{{ appTitleParts.primary }}</span>
+            <div class="text-[28px] leading-9 font-heading font-black"><span class="text-primary">{{ appTitleParts.primary }}</span>
               {{ appTitleParts.rest }}
             </div>
-            <div class="text-body-large text-medium-emphasis mt-2">{{ t('auth.signup.subtitle') }}</div>
+            <div class="text-base text-medium-emphasis mt-2">{{ t('auth.signup.subtitle') }}</div>
             <v-chip
                 v-if="isNonProd"
                 class="mt-3"
@@ -162,7 +163,7 @@ onMounted(async () => {
               @select="handleSocialSignIn"
           />
 
-          <v-stepper v-model="step" class="tactile-card" elevation="0" flat>
+          <v-stepper v-model="step" class="relative paper" elevation="0" flat>
             <v-stepper-header>
             <template v-for="n in 5" :key="n">
                 <v-stepper-item
@@ -180,14 +181,14 @@ onMounted(async () => {
               <v-stepper-window-item :value="1">
                 <Suspense>
                   <Step1UsernameEmail
-                      :email="email"
+                      v-model:email="email"
+                      v-model:turnstile-token="turnstileToken"
+                      v-model:username="username"
+                      :email-error-messages="errors.email"
                       :email-status="emailStatus"
                       :status="usernameStatus"
                       :suggestions="usernameSuggestions"
-                      :username="username"
-                      @update:email="email = $event"
-                      @update:turnstileToken="turnstileToken = $event"
-                      @update:username="username = $event"
+                      :username-error-messages="errors.username"
                   />
                 </Suspense>
               </v-stepper-window-item>
@@ -195,10 +196,10 @@ onMounted(async () => {
               <v-stepper-window-item :value="2">
                 <Suspense>
                   <Step4Password
-                      :confirm-password="confirmPassword"
-                      :password="password"
-                      @update:password="password = $event"
-                      @update:confirmPassword="confirmPassword = $event"
+                      v-model:confirm-password="confirmPassword"
+                      v-model:password="password"
+                      :confirm-password-error-messages="errors.confirmPassword"
+                      :password-error-messages="errors.password"
                   />
                 </Suspense>
               </v-stepper-window-item>
@@ -206,14 +207,14 @@ onMounted(async () => {
               <v-stepper-window-item :value="3">
                 <Suspense>
                   <Step3Verify
+                      v-model:verification-code="verificationCode"
                       :email="email"
+                      :error-message="errors.verificationCode"
                       :is-resend-enabled="isResendEnabled"
                       :resend-cooldown="resendCooldown"
                       :resend-loading="loading"
-                      :verification-code="verificationCode"
                       @finish="nextStep"
                       @resend="resendCode"
-                      @update:verificationCode="verificationCode = $event"
                   />
                 </Suspense>
               </v-stepper-window-item>
@@ -221,10 +222,10 @@ onMounted(async () => {
               <v-stepper-window-item :value="4">
                 <Suspense>
                   <Step5Identity
-                      :nickname="nickname"
-                      :pronouns="pronouns"
-                      @update:nickname="nickname = $event"
-                      @update:pronouns="pronouns = $event"
+                      v-model:nickname="nickname"
+                      v-model:pronouns="pronouns"
+                      :nickname-error-messages="errors.nickname"
+                      :pronouns-error-messages="errors.pronouns"
                   />
                 </Suspense>
               </v-stepper-window-item>
@@ -242,15 +243,15 @@ onMounted(async () => {
 
             <v-divider/>
 
-            <v-card-actions class="pa-6 ga-3">
-              <v-btn v-if="step === 2 || step === 3" class="px-6" variant="tonal" @click="step -= 1">
+            <v-card-actions class="p-6 gap-3">
+              <v-btn v-if="step === 2 || step === 3" @click="step -= 1">
                 {{ t('auth.signupWizard.back') }}
               </v-btn>
               <v-spacer/>
               <v-btn
                   v-if="step === 5"
                   :loading="loading"
-                  class="px-10"
+                 
                   color="primary"
                   @click="handleFinish(false)"
               >
@@ -260,7 +261,7 @@ onMounted(async () => {
                   v-else
                   :disabled="!canProceedCurrent"
                   :loading="loading"
-                  class="px-10"
+                 
                   color="primary"
                   @click="nextStep"
               >
@@ -272,18 +273,17 @@ onMounted(async () => {
           <div v-if="step === 5" class="text-center mt-4">
             <v-btn
                 :loading="loading"
-                class="text-medium-emphasis"
+               
                 size="small"
-                variant="text"
                 @click="skipAvatarStep"
             >
               {{ t('auth.signup.skipAvatar') }}
             </v-btn>
           </div>
 
-          <div class="text-center mt-6 text-body-medium">
+          <div class="text-center mt-6 text-sm">
             {{ t('auth.signup.alreadyHaveAccount') }}
-            <router-link class="text-primary font-weight-bold text-decoration-none ml-1" to="/login">
+            <router-link class="text-primary font-bold no-underline ml-1" to="/login">
               {{ t('auth.signup.signInLink') }}
             </router-link>
           </div>
@@ -295,18 +295,9 @@ onMounted(async () => {
       </v-col>
 
       <!-- Gale character — desktop only -->
-      <v-col class="d-none d-lg-flex align-end justify-center pa-0" cols="4">
-        <img :alt="t('common.galeAlt')" class="gale-character" src="/gale.png"/>
+      <v-col class="hidden lg:flex items-end justify-center p-0" cols="4">
+        <img :alt="t('common.galeAlt')" class="w-full max-h-[70vh] object-contain object-bottom" src="/gale.png"/>
       </v-col>
     </v-row>
   </v-container>
 </template>
-
-<style scoped>
-.gale-character {
-  width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-  object-position: bottom center;
-}
-</style>

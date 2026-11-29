@@ -13,14 +13,14 @@ const RELATIVE_UNITS: {unit: Intl.RelativeTimeFormatUnit; ms: number}[] = [
   {unit: 'minute', ms: 1000 * 60},
 ]
 
-/** Formats an ISO date string as a relative time, e.g. "3 days ago", "in 2 hours". */
-export function formatRelativeDate(iso: string | null | undefined, locale = 'en'): string {
+/** Formats an ISO date string as a relative time, e.g. "3 days ago", "in 2 hours" ("3d ago" with `style: 'narrow'`). */
+export function formatRelativeDate(iso: string | null | undefined, locale = 'en', style: Intl.RelativeTimeFormatStyle = 'long'): string {
   if (!iso) return ''
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ''
 
   const diffMs = date.getTime() - Date.now()
-  const rtf = new Intl.RelativeTimeFormat(locale, {numeric: 'auto'})
+  const rtf = new Intl.RelativeTimeFormat(locale, {numeric: 'auto', style})
 
   for (const {unit, ms} of RELATIVE_UNITS) {
     if (Math.abs(diffMs) >= ms || unit === 'minute') {

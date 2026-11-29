@@ -28,22 +28,26 @@ export interface UseTipListOptions {
 export function useTipList(filterPayload: TipListFilterRef, options: UseTipListOptions = {}): {
     tips: Ref<TipListRecord[]>
     nextToken: Ref<string | null>
+    hasMore: Ref<boolean>
     initialLoading: Ref<boolean>
     loadError: Ref<boolean>
     hasLoadedOnce: Ref<boolean>
     listKey: Ref<number>
     loadMore: ({done}: { done: TipListLoadDone }) => Promise<void>
+    loadAll: (shouldContinue?: () => boolean) => Promise<void>
     resetTipList: () => void
 } {
     const client = useData()
     const {
         items: tips,
         nextToken,
+        hasMore,
         initialLoading,
         loadError,
         hasLoadedOnce,
         listKey,
         loadMore,
+        loadAll,
         reset: resetTipList,
     } = useResourceList<TipListRecord>({
         filterPayload,
@@ -70,11 +74,13 @@ export function useTipList(filterPayload: TipListFilterRef, options: UseTipListO
     return {
         tips,
         nextToken,
+        hasMore,
         initialLoading,
         loadError,
         hasLoadedOnce,
         listKey,
         loadMore,
+        loadAll,
         resetTipList,
     }
 }

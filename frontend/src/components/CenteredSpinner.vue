@@ -9,7 +9,7 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <div class="d-flex align-center justify-center w-100 min-h-[200px]">
+  <div class="flex items-center justify-center w-full min-h-[200px]">
     <v-progress-circular :color="color" :size="size" indeterminate/>
   </div>
 </template>
