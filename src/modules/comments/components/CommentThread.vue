@@ -47,6 +47,8 @@ const submitReply = inject<(parentId: string, content: string) => Promise<void>>
 const activeReplyId = inject<ReturnType<typeof ref<string | null>>>('activeReplyId')!
 const activeReplyContent = inject<ReturnType<typeof ref<string>>>('activeReplyContent')!
 const submittingReply = inject<ReturnType<typeof ref<boolean>>>('submittingReply')!
+/** The comment a `#comment-<id>` link pointed at, shown with a ring for a moment. */
+const highlightedCommentId = inject<Ref<string | null>>('highlightedCommentId', ref(null))
 
 // What the author voted on this tip (tips only; empty elsewhere): +1 worked, -1 didn't work
 const voteByOwner = inject<Ref<Map<string, number>>>('voteByOwner', ref(new Map()))
@@ -176,9 +178,9 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
 </script>
 
 <template>
-  <div class="relative">
+  <div :id="`comment-${comment.id}`" class="relative scroll-mt-24">
     <!-- Comment body -->
-    <div class="comment-body relative paper mb-1" style="padding: 16px 20px">
+    <div :class="{'ring-2 ring-primary': highlightedCommentId === comment.id}" class="comment-body relative paper mb-1" style="padding: 16px 20px">
       <!-- Header: avatar | name (link) | date pushed right -->
       <div class="flex items-center mb-3" style="gap: 10px">
         <template v-if="comment.deleted">
