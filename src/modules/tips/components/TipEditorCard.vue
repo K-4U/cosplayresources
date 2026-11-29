@@ -8,7 +8,7 @@ import TagSelector from '../../../components/ui/TagSelector.vue'
 import MaterialsInput from './MaterialsInput.vue'
 import SafetyWarningsInput from './SafetyWarningsInput.vue'
 import SkillLevelInput from './SkillLevelInput.vue'
-import TipEditorSection from './TipEditorSection.vue'
+import TapedSectionCard from '@/components/layout/TapedSectionCard.vue'
 
 type TipTagRecord = Schema['TipTag']['type']
 
@@ -68,7 +68,7 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
     <v-form>
       <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div class="wired-stack max-lg:wired-stack-tail flex min-w-0 flex-col gap-8 max-lg:contents">
-          <TipEditorSection :title="t('tips.editorBasics')" class="max-lg:order-1" icon="mdi:lightbulb-on-outline" tape-seed="tip-edit-basics">
+          <TapedSectionCard :title="t('tips.editorBasics')" class="max-lg:order-1" icon="mdi:lightbulb-on-outline" tape-seed="tip-edit-basics">
             <v-text-field
                 v-model="title"
                 :error-messages="errors.title"
@@ -80,9 +80,9 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
               <v-icon color="info" size="15">mdi:information-outline</v-icon>
               {{ t('tips.fieldProblemHint') }}
             </p>
-          </TipEditorSection>
+          </TapedSectionCard>
 
-          <TipEditorSection :title="t('tips.fieldContent')" class="max-lg:order-2" icon="mdi:text-box-edit-outline">
+          <TapedSectionCard :title="t('tips.fieldContent')" class="max-lg:order-2" icon="mdi:text-box-edit-outline">
             <MarkdownEditor
                 v-model="content"
                 :allow-images="true"
@@ -102,17 +102,17 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
                 </span>
               </template>
             </p>
-          </TipEditorSection>
+          </TapedSectionCard>
 
-          <TipEditorSection :title="t('tips.fieldSafetyWarnings')" class="max-lg:order-4" icon="mdi:shield-alert-outline">
+          <TapedSectionCard :title="t('tips.fieldSafetyWarnings')" class="max-lg:order-4" icon="mdi:shield-alert-outline">
             <p class="m-0 mb-4 text-sm text-medium-emphasis">{{ t('tips.editorSafetyHint') }}</p>
 
             <SafetyWarningsInput v-model="safetyWarnings" :error-message="errors.safetyWarnings"/>
-          </TipEditorSection>
+          </TapedSectionCard>
         </div>
 
         <div class="wired-stack flex min-w-0 flex-col gap-8 max-lg:contents">
-          <TipEditorSection :title="t('tips.editorClassification')" class="max-lg:order-3" icon="mdi:gauge" tape-from="lg" tape-seed="tip-edit-classification">
+          <TapedSectionCard :title="t('tips.editorClassification')" class="max-lg:order-3" icon="mdi:gauge" tape-from="lg" tape-seed="tip-edit-classification">
             <div class="mb-4">
               <SkillLevelInput v-model="skillLevel" :error-message="errors.skillLevel"/>
             </div>
@@ -139,9 +139,9 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
                 variant="outlined"
                 @update:model-value="budgetImpact = $event ?? null"
             />
-          </TipEditorSection>
+          </TapedSectionCard>
 
-          <TipEditorSection :title="t('tips.editorTagsMaterials')" class="max-lg:order-5" icon="mdi:tag-multiple-outline">
+          <TapedSectionCard :title="t('tips.editorTagsMaterials')" class="max-lg:order-5" icon="mdi:tag-multiple-outline">
             <TagSelector
                 v-model="tagIds"
                 :label="t('tips.fieldTags')"
@@ -150,9 +150,9 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
             />
 
             <MaterialsInput v-model="requiredMaterials"/>
-          </TipEditorSection>
+          </TapedSectionCard>
 
-          <TipEditorSection :title="t('tips.editorPublication')" class="max-lg:order-6" icon="mdi:publish">
+          <TapedSectionCard :title="t('tips.editorPublication')" class="max-lg:order-6" icon="mdi:publish">
             <div
                 :class="published ? 'border-secondary/40 bg-secondary/10' : 'border-warning/50 bg-warning/10'"
                 class="rounded-lg border p-3"
@@ -172,7 +172,7 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
             <div v-if="$slots.danger" class="mt-4 border-t border-dashed border-line-strong pt-4 [&_.v-btn]:w-full">
               <slot name="danger"/>
             </div>
-          </TipEditorSection>
+          </TapedSectionCard>
         </div>
       </div>
     </v-form>
