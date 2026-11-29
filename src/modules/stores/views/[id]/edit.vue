@@ -11,8 +11,7 @@ import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useBackNavigation} from '@/composables/useBackNavigation'
 import {useData} from '@/composables/useData'
-import StoreFormFields from '@/modules/stores/components/StoreFormFields.vue'
-import StoreUrlBar from '@/modules/stores/components/StoreUrlBar.vue'
+import StoreEditorCard from '@/modules/stores/components/StoreEditorCard.vue'
 import {useStoreForm} from '@/modules/stores/composables/useStoreForm'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
@@ -33,10 +32,9 @@ const {goBack: cancelEdit} = useBackNavigation(fromAdmin ? '/admin/stores' : `/s
 const store = ref<Schema['Store']['type'] | null>(null)
 const tags = ref<Schema['StoreTag']['type'][]>([])
 const pageLoading = ref(true)
-const submitError = ref('')
 
 const {
-  url, name, description, faviconUrl, priceRange, tagIds, shippingTime, shipFrom, paymentMethods, customerServiceLanguages,
+  url, name, description, priceRange, tagIds, shippingTime, shipFrom, paymentMethods, customerServiceLanguages,
   errors, isSubmitting, handleSubmit, loadStore, collectData,
 } = useStoreForm()
 const storeSubject = (value: Schema['Store']['type']) => subject('Store', value) as any
@@ -86,8 +84,6 @@ async function loadPage() {
 }
 
 const submit = handleSubmit(async () => {
-  submitError.value = ''
-
   try {
     const data = collectData()
     const {data: updatedStore} = await client.models.Store.update({
@@ -116,8 +112,7 @@ const submit = handleSubmit(async () => {
   } catch (error: any) {
     captureHandledError(error, { context: 'StoreEdit.submit' })
     console.error(error)
-    submitError.value = error.message || t('stores.updateFailed')
-    toast.error(submitError.value)
+    toast.error(error.message || t('stores.updateFailed'))
   }
 })
 
@@ -125,65 +120,56 @@ onMounted(loadPage)
 </script>
 
 <template>
-  <v-container>
-    <AppBreadcrumbs :items="breadcrumbs"/>
-
-    <div v-if="pageLoading" class="flex items-center justify-center" style="min-height: 240px;">
-      <v-progress-circular :size="64" color="primary" indeterminate/>
+  <v-container class="py-8">
+    <!-- Breadcrumbs on the left, back button on the right -->
+    <div class="mb-8 flex items-center justify-between gap-3 max-md:justify-start">
+      <AppBreadcrumbs :items="breadcrumbs" class="min-w-0 max-md:hidden" flush/>
+      <v-btn class="shrink-0" prepend-icon="mdi:arrow-left" @click="cancelEdit">
+        {{ t('common.back') }}
+      </v-btn>
     </div>
 
-    <v-row v-else justify="center">
-      <v-col cols="12" md="8">
-        <v-card class="">
-          <v-card-title class="text-[28px] leading-9 font-heading p-6 pb-2">{{ t('stores.editTitle') }}</v-card-title>
-          <v-card-text class="p-4 md:p-6">
-            <StoreUrlBar v-if="url" :favicon-url="faviconUrl" :name="name" :url="url"/>
+    <StoreEditorCard
+        v-if="!pageLoading"
+        v-model:customer-service-languages="customerServiceLanguages"
+        v-model:description="description"
+        v-model:name="name"
+        v-model:payment-methods="paymentMethods"
+        v-model:price-range="priceRange"
+        v-model:ship-from="shipFrom"
+        v-model:shipping-time="shippingTime"
+        v-model:tag-ids="tagIds"
+        v-model:tags="tags"
+        :card-title="t('stores.editTitle')"
+        :disabled="isSubmitting"
+        :errors="errors"
+        @submit="submit"
+    >
+      <template #url>
+        <v-text-field
+            v-model="url"
+            :label="t('stores.fieldUrl')"
+            :placeholder="t('stores.urlPlaceholder')"
+            class="mb-4"
+            hide-details="auto"
+            prepend-inner-icon="mdi:web"
+            variant="outlined"
+        />
+      </template>
 
-            <v-text-field
-                v-model="url"
-                :label="t('stores.fieldUrl')"
-                class="mb-4"
-                :placeholder="t('stores.urlPlaceholder')"
-                prepend-inner-icon="mdi:web"
-                variant="outlined"
-            />
+      <template #cancel>
+        <v-btn :aria-label="t('common.cancel')" icon="mdi:close" size="default" @click="cancelEdit"></v-btn>
+      </template>
 
-            <StoreFormFields
-                v-model:customer-service-languages="customerServiceLanguages"
-                v-model:description="description"
-                v-model:name="name"
-                v-model:payment-methods="paymentMethods"
-                v-model:price-range="priceRange"
-                v-model:ship-from="shipFrom"
-                v-model:shipping-time="shippingTime"
-                v-model:tag-ids="tagIds"
-                :disabled="isSubmitting"
-                :errors="errors"
-                :tags="tags"
-            />
+      <template #actions>
+        <v-btn :loading="isSubmitting" color="primary" prepend-icon="mdi:content-save" @click="submit">
+          {{ t('stores.saveStore') }}
+        </v-btn>
+      </template>
+    </StoreEditorCard>
 
-            <v-alert v-if="submitError" class="mb-4" type="error" variant="tonal">{{ submitError }}</v-alert>
-          </v-card-text>
-
-          <v-card-actions class="px-6 pb-6 pt-0 gap-3">
-            <v-btn
-                @click="cancelEdit"
-            >
-              {{ t('common.cancel') }}
-            </v-btn>
-            <v-spacer/>
-            <v-btn
-                :loading="isSubmitting"
-
-                color="primary"
-                prepend-icon="mdi:content-save"
-                @click="submit"
-            >
-              {{ t('stores.saveStore') }}
-            </v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-col>
-    </v-row>
+    <div v-else class="flex justify-center py-12">
+      <v-progress-circular color="primary" indeterminate size="48"/>
+    </div>
   </v-container>
 </template>

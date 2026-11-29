@@ -11,7 +11,6 @@ test.describe('mock-mode CRUD and ownership behavior', () => {
     await expect(page.getByRole('textbox', {name: 'Store Name'})).toBeVisible()
 
     await page.getByRole('textbox', {name: 'Store Name'}).fill('Maker Supply Hub')
-    await page.getByRole('combobox', {name: 'Tags'}).click()
     await page.getByRole('option', {name: 'Fabric'}).click()
     await page.getByRole('option', {name: 'iDEAL'}).click()
     await page.getByRole('button', {name: 'Save Store'}).click()
@@ -27,13 +26,26 @@ test.describe('mock-mode CRUD and ownership behavior', () => {
     await expect(page).toHaveURL('/403')
   })
 
+  test('a missing material can be added from the store form', async ({page}) => {
+    await signInAsPersona(page, 'admin')
+    await page.goto('/stores/add')
+
+    await page.getByRole('textbox', {name: 'Website URL'}).fill('https://example.org')
+    await page.getByRole('button', {name: 'Look Up'}).click()
+
+    await page.getByRole('textbox', {name: 'Search or add'}).fill('Cosplay Armor')
+    await page.getByText('Add “Cosplay Armor”').click()
+
+    await expect(page.getByRole('option', {name: 'Cosplay Armor'})).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByText('1 selected')).toBeVisible()
+  })
+
   test('admin can create a tip and another user cannot open edit route', async ({page}) => {
     await signInAsPersona(page, 'admin')
     await page.goto('/tips/add')
 
     await page.getByRole('button', {name: /Go straight to editor/}).click()
     await page.getByRole('textbox', {name: 'What problem are you solving?'}).fill('Seal foam edges cleanly')
-    await page.getByRole('combobox', {name: 'Tags'}).click()
     await page.getByRole('option', {name: 'Painting'}).click()
     await page.locator('.v-chip', {hasText: 'Intermediate'}).click()
     await page.getByRole('textbox', {name: 'Content'}).fill('Use heat sealing first, then a thin filler pass.')

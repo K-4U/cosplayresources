@@ -5,6 +5,7 @@ import {useI18n} from 'vue-i18n'
 
 const props = defineProps<{
   label: string
+  icon?: string
   options: StoreFieldOption[]
   multiple?: boolean
   /** Shown under the chips (e.g. for a required group with nothing selected). */
@@ -42,9 +43,12 @@ function onUpdate(value: unknown) {
 </script>
 
 <template>
-  <div>
-    <div class="flex items-center justify-between mb-1">
-      <div :id="captionId" class="text-xs text-medium-emphasis">{{ label }}</div>
+  <div class="rounded-lg border border-line p-4">
+    <div class="mb-2 flex items-center justify-between">
+      <div :id="captionId" class="flex items-center gap-2 text-sm font-semibold">
+        <v-icon v-if="icon" color="primary" size="18">{{ icon }}</v-icon>
+        {{ label }}
+      </div>
       <button
           v-if="hasValue"
           class="cursor-pointer border-none bg-transparent text-xs text-medium-emphasis underline underline-offset-2 hover:text-primary"
@@ -66,6 +70,7 @@ function onUpdate(value: unknown) {
     >
       <v-chip
           v-for="opt in options"
+          :aria-label="opt.label"
           :aria-selected="isSelected(opt.value)"
           :key="opt.value"
           :role="'option'"
