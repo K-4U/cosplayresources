@@ -4,7 +4,9 @@ import {useI18n} from 'vue-i18n'
 import SafetyWarningsInput from './SafetyWarningsInput.vue'
 import MaterialsInput from './MaterialsInput.vue'
 import SelectableOptionCard from '../../../components/ui/SelectableOptionCard.vue'
-import TagSelector from '../../../components/ui/TagSelector.vue'
+import TagPicker from '../../../components/ui/TagPicker.vue'
+import {useCreateTag} from '@/composables/useCreateTag'
+import {useTagUsage} from '@/composables/useTagUsage'
 import TipWizardStepHeading from './TipWizardStepHeading.vue'
 import TipWizardSummary from './TipWizardSummary.vue'
 import type {Schema} from '@amplify/data/resource'
@@ -17,7 +19,6 @@ const CHOICE_ERROR_ID = 'wizard-step-error'
 type TipTagRecord = Schema['TipTag']['type']
 
 defineProps<{
-  tipTags: TipTagRecord[]
   timeRequiredOptions: { title: string; value: string; iconCount?: number }[]
   budgetImpactOptions: { title: string; value: string; iconText?: string; color?: string }[]
 }>()
@@ -25,6 +26,8 @@ defineProps<{
 const emit = defineEmits<{
   complete: [data: WizardData]
 }>()
+
+const tipTags = defineModel<TipTagRecord[]>('tipTags', {required: true})
 
 const {t} = useI18n()
 
@@ -34,6 +37,9 @@ const {
   title, tagIds, skillLevel, timeRequired, budgetImpact, safetyWarnings, requiredMaterials,
   stepError, validate, collectData,
 } = useTipWizardForm(step)
+
+const {usage} = useTagUsage('Tip')
+const {createTag} = useCreateTag('TipTag', tipTags, tagIds)
 
 const titleField = ref<{ focus?: () => void } | null>(null)
 const root = ref<{ $el: HTMLElement } | null>(null)
@@ -158,13 +164,14 @@ defineExpose({collectData, isLastStep})
       <!-- Step 2: Tags -->
       <v-stepper-window-item :value="2" class="p-4 md:p-6">
         <TipWizardStepHeading :question="t('tips.wizard.step2Question')" :requirement="requirement(2)" :step="2" :total="TOTAL_STEPS"/>
-        <TagSelector
+        <TagPicker
             v-model="tagIds"
-            :error-messages="stepError"
+            :error="stepError"
             :hint="t('tips.wizard.step2Hint')"
             :label="t('tips.fieldTags')"
-            :tags="tipTags as any"
-            persistent-hint
+            :options="tipTags"
+            :usage="usage"
+            @create="createTag"
         />
       </v-stepper-window-item>
 
