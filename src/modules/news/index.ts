@@ -1,6 +1,7 @@
 import type {AppModule} from '../types'
 import NewsDashboardCard from './components/NewsDashboardCard.vue'
 import NewsGuestCard from './components/NewsGuestCard.vue'
+import NewsProfileSection from './components/NewsProfileSection.vue'
 
 export const NewsModule = {
   key: 'News',
@@ -15,4 +16,5 @@ export const NewsModule = {
   enabled: () => true,
   frontPageComponent: NewsDashboardCard,
   guestFrontPageComponent: NewsGuestCard,
+  profileComponent: NewsProfileSection,
 } satisfies AppModule

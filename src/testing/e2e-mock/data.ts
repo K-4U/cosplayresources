@@ -281,6 +281,10 @@ const defaultQueries = {
 
     return {data: {found: false}}
   },
+  async listGroupMembers(input: {groupName: string}): Promise<GraphQLResult<string[]>> {
+    const members = Object.values(getMockState().auth.usersById).filter((user) => user.groups.includes(input.groupName))
+    return {data: members.map((user) => user.userId)}
+  },
   async fetchUrlMetadata(input: {url: string}): Promise<GraphQLResult<RecordValue>> {
     return {
       data: {

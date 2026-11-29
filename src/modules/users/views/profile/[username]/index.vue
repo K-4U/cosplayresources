@@ -1,12 +1,13 @@
 <script lang="ts" setup>
 definePage({meta: {action: 'read', subject: 'User'}})
-import {computed, ref, watch} from 'vue'
+import {computed, reactive, ref, watch} from 'vue'
 import {useRoute} from 'vue-router'
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
-import type {AppAbility, Subject} from '@/plugins/ability'
+import {defineAbilityFor, type AppAbility, type Subject} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
+import {useGroupCache} from '@/composables/useGroupCache'
 import type {AppModule} from '@/modules'
 import {MODULES} from '@/modules'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
@@ -19,11 +20,22 @@ const {t} = useI18n()
 const route = useRoute()
 const client = useData()
 const {can} = useAbility<AppAbility>()
+const {getRole} = useGroupCache()
 
 const profile = ref<Schema['Profile']['type'] | null>(null)
 const profileLoading = ref(true)
 const profileNotFound = ref(false)
 const loadError = ref('')
+const tab = ref<string>()
+/** Tape color, tilt and resting height of the tabs, repeated when there are more tabs than looks. */
+const TAB_LOOKS = [
+  'h-9! -rotate-[1.5deg] bg-primary/35',
+  'h-10! rotate-1 bg-secondary/35',
+  'h-9! -rotate-1 bg-warning/40',
+  'h-10! rotate-[1.5deg] bg-info/35',
+]
+/** Items per profile module, as reported by the sections once they have loaded. */
+const counts = reactive<Record<string, number>>({})
 
 const routeUsername = computed(() => {
   const username = (route.params as { username?: string }).username
@@ -36,10 +48,18 @@ const breadcrumbs = computed(() => [
   {title: routeUsername.value ? `@${routeUsername.value}` : t('publicProfile.title'), disabled: true}
 ])
 
+/** What the member we are looking at may do; a tab only shows for modules they can add to (News needs a moderator). */
+const memberAbility = computed(() => {
+  const role = getRole(profile.value?.userId)
+  return defineAbilityFor(['User', ...(role ? [role === 'admin' ? 'Admin' : 'Moderator'] : [])], profile.value?.userId ?? '')
+})
+
 const profileModules = computed(
     () =>
         (MODULES as readonly AppModule[]).filter(
-            module => Boolean(module.profileComponent) && can('read', module.key as Subject)
+            module => Boolean(module.profileComponent)
+                && can('read', module.key as Subject)
+                && memberAbility.value.can('create', module.key as Subject)
         ) as Array<AppModule & { profileComponent: NonNullable<AppModule['profileComponent']> }>
 )
 
@@ -76,33 +96,49 @@ watch(routeUsername, () => {
 </script>
 
 <template>
-  <v-container class="py-6">
+  <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div v-if="profileLoading" class="flex items-center justify-center" style="min-height: 240px;">
-      <v-progress-circular :size="56" color="primary" indeterminate/>
+    <div v-if="profileLoading" class="flex min-h-60 items-center justify-center">
+      <v-progress-circular :size="64" color="primary" indeterminate/>
     </div>
 
     <v-alert v-else-if="loadError" type="error" variant="tonal">{{ loadError }}</v-alert>
 
     <NotFoundPage v-else-if="profileNotFound"/>
 
-    <template v-else-if="profile">
-      <v-row class="items-stretch mb-4">
-        <v-col cols="12" md="4">
-          <ProfileInfoCard :profile="profile" :show-edit-button="true"/>
-        </v-col>
-        <v-col cols="12" md="8">
-          <ProfileBioCard :profile="profile"/>
-        </v-col>
-      </v-row>
+    <div v-else-if="profile" class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+      <div class="flex min-w-0 flex-col gap-8 lg:col-span-8">
+        <ProfileBioCard :profile="profile"/>
 
-      <component
-          :is="m.profileComponent"
-          v-for="m in profileModules"
-          :key="m.key"
-          :user-id="profile.userId"
-      />
-    </template>
+        <div>
+          <!-- Craft-notebook tabs: each in its own tape color, a little crooked and tucked behind the card; the selected one straightens and rises, and they slide when the selection changes. -->
+          <v-tabs v-model="tab" class="relative z-0" height="60" hide-slider>
+            <v-tab
+                v-for="(m, index) in profileModules"
+                :key="m.key"
+                :class="TAB_LOOKS[index % TAB_LOOKS.length]"
+                :prepend-icon="m.icon"
+                :value="m.key"
+                class="mr-1 origin-bottom self-end transition-[height,rotate] duration-300 rounded-t-lg! rounded-b-none! border border-b-0 border-line-strong [&.v-tab--selected]:h-[60px]! [&.v-tab--selected]:rotate-0"
+            >
+              {{ t(`publicProfile.tabs.${m.slug}`) }}
+              <v-chip v-if="m.key in counts" class="ml-2" size="x-small">{{ counts[m.key] }}</v-chip>
+            </v-tab>
+          </v-tabs>
+
+          <v-window v-model="tab" class="relative z-10 -mt-1.5 [&_.v-card]:rounded-tl-none! [&_.v-window-y-reverse-transition-leave-to]:opacity-0">
+            <v-window-item v-for="m in profileModules" :key="m.key" :value="m.key" eager reverse-transition="v-window-y-reverse-transition" transition="v-window-y-reverse-transition">
+              <component :is="m.profileComponent" :user-id="profile.userId" @count="counts[m.key] = $event"/>
+            </v-window-item>
+          </v-window>
+        </div>
+      </div>
+
+      <!-- Sidebar like on the store and tip pages; first on small screens, where the page is one column. -->
+      <aside class="lg:col-span-4 max-lg:order-first">
+        <ProfileInfoCard :profile="profile"/>
+      </aside>
+    </div>
   </v-container>
 </template>
