@@ -1,0 +1,9 @@
+/* Applied to screenshots only: hides the Vue devtools overlay that dev-mode builds inject, and blinking carets. */
+[class*="vue-devtools"],
+#vue-inspector-container,
+.vue-devtools__anchor {
+  display: none !important;
+}
+* {
+  caret-color: transparent !important;
+}

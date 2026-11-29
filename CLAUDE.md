@@ -20,6 +20,8 @@ that setup for Claude Code. If you update one side, update the other — see [Ke
 npm install        # Install dependencies
 npm run dev        # Start Vite dev server (Don't ever run this)
 npm run build      # Type-check + build (vue-tsc -b && vite build)
+npm run test:unit   # Vitest: permission policy (CASL) + backend schema auth rules (no browser, no AWS)
+npm run test:e2e:mock # Playwright on a static mock-mode build (no dev server); E2E_PORT=<n> for a private port
 npx ampx sandbox   # Deploy backend sandbox (separate terminal) (Don't ever run this)
 just check-amplify # Type-check amplify/ backend only
 just check         # Type-check frontend + backend
@@ -67,6 +69,7 @@ Custom subagents live in [.claude/agents/](.claude/agents/), converted from `.gi
 - **cleanup-specialist** — removes dead code/duplication, improves maintainability
 - **design-planner** — grills you to produce an accessible UI plan (no code output)
 - **ux-specialist** — audits live app flows via the browser tool for navigation/a11y friction (no code output)
+- **e2e-test-writer** — writes Playwright specs against the mock backend for one feature area; tests only, never edits app code (rules: `tests/e2e/README.md`)
 - **rest-sync** — merges new main commits into the Quarkus/CDK rewrite branch and ports Amplify-specific changes
 
 ## Skills

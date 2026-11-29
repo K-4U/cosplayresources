@@ -1,5 +1,6 @@
 import {test as base, expect} from '@playwright/test'
 import {routeFeaturedImages} from '../helpers/featured'
+import {stubExternalServices} from '../helpers/externalServices'
 
 type NavLayout = 'rail' | 'topnav'
 
@@ -33,6 +34,9 @@ export const test = base.extend<MockFixtures>({
 
     // The home page shows seeded featured photos; their CDN host is not part of the mock.
     await routeFeaturedImages(page)
+
+    // Turnstile and the password breach check are answered locally so no test touches the network.
+    await stubExternalServices(page)
 
     await use(page)
   },

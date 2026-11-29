@@ -32,3 +32,12 @@ amplify/layers/*.zip
 
 # Sharp Lambda layer (linux/arm64) — built by scripts/build-sharp-layer.mjs on postinstall, not committed
 amplify/layers/sharp/
+
+# Playwright
+test-results
+playwright-report
+dist-e2e*
+blob-report
+all-blob-reports
+merged-report
+vitest-report

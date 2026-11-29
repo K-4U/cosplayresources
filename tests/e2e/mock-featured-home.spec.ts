@@ -124,14 +124,16 @@ test.describe('mock-mode featured showcase on the home page', () => {
       await expect(dots(page).nth(2)).toHaveAttribute('aria-label', 'Carousel slide 3 of 4')
       // The carousel's own delimiter band is off: the dots and the pause button sit in the chip in the v-overlay.
       await expect(page.locator('.v-carousel__controls')).toHaveCount(0)
-      const chip = page.locator('.v-overlay.featured-showcase__overlay').getByTestId('featured-dots')
+      const chip = page.getByTestId('featured-overlay').getByTestId('featured-dots')
       await expect(chip).toBeVisible()
       await expect(chip.getByRole('button', {name: 'Pause slideshow'})).toBeVisible()
       await expect(chip.getByRole('button', {name: /^Carousel slide/})).toHaveCount(ACTIVE_COUNT)
-      // Small dots: a 20px target.
+      // Small dots: 28px segmented buttons (same look as the grid/list switch), above the 24px WCAG 2.2 minimum.
       const dot = (await dots(page).first().boundingBox())!
-      expect(dot.width).toBeLessThanOrEqual(24)
-      expect(dot.height).toBeLessThanOrEqual(24)
+      expect(dot.width).toBeGreaterThanOrEqual(24)
+      expect(dot.width).toBeLessThanOrEqual(28)
+      expect(dot.height).toBeGreaterThanOrEqual(24)
+      expect(dot.height).toBeLessThanOrEqual(28)
     })
 
     test('live region is off while cycling and polite after the user navigates', async ({page}) => {
@@ -708,13 +710,13 @@ test.describe('mock-mode featured showcase on the home page', () => {
         await page.mouse.move(0, 0)
 
         // The v-overlay exists, is visible, is contained (rendered inside the photo window, not teleported away)...
-        const photoWindow = page.locator('.featured-frame__window')
-        const overlay = page.locator('.v-overlay.featured-showcase__overlay')
+        const photoWindow = page.getByTestId('featured-frame-window')
+        const overlay = page.getByTestId('featured-overlay')
         await expect(overlay).toHaveCount(1)
         await expect(overlay).toBeVisible()
         await expect(overlay).toHaveClass(/v-overlay--contained/)
-        await expect(photoWindow.locator('.v-overlay.featured-showcase__overlay')).toHaveCount(1)
-        await expect(page.locator('.v-overlay-container .featured-showcase__overlay')).toHaveCount(0)
+        await expect(photoWindow.getByTestId('featured-overlay')).toHaveCount(1)
+        await expect(page.locator('.v-overlay-container').getByTestId('featured-overlay')).toHaveCount(0)
         await expect(overlay.locator('.v-overlay__scrim')).toHaveCount(0)
         await expect(page.locator('html')).not.toHaveClass(/v-overlay-scroll-blocked/)
         // ...and holds the whole caption: title, both credits with their links, and the post link.
@@ -725,7 +727,7 @@ test.describe('mock-mode featured showcase on the home page', () => {
         await expect(overlay.getByTestId('featured-post-link')).toBeVisible()
 
         const windowBox = (await photoWindow.boundingBox())!
-        const frameBox = (await page.locator('.featured-frame').boundingBox())!
+        const frameBox = (await page.getByTestId('featured-frame').boundingBox())!
         const captionBox = (await caption(page).boundingBox())!
         expectInside(captionBox, windowBox)
         // Anchored to the bottom edge of the photo, opaque, at most two lines.

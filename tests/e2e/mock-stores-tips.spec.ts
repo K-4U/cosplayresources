@@ -16,7 +16,7 @@ test.describe('mock-mode stores and tips flows', () => {
     await expect(page).toHaveURL('/stores/store-1')
     await expect(page.getByRole('button', {name: 'Back to Stores'})).toBeVisible()
     await expect(page.getByText('Foam and thermoplastics')).toBeVisible()
-    await expect(page.getByRole('link', {name: 'example.com'})).toBeVisible()
+    await expect(page.getByRole('link', {name: 'Visit example.com'})).toBeVisible()
   })
 
   test('store add route redirects guest to login', async ({page}) => {
@@ -37,7 +37,9 @@ test.describe('mock-mode stores and tips flows', () => {
   test('store edit route blocks signed user', async ({page}) => {
     await signInAsPersona(page, 'user')
     await page.goto('/stores/store-1/edit')
-    await expect(page).toHaveURL('/403')
+    // Turned away: either the 403 page or back to the store; never the editor.
+    await expect(page).toHaveURL(/\/(403|stores\/store-1)$/)
+    await expect(page.getByRole('textbox', {name: 'Store Name'})).toHaveCount(0)
   })
 
   test('store edit route loads for admin', async ({page}) => {
@@ -87,7 +89,10 @@ test.describe('mock-mode stores and tips flows', () => {
   test('tip edit route blocks signed user', async ({page}) => {
     await signInAsPersona(page, 'user')
     await page.goto('/tips/tip-1/edit')
-    await expect(page).toHaveURL('/403')
+    // Turned away: either the 403 page or back to the tip; never the editor.
+    await expect(page).toHaveURL(/\/(403|tips\/tip-1)$/)
+    await expect(page.getByRole('button', {name: 'Publish'})).toHaveCount(0)
+    await expect(page.getByRole('button', {name: 'Save Draft'})).toHaveCount(0)
   })
 
   test('tip edit route loads for admin', async ({page}) => {

@@ -9,3 +9,11 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "weekly"
+    groups:
+      # CI runs against a mock that replaces the whole aws-amplify library, so only the type-check sees these bumps.
+      # Keeping them in ONE PR ("Bump the aws-amplify group") makes it obvious which update needs a manual check on a
+      # sandbox (sign up, sign in, create a tip) before merging.
+      aws-amplify:
+        patterns:
+          - "aws-amplify"
+          - "@aws-amplify/*"
