@@ -53,6 +53,8 @@ const schema = a.schema({
     category: a.belongsTo('StoreTagCategory', 'categoryId'),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
+    // Any signed-in user can add a missing tag from the store editor; only Admins edit or delete.
+    allow.authenticated().to(['create']),
     allow.group('Admin'),
   ]),
 
@@ -84,6 +86,8 @@ const schema = a.schema({
     category: a.belongsTo('TipTagCategory', 'categoryId'),
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
+    // Any signed-in user can add a missing tag from the tip editor; only Admins edit or delete.
+    allow.authenticated().to(['create']),
     allow.group('Admin'),
   ]),
 
@@ -433,6 +437,4 @@ export const data = defineModule({
       },
     },
   }),
-  postInit(backend) {
-  },
 });
