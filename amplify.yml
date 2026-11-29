@@ -23,6 +23,8 @@ frontend:
         - export VITE_SENTRY_BRANCH=$AWS_BRANCH
     build:
       commands:
+        # vue-tsc exceeds Node's default ~2GB heap; the build image has 8GiB
+        - export NODE_OPTIONS=--max-old-space-size=6144
         - npm run build
   artifacts:
     baseDirectory: dist
