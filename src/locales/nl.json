@@ -15,6 +15,7 @@
     "admin": "Admin",
     "signOut": "Afmelden",
     "signIn": "Inloggen",
+    "close": "Sluiten",
     "cancel": "Annuleren",
     "delete": "Verwijderen",
     "edit": "Bewerken",
@@ -646,17 +647,12 @@
   },
   "profile": {
     "title": "Mijn Profiel",
-    "breadcrumb": "Mijn Profiel",
     "editBreadcrumb": "Profiel Bewerken",
     "subtitle": "Werk je openbare profielinformatie bij",
     "changeAvatar": "Profielfoto Wijzigen",
     "fieldUsername": "Gebruikersnaam",
-    "fieldUsernameHint": "Wordt gebruikt in je openbare profiel-URL: /profile/@gebruikersnaam",
-    "fieldUsernameLocked": "Gebruikersnaam kan niet meer worden gewijzigd nadat deze is ingesteld",
     "fieldNickname": "Bijnaam",
     "fieldPronouns": "Voornaamwoorden",
-    "fieldLastLogin": "Laatste Inlog",
-    "firstLogin": "Eerste inlog",
     "fieldBio": "Biografie",
     "bioPlaceholder": "Vertel ons iets over jezelf!",
     "socialMedia": "Sociale Media",
@@ -673,7 +669,11 @@
     "loadFailed": "Profiel laden mislukt",
     "avatarSuccess": "Profielfoto bijgewerkt",
     "avatarFailed": "Afbeelding uploaden mislukt",
-    "notFound": "Profiel niet gevonden. Probeer te vernieuwen of voltooi de registratiehandleiding.",
+    "cropAvatarTitle": "Pas je afbeelding aan",
+    "cropAvatarHint": "Sleep om te verplaatsen, scroll of knijp om te zoomen.",
+    "cropZoomIn": "Inzoomen",
+    "cropZoomOut": "Uitzoomen",
+    "avatarTooLarge": "Die foto is te groot (max. 25 MB)",
     "pronounOptions": [
       "hij/hem",
       "zij/haar",
@@ -688,12 +688,8 @@
   },
   "publicProfile": {
     "title": "Openbaar profiel",
-    "viewPublicProfile": "Openbaar profiel bekijken",
     "editProfile": "Profiel Bewerken",
     "loadFailed": "Laden van openbaar profiel mislukt.",
-    "notFoundTitle": "Profiel niet gevonden",
-    "notFoundText": "We konden geen openbaar profiel vinden voor deze gebruikersnaam.",
-    "lastLogin": "Laatste Inlog",
     "social": {
       "title": "Sociale links",
       "instagram": "Instagram",
@@ -706,23 +702,23 @@
     "tabs": {
       "tips": "Tips",
       "stores": "Winkels",
-      "comments": "Reacties"
+      "comments": "Reacties",
+      "news": "Nieuws"
     },
+    "role": {
+      "admin": "Admin",
+      "moderator": "Moderator"
+    },
+    "enlargeAvatar": "Profielfoto vergroten",
+    "memberSince": "Lid sinds",
     "aboutMe": "Over mij",
     "noBio": "Nog geen biografie.",
-    "actions": {
-      "viewTip": "Tip bekijken",
-      "viewStore": "Winkel bekijken"
-    },
     "commentOn": "Reactie op",
-    "aStore": "een winkel",
     "empty": {
-      "tipsTitle": "Nog geen tips",
       "tipsText": "Deze gebruiker heeft nog geen tips gedeeld.",
-      "storesTitle": "Nog geen winkels",
       "storesText": "Deze gebruiker heeft nog geen winkels toegevoegd.",
-      "commentsTitle": "Nog geen reacties",
-      "commentsText": "Deze gebruiker heeft nog geen reacties geplaatst."
+      "commentsText": "Deze gebruiker heeft nog geen reacties geplaatst.",
+      "newsText": "Deze gebruiker heeft nog geen nieuws geplaatst."
     }
   },
   "errors": {
@@ -896,7 +892,7 @@
       "verificationCodeLabel": "Verificatiecode",
       "avatarUpload": "Upload een aangepaste avatar",
       "avatarChange": "Avatar wijzigen",
-      "avatarHint": "JPG, PNG of GIF · Max 5MB",
+      "avatarHint": "Kies een foto en verplaats en zoom hem op maat.",
       "avatarFromProvider": "We gebruiken de profielfoto van je sociale account. Upload een afbeelding om je eigen foto te gebruiken.",
       "avatarUseProvider": "Gebruik de foto van mijn sociale account",
       "finishSetup": "Installatie voltooien",
