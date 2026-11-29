@@ -52,7 +52,7 @@ const facts = computed(() => {
 <template>
   <!-- Tape sits outside the card: v-card clips its overflow, so tape inside it would be cut off. -->
   <div class="relative">
-    <WashiTape :seed="`${store.id}-details`" corner/>
+    <WashiTape :seed="`${store.id}-details`" show-from="md"/>
     <v-card class="p-6">
       <div class="flex items-center gap-3.5">
         <div class="flex size-12 shrink-0 items-center justify-center rounded-lg border border-line bg-background">

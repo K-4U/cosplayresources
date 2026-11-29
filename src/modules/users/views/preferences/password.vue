@@ -15,12 +15,11 @@ const {
   mode,
   authLoading,
   currentPassword,
-  newPassword,
-  confirmNewPassword,
-  canSubmit,
+  password,
+  confirmPassword,
+  errors,
   loading,
   error,
-  errorField,
   submit,
 } = useChangePassword()
 
@@ -87,18 +86,14 @@ const stopLoadingWatch = watch(authLoading, isLoading => {
 
           <ChangeOrSetPasswordForm
               v-else
-              :can-submit="canSubmit"
-              :confirm-new-password="confirmNewPassword"
-              :current-password="currentPassword"
+              v-model:confirm-password="confirmPassword"
+              v-model:current-password="currentPassword"
+              v-model:password="password"
               :error="error"
-              :error-field="errorField"
+              :errors="errors"
               :loading="loading"
               :mode="mode"
-              :new-password="newPassword"
               @submit="handleSubmit"
-              @update:confirmNewPassword="confirmNewPassword = $event"
-              @update:currentPassword="currentPassword = $event"
-              @update:newPassword="newPassword = $event"
           />
         </SectionCard>
       </v-col>

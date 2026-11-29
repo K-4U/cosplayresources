@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import {onMounted, ref, watch} from 'vue'
-import {useRouter} from 'vue-router'
+import {computed, onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
+import RelatedItemsCard from '@/components/ui/RelatedItemsCard.vue'
 import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
 
@@ -10,7 +10,6 @@ const props = defineProps<{ materials: string[] }>()
 
 const {t} = useI18n()
 const client = useData()
-const router = useRouter()
 
 type Store = Schema['Store']['type']
 
@@ -25,6 +24,15 @@ function hostname(url: string | null | undefined): string {
     return url ?? ''
   }
 }
+
+const items = computed(() => stores.value.map(store => ({
+  id: store.id,
+  to: `/stores/${store.id}`,
+  title: store.name ?? '',
+  subtitle: hostname(store.url),
+  faviconUrl: store.faviconUrl,
+  fallbackIcon: 'mdi:web',
+})))
 
 async function fetchRelatedStores() {
   if (!props.materials.length) {
@@ -65,51 +73,13 @@ onMounted(fetchRelatedStores)
 </script>
 
 <template>
-  <v-card v-if="loading || stores.length > 0" class="">
-    <v-card-title class="flex items-center gap-2 p-4 pb-2 text-sm font-bold">
-      <v-icon color="primary" size="18">mdi:store-outline</v-icon>
-      {{ t('tips.relatedStores') }}
-    </v-card-title>
-
-    <v-progress-linear v-if="loading" indeterminate/>
-
-    <v-list v-else density="compact" nav>
-      <v-list-item
-          v-for="store in stores"
-          :key="store.id"
-          class="px-3"
-          rounded="lg"
-          style="cursor: pointer"
-          @click="router.push(`/stores/${store.id}`)"
-      >
-        <template #prepend>
-          <img
-              v-if="store.faviconUrl"
-              :alt="store.name ?? ''"
-              :src="store.faviconUrl"
-              class="mr-2 size-4 shrink-0 rounded-[2px] object-contain"
-              @error="($event.target as HTMLImageElement).style.display = 'none'"
-          />
-          <v-icon v-else color="medium-emphasis" size="16">mdi:web</v-icon>
-        </template>
-
-        <v-list-item-title class="text-sm font-medium">{{ store.name }}</v-list-item-title>
-        <v-list-item-subtitle v-if="store.url" class="text-xs text-primary">
-          {{ hostname(store.url) }}
-        </v-list-item-subtitle>
-
-        <template #append>
-          <v-btn variant="text"
-              v-if="store.url"
-              :href="store.url"
-              color="medium-emphasis"
-              icon="mdi:open-in-new"
-              size="x-small"
-              target="_blank"
-              @click.stop
-          />
-        </template>
-      </v-list-item>
-    </v-list>
-  </v-card>
+  <RelatedItemsCard
+      v-if="loading || items.length > 0"
+      :heading="t('tips.relatedStores')"
+      :items="items"
+      :loading="loading"
+      :view-all-label="t('tips.viewAllStores')"
+      icon="mdi:store-outline"
+      view-all-to="/stores"
+  />
 </template>

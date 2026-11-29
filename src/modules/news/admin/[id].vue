@@ -9,6 +9,7 @@ import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import NewsForm from '@/modules/news/components/NewsForm.vue'
+import type {NewsFormValues} from '@/modules/news/composables/useNewsForm'
 import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
 
@@ -46,7 +47,7 @@ async function loadNewsItem() {
   }
 }
 
-async function saveNews(payload: { title: string; summary: string; content: string; published: boolean }) {
+async function saveNews(payload: NewsFormValues) {
   if (!newsItem.value) return
 
   saving.value = true
@@ -99,11 +100,8 @@ onMounted(loadNewsItem)
           <v-card-title class="text-[28px] leading-9 font-heading p-6 pb-2">{{ t('news.editBreadcrumb') }}</v-card-title>
           <v-card-text class="p-6 pt-4">
             <NewsForm
-                :initial-content="newsItem.content ?? ''"
-                :initial-published="newsItem.published ?? false"
-                :initial-summary="newsItem.summary ?? ''"
-                :initial-title="newsItem.title"
                 :loading="saving"
+                :news-item="newsItem"
                 @cancel="router.push('/admin/news')"
                 @submit="saveNews"
             />

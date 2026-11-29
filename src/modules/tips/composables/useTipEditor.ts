@@ -1,6 +1,9 @@
 import {computed, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
+import {toTypedSchema} from '@vee-validate/zod'
+import {useForm} from 'vee-validate'
+import {z} from 'zod'
 import type {Schema} from '@amplify/data/resource'
 import {useAutoSave} from '@/composables/useAutoSave'
 import {useData} from '@/composables/useData'
@@ -8,8 +11,27 @@ import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
 import {CDN_DOMAIN} from '@/utils/assetUrl'
 import {extractImageKeysFromContent, uploadTipImage} from '@/utils/tipImageUpload'
+import {createTipFieldSchemas, isEmptyOtherWarning} from '../utils/tipFormSchema'
+import {validateOnceFlagged} from '@/utils/formValidation'
 
 export type SaveAction = 'draft' | 'publish' | 'delete' | null
+
+/** The fields publishing requires; everything else may stay empty, and drafts may be saved with any of it missing. */
+interface PublishFields {
+    title: string
+    content: string
+    skillLevel: number | null
+    safetyWarnings: string[]
+}
+
+/** Messages of the publish rules a "Publish" attempt flagged, per field. */
+export type TipEditorErrors = Partial<Record<keyof PublishFields, string>>
+
+interface SaveOptions {
+    draftUrlOnly?: boolean
+    redirectTo?: string
+    navigate?: () => void
+}
 
 type TipRecord = Schema['Tip']['type']
 type TipTagRecord = Schema['TipTag']['type']
@@ -20,18 +42,36 @@ export function useTipEditor() {
     const toast = useToastStore()
     const router = useRouter()
 
-    const title = ref('')
-    const content = ref('')
+    const publishSchema = computed(() => {
+        const fields = createTipFieldSchemas(t)
+        return toTypedSchema(z.object({
+            title: fields.title,
+            content: z.string().trim().min(1, t('tips.contentRequired')),
+            skillLevel: fields.skillLevel,
+            safetyWarnings: fields.safetyWarnings,
+        }))
+    })
+
+    const {defineField, errors, validate} = useForm<PublishFields>({
+        validationSchema: publishSchema,
+        initialValues: {title: '', content: '', skillLevel: null, safetyWarnings: []},
+    })
+
+    const [title] = defineField('title', validateOnceFlagged)
+    const [content] = defineField('content', validateOnceFlagged)
+    const [skillLevel] = defineField('skillLevel', validateOnceFlagged)
+    const [safetyWarnings] = defineField('safetyWarnings', validateOnceFlagged)
+
     const tagIds = ref<string[]>([])
-    const skillLevel = ref<number | null>(null)
     const timeRequired = ref<string | null>(null)
     const budgetImpact = ref<string | null>(null)
     const requiredMaterials = ref<string[]>([])
-    const safetyWarnings = ref<string[]>([])
     const tipTags = ref<TipTagRecord[]>([])
     const savedTipId = ref<string | null>(null)
     const uploadedKeys = ref<string[]>([])
     const published = ref(false)
+    /** When the tip was last written to the backend (autosave or a button), for the "saved at" line. */
+    const lastSavedAt = ref<Date | null>(null)
     const actionLoading = ref<SaveAction>(null)
     const readyForAutoSave = ref(false)
 
@@ -42,20 +82,11 @@ export function useTipEditor() {
     ])
 
     const budgetImpactOptions = computed(() => [
-        {
-            title: t('tips.budgetSavesMoney'),
-            value: 'saves_money',
-            iconText: '€',
-            iconColor: 'rgb(var(--v-theme-success))'
-        },
+        {title: t('tips.budgetSavesMoney'), value: 'saves_money', iconText: '€', color: 'success'},
         {title: t('tips.budgetCheap'), value: 'cheap', iconText: '€'},
         {title: t('tips.budgetAverage'), value: 'average', iconText: '€€'},
         {title: t('tips.budgetInvestment'), value: 'investment', iconText: '€€€'},
     ])
-
-    const canPublish = computed(() =>
-        !!title.value.trim() && !!content.value.trim() && skillLevel.value !== null,
-    )
 
     const {trigger, saveState} = useAutoSave(async () => {
         await persistTip(published.value)
@@ -121,7 +152,7 @@ export function useTipEditor() {
             timeRequired: timeRequired.value,
             budgetImpact: budgetImpact.value,
             requiredMaterials: normalizeList(requiredMaterials.value),
-            safetyWarnings: normalizeList(safetyWarnings.value),
+            safetyWarnings: normalizeList(safetyWarnings.value).filter(warning => !isEmptyOtherWarning(warning)),
             imageKeys,
             published: publishedValue,
         }
@@ -157,6 +188,7 @@ export function useTipEditor() {
         }
 
         published.value = publishedValue
+        lastSavedAt.value = new Date()
     }
 
     async function handleImageUpload(file: File) {
@@ -165,7 +197,7 @@ export function useTipEditor() {
         return url
     }
 
-    async function runSave(publishedValue: boolean, options?: { draftUrlOnly?: boolean; redirectTo?: string; navigate?: () => void }) {
+    async function runSave(publishedValue: boolean, options?: SaveOptions) {
         actionLoading.value = publishedValue ? 'publish' : 'draft'
         try {
             await persistTip(publishedValue)
@@ -195,6 +227,13 @@ export function useTipEditor() {
         }
     }
 
+    const saveDraft = (options?: SaveOptions) => runSave(false, options)
+
+    /** Publishing is the only save that needs the full schema; a failed attempt only flags the fields. */
+    async function publish(options?: SaveOptions) {
+        if ((await validate()).valid) await runSave(true, options)
+    }
+
     async function deleteTip() {
         if (!savedTipId.value) return
         actionLoading.value = 'delete'
@@ -216,8 +255,8 @@ export function useTipEditor() {
     return {
         title, content, tagIds, skillLevel, timeRequired, budgetImpact,
         requiredMaterials, safetyWarnings, tipTags, savedTipId, uploadedKeys,
-        published, actionLoading, readyForAutoSave,
-        timeRequiredOptions, budgetImpactOptions, canPublish, saveStatus,
-        loadTipTags, persistTip, handleImageUpload, runSave, deleteTip, stringList,
+        published, lastSavedAt, actionLoading, readyForAutoSave,
+        timeRequiredOptions, budgetImpactOptions, errors, saveStatus,
+        loadTipTags, handleImageUpload, saveDraft, publish, deleteTip, stringList,
     }
 }

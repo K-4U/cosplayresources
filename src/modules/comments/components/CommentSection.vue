@@ -50,6 +50,10 @@ provide('submitReply', submitReply)
 provide('activeReplyId', activeReplyId)
 provide('activeReplyContent', activeReplyContent)
 provide('submittingReply', submittingReply)
+
+// Tips only: what each person voted ("worked" +1 / "didn't work" -1), so their comment can show it.
+const voteByOwner = ref(new Map<string, number>())
+provide('voteByOwner', voteByOwner)
 provide('onCommentDeleted', (id: string) => {
   if (removeFromTree(commentRoots.value, id)) {
     totalComments.value = Math.max(0, totalComments.value - 1)
@@ -119,6 +123,27 @@ async function loadComments() {
     console.error('Failed to load comments:', err)
   } finally {
     loading.value = false
+  }
+}
+
+async function loadVotes() {
+  if (props.parentField !== 'tipId') return
+
+  try {
+    const votes = new Map<string, number>()
+    let token: string | null | undefined = undefined
+    do {
+      const page: {data?: {owner?: string | null; value?: number | null}[]; nextToken?: string | null} =
+        await (client.models.Vote as any).list({filter: {tipId: {eq: props.parentId}}, nextToken: token})
+      for (const vote of page.data ?? []) {
+        if (vote.owner && vote.value) votes.set(vote.owner, vote.value)
+      }
+      token = page.nextToken
+    } while (token)
+
+    voteByOwner.value = votes
+  } catch (err) {
+    captureHandledError(err, {context: 'CommentSection.loadVotes'})
   }
 }
 
@@ -198,7 +223,9 @@ async function submitReply(parentId: string, content: string) {
 }
 
 onMounted(() => {
-  if (permitted.value) loadComments()
+  if (!permitted.value) return
+  loadComments()
+  loadVotes()
 })
 </script>
 

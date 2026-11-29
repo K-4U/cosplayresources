@@ -1,50 +1,25 @@
 <script lang="ts" setup>
-import {ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
+import type {Schema} from '@amplify/data/resource'
 import MarkdownEditor from '../../../components/ui/MarkdownEditor.vue'
+import type {NewsFormValues} from '@/modules/news/composables/useNewsForm'
+import {useNewsForm} from '@/modules/news/composables/useNewsForm'
 
 const props = defineProps<{
-  initialTitle?: string
-  initialSummary?: string
-  initialContent?: string
-  initialPublished?: boolean
+  /** The item being edited; absent when adding. */
+  newsItem?: Schema['NewsItem']['type']
   loading?: boolean
 }>()
 
 const emit = defineEmits<{
-  submit: [payload: { title: string; summary: string; content: string; published: boolean }]
+  submit: [payload: NewsFormValues]
   cancel: []
 }>()
 
 const {t} = useI18n()
+const {title, summary, content, published, validationError, handleSubmit} = useNewsForm(props.newsItem)
 
-const title = ref('')
-const summary = ref('')
-const content = ref('')
-const published = ref(false)
-const validationError = ref('')
-
-watch(() => [props.initialTitle, props.initialSummary, props.initialContent, props.initialPublished] as const, ([nextTitle, nextSummary, nextContent, nextPublished]) => {
-  title.value = nextTitle ?? ''
-  summary.value = nextSummary ?? ''
-  content.value = nextContent ?? ''
-  published.value = nextPublished ?? false
-}, {immediate: true})
-
-function handleSubmit() {
-  if (!title.value.trim() || !content.value.trim()) {
-    validationError.value = t('news.validationRequired')
-    return
-  }
-
-  validationError.value = ''
-  emit('submit', {
-    title: title.value.trim(),
-    summary: summary.value.trim(),
-    content: content.value.trim(),
-    published: published.value,
-  })
-}
+const submit = handleSubmit(values => emit('submit', values))
 </script>
 
 <template>
@@ -98,10 +73,9 @@ function handleSubmit() {
       </v-btn>
       <v-btn
           :loading="loading"
-
           color="primary"
           prepend-icon="mdi:content-save"
-          @click="handleSubmit"
+          @click="submit"
       >
         {{ t('news.saveNews') }}
       </v-btn>

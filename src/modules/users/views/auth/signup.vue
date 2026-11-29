@@ -43,6 +43,7 @@ const {
   pronouns,
   customAvatarFile,
   defaultAvatarPreview,
+  errors,
   resendCooldown,
   isResendEnabled,
   canProceedCurrent,
@@ -180,14 +181,14 @@ onMounted(async () => {
               <v-stepper-window-item :value="1">
                 <Suspense>
                   <Step1UsernameEmail
-                      :email="email"
+                      v-model:email="email"
+                      v-model:turnstile-token="turnstileToken"
+                      v-model:username="username"
+                      :email-error-messages="errors.email"
                       :email-status="emailStatus"
                       :status="usernameStatus"
                       :suggestions="usernameSuggestions"
-                      :username="username"
-                      @update:email="email = $event"
-                      @update:turnstileToken="turnstileToken = $event"
-                      @update:username="username = $event"
+                      :username-error-messages="errors.username"
                   />
                 </Suspense>
               </v-stepper-window-item>
@@ -195,10 +196,10 @@ onMounted(async () => {
               <v-stepper-window-item :value="2">
                 <Suspense>
                   <Step4Password
-                      :confirm-password="confirmPassword"
-                      :password="password"
-                      @update:password="password = $event"
-                      @update:confirmPassword="confirmPassword = $event"
+                      v-model:confirm-password="confirmPassword"
+                      v-model:password="password"
+                      :confirm-password-error-messages="errors.confirmPassword"
+                      :password-error-messages="errors.password"
                   />
                 </Suspense>
               </v-stepper-window-item>
@@ -206,14 +207,14 @@ onMounted(async () => {
               <v-stepper-window-item :value="3">
                 <Suspense>
                   <Step3Verify
+                      v-model:verification-code="verificationCode"
                       :email="email"
+                      :error-message="errors.verificationCode"
                       :is-resend-enabled="isResendEnabled"
                       :resend-cooldown="resendCooldown"
                       :resend-loading="loading"
-                      :verification-code="verificationCode"
                       @finish="nextStep"
                       @resend="resendCode"
-                      @update:verificationCode="verificationCode = $event"
                   />
                 </Suspense>
               </v-stepper-window-item>
@@ -221,10 +222,10 @@ onMounted(async () => {
               <v-stepper-window-item :value="4">
                 <Suspense>
                   <Step5Identity
-                      :nickname="nickname"
-                      :pronouns="pronouns"
-                      @update:nickname="nickname = $event"
-                      @update:pronouns="pronouns = $event"
+                      v-model:nickname="nickname"
+                      v-model:pronouns="pronouns"
+                      :nickname-error-messages="errors.nickname"
+                      :pronouns-error-messages="errors.pronouns"
                   />
                 </Suspense>
               </v-stepper-window-item>

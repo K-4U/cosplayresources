@@ -9,11 +9,8 @@ import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import {useData} from '@/composables/useData'
 import {useToastStore} from '@/stores/toast'
-import {
-  createUsernameSchema,
-  getDefaultAvatarUrl,
-  suggestUsernameFromAttributes
-} from '@/modules/users/constants/signup'
+import {identityFields, usernameFields} from '@/modules/users/constants/authValidation'
+import {getDefaultAvatarUrl, suggestUsernameFromAttributes} from '@/modules/users/constants/signup'
 import {reauthenticateAsLinkedAccount} from '@/modules/users/composables/useAccountLinking'
 import {useUsernameAvailability} from '@/modules/users/composables/useUsernameAvailability'
 import {useAuth} from '@/modules/users/composables/useAuth'
@@ -32,9 +29,8 @@ export function useCompleteProfileFlow() {
   const submitError = ref('')
 
   const schema = z.object({
-    username: createUsernameSchema(t('auth.signupWizard.usernameInvalid')),
-    nickname: z.string().trim().min(1, t('auth.completeProfile.validation.nicknameRequired')),
-    pronouns: z.string().trim().min(1, t('auth.completeProfile.validation.pronounsRequired')),
+    ...usernameFields(t),
+    ...identityFields(t),
   })
 
   const {handleSubmit, setValues, setFieldError, isSubmitting} = useForm({

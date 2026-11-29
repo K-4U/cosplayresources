@@ -2,47 +2,45 @@
 import {computed, onMounted, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {captureHandledError} from '@/plugins/sentry';
+import {PASSWORD_MIN_LENGTH} from '@/modules/users/constants/authValidation';
 
-const props = withDefaults(defineProps<{
-  password: string;
-  confirmPassword: string;
+withDefaults(defineProps<{
   hideHeader?: boolean;
+  passwordErrorMessages?: string;
+  confirmPasswordErrorMessages?: string;
 }>(), {
   hideHeader: false,
 });
 
-const emit = defineEmits<{
-  'update:password': [value: string];
-  'update:confirmPassword': [value: string];
-}>();
+const password = defineModel<string>('password', {required: true});
+const confirmPassword = defineModel<string>('confirmPassword', {required: true});
 
 const {t} = useI18n();
 const showPassword = ref(false);
 const fieldRef = ref();
 onMounted(() => fieldRef.value?.focus());
-const passwordsMatch = computed(() => props.password === props.confirmPassword);
 
 // --- Password requirements ---
 const requirements = computed(() => [
   {
     label: t('auth.signup.reqLength'),
-    met: props.password.length >= 8,
+    met: password.value.length >= PASSWORD_MIN_LENGTH,
   },
   {
     label: t('auth.signup.reqUpper'),
-    met: /[A-Z]/.test(props.password),
+    met: /[A-Z]/.test(password.value),
   },
   {
     label: t('auth.signup.reqLower'),
-    met: /[a-z]/.test(props.password),
+    met: /[a-z]/.test(password.value),
   },
   {
     label: t('auth.signup.reqNumber'),
-    met: /[0-9]/.test(props.password),
+    met: /[0-9]/.test(password.value),
   },
   {
     label: t('auth.signup.reqSpecial'),
-    met: /[^A-Za-z0-9]/.test(props.password),
+    met: /[^A-Za-z0-9]/.test(password.value),
   },
 ]);
 
@@ -50,7 +48,7 @@ const metCount = computed(() => requirements.value.filter(r => r.met).length);
 
 // Strength: 0–5 (one point per met requirement, capped)
 const strength = computed(() => {
-  if (!props.password) return 0;
+  if (!password.value) return 0;
   return metCount.value;
 });
 
@@ -65,8 +63,8 @@ const strengthColor = computed(() => {
 
 // Quirky messages — checked in order, first match wins
 const strengthMessage = computed(() => {
-  if (!props.password) return '';
-  if (props.password.length >= 28) return t('auth.signup.strengthEpic');
+  if (!password.value) return '';
+  if (password.value.length >= 28) return t('auth.signup.strengthEpic');
   if (strength.value === 5) return t('auth.signup.strength5');
   if (strength.value === 4) return t('auth.signup.strength4');
   if (strength.value === 3) return t('auth.signup.strength3');
@@ -87,14 +85,14 @@ async function sha1Hex(str: string): Promise<string> {
       .toUpperCase();
 }
 
-async function checkPwned(password: string) {
-  if (password.length < 8) {
+async function checkPwned(candidate: string) {
+  if (candidate.length < PASSWORD_MIN_LENGTH) {
     pwnedCount.value = null;
     return;
   }
   pwnedChecking.value = true;
   try {
-    const hash = await sha1Hex(password);
+    const hash = await sha1Hex(candidate);
     const prefix = hash.slice(0, 5);
     const suffix = hash.slice(5);
     const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`);
@@ -111,10 +109,10 @@ async function checkPwned(password: string) {
   }
 }
 
-watch(() => props.password, (val) => {
+watch(password, (val) => {
   pwnedCount.value = null;
   if (pwnedTimer) clearTimeout(pwnedTimer);
-  if (!val || val.length < 8) return;
+  if (!val || val.length < PASSWORD_MIN_LENGTH) return;
   pwnedTimer = setTimeout(() => checkPwned(val), 800);
 });
 </script>
@@ -130,6 +128,7 @@ watch(() => props.password, (val) => {
     <v-text-field
         ref="fieldRef"
         :append-inner-icon="showPassword ? 'mdi:eye-off' : 'mdi:eye'"
+        :error-messages="passwordErrorMessages"
         :label="t('auth.signup.passwordLabel')"
         :model-value="password"
         :type="showPassword ? 'text' : 'password'"
@@ -138,7 +137,7 @@ watch(() => props.password, (val) => {
         rounded="xl"
         variant="outlined"
         @click:append-inner="showPassword = !showPassword"
-        @update:model-value="emit('update:password', String($event ?? ''))"
+        @update:model-value="password = String($event ?? '')"
     />
 
     <!-- Strength bar + requirements + breach check -->
@@ -202,16 +201,14 @@ watch(() => props.password, (val) => {
     </div>
 
     <v-text-field
-        :error="!!confirmPassword && !passwordsMatch"
-        :hint="!!confirmPassword && !passwordsMatch ? t('auth.signup.passwordMismatch') : ''"
+        :error-messages="confirmPasswordErrorMessages"
         :label="t('auth.signup.confirmPasswordLabel')"
         :model-value="confirmPassword"
         :type="showPassword ? 'text' : 'password'"
-        persistent-hint
         prepend-inner-icon="mdi:lock-check-outline"
         rounded="xl"
         variant="outlined"
-        @update:model-value="emit('update:confirmPassword', String($event ?? ''))"
+        @update:model-value="confirmPassword = String($event ?? '')"
     />
   </div>
 </template>

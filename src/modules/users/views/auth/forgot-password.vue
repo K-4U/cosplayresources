@@ -25,9 +25,9 @@ const {
   requestSuccessMessage,
   confirmEmail,
   verificationCode,
-  newPassword,
-  confirmNewPassword,
-  canSubmitReset,
+  password,
+  confirmPassword,
+  errors,
   confirmLoading,
   confirmError,
   resendCooldown,
@@ -150,34 +150,30 @@ onMounted(async () => {
           <RequestResetForm
               v-else-if="mode === 'request'"
               ref="requestResetForm"
-              :email="email"
+              v-model:email="email"
+              :email-error-messages="errors.email"
               :error-message="requestError"
               :loading="requestLoading"
               :state="requestState"
               :success-message="requestSuccessMessage"
               @continue-to-confirm="handleGoToConfirm"
               @submit="requestReset()"
-              @update:email="email = $event"
           />
 
           <ConfirmResetForm
               v-else
-              :can-submit-reset="canSubmitReset"
-              :confirm-email="confirmEmail"
+              v-model:confirm-email="confirmEmail"
+              v-model:confirm-password="confirmPassword"
+              v-model:password="password"
+              v-model:verification-code="verificationCode"
               :confirm-error="confirmError"
               :confirm-loading="confirmLoading"
-              :confirm-new-password="confirmNewPassword"
+              :errors="errors"
               :is-resend-enabled="isResendEnabled"
-              :new-password="newPassword"
               :resend-cooldown="resendCooldown"
               :resend-loading="resendLoading"
-              :verification-code="verificationCode"
               @resend="resendCode()"
               @submit="handleConfirmReset"
-              @update:confirmEmail="confirmEmail = $event"
-              @update:confirmNewPassword="confirmNewPassword = $event"
-              @update:newPassword="newPassword = $event"
-              @update:verificationCode="verificationCode = $event"
           />
 
           <div v-if="mode !== 'choice'" class="text-center mt-6">

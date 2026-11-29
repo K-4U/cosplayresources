@@ -171,7 +171,7 @@ onMounted(fetchData)
 
     <div v-else-if="store" class="grid grid-cols-1 items-start gap-8 md:grid-cols-12">
       <!-- Main column -->
-      <div class="flex flex-col gap-8 md:col-span-8">
+      <div class="wired-stack max-md:wired-stack-tail flex flex-col gap-8 md:col-span-8">
         <!-- Tape sits outside the card: v-card clips its overflow, so tape inside it would be cut off. -->
         <div class="relative">
           <WashiTape :seed="store.id"/>
@@ -253,7 +253,7 @@ onMounted(fetchData)
       </div>
 
       <!-- Sidebar -->
-      <aside class="flex flex-col gap-6 md:col-span-4">
+      <aside class="wired-stack flex flex-col gap-6 [--wire-gap:1.5rem] md:col-span-4">
         <StorePassportCard :store="store"/>
 
         <ContributorCard v-if="storeOwnerProfile" :profile="storeOwnerProfile"/>
