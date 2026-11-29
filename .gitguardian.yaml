@@ -1,0 +1,7 @@
+# GitGuardian ggshield / GitHub app config.
+# The e2e suite runs against an in-memory mock backend; its "passwords" are fixtures, not real credentials.
+version: 2
+
+secret:
+  ignored_paths:
+    - tests/e2e/**

@@ -220,6 +220,9 @@ export const passportCard = (page: Page) => page.getByRole('complementary')
 
 /** In-app navigation (no reload, so the mock state survives) to the stores list. */
 export async function goToStoresList(page: Page) {
+  // On a phone the drawer is a closed (inert) overlay behind the hamburger; on desktop the toggle has another label.
+  const openMenu = page.getByRole('button', {name: 'Open navigation menu'})
+  if (await openMenu.isVisible()) await openMenu.click()
   await page.getByRole('navigation', {name: 'Navigation'}).getByRole('link', {name: 'Stores'}).click()
   await expect(page).toHaveURL('/stores')
   await expect(page.getByRole('heading', {level: 1, name: 'Stores'})).toBeVisible()

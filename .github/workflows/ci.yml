@@ -33,7 +33,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: cp "$AMPLIFY_OUTPUTS_STUB" amplify_outputs.json
       - run: just check-amplify
+      # vue-tsc + vite exceed Node's default ~2 GB heap (same limit as amplify.yml).
       - run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
 
   unit:
     name: Unit tests

@@ -78,11 +78,16 @@ export async function mockRecords(page: Page, model: string): Promise<Rec[]> {
  * in-memory mock, so flows that must keep what was just created use this.
  */
 export async function gotoInApp(page: Page, path: string) {
-  await page.evaluate((to) => {
-    window.history.pushState({}, '', to)
-    window.dispatchEvent(new PopStateEvent('popstate', {state: null}))
-  }, path)
-  await expect(page).toHaveURL(new RegExp(`${path.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(\\?.*)?$`))
+  const urlPattern = new RegExp(`${path.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(\\?.*)?$`)
+  // Retried as a unit: right after `page.goto` the router may still be finishing its initial navigation, which ends
+  // with a `replaceState` to the landing URL and would swallow a single pushState (seen on slow WebKit runs).
+  await expect(async () => {
+    await page.evaluate((to) => {
+      window.history.pushState({}, '', to)
+      window.dispatchEvent(new PopStateEvent('popstate', {state: null}))
+    }, path)
+    await expect(page).toHaveURL(urlPattern, {timeout: 1500})
+  }).toPass({timeout: 10_000})
 }
 
 /** Switches the signed-in mock user WITHOUT reloading, so records created so far survive. */
