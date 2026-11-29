@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import {computed, onMounted, provide, ref} from 'vue'
+import {computed, nextTick, onMounted, provide, ref} from 'vue'
+import {useRoute} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {Can, useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
@@ -30,6 +31,7 @@ const props = withDefaults(defineProps<{
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const client = useData()
+const route = useRoute()
 const toast = useToastStore()
 const audit = useAuditLog()
 const {user} = useAuth()
@@ -44,12 +46,14 @@ const submittingTop = ref(false)
 const submittingReply = ref(false)
 const activeReplyId = ref<string | null>(null)
 const activeReplyContent = ref('')
+const highlightedCommentId = ref<string | null>(null)
 
 // CommentThread deep-injects these without needing explicit prop-drilling
 provide('submitReply', submitReply)
 provide('activeReplyId', activeReplyId)
 provide('activeReplyContent', activeReplyContent)
 provide('submittingReply', submittingReply)
+provide('highlightedCommentId', highlightedCommentId)
 
 // Tips only: what each person voted ("worked" +1 / "didn't work" -1), so their comment can show it.
 const voteByOwner = ref(new Map<string, number>())
@@ -103,6 +107,15 @@ function insertReplyInTree(nodes: CommentWithMeta[], parentId: string, reply: Co
 
 // --- Data loading ---
 
+/** Opens the thread at the comment a `#comment-<id>` link points to; the comments load after the page, so the browser can't. */
+async function revealLinkedComment() {
+  if (!route.hash.startsWith('#comment-')) return
+  await nextTick()
+  document.getElementById(route.hash.slice(1))?.scrollIntoView({block: 'center'})
+  highlightedCommentId.value = route.hash.slice('#comment-'.length)
+  setTimeout(() => { highlightedCommentId.value = null }, 3000)
+}
+
 async function loadComments() {
   loading.value = true
   try {
@@ -118,6 +131,7 @@ async function loadComments() {
 
     totalComments.value = all.length
     commentRoots.value = buildTree(all.map(c => ({...c, replies: []})))
+    await revealLinkedComment()
   } catch (err) {
     captureHandledError(err, { context: 'CommentSection.load' })
     console.error('Failed to load comments:', err)

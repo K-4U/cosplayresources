@@ -15,6 +15,7 @@
     "admin": "Admin",
     "signOut": "Sign Out",
     "signIn": "Sign In",
+    "close": "Close",
     "cancel": "Cancel",
     "delete": "Delete",
     "edit": "Edit",
@@ -652,17 +653,12 @@
   },
   "profile": {
     "title": "My Profile",
-    "breadcrumb": "My Profile",
     "editBreadcrumb": "Edit Profile",
     "subtitle": "Update your public profile information",
     "changeAvatar": "Change Profile Picture",
     "fieldUsername": "Username",
-    "fieldUsernameHint": "Used in your public profile URL: /profile/@username",
-    "fieldUsernameLocked": "Username cannot be changed after it is set",
     "fieldNickname": "Nickname",
     "fieldPronouns": "Pronouns",
-    "fieldLastLogin": "Last Login",
-    "firstLogin": "First login",
     "fieldBio": "Bio",
     "bioPlaceholder": "Tell us something about yourself!",
     "socialMedia": "Social Media",
@@ -679,7 +675,11 @@
     "loadFailed": "Failed to load profile",
     "avatarSuccess": "Profile picture updated",
     "avatarFailed": "Failed to upload image",
-    "notFound": "Profile not found. Try refreshing or completing the sign-up wizard.",
+    "cropAvatarTitle": "Adjust your picture",
+    "cropAvatarHint": "Drag to move it, scroll or pinch to zoom.",
+    "cropZoomIn": "Zoom in",
+    "cropZoomOut": "Zoom out",
+    "avatarTooLarge": "That photo is too large (max 25 MB)",
     "pronounOptions": [
       "he/him",
       "she/her",
@@ -694,12 +694,8 @@
   },
   "publicProfile": {
     "title": "Public profile",
-    "viewPublicProfile": "View public profile",
     "editProfile": "Edit Profile",
     "loadFailed": "Failed to load public profile.",
-    "notFoundTitle": "Profile not found",
-    "notFoundText": "We couldn't find a public profile for this username.",
-    "lastLogin": "Last Login",
     "social": {
       "title": "Social links",
       "instagram": "Instagram",
@@ -712,23 +708,23 @@
     "tabs": {
       "tips": "Tips",
       "stores": "Stores",
-      "comments": "Comments"
+      "comments": "Comments",
+      "news": "News"
     },
+    "role": {
+      "admin": "Admin",
+      "moderator": "Moderator"
+    },
+    "enlargeAvatar": "View profile picture larger",
+    "memberSince": "Member since",
     "aboutMe": "About me",
     "noBio": "No bio yet.",
-    "actions": {
-      "viewTip": "View tip",
-      "viewStore": "View store"
-    },
     "commentOn": "Comment on",
-    "aStore": "a store",
     "empty": {
-      "tipsTitle": "No tips yet",
       "tipsText": "This user hasn't shared any tips yet.",
-      "storesTitle": "No stores yet",
       "storesText": "This user hasn't added any stores yet.",
-      "commentsTitle": "No comments yet",
-      "commentsText": "This user hasn't posted any comments yet."
+      "commentsText": "This user hasn't posted any comments yet.",
+      "newsText": "This user hasn't posted any news yet."
     }
   },
   "errors": {
@@ -902,7 +898,7 @@
       "verificationCodeLabel": "Verification code",
       "avatarUpload": "Upload a custom avatar",
       "avatarChange": "Change avatar",
-      "avatarHint": "JPG, PNG or GIF · Max 5MB",
+      "avatarHint": "Pick any photo, then move and zoom it to fit.",
       "avatarFromProvider": "We'll use the profile picture from your social account. Upload an image to use your own instead.",
       "avatarUseProvider": "Use my social account picture",
       "finishSetup": "Finish setup",

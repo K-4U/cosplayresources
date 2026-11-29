@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {computed, onBeforeUnmount, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
+import AvatarCropDialog from '@/modules/users/components/AvatarCropDialog.vue';
 
 const props = defineProps<{
   customAvatarFile: File | null;
@@ -18,6 +19,7 @@ const {t} = useI18n();
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const uploadButtonRef = ref<{ focus?: () => void } | null>(null);
 const customAvatarPreview = ref('');
+const photo = ref<File | null>(null);
 
 const previewSrc = computed(() => customAvatarPreview.value || props.initialAvatarPreview || props.defaultAvatarPreview);
 const usingProviderAvatar = computed(() => Boolean(props.initialAvatarPreview) && !props.customAvatarFile);
@@ -32,8 +34,7 @@ function clearCustomAvatarPreview() {
 
 function onAvatarFileChange(event: Event) {
   const input = event.target as HTMLInputElement;
-  const file = input.files?.[0] ?? null;
-  emit('update:customAvatarFile', file);
+  photo.value = input.files?.[0] ?? null;
   input.value = '';
 }
 
@@ -86,6 +87,8 @@ onBeforeUnmount(() => {
         type="file"
         @change="onAvatarFileChange"
     >
+
+    <AvatarCropDialog v-model="photo" @crop="emit('update:customAvatarFile', $event)"/>
 
     <v-btn
         ref="uploadButtonRef"

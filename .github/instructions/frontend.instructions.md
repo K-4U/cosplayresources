@@ -97,6 +97,8 @@ Real-time subscriptions: `client.models.X.observeQuery()` — always unsubscribe
 | Component              | Purpose                                 | Key props                                             |
 |------------------------|-----------------------------------------|-------------------------------------------------------|
 | `SectionCard`          | Titled card with icon header            | `icon`, `title`                                       |
+| `EditorSection`        | Titled `<section>` card (`components/ui/`), optionally hung with washi tape; used by the editors and the profile | `icon`, `title`, `tapeSeed?`, `tapeFrom?` |
+| `RelatedItemsCard`     | Card with a heading and a list of links, optional "view all" footer | `items`, `heading?`, `icon?`, `emptyText?`, `loading?` |
 | `SelectableOptionCard` | Hoverable option card with active state | `selected`, `icon`, `title`, `subtitle?`              |
 | `ViewModeToggle`       | Grid / list btn-toggle                  | `v-model`                                             |
 | `EmptyState`           | Centered icon + title + body text       | `icon`, `title`, `text?`, `actionLabel?`, `actionTo?` |
@@ -115,9 +117,13 @@ Real-time subscriptions: `client.models.X.observeQuery()` — always unsubscribe
 | `UserMenuItems`      | Shared menu contents (Profile/Preferences/Dark mode/Sign out) used by both `UserMenu` and `RailUserMenu` so they can't drift apart | — |
 | `TurnstileWidget`    | Cloudflare Turnstile CAPTCHA                      | `siteKey`                                              |
 | `ContributorCard`    | "Contributed by" card on store/tip/news detail    | `profile`                                              |
-| `ProfileInfoCard`    | Left-sidebar card on the profile page only (`components/profile/`) | `profile`, `showEditButton?`  |
-| `ProfileBioCard`     | Bio (markdown) + social links                     | `profile`                                              |
-| `ProfileSocialLinks` | Social links display                              | `profile`                                              |
+| `ProfileInfoCard`    | Left-sidebar card on the profile page only (`components/profile/`) | `profile`                     |
+| `ProfileAvatarUpload`| Avatar + "change picture" upload button on the profile edit page (`components/profile/`) | `userId`, `v-model` (storage path), `v-model:uploading` |
+| `ProfileBioCard`     | "About me" card with the bio rendered as markdown | `profile`                                              |
+| `ProfileSocialLinks` | Social links block of the profile card: icon buttons, plus plain handles for platforms without a URL | `profile` |
+| `ProfileItemsSection`| Shared shell of a module's tab on the profile page (`components/profile/`): read check, loading, count event, `RelatedItemsCard`. A module's `profileComponent` passes only its query | `subject`, `emptyText`, `load()` |
+| `ProfileAvatarViewer`| Avatar of the profile card; opens the stored picture enlarged in a dialog (`components/profile/`) | `profile` |
+| `AvatarCropDialog`   | Circle crop + zoom dialog; hands back a 512px WebP (PNG fallback) as a `File`; used by `ProfileAvatarUpload` and `Step6Avatar` | `v-model` (picked `File`), `@crop` |
 
 Signup/onboarding wizard steps in `src/modules/users/components/signup/`: `Step1UsernameEmail`, `Step4Password`,
 `Step3Verify`, `Step5Identity`, `Step6Avatar` (5 steps) — used only in

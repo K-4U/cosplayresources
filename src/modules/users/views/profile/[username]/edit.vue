@@ -1,30 +1,22 @@
 <script lang="ts" setup>
 definePage({meta: {action: 'update', subject: 'User'}})
 import {computed, onMounted, reactive, ref} from 'vue'
-import {fetchAuthSession, getCurrentUser} from 'aws-amplify/auth'
-import {uploadData} from 'aws-amplify/storage'
+import {getCurrentUser} from 'aws-amplify/auth'
 import {useRoute, useRouter} from 'vue-router'
 import type {Schema} from '@amplify/data/resource'
 import {useToastStore} from '@/stores/toast'
 import {useData} from '@/composables/useData'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useI18n} from 'vue-i18n'
-import {getAssetUrl} from '@/utils/assetUrl'
+import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
+import EditorSection from '@/components/ui/EditorSection.vue'
 import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
-import UserAvatar from '@/modules/users/components/UserAvatar.vue'
+import ProfileAvatarUpload from '@/modules/users/components/profile/ProfileAvatarUpload.vue'
 import {invalidateProfileCache} from '@/composables/useProfileCache'
 import {captureHandledError} from '@/plugins/sentry'
+import {parseSocialLinks, type SocialLinks} from '@/utils/socialLinks'
 
-interface SocialLinks {
-  instagram: string
-  facebook: string
-  tiktok: string
-  bluesky: string
-  mastodon: string
-  discord: string
-}
-
-const socialPlatformConfig = [
+const socialPlatforms = [
   {key: 'instagram', labelKey: 'profile.fieldInstagram', icon: 'mdi:instagram', prefix: 'instagram.com/'},
   {key: 'facebook', labelKey: 'profile.fieldFacebook', icon: 'mdi:facebook', prefix: 'facebook.com/'},
   {key: 'tiktok', labelKey: 'profile.fieldTikTok', icon: 'simple-icons:tiktok', prefix: 'tiktok.com/@'},
@@ -54,23 +46,19 @@ const routeUsername = computed(() => {
 const loading = ref(true)
 const saving = ref(false)
 const uploadingAvatar = ref(false)
-const uploadProgress = ref(0)
 const error = ref('')
 const currentUserId = ref('')
 const hasProfile = ref(false)
-const profilePicUrl = ref('')
-const fileInput = ref<HTMLInputElement | null>(null)
 const pronounOptions = computed(() => tm('profile.pronounOptions') as string[])
 
 const form = reactive({
-  username: '',
   nickname: '',
   pronouns: '',
   bio: '',
   profilePic: ''
 })
 
-const socialLinks = reactive<SocialLinks>(createEmptySocialLinks())
+const socialLinks = reactive<SocialLinks>({})
 const originalProfile = ref<Schema['Profile']['type'] | null>(null)
 
 const breadcrumbs = computed(() => [
@@ -79,67 +67,19 @@ const breadcrumbs = computed(() => [
   {title: t('profile.editBreadcrumb'), disabled: true}
 ])
 
-
-
-function createEmptySocialLinks(): SocialLinks {
-  return {instagram: '', facebook: '', tiktok: '', bluesky: '', mastodon: '', discord: ''}
-}
-
-function resetForm() {
-  form.username = ''
-  form.nickname = ''
-  form.pronouns = ''
-  form.bio = ''
-  form.profilePic = ''
-  profilePicUrl.value = ''
-  Object.assign(socialLinks, createEmptySocialLinks())
-}
-
-function parseSocialLinks(value: Schema['Profile']['type']['socialLinks']) {
-  const fallback = createEmptySocialLinks()
-  if (!value) return fallback
-  try {
-    const parsed = typeof value === 'string' ? JSON.parse(value) : value
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return fallback
-    return {
-      ...fallback,
-      ...Object.fromEntries(
-          Object.entries(parsed)
-              .filter(([key]) => key in fallback)
-              .map(([key, link]) => [key, typeof link === 'string' ? link : ''])
-      )
-    }
-  } catch (err) {
-    captureHandledError(err, { context: 'ProfileEdit.parseSocialLinks' })
-    return fallback
-  }
-}
-
 function serializedSocialLinks() {
-  return JSON.stringify({
-    instagram: socialLinks.instagram.trim(),
-    facebook: socialLinks.facebook.trim(),
-    tiktok: socialLinks.tiktok.trim(),
-    bluesky: socialLinks.bluesky.trim(),
-    mastodon: socialLinks.mastodon.trim(),
-    discord: socialLinks.discord.trim()
-  })
+  return JSON.stringify(Object.fromEntries(socialPlatforms.map(({key}) => [key, (socialLinks[key] ?? '').trim()])))
 }
 
-function buildProfilePayload(overrides: Partial<Record<'profilePic', string>> = {}) {
+function buildProfilePayload() {
   return {
     userId: currentUserId.value,
     nickname: form.nickname.trim(),
     pronouns: form.pronouns,
     bio: form.bio.trim(),
     socialLinks: serializedSocialLinks(),
-    ...(form.profilePic ? {profilePic: form.profilePic} : {}),
-    ...overrides
+    ...(form.profilePic ? {profilePic: form.profilePic} : {})
   }
-}
-
-function refreshProfilePic(path?: string | null) {
-  profilePicUrl.value = getAssetUrl(path) || ''
 }
 
 function getChangedFields() {
@@ -165,7 +105,6 @@ async function fetchProfile() {
     currentUserId.value = userId
 
     const {data} = await client.models.Profile.get({userId}, {authMode: 'userPool'})
-    resetForm()
 
     if (!data) {
       hasProfile.value = false
@@ -181,13 +120,11 @@ async function fetchProfile() {
 
     hasProfile.value = true
     originalProfile.value = data
-    form.username = data.username ?? ''
-      form.nickname = data.nickname ?? ''
+    form.nickname = data.nickname ?? ''
     form.pronouns = data.pronouns ?? ''
     form.bio = data.bio ?? ''
     form.profilePic = data.profilePic ?? ''
     Object.assign(socialLinks, parseSocialLinks(data.socialLinks))
-    refreshProfilePic(data.profilePic)
   } catch (err) {
     captureHandledError(err, { context: 'ProfileEdit.fetchProfile' })
     console.error('Fetch profile error:', err)
@@ -198,8 +135,8 @@ async function fetchProfile() {
   }
 }
 
-async function persistProfile(overrides: Partial<Record<'profilePic', string>> = {}) {
-  const payload = buildProfilePayload(overrides)
+async function persistProfile() {
+  const payload = buildProfilePayload()
   if (hasProfile.value) {
     await client.models.Profile.update(payload, {authMode: 'userPool'})
   } else {
@@ -241,196 +178,64 @@ async function saveProfile() {
   }
 }
 
-function openFilePicker() {
-  if (!uploadingAvatar.value) {
-    fileInput.value?.click()
-  }
-}
-
-async function onFileChange(event: Event) {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  if (!file || !currentUserId.value) return
-
-  uploadingAvatar.value = true
-  uploadProgress.value = 0
-
-  try {
-    const {identityId} = await fetchAuthSession()
-    if (!identityId) throw new Error('Missing identityId for upload path')
-
-    const sanitizedFileName = file.name.replace(/\s+/g, '-')
-    const path = `profile-pics/${identityId}/${Date.now()}-${sanitizedFileName}`
-
-    await uploadData({
-      path,
-      data: file,
-      options: {
-        contentType: file.type,
-        onProgress: ({transferredBytes, totalBytes}) => {
-          if (!totalBytes) return
-          uploadProgress.value = Math.min(100, Math.round((transferredBytes / totalBytes) * 100))
-        }
-      }
-    }).result
-
-    form.profilePic = path
-    uploadProgress.value = 100
-    refreshProfilePic(path)
-    toast.success(t('profile.avatarSuccess'))
-  } catch (err) {
-    captureHandledError(err, { context: 'ProfileEdit.uploadAvatar' })
-    console.error('Upload error:', err)
-    toast.error(t('profile.avatarFailed'))
-  } finally {
-    uploadingAvatar.value = false
-    input.value = ''
-  }
-}
-
 onMounted(fetchProfile)
 </script>
 
 <template>
-  <v-container class="py-8">
+  <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div class="mb-8">
-      <h1 class="text-4xl font-heading font-bold">{{ t('profile.title') }}</h1>
-      <p class="text-base text-medium-emphasis mt-2">{{ t('profile.subtitle') }}</p>
+    <div v-if="loading" class="flex min-h-60 items-center justify-center">
+      <v-progress-circular :size="64" color="primary" indeterminate/>
     </div>
 
-    <v-row justify="center">
-      <v-col cols="12" lg="10" xl="8">
-        <v-card class="mb-6">
-          <v-card-text class="p-6 md:p-8">
-            <v-row class="items-start" dense>
-              <v-col class="text-center pt-4" cols="6" md="2">
-                <input
-                    ref="fileInput"
-                    accept="image/*"
-                    class="hidden"
-                    type="file"
-                    @change="onFileChange"
-                />
+    <v-form v-else class="mx-auto max-w-3xl" @submit.prevent="saveProfile">
+      <header class="mb-8">
+        <h1 class="m-0 text-3xl leading-tight font-bold md:text-4xl">{{ t('profile.title') }}</h1>
+        <p class="m-0 mt-2 text-base text-medium-emphasis">{{ t('profile.subtitle') }}</p>
+      </header>
 
-                <div class="group relative inline-flex cursor-pointer mx-auto" @click="openFilePicker">
-                  <UserAvatar
-                      :alt="form.nickname || form.username
-                        ? t('common.userAvatarFor', {name: form.nickname || form.username})
-                        : t('common.userAvatar')"
-                      :src="profilePicUrl || null"
-                      size="120"
-                  />
-                  <div class="absolute inset-0 flex items-center justify-center rounded-full bg-[rgba(15,23,42,0.42)] opacity-0 transition-opacity duration-200 ease-[ease] group-hover:opacity-100 group-focus-within:opacity-100">
-                    <v-progress-circular v-if="uploadingAvatar" color="white" indeterminate size="36" width="3"/>
-                    <v-icon v-else color="white" size="30">mdi:camera</v-icon>
-                  </div>
-                </div>
+      <div class="wired-stack flex flex-col gap-8">
+        <EditorSection :tape-seed="currentUserId" :title="t('publicProfile.aboutMe')" icon="mdi:account-outline">
+          <ProfileAvatarUpload v-model="form.profilePic" v-model:uploading="uploadingAvatar" :user-id="currentUserId" class="mb-6"/>
 
-                <div class="text-base font-medium mt-4">{{
-                    form.nickname || form.username || 'Profile'
-                  }}
-                </div>
-                <div class="text-sm text-medium-emphasis">@{{ form.username || 'username' }}</div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <v-text-field v-model="form.nickname" :label="t('profile.fieldNickname')" variant="outlined"/>
+            <v-select v-model="form.pronouns" :items="pronounOptions" :label="t('profile.fieldPronouns')" variant="outlined"/>
+          </div>
 
-                <v-progress-linear
-                    v-if="uploadingAvatar || uploadProgress > 0"
-                    :model-value="uploadProgress"
-                    class="mt-4"
-                    color="primary"
-                    height="8"
-                    rounded
-                />
-              </v-col>
+          <div class="mt-4">
+            <div class="mb-1 ml-1 text-xs text-medium-emphasis">{{ t('profile.fieldBio') }}</div>
+            <MarkdownEditor v-model="form.bio" :aria-label="t('profile.fieldBio')" :placeholder="t('profile.bioPlaceholder')"/>
+          </div>
+        </EditorSection>
 
-              <v-col cols="12" md="10">
-                <v-row>
-                  <v-col cols="12" sm="6">
-                    <v-text-field
-                       v-model="form.nickname"
-                        :disabled="loading"
-                       :label="t('profile.fieldNickname')"
-                       prepend-inner-icon="mdi:account-outline"
-                        rounded="xl"
-                        variant="outlined"
-                    />
-                  </v-col>
+        <EditorSection :title="t('profile.socialMedia')" icon="mdi:link-variant">
+          <p class="m-0 mb-4 text-sm text-medium-emphasis">{{ t('profile.socialMediaHint') }}</p>
 
-                  <v-col cols="12" sm="6">
-                    <v-select
-                        v-model="form.pronouns"
-                        :disabled="loading"
-                        :items="pronounOptions"
-                        :label="t('profile.fieldPronouns')"
-                        prepend-inner-icon="mdi:account-heart-outline"
-                        rounded="xl"
-                        variant="outlined"
-                    />
-                  </v-col>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <v-text-field
+                v-for="platform in socialPlatforms"
+                :key="platform.key"
+                v-model="socialLinks[platform.key]"
+                :label="t(platform.labelKey)"
+                :placeholder="platform.prefix"
+                :prepend-inner-icon="platform.icon"
+                variant="outlined"
+            />
+          </div>
+        </EditorSection>
+      </div>
 
-                  <v-col cols="12">
-                    <MarkdownEditor
-                        v-model="form.bio"
-                        :aria-label="t('profile.fieldBio')"
-                        :disabled="loading"
-                        :placeholder="t('profile.bioPlaceholder')"
-                    />
-                  </v-col>
-                </v-row>
-              </v-col>
-            </v-row>
-          </v-card-text>
-        </v-card>
+      <v-alert v-if="error" class="mt-8" type="error" variant="tonal">{{ error }}</v-alert>
 
-        <v-card class="mb-6">
-          <v-card-text class="p-6 md:p-8">
-            <div class="flex items-center mb-6">
-              <v-icon color="primary" size="24" start>mdi:link-variant</v-icon>
-              <div>
-                <div class="text-[22px] leading-7 font-heading font-bold">{{ t('profile.socialMedia') }}</div>
-                <div class="text-sm text-medium-emphasis">{{ t('profile.socialMediaHint') }}</div>
-              </div>
-            </div>
-
-            <v-row>
-              <v-col v-for="platform in socialPlatformConfig" :key="platform.key" cols="12" md="6">
-                <v-text-field
-                    v-model="socialLinks[platform.key]"
-                    :disabled="loading"
-                    :label="t(platform.labelKey)"
-                    :prefix="platform.prefix"
-                    :prepend-inner-icon="platform.icon"
-                    rounded="xl"
-                    variant="outlined"
-                />
-              </v-col>
-            </v-row>
-          </v-card-text>
-        </v-card>
-
-        <v-alert v-if="error" class="mb-6" type="error" variant="tonal">{{ error }}</v-alert>
-
-        <div class="flex gap-3 mb-6">
-          <v-btn
-              :to="`/profile/@${routeUsername}`"
-              color="error"
-              size="x-large"
-          >
-            {{ t('common.cancel') }}
-          </v-btn>
-          <v-spacer/>
-          <v-btn
-              :disabled="loading || uploadingAvatar"
-              :loading="saving"
-              color="primary"
-              size="x-large"
-              @click="saveProfile"
-          >
-            {{ t('profile.saveChanges') }}
-          </v-btn>
-        </div>
-      </v-col>
-    </v-row>
+      <div class="mt-8 flex gap-3">
+        <v-btn :to="`/profile/@${routeUsername}`">{{ t('common.cancel') }}</v-btn>
+        <v-spacer/>
+        <v-btn :disabled="uploadingAvatar" :loading="saving" color="primary" prepend-icon="mdi:content-save" type="submit">
+          {{ t('profile.saveChanges') }}
+        </v-btn>
+      </div>
+    </v-form>
   </v-container>
 </template>
