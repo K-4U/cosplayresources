@@ -1,12 +1,15 @@
 <script lang="ts" setup>
-import {onMounted, ref, watch} from 'vue'
+import {computed, onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useMaterialNames} from '../composables/useMaterialNames'
-import RemovableChip from '../../../components/ui/RemovableChip.vue'
+import TagPicker from '../../../components/ui/TagPicker.vue'
 
 const materials = defineModel<string[]>({default: () => []})
 const {t} = useI18n()
-const {names, loading, load, resolveCanonical, register} = useMaterialNames()
+const {names, usage, load, resolveCanonical, register} = useMaterialNames()
+
+/** Materials are free text, so a name is its own id. */
+const options = computed(() => names.value.map(name => ({id: name, name})))
 
 const selectedMaterials = ref<string[]>([])
 const materialNamesLoaded = ref(false)
@@ -93,28 +96,13 @@ onMounted(async () => {
 </script>
 
 <template>
-  <v-combobox
+  <TagPicker
       :hint="t('tips.fieldMaterialsHint')"
-      :items="names"
       :label="t('tips.fieldMaterials')"
-      :loading="loading"
       :model-value="selectedMaterials"
-      :delimiters="[',']"
-      chips
-      clearable
-      closable-chips
-      hide-details="auto"
-      multiple
-      persistent-hint
-      variant="outlined"
-      @update:model-value="syncMaterials(Array.isArray($event) ? $event : [])"
-  >
-    <template #chip="{props: chipProps, item}">
-      <RemovableChip
-          :label="item"
-          :slot-props="chipProps"
-          :remove-label="t('common.removeNamed', {name: item})"
-      />
-    </template>
-  </v-combobox>
+      :options="options"
+      :usage="usage"
+      @create="syncMaterials([...selectedMaterials, $event])"
+      @update:model-value="syncMaterials"
+  />
 </template>

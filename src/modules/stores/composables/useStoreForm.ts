@@ -63,7 +63,7 @@ export function useStoreForm(step: Ref<number> = ref(STORE_FORM_DETAILS_STEP)) {
         paymentMethods: z.array(z.string()).min(1, t('stores.validationPaymentRequired')),
       })))
 
-  const {defineField, errors, handleSubmit, isSubmitting, resetForm, validate, values} = useForm<StoreFormValues>({
+  const {defineField, errors, handleSubmit, isSubmitting, resetForm, validateField, values} = useForm<StoreFormValues>({
     validationSchema: schema,
     initialValues: {
       url: '',
@@ -89,6 +89,9 @@ export function useStoreForm(step: Ref<number> = ref(STORE_FORM_DETAILS_STEP)) {
   const [shippingTime] = defineField('shippingTime')
   const [shipFrom] = defineField('shipFrom')
   const [customerServiceLanguages] = defineField('customerServiceLanguages')
+
+  /** Validates only the URL, the one field of the first step: a form-wide check would flag the other fields too, and show their errors the moment the details step opens. */
+  const validateUrl = () => validateField('url')
 
   /** Fills the form from a stored store, e.g. when opening the edit page. */
   function loadStore(store: Schema['Store']['type']) {
@@ -128,7 +131,7 @@ export function useStoreForm(step: Ref<number> = ref(STORE_FORM_DETAILS_STEP)) {
     url, name, description, faviconUrl, priceRange, tagIds, shippingTime, shipFrom, paymentMethods, customerServiceLanguages,
     errors,
     isSubmitting,
-    validate,
+    validateUrl,
     handleSubmit,
     loadStore,
     collectData,

@@ -50,12 +50,6 @@ const visibleStores = computed(() =>
     stores.value.filter(s => showDeleted.value ? true : !s.deletedAt)
 )
 
-const tagById = computed(() =>
-    storeTags.value.reduce<Record<string, Schema['StoreTag']['type']>>((acc, t) => {
-      acc[t.id] = t
-      return acc
-    }, {})
-)
 
 function formatDate(iso: string | null | undefined) {
   if (!iso) return '—'

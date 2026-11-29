@@ -11,10 +11,13 @@ import {useData} from '@/composables/useData'
 export function useMaterialNames() {
   const client = useData()
   const names = ref<string[]>([])
+  /** How many tips use each material, by canonical name; the most used materials show first. */
+  const usage = ref<Record<string, number>>({})
   const loading = ref(false)
 
   // lowercase -> canonical (first-seen) casing
   const canonicalByLower = new Map<string, string>()
+  const tipCountByLower = new Map<string, number>()
 
   function register(raw: string | null | undefined) {
     const trimmed = raw?.trim()
@@ -34,12 +37,14 @@ export function useMaterialNames() {
 
   function refreshNames() {
     names.value = [...canonicalByLower.values()].sort((a, b) => a.localeCompare(b))
+    usage.value = Object.fromEntries([...canonicalByLower].map(([lower, name]) => [name, tipCountByLower.get(lower) ?? 0]))
   }
 
   async function load() {
     loading.value = true
     try {
       canonicalByLower.clear()
+      tipCountByLower.clear()
 
       let tipToken: string | undefined = undefined
       do {
@@ -47,6 +52,8 @@ export function useMaterialNames() {
         for (const tip of tipResult.data ?? []) {
           for (const m of (tip as any).requiredMaterials ?? []) {
             register(m)
+            const lower = String(m ?? '').trim().toLowerCase()
+            if (lower) tipCountByLower.set(lower, (tipCountByLower.get(lower) ?? 0) + 1)
           }
         }
         tipToken = tipResult.nextToken ?? undefined
@@ -67,7 +74,7 @@ export function useMaterialNames() {
     }
   }
 
-  return {names, loading, load, resolveCanonical, register: (raw: string) => {
+  return {names, usage, loading, load, resolveCanonical, register: (raw: string) => {
     register(raw)
     refreshNames()
   }}

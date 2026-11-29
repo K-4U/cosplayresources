@@ -102,7 +102,7 @@ onMounted(async () => {
             ref="wizardRef"
             :budget-impact-options="budgetImpactOptions"
             :time-required-options="timeRequiredOptions"
-            :tip-tags="tipTags"
+            v-model:tip-tags="tipTags"
             @complete="onWizardComplete"
         />
         <!-- The summary is the last step: nothing left to skip. -->
@@ -142,7 +142,7 @@ onMounted(async () => {
           :on-image-upload="handleImageUpload"
           :save-status="saveStatus"
           :time-required-options="timeRequiredOptions"
-          :tip-tags="tipTags"
+          v-model:tip-tags="tipTags"
       >
         <template #cancel>
           <v-btn :aria-label="t('common.cancel')" icon="mdi:close" size="default" to="/tips"></v-btn>
@@ -154,7 +154,7 @@ onMounted(async () => {
             {{ t('tips.saveDraft') }}
           </v-btn>
           <v-btn :loading="actionLoading === 'publish'"
-                 class="border-primary!" color="primary" variant="flat" @click="publish()">
+                 color="primary" @click="publish()">
             {{ t('tips.publish') }}
           </v-btn>
         </template>

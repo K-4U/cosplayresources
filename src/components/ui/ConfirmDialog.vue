@@ -2,7 +2,7 @@
 import {ref} from 'vue';
 import {useI18n} from 'vue-i18n';
 
-const props = defineProps<{
+defineProps<{
   message: string
   confirmLabel?: string
   cancelLabel?: string

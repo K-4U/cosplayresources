@@ -13,7 +13,6 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
-import {useAuth} from '@/modules/users/composables/useAuth'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {captureHandledError} from '@/plugins/sentry'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
@@ -27,7 +26,6 @@ const audit = useAuditLog()
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
-const {user} = useAuth()
 const newsId = (route.params as { id: string }).id
 
 const newsItem = ref<Schema['NewsItem']['type'] | null>(null)

@@ -19,7 +19,7 @@ const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const route = useRoute()
 const router = useRouter()
-const {user, checkStatus} = useAuth()
+const {checkStatus} = useAuth()
 const client = useData()
 const tipId = String((route.params as { id?: string }).id ?? '')
 const fromAdmin = (route.query.from as string) === 'admin'
@@ -112,7 +112,7 @@ onMounted(async () => {
           :on-image-upload="handleImageUpload"
           :save-status="saveStatus"
           :time-required-options="timeRequiredOptions"
-          :tip-tags="tipTags"
+          v-model:tip-tags="tipTags"
       >
         <template #danger>
           <ConfirmDialog :loading="actionLoading === 'delete'" :message="t('tips.deleteConfirm')"
@@ -135,7 +135,7 @@ onMounted(async () => {
             {{ t('tips.saveDraft') }}
           </v-btn>
           <v-btn :loading="actionLoading === 'publish'"
-                 class="border-primary!" color="primary" variant="flat" @click="publish({navigate: cancelEdit})">
+                 color="primary" @click="publish({navigate: cancelEdit})">
             {{ t('tips.publish') }}
           </v-btn>
         </template>

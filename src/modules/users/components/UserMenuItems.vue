@@ -3,7 +3,6 @@ import {computed} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useAuth} from '../composables/useAuth'
-import {useSettingsStore} from '@/stores/settings'
 
 // Shared menu contents (Profile / Settings / Dark mode / Sign out), used by
 // both the popover `UserMenu` (mobile app-bar, top-nav layout) and the
@@ -12,7 +11,6 @@ import {useSettingsStore} from '@/stores/settings'
 // entry in the rail/top-nav.
 const {t} = useI18n()
 const {profile} = useAuth()
-const settings = useSettingsStore()
 const router = useRouter()
 
 const profileLink = computed(() => profile.value?.username ? `/profile/@${profile.value.username}` : '/profile')

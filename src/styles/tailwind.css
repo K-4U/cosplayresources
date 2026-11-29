@@ -119,6 +119,28 @@
   }
 }
 
+/* The store and tip editors: the form as one stack of wired cards on the left, a sticky sidebar on the right from lg,
+   one column below that. `editor-action-bar` sticks to the bottom on phones and tablets, where the sidebar is not shown. */
+@utility editor-layout {
+  @apply grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem];
+}
+
+@utility editor-main {
+  @apply wired-stack max-lg:wired-stack-tail flex min-w-0 flex-col gap-8;
+}
+
+@utility editor-sidebar {
+  @apply flex flex-col gap-8 lg:wired-stack lg:sticky lg:top-24;
+}
+
+@utility editor-action-bar {
+  @apply paper sticky bottom-3 z-10 mt-8 flex items-center gap-1.5 px-4 py-3 lg:hidden;
+
+  & .v-btn {
+    @apply h-10 px-3 text-sm;
+  }
+}
+
 /* Colors Vuetify components ask for by name through their `color="..."` prop. */
 @theme {
   --color-amber: #FFC107;

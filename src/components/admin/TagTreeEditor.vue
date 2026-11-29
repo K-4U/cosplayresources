@@ -4,6 +4,7 @@ import {useI18n} from 'vue-i18n'
 import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
 import {useToastStore} from '@/stores/toast'
+import {slugify} from '@/utils/slugify'
 import TagCategoryPanel from '@/components/admin/TagCategoryPanel.vue'
 
 interface TagRow {
@@ -58,10 +59,6 @@ function hslToHex(h: number, s: number, l: number): string {
   const a = s * Math.min(l, 1 - l)
   const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))
   return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('')
-}
-
-function slugify(value: string) {
-  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 }
 
 function sortCategories(items: CategoryRow[]) {

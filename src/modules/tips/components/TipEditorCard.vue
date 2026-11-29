@@ -4,11 +4,14 @@ import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import type {SaveAction, TipEditorErrors} from '../composables/useTipEditor'
 import MarkdownEditor from '../../../components/ui/MarkdownEditor.vue'
-import TagSelector from '../../../components/ui/TagSelector.vue'
+import TagPicker from '../../../components/ui/TagPicker.vue'
+import {useCreateTag} from '@/composables/useCreateTag'
+import {useTagUsage} from '@/composables/useTagUsage'
 import MaterialsInput from './MaterialsInput.vue'
 import SafetyWarningsInput from './SafetyWarningsInput.vue'
 import SkillLevelInput from './SkillLevelInput.vue'
-import TapedSectionCard from '@/components/layout/TapedSectionCard.vue'
+import EditorSection from '../../../components/ui/EditorSection.vue'
+import TipOverviewCard from './TipOverviewCard.vue'
 
 type TipTagRecord = Schema['TipTag']['type']
 
@@ -29,7 +32,6 @@ const props = defineProps<{
   lastSavedAt: Date | null
   actionLoading: SaveAction
   errors: TipEditorErrors
-  tipTags: TipTagRecord[]
   timeRequiredOptions: ExtendedOption[]
   budgetImpactOptions: ExtendedOption[]
   onImageUpload: (file: File) => Promise<string>
@@ -37,12 +39,16 @@ const props = defineProps<{
 
 const title = defineModel<string>('title', {default: ''})
 const content = defineModel<string>('content', {default: ''})
+const tipTags = defineModel<TipTagRecord[]>('tipTags', {required: true})
 const tagIds = defineModel<string[]>('tagIds', {default: () => []})
 const skillLevel = defineModel<number | null>('skillLevel', {default: null})
 const timeRequired = defineModel<string | null>('timeRequired', {default: null})
 const budgetImpact = defineModel<string | null>('budgetImpact', {default: null})
 const requiredMaterials = defineModel<string[]>('requiredMaterials', {default: () => []})
 const safetyWarnings = defineModel<string[]>('safetyWarnings', {default: () => []})
+
+const {usage} = useTagUsage('Tip')
+const {createTag} = useCreateTag('TipTag', tipTags, tagIds)
 
 const wordCount = computed(() => content.value.trim() ? content.value.trim().split(/\s+/).length : 0)
 const hasErrors = computed(() => Object.keys(props.errors).length > 0)
@@ -53,22 +59,17 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
   <div>
     <header class="mb-6 flex flex-wrap items-start justify-between gap-3">
       <h1 class="m-0 text-3xl leading-tight font-bold break-words md:text-4xl">{{ cardTitle }}</h1>
-      <div class="flex flex-wrap items-center gap-3">
-        <div aria-live="polite" class="flex items-center gap-2 text-xs">
-          <v-icon :color="saveStatus.color" size="16">{{ saveStatus.icon }}</v-icon>
-          <span :class="`text-${saveStatus.color}`">{{ saveStatus.text }}</span>
-        </div>
-        <div :aria-label="t('tips.editorActions')" class="flex items-center gap-2 max-md:hidden" role="group">
-          <slot :action-loading="actionLoading" name="actions"/>
-        </div>
+      <div aria-live="polite" class="flex items-center gap-2 text-xs">
+        <v-icon :color="saveStatus.color" size="16">{{ saveStatus.icon }}</v-icon>
+        <span :class="`text-${saveStatus.color}`">{{ saveStatus.text }}</span>
       </div>
     </header>
 
-    <!-- Writing on the left, the details of the tip in a fixed sidebar on the right; one column below lg, in task order. -->
+    <!-- The tip on the left, in task order; from lg a sticky sidebar on the right with the overview and the publication card. -->
     <v-form>
-      <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div class="wired-stack max-lg:wired-stack-tail flex min-w-0 flex-col gap-8 max-lg:contents">
-          <TapedSectionCard :title="t('tips.editorBasics')" class="max-lg:order-1" icon="mdi:lightbulb-on-outline" tape-seed="tip-edit-basics">
+      <div class="editor-layout">
+        <div class="editor-main">
+          <EditorSection :title="t('tips.editorBasics')" icon="mdi:lightbulb-on-outline" tape-seed="tip-edit-basics">
             <v-text-field
                 v-model="title"
                 :error-messages="errors.title"
@@ -80,9 +81,19 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
               <v-icon color="info" size="15">mdi:information-outline</v-icon>
               {{ t('tips.fieldProblemHint') }}
             </p>
-          </TapedSectionCard>
 
-          <TapedSectionCard :title="t('tips.fieldContent')" class="max-lg:order-2" icon="mdi:text-box-edit-outline">
+            <h3 class="mt-6 mb-1 text-base font-semibold">{{ t('tips.fieldTags') }}</h3>
+            <TagPicker
+                v-model="tagIds"
+                :hint="t('tips.wizard.step2Hint')"
+                :label="t('tips.fieldTags')"
+                :options="tipTags"
+                :usage="usage"
+                @create="createTag"
+            />
+          </EditorSection>
+
+          <EditorSection :title="t('tips.fieldContent')" icon="mdi:text-box-edit-outline">
             <MarkdownEditor
                 v-model="content"
                 :allow-images="true"
@@ -102,57 +113,59 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
                 </span>
               </template>
             </p>
-          </TapedSectionCard>
+          </EditorSection>
 
-          <TapedSectionCard :title="t('tips.fieldSafetyWarnings')" class="max-lg:order-4" icon="mdi:shield-alert-outline">
-            <p class="m-0 mb-4 text-sm text-medium-emphasis">{{ t('tips.editorSafetyHint') }}</p>
+          <EditorSection :title="t('tips.fieldMaterials')" icon="mdi:puzzle-outline">
+            <MaterialsInput v-model="requiredMaterials"/>
+          </EditorSection>
 
-            <SafetyWarningsInput v-model="safetyWarnings" :error-message="errors.safetyWarnings"/>
-          </TapedSectionCard>
-        </div>
-
-        <div class="wired-stack flex min-w-0 flex-col gap-8 max-lg:contents">
-          <TapedSectionCard :title="t('tips.editorClassification')" class="max-lg:order-3" icon="mdi:gauge" tape-from="lg" tape-seed="tip-edit-classification">
+          <EditorSection :title="t('tips.editorClassification')" icon="mdi:gauge">
             <div class="mb-4">
               <SkillLevelInput v-model="skillLevel" :error-message="errors.skillLevel"/>
             </div>
 
-            <v-select
-                :items="timeRequiredOptions"
-                :label="t('tips.fieldTimeRequired')"
-                :model-value="timeRequired"
-                class="mb-4"
-                clearable
-                hide-details
-                prepend-inner-icon="mdi:clock-outline"
-                variant="outlined"
-                @update:model-value="timeRequired = $event ?? null"
-            />
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <v-select
+                  :items="timeRequiredOptions"
+                  :label="t('tips.fieldTimeRequired')"
+                  :model-value="timeRequired"
+                  clearable
+                  hide-details
+                  prepend-inner-icon="mdi:clock-outline"
+                  variant="outlined"
+                  @update:model-value="timeRequired = $event ?? null"
+              />
 
-            <v-select
-                :items="budgetImpactOptions"
-                :label="t('tips.fieldBudgetImpact')"
-                :model-value="budgetImpact"
-                clearable
-                hide-details
-                prepend-inner-icon="mdi:currency-eur"
-                variant="outlined"
-                @update:model-value="budgetImpact = $event ?? null"
-            />
-          </TapedSectionCard>
+              <v-select
+                  :items="budgetImpactOptions"
+                  :label="t('tips.fieldBudgetImpact')"
+                  :model-value="budgetImpact"
+                  clearable
+                  hide-details
+                  prepend-inner-icon="mdi:currency-eur"
+                  variant="outlined"
+                  @update:model-value="budgetImpact = $event ?? null"
+              />
+            </div>
+          </EditorSection>
 
-          <TapedSectionCard :title="t('tips.editorTagsMaterials')" class="max-lg:order-5" icon="mdi:tag-multiple-outline">
-            <TagSelector
-                v-model="tagIds"
-                :label="t('tips.fieldTags')"
-                :tags="tipTags as any"
-                class="mb-4"
-            />
+          <EditorSection :title="t('tips.fieldSafetyWarnings')" icon="mdi:shield-alert-outline">
+            <p class="m-0 mb-4 text-sm text-medium-emphasis">{{ t('tips.editorSafetyHint') }}</p>
 
-            <MaterialsInput v-model="requiredMaterials"/>
-          </TapedSectionCard>
+            <SafetyWarningsInput v-model="safetyWarnings" :error-message="errors.safetyWarnings"/>
+          </EditorSection>
 
-          <TapedSectionCard :title="t('tips.editorPublication')" class="max-lg:order-6" icon="mdi:publish">
+        </div>
+
+        <div class="editor-sidebar">
+          <TipOverviewCard
+              :budget-impact-options="budgetImpactOptions"
+              :time-required-options="timeRequiredOptions"
+              :tip-tags="tipTags"
+              :values="{title, content, tagIds, skillLevel, timeRequired, budgetImpact, requiredMaterials, safetyWarnings}"
+          />
+
+          <EditorSection :title="t('tips.editorPublication')" icon="mdi:publish">
             <div
                 :class="published ? 'border-secondary/40 bg-secondary/10' : 'border-warning/50 bg-warning/10'"
                 class="rounded-lg border p-3"
@@ -165,23 +178,25 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
 
             <p v-if="hasErrors" class="m-0 mt-3 text-xs text-error" role="alert">{{ t('tips.publishNeeds') }}</p>
 
-            <div :aria-label="t('tips.editorPublication')" class="mt-4 flex flex-col gap-2 max-md:hidden [&_.v-btn]:w-full" role="group">
-              <slot :action-loading="actionLoading" name="actions"/>
+            <!-- From lg the actions live here; below that the sticky bar takes over. -->
+            <div :aria-label="t('tips.editorActions')" class="mt-4 flex flex-wrap items-center gap-2 max-lg:hidden [&_.v-btn:not(.v-btn--icon)]:flex-auto" role="group">
+              <slot name="cancel"/>
+              <slot name="actions"/>
             </div>
 
-            <div v-if="$slots.danger" class="mt-4 border-t border-dashed border-line-strong pt-4 [&_.v-btn]:w-full">
+            <div v-if="$slots.danger" class="mt-6 border-t border-dashed border-line-strong pt-6 [&_.v-btn]:w-full">
               <slot name="danger"/>
             </div>
-          </TapedSectionCard>
+          </EditorSection>
         </div>
       </div>
     </v-form>
 
-    <!-- Phones only: sticks to the bottom of the screen so Save draft and Publish stay reachable. Larger screens use the header and the Publicatie card. -->
-    <div :aria-label="t('tips.editorActions')" class="paper sticky bottom-3 z-10 mt-8 flex items-center gap-1.5 px-4 py-3 md:hidden [&_.v-btn]:h-10 [&_.v-btn]:px-3 [&_.v-btn]:text-sm" role="group">
+    <!-- Phones and tablets: sticks to the bottom of the screen so Save draft and Publish stay reachable. From lg the Publication card takes over. -->
+    <div :aria-label="t('tips.editorActions')" class="editor-action-bar" role="group">
       <slot name="cancel"/>
       <v-spacer/>
-      <slot :action-loading="actionLoading" name="actions"/>
+      <slot name="actions"/>
     </div>
   </div>
 </template>

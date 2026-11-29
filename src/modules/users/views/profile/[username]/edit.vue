@@ -9,7 +9,7 @@ import {useData} from '@/composables/useData'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
-import TapedSectionCard from '@/components/layout/TapedSectionCard.vue'
+import EditorSection from '@/components/ui/EditorSection.vue'
 import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 import ProfileAvatarUpload from '@/modules/users/components/profile/ProfileAvatarUpload.vue'
 import {invalidateProfileCache} from '@/composables/useProfileCache'
@@ -196,7 +196,7 @@ onMounted(fetchProfile)
       </header>
 
       <div class="wired-stack flex flex-col gap-8">
-        <TapedSectionCard :tape-seed="currentUserId" :title="t('publicProfile.aboutMe')" icon="mdi:account-outline">
+        <EditorSection :tape-seed="currentUserId" :title="t('publicProfile.aboutMe')" icon="mdi:account-outline">
           <ProfileAvatarUpload v-model="form.profilePic" v-model:uploading="uploadingAvatar" :user-id="currentUserId" class="mb-6"/>
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -208,9 +208,9 @@ onMounted(fetchProfile)
             <div class="mb-1 ml-1 text-xs text-medium-emphasis">{{ t('profile.fieldBio') }}</div>
             <MarkdownEditor v-model="form.bio" :aria-label="t('profile.fieldBio')" :placeholder="t('profile.bioPlaceholder')"/>
           </div>
-        </TapedSectionCard>
+        </EditorSection>
 
-        <TapedSectionCard :title="t('profile.socialMedia')" icon="mdi:link-variant">
+        <EditorSection :title="t('profile.socialMedia')" icon="mdi:link-variant">
           <p class="m-0 mb-4 text-sm text-medium-emphasis">{{ t('profile.socialMediaHint') }}</p>
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -224,7 +224,7 @@ onMounted(fetchProfile)
                 variant="outlined"
             />
           </div>
-        </TapedSectionCard>
+        </EditorSection>
       </div>
 
       <v-alert v-if="error" class="mt-8" type="error" variant="tonal">{{ error }}</v-alert>

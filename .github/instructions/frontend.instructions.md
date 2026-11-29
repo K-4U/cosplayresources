@@ -97,7 +97,7 @@ Real-time subscriptions: `client.models.X.observeQuery()` — always unsubscribe
 | Component              | Purpose                                 | Key props                                             |
 |------------------------|-----------------------------------------|-------------------------------------------------------|
 | `SectionCard`          | Titled card with icon header            | `icon`, `title`                                       |
-| `TapedSectionCard`     | Titled `<section>` card (new UI), optionally hung with washi tape | `icon`, `title`, `tapeSeed?`, `tapeFrom?` |
+| `EditorSection`        | Titled `<section>` card (`components/ui/`), optionally hung with washi tape; used by the editors and the profile | `icon`, `title`, `tapeSeed?`, `tapeFrom?` |
 | `RelatedItemsCard`     | Card with a heading and a list of links, optional "view all" footer | `items`, `heading?`, `icon?`, `emptyText?`, `loading?` |
 | `SelectableOptionCard` | Hoverable option card with active state | `selected`, `icon`, `title`, `subtitle?`              |
 | `ViewModeToggle`       | Grid / list btn-toggle                  | `v-model`                                             |

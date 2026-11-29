@@ -15,7 +15,7 @@ interface CategoryOption {
   name: string
 }
 
-const props = defineProps<{
+defineProps<{
   /** null represents the fixed "Uncategorized" bucket, which can't be renamed/deleted/reordered */
   category: {id: string; name: string} | null
   tags: TagRow[]

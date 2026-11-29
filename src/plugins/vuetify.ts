@@ -16,7 +16,7 @@ const myCustomLightTheme = {
     'on-surface': '#2A241E',
     line: '#D9CDBB', // Card and divider borders
     'line-strong': '#C9B996', // Button, chip and seam borders
-    primary: '#B5502F', // Terracotta
+    primary: '#C8663F', // Terracotta
     'primary-darken-1': '#9C4527',
     secondary: '#5C6B3C', // Olive
     'secondary-darken-1': '#4C5A30',
