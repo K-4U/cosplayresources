@@ -6,7 +6,7 @@ const {t} = useI18n()
 </script>
 
 <template>
-  <form class="w-32 min-[1280px]:w-56" role="search" @submit.prevent>
+  <form class="w-56" role="search" @submit.prevent>
     <v-text-field
         :aria-label="t('common.search')"
         :placeholder="t('common.search')"

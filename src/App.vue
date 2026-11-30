@@ -207,80 +207,83 @@ onMounted(async () => {
             class="bg-surface border-b-2 border-dashed border-line-strong shadow-none"
             elevation="0"
         >
-          <v-app-bar-nav-icon
-              v-if="mobile"
-              ref="mobileNavToggle"
-              :aria-expanded="mobileDrawerOpen"
-              :aria-label="mobileNavToggleLabel"
-              class="ml-1"
-              @click="toggleNav"
-          ></v-app-bar-nav-icon>
+          <!-- Same width as the page content (`app-bar-content`, see tailwind.css). -->
+          <div class="app-bar-content flex items-center h-full w-full">
+            <v-app-bar-nav-icon
+                v-if="mobile"
+                ref="mobileNavToggle"
+                :aria-expanded="mobileDrawerOpen"
+                :aria-label="mobileNavToggleLabel"
+                class="ml-1"
+                @click="toggleNav"
+            ></v-app-bar-nav-icon>
 
-          <v-app-bar-title class="flex-none w-auto">
-            <router-link
-                :aria-label="t('common.appTitle')"
-                class="inline-flex items-center gap-[0.2rem] no-underline text-inherit whitespace-nowrap font-heading"
-                to="/"
-            >
-              <template v-if="showCompactAppTitle">
-                <span class="text-primary font-black">CR</span>
-              </template>
-              <template v-else>
-                <span class="text-primary font-black">{{ appTitleParts.primary }}</span>
-                <span class="font-bold"> {{ appTitleParts.rest }}</span>
-              </template>
-            </router-link>
-          </v-app-bar-title>
-
-          <!-- Horizontal top navigation (desktop) -->
-          <nav
-              v-if="!mobile"
-              :aria-label="t('common.navigation')"
-              class="kraft-topnav flex items-stretch h-full gap-1 ml-6 pl-6 border-s border-dashed border-[color-mix(in_srgb,rgb(var(--v-theme-line-strong))_35%,transparent)]"
-          >
-            <template v-for="item in topNavItems" :key="item.to">
-              <span
-                  v-if="item.isAdmin"
-                  aria-hidden="true"
-                  class="self-center h-6 mx-2 border-s border-dashed border-[color-mix(in_srgb,rgb(var(--v-theme-line-strong))_35%,transparent)]"
-              ></span>
+            <v-app-bar-title class="flex-none w-auto">
               <router-link
-                  :aria-current="isNavItemCurrent(item.to) ? 'page' : undefined"
-                  :class="[
-                    topNavItemClass,
-                    isNavItemCurrent(item.to) ? topNavItemActiveClass : topNavItemInactiveClass,
-                  ]"
-                  :to="item.to"
+                  :aria-label="t('common.appTitle')"
+                  class="inline-flex items-center gap-[0.2rem] no-underline text-inherit whitespace-nowrap font-heading"
+                  to="/"
               >
-                <v-icon size="20">{{ item.icon }}</v-icon>
-                <span>{{ item.label }}</span>
+                <template v-if="showCompactAppTitle">
+                  <span class="text-primary font-black">CR</span>
+                </template>
+                <template v-else>
+                  <span class="text-primary font-black">{{ appTitleParts.primary }}</span>
+                  <span class="font-bold"> {{ appTitleParts.rest }}</span>
+                </template>
               </router-link>
-            </template>
-          </nav>
+            </v-app-bar-title>
 
-          <v-spacer></v-spacer>
-
-          <AppBarSearchPlaceholder v-if="showSearchPlaceholder && !mobile" class="mr-4"/>
-
-          <!-- Right cluster: theme toggle, then the user menu or the sign-in button. -->
-          <div
-              :class="mobile ? '' : 'border-s border-dashed border-[color-mix(in_srgb,rgb(var(--v-theme-line-strong))_35%,transparent)] pl-3 ml-1'"
-              class="flex items-center h-8"
-          >
-            <ThemeToggle :dark="isDark" class="mr-3" @toggle="toggleTheme()"/>
-
-            <!-- Logged-in user menu -->
-            <UserMenu v-if="user"/>
-
-            <!-- Sign in button for guests -->
-            <v-btn
-                v-else
-                class="mr-2"
-                color="primary"
-                to="/login"
+            <!-- Horizontal top navigation (desktop) -->
+            <nav
+                v-if="!mobile"
+                :aria-label="t('common.navigation')"
+                class="kraft-topnav flex items-stretch h-full gap-1 ml-6 pl-6 border-s border-dashed border-[color-mix(in_srgb,rgb(var(--v-theme-line-strong))_35%,transparent)]"
             >
-              {{ $t('common.signIn') }}
-            </v-btn>
+              <template v-for="item in topNavItems" :key="item.to">
+                <span
+                    v-if="item.isAdmin"
+                    aria-hidden="true"
+                    class="self-center h-6 mx-2 border-s border-dashed border-[color-mix(in_srgb,rgb(var(--v-theme-line-strong))_35%,transparent)]"
+                ></span>
+                <router-link
+                    :aria-current="isNavItemCurrent(item.to) ? 'page' : undefined"
+                    :class="[
+                      topNavItemClass,
+                      isNavItemCurrent(item.to) ? topNavItemActiveClass : topNavItemInactiveClass,
+                    ]"
+                    :to="item.to"
+                >
+                  <v-icon size="20">{{ item.icon }}</v-icon>
+                  <span>{{ item.label }}</span>
+                </router-link>
+              </template>
+            </nav>
+
+            <v-spacer></v-spacer>
+
+            <AppBarSearchPlaceholder v-if="showSearchPlaceholder && !mobile" class="mr-4 max-[1544px]:hidden"/>
+
+            <!-- Right cluster: theme toggle, then the user menu or the sign-in button. -->
+            <div
+                :class="mobile ? '' : 'border-s border-dashed border-[color-mix(in_srgb,rgb(var(--v-theme-line-strong))_35%,transparent)] pl-3 ml-1'"
+                class="flex items-center h-8"
+            >
+              <ThemeToggle :dark="isDark" class="mr-3" @toggle="toggleTheme()"/>
+
+              <!-- Logged-in user menu -->
+              <UserMenu v-if="user"/>
+
+              <!-- Sign in button for guests -->
+              <v-btn
+                  v-else
+                  class="mr-2"
+                  color="primary"
+                  to="/login"
+              >
+                {{ $t('common.signIn') }}
+              </v-btn>
+            </div>
           </div>
         </v-app-bar>
 

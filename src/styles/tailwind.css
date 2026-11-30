@@ -167,6 +167,18 @@ html:has(.editor-action-bar) {
 
 /* Text emphasis levels (Vuetify's names, built on the theme's on-surface color). Vuetify stores theme colors as
    comma-separated channels, so the alpha goes through rgba(), not the `/ alpha` syntax. */
+/* The app bar's content lines up with the page content: the same widths as Vuetify's `v-container` (700 / 1000 / 1400 /
+   2000px from 840 / 1145 / 1545 / 2138px). Done with padding, not a `v-container` block: with the block inside the fixed
+   bar, the store page's "..." menu never became stable in the e2e run (cause not investigated). */
+@utility app-bar-content {
+  --page-width: 100%;
+  padding-inline: max(16px, calc((100% - var(--page-width)) / 2 + 16px));
+  @media (min-width: 840px) { --page-width: 700px; }
+  @media (min-width: 1145px) { --page-width: 1000px; }
+  @media (min-width: 1545px) { --page-width: 1400px; }
+  @media (min-width: 2138px) { --page-width: 2000px; }
+}
+
 @utility text-high-emphasis   { color: rgba(var(--v-theme-on-surface), 0.87) }
 @utility text-medium-emphasis { color: rgba(var(--v-theme-on-surface), 0.7) }
 @utility text-disabled        { color: rgba(var(--v-theme-on-surface), 0.38) }

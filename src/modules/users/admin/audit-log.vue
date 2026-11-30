@@ -165,7 +165,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
 </script>
 
 <template>
-  <v-container fluid>
+  <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
     <div class="flex items-center mb-6 gap-4">

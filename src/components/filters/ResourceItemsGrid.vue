@@ -33,9 +33,10 @@ function isDraftItem(item: unknown) {
       :key="itemKey(item, index)"
       class="pt-4 pb-3"
       cols="12"
-      lg="3"
+      lg="4"
       md="4"
       sm="6"
+      xl="3"
     >
       <div class="h-full flex flex-col">
         <slot

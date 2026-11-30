@@ -151,6 +151,12 @@ attributes, etc.), update both the top bar and the mobile drawer, since they lis
 Check the bar still fits without wrapping at the breakpoint (1145px) before considering nav work done.
 The search field in the bar is a dev-only placeholder (`VITE_DEV_MODE`, never in the mock/e2e build).
 
+**Page width**: every page is one plain `<v-container>` (never `fluid`, no own `max-width`), so all pages share
+Vuetify's stepped width (700 / 1000 / 1400 / 2000px from 840 / 1145 / 1545 / 2138px). The app bar content follows
+the same widths through the `app-bar-content` utility in `src/styles/tailwind.css`. Only narrow forms (login,
+signup) centre a smaller block inside that container. Filter lists dock their sidebar from `lg` (1145px), so
+they show 3 item columns beside it and 4 from `xl`.
+
 ## Module settings (per-user preferences)
 
 Every per-user preference belongs to a module and lives in `ModuleSettings` (one row per user + `AppModule.key`, JSON

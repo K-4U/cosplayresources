@@ -92,7 +92,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <v-container class="py-4" fluid>
+  <v-container class="py-4">
     <AppBreadcrumbs :items="breadcrumbs"/>
 
     <div class="flex items-center mb-6 flex-wrap gap-3">
