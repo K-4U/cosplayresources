@@ -235,6 +235,7 @@
     "retakeScreenshotHint": "Dit kan tot 30 seconden duren.",
     "retakeScreenshotSuccess": "Screenshot genomen!",
     "retakeScreenshotFailed": "Screenshot opnieuw nemen mislukt",
+    "screenshotFailedNotice": "De screenshot van de website is mislukt. Gebruik “Screenshot opnieuw nemen” om het nog eens te proberen.",
     "retakeScreenshotNoUrl": "Deze winkel heeft geen URL voor een screenshot"
   },
   "tips": {

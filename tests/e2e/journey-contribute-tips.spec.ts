@@ -71,17 +71,22 @@ async function completeWizard(page: Page) {
 // --- add: editor ----------------------------------------------------------------------------------------------------
 
 /**
- * Picks an option in a Vuetify select. The combobox input is clicked with `force` (it is covered by the field), which skips
- * Playwright's wait for the page to settle: right after another select's menu closed the click can be swallowed (seen on
- * slow WebKit CI). So the click is repeated until the menu reports `aria-expanded="true"`, and only then is the option clicked.
+ * Picks an option in a select: a dropdown menu on desktop, a bottom sheet on a phone (neither sets `aria-expanded` on
+ * the same element, so the test waits for the option itself). The combobox input is clicked with `force` (the field
+ * covers it), which skips Playwright's "is it covered / has it settled" checks, so the field is first scrolled to the
+ * middle of the screen (clear of the sticky action bar), and the click is repeated until the option shows.
  */
 async function chooseFromSelect(page: Page, label: string, option: string) {
   const combobox = page.getByRole('combobox', {name: label})
+  const choice = page.getByRole('option', {name: option})
   await expect(async () => {
-    if ((await combobox.getAttribute('aria-expanded')) !== 'true') await combobox.click({force: true})
-    await expect(combobox).toHaveAttribute('aria-expanded', 'true', {timeout: 1500})
+    if (!(await choice.isVisible())) {
+      await combobox.evaluate((el) => el.scrollIntoView({block: 'center'}))
+      await combobox.click({force: true})
+    }
+    await expect(choice).toBeVisible({timeout: 1500})
   }).toPass({timeout: 10_000})
-  await page.getByRole('option', {name: option}).click()
+  await choice.click()
 }
 
 /** Fills the whole editor (the "Go straight to editor" path) with NEW_TIP. */

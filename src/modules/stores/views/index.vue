@@ -18,6 +18,7 @@ import {storeMatchesSearch} from '@/modules/stores/utils/storeSearch'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useSettingsStore, type StoresSortKey, type ViewMode} from '@/stores/settings'
 import {captureHandledError} from '@/plugins/sentry'
+import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 
 type SortKey = StoresSortKey
 type StoreFavouriteRecord = Schema['StoreFavourite']['type']
@@ -278,7 +279,7 @@ onMounted(() => {
       </template>
 
       <template #toolbar-extra>
-        <v-select
+        <BottomSheetSelect
             v-model="sortBy"
             :aria-label="t('stores.sortBy')"
             :items="sortOptions"

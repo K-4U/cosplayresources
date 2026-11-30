@@ -2,6 +2,7 @@
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {AppLanguage} from '../../stores/settings'
+import BottomSheetSelect from './BottomSheetSelect.vue'
 
 withDefaults(defineProps<{
   modelValue: AppLanguage
@@ -25,7 +26,7 @@ const items = computed(() => [
 </script>
 
 <template>
-  <v-select
+  <BottomSheetSelect
       :hint="hint"
       :items="items"
       :label="label ?? t('language.selectLabel')"

@@ -6,6 +6,8 @@ import {captureHandledError} from '@/plugins/sentry'
 import {useToastStore} from '@/stores/toast'
 import {slugify} from '@/utils/slugify'
 import TagCategoryPanel from '@/components/admin/TagCategoryPanel.vue'
+import BottomSheetMenu from '@/components/ui/BottomSheetMenu.vue'
+import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 
 interface TagRow {
   id: string
@@ -464,7 +466,7 @@ onMounted(loadData)
               variant="outlined"
               @keyup.enter="saveTagDialog"
           />
-          <v-select
+          <BottomSheetSelect
               v-model="tagDialogCategoryId"
               :items="[{title: t('admin.content.uncategorized'), value: null}, ...categories.map(c => ({title: c.name, value: c.id}))]"
               :label="t('admin.content.category')"
@@ -475,12 +477,12 @@ onMounted(loadData)
               variant="outlined"
           />
           <div class="flex items-center gap-2">
-            <v-menu :close-on-content-click="false" location="bottom">
+            <BottomSheetMenu :close-on-content-click="false" :title="t('admin.content.tagColor')" location="bottom">
               <template #activator="{props: mp}">
                 <v-btn :style="{background: tagDialogColor}" :title="t('admin.content.tagColor')" icon size="small" v-bind="mp"/>
               </template>
-              <v-color-picker v-model="tagDialogColor" :modes="['hex']" mode="hex"/>
-            </v-menu>
+              <v-color-picker v-model="tagDialogColor" :modes="['hex']" class="mx-auto" mode="hex"/>
+            </BottomSheetMenu>
             <span class="text-xs text-medium-emphasis uppercase">{{ tagDialogColor }}</span>
           </div>
         </v-card-text>

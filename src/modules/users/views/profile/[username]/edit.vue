@@ -15,6 +15,7 @@ import ProfileAvatarUpload from '@/modules/users/components/profile/ProfileAvata
 import {invalidateProfileCache} from '@/composables/useProfileCache'
 import {captureHandledError} from '@/plugins/sentry'
 import {parseSocialLinks, type SocialLinks} from '@/utils/socialLinks'
+import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 
 const socialPlatforms = [
   {key: 'instagram', labelKey: 'profile.fieldInstagram', icon: 'mdi:instagram', prefix: 'instagram.com/'},
@@ -201,7 +202,7 @@ onMounted(fetchProfile)
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <v-text-field v-model="form.nickname" :label="t('profile.fieldNickname')" variant="outlined"/>
-            <v-select v-model="form.pronouns" :items="pronounOptions" :label="t('profile.fieldPronouns')" variant="outlined"/>
+            <BottomSheetSelect v-model="form.pronouns" :items="pronounOptions" :label="t('profile.fieldPronouns')" variant="outlined"/>
           </div>
 
           <div class="mt-4">

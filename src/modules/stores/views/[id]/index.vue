@@ -27,6 +27,7 @@ import WashiTape from '@/components/ui/WashiTape.vue'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
 import StoreFavouriteButton from '@/modules/stores/components/StoreFavouriteButton.vue'
 import ContributorCard from '@/modules/users/components/ContributorCard.vue'
+import BottomSheetMenu from '@/components/ui/BottomSheetMenu.vue'
 import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
@@ -115,8 +116,18 @@ function retakeScreenshot() {
     toast.error(t('stores.retakeScreenshotNoUrl'));
     return
   }
+  // Amplify resolves (not rejects) on GraphQL errors, so surface lambda failures explicitly.
+  const request = client.mutations.retakeStoreScreenshot({storeId}, {authMode: 'userPool'})
+      .then(({data, errors}: {data?: boolean | null; errors?: readonly {message: string}[]}) => {
+        if (errors?.length || !data) {
+          const err = new Error(errors?.map(e => e.message).join('; ') || 'Screenshot lambda returned no result')
+          captureHandledError(err, {context: 'StoreView.retakeScreenshot', storeId})
+          throw err
+        }
+        return data
+      })
   toast.promise(
-      client.mutations.retakeStoreScreenshot({storeId}, {authMode: 'userPool'}),
+      request,
       {
         loading: t('stores.retakeScreenshotLoading'),
         subtitle: t('stores.retakeScreenshotHint'),
@@ -184,9 +195,9 @@ onMounted(fetchData)
 
               <div class="flex shrink-0 items-center gap-1">
                 <StoreFavouriteButton v-if="user" :store-id="storeId" compact/>
-                <v-menu v-if="canEdit || canDelete || canRetakeScreenshot" location="bottom end">
+                <BottomSheetMenu v-if="canEdit || canDelete || canRetakeScreenshot" :title="t('common.moreOptions')" location="bottom end">
                   <template #activator="{props: menuProps}">
-                    <v-btn variant="text" icon="mdi:dots-vertical" size="small" v-bind="menuProps"/>
+                    <v-btn :aria-label="t('common.moreOptions')" variant="text" icon="mdi:dots-vertical" size="small" v-bind="menuProps"/>
                   </template>
                   <v-list density="compact">
                     <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`/stores/${storeId}/edit`"
@@ -204,7 +215,7 @@ onMounted(fetchData)
                       </template>
                     </ConfirmDialog>
                   </v-list>
-                </v-menu>
+                </BottomSheetMenu>
               </div>
             </header>
 
@@ -234,6 +245,14 @@ onMounted(fetchData)
               <div class="my-6 border-t-2 border-dashed border-line"/>
               <MarkdownRenderer :content="store.description" class="text-base"/>
             </template>
+
+            <v-alert
+                v-if="canRetakeScreenshot && store.screenshotFailedAt"
+                type="warning"
+                variant="tonal"
+                class="mt-8"
+                :text="t('stores.screenshotFailedNotice')"
+            />
 
             <StoreWebsitePreview v-if="store.screenshotKey" :store="store" class="mt-8"/>
 

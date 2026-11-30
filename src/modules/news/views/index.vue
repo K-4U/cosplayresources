@@ -8,6 +8,7 @@ import {useData} from '@/composables/useData'
 import {useResourceList} from '@/composables/useResourceList'
 import {captureHandledError} from '@/plugins/sentry'
 import NewsListItem from '@/modules/news/components/NewsListItem.vue'
+import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 
 type NewsSortKey = 'newest' | 'oldest'
 
@@ -97,7 +98,7 @@ onMounted(() => {
     <div class="flex items-center mb-6 flex-wrap gap-3">
       <h1 class="text-4xl font-heading font-black">{{ t('news.title') }}</h1>
       <v-spacer/>
-      <v-select
+      <BottomSheetSelect
           v-model="sortBy"
           :items="sortOptions"
           :label="t('news.sortBy')"

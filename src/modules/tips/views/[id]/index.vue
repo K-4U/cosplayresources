@@ -27,6 +27,7 @@ import TipFavouriteButton from '@/modules/tips/components/TipFavouriteButton.vue
 import TipRelatedStores from '@/modules/tips/components/TipRelatedStores.vue'
 import TipRelatedTipsCard from '@/modules/tips/components/TipRelatedTipsCard.vue'
 import TipVoteButtons from '@/modules/tips/components/TipVoteButtons.vue'
+import BottomSheetMenu from '@/components/ui/BottomSheetMenu.vue'
 import {useToastStore} from '@/stores/toast'
 import {wasEdited} from '@/utils/dateFormat'
 import {captureHandledError} from '@/plugins/sentry'
@@ -185,7 +186,7 @@ onMounted(fetchData)
 
               <div class="flex shrink-0 items-center gap-1">
                 <TipFavouriteButton v-if="user" :tip-id="tip.id" compact/>
-                <v-menu v-if="canEdit || canDelete" location="bottom end">
+                <BottomSheetMenu v-if="canEdit || canDelete" :title="t('common.moreOptions')" location="bottom end">
                   <template #activator="{props: menuProps}">
                     <v-btn variant="text" :aria-label="t('common.moreOptions')" icon="mdi:dots-vertical" size="small" v-bind="menuProps"/>
                   </template>
@@ -198,7 +199,7 @@ onMounted(fetchData)
                       </template>
                     </ConfirmDialog>
                   </v-list>
-                </v-menu>
+                </BottomSheetMenu>
               </div>
             </header>
 

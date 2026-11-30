@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {computed, onMounted, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
+import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 
 defineProps<{
   nicknameErrorMessages?: string;
@@ -36,7 +37,7 @@ onMounted(() => fieldRef.value?.focus());
         @update:model-value="nickname = String($event ?? '')"
     />
 
-    <v-select
+    <BottomSheetSelect
         :error-messages="pronounsErrorMessages"
         :items="pronounOptions"
         :label="t('auth.signupWizard.pronounsLabel')"

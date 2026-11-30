@@ -19,6 +19,7 @@ import {tipMatchesSearch} from '@/modules/tips/utils/tipSearch'
 import type {TipTagLookup} from '@/modules/tips/utils/tipTags'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {captureHandledError} from '@/plugins/sentry'
+import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 
 type SortKey = TipsSortKey
 type Tip = Schema['Tip']['type'] & {
@@ -302,7 +303,7 @@ onMounted(() => {
       </template>
 
       <template #toolbar-extra>
-        <v-select
+        <BottomSheetSelect
             v-model="sortBy"
             :aria-label="t('tips.sortBy')"
             :items="sortOptions"

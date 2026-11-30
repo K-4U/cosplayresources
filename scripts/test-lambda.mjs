@@ -29,7 +29,9 @@ if (!existsSync(join(root, 'node_modules', 'sharp'))) {
     process.exit(1);
 }
 
-const entries = findTests(amplifyDir);
+// Optional filter: `npm run test:lambda -- store-screenshot` runs only test files whose path contains the text.
+const filter = process.argv[2];
+const entries = findTests(amplifyDir).filter(file => !filter || file.includes(filter));
 if (entries.length === 0) {
     console.error('[test:lambda] No *.test.ts files found under amplify/.');
     process.exit(1);

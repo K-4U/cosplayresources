@@ -41,3 +41,6 @@
  - Track how much storage a user uses
  - Implement a storage quota system for users
  - Implement a way to see how often something gets viewed. Maybe google analytics? Does Sentry/Amazon have something for this?
+ - When clicking 'show all tips' there should be a filter with the materials selected
+ - Maybe add OR filters to materials for that
+

@@ -19,7 +19,7 @@ const open = ref(false);
 </script>
 
 <template>
-  <v-dialog v-model="open" max-width="440">
+  <v-dialog v-model="open" :aria-label="message" max-width="440">
     <template #activator="{ props: dialogProps }">
       <slot :props="dialogProps" name="activator"/>
     </template>
