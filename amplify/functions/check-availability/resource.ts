@@ -9,7 +9,7 @@ export const checkAvailability = defineModule({
         resourceGroupName: 'auth',
         timeoutSeconds: 10,
         memoryMB: 256,
-        runtime: 20,
+        runtime: 22,
     }),
     postInit(backend) {
         backend.checkAvailability.resources.lambda.addToRolePolicy(

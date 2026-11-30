@@ -138,6 +138,10 @@ jobs:
     name: Visual snapshots
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Only for the failure comment below: it pushes images to the `ci-visual-diffs` branch and edits one PR comment.
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -169,6 +173,19 @@ jobs:
           name: visual-diffs
           path: test-results/
           retention-days: 14
+      # Shows the differing screenshots (actual + diff) in ONE pull request comment, updated on every failing run. Only when
+      # the check fails, never on a pass. Skipped for pull requests from forks (their token cannot write), and it can never
+      # change the result of the job.
+      - name: Comment the visual diffs on the pull request
+        if: failure() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        run: node scripts/ci-visual-comment.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_ID: ${{ github.run_id }}
+          SERVER_URL: ${{ github.server_url }}
 
   # Reporting only: merges the blob reports of all e2e jobs into ONE HTML report (clickable failures with traces and
   # screenshots) and a job summary (failed / flaky / parked tests). Deliberately NOT part of the gate: a problem here

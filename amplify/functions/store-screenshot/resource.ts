@@ -31,7 +31,7 @@ export const storeScreenshot = defineModule({
 
         const chromiumLayer = new LayerVersion(Stack.of(lambda), 'ChromiumLayer', {
             code: Code.fromAsset(join(__dirname, '../../layers/chromium-v133.0.0-layer.zip')),
-            compatibleRuntimes: [Runtime.NODEJS_20_X],
+            compatibleRuntimes: [Runtime.NODEJS_22_X],
             description: '@sparticuz/chromium v133.0.0',
         });
         lambda.addLayers(chromiumLayer);

@@ -83,6 +83,9 @@ Every PR run shows failures in four places, no log digging needed:
 - **Artifact `playwright-report`** (bottom of the run page): ONE merged HTML report of all e2e jobs, with traces and
   screenshots. Unzip it and run `npx playwright show-report <folder>`.
 - **Artifact `visual-diffs`**: expected / actual / diff images of a failed screenshot comparison (also in the HTML report).
+- **PR comment `Visual changes`** (only when the visual check fails): the actual and diff image of every differing screenshot, shown
+  inline, updated on each failing run (`scripts/ci-visual-comment.mjs`). The images live on the orphan branch `ci-visual-diffs`
+  (one commit, current run per PR only). Not posted for pull requests from forks.
 
 Conventions the summary relies on:
 
