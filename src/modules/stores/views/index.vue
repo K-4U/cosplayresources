@@ -16,7 +16,9 @@ import {useStoreList, type StoreListRecord} from '@/modules/stores/composables/u
 import {useStoreTagCategories} from '@/modules/stores/composables/useStoreTagCategories'
 import {storeMatchesSearch} from '@/modules/stores/utils/storeSearch'
 import {useAuth} from '@/modules/users/composables/useAuth'
-import {useSettingsStore, type StoresSortKey, type ViewMode} from '@/stores/settings'
+import {useSettings} from '@/composables/useSettings'
+import {STORES_MODULE_KEY, STORES_SETTINGS, type StoresSortKey} from '@/modules/stores/settings'
+import type {ViewMode} from '@/types/viewMode'
 import {captureHandledError} from '@/plugins/sentry'
 import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 
@@ -33,14 +35,14 @@ const {t} = useI18n()
 const client = useData()
 const {user} = useAuth()
 const {smAndUp} = useDisplay()
-const settings = useSettingsStore()
+const settings = useSettings(STORES_MODULE_KEY, STORES_SETTINGS)
 
 const favouriteIds = ref<Set<string>>(new Set())
 const voteCounts = ref<Record<string, number>>({})
 const commentCounts = ref<Record<string, number>>({})
 const sortBy = computed({
-  get: () => settings.storesSortBy,
-  set: (value: SortKey) => { settings.storesSortBy = value },
+  get: () => settings.sortBy,
+  set: (value: SortKey) => { settings.sortBy = value },
 })
 
 const breadcrumbs = [
@@ -210,7 +212,7 @@ function asStore(item: unknown) {
 }
 
 function updateViewMode(mode: ViewMode) {
-  settings.storesViewMode = mode
+  settings.viewMode = mode
 }
 
 watch(() => user.value?.userId, () => void loadFavouriteIds())
@@ -263,7 +265,7 @@ onMounted(() => {
       :search-query="search"
       :subtitle="t('stores.subtitle')"
       :title="t('stores.title')"
-      :view-mode="settings.storesViewMode"
+      :view-mode="settings.viewMode"
       @clear-all="clearAll"
       @update:search-query="search = $event"
       @update:view-mode="updateViewMode"

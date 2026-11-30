@@ -9,6 +9,18 @@ export type AppGroup = 'Unauthenticated' | CognitoGroup
 /** An action, optionally scoped to the caller's own resources via the :own suffix. */
 export type ScopedAction = Action | 'create:own' | 'update:own' | 'delete:own'
 
+/** One settings component a module contributes to its card on the Preferences page. */
+export interface ModuleSettingsEntry {
+  /** Binds to the module's values through `useSettings()`. No props; it renders its own controls. */
+  readonly component: Component
+  /** CASL check the user must pass to see this entry. Defaults to `read` on the module's own `key`. */
+  readonly ability?: {
+    readonly action: Action
+    /** Defaults to the module's `key`. */
+    readonly subject?: string
+  }
+}
+
 export interface AppModule {
   /** CASL subject name (matches Amplify model name) */
   readonly key: string
@@ -35,4 +47,14 @@ export interface AppModule {
   guestFrontPageComponent?: Component | null
   /** Component shown on a user's public profile page. Receives `userId: string` prop. Null = not shown. */
   profileComponent?: Component | null
+
+  /**
+   * Settings components shown in this module's card on the Preferences page (rendered in order). Each entry is
+   * filtered by its own `ability`; the card is hidden when no entry passes. Values live in `useSettings(key, defaults)`.
+   */
+  readonly settingsComponents?: readonly ModuleSettingsEntry[]
+  /** i18n key for the settings card title. Defaults to `i18nKey`. */
+  readonly settingsTitleKey?: string
+  /** Sort position of the settings card (lower first, default 100). */
+  readonly settingsOrder?: number
 }

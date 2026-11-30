@@ -48,7 +48,7 @@ elsewhere in `amplify/`.
 
 ## Data Schema Models
 
-Current models: `Profile`, `UserSettings`, `Store`, `Tip`, `NewsItem`, `Comment`, `Vote`, `TipFavourite`,
+Current models: `Profile`, `ModuleSettings`, `Store`, `Tip`, `NewsItem`, `Comment`, `Vote`, `TipFavourite`,
 `StoreFavourite`, `AuditLog`, `StoreTag`, `TipTag`, `MaterialMapping`, `FeaturedCosplay`.
 
 `FeaturedCosplay` has raw `delete` disabled (`.disableOperations(['delete'])`): removal goes through the custom
