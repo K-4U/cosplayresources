@@ -13,19 +13,13 @@ export const test = base.extend<MockFixtures>({
   page: async ({page, navLayout}, use) => {
     await page.addInitScript(
       ({navLayout}) => {
+        // Per-module settings cache (see src/utils/moduleSettings.ts): `{[AppModule.key]: values}`.
         localStorage.setItem(
-          'cosplay-settings',
+          'cosplay-module-settings',
           JSON.stringify({
-            themeMode: 'light',
-            defaultPage: 'home',
-            tipsViewMode: 'grid',
-            storesViewMode: 'grid',
-            tipsSortBy: 'default',
-            storesSortBy: 'default',
-            language: 'en',
-            tipWizardDisabled: false,
-            navLayout,
-            hasSeenPreferencesHint: true,
+            User: {themeMode: 'light', defaultPage: 'home', language: 'en', navLayout, hasSeenPreferencesHint: true},
+            Tip: {viewMode: 'grid', sortBy: 'default', wizardDisabled: false},
+            Store: {viewMode: 'grid', sortBy: 'default'},
           }),
         )
       },

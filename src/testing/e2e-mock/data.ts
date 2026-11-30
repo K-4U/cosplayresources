@@ -12,14 +12,21 @@ type RecordValue = Record<string, any>
 type ObserverPayload = {items: RecordValue[]; isSynced: boolean}
 type ObserverHandler = (payload: ObserverPayload) => void
 
-const identifierFieldsByModel: Record<string, string> = {
+/** Models whose identifier is not `id`: one field, or several for a composite identifier. */
+const identifierFieldsByModel: Record<string, string | readonly string[]> = {
   Profile: 'userId',
-  UserSettings: 'userId',
+  ModuleSettings: ['userId', 'moduleKey'],
 }
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 
-const getIdentifierField = (modelName: string) => identifierFieldsByModel[modelName] ?? 'id'
+const getIdentifierFields = (modelName: string): readonly string[] => {
+  const fields = identifierFieldsByModel[modelName] ?? 'id'
+  return typeof fields === 'string' ? [fields] : fields
+}
+
+const matchesIdentifier = (record: RecordValue, identifier: RecordValue | undefined, fields: readonly string[]) =>
+  fields.every((field) => record[field] === identifier?.[field])
 
 const getModelRecords = (modelName: string): RecordValue[] => {
   const state = getMockState()
@@ -125,7 +132,8 @@ const subscribeToRecords = (modelName: string, event: RecordEvent, options: {fil
 })
 
 const createModelApi = (modelName: string) => {
-  const identifierField = getIdentifierField(modelName)
+  const identifierFields = getIdentifierFields(modelName)
+  const identifierField = identifierFields[0]!
 
   return {
     async list(options: {filter?: RecordValue; limit?: number; nextToken?: string; sortDirection?: 'ASC' | 'DESC'} = {}) {
@@ -146,8 +154,7 @@ const createModelApi = (modelName: string) => {
         return {data: null, errors: [{message: 'Mock: forced FeaturedCosplay load failure'}]}
       }
       const source = getModelRecords(modelName)
-      const key = identifier?.[identifierField]
-      const found = source.find((record) => record[identifierField] === key) ?? null
+      const found = source.find((record) => matchesIdentifier(record, identifier, identifierFields)) ?? null
       return {data: clone(found)}
     },
     async create(input: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
@@ -156,7 +163,7 @@ const createModelApi = (modelName: string) => {
       const record = clone(input ?? {})
       const currentUserId = getMockState().auth.currentUserId
 
-      if (!record[identifierField]) {
+      if (identifierFields.length === 1 && !record[identifierField]) {
         record[identifierField] = identifierField === 'id' ? nextMockId(modelName.toLowerCase()) : currentUserId ?? nextMockId('user')
       }
       if (!record.owner && currentUserId) {
@@ -174,8 +181,7 @@ const createModelApi = (modelName: string) => {
     },
     async update(input: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
       const source = getModelRecords(modelName)
-      const key = input?.[identifierField]
-      const idx = source.findIndex((record) => record[identifierField] === key)
+      const idx = source.findIndex((record) => matchesIdentifier(record, input, identifierFields))
       if (idx === -1) {
         return {data: null, errors: [{message: `${modelName} not found`}]}
       }
@@ -197,8 +203,7 @@ const createModelApi = (modelName: string) => {
     },
     async delete(identifier: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
       const source = getModelRecords(modelName)
-      const key = identifier?.[identifierField]
-      const idx = source.findIndex((record) => record[identifierField] === key)
+      const idx = source.findIndex((record) => matchesIdentifier(record, identifier, identifierFields))
       if (idx === -1) {
         return {data: null}
       }

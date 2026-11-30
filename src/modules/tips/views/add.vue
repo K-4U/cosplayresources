@@ -5,14 +5,15 @@ import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import {useTipEditor} from '@/modules/tips/composables/useTipEditor'
 import {useAuth} from '@/modules/users/composables/useAuth'
-import {useSettingsStore} from '@/stores/settings'
+import {useSettings} from '@/composables/useSettings'
+import {TIPS_MODULE_KEY, TIPS_SETTINGS} from '@/modules/tips/settings'
 import TipEditorCard from '@/modules/tips/components/TipEditorCard.vue'
 import type {WizardData} from '@/modules/tips/composables/useTipWizardForm'
 import TipAddWizard from '@/modules/tips/components/TipAddWizard.vue'
 
 const {t} = useI18n()
 const {checkStatus} = useAuth()
-const settings = useSettingsStore()
+const settings = useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)
 
 const {
   title, content, tagIds, skillLevel, timeRequired, budgetImpact,
@@ -32,7 +33,7 @@ watch(savedTipId, (newId, oldId) => {
 const wizardRef = ref<InstanceType<typeof TipAddWizard> | null>(null)
 const wizardDone = ref(false)
 
-const showWizard = computed(() => !settings.tipWizardDisabled && !wizardDone.value)
+const showWizard = computed(() => !settings.wizardDisabled && !wizardDone.value)
 
 const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},
@@ -77,7 +78,7 @@ onMounted(async () => {
   await checkStatus({background: true})
   await loadTipTags()
   // Auto-save starts only after wizard completes (or immediately if wizard is disabled)
-  if (settings.tipWizardDisabled) {
+  if (settings.wizardDisabled) {
     readyForAutoSave.value = true
   }
 })
