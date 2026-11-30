@@ -15,6 +15,7 @@ import {useData} from '@/composables/useData'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import {captureHandledError} from '@/plugins/sentry'
+import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 
 interface AuditLogEntry {
   id: string
@@ -174,7 +175,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
 
     <v-row class="mb-4" dense>
       <v-col cols="12" md="3" sm="4">
-        <v-select
+        <BottomSheetSelect
             v-model="filterEntityType"
             :items="entityTypes"
             clearable
@@ -187,7 +188,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
         />
       </v-col>
       <v-col cols="12" md="3" sm="4">
-        <v-select
+        <BottomSheetSelect
             v-model="filterAction"
             :items="actions"
             clearable
@@ -288,7 +289,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
         </span>
 
         <div class="flex items-center gap-4 flex-wrap justify-end">
-          <v-select
+          <BottomSheetSelect
               v-model="itemsPerPage"
               :items="itemsPerPageOptions"
               density="compact"

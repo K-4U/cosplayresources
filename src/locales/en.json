@@ -237,6 +237,7 @@
     "retakeScreenshotHint": "This may take up to 30 seconds.",
     "retakeScreenshotSuccess": "Screenshot taken!",
     "retakeScreenshotFailed": "Failed to retake screenshot",
+    "screenshotFailedNotice": "Taking the website screenshot failed. Use “Retake screenshot” to try again.",
     "retakeScreenshotNoUrl": "This store has no URL to screenshot"
   },
   "tips": {

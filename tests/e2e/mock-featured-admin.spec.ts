@@ -30,6 +30,15 @@ const form = (page: Page) => page.getByTestId('featured-form')
 const onHomeSection = (page: Page) => page.getByTestId('featured-on-home-section')
 const notShownSection = (page: Page) => page.getByTestId('featured-not-shown-section')
 
+/**
+ * Vuetify moves focus into a dialog only once its open transition ends, and the dialogs' Escape handling
+ * listens inside the dialog -- an Escape pressed any earlier goes nowhere. Wait for focus, then press it.
+ */
+const pressEscapeInDialog = async (page: Page) => {
+  await expect.poll(() => page.evaluate(() => Boolean(document.activeElement?.closest('.v-overlay__content')))).toBe(true)
+  await page.keyboard.press('Escape')
+}
+
 /** Ids of the rows in a list section, top to bottom. */
 const rowIds = (section: Locator) =>
   section.locator('[data-testid^="featured-row-"]').evaluateAll((items) =>
@@ -709,10 +718,11 @@ for (const persona of ['admin', 'moderator'] as const) {
       test('visibility switches expose role="switch"; the sections are real lists', async ({page}) => {
         await openList(page, persona)
 
-        const switches = page.getByRole('switch')
-        await expect(switches).toHaveCount(7)
-        await expect(page.locator('input[type="checkbox"]')).toHaveCount(7)
-        await expect(page.locator('input[type="checkbox"]:not([role="switch"])')).toHaveCount(0)
+        // Scoped to <main>: the navigation has its own Dark Mode switch.
+        const main = page.getByRole('main')
+        await expect(main.getByRole('switch')).toHaveCount(7)
+        await expect(main.locator('input[type="checkbox"]')).toHaveCount(7)
+        await expect(main.locator('input[type="checkbox"]:not([role="switch"])')).toHaveCount(0)
         await expect(onHomeSection(page).getByRole('list')).toBeVisible()
         await expect(onHomeSection(page).getByRole('listitem')).toHaveCount(4)
         await expect(notShownSection(page).getByRole('list')).toBeVisible()
@@ -849,7 +859,7 @@ for (const persona of ['admin', 'moderator'] as const) {
         await row(page, SAKURA).getByRole('button', {name: 'Delete Sailor Mercury'}).click()
         await expect(page.getByTestId('featured-delete-dialog')).toBeVisible()
 
-        await page.keyboard.press('Escape')
+        await pressEscapeInDialog(page)
         await expect(page.getByTestId('featured-delete-dialog')).toBeHidden()
         await expect(row(page, SAKURA)).toBeVisible()
       })
@@ -970,7 +980,7 @@ for (const persona of ['admin', 'moderator'] as const) {
         await crumb(page, 'Featured Cosplay').click()
         const dialog = page.getByTestId('featured-leave-dialog')
         await expect(dialog).toBeVisible()
-        await page.keyboard.press('Escape')
+        await pressEscapeInDialog(page)
         await expect(dialog).toBeHidden()
         await expect(page).toHaveURL('/admin/featured/add')
 

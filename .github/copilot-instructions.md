@@ -16,6 +16,8 @@
 npm install        # Install dependencies
 npm run dev        # Start Vite dev server (Don't ever run this)
 npm run build      # Type-check + build (vue-tsc -b && vite build)
+npm run test:unit   # Vitest: permission policy (CASL) + backend schema auth rules (no browser, no AWS)
+npm run test:e2e:mock # Playwright on a static mock-mode build (no dev server); E2E_PORT=<n> for a private port
 npx ampx sandbox   # Deploy backend sandbox (separate terminal) (Don't ever run this)
 just check-amplify # Type-check amplify/ backend only
 just check         # Type-check frontend + backend

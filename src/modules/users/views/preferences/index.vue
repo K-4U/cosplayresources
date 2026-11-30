@@ -10,6 +10,7 @@ import ViewModeToggle from '@/components/ui/ViewModeToggle.vue'
 import LinkedAccountsSection from '@/modules/users/components/preferences/LinkedAccountsSection.vue'
 import {type AppLanguage, useSettingsStore} from '@/stores/settings'
 import {useToastStore} from '@/stores/toast'
+import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 
 const {t} = useI18n()
 const settings = useSettingsStore()
@@ -139,7 +140,7 @@ function setNavLayout(value: string) {
                     </div>
                   </div>
                   <div class="flex items-center flex-wrap gap-3">
-                    <v-select
+                    <BottomSheetSelect
                         :aria-label="t('preferences.sortOrderLabel')"
                         :items="opt.sortOptions"
                         :model-value="settings[opt.sortKey]"

@@ -3,6 +3,7 @@ import {computed} from 'vue'
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import type {SaveAction, TipEditorErrors} from '../composables/useTipEditor'
+import BottomSheetSelect from '../../../components/ui/BottomSheetSelect.vue'
 import MarkdownEditor from '../../../components/ui/MarkdownEditor.vue'
 import TagPicker from '../../../components/ui/TagPicker.vue'
 import {useCreateTag} from '@/composables/useCreateTag'
@@ -125,7 +126,7 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
             </div>
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <v-select
+              <BottomSheetSelect
                   :items="timeRequiredOptions"
                   :label="t('tips.fieldTimeRequired')"
                   :model-value="timeRequired"
@@ -133,10 +134,10 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
                   hide-details
                   prepend-inner-icon="mdi:clock-outline"
                   variant="outlined"
-                  @update:model-value="timeRequired = $event ?? null"
+                  @update:model-value="timeRequired = $event"
               />
 
-              <v-select
+              <BottomSheetSelect
                   :items="budgetImpactOptions"
                   :label="t('tips.fieldBudgetImpact')"
                   :model-value="budgetImpact"
@@ -144,7 +145,7 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
                   hide-details
                   prepend-inner-icon="mdi:currency-eur"
                   variant="outlined"
-                  @update:model-value="budgetImpact = $event ?? null"
+                  @update:model-value="budgetImpact = $event"
               />
             </div>
           </EditorSection>

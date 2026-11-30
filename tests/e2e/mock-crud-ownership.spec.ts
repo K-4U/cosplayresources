@@ -2,7 +2,7 @@ import {expect, test} from './fixtures/mock-mode'
 import {signInAsPersona} from './helpers/personas'
 
 test.describe('mock-mode CRUD and ownership behavior', () => {
-  test('admin can create a store and another user cannot edit it', async ({page}) => {
+  test('admin can create a store', async ({page}) => {
     await signInAsPersona(page, 'admin')
     await page.goto('/stores/add')
 
@@ -18,12 +18,8 @@ test.describe('mock-mode CRUD and ownership behavior', () => {
     await expect(page).toHaveURL(/\/stores\/store-\d+$/)
     await expect(page.getByText('Maker Supply Hub').first()).toBeVisible()
 
-    const storeUrl = page.url()
-    const storeEditUrl = `${storeUrl}/edit`
-
-    await signInAsPersona(page, 'user2')
-    await page.goto(storeEditUrl)
-    await expect(page).toHaveURL('/403')
+    // "Another user cannot edit it" lives in journey-contribute-stores.spec.ts: a full page load (goto) wipes the
+    // in-memory mock, so a store created here cannot be opened again by another persona this way.
   })
 
   test('a missing material can be added from the store form', async ({page}) => {
@@ -40,26 +36,21 @@ test.describe('mock-mode CRUD and ownership behavior', () => {
     await expect(page.getByText('1 selected')).toBeVisible()
   })
 
-  test('admin can create a tip and another user cannot open edit route', async ({page}) => {
+  test('admin can create a tip @smoke', async ({page}) => {
     await signInAsPersona(page, 'admin')
     await page.goto('/tips/add')
 
     await page.getByRole('button', {name: /Go straight to editor/}).click()
     await page.getByRole('textbox', {name: 'What problem are you solving?'}).fill('Seal foam edges cleanly')
     await page.getByRole('option', {name: 'Painting'}).click()
-    await page.locator('.v-chip', {hasText: 'Intermediate'}).click()
+    await page.getByRole('radio', {name: 'Intermediate'}).check({force: true})
     await page.getByRole('textbox', {name: 'Content'}).fill('Use heat sealing first, then a thin filler pass.')
     await page.getByRole('button', {name: 'Publish'}).click()
 
     await expect(page).toHaveURL(/\/tips\/tip-\d+$/)
     await expect(page.getByText('Seal foam edges cleanly').first()).toBeVisible()
 
-    const tipUrl = page.url()
-    const tipEditUrl = `${tipUrl}/edit`
-
-    await signInAsPersona(page, 'user2')
-    await page.goto(tipEditUrl)
-    await expect(page).toHaveURL('/403')
+    // "Another user cannot edit it" lives in journey-contribute-tips.spec.ts (a full page load would wipe the mock).
   })
 
   test('comment author can create and edit own comment', async ({page}) => {
@@ -97,7 +88,9 @@ test.describe('mock-mode CRUD and ownership behavior', () => {
     await signInAsPersona(page, 'user2')
     await page.goto('/profile/%40cosplayer/edit')
 
-    await expect(page).toHaveURL('/403')
+    // The route guard cannot see ownership, so the profile page itself turns a non-owner away (back to the profile
+    // view); either way the edit form never opens.
+    await expect(page).toHaveURL(/\/(403|profile\/(?:@|%40)cosplayer)$/)
     await expect(page.getByRole('button', {name: 'Save Changes'})).toHaveCount(0)
   })
 })

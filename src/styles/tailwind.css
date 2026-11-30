@@ -141,6 +141,25 @@
   }
 }
 
+/* A panel that slides in from the right edge (the phone user menu), the same full-width travel as the navigation drawer.
+   Vuetify's own slide-x-reverse transition only moves 15px and fades, which reads as the panel just appearing. The global
+   reduced-motion rule below shortens the duration for people who ask for less motion. */
+.side-panel-right-enter-active,
+.side-panel-right-leave-active {
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.side-panel-right-enter-from,
+.side-panel-right-leave-to {
+  transform: translateX(100%);
+}
+
+/* The action bar floats over the bottom of the screen, so a field scrolled into view (by focus, by Tab, or by a test
+   driver) must stop above it instead of ending up underneath. Bar height (h-10 buttons + py-3) plus its bottom-3 gap, with room to spare. */
+html:has(.editor-action-bar) {
+  scroll-padding-bottom: 6rem;
+}
+
 /* Colors Vuetify components ask for by name through their `color="..."` prop. */
 @theme {
   --color-amber: #FFC107;

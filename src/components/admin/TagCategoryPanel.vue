@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import {useI18n} from 'vue-i18n'
+import BottomSheetMenu from '@/components/ui/BottomSheetMenu.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 
 interface TagRow {
@@ -82,9 +83,9 @@ const {t} = useI18n()
           @click="emit('add-tag')"
       />
 
-      <v-menu v-if="category">
+      <BottomSheetMenu v-if="category" :title="t('common.moreOptions')">
         <template #activator="{props: mp}">
-          <v-btn variant="text" density="comfortable" icon="mdi:dots-vertical" v-bind="mp"/>
+          <v-btn :aria-label="t('common.moreOptions')" variant="text" density="comfortable" icon="mdi:dots-vertical" v-bind="mp"/>
         </template>
         <v-list density="compact">
           <v-list-item
@@ -116,7 +117,7 @@ const {t} = useI18n()
               prepend-icon="mdi:delete"
           />
         </v-list>
-      </v-menu>
+      </BottomSheetMenu>
     </v-card-title>
 
     <v-divider/>
@@ -134,9 +135,9 @@ const {t} = useI18n()
           <v-chip :color="tag.color || 'primary'" class="cursor-grab" size="small" variant="tonal">
             {{ tag.name }}
           </v-chip>
-          <v-menu>
+          <BottomSheetMenu :title="tag.name">
             <template #activator="{props: mp}">
-              <v-btn variant="text" density="compact" icon="mdi:dots-vertical" size="small" v-bind="mp"/>
+              <v-btn :aria-label="t('common.moreOptions')" variant="text" density="compact" icon="mdi:dots-vertical" size="small" v-bind="mp"/>
             </template>
             <v-list density="compact">
               <v-list-item :title="t('admin.content.editTag')" prepend-icon="mdi:pencil" @click="emit('edit-tag', tag.id)"/>
@@ -161,7 +162,7 @@ const {t} = useI18n()
                 </template>
               </ConfirmDialog>
             </v-list>
-          </v-menu>
+          </BottomSheetMenu>
         </div>
 
         <span v-if="tags.length === 0" class="text-xs text-medium-emphasis italic">

@@ -24,6 +24,7 @@ function handleSignOut() {
   <v-list class="bg-transparent py-2" density="compact">
     <v-list-item
         :title="t('userMenu.yourProfile')"
+        tabindex="0"
         :to="profileLink"
         class="mx-2 mb-1"
         color="primary"
@@ -32,6 +33,7 @@ function handleSignOut() {
     />
     <v-list-item
         :title="t('userMenu.preferences')"
+        tabindex="0"
         class="mx-2 mb-1"
         color="primary"
         prepend-icon="mdi:cog"

@@ -97,6 +97,8 @@ const schema = a.schema({
     description: a.string(),
     tagIds: a.string().array(),
     screenshotKey: a.string(),
+    // Set by the store-screenshot lambda when taking the screenshot failed; cleared on success.
+    screenshotFailedAt: a.string(),
     faviconUrl: a.string(),
     priceRange: a.string(),
     shippingTime: a.string(),

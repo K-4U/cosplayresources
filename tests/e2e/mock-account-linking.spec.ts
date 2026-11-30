@@ -25,10 +25,17 @@ test.describe('mock-mode account linking', () => {
 
     // The shadow user has no Profile/passwordSetAt, so the router guard sends it to
     // /complete-profile, which offers the existing account's methods instead of linking silently.
-    await page.goto('/')
+    // Navigate in-app: a full page load would reset the in-memory mock flags set above.
+    await page.evaluate(() => {
+      const app = (document.querySelector('#app') as (Element & {__vue_app__?: {config: {globalProperties: {$router: {push: (to: string) => Promise<unknown>}}}}}) | null)?.__vue_app__
+      return app?.config.globalProperties.$router.push('/')
+    })
     await expect(page).toHaveURL(/\/complete-profile/)
     await expect(page.getByRole('button', {name: 'Sign in with Google'})).toBeVisible()
-    await expect(page.getByLabel('Password')).toBeVisible()
+    // toHaveCount retries; a strict-mode locator error would not (during the route transition two views coexist).
+    const password = page.getByRole('textbox', {name: 'Password'})
+    await expect(password).toHaveCount(1)
+    await expect(password).toBeVisible()
 
     expect(pageErrors).toEqual([])
     expect(consoleErrors).toEqual([])
