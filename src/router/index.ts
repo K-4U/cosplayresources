@@ -8,6 +8,8 @@ import {useAuth} from '@/modules/users/composables/useAuth'
 import {hasPendingLinkVerification} from '@/modules/users/composables/linkPendingState'
 import {useRouterLoadingStore} from '@/stores/routerLoading'
 import {captureHandledError} from '@/plugins/sentry'
+import {USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users/settings'
+import {readCachedSettings} from '@/utils/moduleSettings'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -44,15 +46,13 @@ router.beforeEach(async (to) => {
 
   if (to.path === '/') {
     try {
-      const saved = localStorage.getItem('cosplay-settings')
-      if (saved) {
-        const {defaultPage} = JSON.parse(saved)
-        if (defaultPage === 'stores') {
-          return '/stores'
-        }
-        if (defaultPage === 'tips') {
-          return '/tips'
-        }
+      // Sync cache read: this guard runs before the app (and Pinia) is up.
+      const {defaultPage} = readCachedSettings(USERS_MODULE_KEY, USERS_SETTINGS)
+      if (defaultPage === 'stores') {
+        return '/stores'
+      }
+      if (defaultPage === 'tips') {
+        return '/tips'
       }
     } catch (err) {
       captureHandledError(err, {context: 'router.defaultPageRestore'})

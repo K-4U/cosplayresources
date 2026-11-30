@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type {ViewMode} from '@/stores/settings'
+import type {ViewMode} from '@/types/viewMode'
 
 const props = withDefaults(defineProps<{
   items: unknown[]

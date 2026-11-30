@@ -30,6 +30,7 @@ export const TipModule = {
     frontPageComponent: ...,       // dashboard card (logged-in users)
     guestFrontPageComponent: ...,  // landing card (unauthenticated)
     profileComponent: ...,         // shown on user profile page
+    settingsComponents: [...],     // cards on the Preferences page, see Module settings
 } satisfies AppModule
 ```
 
@@ -144,7 +145,7 @@ toast.debug(isAdmin, promise, msgs) // only shows if first arg is true
 ## Navigation layouts
 
 `src/App.vue` renders **two structurally different navigation layouts** — a collapsible left rail and a top app
-bar — chosen via `useSettingsStore().navLayout` (`'rail' | 'topnav'`, configurable on the Preferences page and
+bar — chosen via the Users module setting `navLayout` (`'rail' | 'topnav'`, configurable on the Preferences page and
 defaulted during signup onboarding). There is no floating toggle; the setting is the only way to switch.
 
 **Whenever you make a nav-related change** (menu items, dividers, user-menu contents, icons, spacing, a11y
@@ -152,21 +153,42 @@ attributes, etc.), **update both layouts** — they're separate template branche
 one and forget the other. Verify both with Playwright (rail closed/open, topnav, each × user-menu open/closed)
 before considering nav work done. For the shared visual language both must follow, see `design.instructions.md`.
 
-## Adding a new user preference/setting
+## Module settings (per-user preferences)
 
-Every preference in `useSettingsStore()` (theme, language, nav layout, default page, etc.) follows the same
-5-touchpoint pattern — replicate all 5 for any new one:
+Every per-user preference belongs to a module and lives in `ModuleSettings` (one row per user + `AppModule.key`, JSON
+`values`). The Preferences page (`/preferences`) is generic: it renders one card per module from
+`AppModule.settingsComponents`, so adding a setting or a module never touches the page, the store or the schema.
 
-1. Add the field to `UserSettings` in `amplify/data/resource.ts` (optional `a.string()`, not `.required()`).
-2. Wire it into `src/stores/settings.ts`: a `ref` with a default, `load()`, `persist()`,
-   `loadFromCloud()`/`saveToCloud()`, and the auto-persist `watch([...])` array.
-3. Add a control to the Preferences page (`src/modules/users/views/preferences/index.vue`), typically a
-   `SelectableOptionCard` pair/group, matching the existing Theme/Default Page sections.
-4. Decide whether the preference must be collected during onboarding or can use a sensible default. If onboarding must
-   collect it, wire that question into the signup wizard (`useSignupFlow.ts` + `signup.vue`); if not, initialize the
-   default in `useSignupFlow.ts` and let the Preferences page be the first editable control.
-5. Any quick-access toggle elsewhere (e.g. a menu switch) must write to the same persisted state as the Preferences
-   page control — never a separate transient/session-only override, or the choice won't survive a reload.
+- **Read/write**: `useSettings(MODULE_KEY, DEFAULTS)` (`src/composables/useSettings.ts`) returns a typed reactive
+  object. Assigning (`settings.viewMode = 'list'`, or `v-model`) persists on its own: localStorage cache immediately,
+  the module's row after a 500 ms debounce. It is the only read/write path, so quick toggles elsewhere (theme switch in
+  the nav) stay in sync with the Preferences cards. Never keep a transient copy of a setting.
+- **Declare**: `src/modules/<feature>/settings.ts` exports `<X>_MODULE_KEY` (`as const`, also used as the module's
+  `key`), the settings interface and `<X>_SETTINGS` defaults. Stored JSON is merged over the defaults, so new
+  settings need no migration.
+- **UI**: one component per group in `src/modules/<feature>/components/settings/`, wrapped in `SettingsGroup`, bound
+  directly to `useSettings` (no props, no own toasts; the page toasts once per change burst). Use Kraft controls
+  (`SelectableOptionCard`, `BottomSheetSelect`, `ViewPreferenceRow`), no inline styles.
+- **Register**: in the module's `index.ts`:
+  ```ts
+  settingsComponents: [
+      {component: TipsViewSettings},                                  // visible if can('read', module.key)
+      {component: TipWizardSettings, ability: {action: 'create'}},    // own CASL check per entry
+  ],
+  settingsTitleKey: 'preferences.general',  // optional card title (default i18nKey)
+  settingsOrder: 0,                         // optional, lower first (default 100)
+  ```
+  A card is hidden when none of its entries pass. `ModuleSettingsEntry` / `visibleSettingsEntries` live in
+  `src/modules/types.ts` and `src/modules/settingsEntries.ts`.
+- **Boot-critical values** (theme, language, nav layout, default page) are Users-module settings. The cache is read
+  synchronously at boot; `readCachedSettings()` (`src/utils/moduleSettings.ts`) is the Pinia-free reader the router
+  uses. `useUserPreferences()` (`src/modules/users/composables/`) adds `isDark`/`toggleTheme`.
+- **Lifecycle**: `App.vue` calls `useModuleSettingsStore().hydrateFromCloud(userId)` on login and `clearCloudUser()`
+  on logout. After signup, `flush(userId)` saves the seeded values immediately.
+- **Security**: `ModuleSettings` is owner-only (no Admin rule: an Admin-group `list()` would return everyone's rows).
+  Module access only gates what the page shows, via each entry's CASL ability.
+- Import cycle: modules are imported by `plugins/ability.ts`, so a settings component that imports `useAuth` (or
+  anything reaching CASL) must be a `defineAsyncComponent` in the module's `index.ts` (see `UsersModule`).
 
 Schema changes to `amplify/data/resource.ts` require the user to run `npx ampx sandbox` manually to deploy — never
 run this yourself.

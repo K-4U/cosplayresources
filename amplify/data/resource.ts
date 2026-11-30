@@ -26,23 +26,16 @@ const schema = a.schema({
     allow.group('Admin'),
   ]),
 
-  UserSettings: a.model({
+  // Per-user preferences, one row per (user, module). `moduleKey` is the AppModule `key`; `values` is that
+  // module's settings object (JSON), merged over the module's typed defaults on the client.
+  // Owner-only on purpose: no Admin group rule, because an Admin-group list() would return every user's rows.
+  ModuleSettings: a.model({
     userId: a.string().required(),
-    themeMode: a.string(),
-    defaultPage: a.string(),
-    tipsViewMode: a.string(),
-    storesViewMode: a.string(),
-    tipsSortBy: a.string(),
-    storesSortBy: a.string(),
-    language: a.string(),
-    tipWizardDisabled: a.boolean(),
-    navLayout: a.string(),
-    hasSeenPreferencesHint: a.boolean(),
+    moduleKey: a.string().required(),
+    values: a.json(),
     owner: a.string(),
-  }).identifier(['userId']).authorization(allow => [
-    allow.publicApiKey().to(['read']),
+  }).identifier(['userId', 'moduleKey']).authorization(allow => [
     allow.owner().identityClaim('sub'),
-    allow.group('Admin'),
   ]),
 
   StoreTag: a.model({
@@ -361,7 +354,7 @@ const schema = a.schema({
   // native account's `sub`, not the disposable provider shadow user Cognito creates during the
   // OAuth callback. This mutation atomically claims that username, migrates the verified email,
   // links the provider identity onto the new native user, and mints the one-time silent re-auth
-  // token the frontend uses to switch into that new account before creating Profile/UserSettings.
+  // token the frontend uses to switch into that new account before creating Profile/ModuleSettings.
   claimNativeUsername: a.mutation()
       .arguments({username: a.string().required()})
       .returns(a.customType({

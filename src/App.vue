@@ -11,7 +11,10 @@ import MaintenancePage from './components/feedback/MaintenancePage.vue'
 import AppToastQueue from './components/toast/AppToastQueue.vue'
 import FirstLoginPreferencesBanner from './components/layout/FirstLoginPreferencesBanner.vue'
 import {seedCategories} from './utils/seed'
-import {useSettingsStore} from './stores/settings'
+import {useModuleSettingsStore} from './stores/moduleSettings'
+import {useUserPreferences} from './modules/users/composables/useUserPreferences'
+import {normalizeLanguage, normalizeNavLayout} from './modules/users/settings'
+import i18n from './plugins/i18n'
 import {useRouterLoadingStore} from './stores/routerLoading'
 import type {AppModule} from './modules'
 import {MODULES} from './modules'
@@ -22,7 +25,8 @@ const {t} = useI18n()
 const {user, canAccessAdmin, signupResume, loading, checkStatus} = useAuth()
 const theme = useTheme()
 const {mobile, width} = useDisplay()
-const settings = useSettingsStore()
+const moduleSettings = useModuleSettingsStore()
+const {settings: userPreferences, isDark, setupThemeListener, toggleTheme} = useUserPreferences()
 const routerLoading = useRouterLoadingStore()
 const router = useRouter()
 const route = useRoute()
@@ -39,13 +43,13 @@ const mobileNavToggleLabel = computed(() =>
     mobileDrawerOpen.value ? t('common.closeNavigationMenu') : t('common.openNavigationMenu')
 )
 
-// Desktop nav layout is a permanent user preference (settings.navLayout,
-// persisted/synced like the rest of Settings, also asked during onboarding):
+// Desktop nav layout is a permanent user preference (Users module setting `navLayout`,
+// persisted/synced like the rest of the module settings, also asked during onboarding):
 // either a left-rail-only layout (no top bar) or a top-nav-only layout (no
 // left rail). Mobile is untouched by this — it always keeps today's
 // hamburger + temporary overlay drawer, regardless of which desktop layout
 // is chosen.
-const navLayout = computed(() => settings.navLayout)
+const navLayout = computed(() => normalizeNavLayout(userPreferences.navLayout))
 
 // Mobile always shows the drawer + app-bar combo exactly as before. On
 // desktop, exactly one of them is shown depending on the chosen layout.
@@ -102,8 +106,13 @@ function isNavItemCurrent(to: string) {
   return route.path === to || route.path.startsWith(`${to}/`)
 }
 
-// Sync Vuetify theme whenever settings.isDark changes
-watch(() => settings.isDark, (val) => {
+// Apply the language preference to vue-i18n
+watch(() => userPreferences.language, (language) => {
+  i18n.global.locale.value = normalizeLanguage(language)
+}, {immediate: true})
+
+// Sync Vuetify theme whenever isDark changes
+watch(isDark, (val) => {
   theme.change(val ? 'dark' : 'light')
   document.documentElement.classList.toggle('theme-dark', val)
   document.body.classList.toggle('theme-dark', val)
@@ -114,10 +123,10 @@ let authInitialized = false
 watch(() => user.value?.userId, (userId) => {
   if (!authInitialized) return
   if (userId) {
-    void settings.loadFromCloud(userId)
+    void moduleSettings.hydrateFromCloud(userId)
     return
   }
-  settings.clearCloudUser()
+  moduleSettings.clearCloudUser()
 })
 
 watch(signupResume, (step) => {
@@ -127,13 +136,12 @@ watch(signupResume, (step) => {
 })
 
 onMounted(async () => {
-  settings.load()
-  settings.setupThemeListener()
+  setupThemeListener()
 
   await checkStatus()
   authInitialized = true
   if (user.value) {
-    void settings.loadFromCloud(user.value.userId)
+    void moduleSettings.hydrateFromCloud(user.value.userId)
   }
   seedCategories()
 })
@@ -258,7 +266,7 @@ onMounted(async () => {
           <div v-if="showRailUserMenu" class="mt-auto px-2 pb-2">
             <v-divider class="mb-2 mx-2"></v-divider>
             <div :class="drawerRail ? 'justify-center' : 'px-2'" class="mb-2 flex">
-              <ThemeToggle :dark="settings.isDark" @toggle="settings.toggleTheme()"/>
+              <ThemeToggle :dark="isDark" @toggle="toggleTheme()"/>
             </div>
             <RailUserMenu v-if="user && !drawerRail"/>
             <div v-else :class="drawerRail ? 'justify-center' : 'px-2'" class="flex items-center">
@@ -334,7 +342,7 @@ onMounted(async () => {
 
         <v-spacer></v-spacer>
 
-          <ThemeToggle :dark="settings.isDark" class="mr-3" @toggle="settings.toggleTheme()"/>
+          <ThemeToggle :dark="isDark" class="mr-3" @toggle="toggleTheme()"/>
 
           <!-- Logged-in user menu -->
           <UserMenu v-if="user"/>
