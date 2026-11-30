@@ -16,11 +16,11 @@ const myCustomLightTheme = {
     'on-surface': '#2A241E',
     line: '#D9CDBB', // Card and divider borders
     'line-strong': '#C9B996', // Button, chip and seam borders
-    primary: '#C8663F', // Terracotta
-    'primary-darken-1': '#9C4527',
+    primary: '#A8553A', // Deeper clay: text, links, accents and focus. The main button is ink, not terracotta
+    'primary-darken-1': '#8F4A33', // Text on a primary tint (selected chip)
     secondary: '#5C6B3C', // Olive
     'secondary-darken-1': '#4C5A30',
-    error: '#B3432E',
+    error: '#A83B28',
     info: '#4E6E8E',
     success: '#5C6B3C',
     warning: '#B8842C',
@@ -32,16 +32,16 @@ const myCustomDarkTheme = {
   colors: {
     background: '#211E1B', // Ink charcoal
     surface: '#2B2723', // Raised charcoal
-    card: '#2B2723',
+    card: '#302B27', // One step above the surface, so cards stand off the page
     'on-background': '#ECE4D8',
     'on-surface': '#ECE4D8',
     line: '#45403A',
     'line-strong': '#5A5349',
-    primary: '#E08655', // Terracotta (light)
-    'primary-darken-1': '#C96F42',
+    primary: '#D9906E', // Deeper clay (light)
+    'primary-darken-1': '#C27C5B',
     secondary: '#92A66C', // Olive (light)
     'secondary-darken-1': '#7E9459',
-    error: '#D97A62',
+    error: '#E8957E',
     info: '#7FA3C2',
     success: '#92A66C',
     warning: '#D9A94F',

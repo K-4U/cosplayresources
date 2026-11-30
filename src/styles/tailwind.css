@@ -49,7 +49,7 @@
   --radius-xl: 1.5rem;
 }
 
-/* Fonts (loaded in index.html). `font-sans` is the body font, `font-heading` the serif for titles. */
+/* Fonts (self-hosted, see fonts.css). `font-sans` is the body font, `font-heading` the serif for titles. */
 @theme static {
   --font-sans: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
   --font-heading: 'Fraunces', 'Iowan Old Style', ui-serif, serif;
@@ -158,6 +158,25 @@
    driver) must stop above it instead of ending up underneath. Bar height (h-10 buttons + py-3) plus its bottom-3 gap, with room to spare. */
 html:has(.editor-action-bar) {
   scroll-padding-bottom: 6rem;
+}
+
+/* The main action: `<v-btn color="primary">` is an ink-filled button (dark in light mode, light in dark mode), never a
+   terracotta one. Terracotta stays in text, links, icons and focus. Small buttons, icon buttons and text buttons keep
+   the quiet tonal look, so only the one real call to action stands out. Vuetify draws a tonal button as `text-primary`
+   plus an underlay; the underlay is hidden and the button itself is filled. */
+.v-btn.v-btn--variant-tonal.text-primary:not(.v-btn--icon, .v-btn--size-small, .v-btn--size-x-small) {
+  border-color: rgb(var(--v-theme-on-surface));
+  background-color: rgb(var(--v-theme-on-surface));
+  color: rgb(var(--v-theme-background));
+}
+
+.v-btn.v-btn--variant-tonal.text-primary:not(.v-btn--icon, .v-btn--size-small, .v-btn--size-x-small) > .v-btn__underlay {
+  display: none;
+}
+
+/* Small, icon and text buttons that ask for primary stay quiet: neutral ink on the tonal tint, with the usual border. */
+.v-btn.v-btn--variant-tonal.text-primary:is(.v-btn--size-small, .v-btn--size-x-small):not(.v-btn--icon) {
+  color: rgb(var(--v-theme-on-surface));
 }
 
 /* Colors Vuetify components ask for by name through their `color="..."` prop. */

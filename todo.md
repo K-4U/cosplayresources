@@ -23,11 +23,17 @@
   Also decide how unpublished content becomes PRIVATE ON THE API, not just hidden in the app (decision 2026-11-29): today every `Tip` and `NewsItem` row has `publicApiKey` read, so a draft is fetchable by anyone calling AppSync directly; Amplify auth rules cannot filter on `published`, so this needs a storage change (draft model/field or custom resolver). Placeholders: `it.todo` in `tests/unit/schema-auth.test.ts`; ledger row in `tests/e2e/KNOWN_ISSUES.md`. The app-level 404 for unpublished tips/news ships earlier, in the known-issues fix branch.
 - Add-tip wizard leave warning (same brainstorm, "Addition"): approve NL/EN wording first
 - Vuetify Sass variables pass (`brainstorms/vuetify-sass-variables-plan.md`): own branch `chore/vuetify-sass-theme`
-- Merge the V1.2 decisions into DESIGN.md (`brainstorms/2026-11-26-design-md-stitch-vs-local.md`):
-  - Then fix code: `v-card` elevation/radius, white card surface, `.tactile-card`
-  - Check `.github/copilot-instructions.md` mirror
 - SES: request production access (still sandbox); later: bounce/complaint handling, email localisation
 - Later: evaluate Reka UI after the Sass pass
+
+### Privacy and cookies:
+
+- Cookie banner: find out whether we need one, and what it has to cover. Start with an inventory of what the app loads and stores:
+  - Third-party requests from the browser: Iconify API (icons), unpkg (markdown editor scripts), Cloudflare Turnstile (sign-up), Sentry (production on `main` only), Google/Discord (only when someone picks that sign-in). Fonts now come from our own host (done).
+  - Social links on profiles: check they are plain outbound links with no embeds or widgets (a plain link does not set cookies by itself).
+  - What we store in the browser: sign-in tokens and preferences (likely "strictly necessary"). Re-check if we add view counts or analytics (see "Technical" below).
+  - Decide: a banner, or remove the calls so none is needed (bundle the icons, host the editor scripts ourselves).
+  - The emails still load Google Fonts (`amplify/shared/email-builder.ts`): switch to fonts that need no request.
 
 ### Admin:
   - Dashboard with some nice metrics about the side

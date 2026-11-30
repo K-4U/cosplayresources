@@ -28,6 +28,17 @@ check:
     just check-frontend
     just check-amplify
 
+# Check that package-lock.json is in sync with package.json (same as CI's `npm ci`)
+check-lockfile:
+    node scripts/check-lockfile.mjs
+
+# Repair package-lock.json: start from origin/main's lockfile, re-resolve package.json, verify with `npm ci --dry-run`
+fix-lockfile:
+    git fetch origin main --quiet
+    git show origin/main:package-lock.json > package-lock.json
+    npm install --package-lock-only --ignore-scripts
+    node scripts/check-lockfile.mjs
+
 # Run Playwright mock suite in interactive UI mode
 test-e2e-mock-ui:
     npx playwright test -c playwright.config.ts --ui

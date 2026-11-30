@@ -4,6 +4,7 @@ import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
+import PageTitle from '@/components/layout/PageTitle.vue'
 import {useData} from '@/composables/useData'
 import {useResourceList} from '@/composables/useResourceList'
 import {captureHandledError} from '@/plugins/sentry'
@@ -96,7 +97,7 @@ onMounted(() => {
     <AppBreadcrumbs :items="breadcrumbs"/>
 
     <div class="flex items-center mb-6 flex-wrap gap-3">
-      <h1 class="text-4xl font-heading font-black">{{ t('news.title') }}</h1>
+      <PageTitle :title="t('news.title')"/>
       <v-spacer/>
       <BottomSheetSelect
           v-model="sortBy"

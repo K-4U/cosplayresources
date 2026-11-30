@@ -35,7 +35,7 @@ const dateInfo = computed(() => wasEdited(props.tip.createdAt, props.tip.updated
 
 <template>
   <v-card
-    :class="['overflow-hidden transition-transform duration-150 hover:translate-x-1', draft ? 'opacity-80 hover:opacity-100 border-dashed! border-warning/50!' : '', isFavourite ? 'border-error/35!' : '']"
+    :class="['overflow-hidden transition-transform duration-150 hover:translate-x-1', draft ? 'bg-[color-mix(in_srgb,rgb(var(--v-theme-warning))_6%,rgb(var(--v-theme-card)))]! border-dashed! border-warning/55!' : '', isFavourite ? 'border-error/35!' : '']"
     :to="`/tips/${tip.id}`"
     variant="flat"
   >

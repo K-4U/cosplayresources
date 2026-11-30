@@ -136,10 +136,6 @@ const scrollNoticeText = computed(() => displayedTips.value.length > 0
     ? t('tips.scrollUpToShowResults', {count: displayedTips.value.length})
     : t('tips.scrollUpNoResults'))
 const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('tips.filterMobileActive', {count: activeFilterCount.value}) : null)
-const tipsTitleParts = computed(() => {
-  const [title, titleAccent] = t('tips.title').split(' & ')
-  return {title, titleAccent}
-})
 
 /** Search is matched in the browser (DynamoDB `contains` is case-sensitive), so it needs every tip loaded. */
 function searchedTips() {
@@ -287,8 +283,7 @@ onMounted(() => {
         :search-placeholder="t('tips.searchPlaceholder')"
         :search-query="search"
         :subtitle="t('tips.subtitle')"
-        :title="tipsTitleParts.title"
-        :title-accent="tipsTitleParts.titleAccent"
+        :title="t('tips.title')"
         :view-mode="settings.viewMode"
         @clear-all="clearAll"
         @update:search-query="search = $event"
