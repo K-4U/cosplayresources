@@ -1,6 +1,6 @@
 # Known issues found by the tests
 
-> Fix plan and decisions (2026-11-29): `brainstorms/2026-11-29-known-issues-fix-plan.md`. Decided so far: UserSettings -> owner + Admin only; `listGroupMembers` stays public (badges, intended); `checkAvailability` stays (accepted risk); moderators get NO edit/delete on other people's profiles; unpublished tips/news -> app-level 404 (API-level privacy deferred to the tip draft rewrite); non-owner edit pages -> 403; breached password -> warn + "use anyway"; avatar skip -> finishes with the default avatar; a11y: heart, menus, chips, news cards.
+> Fix plan and decisions (2026-11-29): `brainstorms/2026-11-29-known-issues-fix-plan.md`. Decided so far: UserSettings -> owner only (done: replaced by the owner-only `ModuleSettings` model, 2026-11-30); `listGroupMembers` stays public (badges, intended); `checkAvailability` stays (accepted risk); moderators get NO edit/delete on other people's profiles; unpublished tips/news -> app-level 404 (API-level privacy deferred to the tip draft rewrite); non-owner edit pages -> 403; breached password -> warn + "use anyway"; avatar skip -> finishes with the default avatar; a11y: heart, menus, chips, news cards.
 
 A test that encodes the INTENDED behaviour but is parked (`test.fixme` in Playwright, `it.fails` in Vitest) because the
 app does not do that yet. Remove the marker when the app is fixed (`it.fails` turns red by itself when that happens).
@@ -38,7 +38,6 @@ app does not do that yet. Remove the marker when the app is fixed (`it.fails` tu
 
 | Where | Observation |
 |-------|-------------|
-| `UserSettings` | `publicApiKey` read: anyone holding the API key can read every user's settings (theme, language, layout). Probably should be owner-only. |
 | `listGroupMembers` query | `publicApiKey`: anyone can list the members of a Cognito group. |
 | `checkAvailability` query | `publicApiKey` by design (sign-up), but it lets anyone test whether a username or email exists. |
 

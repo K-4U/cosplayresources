@@ -2,9 +2,12 @@ import type {AppModule} from '../types'
 import StoresDashboardCard from './components/StoresDashboardCard.vue'
 import StoresGuestCard from './components/StoresGuestCard.vue'
 import StoresProfileSection from './components/StoresProfileSection.vue'
+import StoresLayoutSettings from './components/settings/StoresLayoutSettings.vue'
+import StoresSortSettings from './components/settings/StoresSortSettings.vue'
+import {STORES_MODULE_KEY} from './settings'
 
 export const StoreModule = {
-  key: 'Store',
+  key: STORES_MODULE_KEY,
   slug: 'stores',
     i18nKey: 'common.stores',
     icon: 'mdi:store',
@@ -18,4 +21,8 @@ export const StoreModule = {
     frontPageComponent: StoresDashboardCard,
     guestFrontPageComponent: StoresGuestCard,
     profileComponent: StoresProfileSection,
+    settingsComponents: [
+        {component: StoresLayoutSettings},
+        {component: StoresSortSettings},
+    ],
 } satisfies AppModule

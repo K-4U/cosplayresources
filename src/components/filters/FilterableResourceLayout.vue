@@ -7,7 +7,7 @@ import ScrollUpNotice from '@/components/filters/ScrollUpNotice.vue'
 import ViewModeToggle from '@/components/ui/ViewModeToggle.vue'
 import type {ActiveFilterChip, FilterFacetConfig} from '@/composables/filterFacets'
 import {useFilterDrawerDisclosure} from '@/composables/useFilterDrawerDisclosure'
-import type {ViewMode} from '@/stores/settings'
+import type {ViewMode} from '@/types/viewMode'
 
 type LoadMoreStatus = 'ok' | 'empty' | 'error'
 type LoadMoreHandler = (options: { done: (status: LoadMoreStatus) => void }) => Promise<void>
