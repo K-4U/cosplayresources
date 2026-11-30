@@ -1018,12 +1018,7 @@ test.describe('news detail', () => {
 
 // ─────────────────────────────────────────────────────────────── Navigation
 
-// The signed-in persona of each layout: the layout a member gets comes from their stored preferences once they are
-// signed in (`user` = top navigation, `user2` = rail), so each layout is checked with the member who really has it.
-const NAV_CASES = [
-  {navLayout: 'rail' as const, who: ['guest', 'user2'] as const},
-  {navLayout: 'topnav' as const, who: ['guest', 'user'] as const},
-]
+const NAV_PERSONAS = ['guest', 'user'] as const
 
 const NAV_ITEMS = [
   {name: 'Stores', url: '/stores', heading: 'Stores'},
@@ -1031,44 +1026,40 @@ const NAV_ITEMS = [
   {name: 'News', url: '/news', heading: 'News'},
 ]
 
-for (const {navLayout, who} of NAV_CASES) {
-  test.describe(`main navigation, ${navLayout} layout`, () => {
-    test.use({navLayout})
+test.describe('main navigation', () => {
+  for (const persona of NAV_PERSONAS) {
+    const nav = (page: Page) => page.getByRole('navigation', {name: 'Navigation'})
 
-    for (const persona of who) {
-      const nav = (page: Page) => page.getByRole('navigation', {name: 'Navigation'})
+    test(`${persona}: Home, Stores, Tips and News are all in the navigation`, async ({page}) => {
+      await openAs(page, persona, '/')
 
-      test(`${persona}: Home, Stores, Tips and News are all in the navigation`, async ({page}) => {
+      await expect(nav(page)).toBeVisible()
+      for (const name of ['Home', 'Stores', 'Tips & Tricks', 'News']) {
+        await expect(nav(page).getByRole('link', {name, exact: true})).toBeVisible()
+      }
+      await expect(page.locator('.kraft-topnav')).toBeVisible()
+    })
+
+    for (const item of NAV_ITEMS) {
+      test(`${persona}: "${item.name}" leads to ${item.url}`, async ({page}) => {
         await openAs(page, persona, '/')
 
-        await expect(nav(page)).toBeVisible()
-        for (const name of ['Home', 'Stores', 'Tips & Tricks', 'News']) {
-          await expect(nav(page).getByRole('link', {name, exact: true})).toBeVisible()
-        }
-        await expect(page.locator(navLayout === 'rail' ? '.v-navigation-drawer' : '.kraft-topnav')).toBeVisible()
-      })
+        await nav(page).getByRole('link', {name: item.name, exact: true}).click()
 
-      for (const item of NAV_ITEMS) {
-        test(`${persona}: "${item.name}" leads to ${item.url}`, async ({page}) => {
-          await openAs(page, persona, '/')
-
-          await nav(page).getByRole('link', {name: item.name, exact: true}).click()
-
-          await expect(page).toHaveURL(item.url)
-          await expect(page.getByRole('heading', {level: 1, name: item.heading})).toBeVisible()
-          await expect(nav(page).getByRole('link', {name: item.name, exact: true})).toHaveAttribute('aria-current', 'page')
-        })
-      }
-
-      test(`${persona}: "Home" leads back to the home page`, async ({page}) => {
-        await openAs(page, persona, '/tips')
-        await expect(page.getByRole('heading', {level: 1, name: 'Tips & Tricks'})).toBeVisible()
-
-        await nav(page).getByRole('link', {name: 'Home', exact: true}).click()
-
-        await expect(page).toHaveURL('/')
-        await expect(page.getByRole('heading', {level: 1, name: persona === 'guest' ? /Elevate Your/ : 'Welcome back!'})).toBeVisible()
+        await expect(page).toHaveURL(item.url)
+        await expect(page.getByRole('heading', {level: 1, name: item.heading})).toBeVisible()
+        await expect(nav(page).getByRole('link', {name: item.name, exact: true})).toHaveAttribute('aria-current', 'page')
       })
     }
-  })
-}
+
+    test(`${persona}: "Home" leads back to the home page`, async ({page}) => {
+      await openAs(page, persona, '/tips')
+      await expect(page.getByRole('heading', {level: 1, name: 'Tips & Tricks'})).toBeVisible()
+
+      await nav(page).getByRole('link', {name: 'Home', exact: true}).click()
+
+      await expect(page).toHaveURL('/')
+      await expect(page.getByRole('heading', {level: 1, name: persona === 'guest' ? /Elevate Your/ : 'Welcome back!'})).toBeVisible()
+    })
+  }
+})

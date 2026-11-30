@@ -202,10 +202,10 @@ const createInitialState = (): MockRuntimeState => {
           },
         ],
         ModuleSettings: [
-          {userId: moderatorUserId, moduleKey: 'User', values: JSON.stringify({language: 'en', navLayout: 'rail', hasSeenPreferencesHint: true}), owner: moderatorUserId, createdAt: now(), updatedAt: now()},
-          {userId: adminUserId, moduleKey: 'User', values: JSON.stringify({language: 'en', navLayout: 'rail', hasSeenPreferencesHint: true}), owner: adminUserId, createdAt: now(), updatedAt: now()},
-          {userId: editorUserId, moduleKey: 'User', values: JSON.stringify({language: 'en', navLayout: 'topnav', hasSeenPreferencesHint: true}), owner: editorUserId, createdAt: now(), updatedAt: now()},
-          {userId: otherUserId, moduleKey: 'User', values: JSON.stringify({language: 'en', navLayout: 'rail', hasSeenPreferencesHint: true}), owner: otherUserId, createdAt: now(), updatedAt: now()},
+          {userId: moderatorUserId, moduleKey: 'User', values: JSON.stringify({language: 'en',  hasSeenPreferencesHint: true}), owner: moderatorUserId, createdAt: now(), updatedAt: now()},
+          {userId: adminUserId, moduleKey: 'User', values: JSON.stringify({language: 'en',  hasSeenPreferencesHint: true}), owner: adminUserId, createdAt: now(), updatedAt: now()},
+          {userId: editorUserId, moduleKey: 'User', values: JSON.stringify({language: 'en',  hasSeenPreferencesHint: true}), owner: editorUserId, createdAt: now(), updatedAt: now()},
+          {userId: otherUserId, moduleKey: 'User', values: JSON.stringify({language: 'en',  hasSeenPreferencesHint: true}), owner: otherUserId, createdAt: now(), updatedAt: now()},
         ],
         StoreTagCategory: [
           {id: 'stc-fabrics', name: 'Fabrics', slug: 'fabrics', sortOrder: 1, createdAt: now(), updatedAt: now()},

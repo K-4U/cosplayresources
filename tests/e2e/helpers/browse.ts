@@ -266,8 +266,6 @@ export async function seedBrowseData(page: Page, overrides: Record<string, Recor
 
 /**
  * Opens `path` as `persona`. A persona switch needs the mock to be loaded first, hence the visit to `/` before it.
- * (The `user` persona has a topnav preference stored in the mock cloud, every other one has `rail`; the cloud value
- * wins over the local setting once somebody is signed in.)
  */
 export async function openAs(page: Page, persona: Persona, path: string) {
   if (persona !== 'guest') {

@@ -20,12 +20,11 @@ import {useSettings} from '@/composables/useSettings';
 import {useModuleSettingsStore} from '@/stores/moduleSettings';
 import {
     DEFAULT_APP_LANGUAGE,
-    DEFAULT_NAV_LAYOUT,
     FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY,
     USERS_MODULE_KEY,
     USERS_SETTINGS,
 } from '@/modules/users/settings';
-import type {AppLanguage, NavLayout} from '@/modules/users/settings';
+import type {AppLanguage} from '@/modules/users/settings';
 import {useToastStore} from '@/stores/toast';
 import {usePendingVerificationStore} from '@/stores/pendingVerification';
 import {
@@ -115,7 +114,6 @@ export function useSignupFlow() {
     const turnstileToken = ref('');
 
     const language = ref<AppLanguage>(getDefaultSignupLanguage());
-    const navLayout = ref<NavLayout>(DEFAULT_NAV_LAYOUT);
 
     const customAvatarFile = ref<File | null>(null);
     const defaultAvatarPreview = computed(() => {
@@ -366,7 +364,6 @@ export function useSignupFlow() {
             });
 
             settings.language = language.value;
-            settings.navLayout = navLayout.value;
             settings.hasSeenPreferencesHint = false;
             await moduleSettings.flush(userId);
 
@@ -417,7 +414,6 @@ export function useSignupFlow() {
         nickname,
         pronouns,
         language,
-        navLayout,
         customAvatarFile,
         defaultAvatarPreview,
         resendCooldown,

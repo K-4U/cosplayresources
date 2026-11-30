@@ -81,7 +81,9 @@ const emit = defineEmits<{
 }>()
 
 const slots = useSlots()
-// Below `lg` (so on tablets too) the filter panel is toggled open and closed; from `lg` it is a docked sidebar.
+// Below `lg` (1145px, so on tablets too) the filter panel is toggled open and closed; from `lg` it is a docked sidebar.
+// The page container is 1000px wide from `lg` (the shared width, see `v-container`), so the item grid has 3 columns
+// beside the sidebar and 4 from `xl`.
 const {mdAndUp, lgAndUp} = useDisplay()
 const {isOpen: mobileFilterOpen, toggle: toggleMobileFilter, close: closeMobileFilter} = useFilterDrawerDisclosure()
 const filterPanelId = useId()
@@ -125,7 +127,7 @@ async function closeFilterPanel() {
       ref="filterToggle"
       :aria-controls="filterPanelId"
       :aria-expanded="mobileFilterOpen"
-      class="lg:hidden mb-4"
+      class="min-[1145px]:hidden mb-4"
       prepend-icon="mdi:filter-variant"
       @click="toggleMobileFilter"
   >
@@ -133,7 +135,7 @@ async function closeFilterPanel() {
     <span v-if="filterMobileActiveLabel">&nbsp;({{ filterMobileActiveLabel }})</span>
   </v-btn>
 
-  <div class="grid grid-cols-[1fr] lg:grid-cols-[18rem_minmax(0,1fr)] gap-8 items-start">
+  <div class="grid grid-cols-[1fr] min-[1145px]:grid-cols-[18rem_minmax(0,1fr)] gap-8 items-start">
     <aside
         v-show="mobileFilterOpen || lgAndUp"
         :id="filterPanelId"
@@ -239,7 +241,7 @@ async function closeFilterPanel() {
       -->
       <template v-else-if="loading">
         <v-row v-if="effectiveViewMode === 'grid'" class="mt-0">
-          <v-col v-for="index in 4" :key="`grid-skeleton-${index}`" cols="12" lg="3" md="4" sm="6">
+          <v-col v-for="index in 4" :key="`grid-skeleton-${index}`" cols="12" lg="4" md="4" sm="6" xl="3">
             <v-skeleton-loader type="card"/>
           </v-col>
         </v-row>
@@ -270,7 +272,7 @@ async function closeFilterPanel() {
 
         <template #loading>
           <v-row v-if="effectiveViewMode === 'grid'" class="mt-0">
-            <v-col v-for="index in 4" :key="`grid-skeleton-${index}`" cols="12" lg="3" md="4" sm="6">
+            <v-col v-for="index in 4" :key="`grid-skeleton-${index}`" cols="12" lg="4" md="4" sm="6" xl="3">
               <v-skeleton-loader type="card"/>
             </v-col>
           </v-row>

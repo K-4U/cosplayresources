@@ -52,7 +52,7 @@ test.describe('mock-mode news, profile, preferences, and access flows', () => {
 
     await expect(page).toHaveURL('/preferences')
     await expect(page.locator('h1').filter({hasText: 'Preferences'})).toBeVisible()
-    await expect(page.getByText('Navigation Layout')).toBeVisible()
+    await expect(page.getByText('Default Page')).toBeVisible()
   })
 
   test('loads preferences password page for signed user', async ({page}) => {

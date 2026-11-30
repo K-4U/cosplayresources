@@ -66,9 +66,6 @@ async function reloadKeepingStorage(page: Page) {
   await page.reload()
 }
 
-/** Rail layout shows the "Collapse navigation" button, the top-nav layout does not. */
-const railToggle = (page: Page) => page.getByRole('button', {name: /(Collapse|Expand) navigation/})
-
 const darkSwitch = (page: Page) => page.getByRole('switch', {name: 'Dark Mode'})
 
 const TIP = {
@@ -130,7 +127,7 @@ test.describe('preferences page: who may open it', () => {
       }
       // The General card holds the app-wide settings.
       const general = card(page, 'General')
-      for (const group of ['Appearance', 'Language', 'Default Page', 'Navigation Layout']) {
+      for (const group of ['Appearance', 'Language', 'Default Page']) {
         await expect(general.getByRole('heading', {level: 3, name: group})).toBeVisible()
       }
       // The group heading names the select; the select must not repeat it as a second visible label.
@@ -187,41 +184,6 @@ test.describe('preferences page: appearance', () => {
     await expect(card(page, 'General').getByRole('radio', {name: 'Dark'})).toHaveAttribute('aria-checked', 'true')
     await expect.poll(() => savedRow(page, 'User')).toMatchObject({themeMode: 'dark'})
   })
-})
-
-test.describe('preferences page: navigation layout', () => {
-  // The mock backend stores `rail` for maker2 and `topnav` for cosplayer; the stored value wins over the local one.
-  const switches: Array<{persona: Persona; from: 'rail' | 'topnav'; to: 'rail' | 'topnav'; option: RegExp}> = [
-    {persona: 'user2', from: 'rail', to: 'topnav', option: /^Top bar/},
-    {persona: 'user', from: 'topnav', to: 'rail', option: /^Side rail/},
-  ]
-
-  /** The shell shows exactly one of the two layouts. */
-  async function expectLayout(page: Page, layout: 'rail' | 'topnav') {
-    if (layout === 'rail') await expect(railToggle(page)).toBeVisible()
-    else await expect(railToggle(page)).toHaveCount(0)
-    await expect(page.getByRole('banner')).toHaveCount(layout === 'rail' ? 0 : 1)
-  }
-
-  for (const {persona, from, to, option} of switches) {
-    test(`${persona} switches from ${from} to ${to} navigation, and it survives a reload`, async ({page}) => {
-      await openPreferencesAs(page, persona)
-      await expectLayout(page, from)
-
-      await card(page, 'General').getByRole('radio', {name: option}).click()
-
-      await expect(card(page, 'General').getByRole('radio', {name: option})).toHaveAttribute('aria-checked', 'true')
-      await expectLayout(page, to)
-      await expect(page.getByText('Preferences saved')).toBeVisible()
-      await expect.poll(() => savedRow(page, 'User')).toMatchObject({navLayout: to})
-
-      await reloadKeepingStorage(page)
-
-      await expect(page.getByRole('heading', {level: 1, name: 'Preferences'})).toBeVisible()
-      await expect(card(page, 'General').getByRole('radio', {name: option})).toHaveAttribute('aria-checked', 'true')
-      await expectLayout(page, to)
-    })
-  }
 })
 
 test.describe('preferences page: tips view preferences', () => {

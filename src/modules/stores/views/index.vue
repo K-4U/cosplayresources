@@ -231,7 +231,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <v-container fluid>
+  <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
     <FilterableResourceLayout

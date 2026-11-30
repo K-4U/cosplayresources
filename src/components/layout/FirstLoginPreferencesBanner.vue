@@ -53,9 +53,9 @@ watch([() => user.value?.userId, () => settings.hasSeenPreferencesHint], ([userI
 </script>
 
 <template>
-  <v-container v-if="visible" class="pt-6 pb-0" fluid>
+  <v-container v-if="visible" class="pt-6 pb-0">
     <v-row justify="center">
-      <v-col class="max-w-[1400px]" cols="12">
+      <v-col cols="12">
         <section
             :aria-label="t('common.preferencesBanner.ariaLabel')"
             aria-atomic="true"

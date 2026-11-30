@@ -7,7 +7,7 @@ export const fetchUrlMetadata = defineModule({
         name: 'fetch-url-metadata',
         timeoutSeconds: 15,
         memoryMB: 256,
-        runtime: 20,
+        runtime: 22,
         resourceGroupName: 'data',
     }),
 });

@@ -765,6 +765,9 @@ test.describe('delete a store', () => {
     await dialog.getByRole('button', {name: 'Cancel'}).click()
 
     await expect(dialog).toHaveCount(0)
+    // The "..." menu stays open behind the dialog (it holds it). Close it, or it can cover the navigation links.
+    await page.keyboard.press('Escape')
+    await expect(storeMenuButton(page)).toBeVisible()
     await expect(page).toHaveURL(`/stores/${OWN_STORE.id}`)
     expect(await mockStoreNames(page)).toContain(OWN_STORE.name)
     await goToStoresList(page)

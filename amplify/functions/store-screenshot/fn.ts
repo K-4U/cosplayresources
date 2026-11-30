@@ -4,6 +4,6 @@ export const storeScreenshotFn = defineFunction({
     name: 'store-screenshot',
     timeoutSeconds: 120,
     memoryMB: 1024,
-    runtime: 20,
+    runtime: 22,
     resourceGroupName: 'data',
 });

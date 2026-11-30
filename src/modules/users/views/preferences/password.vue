@@ -61,11 +61,11 @@ const stopLoadingWatch = watch(authLoading, isLoading => {
 </script>
 
 <template>
-  <v-container fluid>
+  <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
     <v-row justify="center">
-      <v-col cols="12" style="max-width: 960px">
+      <v-col cols="12">
         <h1
             ref="pageHeading"
             class="text-[28px] leading-9 font-heading font-black mb-6"
