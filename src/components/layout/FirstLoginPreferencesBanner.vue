@@ -3,12 +3,13 @@ import {ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import {useAuth} from '@/modules/users/composables/useAuth'
-import {FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY, useSettingsStore} from '@/stores/settings'
+import {useSettings} from '@/composables/useSettings'
+import {FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY, USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users/settings'
 
 const {t} = useI18n()
 const router = useRouter()
 const {user} = useAuth()
-const settings = useSettingsStore()
+const settings = useSettings(USERS_MODULE_KEY, USERS_SETTINGS)
 
 const hasPendingFirstLoginBanner = ref(
   typeof window !== 'undefined'

@@ -2,9 +2,13 @@ import type {AppModule} from '../types'
 import TipsDashboardCard from './components/TipsDashboardCard.vue'
 import TipsGuestCard from './components/TipsGuestCard.vue'
 import TipsProfileSection from './components/TipsProfileSection.vue'
+import TipsLayoutSettings from './components/settings/TipsLayoutSettings.vue'
+import TipsSortSettings from './components/settings/TipsSortSettings.vue'
+import TipWizardSettings from './components/settings/TipWizardSettings.vue'
+import {TIPS_MODULE_KEY} from './settings'
 
 export const TipModule = {
-  key: 'Tip',
+  key: TIPS_MODULE_KEY,
   slug: 'tips',
   i18nKey: 'common.tips',
   icon: 'mdi:lightbulb-on',
@@ -18,4 +22,9 @@ export const TipModule = {
   frontPageComponent: TipsDashboardCard,
   guestFrontPageComponent: TipsGuestCard,
   profileComponent: TipsProfileSection,
+  settingsComponents: [
+    {component: TipsLayoutSettings},
+    {component: TipsSortSettings},
+    {component: TipWizardSettings, ability: {action: 'create'}},
+  ],
 } satisfies AppModule

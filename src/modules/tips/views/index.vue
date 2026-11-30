@@ -9,7 +9,9 @@ import FilterableResourceLayout from '@/components/filters/FilterableResourceLay
 import {combineFacetChips, facetConfigsToDefinitions, type ActiveFilterChip} from '@/composables/filterFacets'
 import {useData} from '@/composables/useData'
 import {useFilterUrlSync} from '@/composables/useFilterUrlSync'
-import {useSettingsStore, type TipsSortKey, type ViewMode} from '@/stores/settings'
+import {useSettings} from '@/composables/useSettings'
+import {TIPS_MODULE_KEY, TIPS_SETTINGS, type TipsSortKey} from '@/modules/tips/settings'
+import type {ViewMode} from '@/types/viewMode'
 import TipGridItem from '@/modules/tips/components/TipGridItem.vue'
 import TipListItem from '@/modules/tips/components/TipListItem.vue'
 import {useTipFilters} from '@/modules/tips/composables/useTipFilters'
@@ -40,14 +42,14 @@ const {t} = useI18n()
 const client = useData()
 const {user} = useAuth()
 const {smAndUp} = useDisplay()
-const settings = useSettingsStore()
+const settings = useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)
 
 const favouriteIds = ref<Set<string>>(new Set())
 const voteCounts = ref<Record<string, number>>({})
 const commentCounts = ref<Record<string, number>>({})
 const sortBy = computed({
-  get: () => settings.tipsSortBy,
-  set: (value: SortKey) => { settings.tipsSortBy = value },
+  get: () => settings.sortBy,
+  set: (value: SortKey) => { settings.sortBy = value },
 })
 
 const breadcrumbs = [
@@ -232,7 +234,7 @@ function asTip(item: unknown): Tip {
 }
 
 function updateViewMode(mode: ViewMode) {
-  settings.tipsViewMode = mode
+  settings.viewMode = mode
 }
 
 watch(() => user.value?.userId, () => void loadFavouriteIds())
@@ -287,7 +289,7 @@ onMounted(() => {
         :subtitle="t('tips.subtitle')"
         :title="tipsTitleParts.title"
         :title-accent="tipsTitleParts.titleAccent"
-        :view-mode="settings.tipsViewMode"
+        :view-mode="settings.viewMode"
         @clear-all="clearAll"
         @update:search-query="search = $event"
         @update:view-mode="updateViewMode"

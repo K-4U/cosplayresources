@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
-import type {AppLanguage} from '../../stores/settings'
+import type {AppLanguage} from '@/modules/users/settings'
 import BottomSheetSelect from './BottomSheetSelect.vue'
 
 withDefaults(defineProps<{
@@ -34,7 +34,6 @@ const items = computed(() => [
       item-title="title"
       item-value="value"
       prepend-inner-icon="mdi:translate"
-      rounded="xl"
       variant="outlined"
       @update:model-value="emit('update:modelValue', ($event ?? 'en') as AppLanguage)"
   />

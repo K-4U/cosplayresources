@@ -1,0 +1,33 @@
+<script lang="ts" setup>
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import SettingsGroup from '@/components/settings/SettingsGroup.vue'
+import SelectableOptionCard from '@/components/ui/SelectableOptionCard.vue'
+import {useSettings} from '@/composables/useSettings'
+import type {DefaultPage} from '@/modules/users/settings'
+import {USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users/settings'
+
+const {t} = useI18n()
+const settings = useSettings(USERS_MODULE_KEY, USERS_SETTINGS)
+
+const defaultPageOptions = computed<Array<{value: DefaultPage; title: string; icon: string}>>(() => [
+  {value: 'home', title: t('common.home'), icon: 'mdi:home'},
+  {value: 'stores', title: t('common.stores'), icon: 'mdi:store-outline'},
+  {value: 'tips', title: t('common.tips'), icon: 'mdi:lightbulb'},
+])
+</script>
+
+<template>
+  <SettingsGroup :hint="t('preferences.defaultPageHint')" :title="t('preferences.defaultPage')">
+    <v-row :aria-label="t('preferences.defaultPage')" role="radiogroup">
+      <v-col v-for="opt in defaultPageOptions" :key="opt.value" cols="12" sm="4">
+        <SelectableOptionCard
+            :icon="opt.icon"
+            :selected="settings.defaultPage === opt.value"
+            :title="opt.title"
+            @select="settings.defaultPage = opt.value"
+        />
+      </v-col>
+    </v-row>
+  </SettingsGroup>
+</template>

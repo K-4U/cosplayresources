@@ -16,13 +16,16 @@ import {uploadData} from 'aws-amplify/storage';
 import {useI18n} from 'vue-i18n';
 import {useRouter} from 'vue-router';
 import {useData} from '@/composables/useData';
+import {useSettings} from '@/composables/useSettings';
+import {useModuleSettingsStore} from '@/stores/moduleSettings';
 import {
     DEFAULT_APP_LANGUAGE,
     DEFAULT_NAV_LAYOUT,
     FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY,
-    useSettingsStore,
-} from '@/stores/settings';
-import type {AppLanguage, NavLayout} from '@/stores/settings';
+    USERS_MODULE_KEY,
+    USERS_SETTINGS,
+} from '@/modules/users/settings';
+import type {AppLanguage, NavLayout} from '@/modules/users/settings';
 import {useToastStore} from '@/stores/toast';
 import {usePendingVerificationStore} from '@/stores/pendingVerification';
 import {
@@ -72,7 +75,8 @@ export function useSignupFlow() {
     const {t} = useI18n();
     const toast = useToastStore();
     const client = useData();
-    const settings = useSettingsStore();
+    const settings = useSettings(USERS_MODULE_KEY, USERS_SETTINGS);
+    const moduleSettings = useModuleSettingsStore();
     const router = useRouter();
     const pendingVerification = usePendingVerificationStore();
 
@@ -361,26 +365,10 @@ export function useSignupFlow() {
                 profilePic: profilePicPath,
             });
 
-            const {data: existingSettings} = await authClient.models.UserSettings.get({userId}, {authMode: 'userPool'});
-            if (existingSettings) {
-                await authClient.models.UserSettings.update({
-                    userId,
-                    language: language.value,
-                    navLayout: navLayout.value,
-                    hasSeenPreferencesHint: false,
-                }, {authMode: 'userPool'});
-            } else {
-                await authClient.models.UserSettings.create({
-                    userId,
-                    language: language.value,
-                    navLayout: navLayout.value,
-                    hasSeenPreferencesHint: false,
-                }, {authMode: 'userPool'});
-            }
-
             settings.language = language.value;
             settings.navLayout = navLayout.value;
             settings.hasSeenPreferencesHint = false;
+            await moduleSettings.flush(userId);
 
             sessionStorage.setItem(FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY, '1');
 

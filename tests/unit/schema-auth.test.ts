@@ -26,8 +26,8 @@ const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, stri
     guest: ['read'], user: ['create', 'read'], owner: FULL, moderator: FULL, admin: FULL,
     known: {moderator: 'Moderator has no rule on Profile, but the intended policy lets moderators edit and delete any profile'},
   },
-  // REVIEW: public read of every user's settings looks unintended (theme, language, layout...).
-  UserSettings: {guest: ['read'], user: ['create', 'read'], owner: FULL, moderator: ['create', 'read'], admin: FULL},
+  // Per-module user preferences: private to the owner, no Admin rule (an Admin-group list() would return everyone's rows).
+  ModuleSettings: {guest: SEALED, user: ['create'], owner: FULL, moderator: ['create'], admin: ['create']},
   StoreTag: {guest: ['read'], user: ['create', 'read'], owner: ['create', 'read'], moderator: ['create', 'read'], admin: FULL},
   TipTag: {guest: ['read'], user: ['create', 'read'], owner: ['create', 'read'], moderator: ['create', 'read'], admin: FULL},
   StoreTagCategory: {guest: ['read'], user: ['read'], owner: ['read'], moderator: ['read'], admin: FULL},
