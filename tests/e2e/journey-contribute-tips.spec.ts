@@ -70,6 +70,20 @@ async function completeWizard(page: Page) {
 
 // --- add: editor ----------------------------------------------------------------------------------------------------
 
+/**
+ * Picks an option in a Vuetify select. The combobox input is clicked with `force` (it is covered by the field), which skips
+ * Playwright's wait for the page to settle: right after another select's menu closed the click can be swallowed (seen on
+ * slow WebKit CI). So the click is repeated until the menu reports `aria-expanded="true"`, and only then is the option clicked.
+ */
+async function chooseFromSelect(page: Page, label: string, option: string) {
+  const combobox = page.getByRole('combobox', {name: label})
+  await expect(async () => {
+    if ((await combobox.getAttribute('aria-expanded')) !== 'true') await combobox.click({force: true})
+    await expect(combobox).toHaveAttribute('aria-expanded', 'true', {timeout: 1500})
+  }).toPass({timeout: 10_000})
+  await page.getByRole('option', {name: option}).click()
+}
+
 /** Fills the whole editor (the "Go straight to editor" path) with NEW_TIP. */
 async function fillEditor(page: Page, overrides: Partial<typeof NEW_TIP> = {}) {
   const tip = {...NEW_TIP, ...overrides}
@@ -77,10 +91,8 @@ async function fillEditor(page: Page, overrides: Partial<typeof NEW_TIP> = {}) {
   await page.getByRole('option', {name: tip.tag}).click()
   await page.getByRole('textbox', {name: 'Content'}).fill(tip.content)
   await page.getByRole('radio', {name: tip.skill}).check({force: true})
-  await page.getByRole('combobox', {name: 'Time Required'}).click({force: true})
-  await page.getByRole('option', {name: tip.time}).click()
-  await page.getByRole('combobox', {name: 'Budget Impact'}).click({force: true})
-  await page.getByRole('option', {name: tip.budget}).click()
+  await chooseFromSelect(page, 'Time Required', tip.time)
+  await chooseFromSelect(page, 'Budget Impact', tip.budget)
   await page.getByRole('switch', {name: tip.safety}).click()
   await page.getByRole('textbox', {name: 'Search or add'}).last().fill(tip.material)
   await page.getByText(`Add “${tip.material}”`).click()
