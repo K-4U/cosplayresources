@@ -4,11 +4,9 @@ import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useAuth} from '../composables/useAuth'
 
-// Shared menu contents (Profile / Settings / Dark mode / Sign out), used by
-// both the popover `UserMenu` (mobile app-bar, top-nav layout) and the
-// rail's inline accordion variant, so the two never drift apart. Admin is
-// intentionally not included here — it already has its own top-level nav
-// entry in the rail/top-nav.
+// Shared menu contents (Profile / Settings / Sign out), rendered by `UserMenuPanel` inside the app-bar popover
+// (desktop) and the slide-in panel (mobile). Admin is intentionally not included here: it has its own top-level
+// entry in the top navigation.
 const {t} = useI18n()
 const {profile} = useAuth()
 const router = useRouter()

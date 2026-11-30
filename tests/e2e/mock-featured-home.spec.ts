@@ -56,38 +56,34 @@ async function dispatchPointer(locator: Locator, type: 'pointerenter' | 'pointer
 }
 
 test.describe('mock-mode featured showcase on the home page', () => {
-  for (const navLayout of ['rail', 'topnav'] as const) {
-    test.describe(`${navLayout} layout`, () => {
-      test.use({navLayout})
+  test.describe('top navigation', () => {
+    test('guest sees the hero with the carousel and exactly one h1', async ({page}) => {
+      await page.goto('/')
 
-      test('guest sees the hero with the carousel and exactly one h1', async ({page}) => {
-        await page.goto('/')
-
-        await expect(page.getByRole('heading', {level: 1})).toHaveCount(1)
-        await expect(page.getByRole('heading', {level: 1})).toContainText('Elevate Your')
-        await expect(page.getByRole('link', {name: 'Explore Stores'})).toBeVisible()
-        await expect(page.getByRole('link', {name: 'Get Tips'})).toBeVisible()
-        await expect(showcase(page)).toBeVisible()
-        await expect(dots(page)).toHaveCount(ACTIVE_COUNT)
-        await expect(page.getByTestId('featured-fallback')).toHaveCount(0)
-      })
-
-      test('signed-in user sees "Welcome back!" with the carousel and no marketing actions', async ({page}) => {
-        await signInAsPersona(page, 'user')
-
-        await expect(page.getByRole('heading', {level: 1})).toHaveCount(1)
-        await expect(page.getByRole('heading', {level: 1, name: 'Welcome back!'})).toBeVisible()
-        await expect(showcase(page)).toBeVisible()
-        await expect(dots(page)).toHaveCount(ACTIVE_COUNT)
-        // The module cards below have their own links; the intro itself carries no calls to action.
-        const intro = page.locator('.dashboard-intro')
-        await expect(intro.getByRole('link')).toHaveCount(await intro.getByTestId('featured-showcase').getByRole('link').count())
-        await expect(intro.getByRole('button', {name: /Explore Stores|Get Tips/})).toHaveCount(0)
-        await expect(page.getByRole('group', {name: 'Primary actions'})).toHaveCount(0)
-        await expect(page.getByText('Elevate Your')).toHaveCount(0)
-      })
+      await expect(page.getByRole('heading', {level: 1})).toHaveCount(1)
+      await expect(page.getByRole('heading', {level: 1})).toContainText('Elevate Your')
+      await expect(page.getByRole('link', {name: 'Explore Stores'})).toBeVisible()
+      await expect(page.getByRole('link', {name: 'Get Tips'})).toBeVisible()
+      await expect(showcase(page)).toBeVisible()
+      await expect(dots(page)).toHaveCount(ACTIVE_COUNT)
+      await expect(page.getByTestId('featured-fallback')).toHaveCount(0)
     })
-  }
+
+    test('signed-in user sees "Welcome back!" with the carousel and no marketing actions', async ({page}) => {
+      await signInAsPersona(page, 'user')
+
+      await expect(page.getByRole('heading', {level: 1})).toHaveCount(1)
+      await expect(page.getByRole('heading', {level: 1, name: 'Welcome back!'})).toBeVisible()
+      await expect(showcase(page)).toBeVisible()
+      await expect(dots(page)).toHaveCount(ACTIVE_COUNT)
+      // The module cards below have their own links; the intro itself carries no calls to action.
+      const intro = page.locator('.dashboard-intro')
+      await expect(intro.getByRole('link')).toHaveCount(await intro.getByTestId('featured-showcase').getByRole('link').count())
+      await expect(intro.getByRole('button', {name: /Explore Stores|Get Tips/})).toHaveCount(0)
+      await expect(page.getByRole('group', {name: 'Primary actions'})).toHaveCount(0)
+      await expect(page.getByText('Elevate Your')).toHaveCount(0)
+    })
+  })
 
   test.describe('markup and accessibility', () => {
     test('region, slide semantics and the random start slide', async ({page}) => {

@@ -24,7 +24,7 @@ export const TipModule = {
     slug: 'tips',         // URL segment & folder name
     i18nKey: 'common.tips',
     icon: 'mdi:lightbulb-on',
-    menuItem: {to: '/tips'},  // adds entry to sidebar nav
+    menuItem: {to: '/tips'},  // adds entry to the top navigation
     groupActions: {...},    // drives CASL permissions per Cognito group
     enabled: () => true,
     frontPageComponent: ...,       // dashboard card (logged-in users)
@@ -113,9 +113,8 @@ Real-time subscriptions: `client.models.X.observeQuery()` — always unsubscribe
 | Component            | Purpose                                           | Key props                                              |
 |----------------------|---------------------------------------------------|--------------------------------------------------------|
 | `UserAvatar`         | Avatar with initials fallback                     | `userId?`, `size?`                                     |
-| `UserMenu`           | Popover user dropdown (mobile app-bar / top-nav layout)          | —                                                       |
-| `RailUserMenu`       | Inline accordion variant of the user menu for the expanded desktop rail (expands in place instead of popping over the page) | — |
-| `UserMenuItems`      | Shared menu contents (Profile/Preferences/Dark mode/Sign out) used by both `UserMenu` and `RailUserMenu` so they can't drift apart | — |
+| `UserMenu`           | Popover user dropdown in the app bar (slide-in panel on mobile)  | —                                                       |
+| `UserMenuItems`      | Shared menu contents (Profile/Preferences/Sign out) rendered inside `UserMenuPanel` | — |
 | `TurnstileWidget`    | Cloudflare Turnstile CAPTCHA                      | `siteKey`                                              |
 | `ContributorCard`    | "Contributed by" card on store/tip/news detail    | `profile`                                              |
 | `ProfileInfoCard`    | Left-sidebar card on the profile page only (`components/profile/`) | `profile`                     |
@@ -142,16 +141,15 @@ toast.promise(myPromise, {loading: '...', success: 'Done', error: 'Failed'})
 toast.debug(isAdmin, promise, msgs) // only shows if first arg is true
 ```
 
-## Navigation layouts
+## Navigation
 
-`src/App.vue` renders **two structurally different navigation layouts** — a collapsible left rail and a top app
-bar — chosen via the Users module setting `navLayout` (`'rail' | 'topnav'`, configurable on the Preferences page and
-defaulted during signup onboarding). There is no floating toggle; the setting is the only way to switch.
+`src/App.vue` renders a **top app bar** on desktop and a **hamburger + overlay drawer** below Vuetify's `mobile`
+breakpoint (default `lg`, 1145px — `useDisplay().mobile`). There is no left rail and no layout preference.
 
 **Whenever you make a nav-related change** (menu items, dividers, user-menu contents, icons, spacing, a11y
-attributes, etc.), **update both layouts** — they're separate template branches in `App.vue` and it's easy to fix
-one and forget the other. Verify both with Playwright (rail closed/open, topnav, each × user-menu open/closed)
-before considering nav work done. For the shared visual language both must follow, see `design.instructions.md`.
+attributes, etc.), update both the top bar and the mobile drawer, since they list the same items from `topNavItems`.
+Check the bar still fits without wrapping at the breakpoint (1145px) before considering nav work done.
+The search field in the bar is a dev-only placeholder (`VITE_DEV_MODE`, never in the mock/e2e build).
 
 ## Module settings (per-user preferences)
 
@@ -180,7 +178,7 @@ Every per-user preference belongs to a module and lives in `ModuleSettings` (one
   ```
   A card is hidden when none of its entries pass. `ModuleSettingsEntry` / `visibleSettingsEntries` live in
   `src/modules/types.ts` and `src/modules/settingsEntries.ts`.
-- **Boot-critical values** (theme, language, nav layout, default page) are Users-module settings. The cache is read
+- **Boot-critical values** (theme, language, default page) are Users-module settings. The cache is read
   synchronously at boot; `readCachedSettings()` (`src/utils/moduleSettings.ts`) is the Pinia-free reader the router
   uses. `useUserPreferences()` (`src/modules/users/composables/`) adds `isDark`/`toggleTheme`.
 - **Lifecycle**: `App.vue` calls `useModuleSettingsStore().hydrateFromCloud(userId)` on login and `clearCloudUser()`

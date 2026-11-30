@@ -2,20 +2,10 @@ import {test, expect} from './fixtures/mock-mode'
 import {signInAsPersona} from './helpers/personas'
 
 test.describe('mock-mode navigation', () => {
-  test('shows rail layout when nav preference is rail', async ({page}) => {
+  test('shows the top navigation and no side drawer on desktop', async ({page}) => {
     await page.goto('/')
-    await expect(page.locator('.v-navigation-drawer')).toBeVisible()
-    await expect(page.locator('.kraft-topnav')).toHaveCount(0)
-  })
-
-  test.describe('topnav layout', () => {
-    test.use({navLayout: 'topnav'})
-
-    test('shows topnav and hides rail drawer', async ({page}) => {
-      await page.goto('/')
-      await expect(page.locator('.kraft-topnav')).toBeVisible()
-      await expect(page.locator('.v-navigation-drawer')).toHaveCount(0)
-    })
+    await expect(page.locator('.kraft-topnav')).toBeVisible()
+    await expect(page.locator('.v-navigation-drawer')).toHaveCount(0)
   })
 
   test('guest is redirected away from admin route', async ({page}) => {
@@ -24,8 +14,6 @@ test.describe('mock-mode navigation', () => {
   })
 
   test.describe('admin persona', () => {
-    test.use({navLayout: 'topnav'})
-
     test('can open admin route', async ({page}) => {
       await signInAsPersona(page, 'admin')
       await page.getByRole('navigation', {name: 'Navigation'}).getByRole('link', {name: 'Admin', exact: true}).click()

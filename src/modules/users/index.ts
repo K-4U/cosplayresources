@@ -3,7 +3,6 @@ import type {AppModule} from '../types'
 import AppearanceSettings from './components/settings/AppearanceSettings.vue'
 import DefaultPageSettings from './components/settings/DefaultPageSettings.vue'
 import LanguageSettings from './components/settings/LanguageSettings.vue'
-import NavLayoutSettings from './components/settings/NavLayoutSettings.vue'
 import {USERS_MODULE_KEY} from './settings'
 
 // Lazy: it pulls in useAuth, which imports the CASL ability, which imports this module list (an import cycle).
@@ -26,7 +25,6 @@ export const UsersModule = {
     {component: LanguageSettings},
     {component: AppearanceSettings},
     {component: DefaultPageSettings},
-    {component: NavLayoutSettings},
     {component: LinkedAccountsSection},
   ],
 } satisfies AppModule

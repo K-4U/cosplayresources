@@ -10,7 +10,7 @@ a11y patterns, and other non-visual frontend conventions, see `frontend.instruct
 ## What it is
 
 A craft-and-materials aesthetic — kraft paper, stitched seams, tape — nicknamed the **"kraft" theme** internally
-(see `kraft-nav`/`kraft-app-bar`/`kraft-topnav` class names in `src/App.vue`). It fully **replaced** an earlier
+(see the `kraft-topnav` class name in `src/App.vue`). It fully **replaced** an earlier
 glassmorphism/gradient-blob system. Never reintroduce blur/backdrop-filter/translucent "glass" effects, drop shadows
 on cards, or gradient blobs — the whole point of this theme is flat, tactile, paper-like surfaces with hard edges
 and dashed "stitch" seams instead.
@@ -85,13 +85,6 @@ border, not elevation.
 `.paper-grain` applies a very subtle CSS-only noise overlay (opacity 0.5 light / 0.3 dark, multiply/overlay blend)
 for large surface areas that want a tactile "paper" feel. Use sparingly — it's a background texture accent, not a
 default for every surface.
-
-## Nav layouts must look like one design system
-
-The app has two structurally different nav layouts (rail vs. top bar — see `frontend.instructions.md` for the
-architecture) that the user can switch between at any time. Whatever visual treatment you apply to one (colors,
-fonts, divider style, spacing rhythm) must be applied identically to the other — they should look like the same
-"kraft" theme, just laid out differently, never like two different designs.
 
 ## Motion
 
