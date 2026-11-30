@@ -105,6 +105,7 @@ Real-time subscriptions: `client.models.X.observeQuery()` — always unsubscribe
 | `CenteredSpinner`      | Full-height loading spinner             | `size?`, `color?`                                     |
 | `ConfirmDialog`        | Destructive-action confirmation dialog  | `message`, `loading?`, activator slot                 |
 | `AppBreadcrumbs`       | Page breadcrumb trail                   | `items`                                               |
+| `PageTitle`            | Page `h1`: serif, second word (or `& word`) in the accent colour; one or two words, or "A & B" | `title`, `tag?` |
 | `MaintenancePage`      | Full-screen maintenance overlay         | —                                                     |
 
 ### User components (`src/modules/users/components/`)

@@ -1,5 +1,6 @@
 import {createApp} from 'vue'
 import {createPinia} from 'pinia'
+import './styles/fonts.css'
 import './styles/tailwind.css'
 import './styles/md-editor.css'
 import App from './App.vue'

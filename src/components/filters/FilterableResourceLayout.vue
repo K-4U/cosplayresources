@@ -4,6 +4,7 @@ import {useDisplay} from 'vuetify'
 import FilterFacetList from '@/components/filters/FilterFacetList.vue'
 import ResourceItemsGrid from '@/components/filters/ResourceItemsGrid.vue'
 import ScrollUpNotice from '@/components/filters/ScrollUpNotice.vue'
+import PageTitle from '@/components/layout/PageTitle.vue'
 import ViewModeToggle from '@/components/ui/ViewModeToggle.vue'
 import type {ActiveFilterChip, FilterFacetConfig} from '@/composables/filterFacets'
 import {useFilterDrawerDisclosure} from '@/composables/useFilterDrawerDisclosure'
@@ -15,8 +16,8 @@ type LoadMoreHandler = (options: { done: (status: LoadMoreStatus) => void }) => 
 const props = withDefaults(defineProps<{
   items: unknown[]
   viewMode: ViewMode
+  /** One or two words, or "A & B": see PageTitle. */
   title: string
-  titleAccent?: string
   /** Muted line under the title. */
   subtitle?: string
   facets: FilterFacetConfig[]
@@ -52,7 +53,6 @@ const props = withDefaults(defineProps<{
   isFavourite?: (item: unknown) => boolean
   isDraft?: (item: unknown) => boolean
 }>(), {
-  titleAccent: undefined,
   subtitle: undefined,
   loading: false,
   loadError: false,
@@ -111,9 +111,7 @@ async function closeFilterPanel() {
 <template>
   <header class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
     <div>
-      <h1 class="m-0 text-4xl font-heading font-extrabold tracking-tight">
-        {{ title }}<template v-if="titleAccent"> &amp; <span class="text-primary">{{ titleAccent }}</span></template>
-      </h1>
+      <PageTitle :title="title"/>
       <p v-if="subtitle" class="mt-1.5 mb-0 max-w-[650px] text-sm text-medium-emphasis">{{ subtitle }}</p>
     </div>
     <div v-if="slots['header-actions']">

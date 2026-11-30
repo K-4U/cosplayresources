@@ -33,7 +33,7 @@ defineProps<{
   <div class="group relative h-full transition-transform duration-200 hover:-translate-y-1">
     <WashiTape :label="draft ? t('tips.draftChip') : undefined" :seed="tip.id"/>
     <v-card
-      :class="['flex h-full flex-col transition-shadow duration-200 group-hover:shadow-paper-lifted', draft ? 'opacity-80 hover:opacity-100 border-dashed! border-warning/50!' : '', isFavourite ? 'border-error/35!' : '']"
+      :class="['flex h-full flex-col transition-shadow duration-200 group-hover:shadow-paper-lifted', draft ? 'bg-[color-mix(in_srgb,rgb(var(--v-theme-warning))_6%,rgb(var(--v-theme-card)))]! border-dashed! border-warning/55!' : '', isFavourite ? 'border-error/35!' : '']"
       :to="`/tips/${tip.id}`"
       variant="flat"
     >

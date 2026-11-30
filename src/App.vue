@@ -61,9 +61,10 @@ const appShellClass = 'relative w-full min-h-screen overflow-x-clip after:absolu
 const railItemCollapsedClass = String.raw`px-0 grid-cols-[minmax(0,1fr)_0_0] [&_.v-list-item\_\_prepend]:w-full [&_.v-list-item\_\_prepend]:justify-center [&_.v-list-item\_\_prepend>.v-list-item\_\_spacer]:w-0!`
 
 // Top-nav links: underline indicator, dashed hairline between items.
-const topNavItemClass = 'inline-flex items-center gap-[0.4rem] px-3 no-underline font-semibold border-b-[3px] transition-[opacity,border-color] duration-150 ease-[ease] not-last:[border-inline-end:1px_dashed_color-mix(in_srgb,rgb(var(--v-theme-line-strong))_35%,transparent)]'
-const topNavItemActiveClass = 'opacity-100 border-b-current'
-const topNavItemInactiveClass = 'opacity-75 hover:opacity-100 border-b-transparent'
+const topNavItemClass = 'inline-flex items-center gap-[0.4rem] px-3 no-underline font-semibold border-b-[3px] transition-[color,border-color] duration-150 ease-[ease] not-last:[border-inline-end:1px_dashed_color-mix(in_srgb,rgb(var(--v-theme-line-strong))_35%,transparent)]'
+// Neutral text on every link; only the current page gets a terracotta underline (the admin link keeps its warning colour).
+const topNavItemActiveClass = 'border-b-primary'
+const topNavItemInactiveClass = 'border-b-transparent hover:text-primary'
 
 const appTitleParts = computed(() => {
   const [primary, ...rest] = t('common.appTitle').split(' ')
@@ -80,8 +81,8 @@ const navItems = computed(() =>
 // label (no rail-collapse/tooltip logic needed like the drawer variant).
 const topNavItems = computed(() => {
   const items = [
-    {to: '/', icon: 'mdi:home', label: t('common.home'), colorClass: 'text-primary'},
-    ...navItems.value.map(item => ({to: item.to, icon: item.icon, label: t(item.i18nKey), colorClass: 'text-primary'})),
+    {to: '/', icon: 'mdi:home', label: t('common.home'), colorClass: 'text-on-surface'},
+    ...navItems.value.map(item => ({to: item.to, icon: item.icon, label: t(item.i18nKey), colorClass: 'text-on-surface'})),
   ]
   if (canAccessAdmin.value) {
     items.push({to: '/admin', icon: 'mdi:shield-account', label: t('common.admin'), colorClass: 'text-warning'})

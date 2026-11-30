@@ -8,7 +8,7 @@ import type {Page} from '@playwright/test'
  *   - time          Date is fixed (relative dates, "x ago", mock timestamps)
  *   - motion        prefers-reduced-motion, so the featured carousel does not rotate on its own
  *   - icons         api.iconify.design is answered from the installed @iconify-json/mdi set (other sets: empty)
- *   - fonts         Google Fonts is answered with an empty stylesheet, so the system fallback fonts are used
+ *   - fonts         Fraunces and Work Sans are self-hosted (src/styles/fonts.css), so they load from the build itself
  *   - CDN assets    markdown-editor scripts (unpkg) are answered empty; profile pictures come from /public
  * Nothing here touches the real network.
  */
@@ -46,8 +46,6 @@ export async function makeRenderingDeterministic(page: Page) {
     const names = (url.searchParams.get('icons') ?? '').split(',').filter(Boolean)
     return route.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify(iconifyResponse(prefix, names))})
   })
-  await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({status: 200, contentType: 'text/css', body: ''}))
-  await page.route('https://fonts.gstatic.com/**', (route) => route.fulfill({status: 200, contentType: 'font/woff2', body: ''}))
   await page.route('https://unpkg.com/**', (route) =>
     route.fulfill({status: 200, contentType: route.request().url().endsWith('.css') ? 'text/css' : 'application/javascript', body: ''}),
   )
