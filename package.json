@@ -12,6 +12,8 @@
     "test:e2e:mock": "playwright test -c playwright.config.ts",
     "test:e2e:mock:headed": "playwright test -c playwright.config.ts --headed",
     "preinstall": "npx only-allow npm",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
+    "check:lockfile": "node scripts/check-lockfile.mjs",
     "postinstall": "node scripts/download-chromium-layer.mjs && node scripts/build-sharp-layer.mjs",
     "download-chromium": "node scripts/download-chromium-layer.mjs",
     "build-sharp-layer": "node scripts/build-sharp-layer.mjs",

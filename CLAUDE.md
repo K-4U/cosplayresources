@@ -44,6 +44,9 @@ just check         # Type-check frontend + backend
 - **Never use Amplify CLI v1** commands (`amplify push`, `amplify add`, `aws-exports.js`) — Gen 2 is code-first only
 - **Never use `npx amplify sandbox`** — the correct command is `npx ampx sandbox`
 - **Prefer `just` recipes** for repo checks/tasks when available — use `just check-amplify` for backend type-checks
+- **Never hand-regenerate `package-lock.json`** (no `rm` + `npm install`) — after changing dependencies run
+  `just fix-lockfile`; `just check-lockfile` = what CI's `npm ci` checks. A PostToolUse hook and the `.githooks/pre-commit`
+  hook enforce it
 - **Vuetify 4 layout**: use `v-container` / `v-row` / `v-col` with breakpoint props — no Vuetify 2/3 props
 - **Always unsubscribe** from `observeQuery()` subscriptions in `onBeforeUnmount`
 - **Always extract UI into components** — any block >~20 lines or used more than once must be a component
