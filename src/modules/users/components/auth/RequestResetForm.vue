@@ -53,7 +53,7 @@ defineExpose({focusEmailField})
           @update:model-value="email = String($event ?? '')"
       />
 
-      <v-btn
+      <v-btn prepend-icon="mdi:send-outline"
           :loading="loading"
           block
           color="primary"
@@ -78,7 +78,7 @@ defineExpose({focusEmailField})
         {{ state === 'error' ? errorMessage : successMessage }}
       </v-alert>
 
-      <v-btn
+      <v-btn append-icon="mdi:arrow-right"
           v-if="state === 'requested'"
           block
           class="mt-4"

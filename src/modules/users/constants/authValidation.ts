@@ -37,7 +37,13 @@ export const identityFields = (t: Translate) => ({
 
 /** A new password and its confirmation; wrap the schema containing them in `withMatchingPasswords`. */
 export const passwordFields = (t: Translate) => ({
-  password: z.string().min(PASSWORD_MIN_LENGTH, t('auth.signup.reqLength')),
+  // The same rules the account pool enforces (and Step4Password lists), so a weak password never reaches Cognito.
+  password: z.string()
+    .min(PASSWORD_MIN_LENGTH, t('auth.signup.reqLength'))
+    .regex(/[A-Z]/, t('auth.errors.passwordPolicy'))
+    .regex(/[a-z]/, t('auth.errors.passwordPolicy'))
+    .regex(/[0-9]/, t('auth.errors.passwordPolicy'))
+    .regex(/[^A-Za-z0-9]/, t('auth.errors.passwordPolicy')),
   confirmPassword: z.string(),
 })
 

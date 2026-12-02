@@ -1,4 +1,4 @@
-import {captureHandledError} from '@/plugins/sentry'
+import {captureHandledError, trackEvent} from '@/plugins/sentry'
 
 /** localStorage key of the per-module settings cache: `{[moduleKey]: values}`. */
 export const MODULE_SETTINGS_CACHE_KEY = 'cosplay-module-settings'
@@ -13,6 +13,7 @@ function browserStorage(): Storage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage
   } catch {
+    trackEvent('storage_unavailable', {context: 'moduleSettings'})
     return null
   }
 }

@@ -40,12 +40,12 @@ defineExpose({focus: () => field.value?.focus?.()})
     <v-alert v-if="unreachable" :title="t('stores.urlUnreachableTitle')" class="mt-4" type="warning" variant="tonal">
       {{ t('stores.urlUnreachableText') }}
       <div class="mt-3">
-        <v-btn color="warning" size="small" @click="emit('continue')">{{ t('stores.continueAnyway') }}</v-btn>
+        <v-btn append-icon="mdi:arrow-right" color="warning" size="small" @click="emit('continue')">{{ t('stores.continueAnyway') }}</v-btn>
       </div>
     </v-alert>
 
     <div class="mt-6 flex items-center justify-between gap-3">
-      <v-btn to="/stores">{{ t('common.cancel') }}</v-btn>
+      <v-btn prepend-icon="mdi:close" to="/stores">{{ t('common.cancel') }}</v-btn>
       <v-btn :loading="loading" color="primary" prepend-icon="mdi:magnify" @click="emit('lookup')">
         {{ t('stores.fetchInfo') }}
       </v-btn>

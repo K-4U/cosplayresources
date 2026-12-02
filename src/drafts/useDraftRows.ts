@@ -1,0 +1,143 @@
+import {onMounted, ref, toValue, watch, type MaybeRefOrGetter} from 'vue'
+import {useData} from '@/composables/useData'
+import {captureHandledError} from '@/plugins/sentry'
+import type {DraftRow, DraftType} from './types'
+
+/** A Draft row with its payload parsed, ready for a list. */
+export interface DraftListItem<TPayload extends object = Record<string, any>> {
+    type: DraftType<TPayload>
+    entityId: string
+    /** Never published: there is no live item behind it. */
+    isNew: boolean
+    /** Taken offline (`published = false`) and without a draft: nothing to publish, but the author still wants to find it. */
+    offline: boolean
+    payload: TPayload
+    owner: string | null
+    updatedAt: string | null
+    createdAt: string | null
+}
+
+export interface UseDraftRowsOptions {
+    /** Which entities to list. */
+    types: DraftType<any>[]
+    /** Only this author's drafts. When given but empty (e.g. not signed in yet), nothing is loaded. */
+    ownerId?: MaybeRefOrGetter<string | null | undefined>
+    /** Only items that were never published (what lists merge in next to the live rows). */
+    onlyNew?: boolean
+    /** Also list the owner's items that were taken offline and have no draft (needs `ownerId`). */
+    includeOffline?: boolean
+    /** Loads nothing while false. */
+    enabled?: MaybeRefOrGetter<boolean>
+}
+
+function parse(row: DraftRow, type: DraftType<any>): DraftListItem {
+    let payload: Record<string, any> = {}
+    try {
+        payload = JSON.parse(row.payload ?? '{}')
+    } catch (error) {
+        // A corrupt payload still lists (untitled) so it can be opened or discarded.
+        captureHandledError(error, {context: 'useDraftRows.parse'})
+    }
+    return {
+        type,
+        entityId: row.entityId,
+        isNew: row.isNew === true,
+        offline: false,
+        payload,
+        owner: row.owner ?? null,
+        updatedAt: row.updatedAt ?? null,
+        createdAt: row.createdAt ?? null,
+    }
+}
+
+/** A live row as a list item. Live rows use the same field names as their payload (`title`, `name`, `url`). */
+function parseLive(live: Record<string, any>, type: DraftType<any>): DraftListItem {
+    return {
+        type,
+        entityId: live.id,
+        isNew: false,
+        offline: true,
+        payload: live,
+        owner: live.owner ?? null,
+        updatedAt: live.updatedAt ?? null,
+        createdAt: live.createdAt ?? null,
+    }
+}
+
+/** Loads Draft rows (private, so only the author, moderators and admins ever get any) for the given entity types. */
+export function useDraftRows(options: UseDraftRowsOptions) {
+    const client = useData()
+    const rows = ref<DraftListItem[]>([])
+    const loading = ref(false)
+    const loadError = ref(false)
+
+    /** The owner's taken-offline items that have no draft of their own (those already show as a draft). */
+    async function loadOffline(owner: string, drafts: DraftListItem[]): Promise<DraftListItem[]> {
+        const found: DraftListItem[] = []
+        for (const type of options.types) {
+            let nextToken: string | null | undefined
+            do {
+                const result: { data?: Record<string, any>[]; nextToken?: string | null } = await (client.models as any)[type.entityType].list({
+                    filter: {and: [{owner: {eq: owner}}, {published: {eq: false}}]},
+                    nextToken,
+                    authMode: 'userPool',
+                })
+                for (const live of result.data ?? []) {
+                    const hasDraft = drafts.some(item => item.type === type && item.entityId === live.id)
+                    if (!hasDraft) found.push(parseLive(live, type))
+                }
+                nextToken = result.nextToken
+            } while (nextToken)
+        }
+        return found
+    }
+
+    async function reload() {
+        const owner = toValue(options.ownerId)
+        const enabled = toValue(options.enabled) ?? true
+        if (!enabled || (options.ownerId !== undefined && !owner) || !options.types.length) {
+            rows.value = []
+            return
+        }
+
+        const clauses: Record<string, unknown>[] = [
+            options.types.length === 1
+                ? {entityType: {eq: options.types[0]!.entityType}}
+                : {or: options.types.map(type => ({entityType: {eq: type.entityType}}))},
+        ]
+        if (owner) clauses.push({owner: {eq: owner}})
+        if (options.onlyNew) clauses.push({isNew: {eq: true}})
+
+        loading.value = true
+        loadError.value = false
+        try {
+            const found: DraftListItem[] = []
+            let nextToken: string | null | undefined
+            do {
+                const result: { data?: DraftRow[]; nextToken?: string | null } = await (client.models as any).Draft.list({
+                    filter: {and: clauses},
+                    nextToken,
+                    authMode: 'userPool',
+                })
+                for (const row of result.data ?? []) {
+                    const type = options.types.find(candidate => candidate.entityType === row.entityType)
+                    if (type) found.push(parse(row, type))
+                }
+                nextToken = result.nextToken
+            } while (nextToken)
+            if (options.includeOffline && owner) found.push(...await loadOffline(owner, found))
+            rows.value = found.sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))
+        } catch (error) {
+            captureHandledError(error, {context: 'useDraftRows.reload'})
+            loadError.value = true
+            rows.value = []
+        } finally {
+            loading.value = false
+        }
+    }
+
+    onMounted(reload)
+    watch(() => [toValue(options.ownerId), toValue(options.enabled)], reload)
+
+    return {rows, loading, loadError, reload}
+}

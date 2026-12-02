@@ -1,5 +1,6 @@
 import {ref, toValue, watch, type MaybeRefOrGetter, type Ref} from 'vue'
 import {useData} from '@/composables/useData'
+import {PUBLISHED_FILTER} from '@/drafts/published'
 import {captureHandledError} from '@/plugins/sentry'
 
 const MAX_PAGES = 10
@@ -29,7 +30,7 @@ export function useContributorStats(userId: MaybeRefOrGetter<string | null | und
 
         try {
             const [stores, tips] = await Promise.all([
-                countAll(nextToken => client.models.Store.list({limit: 100, nextToken, filter: {owner: {eq: id}}} as any) as any),
+                countAll(nextToken => client.models.Store.list({limit: 100, nextToken, filter: {and: [{owner: {eq: id}}, PUBLISHED_FILTER]}} as any) as any),
                 countAll(nextToken => client.models.Tip.list({
                     limit: 100,
                     nextToken,

@@ -1,29 +1,38 @@
 <script lang="ts" setup>
 import {useI18n} from 'vue-i18n'
-import type {Schema} from '@amplify/data/resource'
+import DraftActions from '@/drafts/components/DraftActions.vue'
+import DraftPublicationPanel from '@/drafts/components/DraftPublicationPanel.vue'
+import DraftStatusLine from '@/drafts/components/DraftStatusLine.vue'
+import type {DraftSession} from '@/drafts/useDraftSession'
 import MarkdownEditor from '../../../components/ui/MarkdownEditor.vue'
-import type {NewsFormValues} from '@/modules/news/composables/useNewsForm'
-import {useNewsForm} from '@/modules/news/composables/useNewsForm'
 
-const props = defineProps<{
-  /** The item being edited; absent when adding. */
-  newsItem?: Schema['NewsItem']['type']
+defineProps<{
+  /** The news item's working copy: drives the status line, the publication card and the buttons. */
+  session: DraftSession
+  /** One message for the whole form, shown while the title or the content is missing. */
+  validationError?: string
   loading?: boolean
 }>()
 
 const emit = defineEmits<{
-  submit: [payload: NewsFormValues]
+  publish: []
+  saveDraft: []
+  unpublish: []
+  discard: []
   cancel: []
 }>()
 
-const {t} = useI18n()
-const {title, summary, content, published, validationError, handleSubmit} = useNewsForm(props.newsItem)
+const title = defineModel<string>('title', {required: true})
+const summary = defineModel<string>('summary', {required: true})
+const content = defineModel<string>('content', {required: true})
 
-const submit = handleSubmit(values => emit('submit', values))
+const {t} = useI18n()
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
+    <DraftStatusLine :session="session"/>
+
     <v-text-field
         v-model="title"
         :disabled="loading"
@@ -53,32 +62,18 @@ const submit = handleSubmit(values => emit('submit', values))
       />
     </div>
 
-    <v-switch
-        v-model="published"
-        :disabled="loading"
-        :label="t('news.fieldPublished')"
-        color="primary"
-        hide-details
-        inset
-    />
+    <DraftPublicationPanel :session="session" allow-delete-draft @discard="emit('discard')" @unpublish="emit('unpublish')"/>
 
     <v-alert v-if="validationError" type="error" variant="tonal">{{ validationError }}</v-alert>
 
-    <div class="flex justify-end gap-3">
-      <v-btn
+    <div class="flex flex-wrap justify-end gap-3">
+      <v-btn prepend-icon="mdi:close"
           :disabled="loading"
           @click="emit('cancel')"
       >
         {{ t('common.cancel') }}
       </v-btn>
-      <v-btn
-          :loading="loading"
-          color="primary"
-          prepend-icon="mdi:content-save"
-          @click="submit"
-      >
-        {{ t('news.saveNews') }}
-      </v-btn>
+      <DraftActions :session="session" @publish="emit('publish')" @save-draft="emit('saveDraft')"/>
     </div>
   </div>
 </template>

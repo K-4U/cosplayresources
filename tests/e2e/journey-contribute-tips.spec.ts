@@ -41,7 +41,7 @@ const publishedTips = async (page: Page) => (await mockRecords(page, 'Tip')).fil
 async function expectTipDetail(page: Page, title: string) {
   await expect(page).toHaveURL(/\/tips\/[\w-]+$/)
   await expect(tipHeading(page, title)).toBeVisible()
-  await expect(page.getByRole('button', {name: 'Publish'})).toHaveCount(0)
+  await expect(page.getByRole('button', {name: /^Publish/})).toHaveCount(0)
 }
 
 // --- add: wizard ----------------------------------------------------------------------------------------------------
@@ -108,7 +108,7 @@ async function publishViaEditor(page: Page, overrides: Partial<typeof NEW_TIP> =
   await gotoInApp(page, '/tips/add')
   await page.getByRole('button', {name: /Go straight to editor/}).click()
   await fillEditor(page, overrides)
-  await page.getByRole('button', {name: 'Publish'}).click()
+  await page.getByRole('button', {name: /^Publish/}).click()
   await expectTipDetail(page, overrides.title ?? NEW_TIP.title)
 }
 
@@ -138,7 +138,7 @@ test.describe('add a tip', () => {
         // What was answered in the wizard arrives in the editor.
         await expect(page.getByRole('textbox', {name: 'What problem are you solving?'})).toHaveValue(NEW_TIP.title)
         await page.getByRole('textbox', {name: 'Content'}).fill(NEW_TIP.content)
-        await page.getByRole('button', {name: 'Publish'}).click()
+        await page.getByRole('button', {name: /^Publish/}).click()
 
         await expectTipDetail(page, NEW_TIP.title)
         await expectNewTipDetails(page)
@@ -151,7 +151,7 @@ test.describe('add a tip', () => {
         await page.getByRole('button', {name: /Go straight to editor/}).click()
 
         await fillEditor(page)
-        await page.getByRole('button', {name: 'Publish'}).click()
+        await page.getByRole('button', {name: /^Publish/}).click()
 
         await expectTipDetail(page, NEW_TIP.title)
         await expectNewTipDetails(page)
@@ -241,7 +241,7 @@ test.describe('add a tip', () => {
 
     test('the editor will not publish an empty tip and creates nothing', async ({page}) => {
       await page.getByRole('button', {name: /Go straight to editor/}).click()
-      await page.getByRole('button', {name: 'Publish'}).first().click()
+      await page.getByRole('button', {name: /^Publish/}).first().click()
 
       await expect(page.getByText('A title, content and skill level are needed to publish.')).toBeVisible()
       await expect(page.getByText('Give your tip a title of at least 3 characters.')).toBeVisible()
@@ -254,7 +254,7 @@ test.describe('add a tip', () => {
     test('the editor will not publish without content or skill level, and publishes nothing', async ({page}) => {
       await page.getByRole('button', {name: /Go straight to editor/}).click()
       await page.getByRole('textbox', {name: 'What problem are you solving?'}).fill('Only a title')
-      await page.getByRole('button', {name: 'Publish'}).first().click()
+      await page.getByRole('button', {name: /^Publish/}).first().click()
 
       await expect(page.getByText('Write the content of your tip.')).toBeVisible()
       await expect(page.getByText('Choose a difficulty level to continue.')).toBeVisible()
@@ -268,7 +268,7 @@ test.describe('add a tip', () => {
       await page.getByRole('textbox', {name: 'Content'}).fill('Some content')
       await page.getByRole('radio', {name: 'Beginner'}).check({force: true})
       await page.getByRole('switch', {name: 'Other'}).click()
-      await page.getByRole('button', {name: 'Publish'}).first().click()
+      await page.getByRole('button', {name: /^Publish/}).first().click()
 
       await expect(page.getByText("Describe the risk or switch 'Other' off").first()).toBeVisible()
       await expect(page).toHaveURL(/\/tips\/add$/)
@@ -283,7 +283,7 @@ test.describe('add a tip', () => {
     await page.getByRole('button', {name: /Go straight to editor/}).click()
     await page.getByRole('textbox', {name: 'What problem are you solving?'}).fill('Half-finished draft idea')
     await page.getByRole('button', {name: 'Save Draft'}).first().click()
-    await expect(page.getByText('Draft saved')).toBeVisible()
+    await expect(page.getByText(/Draft saved at/).first()).toBeVisible() // the toast (the status line says the same)
 
     await gotoInApp(page, '/tips')
     await expect(tipCard(page, /Cosplayer sanding trick/)).toBeVisible()
@@ -365,7 +365,7 @@ test.describe('edit and delete a tip', () => {
         await expect(page.getByRole('textbox', {name: 'What problem are you solving?'})).toHaveValue(tip.title as string)
         await page.getByRole('textbox', {name: 'What problem are you solving?'}).fill(newTitle)
         await page.getByRole('textbox', {name: 'Content'}).fill(newContent)
-        await page.getByRole('button', {name: 'Publish'}).first().click()
+        await page.getByRole('button', {name: /^Publish/}).first().click()
 
         await expectTipDetail(page, newTitle)
         await expect(page.getByText(newContent)).toBeVisible()
@@ -411,13 +411,11 @@ test.describe('edit and delete a tip', () => {
         expect((await mockRecords(page, 'Tip')).some((t) => t.id === tip.id)).toBe(true)
       })
 
-      test('deletes it from the editor after confirming', async ({page}) => {
+      test('the editor has no Delete: deleting lives on the detail page, like stores', async ({page}) => {
         await page.goto(`/tips/${tip.id}/edit`)
-        await page.getByRole('button', {name: 'Delete'}).click()
-        await page.getByRole('dialog').getByRole('button', {name: 'Delete'}).click()
+        await expect(page.getByRole('heading', {level: 1})).toBeVisible()
 
-        await expect(page).toHaveURL('/tips')
-        await expect(tipCard(page, new RegExp(tip.title as string))).toHaveCount(0)
+        await expect(page.getByRole('button', {name: 'Delete'})).toHaveCount(0)
       })
     })
   }
@@ -447,7 +445,7 @@ test.describe('edit and delete a tip', () => {
           // A member without the right is turned away: either the 403 page or back to the tip, never the editor.
           await expect(page).not.toHaveURL(/\/edit$/)
         }
-        await expect(page.getByRole('button', {name: 'Publish'})).toHaveCount(0)
+        await expect(page.getByRole('button', {name: /^Publish/})).toHaveCount(0)
         await expect(page.getByRole('button', {name: 'Save Draft'})).toHaveCount(0)
         expect((await mockRecords(page, 'Tip')).find((t) => t.id === tip.id)?.title).toBe(tip.title)
       })
@@ -473,8 +471,10 @@ test.describe('edit and delete a tip', () => {
       await expect(tipCard(page, /Cosplayer sanding trick/)).toBeVisible()
       await expect(tipCard(page, /Secret unfinished draft/)).toHaveCount(0)
 
+      // Same as a store that is not published: the address stays, the page says it is not there.
       await page.goto('/tips/tip-draft')
-      await expect(page).toHaveURL('/tips')
+      await expect(page.getByRole('heading', {name: 'Page not found'})).toBeVisible()
+      await expect(page).toHaveURL('/tips/tip-draft')
       await expect(tipHeading(page, 'Secret unfinished draft')).toHaveCount(0)
     }
   })

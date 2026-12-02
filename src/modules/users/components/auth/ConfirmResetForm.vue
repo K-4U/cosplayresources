@@ -95,7 +95,7 @@ onMounted(() => {
         </v-alert>
       </div>
 
-      <v-btn
+      <v-btn prepend-icon="mdi:lock-reset"
           :loading="confirmLoading"
           block
           class="mt-6"

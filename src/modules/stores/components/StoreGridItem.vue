@@ -10,6 +10,8 @@ import StoreShipFromFact from '@/modules/stores/components/StoreShipFromFact.vue
 export type StoreTagLookup = Map<string, {name: string; color?: string | null}>
 
 type Store = Schema['Store']['type'] & {
+  /** Never published: comes from a Draft and opens in the editor. */
+  draftOnly?: boolean
   tagIds?: string[] | null
 }
 
@@ -21,6 +23,8 @@ const props = defineProps<{
   commentCount?: number
   tagLookup?: StoreTagLookup
   isFavourite?: boolean
+  /** An unpublished store of the signed-in user: dashed warning look, opens in the editor when never published. */
+  draft?: boolean
 }>()
 
 function storeTagEntries() {
@@ -34,10 +38,10 @@ function storeTagEntries() {
 <template>
   <!-- Tape sits outside the card: v-card clips its overflow, so tape inside it would be cut in half. -->
   <div class="group relative h-full transition-transform duration-200 hover:-translate-y-1">
-    <WashiTape :seed="store.id"/>
+    <WashiTape :label="draft ? t('drafts.draft') : undefined" :seed="store.id"/>
     <v-card
-      :class="['flex h-full flex-col transition-shadow duration-200 group-hover:shadow-paper-lifted', isFavourite ? 'border-error/35!' : '']"
-      :to="`/stores/${store.id}`"
+      :class="['flex h-full flex-col transition-shadow duration-200 group-hover:shadow-paper-lifted', draft ? 'bg-[color-mix(in_srgb,rgb(var(--v-theme-warning))_6%,rgb(var(--v-theme-card)))]! border-dashed! border-warning/55!' : '', isFavourite ? 'border-error/35!' : '']"
+      :to="store.draftOnly ? `/stores/${store.id}/edit` : `/stores/${store.id}`"
       variant="flat"
     >
       <v-img
@@ -72,7 +76,7 @@ function storeTagEntries() {
               class="size-4 shrink-0 rounded-sm object-contain"
               @error="($event.target as HTMLImageElement).style.display = 'none'"
             />
-            <h3 class="m-0 min-w-0 grow truncate text-base leading-tight font-heading font-bold">{{ store.name }}</h3>
+            <h3 class="m-0 min-w-0 grow truncate text-base leading-tight font-heading font-bold">{{ store.name || t('drafts.untitled') }}</h3>
             <v-icon v-if="isFavourite" color="error" size="16">mdi:heart</v-icon>
           </div>
           <p v-if="store.url" class="mt-1 mb-0 truncate text-xs font-medium text-primary">{{ store.url }}</p>

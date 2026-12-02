@@ -231,7 +231,7 @@ onMounted(fetchProfile)
       <v-alert v-if="error" class="mt-8" type="error" variant="tonal">{{ error }}</v-alert>
 
       <div class="mt-8 flex gap-3">
-        <v-btn :to="`/profile/@${routeUsername}`">{{ t('common.cancel') }}</v-btn>
+        <v-btn prepend-icon="mdi:close" :to="`/profile/@${routeUsername}`">{{ t('common.cancel') }}</v-btn>
         <v-spacer/>
         <v-btn :disabled="uploadingAvatar" :loading="saving" color="primary" prepend-icon="mdi:content-save" type="submit">
           {{ t('profile.saveChanges') }}

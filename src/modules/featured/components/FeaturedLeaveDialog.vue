@@ -40,10 +40,10 @@ function focusStay() {
       </v-card-text>
       <v-card-actions class="p-4 gap-2">
         <v-spacer/>
-        <v-btn ref="stayButton" color="primary" @click="emit('stay')">
+        <v-btn prepend-icon="mdi:pencil-outline" ref="stayButton" color="primary" @click="emit('stay')">
           {{ t('featured.admin.unsaved.stay') }}
         </v-btn>
-        <v-btn color="error" @click="emit('leave')">
+        <v-btn prepend-icon="mdi:logout" color="error" @click="emit('leave')">
           {{ t('featured.admin.unsaved.leave') }}
         </v-btn>
       </v-card-actions>

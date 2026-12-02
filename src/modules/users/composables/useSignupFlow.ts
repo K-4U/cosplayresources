@@ -25,6 +25,7 @@ import {
     USERS_SETTINGS,
 } from '@/modules/users/settings';
 import type {AppLanguage} from '@/modules/users/settings';
+import {authErrorMessage} from '@/modules/users/utils/authErrors';
 import {useToastStore} from '@/stores/toast';
 import {usePendingVerificationStore} from '@/stores/pendingVerification';
 import {
@@ -231,7 +232,7 @@ export function useSignupFlow() {
                 step.value = 1;
                 rejectField('email', t('auth.signup.emailAlreadyExists'));
             } else if (err.name === 'InvalidPasswordException') {
-                rejectField('password', err.message || t('auth.signup.errorGeneric'));
+                rejectField('password', authErrorMessage(err, t, t('auth.signup.errorGeneric')));
             } else {
                 reportError(err.message || t('auth.signup.errorGeneric'));
             }
@@ -275,7 +276,7 @@ export function useSignupFlow() {
             step.value = 4;
         } catch (err: any) {
             captureHandledError(err, {context: 'useSignupFlow.confirmSignUp'});
-            rejectField('verificationCode', err.message || t('auth.signup.errorGeneric'));
+            rejectField('verificationCode', authErrorMessage(err, t, t('auth.signup.errorGeneric')));
         } finally {
             loading.value = false;
         }

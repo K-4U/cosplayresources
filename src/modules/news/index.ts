@@ -2,6 +2,7 @@ import type {AppModule} from '../types'
 import NewsDashboardCard from './components/NewsDashboardCard.vue'
 import NewsGuestCard from './components/NewsGuestCard.vue'
 import NewsProfileSection from './components/NewsProfileSection.vue'
+import {NEWS_DRAFT_TYPE} from './drafts/newsDraftType'
 
 export const NewsModule = {
   key: 'News',
@@ -17,4 +18,5 @@ export const NewsModule = {
   frontPageComponent: NewsDashboardCard,
   guestFrontPageComponent: NewsGuestCard,
   profileComponent: NewsProfileSection,
+  draftType: NEWS_DRAFT_TYPE,
 } satisfies AppModule

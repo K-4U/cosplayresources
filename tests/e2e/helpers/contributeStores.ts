@@ -10,7 +10,7 @@ export const OWNER = {
   moderator: 'mock-user-moderator',
 } as const
 
-type SeedStore = Record<string, string | string[] | undefined>
+type SeedStore = Record<string, string | string[] | boolean | undefined>
 
 const baseStamp = '2026-02-01T10:00:00.000Z'
 
@@ -22,6 +22,7 @@ const SEEDED_FOAM_DEPOT: SeedStore = {
   description: 'Foam and thermoplastics',
   tagIds: ['st-fabric'],
   owner: OWNER.admin,
+  published: true,
   createdAt: '2026-03-01T10:00:00.000Z',
   updatedAt: '2026-03-01T10:00:00.000Z',
 }
@@ -56,6 +57,7 @@ const seededOwnStore = (): SeedStore => ({
   paymentMethods: ['ideal'],
   customerServiceLanguages: ['en'],
   owner: OWNER.user,
+  published: true,
   createdAt: baseStamp,
   updatedAt: baseStamp,
 })
@@ -68,6 +70,7 @@ const seededOtherStore = (): SeedStore => ({
   tagIds: ['st-fabric'],
   paymentMethods: ['paypal'],
   owner: OWNER.user2,
+  published: true,
   createdAt: '2026-02-02T10:00:00.000Z',
   updatedAt: '2026-02-02T10:00:00.000Z',
 })
@@ -132,7 +135,8 @@ export interface StoreInput {
 export const urlField = (page: Page) => page.getByRole('textbox', {name: 'Website URL'})
 export const nameField = (page: Page) => page.getByRole('textbox', {name: 'Store Name'})
 export const descriptionField = (page: Page) => page.getByRole('textbox', {name: 'Description'})
-export const saveButton = (page: Page) => page.getByRole('button', {name: 'Save Store'})
+/** The store editor's one action: "Publish" (new store) or "Publish changes" (edit). A new store is a draft until then. */
+export const saveButton = (page: Page) => page.getByRole('button', {name: /^Publish/})
 
 /** Opens the add page, types the URL and presses "Look Up"; waits for the editor to show. */
 export async function lookUpUrl(page: Page, url: string) {
@@ -167,7 +171,7 @@ export async function addStoreViaUi(page: Page, input: StoreInput) {
   await lookUpUrl(page, input.url)
   await fillEditor(page, input)
   await saveButton(page).click()
-  await expectOnDetail(page, input.name ?? 'Mock title', /\/stores\/store-\d+$/)
+  await expectOnDetail(page, input.name ?? 'Mock title', /\/stores\/[\w-]+$/)
   return new URL(page.url()).pathname
 }
 
@@ -177,6 +181,8 @@ export async function addStoreViaUi(page: Page, input: StoreInput) {
  */
 export async function expectOnDetail(page: Page, name: string, url: string | RegExp) {
   await expect(page).toHaveURL(url)
+  // The editor leaves the DOM after the URL changes; its description field would double every text match below.
+  await expect(page.getByRole('textbox', {name: 'Description'})).toHaveCount(0)
   await expect(page.getByRole('heading', {level: 1})).toHaveCount(1)
   await expect(page.getByRole('heading', {level: 1, name})).toBeVisible()
 }

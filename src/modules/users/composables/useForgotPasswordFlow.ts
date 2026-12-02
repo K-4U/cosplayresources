@@ -194,6 +194,8 @@ export function useForgotPasswordFlow() {
                 resetField('verificationCode');
                 setFieldError('verificationCode', t('auth.forgotPassword.columnB.codeInvalid'));
                 toast.error(t('auth.forgotPassword.columnB.codeInvalid'));
+            } else if (err.name === 'InvalidPasswordException') {
+                setFieldError('password', t('auth.errors.passwordPolicy'));
             } else {
                 confirmError.value = t('auth.forgotPassword.columnB.errorGeneric');
                 toast.error(confirmError.value);

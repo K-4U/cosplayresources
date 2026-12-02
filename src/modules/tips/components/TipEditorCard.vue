@@ -8,6 +8,9 @@ import MarkdownEditor from '../../../components/ui/MarkdownEditor.vue'
 import TagPicker from '../../../components/ui/TagPicker.vue'
 import {useCreateTag} from '@/composables/useCreateTag'
 import {useTagUsage} from '@/composables/useTagUsage'
+import DraftPublicationPanel from '@/drafts/components/DraftPublicationPanel.vue'
+import DraftStatusLine from '@/drafts/components/DraftStatusLine.vue'
+import type {DraftSession} from '@/drafts/useDraftSession'
 import MaterialsInput from './MaterialsInput.vue'
 import SafetyWarningsInput from './SafetyWarningsInput.vue'
 import SkillLevelInput from './SkillLevelInput.vue'
@@ -24,13 +27,11 @@ interface ExtendedOption {
   iconCount?: number
 }
 
-const {t, locale} = useI18n()
+const {t} = useI18n()
 
 const props = defineProps<{
   cardTitle: string
-  saveStatus: { icon: string; color: string; text: string }
-  published: boolean
-  lastSavedAt: Date | null
+  session: DraftSession
   actionLoading: SaveAction
   errors: TipEditorErrors
   timeRequiredOptions: ExtendedOption[]
@@ -53,17 +54,18 @@ const {createTag} = useCreateTag('TipTag', tipTags, tagIds)
 
 const wordCount = computed(() => content.value.trim() ? content.value.trim().split(/\s+/).length : 0)
 const hasErrors = computed(() => Object.keys(props.errors).length > 0)
-const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.value, {hour: '2-digit', minute: '2-digit'}) ?? '')
+
+const emit = defineEmits<{
+  unpublish: []
+  discard: []
+}>()
 </script>
 
 <template>
   <div>
     <header class="mb-6 flex flex-wrap items-start justify-between gap-3">
       <h1 class="m-0 text-3xl leading-tight font-bold break-words md:text-4xl">{{ cardTitle }}</h1>
-      <div aria-live="polite" class="flex items-center gap-2 text-xs">
-        <v-icon :color="saveStatus.color" size="16">{{ saveStatus.icon }}</v-icon>
-        <span :class="`text-${saveStatus.color}`">{{ saveStatus.text }}</span>
-      </div>
+      <DraftStatusLine :session="session"/>
     </header>
 
     <!-- The tip on the left, in task order; from lg a sticky sidebar on the right with the overview and the publication card. -->
@@ -99,20 +101,13 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
                 v-model="content"
                 :allow-images="true"
                 :aria-label="t('tips.fieldContent')"
-                :disabled="actionLoading !== null && actionLoading !== 'delete'"
+                :disabled="actionLoading !== null"
                 :on-image-upload="onImageUpload"
                 :placeholder="t('tips.fieldContent')"
             />
             <p v-if="errors.content" class="m-0 mt-2 text-sm text-error" role="alert">{{ errors.content }}</p>
             <p class="m-0 mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-medium-emphasis">
               <span>{{ t('tips.wordCount', wordCount) }}</span>
-              <template v-if="savedAtTime">
-                <span aria-hidden="true">•</span>
-                <span class="inline-flex items-center gap-1">
-                  <v-icon size="14">mdi:cloud-check-outline</v-icon>
-                  {{ t('tips.savedAt', {time: savedAtTime}) }}
-                </span>
-              </template>
             </p>
           </EditorSection>
 
@@ -167,26 +162,13 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
           />
 
           <EditorSection :title="t('tips.editorPublication')" icon="mdi:publish">
-            <div
-                :class="published ? 'border-secondary/40 bg-secondary/10' : 'border-warning/50 bg-warning/10'"
-                class="rounded-lg border p-3"
-            >
-              <p class="m-0 text-sm font-bold">{{ t('tips.publicationStatus') }}: {{ published ? t('tips.published') : t('tips.draft') }}</p>
-              <p class="m-0 mt-0.5 text-xs text-medium-emphasis">
-                {{ published ? t('tips.publicationHintPublished') : t('tips.publicationHintDraft') }}
-              </p>
-            </div>
+            <DraftPublicationPanel :session="session" allow-delete-draft @discard="emit('discard')" @unpublish="emit('unpublish')"/>
 
             <p v-if="hasErrors" class="m-0 mt-3 text-xs text-error" role="alert">{{ t('tips.publishNeeds') }}</p>
 
             <!-- From lg the actions live here; below that the sticky bar takes over. -->
-            <div :aria-label="t('tips.editorActions')" class="mt-4 flex flex-wrap items-center gap-2 max-lg:hidden [&_.v-btn:not(.v-btn--icon)]:flex-auto" role="group">
-              <slot name="cancel"/>
+            <div :aria-label="t('tips.editorActions')" class="mt-4 flex flex-col gap-2 max-lg:hidden [&_.v-btn]:w-full" role="group">
               <slot name="actions"/>
-            </div>
-
-            <div v-if="$slots.danger" class="mt-6 border-t border-dashed border-line-strong pt-6 [&_.v-btn]:w-full">
-              <slot name="danger"/>
             </div>
           </EditorSection>
         </div>
@@ -195,7 +177,6 @@ const savedAtTime = computed(() => props.lastSavedAt?.toLocaleTimeString(locale.
 
     <!-- Phones and tablets: sticks to the bottom of the screen so Save draft and Publish stay reachable. From lg the Publication card takes over. -->
     <div :aria-label="t('tips.editorActions')" class="editor-action-bar" role="group">
-      <slot name="cancel"/>
       <v-spacer/>
       <slot name="actions"/>
     </div>

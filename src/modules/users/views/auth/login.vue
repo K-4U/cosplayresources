@@ -179,7 +179,7 @@ onBeforeUnmount(() => {
               </router-link>
             </div>
 
-            <v-btn
+            <v-btn prepend-icon="mdi:login"
                 :loading="loading"
                 block
 
@@ -200,7 +200,7 @@ onBeforeUnmount(() => {
           >
             <div class="flex flex-wrap items-center gap-2">
               <span>{{ loginError }}</span>
-              <v-btn
+              <v-btn prepend-icon="mdi:refresh"
                   v-if="socialRedirectFailed"
                   color="error"
                   size="small"
