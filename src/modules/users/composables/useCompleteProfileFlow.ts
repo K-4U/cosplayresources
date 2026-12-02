@@ -4,7 +4,7 @@ import {toTypedSchema} from '@vee-validate/zod'
 import {useField, useForm} from 'vee-validate'
 import {z} from 'zod'
 import {fetchAuthSession, fetchUserAttributes, getCurrentUser} from 'aws-amplify/auth'
-import {uploadData} from 'aws-amplify/storage'
+import {useStorage} from '@/composables/useStorage'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import {useData} from '@/composables/useData'
@@ -215,11 +215,11 @@ export function useCompleteProfileFlow() {
       if (customAvatarFile.value) {
         const sanitized = customAvatarFile.value.name.replace(/\s+/g, '-')
         profilePicPath = `profile-pics/${identityId}/${Date.now()}-${sanitized}`
-        await uploadData({
+        await useStorage().upload({
           path: profilePicPath,
           data: customAvatarFile.value,
           options: {contentType: customAvatarFile.value.type || 'application/octet-stream'},
-        }).result
+        })
       } else if (providerPictureUrl.value) {
         // Imported server-side (link-federated-account Lambda) from the account's Cognito
         // `picture` attribute; failures are logged there. Falls back to the default avatar.
@@ -239,11 +239,11 @@ export function useCompleteProfileFlow() {
         const svgUrl = getDefaultAvatarUrl(values.pronouns)
         const svgContent = await (await fetch(svgUrl)).text()
         profilePicPath = `profile-pics/${identityId}/default-avatar.svg`
-        await uploadData({
+        await useStorage().upload({
           path: profilePicPath,
           data: svgContent,
           options: {contentType: 'image/svg+xml'},
-        }).result
+        })
       }
 
       await authClient.models.Profile.create({

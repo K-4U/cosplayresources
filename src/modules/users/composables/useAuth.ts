@@ -5,6 +5,7 @@ import type {Schema} from '@amplify/data/resource'
 import {findAuthProviderByKey} from '@amplify/shared/auth-providers'
 import {useData} from '@/composables/useData'
 import {ability} from '@/plugins/casl'
+import {viewerIsAdmin as isAdmin} from '@/plugins/dataErrors'
 import {canAccessAdminArea, defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
 import {captureHandledError, clearSentryUserContext, setSentryUserContext} from '@/plugins/sentry'
 import {markHostedUiSession} from '@/modules/users/composables/useSignOut'
@@ -54,7 +55,6 @@ function parseLinkedIdentities(value: unknown): LinkedAuthIdentity[] {
 // Module-level shared state — all callers of useAuth() see the same refs
 const user = ref<AuthUser | null>(null)
 const profile = ref<Schema['Profile']['type'] | null>(null)
-const isAdmin = ref(false)
 const isModerator = ref(false)
 const signupResume = ref<number | null>(null)
 const loading = ref(true)

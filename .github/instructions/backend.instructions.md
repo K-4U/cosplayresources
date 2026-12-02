@@ -93,6 +93,19 @@ causes `InvalidStorageAccessDefinitionError`. Combine into one rule.
 **Storage syntax:** `allow.guest` and `allow.authenticated` are PROPERTIES (no parentheses) in storage rules. In data
 rules, `allow.guest()` is a METHOD (with parentheses). Mixing causes TypeScript errors.
 
+## Lambda errors
+
+- **Handled failures** (a `catch` that does not rethrow) call `reportError(error, {handler, stage, ...})` from
+  `amplify/shared/sentry.ts`. Never `console.error` or `captureException` by hand: `reportError` ALWAYS writes one
+  structured JSON line to CloudWatch (`event: "handled_error"`, scrubbed context, the error's name, message and stack),
+  on every branch, and also sends to Sentry where it is switched on.
+- **Sentry is production only**: `SENTRY_ENABLED` is `true` only for the `main` branch (`amplify/backend.ts`); sandboxes
+  and other branches log to CloudWatch only.
+- **Uncaught errors** need no call: Lambda logs them to CloudWatch itself, and `withSentry(handler)` (wrap every handler)
+  reports them to Sentry on production.
+- Rejections that are the expected outcome of bad input (a bad URL, a refused Turnstile token) are not errors: return the
+  rejection, or `console.warn`.
+
 ## Refused callers (403)
 
 A Lambda that refuses a caller (not signed in, not the owner, wrong group) throws `ForbiddenError` from

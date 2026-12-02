@@ -15,7 +15,7 @@ import {
 import {PutObjectCommand, S3Client} from '@aws-sdk/client-s3';
 import {randomBytes} from 'crypto';
 import {isNativeUsername, parseFederatedUsername, parseLinkedProviders} from '../../auth/federated-provider';
-import {withSentry} from '../../shared/sentry';
+import {reportError, withSentry} from '../../shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 const s3 = new S3Client({});
@@ -170,7 +170,7 @@ async function isUsernameAvailable(username: string): Promise<boolean> {
             return true;
         }
 
-        console.error('[link-federated-account] claimNativeUsername availability check failed', error);
+        reportError(error, {handler: 'link-federated-account', stage: 'claimNativeUsername availability check failed'});
         throw error;
     }
 }
@@ -307,7 +307,8 @@ async function handleClaimNativeUsername(event: AppSyncEvent): Promise<LinkResul
     try {
         usernameAvailable = await isUsernameAvailable(requestedUsername);
     }
-    catch {
+    catch (error) {
+        reportError(error, {handler: 'link-federated-account', stage: 'claimNativeUsername isUsernameAvailable'});
         return {success: false, reason: 'error'};
     }
 
@@ -351,7 +352,7 @@ async function handleClaimNativeUsername(event: AppSyncEvent): Promise<LinkResul
         }));
     }
     catch (error) {
-        console.error('[link-federated-account] claimNativeUsername failed to create native user', error);
+        reportError(error, {handler: 'link-federated-account', stage: 'claimNativeUsername failed to create native user'});
         return {success: false, reason: 'error'};
     }
 
@@ -359,12 +360,12 @@ async function handleClaimNativeUsername(event: AppSyncEvent): Promise<LinkResul
         await deleteFederatedShadowUser(federatedUsername);
     }
     catch (error) {
-        console.error('[link-federated-account] claimNativeUsername failed to delete federated shadow user', error);
+        reportError(error, {handler: 'link-federated-account', stage: 'claimNativeUsername failed to delete federated shadow user'});
         try {
             await deleteNativeClaimTarget(requestedUsername);
         }
         catch (cleanupError) {
-            console.error('[link-federated-account] claimNativeUsername cleanup failed after shadow-delete error', cleanupError);
+            reportError(cleanupError, {handler: 'link-federated-account', stage: 'claimNativeUsername cleanup failed after shadow-delete error'});
         }
         return {success: false, reason: 'error'};
     }
@@ -373,12 +374,12 @@ async function handleClaimNativeUsername(event: AppSyncEvent): Promise<LinkResul
         await linkProvider(requestedUsername, federatedUser.providerName, federatedUser.providerUserId);
     }
     catch (error) {
-        console.error('[link-federated-account] claimNativeUsername AdminLinkProviderForUser failed', error);
+        reportError(error, {handler: 'link-federated-account', stage: 'claimNativeUsername AdminLinkProviderForUser failed'});
         try {
             await deleteNativeClaimTarget(requestedUsername);
         }
         catch (cleanupError) {
-            console.error('[link-federated-account] claimNativeUsername cleanup failed after link error', cleanupError);
+            reportError(cleanupError, {handler: 'link-federated-account', stage: 'claimNativeUsername cleanup failed after link error'});
         }
         return {success: false, reason: 'error'};
     }
@@ -388,7 +389,7 @@ async function handleClaimNativeUsername(event: AppSyncEvent): Promise<LinkResul
         return {success: true, nativeUsername: requestedUsername, linkToken};
     }
     catch (error) {
-        console.error('[link-federated-account] claimNativeUsername issueLinkToken failed', error);
+        reportError(error, {handler: 'link-federated-account', stage: 'claimNativeUsername issueLinkToken failed'});
         return {success: true, nativeUsername: requestedUsername};
     }
 }
@@ -434,7 +435,7 @@ async function handleLinkFederatedAccount(event: AppSyncEvent): Promise<LinkResu
         if (error instanceof NotAuthorizedException) {
             return {success: false, reason: 'invalid_password'};
         }
-        console.error('[link-federated-account] AdminInitiateAuth failed unexpectedly', error);
+        reportError(error, {handler: 'link-federated-account', stage: 'AdminInitiateAuth failed unexpectedly'});
         return {success: false, reason: 'error'};
     }
 
@@ -443,7 +444,7 @@ async function handleLinkFederatedAccount(event: AppSyncEvent): Promise<LinkResu
         await linkProvider(nativeUsername, federatedUser.providerName, federatedUser.providerUserId);
     }
     catch (error) {
-        console.error('[link-federated-account] AdminLinkProviderForUser failed', error);
+        reportError(error, {handler: 'link-federated-account', stage: 'AdminLinkProviderForUser failed'});
         return {success: false, reason: 'error'};
     }
 
@@ -454,7 +455,7 @@ async function handleLinkFederatedAccount(event: AppSyncEvent): Promise<LinkResu
     catch (error) {
         // Linking itself already succeeded -- losing the silent re-auth token just means the
         // frontend falls back to asking the user to sign in again, not a failed link.
-        console.error('[link-federated-account] issueLinkToken failed', error);
+        reportError(error, {handler: 'link-federated-account', stage: 'issueLinkToken failed'});
         return {success: true, nativeUsername};
     }
 }
@@ -476,7 +477,7 @@ async function handleAbandonFederatedSignup(event: AppSyncEvent): Promise<{succe
         return {success: true};
     }
     catch (error) {
-        console.error('[link-federated-account] AdminDeleteUser failed', error);
+        reportError(error, {handler: 'link-federated-account', stage: 'AdminDeleteUser failed'});
         return {success: false};
     }
 }
@@ -506,7 +507,7 @@ async function handleBeginConnectProvider(event: AppSyncEvent): Promise<BeginCon
         return {success: true, nativeUsername, token};
     }
     catch (error) {
-        console.error('[link-federated-account] beginConnectProvider issueLinkToken failed', error);
+        reportError(error, {handler: 'link-federated-account', stage: 'beginConnectProvider issueLinkToken failed'});
         return {success: false};
     }
 }
@@ -542,7 +543,7 @@ async function handleLinkAdditionalProvider(event: AppSyncEvent): Promise<LinkRe
         expiresAt = expValue ? Number(expValue) : undefined;
     }
     catch (error) {
-        console.error('[link-federated-account] linkAdditionalProvider AdminGetUser failed', error);
+        reportError(error, {handler: 'link-federated-account', stage: 'linkAdditionalProvider AdminGetUser failed'});
         return {success: false, reason: 'error'};
     }
 
@@ -560,7 +561,7 @@ async function handleLinkAdditionalProvider(event: AppSyncEvent): Promise<LinkRe
         await linkProvider(nativeUsername, federatedUser.providerName, federatedUser.providerUserId);
     }
     catch (error) {
-        console.error('[link-federated-account] linkAdditionalProvider AdminLinkProviderForUser failed', error);
+        reportError(error, {handler: 'link-federated-account', stage: 'linkAdditionalProvider AdminLinkProviderForUser failed'});
         return {success: false, reason: 'error'};
     }
 
@@ -569,7 +570,7 @@ async function handleLinkAdditionalProvider(event: AppSyncEvent): Promise<LinkRe
         return {success: true, nativeUsername, linkToken};
     }
     catch (error) {
-        console.error('[link-federated-account] linkAdditionalProvider issueLinkToken failed', error);
+        reportError(error, {handler: 'link-federated-account', stage: 'linkAdditionalProvider issueLinkToken failed'});
         return {success: true, nativeUsername};
     }
 }
@@ -622,7 +623,7 @@ async function handleImportProviderAvatar(event: AppSyncEvent): Promise<ImportAv
     try {
         ({picture} = await getFederatedUserAttributes(username));
     } catch (error) {
-        console.error('[link-federated-account] importProviderAvatar AdminGetUser failed', error);
+        reportError(error, {handler: 'link-federated-account', stage: 'importProviderAvatar AdminGetUser failed'});
         return {success: false, reason: 'error'};
     }
 
@@ -675,7 +676,7 @@ async function handleImportProviderAvatar(event: AppSyncEvent): Promise<ImportAv
 
         return {success: true, profilePicPath};
     } catch (error) {
-        console.error('[link-federated-account] importProviderAvatar failed', error);
+        reportError(error, {handler: 'link-federated-account', stage: 'importProviderAvatar failed'});
         return {success: false, reason: 'error'};
     }
 }

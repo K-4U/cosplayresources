@@ -141,6 +141,9 @@ const createModelApi = (modelName: string) => {
       if (modelName === 'FeaturedCosplay' && getMockState().flags.forceFeaturedLoadFailure) {
         return {data: [], nextToken: null, errors: [{message: 'Mock: forced FeaturedCosplay load failure'}]}
       }
+      if (modelName === 'AuditLog' && getMockState().flags.forceAuditLogLoadFailure) {
+        return {data: [], nextToken: null, errors: [{message: 'Mock: forced AuditLog load failure'}]}
+      }
       const source = getModelRecords(modelName)
       const filtered = source.filter((record) => applyFilter(record, options.filter))
       const sorted = sortRecords(filtered, options.sortDirection)

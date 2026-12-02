@@ -38,7 +38,10 @@ just check         # Type-check frontend + backend
   Claude when a turn touched such files.
 - **Always use `git mv`** when moving or renaming files — never delete + recreate
 - **Never use Vue Options API** — all components use `<script setup lang="ts">`
-- **Never call `generateClient()` directly** — use `useData()` composable instead
+- **Never call `generateClient()` directly** — use `useData()` composable instead; file storage goes through `useStorage()`.
+  Never import `aws-amplify/data` or `aws-amplify/storage` elsewhere (unit test enforces it): ONE error handler for all data
+  in and out (toast: admins on prod, everybody on dev/sandbox; Sentry: prod only)
+- **Lambda `catch` blocks** call `reportError()` from `amplify/shared/sentry.ts` (CloudWatch always, Sentry on prod) — never a bare `console.error`
 - **Never use `ability.update([])`** — always use `ability.update(defineAbilityFor([], '').rules)` for unauthenticated
   state
 - **Never use Amplify CLI v1** commands (`amplify push`, `amplify add`, `aws-exports.js`) — Gen 2 is code-first only

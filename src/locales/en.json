@@ -1090,6 +1090,9 @@
       "columnNewValue": "New value",
       "showValues": "Show old and new value",
       "noEntries": "No audit entries found",
+      "loadFailed": "The audit log could not be loaded, so what you see may be incomplete.",
+      "retry": "Try again",
+      "refresh": "Refresh",
       "paginationInfo": "Showing {start}-{end} of {filtered} filtered entries ({total} total)",
       "rowsPerPage": "Rows",
       "entityTypes": {

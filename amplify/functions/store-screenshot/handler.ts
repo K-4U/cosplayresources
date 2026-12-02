@@ -2,7 +2,7 @@ import {DynamoDBClient} from '@aws-sdk/client-dynamodb';
 import {S3Client} from '@aws-sdk/client-s3';
 import type {AppSyncResolverEvent, DynamoDBStreamEvent} from 'aws-lambda';
 import puppeteer from 'puppeteer-core';
-import {captureException, withSentry} from '../../shared/sentry';
+import {reportError, withSentry} from '../../shared/sentry';
 import {createScreenshotService} from './screenshot';
 
 const _dynImport = new Function('path', 'return import(path)');
@@ -23,7 +23,7 @@ async function capture(url: string): Promise<Buffer> {
         try {
             await page.goto(url, {waitUntil: 'networkidle2', timeout: 20_000});
         } catch (err) {
-            captureException(err, {context: 'store-screenshot.networkidle2Timeout'});
+            reportError(err, {context: 'store-screenshot.networkidle2Timeout'});
             await page.goto(url, {waitUntil: 'domcontentloaded', timeout: 10_000});
         }
 

@@ -1,102 +1,113 @@
 import {generateClient} from 'aws-amplify/data'
 import type {Schema} from '@amplify/data/resource.ts'
-import {useToastStore} from '../stores/toast'
-import {fetchAuthSession} from 'aws-amplify/auth'
-import {ref} from 'vue'
-import {captureHandledError} from '@/plugins/sentry'
+import {reportDataFailure, reportGraphqlErrors} from '@/plugins/dataErrors'
 
-const isDevelopment = import.meta.env.VITE_DEV_MODE === 'true'
+/** Namespaces of the Amplify Data client whose functions all talk to the backend. */
+const GUARDED_NAMESPACES = ['models', 'queries', 'mutations', 'subscriptions']
+
+type AnyFunction = (...args: any[]) => any
+
+function isObservable(value: unknown): value is {subscribe: AnyFunction} {
+    return typeof value === 'object' && value !== null && typeof (value as {subscribe?: unknown}).subscribe === 'function'
+}
+
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+    return typeof value === 'object' && value !== null && typeof (value as {then?: unknown}).then === 'function'
+}
+
+/** An observable's failures arrive in its error callback; route them to the one handler, then to the caller. */
+function guardObservable(operation: string, observable: {subscribe: AnyFunction}) {
+    const guardArgs = (args: any[]): any[] => {
+        const [first, onError, onComplete] = args
+        if (typeof first === 'function') {
+            return [first, (err: unknown) => {
+                reportDataFailure(operation, err)
+                onError?.(err)
+            }, onComplete]
+        }
+        return [{
+            ...first,
+            error: (err: unknown) => {
+                reportDataFailure(operation, err)
+                first?.error?.(err)
+            },
+        }]
+    }
+    return new Proxy(observable, {
+        get(target, prop) {
+            if (prop === 'subscribe') return (...args: any[]) => target.subscribe(...guardArgs(args))
+            const value = Reflect.get(target, prop, target)
+            return typeof value === 'function' ? value.bind(target) : value
+        },
+    })
+}
+
+function guardCall(operation: string, method: AnyFunction, thisArg: unknown): AnyFunction {
+    return (...args: any[]) => {
+        let outcome: unknown
+        try {
+            outcome = method.apply(thisArg, args)
+        } catch (err) {
+            reportDataFailure(operation, err)
+            throw err
+        }
+        if (isObservable(outcome)) return guardObservable(operation, outcome)
+        if (isPromiseLike(outcome)) {
+            return outcome.then(
+                (result) => {
+                    reportGraphqlErrors(operation, result)
+                    return result
+                },
+                (err) => {
+                    reportDataFailure(operation, err)
+                    throw err
+                },
+            )
+        }
+        return outcome
+    }
+}
+
+/** Wraps every function on `target`; `prefix` names the place in reports (`Store.list`, `softDeleteComment`). */
+function guardFunctions<T extends object>(target: T, prefix: (prop: string) => string): T {
+    return new Proxy(target, {
+        get(obj, prop, receiver) {
+            const value = Reflect.get(obj, prop, receiver)
+            if (typeof value === 'function' && typeof prop === 'string') {
+                return guardCall(prefix(prop), value as AnyFunction, obj)
+            }
+            return value
+        },
+    })
+}
 
 /**
- * A hook that provides an Amplify Data client with global error handling.
- * Shows toast notifications for GraphQL errors and exceptions when:
- * - Running in development mode (VITE_DEV_MODE=true), or
- * - The current user is in the Admin group
+ * THE gateway to the backend's data: models, custom queries, mutations and subscriptions. Importing
+ * `aws-amplify/data` anywhere else is forbidden (a unit test enforces it), so every failure, whether thrown, returned
+ * in a GraphQL `errors` array or delivered by a subscription, ends up in `reportDataFailure` (console, Sentry on
+ * production, toast: admins on production, everybody elsewhere).
  */
 export function useData(options?: any) {
     const client = generateClient<Schema>(options)
-    const toast = useToastStore()
-    const isAdmin = ref(false)
-
-    if (!isDevelopment) {
-        fetchAuthSession().then(session => {
-            const groups = session.tokens?.accessToken.payload['cognito:groups'] as string[] || []
-            isAdmin.value = groups.includes('Admin')
-        }).catch((err) => {
-            captureHandledError(err, {context: 'useData.fetchAuthSession'})
-            isAdmin.value = false
-        })
-    }
-
-    const shouldShowToast = () => isDevelopment || isAdmin.value
-
-    const wrapMethod = (modelName: string, methodName: string, method: Function, thisArg: unknown) => {
-        return async (...args: any[]) => {
-            try {
-                const result = await method.apply(thisArg, args)
-
-                if (result && result.errors && result.errors.length > 0) {
-                    const errorMsg = result.errors[0].message
-                    console.error(`[Amplify Data Error] ${modelName}.${methodName}:`, result.errors)
-                    captureHandledError(new Error(`[Amplify Data Error] ${modelName}.${methodName}: ${errorMsg}`), {
-                        modelName,
-                        methodName,
-                        errorCount: result.errors.length,
-                        errors: result.errors,
-                    })
-
-                    if (shouldShowToast()) {
-                        toast.error(`Data Error (${modelName}.${methodName}): ${errorMsg}`)
-                    }
-                }
-
-                return result
-            } catch (err: any) {
-                console.error(`[Amplify Data Exception] ${modelName}.${methodName}:`, err)
-                captureHandledError(err, {modelName, methodName})
-
-                if (shouldShowToast()) {
-                    toast.error(`Data Exception (${modelName}.${methodName}): ${err.message || 'Unknown error'}`)
-                }
-
-                throw err
-            }
-        }
-    }
 
     return new Proxy(client, {
         get(target, prop, receiver) {
             const value = Reflect.get(target, prop, receiver)
+            if (typeof prop !== 'string' || !GUARDED_NAMESPACES.includes(prop) || typeof value !== 'object' || value === null) {
+                return value
+            }
 
             if (prop === 'models') {
                 return new Proxy(value, {
-                    get(modelsTarget, modelName, modelsReceiver) {
-                        const resolvedModelName = modelName === 'Tag' ? 'StoreTag' : modelName
-                        const model = Reflect.get(modelsTarget, resolvedModelName, modelsReceiver)
-
-                        if (typeof modelName === 'string' && model) {
-                            return new Proxy(model, {
-                                get(modelTarget, methodName, modelReceiver) {
-                                    const method = Reflect.get(modelTarget, methodName, modelReceiver)
-
-                                    if (typeof method === 'function' && typeof methodName === 'string') {
-                                        const asyncMethods = ['list', 'get', 'create', 'update', 'delete']
-                                        if (asyncMethods.includes(methodName)) {
-                                            return wrapMethod(modelName, methodName, method, modelTarget)
-                                        }
-                                    }
-
-                                    return method
-                                }
-                            })
-                        }
-
-                        return model
-                    }
+                    get(models, modelName, modelsReceiver) {
+                        const model = Reflect.get(models, modelName, modelsReceiver)
+                        if (typeof modelName !== 'string' || typeof model !== 'object' || model === null) return model
+                        return guardFunctions(model, (method) => `${modelName}.${method}`)
+                    },
                 })
             }
 
-            return value
-        }
+            return guardFunctions(value, (name) => `${prop}.${name}`)
+        },
     })
 }

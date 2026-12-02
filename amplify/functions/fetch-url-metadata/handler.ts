@@ -1,5 +1,5 @@
 import type {AppSyncResolverHandler} from 'aws-lambda';
-import {captureException, withSentry} from '../../shared/sentry';
+import {reportError, withSentry} from '../../shared/sentry';
 
 interface Arguments {
     url: string;
@@ -71,7 +71,7 @@ const rawHandler: AppSyncResolverHandler<Arguments, UrlMetadata | null> = async 
         if (!['http:', 'https:'].includes(parsed.protocol)) return null;
         origin = parsed.origin;
     } catch (err) {
-        captureException(err, {context: 'fetch-url-metadata.urlParse'});
+        reportError(err, {context: 'fetch-url-metadata.urlParse'});
         return null;
     }
 
@@ -120,8 +120,7 @@ const rawHandler: AppSyncResolverHandler<Arguments, UrlMetadata | null> = async 
 
         return {title, description, faviconUrl};
     } catch (err) {
-        captureException(err, {handler: 'fetch-url-metadata', url});
-        console.error('Metadata fetch error:', err);
+        reportError(err, {handler: 'fetch-url-metadata', url});
         return {title: null, description: null, faviconUrl: `${origin}/favicon.ico`};
     }
 };

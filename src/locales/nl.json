@@ -1090,6 +1090,9 @@
       "columnNewValue": "Nieuwe waarde",
       "showValues": "Toon oude en nieuwe waarde",
       "noEntries": "Geen audit-logboekitems gevonden",
+      "loadFailed": "Het audit-logboek kon niet worden geladen, dus wat je ziet kan onvolledig zijn.",
+      "retry": "Opnieuw proberen",
+      "refresh": "Vernieuwen",
       "paginationInfo": "{start}-{end} van {filtered} gefilterde items ({total} in totaal)",
       "rowsPerPage": "Rijen",
       "entityTypes": {

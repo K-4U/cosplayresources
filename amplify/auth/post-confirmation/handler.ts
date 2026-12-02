@@ -1,6 +1,6 @@
 import type {PostConfirmationTriggerHandler} from 'aws-lambda';
 import {AdminAddUserToGroupCommand, CognitoIdentityProviderClient} from '@aws-sdk/client-cognito-identity-provider';
-import {captureException, withSentry} from '../../shared/sentry';
+import {reportError, withSentry} from '../../shared/sentry';
 
 const cognitoClient = new CognitoIdentityProviderClient({});
 
@@ -19,8 +19,7 @@ const rawHandler: PostConfirmationTriggerHandler = async (event) => {
         }));
         console.log(`Successfully added ${event.userName} to User group`);
     } catch (error) {
-        captureException(error, {handler: 'post-confirmation', userName: event.userName});
-        console.error('Error adding user to User group:', error);
+        reportError(error, {handler: 'post-confirmation', userName: event.userName});
     }
 
     return event;

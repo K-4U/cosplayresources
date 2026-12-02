@@ -46,6 +46,8 @@ export interface MockRuntimeState {
     forceFeaturedRemoveFailure: boolean
     // Makes `FeaturedCosplay.get` and `.observeQuery` fail (admin list and edit page "could not load" states).
     forceFeaturedLoadFailure: boolean
+    // Makes `AuditLog.list` return a GraphQL error (the audit log page must say it could not load, not "no entries").
+    forceAuditLogLoadFailure: boolean
     // Set to make the `findLinkCandidate` query mock report an existing account the signed-in
     // federated user must verify against -- see useAccountLinking.ts / LinkAccountPrompt.vue.
     linkCandidate: {maskedUsername: string; hasPassword: boolean; linkedProviders: string[]} | null
@@ -373,6 +375,7 @@ const createInitialState = (): MockRuntimeState => {
       forceUploadFailure: false,
       forceFeaturedRemoveFailure: false,
       forceFeaturedLoadFailure: false,
+      forceAuditLogLoadFailure: false,
       linkCandidate: null,
     },
     uploads: [],

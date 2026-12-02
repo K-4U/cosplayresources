@@ -4,7 +4,7 @@ import {PutObjectCommand} from '@aws-sdk/client-s3';
 import type {S3Client} from '@aws-sdk/client-s3';
 import {unmarshall} from '@aws-sdk/util-dynamodb';
 import type {DynamoDBRecord, DynamoDBStreamEvent} from 'aws-lambda';
-import {captureException} from '../../shared/sentry';
+import {reportError} from '../../shared/sentry';
 
 export interface ScreenshotDeps {
     s3: Pick<S3Client, 'send'>;
@@ -30,7 +30,7 @@ export function createScreenshotService({s3, dynamo, bucketName, table, capture}
                 ExpressionAttributeValues: {':t': {S: new Date().toISOString()}},
             }));
         } catch (err) {
-            console.error(`Could not flag screenshot failure for store ${id}:`, err);
+            reportError(err, {handler: 'store-screenshot', stage: 'flagScreenshotFailure', storeId: id});
         }
     }
 
@@ -88,10 +88,8 @@ export function createScreenshotService({s3, dynamo, bucketName, table, capture}
             try {
                 await handleStreamRecord(record);
             } catch (err) {
-                // console.error always reaches CloudWatch, even where Sentry is disabled (non-main branches).
                 const storeId = record.dynamodb?.Keys?.id?.S;
-                captureException(err, {handler: 'store-screenshot', stage: 'streamRecord', storeId});
-                console.error(`Failed to screenshot store ${storeId}:`, err);
+                reportError(err, {handler: 'store-screenshot', stage: 'streamRecord', storeId});
             }
         }
     }

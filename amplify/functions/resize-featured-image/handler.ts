@@ -2,7 +2,7 @@ import {DynamoDBClient} from '@aws-sdk/client-dynamodb';
 import {CloudFrontClient} from '@aws-sdk/client-cloudfront';
 import {S3Client} from '@aws-sdk/client-s3';
 import type {EventBridgeEvent} from 'aws-lambda';
-import {captureException, withSentry} from '../../shared/sentry';
+import {reportError, withSentry} from '../../shared/sentry';
 import {createProcessor} from './processor';
 import type {Sharp} from './resize';
 
@@ -43,8 +43,7 @@ const rawHandler = async (event: S3ObjectCreated): Promise<void> => {
     } catch (err) {
         // Infrastructure errors: report and rethrow so EventBridge retries (async invoke, 2 retries).
         // If all retries fail the pending upload stays 'processing' and the UI shows "taking longer than expected".
-        captureException(err, {handler: 'resize-featured-image', key});
-        console.error(`Failed to process ${key}`, err);
+        reportError(err, {handler: 'resize-featured-image', key});
         throw err;
     }
 };

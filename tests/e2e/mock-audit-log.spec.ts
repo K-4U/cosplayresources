@@ -46,4 +46,23 @@ test.describe('the audit log', () => {
     await page.goto('/admin/users/audit-log')
     await expect(page).not.toHaveURL('/admin/users/audit-log')
   })
+
+  test('a failed load says so instead of showing "no entries", and everybody outside production sees the toast', async ({page}) => {
+    await seed(page, {AuditLog: [ENTRY]})
+    await signInAsPersona(page, 'admin')
+    await page.goto('/admin/users/audit-log')
+    await expect(page.getByRole('row', {name: /Foam Depot 2/})).toBeVisible()
+
+    await page.evaluate(() => window.__E2E_MOCK__!.setFlags({forceAuditLogLoadFailure: true}))
+    await page.getByRole('button', {name: 'Refresh', exact: true}).click()
+
+    await expect(page.getByRole('alert').filter({hasText: 'could not be loaded'})).toBeVisible()
+    await expect(page.getByText('No audit entries found')).toHaveCount(0)
+    await expect(page.getByText('Data error (AuditLog.list): Mock: forced AuditLog load failure')).toBeVisible()
+
+    await page.evaluate(() => window.__E2E_MOCK__!.setFlags({forceAuditLogLoadFailure: false}))
+    await page.getByRole('button', {name: 'Try again'}).click()
+    await expect(page.getByRole('alert').filter({hasText: 'could not be loaded'})).toHaveCount(0)
+    await expect(page.getByRole('row', {name: /Foam Depot 2/})).toBeVisible()
+  })
 })

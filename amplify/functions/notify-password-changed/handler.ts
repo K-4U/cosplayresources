@@ -4,7 +4,7 @@ import {
 } from '@aws-sdk/client-cognito-identity-provider';
 import {SESv2Client, SendEmailCommand} from '@aws-sdk/client-sesv2';
 import {buildEmail} from '../../shared/email-builder';
-import {captureException, withSentry} from '../../shared/sentry';
+import {reportError, withSentry} from '../../shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 const ses = new SESv2Client({region: 'eu-central-1'});
@@ -43,7 +43,7 @@ const rawHandler = async (event: AppSyncEvent): Promise<{success: boolean}> => {
     const context = event.arguments?.context ?? 'change';
 
     if (!username) {
-        console.error('[notify-password-changed] No username in identity, skipping notification');
+        reportError(new Error('No username in identity, skipping notification'), {handler: 'notify-password-changed'});
         return {success: false};
     }
 
@@ -51,13 +51,12 @@ const rawHandler = async (event: AppSyncEvent): Promise<{success: boolean}> => {
     try {
         email = await resolveUserEmail(username);
     } catch (err) {
-        captureException(err, {handler: 'notify-password-changed', username, stage: 'resolveUserEmail'});
-        console.error('[notify-password-changed] Failed to resolve user email', {username, err});
+        reportError(err, {handler: 'notify-password-changed', username, stage: 'resolveUserEmail'});
         return {success: false};
     }
 
     if (!email) {
-        console.error('[notify-password-changed] No email found for user', {username});
+        reportError(new Error('No email found for user'), {handler: 'notify-password-changed', username});
         return {success: false};
     }
 
@@ -99,8 +98,7 @@ const rawHandler = async (event: AppSyncEvent): Promise<{success: boolean}> => {
         console.log('[notify-password-changed] Security alert sent', {username, context});
         return {success: true};
     } catch (err) {
-        captureException(err, {handler: 'notify-password-changed', username, email, stage: 'sendEmail'});
-        console.error('[notify-password-changed] Failed to send email', {username, email, err});
+        reportError(err, {handler: 'notify-password-changed', username, stage: 'sendEmail'});
         return {success: false};
     }
 };
