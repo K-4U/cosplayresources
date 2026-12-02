@@ -72,7 +72,7 @@ async function loadCommentCounts() {
       })
 
       for (const comment of result.data ?? []) {
-        if (comment.newsItemId) {
+        if (comment.newsItemId && !comment.deleted) {
           counts[comment.newsItemId] = (counts[comment.newsItemId] ?? 0) + 1
         }
       }

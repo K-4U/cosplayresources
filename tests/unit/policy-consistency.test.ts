@@ -23,6 +23,8 @@ const NOT_A_DATA_WRITE: Record<string, string> = {
 /** Offered by the UI, allowed through a custom mutation instead of the raw model operation. */
 const VIA_MUTATION: Record<string, string> = {
   'Featured/Moderator/delete': 'removeFeaturedCosplay', // raw delete is disabled on the model
+  'Comment/User/delete': 'softDeleteComment', // raw delete is disabled on the model
+  'Comment/Moderator/delete': 'softDeleteComment',
 }
 /** KNOWN DEVIATIONS from the intended policy; `it.fails` turns red once fixed so the marker is removed. */
 const KNOWN_GAP: Record<string, string> = {

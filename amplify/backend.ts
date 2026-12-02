@@ -21,6 +21,7 @@ import {setUserGroup} from './functions/set-user-group/resource';
 import {logAuditEvent} from './functions/log-audit-event/resource';
 import {resizeFeaturedImage} from './functions/resize-featured-image/resource';
 import {featuredCleanup} from './functions/featured-cleanup/resource';
+import {softDeleteComment} from './functions/soft-delete-comment/resource';
 import {checkAvailability} from './functions/check-availability/resource';
 import {linkFederatedAccount} from './functions/link-federated-account/resource';
 import {notifyPasswordChanged} from './functions/notify-password-changed/resource';
@@ -43,7 +44,7 @@ class LambdaLogRetention implements IAspect {
     }
 }
 
-const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, customMessage, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, fetchUrlMetadata, linkFederatedAccount, setInitialPassword, notifyPasswordChanged, resizeFeaturedImage, featuredCleanup];
+const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, customMessage, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, fetchUrlMetadata, linkFederatedAccount, setInitialPassword, notifyPasswordChanged, resizeFeaturedImage, featuredCleanup, softDeleteComment];
 
 // Populate the global registry so getModule() works in postInit callbacks and elsewhere.
 registerModules(modules);

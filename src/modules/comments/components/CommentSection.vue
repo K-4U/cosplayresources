@@ -58,10 +58,9 @@ provide('highlightedCommentId', highlightedCommentId)
 // Tips only: what each person voted ("worked" +1 / "didn't work" -1), so their comment can show it.
 const voteByOwner = ref(new Map<string, number>())
 provide('voteByOwner', voteByOwner)
-provide('onCommentDeleted', (id: string) => {
-  if (removeFromTree(commentRoots.value, id)) {
-    totalComments.value = Math.max(0, totalComments.value - 1)
-  }
+// A deleted comment stays in the thread as [deleted] but no longer counts.
+provide('onCommentDeleted', () => {
+  totalComments.value = Math.max(0, totalComments.value - 1)
 })
 
 // --- Tree helpers ---
@@ -83,15 +82,6 @@ function buildTree(flat: CommentWithMeta[]): CommentWithMeta[] {
   roots.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
   map.forEach(c => c.replies.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()))
   return roots
-}
-
-function removeFromTree(nodes: CommentWithMeta[], id: string): boolean {
-  const idx = nodes.findIndex(n => n.id === id)
-  if (idx !== -1) {
-    nodes.splice(idx, 1)
-    return true
-  }
-  return nodes.some(n => removeFromTree(n.replies, id))
 }
 
 function insertReplyInTree(nodes: CommentWithMeta[], parentId: string, reply: CommentWithMeta): boolean {
@@ -129,7 +119,7 @@ async function loadComments() {
       token = nextToken
     } while (token)
 
-    totalComments.value = all.length
+    totalComments.value = all.filter(comment => !comment.deleted).length
     commentRoots.value = buildTree(all.map(c => ({...c, replies: []})))
     await revealLinkedComment()
   } catch (err) {

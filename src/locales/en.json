@@ -1270,7 +1270,23 @@
     "updateSuccess": "Comment updated",
     "updateFailed": "Failed to update",
     "deleteSuccess": "Comment deleted",
-    "deleteFailed": "Failed to delete"
+    "deleteFailed": "Failed to delete",
+    "deleteReasonLabel": "Reason (optional)",
+    "deleteReasonHint": "Only visible to moderators",
+    "mod": {
+      "title": "Moderators only",
+      "loadFailed": "Couldn't load the deletion record.",
+      "noRecord": "No deletion record found for this comment.",
+      "writtenBy": "Written by",
+      "deletedByAuthor": "Deleted by the author",
+      "deletedByModerator": "Deleted by moderator {name}",
+      "reason": "Reason: {reason}",
+      "showOriginal": "Show original",
+      "hideOriginal": "Hide original",
+      "noText": "(no text)",
+      "profileTitle": "Deleted comments (moderators only)",
+      "profileEmpty": "No deleted comments for this member."
+    }
   },
   "language": {
     "selectLabel": "Language",

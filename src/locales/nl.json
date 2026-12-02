@@ -59,7 +59,8 @@
       "message": "Je taal en navigatie staan op standaardwaarden — je kunt ze op elk moment aanpassen.",
       "action": "Ga naar Voorkeuren",
       "dismiss": "Melding over voorkeuren sluiten"
-    }
+    },
+    "save": "Opslaan"
   },
   "home": {
     "heroTitle": "Verbeter Je",
@@ -235,7 +236,8 @@
     "retakeScreenshotSuccess": "Screenshot genomen!",
     "retakeScreenshotFailed": "Screenshot opnieuw nemen mislukt",
     "screenshotFailedNotice": "De screenshot van de website is mislukt. Gebruik “Screenshot opnieuw nemen” om het nog eens te proberen.",
-    "retakeScreenshotNoUrl": "Deze winkel heeft geen URL voor een screenshot"
+    "retakeScreenshotNoUrl": "Deze winkel heeft geen URL voor een screenshot",
+    "urlPlaceholder": "https://voorbeeld.nl"
   },
   "tips": {
     "title": "Tips & Trucs",
@@ -953,7 +955,11 @@
       "columnActions": "Acties",
       "neverLoggedIn": "Nooit",
       "banUser": "Gebruiker Verbannen",
-      "editPermissions": "Machtigingen Bewerken"
+      "editPermissions": "Machtigingen Bewerken",
+      "columnModerator": "Moderator",
+      "addedToGroup": "{label} toegevoegd aan {groupName}",
+      "removedFromGroup": "{label} verwijderd uit {groupName}",
+      "updateFailed": "{groupName} bijwerken mislukt"
     },
     "content": {
       "title": "Inhoudsbeheer",
@@ -1069,6 +1075,27 @@
         "Profile": "Profiel",
         "UserGroup": "Gebruikersgroep",
         "FeaturedCosplay": "Uitgelichte cosplay"
+      },
+      "filterAll": "Alle",
+      "filterEntityType": "Entiteitstype",
+      "filterAction": "Actie",
+      "searchLabel": "Zoek op actor, entiteit, waarde…",
+      "columnWhen": "Wanneer",
+      "columnActor": "Actor",
+      "columnType": "Type",
+      "columnEntity": "Entiteit",
+      "columnAction": "Actie",
+      "columnField": "Veld",
+      "columnOldValue": "Oude waarde",
+      "columnNewValue": "Nieuwe waarde",
+      "noEntries": "Geen audit-logboekitems gevonden",
+      "paginationInfo": "{start}-{end} van {filtered} gefilterde items ({total} in totaal)",
+      "rowsPerPage": "Rijen",
+      "actions": {
+        "create": "Aanmaken",
+        "update": "Bijwerken",
+        "delete": "Verwijderen",
+        "soft_delete": "Zacht verwijderd"
       }
     },
     "permissions": {
@@ -1230,7 +1257,36 @@
     "typeQuestion": "Vraag",
     "typeSuggestion": "Suggestie / Variatie",
     "typeWarning": "Waarschuwing / Let op",
-    "typePlaceholder": "Type reactie (optioneel)"
+    "typePlaceholder": "Type reactie (optioneel)",
+    "deleteReasonLabel": "Reden (optioneel)",
+    "deleteReasonHint": "Alleen zichtbaar voor moderators",
+    "mod": {
+      "title": "Alleen voor moderators",
+      "loadFailed": "Het verwijderlogboek kon niet worden geladen.",
+      "noRecord": "Geen verwijderlogboek gevonden voor deze reactie.",
+      "writtenBy": "Geschreven door",
+      "deletedByAuthor": "Verwijderd door de auteur",
+      "deletedByModerator": "Verwijderd door moderator {name}",
+      "reason": "Reden: {reason}",
+      "showOriginal": "Toon origineel",
+      "hideOriginal": "Verberg origineel",
+      "noText": "(geen tekst)",
+      "profileTitle": "Verwijderde reacties (alleen moderators)",
+      "profileEmpty": "Geen verwijderde reacties van dit lid."
+    },
+    "deletedMarker": "[verwijderd]",
+    "deletedPlaceholder": "[Deze reactie is verwijderd]",
+    "editPlaceholder": "Bewerk je reactie…",
+    "cancelReply": "Annuleer antwoord",
+    "reply": "Beantwoorden",
+    "quote": "Citeren",
+    "deleteConfirm": "Deze reactie verwijderen? Dit kan niet ongedaan worden gemaakt.",
+    "replyPlaceholder": "Schrijf een antwoord…",
+    "postReply": "Antwoord plaatsen",
+    "updateSuccess": "Reactie bijgewerkt",
+    "updateFailed": "Bijwerken mislukt",
+    "deleteSuccess": "Reactie verwijderd",
+    "deleteFailed": "Verwijderen mislukt"
   },
   "language": {
     "selectLabel": "Taal",
@@ -1239,5 +1295,10 @@
       "en": "English",
       "nl": "Nederlands"
     }
+  },
+  "maintenance": {
+    "title": "Nog in uitvoering",
+    "message": "We werken hard achter de schermen. Kom later nog eens terug!",
+    "gratitude": "Bedankt voor je geduld"
   }
 }

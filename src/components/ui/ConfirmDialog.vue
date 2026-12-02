@@ -27,6 +27,10 @@ const open = ref(false);
     <v-card class="">
       <v-card-text class="p-6 text-base">
         {{ message }}
+        <!-- Extra content under the message, e.g. an optional reason field. -->
+        <div v-if="$slots.default" class="mt-4">
+          <slot/>
+        </div>
       </v-card-text>
       <v-card-actions class="p-4 pt-0 gap-2">
         <v-spacer/>

@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/aws-serverless';
+import {isForbiddenError} from './forbidden';
 
 const BLOCKED_FIELDS = new Set([
     'password',
@@ -202,7 +203,9 @@ function initSentryIfNeeded(): boolean {
                 }
                 return breadcrumb;
             },
-            beforeSend(event) {
+            beforeSend(event, hint) {
+                // A refused caller is not a bug: it is logged to CloudWatch (shared/forbidden.ts), not reported here.
+                if (isForbiddenError(hint?.originalException)) return null;
                 if (event.request?.data) {
                     event.request.data = scrubValue(event.request.data);
                 }

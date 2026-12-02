@@ -172,7 +172,7 @@ async function loadCommentCounts() {
     const {data} = await client.models.Comment.list()
     const counts: Record<string, number> = {}
     for (const c of data) {
-      if (c.storeId) counts[c.storeId] = (counts[c.storeId] ?? 0) + 1
+      if (c.storeId && !c.deleted) counts[c.storeId] = (counts[c.storeId] ?? 0) + 1
     }
     commentCounts.value = counts
   } catch (error) {

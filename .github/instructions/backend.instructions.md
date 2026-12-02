@@ -55,6 +55,14 @@ Current models: `Profile`, `ModuleSettings`, `Store`, `Tip`, `NewsItem`, `Commen
 mutation `removeFeaturedCosplay(id)` (Admin + Moderator, `featured-cleanup` Lambda), which also deletes the S3 objects
 and invalidates the CDN. Images are processed by the S3/EventBridge-triggered `resize-featured-image` Lambda.
 
+`Comment` has raw `delete` disabled too, and `deleted` / `owner` are read-only fields for clients: deleting goes through
+the custom mutation `softDeleteComment(id, reason?)` (any signed-in user may call it; the `soft-delete-comment` Lambda
+only lets the author, a Moderator or an Admin through). One DynamoDB transaction writes the `AuditLog` row (original
+author in `targetUserId`, full original text in `oldValue`, deleter in `actorId`, optional moderator `reason`, where the
+comment lived in `entityPath`) and anonymises the comment (`content` blanked, `owner` and `commentType` removed,
+`deleted: true`), so a delete can never skip its audit. The comment stays in the thread as `[deleted]`. Never write
+`deleted` or `owner` from the client.
+
 Default auth mode: `apiKey` (public reads). Writes require authenticated users. Admin group has full access.
 
 ## Authorization Rules — Critical Pitfalls
@@ -78,6 +86,16 @@ causes `InvalidStorageAccessDefinitionError`. Combine into one rule.
 
 **Storage syntax:** `allow.guest` and `allow.authenticated` are PROPERTIES (no parentheses) in storage rules. In data
 rules, `allow.guest()` is a METHOD (with parentheses). Mixing causes TypeScript errors.
+
+## Refused callers (403)
+
+A Lambda that refuses a caller (not signed in, not the owner, wrong group) throws `ForbiddenError` from
+`amplify/shared/forbidden.ts` and wraps its handler: `withSentry(withForbiddenLogging('operationName', rawHandler))`.
+The wrapper writes one JSON line to CloudWatch (`event: "authorization_denied"`, operation, the caller's Cognito `sub`
+and groups, a reason code, the targeted id) and rethrows, so the client still gets the error. Sentry's `beforeSend`
+drops `ForbiddenError`: a correct refusal is not a bug. Never put names, emails, request bodies or user text in the
+details. Find them with the Logs Insights filter `@message like /authorization_denied/`. Refusals made by Amplify's own
+rules inside AppSync (owner/group/field rules) never reach a Lambda and are not logged.
 
 ## Lambda Triggers
 
