@@ -146,7 +146,7 @@ async function closeFilterPanel() {
           <v-icon color="primary" size="20">mdi:tune-variant</v-icon>
           {{ filterHeading }}
         </h2>
-        <v-btn
+        <v-btn prepend-icon="mdi:filter-remove-outline"
             v-if="hasActiveFilters"
            
             color="primary"
@@ -175,7 +175,7 @@ async function closeFilterPanel() {
       <FilterFacetList :facets="facets"/>
 
       <footer class="border-t border-dashed border-line-strong pt-3">
-        <v-btn
+        <v-btn prepend-icon="mdi:filter-remove-outline"
             :disabled="!hasActiveFilters"
             block
            
@@ -211,7 +211,7 @@ async function closeFilterPanel() {
               <v-icon v-if="chip.icon" size="14" start>{{ chip.icon }}</v-icon>
               {{ chip.label }}
             </v-chip>
-            <v-btn size="x-small" @click="emit('clear-all')">{{ clearAllLabel }}</v-btn>
+            <v-btn prepend-icon="mdi:filter-remove-outline" size="x-small" @click="emit('clear-all')">{{ clearAllLabel }}</v-btn>
           </div>
         </div>
 

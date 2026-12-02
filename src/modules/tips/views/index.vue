@@ -16,6 +16,8 @@ import TipGridItem from '@/modules/tips/components/TipGridItem.vue'
 import TipListItem from '@/modules/tips/components/TipListItem.vue'
 import {useTipFilters} from '@/modules/tips/composables/useTipFilters'
 import {useTipList, type TipListRecord} from '@/modules/tips/composables/useTipList'
+import {useDraftRows} from '@/drafts/useDraftRows'
+import {TIP_DRAFT_TYPE} from '@/modules/tips/drafts/tipDraftType'
 import {useTipTagCategories} from '@/modules/tips/composables/useTipTagCategories'
 import {tipMatchesSearch} from '@/modules/tips/utils/tipSearch'
 import type {TipTagLookup} from '@/modules/tips/utils/tipTags'
@@ -87,6 +89,24 @@ const {
   loadAll,
 } = useTipList(filterPayload, {restrictToPublished: () => !isViewingMine.value})
 
+// "My tips" also lists the tips you started but never published. They live only as private drafts, not as tips.
+const {rows: draftRows} = useDraftRows({
+  types: [TIP_DRAFT_TYPE],
+  ownerId: () => user.value?.userId,
+  onlyNew: true,
+  enabled: isViewingMine,
+})
+const ownDraftTips = computed<TipListRecord[]>(() => draftRows.value.map(row => ({
+  ...row.payload,
+  id: row.entityId,
+  owner: row.owner,
+  createdAt: row.createdAt ?? row.updatedAt ?? '',
+  updatedAt: row.updatedAt ?? '',
+  published: false,
+  draftOnly: true,
+} as TipListRecord)))
+const allTips = computed<TipListRecord[]>(() => [...ownDraftTips.value, ...tips.value])
+
 const sortOptions = computed(() => [
   {title: t('tips.sortDefault'), value: 'default'},
   {title: t('tips.sortTitleAsc'), value: 'title-asc'},
@@ -139,9 +159,9 @@ const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('
 
 /** Search is matched in the browser (DynamoDB `contains` is case-sensitive), so it needs every tip loaded. */
 function searchedTips() {
-  if (!isSearching.value) return tips.value
+  if (!isSearching.value) return allTips.value
 
-  return tips.value.filter(tip => tipMatchesSearch(tip, searchQuery.value, tagNamesOf(tip)))
+  return allTips.value.filter(tip => tipMatchesSearch(tip, searchQuery.value, tagNamesOf(tip)))
 }
 
 function tagNamesOf(tip: TipListRecord): string[] {

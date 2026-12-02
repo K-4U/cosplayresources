@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 definePage({meta: {action: 'read', subject: 'News'}})
 import {subject} from '@casl/ability'
-import {computed, onMounted, ref} from 'vue'
+import {computed, onMounted, ref, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
@@ -11,8 +11,13 @@ import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
-import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
+import DraftBanner from '@/drafts/components/DraftBanner.vue'
+import {useDraftDeps} from '@/drafts/useDraftDeps'
+import {useAuth} from '@/modules/users/composables/useAuth'
+import {formatDate} from '@/utils/dateFormat'
+import {applyDraftPreview, DRAFT_PREVIEW_QUERY, loadDraftPreview} from '@/drafts/loadDraftPreview'
+import {NEWS_DRAFT_TYPE} from '@/modules/news/drafts/newsDraftType'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {captureHandledError} from '@/plugins/sentry'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
@@ -22,7 +27,8 @@ import {useToastStore} from '@/stores/toast'
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const client = useData()
-const audit = useAuditLog()
+const draftDeps = useDraftDeps()
+const {checkStatus} = useAuth()
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
@@ -40,19 +46,22 @@ const breadcrumbs = ref([
   {title: '...', disabled: true},
 ])
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(value))
-}
 
 async function fetchData() {
   loading.value = true
   try {
+    // Permissions must be known before anything below asks "may this person edit?" (the draft banner and preview do).
+    await checkStatus({background: true})
     const {data} = await client.models.NewsItem.get({id: newsId})
     newsItem.value = data
+
+    // `?draft=1`: editors see the item as it will be once the draft is published (or a never-published draft at all).
+    if (DRAFT_PREVIEW_QUERY in route.query) {
+      const preview = await loadDraftPreview(client, NEWS_DRAFT_TYPE, newsId)
+      if (preview && can('update', subject('News', {owner: newsItem.value?.owner ?? preview.owner}) as any)) {
+        newsItem.value = applyDraftPreview(newsItem.value, newsId, preview)
+      }
+    }
 
     if (data?.title) {
       breadcrumbs.value[2].title = data.title
@@ -69,14 +78,9 @@ async function deleteNewsItem() {
   if (!newsItem.value) return
 
   try {
-    await client.models.NewsItem.delete({id: newsId}, {authMode: 'userPool'})
-    await audit.log({
-      entityType: 'NewsItem',
-      entityId: newsId,
-      entityLabel: newsItem.value.title,
-      action: 'delete',
-      oldValue: JSON.stringify({title: newsItem.value.title}),
-    })
+    // Through the entity, so a leftover draft goes with the item.
+    const entity = await NEWS_DRAFT_TYPE.createEntity(draftDeps)
+    if (await entity.load(newsId) === 'ready') await entity.remove()
     toast.success(t('news.deleteSuccess'))
     router.push('/news')
   } catch (error: any) {
@@ -87,6 +91,7 @@ async function deleteNewsItem() {
 }
 
 onMounted(fetchData)
+watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
 </script>
 
 <template>
@@ -98,6 +103,9 @@ onMounted(fetchData)
     </div>
 
     <template v-else-if="newsItem">
+      <!-- Editors only: this page shows the published version while a newer draft exists. -->
+      <DraftBanner :entity-id="newsItem.id" :owner="newsItem.owner" :published="newsItem.published !== false" :type="NEWS_DRAFT_TYPE"/>
+
       <div class="flex items-center gap-2 mb-4">
         <v-btn
 

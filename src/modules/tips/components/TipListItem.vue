@@ -9,6 +9,8 @@ import {tipTagEntries, type TipTagLookup} from '@/modules/tips/utils/tipTags'
 import SkillLevelDisplay from './SkillLevelDisplay.vue'
 
 type Tip = Schema['Tip']['type'] & {
+  /** Never published: comes from a Draft and opens in the editor. */
+  draftOnly?: boolean
   tagIds?: string[] | null
   skillLevel?: number | null
   timeRequired?: string | null
@@ -36,7 +38,7 @@ const dateInfo = computed(() => wasEdited(props.tip.createdAt, props.tip.updated
 <template>
   <v-card
     :class="['overflow-hidden transition-transform duration-150 hover:translate-x-1', draft ? 'bg-[color-mix(in_srgb,rgb(var(--v-theme-warning))_6%,rgb(var(--v-theme-card)))]! border-dashed! border-warning/55!' : '', isFavourite ? 'border-error/35!' : '']"
-    :to="`/tips/${tip.id}`"
+    :to="tip.draftOnly ? `/tips/${tip.id}/edit` : `/tips/${tip.id}`"
     variant="flat"
   >
     <div class="flex items-stretch">

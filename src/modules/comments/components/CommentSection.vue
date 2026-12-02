@@ -266,7 +266,7 @@ onMounted(() => {
             <v-icon size="14">mdi:lock-outline</v-icon>
             {{ t('comments.loginToJoin') }}
           </router-link>
-          <v-btn disabled size="small">{{ t('comments.post') }}</v-btn>
+          <v-btn prepend-icon="mdi:send-outline" disabled size="small">{{ t('comments.post') }}</v-btn>
         </div>
       </div>
 

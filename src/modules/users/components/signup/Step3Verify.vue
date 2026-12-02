@@ -46,7 +46,7 @@ const {t} = useI18n();
 
     <div class="text-center mt-5">
       <span class="text-sm text-medium-emphasis">{{ t('auth.signup.noEmailReceived') }}</span>
-      <v-btn
+      <v-btn prepend-icon="mdi:refresh"
           :disabled="!isResendEnabled || resendLoading"
           :loading="resendLoading"
           class="ml-1"

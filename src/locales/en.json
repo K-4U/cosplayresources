@@ -56,8 +56,8 @@
     "openNavigationMenu": "Open navigation menu",
     "closeNavigationMenu": "Close navigation menu",
     "preferencesBanner": {
-      "ariaLabel": "Preferences customization notice",
-      "message": "Your language and navigation are set to defaults — you can customize them anytime.",
+      "ariaLabel": "Preferences customisation notice",
+      "message": "Your language and navigation are set to defaults — you can customise them anytime.",
       "action": "Go to Preferences",
       "dismiss": "Dismiss preferences notice"
     }
@@ -201,6 +201,12 @@
     "fetchInfo": "Look Up",
     "metadataFetchFailed": "Couldn't fetch site info — you can fill in the details manually.",
     "changeUrl": "Change URL",
+    "leave": {
+      "title": "You'll lose this address",
+      "text": "You haven't reached the details yet, so nothing has been saved. If you leave now, the address and what we looked up are lost.",
+      "stay": "Keep going",
+      "leave": "Leave without saving"
+    },
     "fieldName": "Store Name",
     "fieldUrl": "Website URL",
     "fieldLogistics": "Logistics",
@@ -211,10 +217,6 @@
     "fieldDescription": "Description",
     "fieldDescriptionHint": "Optional — describe what this store sells, why you recommend it, etc.",
     "saveStore": "Save Store",
-    "saveSuccess": "Store added successfully!",
-    "saveFailed": "Failed to add store",
-    "updateSuccess": "Store updated successfully!",
-    "updateFailed": "Failed to update store",
     "validationRequired": "Please enter a store name.",
     "validationTagRequired": "Please select at least one tag.",
     "urlRequired": "Please enter a URL.",
@@ -301,7 +303,6 @@
     "publicationHintPublished": "Visible in the public overview for all cosplayers.",
     "publicationHintDraft": "Not visible in the public overview until you publish.",
     "fieldProblemHint": "Describe in one strong sentence what a cosplayer learns, fixes or solves at the workbench.",
-    "savedAt": "Saved at {time}",
     "wordCount": "{count} word | {count} words",
     "editorSafetyHint": "Does this tip involve any of these risks? Switch on what applies.",
     "safetyNone": "No risks selected. This tip shows no warning.",
@@ -318,8 +319,6 @@
     "publishTip": "Publish",
     "publish": "Publish",
     "saveDraft": "Save Draft",
-    "draftSaved": "Draft saved",
-    "draftSaveFailed": "Failed to save draft",
     "draftSaving": "Saving...",
     "savedStatus": "Saved ✓",
     "autoSaveFailed": "Auto-save failed",
@@ -371,8 +370,6 @@
     "draftChip": "Draft",
     "draftUntitled": "Untitled draft",
     "postTip": "Post Tip",
-    "shareSuccess": "Tip shared successfully!",
-    "shareFailed": "Failed to add tip",
     "validationRequired": "Please fill in all fields.",
     "wizard": {
       "skipWizard": "Go straight to editor",
@@ -409,7 +406,13 @@
       "summarySafety": "Safety",
       "summaryMaterials": "Materials",
       "summarySelected": "selected",
-      "noneSpecified": "None specified"
+      "noneSpecified": "None specified",
+      "leave": {
+        "title": "You'll lose your answers",
+        "text": "You've already answered some questions. If you leave now, they won't be saved.",
+        "stay": "Keep filling in",
+        "leave": "Leave without saving"
+      }
     },
     "loadFailed": "Failed to load tips."
   },
@@ -438,8 +441,6 @@
     "fieldContent": "Content",
     "fieldPublished": "Published",
     "saveNews": "Save",
-    "saveSuccess": "News item saved!",
-    "saveFailed": "Failed to save news item",
     "validationRequired": "Please fill in title and content."
   },
   "featured": {
@@ -747,6 +748,13 @@
   },
   "auth": {
     "loginRequired": "You must be signed in to do that.",
+    "errors": {
+      "passwordPolicy": "Your password must be at least 8 characters and contain an uppercase letter, a lowercase letter, a number and a special character.",
+      "codeMismatch": "That code is not correct. Check the code in your email and try again.",
+      "codeExpired": "That code has expired. Request a new one.",
+      "invalidCredentials": "Incorrect username or password.",
+      "tooManyAttempts": "Too many attempts. Wait a moment and try again."
+    },
     "validation": {
       "identifierRequired": "Enter your username or email address",
       "passwordRequired": "Enter your password",
@@ -970,7 +978,7 @@
       "newCategory": "New Category",
       "category": "Category",
       "uncategorized": "Uncategorized",
-      "tagColor": "Tag Color",
+      "tagColor": "Tag Colour",
       "sortOrder": "Sort Order",
       "addTag": "Add",
       "addCategory": "Add",
@@ -1006,12 +1014,12 @@
     },
     "tipTags": {
       "title": "Tip Tags",
-      "description": "Manage tags and categories used for categorizing tips & tricks.",
+      "description": "Manage tags and categories used for categorising tips & tricks.",
       "breadcrumb": "Tip Tags"
     },
     "storeTags": {
       "title": "Store Tags",
-      "description": "Manage tags and categories used for categorizing stores.",
+      "description": "Manage tags and categories used for categorising stores.",
       "breadcrumb": "Store Tags"
     },
     "materials": {
@@ -1080,6 +1088,7 @@
       "columnField": "Field",
       "columnOldValue": "Old value",
       "columnNewValue": "New value",
+      "showValues": "Show old and new value",
       "noEntries": "No audit entries found",
       "paginationInfo": "Showing {start}-{end} of {filtered} filtered entries ({total} total)",
       "rowsPerPage": "Rows",
@@ -1087,6 +1096,7 @@
         "Store": "Store",
         "Comment": "Comment",
         "Tip": "Tip",
+        "NewsItem": "News item",
         "Profile": "Profile",
         "UserGroup": "User group",
         "FeaturedCosplay": "Featured cosplay"
@@ -1095,7 +1105,9 @@
         "create": "Create",
         "update": "Update",
         "delete": "Delete",
-        "soft_delete": "Soft delete"
+        "soft_delete": "Soft delete",
+        "publish": "Publish",
+        "unpublish": "Unpublish"
       }
     },
     "permissions": {
@@ -1137,7 +1149,14 @@
       "colStatus": "Status",
       "colAdded": "Added",
       "showDeleted": "Show deleted",
+      "untitled": "(Unnamed)",
+      "statusPublished": "Published",
+      "statusDraft": "Draft",
       "statusDeleted": "Deleted",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "published": "Store published",
+      "unpublished": "Store unpublished",
       "deleted": "Store soft-deleted",
       "restored": "Store restored",
       "hardDeleted": "Store permanently deleted",
@@ -1184,7 +1203,7 @@
     "saved": "Preferences saved",
     "general": "General",
     "appearance": "Appearance",
-    "themeLabel": "Color Theme",
+    "themeLabel": "Colour Theme",
     "themeAuto": "Automatic",
     "themeAutoHint": "Follows your device",
     "themeLight": "Light",
@@ -1300,5 +1319,77 @@
     "title": "Still in progress",
     "message": "We're working hard behind the scenes. Please check back later!",
     "gratitude": "Thank you for your patience"
+  },
+  "drafts": {
+    "saving": "Saving…",
+    "savedDraftAt": "Draft saved at {time}",
+    "publishSuccess": "Published",
+    "publishFailed": "Publishing failed",
+    "savedChangesAt": "Draft changes saved at {time}",
+    "saveFailed": "Saving failed. Your changes are not saved yet.",
+    "retry": "Try again",
+    "hasChanges": "Unpublished changes",
+    "published": "Published",
+    "draft": "Draft",
+    "untitled": "Untitled",
+    "saveDraft": "Save draft",
+    "publish": "Publish",
+    "publishChanges": "Publish changes",
+    "statusLabel": "Status",
+    "hintDraft": "Only you and the moderators can see this until you publish it.",
+    "hintPublished": "Visitors can see this.",
+    "hintChanges": "Visitors still see the published version. Your changes are saved as a draft.",
+    "unpublish": "Unpublish {item}",
+    "unpublishConfirm": "Unpublish this {item}? Visitors will no longer see it. Comments and votes are kept.",
+    "unpublishConfirmLabel": "Unpublish",
+    "unpublished": "No longer published. It is a draft again.",
+    "unpublishFailed": "Could not unpublish. Please try again.",
+    "discardChanges": "Discard changes",
+    "discardChangesConfirm": "Discard your unpublished changes? The published version stays as it is.",
+    "discardDraft": "Delete draft",
+    "discardDraftConfirm": "Delete this draft? This cannot be undone.",
+    "discarded": "Changes discarded.",
+    "discardFailed": "Could not discard. Please try again.",
+    "noticeTitle": "You are editing unpublished changes.",
+    "noticeUnpublished": "You are editing a draft. This is not published.",
+    "noticeSavedAt": "Last saved at {time}.",
+    "viewPublished": "View published version",
+    "bannerText": "You have unpublished changes. You are viewing the published version.",
+    "continueEditing": "Continue editing",
+    "leaveChangesTitle": "You have unpublished changes",
+    "leaveChangesBody": "Visitors still see the published version.",
+    "keepDraft": "Keep draft",
+    "keepEditing": "Keep editing",
+    "discardSureTitle": "Discard your changes for good?",
+    "discardSureBody": "This cannot be undone.",
+    "discardYes": "Yes, discard",
+    "back": "Back",
+    "leaveFailedTitle": "Your changes are not saved",
+    "leaveFailedBody": "Saving failed. If you leave now, your changes are lost.",
+    "leaveAnyway": "Leave without saving",
+    "loadFailed": "Could not open this draft.",
+    "my": {
+      "title": "My drafts",
+      "menu": "My drafts",
+      "subtitle": "Everything you started but have not published, changes you have not published yet, and items you took offline.",
+      "empty": "You have no drafts.",
+      "emptyText": "Anything you start writing is saved here automatically.",
+      "badgeNew": "New",
+      "badgeChanges": "Changes",
+      "badgeOffline": "Offline",
+      "edited": "Edited {date}",
+      "loadFailed": "Could not load your drafts."
+    },
+    "publication": "Publication",
+    "showDraft": "Show draft",
+    "previewBanner": "You are viewing the draft. Visitors still see the published version.",
+    "bannerUnpublished": "This is not published and has a draft. You are viewing the saved version.",
+    "previewBannerUnpublished": "You are viewing the draft. This is not published, so visitors see nothing.",
+    "previewBannerNew": "You are viewing a draft. It is not published yet, so visitors cannot see it.",
+    "item": {
+      "tip": "tip",
+      "store": "store",
+      "news": "news item"
+    }
   }
 }

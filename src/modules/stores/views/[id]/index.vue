@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePage({meta: {action: 'read', subject: 'Store'}})
 import {subject} from '@casl/ability'
-import {computed, onMounted, ref} from 'vue'
+import {computed, onMounted, ref, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
@@ -25,10 +25,17 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
 import WashiTape from '@/components/ui/WashiTape.vue'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
+import {useItemShortcuts} from '@/composables/useItemShortcuts'
 import StoreFavouriteButton from '@/modules/stores/components/StoreFavouriteButton.vue'
 import ContributorCard from '@/modules/users/components/ContributorCard.vue'
 import BottomSheetMenu from '@/components/ui/BottomSheetMenu.vue'
-import {captureHandledError} from '@/plugins/sentry'
+import {captureHandledError, trackEvent} from '@/plugins/sentry'
+import DraftBanner from '@/drafts/components/DraftBanner.vue'
+import {useDraftDeps} from '@/drafts/useDraftDeps'
+import {formatDate} from '@/utils/dateFormat'
+import {applyDraftPreview, DRAFT_PREVIEW_QUERY, loadDraftPreview} from '@/drafts/loadDraftPreview'
+import {STORE_DRAFT_TYPE} from '@/modules/stores/drafts/storeDraftType'
+import {isPublished} from '@/drafts/published'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
@@ -37,7 +44,8 @@ const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
 const {goBack} = useBackNavigation('/stores')
-const {user} = useAuth()
+const draftDeps = useDraftDeps()
+const {user, checkStatus} = useAuth()
 const storeId = (route.params as any).id as string
 
 const store = ref<Schema['Store']['type'] | null>(null)
@@ -57,15 +65,30 @@ const breadcrumbs = ref([
 const storeSubject = (value: NonNullable<typeof store.value>) => subject('Store', value) as any
 const domain = computed(() => storeDomain(store.value?.url))
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-GB', {day: '2-digit', month: 'short', year: 'numeric'}).format(new Date(value))
-}
 
 async function fetchData() {
   loading.value = true
   try {
+    // Permissions must be known before anything below asks "may this person edit?" (the draft banner and preview do).
+    await checkStatus({background: true})
     const res = await client.models.Store.get({id: storeId})
     store.value = res.data
+
+    // `?draft=1`: editors see the store as it will be once the draft is published (or a never-published draft at all).
+    if (DRAFT_PREVIEW_QUERY in route.query && user.value) {
+      const preview = await loadDraftPreview(client, STORE_DRAFT_TYPE, storeId)
+      if (preview && can('update', subject('Store', {owner: store.value?.owner ?? preview.owner}) as any)) {
+        store.value = applyDraftPreview(store.value, storeId, preview)
+      }
+    }
+
+    // A store taken offline is only for those who may edit it; everyone else gets the not-found page.
+    if (store.value && !isPublished(store.value) && !can('update', storeSubject(store.value))) {
+      store.value = null
+      return
+    }
+
+    if (store.value) trackEvent('item_viewed', {entity: 'Store', preview: DRAFT_PREVIEW_QUERY in route.query, published: isPublished(store.value)})
     if (store.value?.name) breadcrumbs.value[2].title = store.value.name
 
     // Fetch the materials (tags) this store sells
@@ -95,7 +118,9 @@ async function fetchData() {
 
 async function deleteStore() {
   try {
-    await client.models.Store.delete({id: storeId}, {authMode: 'userPool'})
+    // Through the entity, so a leftover draft goes with the store.
+    const entity = await STORE_DRAFT_TYPE.createEntity(draftDeps)
+    if (await entity.load(storeId) === 'ready') await entity.remove()
     toast.success(t('stores.deleteSuccess'))
     router.push('/stores')
   } catch (err: any) {
@@ -163,7 +188,21 @@ async function vote(value: number) {
   }
 }
 
+// `E` edits, `F` favourites; both stay quiet when the visitor may not do that.
+const favouriteButton = ref<{ toggle: () => void } | null>(null)
+useItemShortcuts({
+  edit: () => {
+    if (!store.value || !canEdit.value) return false
+    void router.push(`/stores/${storeId}/edit`)
+  },
+  favourite: () => {
+    if (!favouriteButton.value) return false
+    favouriteButton.value.toggle()
+  },
+})
+
 onMounted(fetchData)
+watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
 </script>
 
 <template>
@@ -176,6 +215,9 @@ onMounted(fetchData)
       </v-btn>
     </div>
 
+    <!-- Editors only: this page shows the published version while a newer draft exists. -->
+    <DraftBanner v-if="store && !loading" :entity-id="store.id" :owner="store.owner" :published="isPublished(store)" :type="STORE_DRAFT_TYPE"/>
+
     <div v-if="loading" class="flex min-h-60 items-center justify-center">
       <v-progress-circular :size="64" color="primary" indeterminate/>
     </div>
@@ -185,23 +227,26 @@ onMounted(fetchData)
       <div class="wired-stack max-md:wired-stack-tail flex flex-col gap-8 md:col-span-8">
         <!-- Tape sits outside the card: v-card clips its overflow, so tape inside it would be cut off. -->
         <div class="relative">
-          <WashiTape :seed="store.id"/>
+          <WashiTape :label="isPublished(store) ? undefined : t('drafts.draft')" :seed="store.id"/>
           <v-card class="p-6 md:p-8">
             <header class="flex items-start justify-between gap-4">
               <div class="min-w-0">
-                <span class="text-xs font-bold tracking-widest text-primary uppercase">{{ t('stores.profileLabel') }}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold tracking-widest text-primary uppercase">{{ t('stores.profileLabel') }}</span>
+                  <v-chip v-if="!isPublished(store)" color="warning" size="x-small" variant="tonal">{{ t('drafts.draft') }}</v-chip>
+                </div>
                 <h1 class="mt-1 mb-0 text-3xl leading-tight font-bold break-words md:text-4xl">{{ store.name }}</h1>
               </div>
 
               <div class="flex shrink-0 items-center gap-1">
-                <StoreFavouriteButton v-if="user" :store-id="storeId" compact/>
+                <StoreFavouriteButton v-if="user" ref="favouriteButton" :store-id="storeId" compact/>
                 <BottomSheetMenu v-if="canEdit || canDelete || canRetakeScreenshot" :title="t('common.moreOptions')" location="bottom end">
                   <template #activator="{props: menuProps}">
                     <v-btn :aria-label="t('common.moreOptions')" variant="text" icon="mdi:dots-vertical" size="small" v-bind="menuProps"/>
                   </template>
                   <v-list density="compact">
                     <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`/stores/${storeId}/edit`"
-                                 prepend-icon="mdi:pencil"/>
+                                 aria-keyshortcuts="E" prepend-icon="mdi:pencil"/>
                     <v-list-item
                         v-if="canRetakeScreenshot && store.url"
                         :title="t('stores.retakeScreenshot')"

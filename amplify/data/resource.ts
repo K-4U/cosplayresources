@@ -97,9 +97,12 @@ const schema = a.schema({
     priceRange: a.string(),
     shippingTime: a.string(),
     shipFrom: a.string().array(),
-    // Required in the add/edit forms (kept nullable here so existing stores keep working).
+    // Required in the add/edit forms (kept nullable here, the form enforces it).
     paymentMethods: a.string().array(),
     customerServiceLanguages: a.string().array(),
+    // Only used to take a once-live store offline: a store is created by publishing its Draft, so a live row
+    // is always (or was once) public. Same rule as tips and news: only an explicit `true` is visible.
+    published: a.boolean(),
     deletedAt: a.string(),
     comments: a.hasMany('Comment', 'storeId'),
     votes: a.hasMany('Vote', 'storeId'),
@@ -143,6 +146,27 @@ const schema = a.schema({
   }).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
+    allow.group('Admin'),
+  ]),
+
+  // Generic working copy of any draftable entity (Tip, Store, NewsItem, ...): one row per (entityType, entityId).
+  // `entityId` is also the id of the live row that Publish creates, so the edit URL never changes.
+  // `payload` is the entity's editable fields as a JSON string (shape owned by the frontend DraftEntity subclass),
+  // `assetKeys` every uploaded file the draft may reference (cleaned up on Publish / Discard).
+  // Deliberately NO public read: unpublished content must not be reachable with the API key. `owner` is the
+  // author of the entity, so a moderator editing someone's item keeps it in the author's drafts.
+  // A new draftable entity needs no schema change.
+  Draft: a.model({
+    entityType: a.string().required(),
+    entityId: a.string().required(),
+    payload: a.string(),
+    assetKeys: a.string().array(),
+    // True while the item has no live row yet (never published): lists can tell "new" from "changes" in one query.
+    isNew: a.boolean(),
+    owner: a.string(),
+  }).identifier(['entityType', 'entityId']).authorization(allow => [
+    allow.owner().identityClaim('sub'),
+    allow.group('Moderator'),
     allow.group('Admin'),
   ]),
 

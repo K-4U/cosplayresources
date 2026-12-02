@@ -54,6 +54,9 @@ const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, stri
   TipFavourite: {guest: SEALED, user: ['create'], owner: FULL, moderator: ['create'], admin: FULL},
   StoreFavourite: {guest: SEALED, user: ['create'], owner: FULL, moderator: ['create'], admin: FULL},
   AuditLog: {guest: SEALED, user: SEALED, owner: SEALED, moderator: ['read'], admin: FULL},
+  // Working copies of tips, stores and news (never-published items live ONLY here). Private: no public read.
+  // The author, moderators and admins can read and write; everyone else can only create their own.
+  Draft: {guest: SEALED, user: ['create'], owner: FULL, moderator: FULL, admin: FULL},
 }
 
 /** Custom queries / mutations: who may call them at all. */
@@ -175,13 +178,33 @@ describe('backend authorization (amplify/data/resource.ts)', () => {
     }
   })
 
-  // DEFERRED to the planned tip draft-vs-published rewrite (todo.md, brainstorms/2026-11-28-tip-draft-vs-published-editing.md).
-  // The app hides unpublished content (404), but every Tip and NewsItem row has public API-key read, so a draft can still
-  // be fetched by anyone who calls AppSync directly. Amplify rules cannot filter on `published`: needs a storage change.
-  describe('unpublished content is private on the API (DEFERRED: draft rewrite)', () => {
-    it.todo('a guest cannot read an unpublished Tip through the API')
-    it.todo('a guest cannot read an unpublished NewsItem through the API')
-    it.todo('only the owner, moderators and admins can read an unpublished Tip')
+  // Amplify rules cannot filter rows on `published`, so the live Tip / Store / NewsItem models stay publicly readable.
+  // Content that was NEVER published therefore must not live on them: it lives in the generic Draft model, which has
+  // no public read (brainstorms/2026-12-01-generic-draft-system.md).
+  describe('unpublished content is private on the API (generic Draft model)', () => {
+    const draft = schema.get('Draft')
+
+    it('the Draft model exists', () => {
+      expect(draft, 'Draft model missing from amplify/data/resource.ts').toBeDefined()
+    })
+
+    for (const op of ALL_OPS) {
+      it(`a guest cannot ${op} a Draft (so a never-published tip, store or news item is invisible to the API key)`, () => {
+        expect(allows(draft?.rules ?? [], 'guest', op)).toBe(false)
+      })
+    }
+
+    it('only the author, moderators and admins can read a Draft', () => {
+      const rules = draft?.rules ?? []
+      expect(allows(rules, 'user', 'read', {owner: true})).toBe(true)
+      expect(allows(rules, 'user', 'read', {owner: false})).toBe(false)
+      expect(allows(rules, 'moderator', 'read')).toBe(true)
+      expect(allows(rules, 'admin', 'read')).toBe(true)
+    })
+
+    // KNOWN, ACCEPTED GAP: taking a once-published item offline ("Terug naar concept zetten") sets published=false on
+    // the live row, which stays API-readable. The content was public before; only the app hides it.
+    it.todo('an item unpublished after having been published is still readable through the API (accepted gap)')
   })
 
   describe('custom queries and mutations', () => {

@@ -1,6 +1,7 @@
 import {GetItemCommand, TransactWriteItemsCommand} from '@aws-sdk/client-dynamodb';
 import type {AttributeValue, DynamoDBClient} from '@aws-sdk/client-dynamodb';
 import {randomUUID} from 'crypto';
+import {MAX_AUDIT_VALUE_LENGTH} from '../../shared/audit';
 import {callerOf} from '../../shared/caller';
 import {ForbiddenError} from '../../shared/forbidden';
 
@@ -70,7 +71,7 @@ export function createSoftDelete(deps: SoftDeleteDeps) {
             action: {S: 'soft_delete'},
             ...(authorId ? {targetUserId: {S: authorId}} : {}),
             ...(path ? {entityPath: {S: path}} : {}),
-            ...(content ? {oldValue: {S: content}} : {}),
+            ...(content ? {oldValue: {S: content.slice(0, MAX_AUDIT_VALUE_LENGTH)}} : {}),
             ...(reason ? {reason: {S: reason}} : {}),
             createdAt: {S: timestamp},
             updatedAt: {S: timestamp},

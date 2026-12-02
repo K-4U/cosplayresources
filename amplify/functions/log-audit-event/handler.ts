@@ -1,9 +1,11 @@
 import {DynamoDBClient, PutItemCommand} from '@aws-sdk/client-dynamodb';
 import {randomUUID} from 'crypto';
+import {MAX_AUDIT_VALUE_LENGTH} from '../../shared/audit';
 import {withSentry} from '../../shared/sentry';
 
 const dynamo = new DynamoDBClient({});
 const AUDIT_TABLE = process.env.AUDIT_TABLE!;
+const MAX_VALUE_LENGTH = MAX_AUDIT_VALUE_LENGTH;
 
 interface AppSyncIdentity {
     sub?: string;
@@ -54,8 +56,8 @@ const rawHandler = async (event: {
             ...(entityLabel ? {entityLabel: {S: entityLabel}} : {}),
             action: {S: action},
             ...(field ? {field: {S: field}} : {}),
-            ...(oldValue != null ? {oldValue: {S: String(oldValue).slice(0, 500)}} : {}),
-            ...(newValue != null ? {newValue: {S: String(newValue).slice(0, 500)}} : {}),
+            ...(oldValue != null ? {oldValue: {S: String(oldValue).slice(0, MAX_VALUE_LENGTH)}} : {}),
+            ...(newValue != null ? {newValue: {S: String(newValue).slice(0, MAX_VALUE_LENGTH)}} : {}),
             createdAt: {S: now},
             updatedAt: {S: now},
             __typename: {S: 'AuditLog'},

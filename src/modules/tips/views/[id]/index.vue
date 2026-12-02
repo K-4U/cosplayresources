@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 definePage({meta: {action: 'read', subject: 'Tip'}})
 import {subject} from '@casl/ability'
-import {computed, onMounted, ref, useId} from 'vue'
+import {computed, onMounted, ref, useId, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useDisplay} from 'vuetify'
@@ -9,12 +9,19 @@ import {useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
+import DraftBanner from '@/drafts/components/DraftBanner.vue'
+import {useDraftDeps} from '@/drafts/useDraftDeps'
+import {formatDate} from '@/utils/dateFormat'
+import {applyDraftPreview, DRAFT_PREVIEW_QUERY, loadDraftPreview} from '@/drafts/loadDraftPreview'
+import {TIP_DRAFT_TYPE} from '@/modules/tips/drafts/tipDraftType'
+import {isPublished} from '@/drafts/published'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
 import RelativeDate from '@/components/ui/RelativeDate.vue'
 import WashiTape from '@/components/ui/WashiTape.vue'
 import {useBackNavigation} from '@/composables/useBackNavigation'
+import {useItemShortcuts} from '@/composables/useItemShortcuts'
 import {useData} from '@/composables/useData'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {useAuth} from '@/modules/users/composables/useAuth'
@@ -30,7 +37,7 @@ import TipVoteButtons from '@/modules/tips/components/TipVoteButtons.vue'
 import BottomSheetMenu from '@/components/ui/BottomSheetMenu.vue'
 import {useToastStore} from '@/stores/toast'
 import {wasEdited} from '@/utils/dateFormat'
-import {captureHandledError} from '@/plugins/sentry'
+import {captureHandledError, trackEvent} from '@/plugins/sentry'
 
 type Tip = Schema['Tip']['type'] & {
   title?: string | null
@@ -62,6 +69,7 @@ const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
 const {goBack} = useBackNavigation('/tips')
+const draftDeps = useDraftDeps()
 const {user, checkStatus} = useAuth()
 const tipId = (route.params as { id: string }).id
 
@@ -85,13 +93,6 @@ const canDelete = computed(() => !!tip.value && can('delete', tipSubject(tip.val
 const EDITED_AFTER_MS = 60 * 60 * 1000
 const edited = computed(() => !!tip.value && wasEdited(tip.value.createdAt, tip.value.updatedAt, EDITED_AFTER_MS))
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(value))
-}
 
 async function loadTipTags(currentTip: Tip) {
   if (!currentTip.tagIds?.length) {
@@ -109,20 +110,29 @@ async function fetchData() {
   try {
     await checkStatus({background: true})
     const {data} = await client.models.Tip.get({id: tipId})
-    const loadedTip = data as Tip | null
+    let loadedTip = data as Tip | null
+
+    // `?draft=1`: editors see the tip as it will be once the draft is published (or a never-published draft at all).
+    if (DRAFT_PREVIEW_QUERY in route.query && user.value) {
+      const preview = await loadDraftPreview(client, TIP_DRAFT_TYPE, tipId)
+      if (preview && can('update', tipSubject({owner: loadedTip?.owner ?? preview.owner} as Tip))) {
+        loadedTip = applyDraftPreview(loadedTip, tipId, preview)
+      }
+    }
 
     if (!loadedTip) {
       tip.value = null
       return
     }
 
-    if (loadedTip.published === false && !can('update', tipSubject(loadedTip))) {
+    // A tip that is not published is only for those who may edit it; everyone else gets the not-found page.
+    if (!isPublished(loadedTip) && !can('update', tipSubject(loadedTip))) {
       tip.value = null
-      await router.replace('/tips')
       return
     }
 
     tip.value = loadedTip
+    trackEvent('item_viewed', {entity: 'Tip', preview: DRAFT_PREVIEW_QUERY in route.query, published: isPublished(loadedTip)})
     breadcrumbs.value[2].title = loadedTip.title ?? '...'
 
     await loadTipTags(loadedTip)
@@ -139,7 +149,9 @@ async function deleteTip() {
 
   deleting.value = true
   try {
-    await client.models.Tip.delete({id: tipId}, {authMode: 'userPool'})
+    // Through the entity, so a leftover draft and the tip's uploaded images go with it.
+    const entity = await TIP_DRAFT_TYPE.createEntity(draftDeps)
+    if (await entity.load(tipId) === 'ready') await entity.remove()
     toast.success(t('tips.deleteSuccess'))
     await router.push('/tips')
   } catch (error: any) {
@@ -151,7 +163,21 @@ async function deleteTip() {
   }
 }
 
+// `E` edits, `F` favourites; both stay quiet when the visitor may not do that.
+const favouriteButton = ref<{ toggle: () => void } | null>(null)
+useItemShortcuts({
+  edit: () => {
+    if (!tip.value || !canEdit.value) return false
+    void router.push(`/tips/${tip.value.id}/edit`)
+  },
+  favourite: () => {
+    if (!favouriteButton.value) return false
+    favouriteButton.value.toggle()
+  },
+})
+
 onMounted(fetchData)
+watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
 </script>
 
 <template>
@@ -164,6 +190,9 @@ onMounted(fetchData)
       </v-btn>
     </div>
 
+    <!-- Editors only: this page shows the published version while a newer draft exists. -->
+    <DraftBanner v-if="tip && !loading" :entity-id="tip.id" :owner="tip.owner" :published="isPublished(tip)" :type="TIP_DRAFT_TYPE"/>
+
     <div v-if="loading" class="flex min-h-60 items-center justify-center">
       <v-progress-circular :size="64" color="primary" indeterminate/>
     </div>
@@ -173,25 +202,25 @@ onMounted(fetchData)
       <div class="wired-stack max-md:wired-stack-tail flex flex-col gap-8 md:col-span-8">
         <!-- Tape sits outside the card: v-card clips its overflow, so tape inside it would be cut off. -->
         <div class="relative">
-          <WashiTape :label="tip.published === false ? t('tips.draftChip') : undefined" :seed="tip.id"/>
+          <WashiTape :label="isPublished(tip) ? undefined : t('tips.draftChip')" :seed="tip.id"/>
           <v-card class="p-6 md:p-8">
             <header class="flex items-start justify-between gap-4">
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
                   <span class="text-xs font-bold tracking-widest text-primary uppercase">{{ t('tips.profileLabel') }}</span>
-                  <v-chip v-if="tip.published === false" color="warning" size="x-small" variant="tonal">{{ t('tips.draftChip') }}</v-chip>
+                  <v-chip v-if="!isPublished(tip)" color="warning" size="x-small" variant="tonal">{{ t('tips.draftChip') }}</v-chip>
                 </div>
                 <h1 class="mt-1 mb-0 text-3xl leading-tight font-bold break-words md:text-4xl">{{ tip.title }}</h1>
               </div>
 
               <div class="flex shrink-0 items-center gap-1">
-                <TipFavouriteButton v-if="user" :tip-id="tip.id" compact/>
+                <TipFavouriteButton v-if="user" ref="favouriteButton" :tip-id="tip.id" compact/>
                 <BottomSheetMenu v-if="canEdit || canDelete" :title="t('common.moreOptions')" location="bottom end">
                   <template #activator="{props: menuProps}">
                     <v-btn variant="text" :aria-label="t('common.moreOptions')" icon="mdi:dots-vertical" size="small" v-bind="menuProps"/>
                   </template>
                   <v-list density="compact">
-                    <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`/tips/${tip.id}/edit`" prepend-icon="mdi:pencil"/>
+                    <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`/tips/${tip.id}/edit`" aria-keyshortcuts="E" prepend-icon="mdi:pencil"/>
                     <ConfirmDialog v-if="canDelete" :message="t('tips.deleteConfirm')" @confirm="deleteTip">
                       <template #activator="{props: dialogProps}">
                         <v-list-item :loading="deleting" :title="t('common.delete')" base-color="error"

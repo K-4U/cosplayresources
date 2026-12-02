@@ -7,9 +7,10 @@ import {useRoute, useRouter} from 'vue-router'
 import {useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
-import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import {useBackNavigation} from '@/composables/useBackNavigation'
-import {useData} from '@/composables/useData'
+import DraftActions from '@/drafts/components/DraftActions.vue'
+import DraftLeaveDialog from '@/drafts/components/DraftLeaveDialog.vue'
+import DraftNotice from '@/drafts/components/DraftNotice.vue'
 import {useTipEditor} from '@/modules/tips/composables/useTipEditor'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import TipEditorCard from '@/modules/tips/components/TipEditorCard.vue'
@@ -20,18 +21,19 @@ const {can} = useAbility<AppAbility>()
 const route = useRoute()
 const router = useRouter()
 const {checkStatus} = useAuth()
-const client = useData()
 const tipId = String((route.params as { id?: string }).id ?? '')
 const fromAdmin = (route.query.from as string) === 'admin'
-const {goBack: cancelEdit} = useBackNavigation(fromAdmin ? '/admin/tips' : `/tips/${tipId}`)
 
 const {
+  entity, session,
   title, content, tagIds, skillLevel, timeRequired, budgetImpact,
-  requiredMaterials, safetyWarnings, tipTags, savedTipId, uploadedKeys,
-  published, lastSavedAt, actionLoading, readyForAutoSave,
-  timeRequiredOptions, budgetImpactOptions, errors, saveStatus,
-  loadTipTags, handleImageUpload, saveDraft, publish, deleteTip, stringList,
+  requiredMaterials, safetyWarnings, tipTags, actionLoading, readyForAutoSave,
+  timeRequiredOptions, budgetImpactOptions, errors,
+  open, loadTipTags, handleImageUpload, saveDraft, publish, unpublish, discardChanges,
 } = useTipEditor()
+
+// A tip that was never published has no detail page yet, so "back" falls back to the list.
+const {goBack: cancelEdit} = useBackNavigation(() => fromAdmin ? '/admin/tips' : entity.live.value ? `/tips/${tipId}` : '/tips')
 
 const pageLoading = ref(true)
 const tipSubject = (value: { owner?: string | null }) => subject('Tip', value) as any
@@ -42,36 +44,26 @@ const breadcrumbs = computed(() => [
   {title: title.value || t('tips.editTitle'), disabled: true},
 ])
 
+/** First publish lands on the new tip; later publishes go back to where the editor came from. */
+const afterPublish = (id: string, created: boolean) => created ? router.push(`/tips/${id}`) : cancelEdit()
+
 onMounted(async () => {
   pageLoading.value = true
   try {
     await checkStatus({background: true})
     await loadTipTags()
 
-    const {data} = await (client.models.Tip as any).get({id: tipId}, {authMode: 'userPool'})
-    const tip = data
-
-    if (!tip) {
+    // The draft, when there is one, opens by default: editing never starts from a stale published version.
+    if (await open(tipId) === 'notFound') {
       await router.replace('/tips')
       return
     }
 
-    if (!can('update', tipSubject(tip))) {
-      await router.replace(`/tips/${tipId}`)
+    if (!can('update', tipSubject({owner: entity.ownerId.value}))) {
+      await router.replace(entity.live.value ? `/tips/${tipId}` : '/tips')
       return
     }
 
-    title.value = tip.title ?? ''
-    content.value = tip.content ?? ''
-    tagIds.value = stringList(tip.tagIds)
-    skillLevel.value = tip.skillLevel ?? null
-    timeRequired.value = tip.timeRequired ?? null
-    budgetImpact.value = tip.budgetImpact ?? null
-    requiredMaterials.value = stringList(tip.requiredMaterials)
-    safetyWarnings.value = stringList(tip.safetyWarnings)
-    uploadedKeys.value = stringList(tip.imageKeys)
-    published.value = !!tip.published
-    savedTipId.value = tip.id
     readyForAutoSave.value = true
   } catch (error) {
     captureHandledError(error, {context: 'TipEdit.load'})
@@ -94,6 +86,8 @@ onMounted(async () => {
     </div>
 
     <template v-if="!pageLoading">
+      <DraftNotice :session="session" :view-path="`/tips/${tipId}`" @discard="discardChanges"/>
+
       <TipEditorCard
           v-model:budget-impact="budgetImpact"
           v-model:content="content"
@@ -106,38 +100,21 @@ onMounted(async () => {
           :action-loading="actionLoading"
           :budget-impact-options="budgetImpactOptions"
           :errors="errors"
-          :last-saved-at="lastSavedAt"
-          :published="published"
           :card-title="t('tips.editTitle')"
           :on-image-upload="handleImageUpload"
-          :save-status="saveStatus"
+          :session="session"
           :time-required-options="timeRequiredOptions"
           v-model:tip-tags="tipTags"
+          @discard="discardChanges"
+          @unpublish="unpublish"
       >
-        <template #danger>
-          <ConfirmDialog :loading="actionLoading === 'delete'" :message="t('tips.deleteConfirm')"
-                         @confirm="deleteTip">
-            <template #activator="{props}">
-              <v-btn color="error" v-bind="props">
-                {{ t('common.delete') }}
-              </v-btn>
-            </template>
-          </ConfirmDialog>
-        </template>
-
-        <template #cancel>
-          <v-btn :aria-label="t('common.cancel')" icon="mdi:close" size="default" @click="cancelEdit"></v-btn>
-        </template>
-
         <template #actions>
-          <v-btn :loading="actionLoading === 'draft'" variant="text"
-                 @click="saveDraft({navigate: cancelEdit})">
-            {{ t('tips.saveDraft') }}
-          </v-btn>
-          <v-btn :loading="actionLoading === 'publish'"
-                 color="primary" @click="publish({navigate: cancelEdit})">
-            {{ t('tips.publish') }}
-          </v-btn>
+          <DraftActions
+              :saving-draft="actionLoading === 'draft'"
+              :session="session"
+              @publish="publish(afterPublish)"
+              @save-draft="saveDraft({navigate: cancelEdit})"
+          />
         </template>
       </TipEditorCard>
     </template>
@@ -145,5 +122,7 @@ onMounted(async () => {
     <div v-else class="flex justify-center py-12">
       <v-progress-circular color="primary" indeterminate size="48"/>
     </div>
+
+    <DraftLeaveDialog :session="session"/>
   </v-container>
 </template>

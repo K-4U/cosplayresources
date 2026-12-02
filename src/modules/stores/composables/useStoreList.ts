@@ -1,23 +1,31 @@
-import {unref, type ComputedRef, type Ref} from 'vue'
+import {toValue, unref, type ComputedRef, type MaybeRefOrGetter, type Ref} from 'vue'
 import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
 import {useResourceList, type ResourceListLoadDone} from '@/composables/useResourceList'
+import {PUBLISHED_FILTER} from '@/drafts/published'
 
 export type StoreListRecord = Schema['Store']['type'] & {
     tagIds?: string[] | null
     priceRange?: string | null
     shippingTime?: string | null
     shipFrom?: string | null
+    /** Never published: comes from a Draft, so it has no detail page yet and opens in the editor. */
+    draftOnly?: boolean
 }
 
 export type StoreListFilterRef = Ref<Record<string, any>> | ComputedRef<Record<string, any>>
 export type StoreListLoadDone = ResourceListLoadDone
 
+export interface UseStoreListOptions {
+    /** Hide stores that were taken offline (default: true). Off for the "My Stores" quick filter, so owners still see them. */
+    restrictToPublished?: MaybeRefOrGetter<boolean>
+}
+
 /**
  * Infinite-scroll store list state.
  * Watches external filter payload and resets pagination whenever the payload changes.
  */
-export function useStoreList(filterPayload: StoreListFilterRef): {
+export function useStoreList(filterPayload: StoreListFilterRef, options: UseStoreListOptions = {}): {
     stores: Ref<StoreListRecord[]>
     nextToken: Ref<string | null>
     hasMore: Ref<boolean>
@@ -49,6 +57,7 @@ export function useStoreList(filterPayload: StoreListFilterRef): {
                 limit,
                 nextToken: nextToken ?? undefined,
                 filter: {
+                    ...((toValue(options.restrictToPublished) ?? true) ? PUBLISHED_FILTER : {}),
                     ...unref(filterPayload),
                 } as any,
             })

@@ -132,6 +132,16 @@ Signup/onboarding wizard steps in `src/modules/users/components/signup/`: `Step1
 position, not always matching their filename suffix (steps were reordered over time) — check
 `signup.vue`'s `v-stepper-window-item :value` mapping, not just the filename, to find a given step's actual order.
 
+## Telemetry (Sentry)
+
+- **Every failure is reported.** A `catch` that does not rethrow calls `captureHandledError(error, {context: 'Where.what'})`
+  (`src/plugins/sentry.ts`); never leave a `catch` empty or `console.error`-only. The same error object is sent once, so
+  reporting at two layers is safe. Environmental cases (storage blocked) use `trackEvent('storage_unavailable', ...)`.
+- **Usage is counted** with `trackEvent(name, labels)`: drafts (opened, saved, published, unpublished, discarded,
+  deleted, failed, publish blocked, leave choice), item views, favourites, shortcuts, admin toggles. Labels are small
+  fixed words (entity, kind, outcome): never a title, text, address or id of a person.
+- Drafts report in one place: `DraftEntity` (every lifecycle action) and `useDraftActions` (what the editor does).
+
 ## Toast Notifications
 
 ```ts
@@ -197,6 +207,41 @@ Every per-user preference belongs to a module and lives in `ModuleSettings` (one
 
 Schema changes to `amplify/data/resource.ts` require the user to run `npx ampx sandbox` manually to deploy — never
 run this yourself.
+
+## Drafts (working copies)
+
+Tips, stores and news are edited through one generic draft system in `src/drafts/`. Every edit autosaves into a private
+`Draft` row; the live row is only written on **Publish**. Never write editor state straight to `Tip` / `Store` /
+`NewsItem`.
+
+- **Base class**: `DraftEntity<TPayload, TLive>` (`src/drafts/DraftEntity.ts`) owns load / autosave / publish / discard /
+  unpublish / remove, the diff against the published version, and file cleanup (autosave never deletes files; only
+  Publish and Discard do). It has no Vue lifecycle: state is exposed as refs/computeds.
+- **New draftable entity** = one subclass + one descriptor, no schema change:
+  1. `src/modules/<feature>/drafts/<x>DraftType.ts`: the payload type and a light `DraftType` (entity type, CASL subject,
+     icon, `editPath`/`viewPath`, `titleOf`, lazy `createEntity`).
+  2. `src/modules/<feature>/drafts/<X>Draft.ts`: `extends DraftEntity`. Implement `emptyPayload`, `fromLive`,
+     `toLiveInput`; override only the hooks you need (`normalize`, `isBlank`, `collectAssetKeys`,
+     `validate`, `onPublished`, `onRemoved`).
+  3. Register `draftType: X_DRAFT_TYPE` on the module (`AppModule.draftType`). The "My drafts" page (`/drafts`) and
+     `getDraftTypes()` pick it up on their own.
+  4. In the editor: `new XDraft(useDraftDeps())` + `useDraftSession(entity)` (debounced autosave, flush on `pagehide`,
+     `beforeunload` while unsaved, the leave guard). Bind form fields into `entity.payload`; see `useTipEditor.ts`,
+     `useStoreEditor.ts`, `useNewsForm.ts`.
+- **Shared editor actions**: `useDraftActions` (`src/drafts/useDraftActions.ts`) gives every editor the same Save draft,
+  Publish, Unpublish and Discard (toasts, errors, navigation). The publish rules are ONE zod schema per entity
+  (`publishSchema()`): the editor feeds it to vee-validate (`toTypedSchema(entity.publishSchema())`) and
+  `entity.validate()` runs the same schema; never a second schema in the editor. "Published" is `isPublished` / `PUBLISHED_FILTER`
+  (`src/drafts/published.ts`): only `published === true`, for every kind; `useDraftAddressSync` swaps `/x/add` for `/x/<id>/edit` after the
+  first autosave. Tips and stores must behave alike: change the shared code, not one editor. A flow whose answers exist
+  only on the page (wizard, store URL step) uses `LeaveWithoutSavingDialog` (`components/ui/`).
+- **Shared UI** (`src/drafts/components/`): `DraftStatusLine`, `DraftActions` (Save draft / Publish / Publish changes),
+  `DraftPublicationPanel` (status, unpublish, discard), `DraftNotice` (edit page), `DraftBanner` (detail page, editors
+  only), `DraftLeaveDialog` (three-way, only when a published item has unpublished changes), `DraftList`.
+- **Rules**: no autosave on open (the baseline is set on load); a blank new item is never written; the draft wins over the
+  published version when an editor opens; strings live under `drafts.*` (en + nl).
+- Lists that must show an editor's own never-published items (My Tips, My Stores, admin lists) merge `useDraftRows`
+  with the live rows; draft-only rows carry `draftOnly: true` and link to the edit page.
 
 ## Accessibility
 

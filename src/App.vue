@@ -105,6 +105,7 @@ function isNavItemCurrent(to: string) {
 // Apply the language preference to vue-i18n
 watch(() => userPreferences.language, (language) => {
   i18n.global.locale.value = normalizeLanguage(language)
+  document.documentElement.lang = i18n.global.locale.value
 }, {immediate: true})
 
 // Sync Vuetify theme whenever isDark changes
@@ -275,7 +276,7 @@ onMounted(async () => {
               <UserMenu v-if="user"/>
 
               <!-- Sign in button for guests -->
-              <v-btn
+              <v-btn prepend-icon="mdi:login"
                   v-else
                   class="mr-2"
                   color="primary"

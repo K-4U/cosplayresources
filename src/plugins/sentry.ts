@@ -132,10 +132,39 @@ export function initSentry(app: App, router: Router) {
     }
 }
 
+/** Errors already sent, so a failure caught and reported at two layers (the entity and the editor) counts once. */
+const reportedErrors = new WeakSet<object>()
+
+export type MetricAttributes = Record<string, string | number | boolean>
+
+/**
+ * Counts one usage event (a draft saved, an item published, a shortcut used, ...). Attributes are small labels chosen
+ * in code, never what the user typed: no titles, texts, addresses or ids of people.
+ */
+export function trackEvent(name: string, attributes?: MetricAttributes) {
+    if (!sentryInitialized) {
+        return
+    }
+
+    try {
+        Sentry.metrics.count(name, 1, attributes ? {attributes} : undefined)
+    } catch {
+        // Telemetry must never break the app.
+    }
+}
+
 export function captureHandledError(error: unknown, context?: Record<string, unknown>) {
     if (!sentryInitialized) {
         return
     }
+
+    if (error instanceof Error) {
+        if (reportedErrors.has(error)) return
+        reportedErrors.add(error)
+    }
+
+    // Every handled failure is also counted, per place, so a spike shows up without opening the events.
+    if (typeof context?.context === 'string') trackEvent('handled_error', {context: context.context})
 
     Sentry.withScope(scope => {
         if (context) {

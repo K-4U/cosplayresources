@@ -5,6 +5,7 @@ import TipsProfileSection from './components/TipsProfileSection.vue'
 import TipsLayoutSettings from './components/settings/TipsLayoutSettings.vue'
 import TipsSortSettings from './components/settings/TipsSortSettings.vue'
 import TipWizardSettings from './components/settings/TipWizardSettings.vue'
+import {TIP_DRAFT_TYPE} from './drafts/tipDraftType'
 import {TIPS_MODULE_KEY} from './settings'
 
 export const TipModule = {
@@ -22,6 +23,7 @@ export const TipModule = {
   frontPageComponent: TipsDashboardCard,
   guestFrontPageComponent: TipsGuestCard,
   profileComponent: TipsProfileSection,
+  draftType: TIP_DRAFT_TYPE,
   settingsComponents: [
     {component: TipsLayoutSettings},
     {component: TipsSortSettings},

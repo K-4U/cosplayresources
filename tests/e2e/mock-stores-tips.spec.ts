@@ -91,7 +91,7 @@ test.describe('mock-mode stores and tips flows', () => {
     await page.goto('/tips/tip-1/edit')
     // Turned away: either the 403 page or back to the tip; never the editor.
     await expect(page).toHaveURL(/\/(403|tips\/tip-1)$/)
-    await expect(page.getByRole('button', {name: 'Publish'})).toHaveCount(0)
+    await expect(page.getByRole('button', {name: /^Publish/})).toHaveCount(0)
     await expect(page.getByRole('button', {name: 'Save Draft'})).toHaveCount(0)
   })
 
@@ -100,7 +100,8 @@ test.describe('mock-mode stores and tips flows', () => {
     await page.goto('/tips/tip-1/edit')
 
     await expect(page).toHaveURL('/tips/tip-1/edit')
-    await expect(page.getByRole('button', {name: 'Save Draft'})).toBeVisible()
-    await expect(page.getByRole('button', {name: 'Publish'})).toBeVisible()
+    // tip-1 is published: its changes autosave as a draft, so there is no "Save draft" button, only "Publish changes".
+    await expect(page.getByRole('button', {name: 'Save Draft'})).toHaveCount(0)
+    await expect(page.getByRole('button', {name: 'Publish changes'})).toBeVisible()
   })
 })

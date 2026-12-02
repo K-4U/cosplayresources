@@ -4,6 +4,7 @@ import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
 import RelatedItemsCard from '@/components/ui/RelatedItemsCard.vue'
 import {useData} from '@/composables/useData'
+import {PUBLISHED_FILTER} from '@/drafts/published'
 import {captureHandledError} from '@/plugins/sentry'
 
 const props = defineProps<{ materials: string[] }>()
@@ -57,7 +58,7 @@ async function fetchRelatedStores() {
 
     const orFilter = tagIds.map(id => ({tagIds: {contains: id}}))
     const {data} = await client.models.Store.list({
-      filter: (orFilter.length === 1 ? orFilter[0] : {or: orFilter}) as any,
+      filter: {and: [PUBLISHED_FILTER, orFilter.length === 1 ? orFilter[0] : {or: orFilter}]} as any,
     })
     stores.value = data ?? []
   } catch (err) {

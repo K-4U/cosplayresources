@@ -13,6 +13,8 @@ import StoreGridItem from '@/modules/stores/components/StoreGridItem.vue'
 import StoreListItem from '@/modules/stores/components/StoreListItem.vue'
 import {useStoreFilters} from '@/modules/stores/composables/useStoreFilters'
 import {useStoreList, type StoreListRecord} from '@/modules/stores/composables/useStoreList'
+import {useDraftRows} from '@/drafts/useDraftRows'
+import {STORE_DRAFT_TYPE} from '@/modules/stores/drafts/storeDraftType'
 import {useStoreTagCategories} from '@/modules/stores/composables/useStoreTagCategories'
 import {storeMatchesSearch} from '@/modules/stores/utils/storeSearch'
 import {useAuth} from '@/modules/users/composables/useAuth'
@@ -53,6 +55,7 @@ const breadcrumbs = [
 const {categories: tagCategories} = useStoreTagCategories()
 
 const {
+  isViewingMine,
   facets,
   search,
   clearAll,
@@ -77,7 +80,25 @@ const {
   listKey,
   loadMore,
   loadAll,
-} = useStoreList(filterPayload)
+} = useStoreList(filterPayload, {restrictToPublished: () => !isViewingMine.value})
+
+// "My stores" also lists the stores you started but never published. They live only as private drafts.
+const {rows: draftRows} = useDraftRows({
+  types: [STORE_DRAFT_TYPE],
+  ownerId: () => user.value?.userId,
+  onlyNew: true,
+  enabled: isViewingMine,
+})
+const ownDraftStores = computed<StoreListRecord[]>(() => draftRows.value.map(row => ({
+  ...row.payload,
+  id: row.entityId,
+  owner: row.owner,
+  createdAt: row.createdAt ?? row.updatedAt ?? '',
+  updatedAt: row.updatedAt ?? '',
+  published: false,
+  draftOnly: true,
+} as unknown as StoreListRecord)))
+const allStores = computed<StoreListRecord[]>(() => [...ownDraftStores.value, ...stores.value])
 
 const sortOptions = computed(() => [
   {title: t('stores.sortDefault'), value: 'default'},
@@ -130,9 +151,9 @@ const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('
 
 /** Search is matched in the browser (DynamoDB `contains` is case-sensitive), so it needs every store loaded. */
 function searchedStores() {
-  if (!isSearching.value) return stores.value
+  if (!isSearching.value) return allStores.value
 
-  return stores.value.filter(store => storeMatchesSearch(store, searchQuery.value, tagNamesOf(store)))
+  return allStores.value.filter(store => storeMatchesSearch(store, searchQuery.value, tagNamesOf(store)))
 }
 
 function tagNamesOf(store: StoreListRecord): string[] {
@@ -203,6 +224,12 @@ function storeKey(item: unknown) {
   return (item as StoreListRecord).id
 }
 
+/** Own stores that are not visible to visitors: never published, or taken offline. */
+function isOwnDraftStore(item: unknown) {
+  const store = asStore(item)
+  return !!user.value && store.owner === user.value.userId && store.published === false
+}
+
 function isFavouriteStore(item: unknown) {
   return favouriteIds.value.has((item as StoreListRecord).id)
 }
@@ -251,6 +278,7 @@ onMounted(() => {
       :get-item-key="storeKey"
       :has-active-filters="hasActiveFilters"
       :has-loaded-once="hasLoadedOnce"
+      :is-draft="isOwnDraftStore"
       :is-favourite="isFavouriteStore"
       :items="displayedStores"
       :list-key="listKey"
@@ -293,9 +321,10 @@ onMounted(() => {
         />
       </template>
 
-      <template #grid-item="{item, isFavourite}">
+      <template #grid-item="{item, isFavourite, isDraft}">
         <StoreGridItem
           :comment-count="commentCounts[asStore(item).id]"
+          :draft="isDraft"
           :is-favourite="isFavourite"
           :store="asStore(item)"
           :tag-lookup="tagLookup"
@@ -303,9 +332,10 @@ onMounted(() => {
         />
       </template>
 
-      <template #list-item="{item, isFavourite}">
+      <template #list-item="{item, isFavourite, isDraft}">
         <StoreListItem
           :comment-count="commentCounts[asStore(item).id]"
+          :draft="isDraft"
           :is-favourite="isFavourite"
           :store="asStore(item)"
           :tag-lookup="tagLookup"

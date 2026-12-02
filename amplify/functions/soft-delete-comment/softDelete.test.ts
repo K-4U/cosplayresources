@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
+import {MAX_AUDIT_VALUE_LENGTH} from '../../shared/audit';
 import {createSoftDelete, MAX_REASON_LENGTH} from './softDelete';
 
 const ID = 'c0ffee00-1111-4222-8333-444455556666';
@@ -121,6 +122,12 @@ describe('softDeleteComment: what it writes', () => {
         assert.deepEqual(row.reason, {S: 'harassment'});
         assert.deepEqual(row.createdAt, {S: '2026-12-02T10:00:00.000Z'});
         assert.deepEqual(row.__typename, {S: 'AuditLog'});
+    });
+
+    it('caps the stored original at the same limit as every other audit value (a DynamoDB item is 400 KB)', async () => {
+        const {run, writes} = setup(commentItem({content: {S: 'x'.repeat(MAX_AUDIT_VALUE_LENGTH + 5000)}}));
+        await run(author, {id: ID});
+        assert.equal(writes()[0].input.TransactItems[0].Put.Item.oldValue.S.length, MAX_AUDIT_VALUE_LENGTH);
     });
 
     it('takes the author from the stored comment, never from the arguments', async () => {

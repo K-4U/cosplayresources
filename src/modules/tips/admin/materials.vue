@@ -398,8 +398,8 @@ onBeforeUnmount(() => {
         </v-card-text>
         <v-card-actions class="p-4 gap-2">
           <v-spacer/>
-          <v-btn @click="addMaterialDialogOpen = false">{{ t('common.cancel') }}</v-btn>
-          <v-btn :loading="savingMaterialName" color="primary" @click="saveMaterialName">
+          <v-btn prepend-icon="mdi:close" @click="addMaterialDialogOpen = false">{{ t('common.cancel') }}</v-btn>
+          <v-btn prepend-icon="mdi:content-save-outline" :loading="savingMaterialName" color="primary" @click="saveMaterialName">
             {{ t('admin.materials.addMaterialName') }}
           </v-btn>
         </v-card-actions>

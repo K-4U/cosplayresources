@@ -10,7 +10,7 @@ import FeaturedLeaveDialog from '@/modules/featured/components/FeaturedLeaveDial
 import FeaturedPhotoField from '@/modules/featured/components/FeaturedPhotoField.vue'
 import {useFeaturedAdmin} from '@/modules/featured/composables/useFeaturedAdmin'
 import {useFeaturedForm} from '@/modules/featured/composables/useFeaturedForm'
-import {useUnsavedChangesGuard} from '@/modules/featured/composables/useUnsavedChangesGuard'
+import {useUnsavedChangesGuard} from '@/composables/useUnsavedChangesGuard'
 import type {FeaturedCosplayRecord} from '@/modules/featured/types'
 import {useToastStore} from '@/stores/toast'
 
@@ -191,7 +191,7 @@ const submit = (submitEvent?: Event) => (isSubmitting.value ? undefined : onSubm
 
     <div class="flex justify-end gap-3">
       <!-- "Cancel" only while there is something to cancel; a pristine or just-saved form just goes back. -->
-      <v-btn :disabled="isSubmitting" to="/admin/featured">
+      <v-btn prepend-icon="mdi:close" :disabled="isSubmitting" to="/admin/featured">
         {{ t(dirty || uploading ? 'common.cancel' : 'featured.admin.actions.backToList') }}
       </v-btn>
       <v-btn :loading="isSubmitting" color="primary" prepend-icon="mdi:content-save" type="submit">

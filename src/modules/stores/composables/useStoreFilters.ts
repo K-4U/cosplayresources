@@ -54,6 +54,8 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
     activeFilterCount: ComputedRef<number>
     filterPayload: ComputedRef<StoreListFilterPayload>
     urlSyncFields: FilterUrlSyncField[]
+    /** The "My Stores" quick filter is on. */
+    isViewingMine: ComputedRef<boolean>
 } {
     const {t} = useI18n()
     const {priceRangeOptions, shippingTimeOptions, shipFromOptions, paymentMethodOptions} = useStoreFieldOptions()
@@ -91,6 +93,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
         quickFiltersEngine,
     ]
 
+    const isViewingMine = computed(() => quickFiltersEngine.selected.value.has('mine'))
     const hasActiveFilters = computed(() => combineFacetActive(engines))
     const activeFilterCount = computed(() => sumFacetCounts(engines))
     const filterPayload = computed<StoreListFilterPayload>(() => combineFacetPayloads(engines))
@@ -205,6 +208,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
         activeFilterCount,
         filterPayload,
         urlSyncFields,
+        isViewingMine,
     }
 }
 

@@ -3,7 +3,7 @@ import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
-import {captureHandledError} from '@/plugins/sentry'
+import {captureHandledError, trackEvent} from '@/plugins/sentry'
 import {useToastStore} from '@/stores/toast'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useCommentDeletion} from '../composables/useCommentDeletion'
@@ -31,6 +31,7 @@ async function remove() {
   deleting.value = true
   try {
     await softDeleteComment(props.comment.id, removesSomeoneElsesComment.value ? reason.value : undefined)
+    trackEvent('comment_deleted', {by: removesSomeoneElsesComment.value ? 'moderator' : 'author'})
     reason.value = ''
     emit('deleted')
     toast.success(t('comments.deleteSuccess'))

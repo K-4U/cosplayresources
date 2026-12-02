@@ -4,7 +4,7 @@ import {useI18n} from 'vue-i18n'
 import {useData} from '@/composables/useData'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
-import {captureHandledError} from '@/plugins/sentry'
+import {captureHandledError, trackEvent} from '@/plugins/sentry'
 
 const props = defineProps<{ tipId: string; compact?: boolean }>()
 
@@ -52,6 +52,7 @@ async function toggleFavourite() {
       await (client.models.TipFavourite as any).delete({id: favouriteId.value}, {authMode: 'userPool'})
       favouriteId.value = null
       isFavourited.value = false
+      trackEvent('favourite_toggled', {entity: 'Tip', added: false})
     } else {
       // Guard against duplicates if clicked quickly
       const {data: check} = await (client.models.TipFavourite as any).list({
@@ -69,6 +70,7 @@ async function toggleFavourite() {
       )
       favouriteId.value = (data as any)?.id ?? null
       isFavourited.value = !!data
+      trackEvent('favourite_toggled', {entity: 'Tip', added: !!data})
     }
   } catch (error: any) {
     captureHandledError(error, {context: 'TipFavouriteButton.toggle'})
@@ -81,12 +83,16 @@ async function toggleFavourite() {
 
 watch([() => props.tipId, () => user.value?.userId], loadFavourite)
 onMounted(loadFavourite)
+
+// The detail page's `F` shortcut flips the favourite through here, so it behaves exactly like a click.
+defineExpose({toggle: toggleFavourite})
 </script>
 
 <template>
   <!-- Compact: icon-only, for embedding in card headers -->
   <v-btn variant="text"
       v-if="props.compact"
+      aria-keyshortcuts="F"
       :aria-label="isFavourited ? t('tips.unfavourite') : t('tips.favourite')"
       :aria-pressed="isFavourited"
       :color="isFavourited ? 'error' : undefined"
