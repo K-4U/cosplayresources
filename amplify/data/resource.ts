@@ -480,5 +480,12 @@ export const data = defineModule({
         expiresInDays: 30,
       },
     },
+    // AppSync -> CloudWatch Logs. Verbose on purpose: logs queries, variables (parameters) and per-field detail,
+    // which contain user data. Keep retention short and CloudWatch access limited to those who need it.
+    logging: {
+      excludeVerboseContent: false,
+      fieldLogLevel: 'all',
+      retention: '1 week',
+    },
   }),
 });
