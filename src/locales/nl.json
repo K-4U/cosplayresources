@@ -1394,5 +1394,32 @@
       "store": "Winkel",
       "news": "Nieuwsbericht"
     }
+  },
+  "actions": {
+    "title": "Acties",
+    "open": "Acties zoeken",
+    "searchLabel": "Acties zoeken",
+    "searchPlaceholder": "Wat wil je doen?",
+    "noResults": "Geen actie gevonden voor \"{query}\".",
+    "footer": "↑ ↓ om te bewegen, Enter om uit te voeren, Esc om te sluiten",
+    "footerShortcuts": "Alle sneltoetsen",
+    "or": "of",
+    "toggleTheme": "Donkere modus wisselen",
+    "groups": {
+      "page": "Deze pagina",
+      "go": "Ga naar",
+      "app": "App"
+    },
+    "keywords": {
+      "shortcuts": "toetsen sneltoetsen toetsenbord hulp overzicht",
+      "drafts": "concepten ongepubliceerd werk in uitvoering",
+      "theme": "thema licht donker uiterlijk",
+      "signOut": "uitloggen afmelden vertrekken"
+    },
+    "shortcuts": {
+      "title": "Sneltoetsen",
+      "back": "Terug naar acties",
+      "note": "Losse toetsen werken niet terwijl je in een veld typt."
+    }
   }
 }

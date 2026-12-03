@@ -159,7 +159,8 @@ position, not always matching their filename suffix (steps were reordered over t
   (`src/plugins/sentry.ts`); never leave a `catch` empty or `console.error`-only. The same error object is sent once, so
   reporting at two layers is safe. Environmental cases (storage blocked) use `trackEvent('storage_unavailable', ...)`.
 - **Usage is counted** with `trackEvent(name, labels)`: drafts (opened, saved, published, unpublished, discarded,
-  deleted, failed, publish blocked, leave choice), item views, favourites, shortcuts, admin toggles. Labels are small
+  deleted, failed, publish blocked, leave choice), item views, favourites, shortcuts (`shortcut_used` with the action id,
+  `actions_dialog_opened`, `action_run`), admin toggles. Labels are small
   fixed words (entity, kind, outcome): never a title, text, address or id of a person.
 - Drafts report in one place: `DraftEntity` (every lifecycle action) and `useDraftActions` (what the editor does).
 
@@ -263,6 +264,24 @@ Tips, stores and news are edited through one generic draft system in `src/drafts
   published version when an editor opens; strings live under `drafts.*` (en + nl).
 - Lists that must show an editor's own never-published items (My Tips, My Stores, admin lists) merge `useDraftRows`
   with the live rows; draft-only rows carry `draftOnly: true` and link to the edit page.
+
+## Actions and keyboard shortcuts
+
+ONE list of what a person can do from the keyboard: `useActionRegistry` (`src/composables/`). The actions dialog
+(Ctrl/Cmd+K or `.`), the single keys and the `?` cheat sheet all read it, so they cannot drift. Never add a `keydown`
+listener of your own: register an action. `ActionsDialog`, `ActionConfirmDialog`, the key handler (`useActionShortcuts`)
+and the global actions (`useGlobalActions`: where to go, theme, sign out) are mounted once, in `App.vue`.
+
+- **A view registers its own actions** with `usePageActions(() => [...])` (group "This page"; removed when the view
+  unmounts). An action: `id` (stable, also the telemetry label: `item.edit`), `labelKey` (i18n key, or a getter when it
+  depends on state), `icon`, optional `key`, `permitted` (CASL, signed in: `false` hides it and frees its key),
+  `enabled` + `disabledReasonKey` (`false` greys it out with a reason; its key then does nothing), `run`.
+- **Keys**: `e`, `/`, `?`, `.` are bare: ignored while typing in a field or inside an open overlay. `mod+s` (Ctrl/Cmd)
+  also works inside fields. A page action beats a global one on the same key; two on one page warn in development
+  (`findKeyConflicts`; add a unit test for any list you ship). Keep Esc for closing things.
+- **Confirm first** for anything destructive or hard to undo (publish, unpublish, discard, delete): `useActionConfirm().ask(...)`
+  from `run`, so the key and the dialog share one question. Never a bare key that acts without one.
+- The app-bar hint button shows from 1545px up (the nav labels wrap below that); the keys work at every width.
 
 ## Accessibility
 

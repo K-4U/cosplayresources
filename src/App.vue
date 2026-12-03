@@ -5,6 +5,9 @@ import {useI18n} from 'vue-i18n'
 import {useRoute, useRouter} from 'vue-router'
 import {useAuth} from './modules/users/composables/useAuth'
 import ThemeToggle from './components/ui/ThemeToggle.vue'
+import ActionConfirmDialog from './components/actions/ActionConfirmDialog.vue'
+import ActionsDialog from './components/actions/ActionsDialog.vue'
+import ActionsHintButton from './components/actions/ActionsHintButton.vue'
 import UserMenu from './modules/users/components/UserMenu.vue'
 import MaintenancePage from './components/feedback/MaintenancePage.vue'
 import AppToastQueue from './components/toast/AppToastQueue.vue'
@@ -16,6 +19,8 @@ import {useUserPreferences} from './modules/users/composables/useUserPreferences
 import {normalizeLanguage} from './modules/users/settings'
 import i18n from './plugins/i18n'
 import {useRouterLoadingStore} from './stores/routerLoading'
+import {useGlobalActions} from './composables/useGlobalActions'
+import {useActionShortcuts} from './composables/useActionShortcuts'
 import type {AppModule} from './modules'
 import {MODULES} from './modules'
 
@@ -30,6 +35,10 @@ const {isDark, setupThemeListener, toggleTheme, settings: userPreferences} = use
 const routerLoading = useRouterLoadingStore()
 const router = useRouter()
 const route = useRoute()
+
+// The actions every page has (where to go, the app itself) and the one key handler behind every shortcut.
+useGlobalActions()
+useActionShortcuts()
 
 const mobileDrawerOpen = ref(false)
 const mobileNavToggle = ref<{ $el: HTMLElement } | null>(null)
@@ -270,6 +279,10 @@ onMounted(async () => {
                 :class="mobile ? '' : 'border-s border-dashed border-[color-mix(in_srgb,rgb(var(--v-theme-line-strong))_35%,transparent)] pl-3 ml-1'"
                 class="flex items-center h-8"
             >
+              <!-- Wide desktop only: phones have no keyboard (the drawer lists navigation, not actions), and below 1545px
+                   the bar has no room for it (the nav labels wrap). The keys work at every width. -->
+              <ActionsHintButton v-if="!mobile" class="mr-3 max-[1544px]:hidden"/>
+
               <ThemeToggle :dark="isDark" class="mr-3" @toggle="toggleTheme()"/>
 
               <!-- Logged-in user menu -->
@@ -305,6 +318,9 @@ onMounted(async () => {
         </router-view>
       </v-main>
     </div>
+
+      <ActionsDialog/>
+      <ActionConfirmDialog/>
 
       <!-- Toast notifications -->
       <AppToastQueue/>

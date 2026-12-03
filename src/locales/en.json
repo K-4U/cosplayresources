@@ -1394,5 +1394,32 @@
       "store": "store",
       "news": "news item"
     }
+  },
+  "actions": {
+    "title": "Actions",
+    "open": "Search actions",
+    "searchLabel": "Search actions",
+    "searchPlaceholder": "What do you want to do?",
+    "noResults": "No action matches \"{query}\".",
+    "footer": "↑ ↓ to move, Enter to run, Esc to close",
+    "footerShortcuts": "All shortcuts",
+    "or": "or",
+    "toggleTheme": "Toggle dark mode",
+    "groups": {
+      "page": "This page",
+      "go": "Go to",
+      "app": "App"
+    },
+    "keywords": {
+      "shortcuts": "keys hotkeys keyboard help cheat sheet",
+      "drafts": "concepts unpublished work in progress",
+      "theme": "theme light dark appearance",
+      "signOut": "log out logout leave"
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "back": "Back to actions",
+      "note": "Single keys do not work while you are typing in a field."
+    }
   }
 }
