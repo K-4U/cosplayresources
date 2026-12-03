@@ -22,6 +22,7 @@ just e2e            # e2e while developing: only specs touching your changes (or
 just e2e-all        # full e2e suite: ONCE at the end of a change, in the background
 npx ampx sandbox   # Deploy backend sandbox (separate terminal) (Don't ever run this)
 just check-amplify # Type-check amplify/ backend only
+just test-search   # Search Lambda (Python + tantivy) pytest; CI runs it only when amplify/functions/search/ changes
 just check         # Type-check frontend + backend
 ```
 

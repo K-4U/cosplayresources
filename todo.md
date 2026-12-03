@@ -12,6 +12,23 @@
 - Maybe replace direct delete with a "Request deletion" (stores and tips; today there is a direct Delete on the tip edit page and in the store detail menu):
   - Decide who can still delete directly (Admin/Moderator?) and where requests land (admin queue?)
 
+### Group-gated modules (visibility boundary, future):
+
+- Later there will be modules that only members of a specific Cognito group may see (not just Moderator/Admin). Audit the current app against that boundary before the first one ships; nobody wrote this rule down before.
+  - Today visibility is hard-coded per model: `publicApiKey` read + `published`/`deletedAt` checks in the app; Moderator/Admin groups are special-cased in the schema and in CASL.
+  - Check: nav/routes, "Go to" actions and shortcuts, lists, detail pages, comments/votes/favourites on gated content, audit log, storage files, Sentry/analytics payloads, e2e mock.
+  - Decide: one place that says which group sees which module (module definition, `src/modules/*`), reused by routing, CASL, the backend schema and search.
+  - Search (`brainstorms/2026-12-03-global-search.md`) must filter hits by the caller's groups from day one.
+  - Decisions so far: `brainstorms/2026-12-03-group-gated-modules.md` (modules stay in control; `groupActions` becomes one rule list with and/or/not; one group file defines self-assignable + badge; self-assign via Lambda).
+  - REMINDER, accepted risk: gated content may leak through direct API calls (shared `Comment`/`Vote` public read, CDN, public `listGroupMembers`). Fine while nothing sensitive; revisit before it is.
+
+### API behind Cloudflare (parked, cheaper than AWS WAF; `brainstorms/2026-12-03-global-search.md`):
+
+- Today the app calls the AppSync default endpoint straight from `amplify_outputs.json`; nothing on the API is rate limited except what the search Lambda will do itself.
+- Idea: AppSync custom domain (`api.cosplayresources.nl`, ACM cert in us-east-1, main only, like the Cognito domain), proxied through Cloudflare, Amplify client pointed at it, Cloudflare rate-limiting rule (Free plan: 1 rule, 10 s window; Pro: 2 rules, up to 1 min; check which plan the zone is on).
+- The default AppSync endpoint cannot be disabled and its URL + API key are in the frontend bundle, so a Cloudflare limit alone can be bypassed. Hard gate: Cloudflare adds a secret header (Transform rule) and Lambdas reject guest calls without it (search first).
+- Compare with AWS WAF on the AppSync API: about $6-7/month on `main` only ($5 web ACL + $1 rule + $0.60 per million requests, eu-central-1).
+
 ### From brainstorms (not built yet):
 
 - User-created tags + admin tag management (`brainstorms/2026-11-20-user-created-tags-and-admin-tag-management.md`):
