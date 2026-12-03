@@ -39,6 +39,26 @@ fix-lockfile:
     npm install --package-lock-only --ignore-scripts
     node scripts/check-lockfile.mjs
 
+# E2E while developing: only the specs touching your changes (or the ones you name), Chromium, private port. Once per batch of changes, not per edit; the full suite is `just e2e-all`, once at the end
+e2e *specs:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    specs="{{ specs }}"
+    if [ -z "$specs" ]; then
+      specs="$(node scripts/e2e-affected.mjs | tr '\n' ' ')"
+      if [ -z "$specs" ]; then echo "No e2e spec touches the changed files. Name one: just e2e mock-navigation"; exit 0; fi
+      echo "Affected specs: $specs"
+    fi
+    E2E_PORT="${E2E_PORT:-4190}" npx playwright test -c playwright.config.ts --project=chromium $specs
+
+# The whole mock e2e suite (Chromium). Run it once, at the end of a change, in the background.
+e2e-all:
+    E2E_PORT="${E2E_PORT:-4191}" npx playwright test -c playwright.config.ts --project=chromium
+
+# Print the specs `just e2e` would run for the current changes
+e2e-affected:
+    node scripts/e2e-affected.mjs
+
 # Run Playwright mock suite in interactive UI mode
 test-e2e-mock-ui:
     npx playwright test -c playwright.config.ts --ui

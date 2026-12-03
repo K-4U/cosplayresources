@@ -3,6 +3,7 @@ definePage({meta: {action: 'admin', subject: 'Featured'}})
 import {nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
+import {usePageActions} from '@/composables/usePageActions'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import {isFeaturedAwaitingServer} from '@/modules/featured/adminState'
 import FeaturedForm from '@/modules/featured/components/FeaturedForm.vue'
@@ -12,6 +13,10 @@ import type {FeaturedCosplayRecord} from '@/modules/featured/types'
 const {t} = useI18n()
 const route = useRoute()
 const router = useRouter()
+
+usePageActions(() => [
+  {id: 'list.back', labelKey: 'featured.admin.actions.backToList', icon: 'mdi:arrow-left', run: () => router.push('/admin/featured')},
+])
 const admin = useFeaturedAdmin()
 const entryId = (route.params as { id: string }).id
 

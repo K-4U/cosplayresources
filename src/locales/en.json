@@ -642,6 +642,7 @@
         "created": "Featured photo added",
         "saved": "Featured photo saved",
         "saveFailed": "Could not save the featured photo",
+      "uploading": "Uploading the picture",
         "deleted": "Featured photo deleted",
         "deleteFailed": "Could not delete the featured photo",
         "reordered": "Order updated",
@@ -1393,6 +1394,57 @@
       "tip": "tip",
       "store": "store",
       "news": "news item"
+    }
+  },
+  "actions": {
+    "title": "Actions",
+    "open": "Search actions",
+    "searchLabel": "Search actions",
+    "searchPlaceholder": "What do you want to do?",
+    "noResults": "No action matches \"{query}\".",
+    "footer": "↑ ↓ to move, Enter to run, Esc to close",
+    "footerShortcuts": "All shortcuts",
+    "or": "or",
+    "focusSearch": "Search this list",
+    "listView": "Show as list",
+    "gridView": "Show as grid",
+    "clearFilters": "Clear all filters",
+    "unpublish": "Unpublish",
+    "publishConfirm": "Publish this {item}? Visitors will be able to see it.",
+    "publishChangesConfirm": "Publish your changes? Visitors will see the new version.",
+    "reasons": {
+      "busy": "Busy, one moment",
+      "saveFailed": "Saving failed",
+      "noChanges": "No changes to publish"
+    },
+    "openDraft": "Open {title}",
+    "replyTo": "Reply to {author}",
+    "editCommentBy": "Edit comment by {author}",
+    "deleteCommentBy": "Delete comment by {author}",
+    "writeComment": "Write a comment",
+    "goFavouriteTips": "My favourite tips",
+    "goMyTips": "My tips",
+    "goFavouriteStores": "My favourite stores",
+    "goMyStores": "My stores",
+    "filterOn": "Filter: {filter}",
+    "filterOff": "Remove filter: {filter}",
+    "toggleTheme": "Toggle dark mode",
+    "groups": {
+      "page": "This page",
+      "go": "Go to",
+      "app": "App"
+    },
+    "keywords": {
+      "shortcuts": "keys hotkeys keyboard help cheat sheet",
+      "drafts": "concepts unpublished work in progress",
+      "theme": "theme light dark appearance",
+      "password": "password change security login",
+      "signOut": "log out logout leave"
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "back": "Back to actions",
+      "note": "Single keys do not work while you are typing in a field."
     }
   }
 }

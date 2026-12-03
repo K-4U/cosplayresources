@@ -16,6 +16,7 @@ import {useUnsavedChangesGuard} from '@/composables/useUnsavedChangesGuard'
 import DraftActions from '@/drafts/components/DraftActions.vue'
 import {useDraftAddressSync} from '@/drafts/useDraftActions'
 import DraftLeaveDialog from '@/drafts/components/DraftLeaveDialog.vue'
+import {useDraftPageActions} from '@/drafts/useDraftPageActions'
 
 const {t} = useI18n()
 const router = useRouter()
@@ -52,6 +53,17 @@ const {leaveDialogOpen, stay: stayInWizard, leave: leaveWizard} = useUnsavedChan
 
 /** A new tip lands on its page once published. */
 const afterPublish = (id: string) => router.push(`/tips/${id}`)
+
+// The editor's actions; none while the wizard still has the page (nothing is in the draft yet).
+useDraftPageActions({
+  session,
+  saveDraft: () => saveDraft(),
+  publish: () => publish(afterPublish),
+  unpublish,
+  discard: discardChanges,
+  back: () => router.push('/tips'),
+  available: () => !showWizard.value,
+})
 
 const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},

@@ -15,6 +15,19 @@ export interface DraftPreview<TPayload extends object = Record<string, any>> {
 export const DRAFT_PREVIEW_QUERY = 'draft'
 
 /**
+ * Opens the item with the draft applied in a new tab, so the editor stays as it is. Saves first, so the tab sees it.
+ * Shared by the "Show draft" button and the "Show draft" action.
+ */
+export async function openDraftPreview(entity: {
+    type: { viewPath: (id: string) => string }
+    entityId: { value: string }
+    saveDraft: () => Promise<boolean>
+}) {
+    if (!(await entity.saveDraft())) return
+    window.open(`${entity.type.viewPath(entity.entityId.value)}?${DRAFT_PREVIEW_QUERY}=1`, '_blank', 'noopener')
+}
+
+/**
  * Reads the Draft row of an item. The Draft model is private, so only the author, moderators and admins ever get
  * one back; everyone else simply sees the published version.
  */

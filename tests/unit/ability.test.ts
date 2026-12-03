@@ -8,7 +8,7 @@ import {canAccessAdminArea, defineAbilityFor, type Action} from '@/plugins/abili
  *
  *   guest      read everything; can sign up
  *   user       create tips / stores / comments; edit + delete only their OWN tips, stores, comments, profile
- *   moderator  (also a User) create / edit / delete ANY tip, store, news, featured; edit / delete ANY comment / profile;
+ *   moderator  (also a User) create / edit / delete ANY tip, store, news, featured; edit / delete ANY comment (NOT other people's profiles);
  *              the only admin-area section they reach is Featured
  *   admin      everything
  */
@@ -29,7 +29,7 @@ const POLICY: Record<string, Policy> = {
   News: {guest: ['read'], userOther: ['read'], userOwn: ['read'], moderator: FULL_CONTENT, admin: ALL},
   Featured: {guest: ['read'], userOther: ['read'], userOwn: ['read'], moderator: [...FULL_CONTENT, 'admin'], admin: ALL},
   // "User" is the profile/account subject. Guests (and everyone) hold `create` because signing up is open.
-  User: {guest: ['read', 'create'], userOther: ['read', 'create'], userOwn: FULL_CONTENT, moderator: FULL_CONTENT, admin: ALL},
+  User: {guest: ['read', 'create'], userOther: ['read', 'create'], userOwn: FULL_CONTENT, moderator: ['read', 'create'], admin: ALL},
 }
 
 const USER_ID = 'user-1'

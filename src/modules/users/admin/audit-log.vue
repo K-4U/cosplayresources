@@ -6,8 +6,9 @@ definePage({
     adminCard: {icon: 'mdi:history', title: 'Audit Log', description: 'Review all admin actions and recorded changes'}
   }
 })
-import {computed, onMounted, ref, watch} from 'vue'
+import {computed, onMounted, ref, watch, useTemplateRef} from 'vue'
 import {useRouter} from 'vue-router'
+import {useSearchFieldAction} from '@/composables/useSearchFieldAction'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
@@ -49,6 +50,8 @@ const itemsPerPage = ref(25)
 const filterEntityType = ref<string>('')
 const filterAction = ref<string>('')
 const filterSearch = ref<string>('')
+const searchField = useTemplateRef<{ focus: () => void }>('searchField')
+useSearchFieldAction(searchField)
 
 const entityTypeValues = ['', 'Store', 'Comment', 'Tip', 'Profile', 'UserGroup', 'FeaturedCosplay']
 const actionValues = ['', 'create', 'update', 'delete', 'soft_delete', 'publish', 'unpublish']
@@ -217,6 +220,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
       </v-col>
       <v-col cols="12" md="6" sm="4">
         <v-text-field
+            ref="searchField"
             v-model="filterSearch"
             clearable
             density="compact"

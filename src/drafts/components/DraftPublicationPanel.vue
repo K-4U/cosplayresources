@@ -2,7 +2,7 @@
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
-import {DRAFT_PREVIEW_QUERY} from '../loadDraftPreview'
+import {openDraftPreview} from '../loadDraftPreview'
 import type {DraftSession} from '../useDraftSession'
 
 const props = defineProps<{
@@ -38,11 +38,7 @@ const state = computed(() => {
 /** There is something to look at: a saved draft, or edits that autosave has not written yet. */
 const canShowDraft = computed(() => entity.hasDraftRow.value || entity.isDirty.value)
 
-/** Opens the item with the draft applied in a new tab, so the editor stays as it is. Saves first, so the tab sees it. */
-async function showDraft() {
-  if (!(await entity.saveDraft())) return
-  window.open(`${entity.type.viewPath(entity.entityId.value)}?${DRAFT_PREVIEW_QUERY}=1`, '_blank', 'noopener')
-}
+const showDraft = () => openDraftPreview(entity)
 </script>
 
 <template>

@@ -44,14 +44,7 @@
  - Show if someone is a photographer/cosplayer on their profile page
 
 ## Keyboard shortcuts / quick actions:
- - Done: `E` edit and `F` favourite on tip and store detail pages (`src/composables/useItemShortcuts.ts`).
- - `S` on editors: save the draft.
- - `P` on editors: publish. Needs care so a stray keypress cannot publish (respect the disabled state, maybe ask first).
- - `Esc` on editors: go Back, which triggers the leave dialog. May clash with closing menus and dialogs.
- - `/` on list pages: focus the search or filter.
- - `?` anywhere: a cheat sheet of all shortcuts, so they can be found.
- - `G` then `T` or `S`: jump to the tips or stores list (least useful).
- - Maybe a quick-action menu (command palette, e.g. Ctrl/Cmd+K) as the one place for all of the above: jump to a page, add a tip or store, open "My drafts", toggle the theme. Decide first whether it replaces the single-key shortcuts or sits beside them, and reuse the shortcut list so the cheat sheet and the menu stay in sync.
+ - Still to give actions: admin tag editors (`tip-tags`, store `tags`), admin users list; sign-in / sign-up pages (probably none).
 
 ## Technical:
  - Track how much storage a user uses

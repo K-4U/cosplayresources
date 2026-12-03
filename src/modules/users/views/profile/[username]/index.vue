@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 definePage({meta: {action: 'read', subject: 'User'}})
 import {computed, reactive, ref, watch} from 'vue'
-import {useRoute} from 'vue-router'
+import {useRoute, useRouter} from 'vue-router'
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
@@ -15,9 +15,13 @@ import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ProfileInfoCard from '@/modules/users/components/profile/ProfileInfoCard.vue'
 import ProfileBioCard from '@/modules/users/components/ProfileBioCard.vue'
 import {captureHandledError} from '@/plugins/sentry'
+import {useAuth} from '@/modules/users/composables/useAuth'
+import {usePageActions} from '@/composables/usePageActions'
 
 const {t} = useI18n()
 const route = useRoute()
+const router = useRouter()
+const {user} = useAuth()
 const client = useData()
 const {can} = useAbility<AppAbility>()
 const {getRole} = useGroupCache()
@@ -93,6 +97,18 @@ async function loadProfile() {
 watch(routeUsername, () => {
   void loadProfile()
 }, {immediate: true})
+
+// Your own profile only (the same rule as the Edit Profile button in the sidebar).
+usePageActions(() => [
+  {
+    id: 'profile.edit',
+    labelKey: 'publicProfile.editProfile',
+    icon: 'mdi:pencil',
+    key: 'e',
+    permitted: () => !!user.value && user.value.userId === profile.value?.userId,
+    run: () => router.push(`/profile/@${routeUsername.value}/edit`),
+  },
+])
 </script>
 
 <template>

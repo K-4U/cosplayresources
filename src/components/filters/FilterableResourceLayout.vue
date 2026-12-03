@@ -8,6 +8,7 @@ import PageTitle from '@/components/layout/PageTitle.vue'
 import ViewModeToggle from '@/components/ui/ViewModeToggle.vue'
 import type {ActiveFilterChip, FilterFacetConfig} from '@/composables/filterFacets'
 import {useFilterDrawerDisclosure} from '@/composables/useFilterDrawerDisclosure'
+import {usePageActions} from '@/composables/usePageActions'
 import type {ViewMode} from '@/types/viewMode'
 
 type LoadMoreStatus = 'ok' | 'empty' | 'error'
@@ -89,6 +90,7 @@ const {isOpen: mobileFilterOpen, toggle: toggleMobileFilter, close: closeMobileF
 const filterPanelId = useId()
 const filterToggle = useTemplateRef<{ $el: HTMLElement }>('filterToggle')
 const resultsAnchor = useTemplateRef<HTMLElement>('resultsAnchor')
+const searchField = useTemplateRef<{ focus: () => void }>('searchField')
 
 const viewModeModel = computed({
   get: () => props.viewMode,
@@ -101,6 +103,45 @@ const scrollNoticeActive = computed(() => props.scrollNoticeEnabled && props.has
 const hasToolbar = computed(() => Boolean(slots['toolbar-extra']) || mdAndUp.value)
 const hasBeforeResults = computed(() => Boolean(slots['before-results']))
 const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
+
+/** Takes the person to the search field; below `lg` the panel is folded away, so it opens first. */
+async function focusSearch() {
+  if (!lgAndUp.value) {
+    // A press of `/` is already consumed, so nothing is typed into the field it lands in.
+    mobileFilterOpen.value = true
+    await nextTick()
+  }
+  searchField.value?.focus()
+}
+
+// What every list page offers: `/` to search, the other view, no filters. Each only when this list has it.
+usePageActions(() => [
+  {
+    id: 'list.search',
+    labelKey: 'actions.focusSearch',
+    icon: 'mdi:magnify',
+    key: '/',
+    permitted: () => props.searchPlaceholder !== undefined,
+    run: focusSearch,
+  },
+  {
+    id: 'list.view',
+    labelKey: () => (props.viewMode === 'grid' ? 'actions.listView' : 'actions.gridView'),
+    icon: props.viewMode === 'grid' ? 'mdi:view-list' : 'mdi:view-grid',
+    // The list view is a desktop layout: phones only ever show the grid.
+    permitted: () => mdAndUp.value,
+    run: () => {
+      viewModeModel.value = props.viewMode === 'grid' ? 'list' : 'grid'
+    },
+  },
+  {
+    id: 'list.clearFilters',
+    labelKey: 'actions.clearFilters',
+    icon: 'mdi:filter-remove-outline',
+    permitted: () => !!props.hasActiveFilters,
+    run: () => emit('clear-all'),
+  },
+])
 
 /** Escape inside the panel folds it and hands focus back to the toggle. */
 async function closeFilterPanel() {
@@ -159,6 +200,7 @@ async function closeFilterPanel() {
 
       <v-text-field
           v-if="searchPlaceholder !== undefined"
+          ref="searchField"
           :aria-label="searchLabel ?? searchPlaceholder"
           :model-value="searchQuery ?? ''"
           :placeholder="searchPlaceholder"

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {computed, nextTick, onMounted, provide, ref} from 'vue'
+import {computed, nextTick, onMounted, provide, ref, useTemplateRef} from 'vue'
 import {useRoute} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {Can, useAbility} from '@casl/vue'
@@ -10,6 +10,7 @@ import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
+import {usePageActions} from '@/composables/usePageActions'
 import CommentEditor from './CommentEditor.vue'
 import CommentThread, {type CommentWithMeta} from './CommentThread.vue'
 
@@ -37,6 +38,20 @@ const audit = useAuditLog()
 const {user} = useAuth()
 
 const permission = {action: 'read', subject: 'Comment'} as const
+
+// "Write a comment": scrolls to the editor, opens it and puts the cursor in it.
+const editorBox = useTemplateRef<HTMLElement>('editorBox')
+async function focusEditor() {
+  const box = editorBox.value
+  if (!box) return
+  box.scrollIntoView({block: 'center'})
+  box.querySelector<HTMLElement>('input[readonly]')?.click()
+  await nextTick()
+  box.querySelector<HTMLElement>('[contenteditable="true"], textarea')?.focus()
+}
+usePageActions(() => [
+  {id: 'comment.write', labelKey: 'actions.writeComment', icon: 'mdi:comment-plus-outline', key: 'c', permitted: () => !!user.value && permitted.value, run: focusEditor},
+])
 const permitted = computed(() => can(permission.action, permission.subject))
 
 const commentRoots = ref<CommentWithMeta[]>([])
@@ -153,6 +168,15 @@ async function loadVotes() {
 
 // --- Mutations ---
 
+/**
+ * The thread node for a comment that was just created. `deleted` and `owner` carry field-level auth, so Amplify
+ * generates a resolver for each other Comment field that returns null in any mutation response (content, parent,
+ * type...). Only id, owner and the timestamps come back, so the node is built from what was submitted.
+ */
+function newThreadNode(created: Schema['Comment']['type'], submitted: Record<string, unknown>): CommentWithMeta {
+  return {...created, ...submitted, replies: []} as CommentWithMeta
+}
+
 // commentType is tip-specific (worked / didn't work) — undefined for other contexts
 async function addTopComment(content: string, commentType?: string | null) {
   if (!user.value) {
@@ -166,7 +190,7 @@ async function addTopComment(content: string, commentType?: string | null) {
 
     const {data} = await client.models.Comment.create(payload as any, {authMode: 'userPool'})
     if (data) {
-      commentRoots.value.unshift({...data, replies: []} as CommentWithMeta)
+      commentRoots.value.unshift(newThreadNode(data, payload))
       totalComments.value += 1
       if (props.enableAudit) {
         await audit.log({
@@ -195,14 +219,11 @@ async function submitReply(parentId: string, content: string) {
   }
   submittingReply.value = true
   try {
-    const {data} = await client.models.Comment.create({
-      content,
-      [props.parentField]: props.parentId,
-      parentCommentId: parentId,
-    } as any, {authMode: 'userPool'})
+    const payload = {content, [props.parentField]: props.parentId, parentCommentId: parentId}
+    const {data} = await client.models.Comment.create(payload as any, {authMode: 'userPool'})
 
     if (data) {
-      insertReplyInTree(commentRoots.value, parentId, {...data, replies: []} as CommentWithMeta)
+      insertReplyInTree(commentRoots.value, parentId, newThreadNode(data, payload))
       totalComments.value += 1
       activeReplyId.value = null
       activeReplyContent.value = ''
@@ -241,7 +262,7 @@ onMounted(() => {
       <h2 class="m-0 text-[22px] leading-7 font-heading font-bold">{{ title ?? t('comments.title') }} ({{ totalComments }})</h2>
     </header>
     <v-card-text class="p-6 pt-0">
-      <template v-if="user">
+      <div v-if="user" ref="editorBox">
         <!--
           Slot: #editor — override the default CommentEditor.
           Tip detail uses TipCommentEditor which emits (content, commentType).
@@ -254,7 +275,7 @@ onMounted(() => {
               @submit="(content) => addTopComment(content)"
           />
         </slot>
-      </template>
+      </div>
       <!-- Signed out: a read-only look-alike of the editor whose footer is the way to sign in. -->
       <div v-else class="mb-6 overflow-hidden rounded-lg border border-line">
         <p class="m-0 min-h-20 px-4 pt-3 text-sm text-medium-emphasis">{{ t('comments.placeholder') }}</p>

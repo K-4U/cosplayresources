@@ -18,6 +18,9 @@ import {STORE_DRAFT_TYPE} from '@/modules/stores/drafts/storeDraftType'
 import {useStoreTagCategories} from '@/modules/stores/composables/useStoreTagCategories'
 import {storeMatchesSearch} from '@/modules/stores/utils/storeSearch'
 import {useAuth} from '@/modules/users/composables/useAuth'
+import {usePageActions} from '@/composables/usePageActions'
+import {useQuickFilterActions} from '@/composables/useQuickFilterActions'
+import {useRouter} from 'vue-router'
 import {useSettings} from '@/composables/useSettings'
 import {STORES_MODULE_KEY, STORES_SETTINGS, type StoresSortKey} from '@/modules/stores/settings'
 import type {ViewMode} from '@/types/viewMode'
@@ -36,6 +39,12 @@ const EMPTY_STATE_ICON = 'mdi:store-off'
 const {t} = useI18n()
 const client = useData()
 const {user} = useAuth()
+const router = useRouter()
+
+// The header button, as an action: for the actions dialog (and for whoever has no room for the button).
+usePageActions(() => [
+  {id: 'list.add', labelKey: 'stores.addStore', icon: 'mdi:plus', permitted: () => !!user.value, run: () => router.push('/stores/add')},
+])
 const {smAndUp} = useDisplay()
 const settings = useSettings(STORES_MODULE_KEY, STORES_SETTINGS)
 
@@ -56,6 +65,7 @@ const {categories: tagCategories} = useStoreTagCategories()
 
 const {
   isViewingMine,
+  quickFilters,
   facets,
   search,
   clearAll,
@@ -71,6 +81,7 @@ const {
 })
 
 useFilterUrlSync(urlSyncFields)
+useQuickFilterActions({quickFilters, signedIn: () => !!user.value, labelKeys: {favourites: 'stores.filterFavourites', mine: 'stores.filterMyStores'}})
 
 const {
   stores,

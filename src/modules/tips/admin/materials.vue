@@ -11,8 +11,10 @@ definePage({
   }
 })
 
-import {computed, nextTick, onBeforeUnmount, onMounted, ref} from 'vue'
+import {computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {useSearchFieldAction} from '@/composables/useSearchFieldAction'
+import {usePageActions} from '@/composables/usePageActions'
 import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import MaterialMappingRow from '@/modules/tips/components/admin/MaterialMappingRow.vue'
@@ -46,6 +48,11 @@ const mappings = ref<Schema['MaterialMapping']['type'][]>([])
 const storeTags = ref<Schema['StoreTag']['type'][]>([])
 const loading = ref(false)
 const search = ref('')
+const searchField = useTemplateRef<{ focus: () => void }>('searchField')
+useSearchFieldAction(searchField)
+usePageActions(() => [
+  {id: 'list.add', labelKey: 'admin.materials.addMaterialName', icon: 'mdi:plus', run: openAddMaterialDialog},
+])
 const unmappedOnly = ref(false)
 const addMaterialDialogOpen = ref(false)
 const addMaterialName = ref('')
@@ -324,6 +331,7 @@ onBeforeUnmount(() => {
         <v-row>
           <v-col cols="12" lg="8">
             <v-text-field
+                ref="searchField"
                 v-model="search"
                 :aria-label="t('admin.materials.searchLabel')"
                 :label="t('admin.materials.searchLabel')"

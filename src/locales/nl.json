@@ -642,6 +642,7 @@
         "created": "Uitgelichte foto toegevoegd",
         "saved": "Uitgelichte foto opgeslagen",
         "saveFailed": "Uitgelichte foto opslaan mislukt",
+      "uploading": "Afbeelding wordt geüpload",
         "deleted": "Uitgelichte foto verwijderd",
         "deleteFailed": "Uitgelichte foto verwijderen mislukt",
         "reordered": "Volgorde bijgewerkt",
@@ -1393,6 +1394,57 @@
       "tip": "Tip",
       "store": "Winkel",
       "news": "Nieuwsbericht"
+    }
+  },
+  "actions": {
+    "title": "Acties",
+    "open": "Acties zoeken",
+    "searchLabel": "Acties zoeken",
+    "searchPlaceholder": "Wat wil je doen?",
+    "noResults": "Geen actie gevonden voor \"{query}\".",
+    "footer": "↑ ↓ om te bewegen, Enter om uit te voeren, Esc om te sluiten",
+    "footerShortcuts": "Alle sneltoetsen",
+    "or": "of",
+    "focusSearch": "Zoeken in deze lijst",
+    "listView": "Weergeven als lijst",
+    "gridView": "Weergeven als raster",
+    "clearFilters": "Alle filters wissen",
+    "unpublish": "Onpubliceren",
+    "publishConfirm": "{item} publiceren? Daarna is het zichtbaar voor bezoekers.",
+    "publishChangesConfirm": "Je wijzigingen publiceren? Bezoekers zien dan de nieuwe versie.",
+    "reasons": {
+      "busy": "Bezig, een moment",
+      "saveFailed": "Opslaan mislukt",
+      "noChanges": "Geen wijzigingen om te publiceren"
+    },
+    "openDraft": "{title} openen",
+    "replyTo": "Reageren op {author}",
+    "editCommentBy": "Reactie van {author} bewerken",
+    "deleteCommentBy": "Reactie van {author} verwijderen",
+    "writeComment": "Een reactie schrijven",
+    "goFavouriteTips": "Mijn favoriete tips",
+    "goMyTips": "Mijn tips",
+    "goFavouriteStores": "Mijn favoriete winkels",
+    "goMyStores": "Mijn winkels",
+    "filterOn": "Filter: {filter}",
+    "filterOff": "Filter weghalen: {filter}",
+    "toggleTheme": "Donkere modus wisselen",
+    "groups": {
+      "page": "Deze pagina",
+      "go": "Ga naar",
+      "app": "App"
+    },
+    "keywords": {
+      "shortcuts": "toetsen sneltoetsen toetsenbord hulp overzicht",
+      "drafts": "concepten ongepubliceerd werk in uitvoering",
+      "theme": "thema licht donker uiterlijk",
+      "password": "wachtwoord wijzigen veiligheid inloggen",
+      "signOut": "uitloggen afmelden vertrekken"
+    },
+    "shortcuts": {
+      "title": "Sneltoetsen",
+      "back": "Terug naar acties",
+      "note": "Losse toetsen werken niet terwijl je in een veld typt."
     }
   }
 }

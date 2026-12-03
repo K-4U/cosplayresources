@@ -63,6 +63,11 @@ const applyFilter = (record: RecordValue, filter: RecordValue | undefined): bool
     if ('beginsWith' in condition) {
       return typeof value === 'string' && value.startsWith(String(condition.beginsWith))
     }
+    // Comparisons, as the generated filters do them (a missing value never satisfies one).
+    if ('le' in condition) return value != null && value <= condition.le
+    if ('lt' in condition) return value != null && value < condition.lt
+    if ('ge' in condition) return value != null && value >= condition.ge
+    if ('gt' in condition) return value != null && value > condition.gt
 
     return true
   })
@@ -307,6 +312,8 @@ const defaultQueries = {
     return {data: members.map((user) => user.userId)}
   },
   async fetchUrlMetadata(input: {url: string}): Promise<GraphQLResult<RecordValue>> {
+    // The Lambda found nothing (site unreachable): an empty result, as the real query answers.
+    if (getMockState().flags.forceUrlMetadataFailure) return {data: {}}
     return {
       data: {
         title: 'Mock title',

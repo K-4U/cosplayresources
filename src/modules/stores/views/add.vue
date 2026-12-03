@@ -9,6 +9,7 @@ import {useUnsavedChangesGuard} from '@/composables/useUnsavedChangesGuard'
 import DraftActions from '@/drafts/components/DraftActions.vue'
 import {useDraftAddressSync} from '@/drafts/useDraftActions'
 import DraftLeaveDialog from '@/drafts/components/DraftLeaveDialog.vue'
+import {useDraftPageActions} from '@/drafts/useDraftPageActions'
 import StoreEditorCard from '@/modules/stores/components/StoreEditorCard.vue'
 import StoreUrlBar from '@/modules/stores/components/StoreUrlBar.vue'
 import StoreUrlStep from '@/modules/stores/components/StoreUrlStep.vue'
@@ -111,6 +112,17 @@ function continueWithoutMetadata() {
 
 /** A new store lands on its page once published. */
 const afterPublish = (id: string) => router.push(`/stores/${id}`)
+
+// The editor's actions; none on the address step (nothing is in the draft yet).
+useDraftPageActions({
+  session,
+  saveDraft: () => saveDraft(),
+  publish: () => publish(afterPublish),
+  unpublish,
+  discard: discardChanges,
+  back: () => router.push('/stores'),
+  available: () => step.value !== STORE_FORM_URL_STEP,
+})
 
 onMounted(fetchTags)
 </script>

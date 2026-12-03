@@ -11,6 +11,7 @@ import {useBackNavigation} from '@/composables/useBackNavigation'
 import DraftActions from '@/drafts/components/DraftActions.vue'
 import DraftLeaveDialog from '@/drafts/components/DraftLeaveDialog.vue'
 import DraftNotice from '@/drafts/components/DraftNotice.vue'
+import {useDraftPageActions} from '@/drafts/useDraftPageActions'
 import {useTipEditor} from '@/modules/tips/composables/useTipEditor'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import TipEditorCard from '@/modules/tips/components/TipEditorCard.vue'
@@ -47,6 +48,9 @@ const breadcrumbs = computed(() => [
 /** First publish lands on the new tip; later publishes go back to where the editor came from. */
 const afterPublish = (id: string, created: boolean) => created ? router.push(`/tips/${id}`) : cancelEdit()
 
+// Ctrl/Cmd+S saves and stays; `P` publishes (after a question); the same as the buttons, in the actions dialog too.
+useDraftPageActions({session, saveDraft: () => saveDraft(), publish: () => publish(afterPublish), unpublish, discard: discardChanges, back: cancelEdit})
+
 onMounted(async () => {
   pageLoading.value = true
   try {
@@ -60,7 +64,7 @@ onMounted(async () => {
     }
 
     if (!can('update', tipSubject({owner: entity.ownerId.value}))) {
-      await router.replace(entity.live.value ? `/tips/${tipId}` : '/tips')
+      await router.replace('/403')
       return
     }
 

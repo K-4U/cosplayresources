@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 definePage({meta: {action: 'read', subject: 'News'}})
 import {computed, onMounted, ref} from 'vue'
+import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
+import {useAbility} from '@casl/vue'
+import {usePageActions} from '@/composables/usePageActions'
 import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import PageTitle from '@/components/layout/PageTitle.vue'
@@ -15,6 +18,13 @@ type NewsSortKey = 'newest' | 'oldest'
 
 const {t} = useI18n()
 const client = useData()
+const router = useRouter()
+const {can} = useAbility()
+
+// Writing news lives in the admin, so only those who may open it are offered it; the list itself has no button for it.
+usePageActions(() => [
+  {id: 'list.add', labelKey: 'news.addTitle', icon: 'mdi:plus', permitted: () => can('admin', 'News'), run: () => router.push('/admin/news/add')},
+])
 
 const commentCounts = ref<Record<string, number>>({})
 const sortBy = ref<NewsSortKey>('newest')

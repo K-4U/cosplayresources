@@ -453,7 +453,6 @@ test.describe('edit and delete a tip', () => {
   }
 
   test('a member who is not the author is sent to /403 from the edit address', async ({page}) => {
-    test.fixme(true, 'KNOWN BUG: the route guard cannot see ownership, so a member who is not the author lands back on the tip page, not on /403 (see KNOWN_ISSUES.md)')
     await seedTips(page)
     await signInRequiringMember(page, 'user2')
     await page.goto(`/tips/${OWN_TIP.id}/edit`)

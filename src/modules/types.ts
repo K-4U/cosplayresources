@@ -22,6 +22,21 @@ export interface ModuleSettingsEntry {
   }
 }
 
+/** One "Go to" action of a module (see `AppModule.goTo`). */
+export interface ModuleGoTo {
+  /** Small fixed word; the action id is `go.<module slug>.<id>`. */
+  readonly id: string
+  /** i18n key of the label. */
+  readonly labelKey: string
+  readonly icon: string
+  /** Router path. A function when it depends on who is signed in; returning `null` leaves the action out. */
+  readonly to: string | ((who: { username: string | null }) => string | null)
+  /** Only for signed-in people. */
+  readonly signedIn?: boolean
+  /** Listed inset under the module's own `menuItem` entry (and only to those who may read the module). */
+  readonly inset?: boolean
+}
+
 export interface AppModule {
   /** CASL subject name (matches Amplify model name) */
   readonly key: string
@@ -41,6 +56,12 @@ export interface AppModule {
     /** Router path, e.g. "/tips" */
     readonly to: string
   }
+
+  /**
+   * Where else this module sends you, as "Go to" actions of the actions dialog: the views of its list (`?quick=mine`),
+   * its pages in the user menu. The module's own `menuItem` is listed by itself; these come on top of it.
+   */
+  readonly goTo?: readonly ModuleGoTo[]
 
   /** Component rendered inside the logged-in dashboard <v-row>. Must include its own <v-col> wrapper. Null = not shown. */
   frontPageComponent?: Component | null

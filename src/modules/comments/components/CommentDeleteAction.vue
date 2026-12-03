@@ -22,6 +22,9 @@ const {user} = useAuth()
 const {softDeleteComment} = useCommentDeletion()
 
 const deleting = ref(false)
+const confirmOpen = ref(false)
+/** The delete action of the actions dialog opens the same confirm as the button. */
+defineExpose({open: () => (confirmOpen.value = true)})
 const reason = ref('')
 
 /** A moderator or admin removing someone else's comment may leave a note for the audit trail. */
@@ -45,7 +48,7 @@ async function remove() {
 </script>
 
 <template>
-  <ConfirmDialog :loading="deleting" :message="t('comments.deleteConfirm')" @confirm="remove">
+  <ConfirmDialog v-model="confirmOpen" :loading="deleting" :message="t('comments.deleteConfirm')" @confirm="remove">
     <template #activator="{props: dialogProps}">
       <v-btn
           :loading="deleting"
