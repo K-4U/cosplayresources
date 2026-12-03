@@ -288,8 +288,12 @@ and the global actions (`useGlobalActions`: where to go, theme, sign out) are mo
 - **Draft editors** call `useDraftPageActions` (`src/drafts/`): Save draft (Ctrl/Cmd+S, stays on the page), Publish (`P`,
   confirm), Unpublish, Discard, Show draft, Back; the same rules as `DraftActions` / `DraftPublicationPanel`. List pages get Search
   (`/`), view and clear-filters from `FilterableResourceLayout`; a list with quick filters (tips, stores) also calls
-  `useQuickFilterActions` (`F` favourites, `M` mine). A new view with something to do gets its actions here, not a key
+  `useQuickFilterActions` (`F` favourites, `M` mine), and its module lists the matching links in `goTo` (see below). A new view with something to do gets its actions here, not a key
   listener.
+- **"Go to" comes from the modules**: a module with a `menuItem` is listed by itself, and its `goTo` array adds more
+  (`{id, labelKey, icon, to, signedIn?, inset?}`: the views of a list, the user menu's profile and preferences; `inset`
+  draws it under the module's own entry with a tree line). `useGlobalActions` itself only knows the app-level pages
+  (Home, My drafts, Admin). A new module adds its places in its own `index.ts`, not in the global list.
 - The app-bar hint button shows from 1545px up (the nav labels wrap below that); the keys work at every width.
 
 ## Accessibility

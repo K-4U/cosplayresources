@@ -14,6 +14,10 @@ export const TipModule = {
   i18nKey: 'common.tips',
   icon: 'mdi:lightbulb-on',
   menuItem: {to: '/tips'},
+  goTo: [
+    {id: 'favourites', labelKey: 'actions.goFavouriteTips', icon: 'mdi:heart', to: '/tips?quick=favourites', signedIn: true, inset: true},
+    {id: 'mine', labelKey: 'actions.goMyTips', icon: 'mdi:account', to: '/tips?quick=mine', signedIn: true, inset: true},
+  ],
   groupActions: {
     Unauthenticated: ['read'],
     User: ['create', 'update:own', 'delete:own'],

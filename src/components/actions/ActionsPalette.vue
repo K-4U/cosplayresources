@@ -37,6 +37,23 @@ const sections = computed(() => GROUPS
   .map((group) => ({group, items: searchActions(listed.value.filter((item) => item.action.group === group), query.value)}))
   .filter((section) => section.items.length > 0))
 
+/**
+ * While nothing is typed, an action with a `parentId` that sits right under its parent (or a sibling) is drawn inset with a
+ * tree line: `first` hangs off the parent, `middle` continues the line, `last` ends it. A search lists every match flat.
+ */
+type Inset = 'first' | 'middle' | 'last' | 'only'
+function insetOf(items: {action: ResolvedAction}[], index: number): Inset | undefined {
+  if (query.value.trim()) return undefined
+  const {parentId} = items[index]!.action
+  if (!parentId) return undefined
+  const before = items[index - 1]?.action
+  if (!before || (before.id !== parentId && before.parentId !== parentId)) return undefined
+  const first = before.id === parentId
+  const last = items[index + 1]?.action.parentId !== parentId
+  if (first && last) return 'only'
+  return first ? 'first' : last ? 'last' : 'middle'
+}
+
 const options = computed(() => sections.value.flatMap((section) => section.items))
 const optionId = (action: ResolvedAction) => `actions-option-${action.id}`
 const activeId = computed(() => (options.value[activeIndex.value] ? optionId(options.value[activeIndex.value]!.action) : undefined))
@@ -103,10 +120,11 @@ function onKeydown(event: KeyboardEvent) {
           </div>
           <ul :aria-labelledby="`actions-group-${section.group}`" class="m-0 list-none p-0" role="group">
             <ActionRow
-                v-for="item in section.items"
+                v-for="(item, index) in section.items"
                 :key="item.action.id"
                 :action="item.action"
                 :active="options[activeIndex]?.action.id === item.action.id"
+                :inset="insetOf(section.items, index)"
                 :label="item.label"
                 :option-id="optionId(item.action)"
                 @hover="activeIndex = options.indexOf(item)"

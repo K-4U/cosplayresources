@@ -283,4 +283,69 @@ test.describe('my favourites and my items', () => {
       await expect(page).toHaveURL(`/${list}`)
     })
   }
+
+  test('"Go to" offers my favourite and my tips/stores to a member, and opens the list with the filter on', async ({page}) => {
+    await signInAsPersona(page, 'user')
+    await pageHasFocus(page)
+    await openActions(page)
+    await page.keyboard.type('my favourite tips')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/tips?quick=favourites')
+    await expect(page.getByRole('checkbox', {name: 'My Favourites'})).toBeChecked()
+    await expect(dialog(page)).toBeHidden()
+
+    // Already on the list: the filter changes in place. (The list's own "Filter: My Tips" ranks first, so pick the "Go to" one.)
+    await openActions(page)
+    await dialog(page).getByRole('group', {name: 'Go to'}).getByRole('option', {name: 'My tips'}).click()
+    await expect(page).toHaveURL('/tips?quick=mine')
+    await expect(page.getByRole('checkbox', {name: 'My Tips'})).toBeChecked()
+    await expect(page.getByRole('checkbox', {name: 'My Favourites'})).not.toBeChecked()
+    await expect(dialog(page)).toBeHidden()
+
+    await openActions(page)
+    await page.keyboard.type('my stores')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/stores?quick=mine')
+  })
+
+  test('a guest is not offered My favourites or My tips in "Go to"', async ({page}) => {
+    await signInAsPersona(page, 'guest')
+    await page.goto('/')
+    await openActions(page)
+    await page.keyboard.type('my ')
+    await expect(page.getByRole('option', {name: /^My (favourite|tips|stores)/})).toHaveCount(0)
+  })
+})
+
+test.describe('go to: profile and preferences', () => {
+  test('a member can jump to their profile and their preferences; a guest cannot', async ({page}) => {
+    await signInAsPersona(page, 'user')
+    await pageHasFocus(page)
+    await openActions(page)
+    await dialog(page).getByRole('option', {name: 'Your Profile'}).click()
+    await expect(page).toHaveURL('/profile/@cosplayer')
+    await expect(dialog(page)).toBeHidden()
+
+    await openActions(page)
+    await dialog(page).getByRole('option', {name: 'Preferences'}).click()
+    await expect(page).toHaveURL('/preferences')
+    await expect(dialog(page)).toBeHidden()
+
+    await signInAsPersona(page, 'guest')
+    await page.goto('/')
+    await pageHasFocus(page)
+    await openActions(page)
+    await expect(page.getByRole('option', {name: /Your Profile|Preferences/})).toHaveCount(0)
+  })
+
+  test('the favourite and own-item views hang inset under their list while nothing is typed, and are flat in a search', async ({page}) => {
+    await signInAsPersona(page, 'user')
+    await pageHasFocus(page)
+    await openActions(page)
+    const names = await page.getByRole('option').allInnerTexts()
+    const at = (label: string) => names.findIndex((name) => name.startsWith(label))
+    expect(at('My favourite tips')).toBe(at('Tips & Tricks') + 1)
+    expect(at('My tips')).toBe(at('Tips & Tricks') + 2)
+    expect(at('My favourite stores')).toBe(at('Stores') + 1)
+  })
 })

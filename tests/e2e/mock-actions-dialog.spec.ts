@@ -82,8 +82,10 @@ test.describe('actions dialog: using the list', () => {
     await signInAsPersona(page, 'user')
     await openWithKey(page, 'ControlOrMeta+k')
 
+    // "My stores" and "My favourite stores" match too, but the plain "Stores" is the closest and comes first.
     await page.keyboard.type('stores')
-    await expect(page.getByRole('option')).toHaveCount(1)
+    await expect(page.getByRole('option')).toHaveCount(3)
+    await expect(page.getByRole('option').first()).toHaveAccessibleName(/^Stores/)
     await page.keyboard.press('Enter')
 
     await expect(page).toHaveURL('/stores')

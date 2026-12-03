@@ -18,6 +18,11 @@ export const UsersModule = {
     User: ['update:own', 'delete:own'],
     Moderator: ['update', 'delete'],
   },
+  // The two pages of the user menu.
+  goTo: [
+    {id: 'profile', labelKey: 'userMenu.yourProfile', icon: 'mdi:account-circle', to: ({username}) => (username ? `/profile/@${username}` : '/profile'), signedIn: true},
+    {id: 'preferences', labelKey: 'userMenu.preferences', icon: 'mdi:cog-outline', to: '/preferences', signedIn: true},
+  ],
   enabled: () => true,
   settingsOrder: 0,
   settingsTitleKey: 'preferences.general',

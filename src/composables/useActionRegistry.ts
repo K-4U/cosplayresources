@@ -30,6 +30,8 @@ export interface ActionDefinition {
   disabledReasonKey?: MaybeRefOrGetter<string>
   /** Values for the `{placeholders}` of the label, e.g. the author of the comment this action is about. */
   labelParams?: MaybeRefOrGetter<Record<string, unknown>>
+  /** The action this one belongs under (`go.tips`): the list shows it inset below that one while nothing is typed. List it right after its parent. */
+  parentId?: string
   /** Listed only once something is typed in the dialog: for actions that exist many times on a page (one per comment). */
   searchOnly?: boolean
   /** The telemetry label when `id` is unique per item (`comment.reply.<id>`): a small fixed word, `comment.reply`. Default: `id`. */
@@ -52,6 +54,7 @@ export interface ResolvedAction {
   bindings: KeyBinding[]
   enabled: boolean
   disabledReasonKey?: string
+  parentId?: string
   searchOnly: boolean
   metricId: string
   claimKeyWhenDisabled: boolean
@@ -98,6 +101,7 @@ function resolve(def: ActionDefinition): ResolvedAction {
     bindings: bindingsOf(def),
     enabled: def.enabled?.() ?? true,
     disabledReasonKey: def.disabledReasonKey === undefined ? undefined : toValue(def.disabledReasonKey),
+    parentId: def.parentId,
     searchOnly: def.searchOnly ?? false,
     metricId: def.metricId ?? def.id,
     claimKeyWhenDisabled: def.claimKeyWhenDisabled ?? false,

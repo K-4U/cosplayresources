@@ -15,7 +15,7 @@ import {ACTIONS_DIALOG_ACTION_ID, useActionsDialog} from '@/composables/useActio
 export function useGlobalActions() {
   const router = useRouter()
   const {can} = useAbility<AppAbility>()
-  const {user, canAccessAdmin} = useAuth()
+  const {user, profile, canAccessAdmin} = useAuth()
   const {toggleTheme} = useUserPreferences()
   const dialog = useActionsDialog()
 
@@ -23,21 +23,37 @@ export function useGlobalActions() {
     void router.push(to)
   }
 
+  /** A module's own list (its `menuItem`), then its `goTo` entries: inset ones directly under it, the others after it. */
+  function moduleGoTos(module: AppModule): ActionDefinition[] {
+    const own: ActionDefinition[] = module.menuItem && module.icon && module.i18nKey
+      ? [{id: `go.${module.slug}`, group: 'go', labelKey: module.i18nKey, icon: module.icon, permitted: () => can('read', module.key), run: goTo(module.menuItem.to)}]
+      : []
+    const entries = (module.goTo ?? []).map((entry): ActionDefinition => {
+      const target = () => (typeof entry.to === 'string' ? entry.to : entry.to({username: profile.value?.username ?? null}))
+      return {
+        id: `go.${module.slug}.${entry.id}`,
+        group: 'go',
+        parentId: entry.inset && own.length > 0 ? own[0]!.id : undefined,
+        labelKey: entry.labelKey,
+        icon: entry.icon,
+        permitted: () => (!entry.signedIn || !!user.value) && (!entry.inset || can('read', module.key)) && target() !== null,
+        run: () => {
+          const to = target()
+          if (to) void router.push(to)
+        },
+      }
+    })
+    // Inset entries must sit directly under the module's own action, whatever order they were declared in.
+    return [...own, ...entries.filter((entry) => entry.parentId), ...entries.filter((entry) => !entry.parentId)]
+  }
+
   const actions = computed<ActionDefinition[]>(() => [
     {id: ACTIONS_DIALOG_ACTION_ID, group: 'app', labelKey: 'actions.open', icon: 'mdi:magnify', key: ['mod+k', '.'], run: () => dialog.openActions()},
     {id: 'app.shortcuts', group: 'app', labelKey: 'actions.shortcuts.title', keywordsKey: 'actions.keywords.shortcuts', icon: 'mdi:keyboard-outline', key: '?', run: () => dialog.openShortcuts()},
 
     {id: 'go.home', group: 'go', labelKey: 'common.home', icon: 'mdi:home', run: goTo('/')},
-    ...(MODULES as readonly AppModule[])
-      .filter((module) => module.menuItem && module.icon && module.i18nKey)
-      .map((module): ActionDefinition => ({
-        id: `go.${module.slug}`,
-        group: 'go',
-        labelKey: module.i18nKey!,
-        icon: module.icon,
-        permitted: () => can('read', module.key),
-        run: goTo(module.menuItem!.to),
-      })),
+    // What each module says about itself: its own list, and right under it (inset) its other ways in.
+    ...(MODULES as readonly AppModule[]).flatMap(moduleGoTos),
     {id: 'go.drafts', group: 'go', labelKey: 'drafts.my.menu', keywordsKey: 'actions.keywords.drafts', icon: 'mdi:file-document-edit-outline', permitted: () => !!user.value, run: goTo('/drafts')},
     {id: 'go.admin', group: 'go', labelKey: 'common.admin', icon: 'mdi:shield-account', permitted: () => canAccessAdmin.value, run: goTo('/admin')},
 
