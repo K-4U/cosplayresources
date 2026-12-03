@@ -14,6 +14,7 @@ import {
     sumFacetCounts,
     type FacetEngine,
     type FilterGroup,
+    type SetFacetEngine,
 } from '@/composables/filterFacetEngine'
 import type {FilterUrlSyncField} from '@/composables/useFilterUrlSync'
 import {useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
@@ -56,6 +57,8 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
     urlSyncFields: FilterUrlSyncField[]
     /** The "My Stores" quick filter is on. */
     isViewingMine: ComputedRef<boolean>
+    /** The quick filters (`favourites`, `mine`): the page's actions toggle them. */
+    quickFilters: Pick<SetFacetEngine, 'selected' | 'toggle'>
 } {
     const {t} = useI18n()
     const {priceRangeOptions, shippingTimeOptions, shipFromOptions, paymentMethodOptions} = useStoreFieldOptions()
@@ -209,6 +212,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
         filterPayload,
         urlSyncFields,
         isViewingMine,
+        quickFilters: quickFiltersEngine,
     }
 }
 

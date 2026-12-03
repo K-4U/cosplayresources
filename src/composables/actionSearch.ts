@@ -45,12 +45,13 @@ export function scoreAction(action: SearchableAction, query: string): number | n
   return total
 }
 
-/** The matching items, best first; equal scores keep their order. An empty query keeps everything as it is. */
+/** The matching items, best first; equal scores: the shorter label first, then the order they came in. An empty query keeps everything as it is. */
 export function searchActions<T extends SearchableAction>(items: readonly T[], query: string): T[] {
   if (!query.trim()) return [...items]
   return items
     .map((item, index) => ({item, index, score: scoreAction(item, query)}))
     .filter((entry): entry is {item: T; index: number; score: number} => entry.score !== null)
-    .sort((a, b) => b.score - a.score || a.index - b.index)
+    // Equal scores: the shorter label is the closer match ("my stores" finds "My stores" before "My favourite stores").
+    .sort((a, b) => b.score - a.score || a.item.label.length - b.item.label.length || a.index - b.index)
     .map((entry) => entry.item)
 }

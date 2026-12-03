@@ -19,6 +19,7 @@ import {useStoreTagCategories} from '@/modules/stores/composables/useStoreTagCat
 import {storeMatchesSearch} from '@/modules/stores/utils/storeSearch'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {usePageActions} from '@/composables/usePageActions'
+import {useQuickFilterActions} from '@/composables/useQuickFilterActions'
 import {useRouter} from 'vue-router'
 import {useSettings} from '@/composables/useSettings'
 import {STORES_MODULE_KEY, STORES_SETTINGS, type StoresSortKey} from '@/modules/stores/settings'
@@ -64,6 +65,7 @@ const {categories: tagCategories} = useStoreTagCategories()
 
 const {
   isViewingMine,
+  quickFilters,
   facets,
   search,
   clearAll,
@@ -79,6 +81,7 @@ const {
 })
 
 useFilterUrlSync(urlSyncFields)
+useQuickFilterActions({quickFilters, signedIn: () => !!user.value, labelKeys: {favourites: 'stores.filterFavourites', mine: 'stores.filterMyStores'}})
 
 const {
   stores,

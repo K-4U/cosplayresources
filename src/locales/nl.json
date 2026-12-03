@@ -1422,6 +1422,8 @@
     "editCommentBy": "Reactie van {author} bewerken",
     "deleteCommentBy": "Reactie van {author} verwijderen",
     "writeComment": "Een reactie schrijven",
+    "filterOn": "Filter: {filter}",
+    "filterOff": "Filter weghalen: {filter}",
     "toggleTheme": "Donkere modus wisselen",
     "groups": {
       "page": "Deze pagina",

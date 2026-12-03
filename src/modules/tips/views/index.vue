@@ -23,6 +23,7 @@ import {tipMatchesSearch} from '@/modules/tips/utils/tipSearch'
 import type {TipTagLookup} from '@/modules/tips/utils/tipTags'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {usePageActions} from '@/composables/usePageActions'
+import {useQuickFilterActions} from '@/composables/useQuickFilterActions'
 import {useRouter} from 'vue-router'
 import {captureHandledError} from '@/plugins/sentry'
 import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
@@ -71,6 +72,7 @@ const {categories: tagCategories} = useTipTagCategories()
 
 const {
   isViewingMine,
+  quickFilters,
   facets,
   search,
   clearAll,
@@ -86,6 +88,7 @@ const {
 })
 
 useFilterUrlSync(urlSyncFields)
+useQuickFilterActions({quickFilters, signedIn: () => !!user.value, labelKeys: {favourites: 'tips.filterFavourites', mine: 'tips.filterMyTips'}})
 
 const {
   tips,

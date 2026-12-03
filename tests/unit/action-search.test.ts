@@ -57,3 +57,11 @@ describe('actions dialog search', () => {
     expect(scoreAction(tips, '')).toBe(0)
   })
 })
+
+describe('action search: ties', () => {
+  it('on equal scores the shorter label comes first, then the original order', () => {
+    const items = [{label: 'My favourite stores'}, {label: 'My stores'}, {label: 'My shops'}]
+    expect(searchActions(items, 'my stores').map((i) => i.label)).toEqual(['My stores', 'My favourite stores'])
+    expect(searchActions(items, 'my').map((i) => i.label)).toEqual(['My shops', 'My stores', 'My favourite stores'])
+  })
+})

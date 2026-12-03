@@ -238,3 +238,49 @@ test.describe('comments', () => {
     await expect(page.getByRole('option')).toHaveCount(0)
   })
 })
+
+test.describe('my favourites and my items', () => {
+  for (const {list, items, mine} of [
+    {list: 'tips', items: 'tips', mine: 'My Tips'},
+    {list: 'stores', items: 'stores', mine: 'My Stores'},
+  ]) {
+    test(`${list}: F and M switch the quick filters on and off, and the dialog says which`, async ({page}) => {
+      await signInAsPersona(page, 'user')
+      await page.goto(`/${list}`)
+      await expect(page.getByRole('checkbox', {name: 'My Favourites'})).toBeVisible()
+      await pageHasFocus(page)
+
+      await openActions(page)
+      await expect(thisPage(page).getByRole('option', {name: 'Filter: My Favourites'})).toContainText('F')
+      await expect(thisPage(page).getByRole('option', {name: `Filter: ${mine}`})).toContainText('M')
+      await page.keyboard.press('Escape')
+      await expect(dialog(page)).toBeHidden()
+
+      await page.keyboard.press('f')
+      await expect(page).toHaveURL(`/${list}?quick=favourites`)
+      await expect(page.getByRole('checkbox', {name: 'My Favourites'})).toBeChecked()
+      await page.keyboard.press('m')
+      await expect(page).toHaveURL(`/${list}?quick=favourites,mine`)
+
+      await openActions(page)
+      await expect(thisPage(page).getByRole('option', {name: 'Remove filter: My Favourites'})).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(dialog(page)).toBeHidden()
+      await page.keyboard.press('f')
+      await page.keyboard.press('m')
+      await expect(page).toHaveURL(`/${list}`)
+    })
+
+    test(`${list}: a guest gets no filter actions`, async ({page}) => {
+      await signInAsPersona(page, 'guest')
+      await page.goto(`/${list}`)
+      await pageHasFocus(page)
+      await openActions(page)
+      await expect(page.getByRole('option', {name: /Filter:/})).toHaveCount(0)
+      await page.keyboard.press('Escape')
+      await expect(dialog(page)).toBeHidden()
+      await page.keyboard.press('f')
+      await expect(page).toHaveURL(`/${list}`)
+    })
+  }
+})

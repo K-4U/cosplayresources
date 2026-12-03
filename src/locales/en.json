@@ -1422,6 +1422,8 @@
     "editCommentBy": "Edit comment by {author}",
     "deleteCommentBy": "Delete comment by {author}",
     "writeComment": "Write a comment",
+    "filterOn": "Filter: {filter}",
+    "filterOff": "Remove filter: {filter}",
     "toggleTheme": "Toggle dark mode",
     "groups": {
       "page": "This page",

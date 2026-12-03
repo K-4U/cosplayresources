@@ -287,7 +287,8 @@ and the global actions (`useGlobalActions`: where to go, theme, sign out) are mo
   from `run`, so the key and the dialog share one question. Never a bare key that acts without one.
 - **Draft editors** call `useDraftPageActions` (`src/drafts/`): Save draft (Ctrl/Cmd+S, stays on the page), Publish (`P`,
   confirm), Unpublish, Discard, Show draft, Back; the same rules as `DraftActions` / `DraftPublicationPanel`. List pages get Search
-  (`/`), view and clear-filters from `FilterableResourceLayout`. A new view with something to do gets its actions here, not a key
+  (`/`), view and clear-filters from `FilterableResourceLayout`; a list with quick filters (tips, stores) also calls
+  `useQuickFilterActions` (`F` favourites, `M` mine). A new view with something to do gets its actions here, not a key
   listener.
 - The app-bar hint button shows from 1545px up (the nav labels wrap below that); the keys work at every width.
 
