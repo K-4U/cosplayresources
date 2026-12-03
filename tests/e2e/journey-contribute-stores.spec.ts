@@ -649,17 +649,23 @@ test.describe('edit a store', () => {
     expect(await mockStoreNames(page)).not.toContain('Changed but not saved')
   })
 
-  test('the Back button leaves the editor without saving', async ({page}) => {
+  test('the Back button leaves the editor without changing the published store', async ({page}) => {
     await signInAs(page, 'user')
     await openStoreDetail(page, OWN_STORE.id, OWN_STORE.name)
     await openStoreMenu(page)
     await menuEdit(page).click()
     await expect(nameField(page)).toHaveValue(OWN_STORE.name)
     await fillEditor(page, {name: 'Changed but not saved'})
+    // Wait for the autosave: the leave guard only asks once the changes are a draft, so clicking earlier is a race.
+    await expect(page.getByText(/Draft changes saved/)).toBeVisible()
     await page.getByRole('button', {name: 'Back', exact: true}).click()
+
+    await expect(page.getByRole('dialog', {name: 'You have unpublished changes'})).toBeVisible()
+    await page.getByRole('dialog').getByRole('button', {name: 'Keep draft'}).click()
 
     await expect(page).toHaveURL(`/stores/${OWN_STORE.id}`)
     await expect(page.getByRole('heading', {level: 1, name: OWN_STORE.name})).toBeVisible()
+    expect(await mockStoreNames(page)).not.toContain('Changed but not saved')
   })
 
   test('a store that does not exist sends the editor back to the stores list', async ({page}) => {
