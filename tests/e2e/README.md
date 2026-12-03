@@ -10,9 +10,18 @@ dev server, no AWS and no real data. What these tests can and cannot prove:
 ## Running
 
 ```bash
-npm run test:e2e:mock                                         # everything, builds first
-E2E_PORT=4190 npx playwright test -c playwright.config.ts tests/e2e/mock-foo.spec.ts   # one file, private port
+just e2e                      # only the specs touching your uncommitted changes (scripts/e2e-affected.mjs), Chromium
+just e2e mock-navigation tips # or name specs / filters yourself
+just e2e-all                  # the whole suite, Chromium: ONCE, at the end of a change
+npm run test:e2e:mock         # everything incl. other projects, builds first
 ```
+
+- **While developing**: `just e2e` (targeted), once per batch of changes, never after every edit. Every run builds the
+  app first (~10 s), so the cost is the build plus the specs you picked.
+- **At the end**: `just e2e-all` once, in the background (`run_in_background`), and carry on with something else until
+  it reports. Do not re-run the whole suite after each fix; re-run only the specs that failed.
+- No fixed `waitForTimeout` for something that happens: wait for the state (`expect(...)`, `toBeFocused`). A fixed wait
+  is only for proving that nothing happens (e.g. the autosave delay in `journey-drafts`).
 
 - The config builds the app (mock mode, static output in `dist-e2e-<port>/`) and serves it with `vite preview`.
   **Never start a dev server.** A second run needs its own `E2E_PORT` (parallel worktrees!). Default is 4175.

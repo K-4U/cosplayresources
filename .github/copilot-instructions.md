@@ -18,6 +18,8 @@ npm run dev        # Start Vite dev server (Don't ever run this)
 npm run build      # Type-check + build (vue-tsc -b && vite build)
 npm run test:unit   # Vitest: permission policy (CASL) + backend schema auth rules (no browser, no AWS)
 npm run test:e2e:mock # Playwright on a static mock-mode build (no dev server); E2E_PORT=<n> for a private port
+just e2e            # e2e while developing: only specs touching your changes (or name them: `just e2e mock-navigation`)
+just e2e-all        # full e2e suite: ONCE at the end of a change, in the background
 npx ampx sandbox   # Deploy backend sandbox (separate terminal) (Don't ever run this)
 just check-amplify # Type-check amplify/ backend only
 just check         # Type-check frontend + backend
@@ -27,6 +29,8 @@ just check         # Type-check frontend + backend
 
 - **NEVER commit** — user commits manually. No exceptions. No `git add`, no `git commit`, no `git push`. Ever.
 - **Always use `git mv`** when moving or renaming files — never delete + recreate
+- **E2E speed** — run `just e2e` (targeted) while developing, `just e2e-all` once at the end in the background; never
+  the full suite after every edit (see `tests/e2e/README.md`)
 - **Never use Vue Options API** — all components use `<script setup lang="ts">`
 - **Never call `generateClient()` directly** — use `useData()` composable instead; file storage goes through `useStorage()`.
   Never import `aws-amplify/data` or `aws-amplify/storage` elsewhere (unit test enforces it): ONE error handler for all data
