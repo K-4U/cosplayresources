@@ -6,6 +6,7 @@ import {
     ListUsersCommand,
     ListUsersInGroupCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
+import {ForbiddenError, withForbiddenLogging} from '../../shared/forbidden';
 import {withSentry} from '../../shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
@@ -54,7 +55,11 @@ const rawHandler = async (event: AppSyncEvent) => {
     }
 
     if (!callerGroups.includes('Admin')) {
-        throw new Error('Unauthorized: Admin group membership required');
+        throw new ForbiddenError('Unauthorized: Admin group membership required', {
+            reason: 'not_admin',
+            targetId: String(userId).slice(0, 128),
+            groupName: String(groupName).slice(0, 64),
+        });
     }
 
     if (inGroup === undefined) {
@@ -87,4 +92,4 @@ const rawHandler = async (event: AppSyncEvent) => {
     return true;
 };
 
-export const handler = withSentry(rawHandler);
+export const handler = withSentry(withForbiddenLogging('setUserGroup', rawHandler));

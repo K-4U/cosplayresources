@@ -1,6 +1,7 @@
 import {useI18n} from 'vue-i18n'
 import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
+import {useStorage} from '@/composables/useStorage'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import type {DraftDeps} from './types'
 
@@ -16,8 +17,8 @@ export function useDraftDeps(): DraftDeps {
         t: (key, params) => t(key, params ?? {}),
         currentUserId: () => user.value?.userId ?? null,
         removeFiles: async keys => {
-            const {remove} = await import('aws-amplify/storage')
-            await Promise.all(keys.map(key => remove({path: key})))
+            const storage = useStorage()
+            await Promise.all(keys.map(key => storage.remove({path: key})))
         },
         audit: entry => audit.log(entry),
     }

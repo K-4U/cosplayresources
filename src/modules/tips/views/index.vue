@@ -204,7 +204,7 @@ async function loadCommentCounts() {
     const counts: Record<string, number> = {}
 
     for (const comment of data) {
-      if (comment.tipId) counts[comment.tipId] = (counts[comment.tipId] ?? 0) + 1
+      if (comment.tipId && !comment.deleted) counts[comment.tipId] = (counts[comment.tipId] ?? 0) + 1
     }
 
     commentCounts.value = counts

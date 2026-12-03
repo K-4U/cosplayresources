@@ -4,6 +4,8 @@ import {CreateInvalidationCommand} from '@aws-sdk/client-cloudfront';
 import type {CloudFrontClient} from '@aws-sdk/client-cloudfront';
 import type {S3Client} from '@aws-sdk/client-s3';
 import {randomUUID} from 'crypto';
+import {callerGroups} from '../../shared/caller';
+import {ForbiddenError} from '../../shared/forbidden';
 import {deleteKeys, listKeys} from '../../shared/s3-keys';
 import {VARIANT_WIDTHS, isSafeToken, originalsPrefix, resizedPrefix, variantPaths} from '../../shared/featured-keys';
 
@@ -18,13 +20,7 @@ export interface CleanupDeps {
     distributionId: string;
 }
 
-/** Cognito groups of an AppSync caller (identity.groups, falling back to the claim). Empty for API key / IAM. */
-export function callerGroups(identity: unknown): string[] {
-    const cognito = identity as { groups?: string[] | null; claims?: Record<string, unknown> } | null | undefined;
-    if (Array.isArray(cognito?.groups)) return cognito.groups;
-    const claim = cognito?.claims?.['cognito:groups'];
-    return Array.isArray(claim) ? claim.filter((g): g is string => typeof g === 'string') : [];
-}
+export {callerGroups};
 
 /**
  * removeFeaturedCosplay(id): purges all S3 objects of the entry, invalidates the CDN, then deletes the row LAST
@@ -35,7 +31,10 @@ export function createCleanup(deps: CleanupDeps) {
 
     return async function removeFeaturedCosplay(identity: unknown, id: unknown): Promise<boolean> {
         if (!callerGroups(identity).some(group => ALLOWED_GROUPS.includes(group))) {
-            throw new Error('Unauthorized');
+            throw new ForbiddenError('Unauthorized', {
+                reason: 'not_moderator',
+                ...(typeof id === 'string' ? {targetId: id.slice(0, 128)} : {}),
+            });
         }
         // The id becomes part of S3 prefixes we delete recursively: never accept anything but a plain token.
         if (!isSafeToken(id)) throw new Error('Invalid id');

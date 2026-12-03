@@ -136,10 +136,13 @@ const createModelApi = (modelName: string) => {
   const identifierFields = getIdentifierFields(modelName)
   const identifierField = identifierFields[0]!
 
-  return {
+  const api = {
     async list(options: {filter?: RecordValue; limit?: number; nextToken?: string; sortDirection?: 'ASC' | 'DESC'} = {}) {
       if (modelName === 'FeaturedCosplay' && getMockState().flags.forceFeaturedLoadFailure) {
         return {data: [], nextToken: null, errors: [{message: 'Mock: forced FeaturedCosplay load failure'}]}
+      }
+      if (modelName === 'AuditLog' && getMockState().flags.forceAuditLogLoadFailure) {
+        return {data: [], nextToken: null, errors: [{message: 'Mock: forced AuditLog load failure'}]}
       }
       const source = getModelRecords(modelName)
       const filtered = source.filter((record) => applyFilter(record, options.filter))
@@ -246,6 +249,18 @@ const createModelApi = (modelName: string) => {
       }
     },
   }
+
+  // Secondary-index queries of the generated models (`listAuditLogByEntityId({entityId}, {filter, nextToken})`):
+  // the mock answers them with a plain list filtered on the index key.
+  return new Proxy(api, {
+    get(target, prop, receiver) {
+      const index = typeof prop === 'string' && !(prop in target) ? /^list\w+By(\w+)$/.exec(prop) : null
+      if (!index) return Reflect.get(target, prop, receiver)
+      const field = index[1]!.charAt(0).toLowerCase() + index[1]!.slice(1)
+      return (key: RecordValue, options: {filter?: RecordValue; limit?: number; nextToken?: string} = {}) =>
+        target.list({...options, filter: {and: [{[field]: {eq: key[field]}}, ...(options.filter ? [options.filter] : [])]}})
+    },
+  }) as typeof api & Record<string, (key: RecordValue, options?: {filter?: RecordValue; limit?: number; nextToken?: string}) => ReturnType<typeof api.list>>
 }
 
 const checkAvailability = (input: {username?: string; email?: string}) => {
@@ -386,6 +401,44 @@ const defaultMutations = {
     return {data: {success: true}}
   },
   async retakeStoreScreenshot(): Promise<GraphQLResult<boolean>> {
+    return {data: true}
+  },
+  // Stands in for the soft-delete Lambda: same permission check, same audit row, same anonymised comment.
+  async softDeleteComment(input: {id: string; reason?: string | null}): Promise<GraphQLResult<boolean>> {
+    const refuse = (message: string) => ({data: false, errors: [{message}]})
+    const current = requireCurrentUser()
+    if (!current) return refuse('Unauthorized')
+
+    const comment = getModelRecords('Comment').find((record) => record.id === input.id)
+    if (!comment) return refuse('Comment not found')
+    if (comment.deleted === true) return {data: true}
+
+    const isAuthor = Boolean(comment.owner) && comment.owner === current.userId
+    const isModerator = current.groups.some((group) => group === 'Admin' || group === 'Moderator')
+    if (!isAuthor && !isModerator) return refuse('Unauthorized')
+
+    const now = new Date().toISOString()
+    const parent = comment.storeId ? ['stores', comment.storeId] : comment.tipId ? ['tips', comment.tipId] : comment.newsItemId ? ['news', comment.newsItemId] : null
+    const reason = !isAuthor && typeof input.reason === 'string' ? input.reason.trim().slice(0, 500) : ''
+    getModelRecords('AuditLog').push({
+      id: nextMockId('auditlog'),
+      actorId: current.userId,
+      actorName: current.username,
+      entityType: 'Comment',
+      entityId: comment.id,
+      action: 'soft_delete',
+      ...(comment.owner ? {targetUserId: comment.owner} : {}),
+      ...(parent ? {entityPath: `/${parent[0]}/${parent[1]}#comment-${comment.id}`} : {}),
+      ...(comment.content ? {oldValue: comment.content} : {}),
+      ...(reason ? {reason} : {}),
+      createdAt: now,
+      updatedAt: now,
+    })
+
+    Object.assign(comment, {content: '', deleted: true, updatedAt: now})
+    delete comment.owner
+    delete comment.commentType
+    notifyModelObservers('Comment')
     return {data: true}
   },
   // Stands in for the cleanup Lambda: removes the row (the real one also deletes S3 objects and CDN copies).

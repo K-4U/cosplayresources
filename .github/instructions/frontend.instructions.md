@@ -77,13 +77,33 @@ Route guards in `src/router/index.ts` protect routes with `requiresAuth: true` o
 
 ## Data Access
 
-Use `useData()` from `src/composables/useData.ts` — never call `generateClient()` directly. It wraps the Amplify client
-to catch GraphQL errors and show admin toast notifications.
+ONE gateway for everything that goes in or out of the backend. Never import `aws-amplify/data` or `aws-amplify/storage`
+or call `generateClient()` outside these two (a unit test, `tests/unit/data-gateway.test.ts`, fails if you do):
+
+- **`useData()`** (`src/composables/useData.ts`): models (every function, incl. secondary-index queries), custom
+  `queries`, `mutations`, `subscriptions` and `observeQuery`.
+- **`useStorage()`** (`src/composables/useStorage.ts`): `upload({path, data, options})` (resolves when stored) and
+  `remove({path})`.
 
 ```ts
 const client = useData()
 const {data} = await client.models.Store.list()
+const {data: availability} = await client.queries.checkAvailability({username})
+await useStorage().upload({path, data: file, options: {contentType: file.type}})
 ```
+
+Every failure (thrown, returned in a GraphQL `errors` array, or delivered by a subscription) lands in ONE handler,
+`reportDataFailure` in `src/plugins/dataErrors.ts`: `console.error`, a red top-right toast, and Sentry. Who sees what:
+
+| Where                                                        | Toast          | Sentry |
+|--------------------------------------------------------------|----------------|--------|
+| Production (production build of `main`)                      | Admins only    | Yes    |
+| Dev server, sandbox, preview builds, the e2e mock build      | Everybody      | No     |
+
+The handler needs no help from callers: don't add a toast or `captureHandledError` just to report that a data call failed
+(do show a friendly message for the user's sake). A `catch` that is about something else still reports itself (see
+Telemetry). `list()` returns one page (max `limit` rows plus a `nextToken`); read everything with `listAll()` from
+`src/utils/listAll.ts`, which also stops and returns `errors` when a page fails, so the page can say it is incomplete.
 
 Real-time subscriptions: `client.models.X.observeQuery()` — always unsubscribe in `onBeforeUnmount`.
 
@@ -134,7 +154,8 @@ position, not always matching their filename suffix (steps were reordered over t
 
 ## Telemetry (Sentry)
 
-- **Every failure is reported.** A `catch` that does not rethrow calls `captureHandledError(error, {context: 'Where.what'})`
+- **Data and storage failures** are reported by the gateway (see Data Access); nothing to add at the call site.
+- **Every other failure is reported.** A `catch` that does not rethrow calls `captureHandledError(error, {context: 'Where.what'})`
   (`src/plugins/sentry.ts`); never leave a `catch` empty or `console.error`-only. The same error object is sent once, so
   reporting at two layers is safe. Environmental cases (storage blocked) use `trackEvent('storage_unavailable', ...)`.
 - **Usage is counted** with `trackEvent(name, labels)`: drafts (opened, saved, published, unpublished, discarded,

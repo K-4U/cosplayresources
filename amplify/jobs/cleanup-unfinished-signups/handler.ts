@@ -5,7 +5,7 @@ import {
     type UserType,
 } from '@aws-sdk/client-cognito-identity-provider';
 import {DeleteItemCommand, DynamoDBClient} from '@aws-sdk/client-dynamodb';
-import {captureException, withSentry} from '../../shared/sentry';
+import {reportError, withSentry} from '../../shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 const dynamo = new DynamoDBClient({});
@@ -68,8 +68,7 @@ const rawHandler = async () => {
             );
             console.log(`Deleted Cognito user: ${cognitoUsername}`);
         } catch (err) {
-            captureException(err, {handler: 'cleanup-unfinished-signups', stage: 'deleteCognitoUser', cognitoUsername});
-            console.error(`Failed to delete Cognito user ${cognitoUsername}:`, err);
+            reportError(err, {handler: 'cleanup-unfinished-signups', stage: 'deleteCognitoUser', cognitoUsername});
             continue;
         }
 
@@ -83,8 +82,7 @@ const rawHandler = async () => {
                 );
                 console.log(`Deleted DynamoDB Profile for user: ${cognitoUsername} (sub: ${sub})`);
             } catch (err) {
-                captureException(err, {handler: 'cleanup-unfinished-signups', stage: 'deleteProfile', cognitoUsername, sub});
-                console.error(`Failed to delete DynamoDB Profile for ${cognitoUsername}:`, err);
+                reportError(err, {handler: 'cleanup-unfinished-signups', stage: 'deleteProfile', cognitoUsername, sub});
             }
         }
     }

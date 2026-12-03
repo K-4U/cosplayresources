@@ -4,7 +4,7 @@ import {
     AdminUpdateUserAttributesCommand,
     CognitoIdentityProviderClient,
 } from '@aws-sdk/client-cognito-identity-provider';
-import {captureException, withSentry} from '../../shared/sentry';
+import {reportError, withSentry} from '../../shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 
@@ -36,8 +36,7 @@ const rawHandler: VerifyAuthChallengeResponseTriggerHandler = async (event) => {
         expiresAt = expValue ? Number(expValue) : undefined;
     }
     catch (error) {
-        captureException(error, {handler: 'verify-auth-challenge-response', stage: 'AdminGetUser'});
-        console.error('[verify-auth-challenge-response] AdminGetUser failed', error);
+        reportError(error, {handler: 'verify-auth-challenge-response', stage: 'AdminGetUser'});
         return event;
     }
 
@@ -62,8 +61,7 @@ const rawHandler: VerifyAuthChallengeResponseTriggerHandler = async (event) => {
         }));
     }
     catch (error) {
-        captureException(error, {handler: 'verify-auth-challenge-response', stage: 'AdminUpdateUserAttributes'});
-        console.error('[verify-auth-challenge-response] failed to clear one-time token', error);
+        reportError(error, {handler: 'verify-auth-challenge-response', stage: 'AdminUpdateUserAttributes'});
         return event;
     }
 

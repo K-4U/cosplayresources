@@ -91,7 +91,8 @@ describe('removeFeaturedCosplay', () => {
     it('rejects callers outside Admin/Moderator without touching anything', async () => {
         for (const identity of [undefined, null, {groups: ['User']}, {groups: null}, {}, {claims: {}}]) {
             const t = setup(allKeys);
-            await assert.rejects(t.run(identity, ID), /Unauthorized/);
+            // A ForbiddenError, so the handler logs it to CloudWatch and Sentry ignores it.
+            await assert.rejects(t.run(identity, ID), {name: 'ForbiddenError', message: 'Unauthorized'});
             assert.deepEqual(t.calls, []);
             assert.equal(t.objects.size, allKeys.length);
         }

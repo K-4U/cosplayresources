@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs'
+import {resolve} from 'node:path'
 import {describe, expect, it} from 'vitest'
 import {allows, ALL_OPS, readSchemaAuth, type Caller, type Op} from './helpers/schemaAuth'
 
@@ -35,7 +37,12 @@ const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, stri
   MaterialMapping: {guest: ['read'], user: ['read'], owner: ['read'], moderator: ['read'], admin: FULL},
   Store: {guest: ['read'], user: ['create', 'read'], owner: FULL, moderator: FULL, admin: FULL},
   Tip: {guest: ['read'], user: ['create', 'read'], owner: FULL, moderator: FULL, admin: FULL},
-  Comment: {guest: ['read'], user: ['create', 'read'], owner: FULL, moderator: FULL, admin: FULL},
+  // Raw delete is disabled on the model: deleting goes through softDeleteComment (audits + anonymises atomically).
+  // `deleted` and `owner` are also read-only fields, so a client can't fake or skip the delete.
+  Comment: {
+    guest: ['read'], user: ['create', 'read'], owner: ['create', 'read', 'update'],
+    moderator: ['create', 'read', 'update'], admin: ['create', 'read', 'update'],
+  },
   NewsItem: {guest: ['read'], user: ['read'], owner: ['read'], moderator: FULL, admin: FULL},
   // Raw delete is disabled on the model: removal goes through the removeFeaturedCosplay mutation.
   FeaturedCosplay: {
@@ -68,6 +75,7 @@ const OPERATIONS: Record<string, Audience> = {
   abandonFederatedSignup: 'signed-in',
   beginConnectProvider: 'signed-in',
   linkAdditionalProvider: 'signed-in',
+  softDeleteComment: 'signed-in', // the Lambda itself only lets the author, a moderator or an admin through
   retakeStoreScreenshot: 'moderator+',
   removeFeaturedCosplay: 'moderator+',
   setUserGroup: 'admin',
@@ -116,6 +124,30 @@ describe('backend authorization (amplify/data/resource.ts)', () => {
       for (const entry of schema.values()) {
         if (entry.kind !== 'mutation') continue
         expect(allows(entry.rules, 'guest', 'create'), `${entry.name} is callable without signing in`).toBe(false)
+      }
+    })
+  })
+
+  describe('comment deletion cannot be faked or skipped', () => {
+    // The parser above reads model-level rules only, so the field-level ones are checked on the source text.
+    const source = readFileSync(resolve(import.meta.dirname, '../../amplify/data/resource.ts'), 'utf8')
+    const commentModel = source.slice(source.indexOf('Comment: a.model('), source.indexOf('}).disableOperations([\'delete\'])', source.indexOf('Comment: a.model(')))
+
+    it('`deleted` and `owner` are read-only fields: only the softDeleteComment Lambda can write them', () => {
+      for (const field of ['deleted: a.boolean()', 'owner: a.string()']) {
+        const start = commentModel.indexOf(field)
+        expect(start, `${field} not found on Comment`).toBeGreaterThan(-1)
+        const block = commentModel.slice(start, commentModel.indexOf(']),', start))
+        expect(block, `${field} needs field-level .authorization(...)`).toContain('.authorization(')
+        expect(block, `${field} must stay read-only for clients`).not.toMatch(/'(create|update|delete)'/)
+        expect(block, `${field} must not grant write through a broad rule`).not.toMatch(/allow\.(owner|group)/)
+      }
+    })
+
+    it('the audit trail of a comment delete is not client-writable: AuditLog has no create rule for users', () => {
+      const audit = schema.get('AuditLog')!
+      for (const caller of ['guest', 'user', 'moderator'] as const) {
+        expect(allows(audit.rules, caller, 'create'), `${caller} can write AuditLog rows directly`).toBe(false)
       }
     })
   })

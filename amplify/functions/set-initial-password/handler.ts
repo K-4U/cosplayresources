@@ -4,7 +4,7 @@ import {
     AdminUpdateUserAttributesCommand,
     CognitoIdentityProviderClient,
 } from '@aws-sdk/client-cognito-identity-provider';
-import {captureException, withSentry} from '../../shared/sentry';
+import {reportError, withSentry} from '../../shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 
@@ -78,8 +78,7 @@ const rawHandler = async (event: AppSyncEvent): Promise<SetInitialPasswordResult
         return {success: true};
     }
     catch (error: any) {
-        captureException(error, {handler: 'set-initial-password'});
-        console.error('[set-initial-password] failed', error);
+        reportError(error, {handler: 'set-initial-password'});
         return {success: false, reason: error?.name || 'error'};
     }
 };

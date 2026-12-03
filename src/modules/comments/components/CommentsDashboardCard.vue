@@ -24,7 +24,8 @@ onMounted(async () => {
     const res = await client.models.Comment.list()
     const byDate = (a: { createdAt?: string | null }, b: { createdAt?: string | null }) =>
         (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
-    const recent = [...res.data].sort(byDate).slice(0, 5)
+    // Deleted comments are kept as blank rows: they have nothing to show here.
+    const recent = res.data.filter(comment => !comment.deleted).sort(byDate).slice(0, 5)
     items.value = recent
     contextMap.value = await loadCommentParents(recent)
   } finally {

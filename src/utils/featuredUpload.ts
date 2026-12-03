@@ -1,4 +1,4 @@
-import {uploadData} from 'aws-amplify/storage'
+import {useStorage} from '@/composables/useStorage'
 import {
     FEATURED_ACCEPTED_MIME_TYPES,
     FEATURED_MAX_FILE_BYTES,
@@ -77,7 +77,7 @@ export async function uploadFeaturedOriginal(
     file: File,
     onProgress?: (percent: number) => void,
 ): Promise<void> {
-    await uploadData({
+    await useStorage().upload({
         path: target.key,
         data: file,
         options: {
@@ -87,5 +87,5 @@ export async function uploadFeaturedOriginal(
                 onProgress(Math.round((transferredBytes / totalBytes) * 100))
             },
         },
-    }).result
+    })
 }

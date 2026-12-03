@@ -2,6 +2,7 @@ import {DynamoDBClient} from '@aws-sdk/client-dynamodb';
 import {CloudFrontClient} from '@aws-sdk/client-cloudfront';
 import {S3Client} from '@aws-sdk/client-s3';
 import type {AppSyncResolverEvent} from 'aws-lambda';
+import {withForbiddenLogging} from '../../shared/forbidden';
 import {withSentry} from '../../shared/sentry';
 import {createCleanup} from './cleanup';
 
@@ -18,4 +19,4 @@ const removeFeaturedCosplay = createCleanup({
 const rawHandler = async (event: AppSyncResolverEvent<{ id: string }>): Promise<boolean> =>
     removeFeaturedCosplay(event.identity, event.arguments?.id);
 
-export const handler = withSentry(rawHandler);
+export const handler = withSentry(withForbiddenLogging('removeFeaturedCosplay', rawHandler));

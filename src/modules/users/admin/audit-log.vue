@@ -14,7 +14,7 @@ import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
-import {captureHandledError} from '@/plugins/sentry'
+import {listAll} from '@/utils/listAll'
 import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 import {formatDateTime} from '@/utils/dateFormat'
 
@@ -42,6 +42,7 @@ const {checkStatus} = useAuth()
 
 const logs = ref<AuditLogEntry[]>([])
 const loading = ref(false)
+const loadFailed = ref(false)
 const page = ref(1)
 const itemsPerPage = ref(25)
 
@@ -78,12 +79,15 @@ onMounted(async () => {
 
 async function loadLogs() {
   loading.value = true
+  loadFailed.value = false
   try {
-    const {data} = await (client as any).models.AuditLog.list({authMode: 'userPool'})
-    logs.value = [...(data ?? [])].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
-  } catch (err) {
-    captureHandledError(err, { context: 'AuditLogAdmin.load' })
-    console.error('Failed to load audit logs:', err)
+    // `useData()` already reports a failure (console, Sentry on production, toast); the page only has to say so.
+    const {items, errors} = await listAll<AuditLogEntry>(nextToken =>
+      (client as any).models.AuditLog.list({authMode: 'userPool', limit: 1000, nextToken}))
+    logs.value = items.sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
+    loadFailed.value = errors.length > 0
+  } catch {
+    loadFailed.value = true
   } finally {
     loading.value = false
   }
@@ -181,7 +185,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
 
     <div class="flex items-center mb-6 gap-4">
       <h1 class="text-[28px] leading-9 font-heading font-bold">{{ t('admin.audit.title') }}</h1>
-      <v-btn variant="text" :loading="loading" icon="mdi:refresh" @click="loadLogs"/>
+      <v-btn :aria-label="t('admin.audit.refresh')" :loading="loading" icon="mdi:refresh" variant="text" @click="loadLogs"/>
     </div>
 
     <v-row class="mb-4" dense>
@@ -224,6 +228,13 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
       </v-col>
     </v-row>
 
+    <v-alert v-if="loadFailed" class="mb-4" role="alert" type="error" variant="tonal">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="grow">{{ t('admin.audit.loadFailed') }}</span>
+        <v-btn :loading="loading" size="small" @click="loadLogs">{{ t('admin.audit.retry') }}</v-btn>
+      </div>
+    </v-alert>
+
     <v-card :loading="loading" class="">
       <v-table density="compact" fixed-header height="600">
         <thead>
@@ -239,7 +250,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
         </tr>
         </thead>
         <tbody>
-        <tr v-if="!loading && paginatedLogs.length === 0">
+        <tr v-if="!loading && !loadFailed && paginatedLogs.length === 0">
           <td class="text-center text-medium-emphasis py-8" colspan="8">{{ t('admin.audit.noEntries') }}</td>
         </tr>
         <tr v-for="log in paginatedLogs" :key="log.id">

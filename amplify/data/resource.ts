@@ -8,6 +8,7 @@ import {notifyPasswordChanged} from '../functions/notify-password-changed/resour
 import {setInitialPassword} from '../functions/set-initial-password/resource';
 import {setUserGroup} from '../functions/set-user-group/resource';
 import {featuredCleanupFn} from '../functions/featured-cleanup/fn';
+import {softDeleteCommentFn} from '../functions/soft-delete-comment/fn';
 import {storeScreenshotFn} from '../functions/store-screenshot/fn';
 
 const schema = a.schema({
@@ -213,13 +214,21 @@ const schema = a.schema({
     newsItem: a.belongsTo('NewsItem', 'newsItemId'),
     commentType: a.string(),
     parentCommentId: a.id(),
-    deleted: a.boolean(),
-    owner: a.string(),
-  }).authorization(allow => [
+    // `deleted` and `owner` are read-only for every client: only the softDeleteComment Lambda writes them (it
+    // anonymises the row and audits it in one transaction), so a delete can't skip the audit trail.
+    deleted: a.boolean().authorization(allow => [
+      allow.publicApiKey().to(['read']),
+      allow.authenticated().to(['read']),
+    ]),
+    owner: a.string().authorization(allow => [
+      allow.publicApiKey().to(['read']),
+      allow.authenticated().to(['read']),
+    ]),
+  }).disableOperations(['delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
-    allow.owner().identityClaim('sub'),
-    allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
-    allow.group('Admin'),
+    allow.owner().identityClaim('sub').to(['create', 'read', 'update']),
+    allow.group('Moderator').to(['read', 'create', 'update']),
+    allow.group('Admin').to(['read', 'create', 'update']),
   ]),
 
   Vote: a.model({
@@ -265,6 +274,13 @@ const schema = a.schema({
     entityType: a.string().required(),
     entityId: a.string().required(),
     entityLabel: a.string(),
+    // Route (with #comment-<id>) of where a deleted comment lived; only set by softDeleteComment.
+    entityPath: a.string(),
+    // Author of the entity the action was done to, when that isn't the actor (a moderator removing a comment).
+    // Written by the Lambda from the stored row, never taken from the client.
+    targetUserId: a.string(),
+    // Optional moderator note on why someone else's comment was removed.
+    reason: a.string(),
     action: a.string().required(),
     field: a.string(),
     oldValue: a.string(),
@@ -273,6 +289,7 @@ const schema = a.schema({
     index('entityType'),
     index('actorId'),
     index('entityId'),
+    index('targetUserId'),
   ]).authorization(allow => [
     allow.group('Admin'),
     allow.group('Moderator').to(['read']),
@@ -315,6 +332,14 @@ const schema = a.schema({
       })
       .returns(a.boolean())
       .handler(a.handler.function(logAuditEvent.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  // The only way to delete a comment (raw delete is disabled on the model). The Lambda checks the caller is the
+  // author or a moderator/admin, so any signed-in user may call it.
+  softDeleteComment: a.mutation()
+      .arguments({id: a.id().required(), reason: a.string()})
+      .returns(a.boolean())
+      .handler(a.handler.function(softDeleteCommentFn))
       .authorization(allow => [allow.authenticated()]),
 
   retakeStoreScreenshot: a.mutation()

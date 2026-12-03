@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/aws-serverless';
+import {isForbiddenError} from './forbidden';
 
 const BLOCKED_FIELDS = new Set([
     'password',
@@ -202,7 +203,9 @@ function initSentryIfNeeded(): boolean {
                 }
                 return breadcrumb;
             },
-            beforeSend(event) {
+            beforeSend(event, hint) {
+                // A refused caller is not a bug: it is logged to CloudWatch (shared/forbidden.ts), not reported here.
+                if (isForbiddenError(hint?.originalException)) return null;
                 if (event.request?.data) {
                     event.request.data = scrubValue(event.request.data);
                 }
@@ -226,7 +229,7 @@ function initSentryIfNeeded(): boolean {
     return sentryReady;
 }
 
-export function captureException(error: unknown, extra?: Record<string, unknown>): void {
+function sendToSentry(error: unknown, extra?: Record<string, unknown>): void {
     if (!initSentryIfNeeded()) return;
 
     try {
@@ -240,6 +243,33 @@ export function captureException(error: unknown, extra?: Record<string, unknown>
     catch (captureError) {
         console.error('[sentry] captureException failed', captureError);
     }
+}
+
+function describeError(error: unknown): Record<string, unknown> {
+    if (error instanceof Error) {
+        return {name: error.name, message: error.message, stack: error.stack};
+    }
+    return {message: typeof error === 'string' ? error : 'Non-error value thrown', value: scrubValue(error)};
+}
+
+/**
+ * THE one place a handled Lambda failure ends up. Use it in every `catch` that does not rethrow.
+ * - CloudWatch ALWAYS: one structured JSON line on stderr, on every branch (sandbox and production alike).
+ * - Sentry too, but only where it is switched on (production, i.e. the `main` branch).
+ * Uncaught errors need no call: Lambda logs those to CloudWatch itself and `withSentry` reports them on production.
+ */
+export function reportError(error: unknown, extra?: Record<string, unknown>): void {
+    try {
+        console.error(JSON.stringify({
+            event: 'handled_error',
+            ...(scrubValue(extra ?? {}) as Record<string, unknown>),
+            error: describeError(error),
+        }));
+    }
+    catch {
+        console.error('[reportError] could not serialise the failure', error);
+    }
+    sendToSentry(error, extra);
 }
 
 export function withSentry<THandler extends (...args: any[]) => any>(handler: THandler): THandler {

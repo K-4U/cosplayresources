@@ -1,12 +1,11 @@
 import {DynamoDBClient, PutItemCommand} from '@aws-sdk/client-dynamodb';
 import {randomUUID} from 'crypto';
+import {MAX_AUDIT_VALUE_LENGTH} from '../../shared/audit';
 import {withSentry} from '../../shared/sentry';
 
 const dynamo = new DynamoDBClient({});
 const AUDIT_TABLE = process.env.AUDIT_TABLE!;
-// Old and new values hold the whole item as JSON (a tip's text included), so the cap is generous; cutting the JSON
-// short would leave something unreadable. A DynamoDB item may be 400 KB.
-const MAX_VALUE_LENGTH = 100_000;
+const MAX_VALUE_LENGTH = MAX_AUDIT_VALUE_LENGTH;
 
 interface AppSyncIdentity {
     sub?: string;

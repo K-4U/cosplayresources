@@ -594,15 +594,20 @@ test.describe('comments on a tip', () => {
       expect(stored?.content).toBe('Changed my mind about this')
     })
 
-    test('the author deletes it after confirming and it is gone', async ({page}) => {
+    test('the author deletes it after confirming and it stays as a [deleted] placeholder, anonymised', async ({page}) => {
       await commentBody(page, BY_USER.content as string).getByRole('button', {name: 'Delete'}).click()
       await expect(page.getByText('Delete this comment? This cannot be undone.')).toBeVisible()
       await page.getByRole('dialog').getByRole('button', {name: 'Delete'}).click()
 
       await expect(commentBody(page, BY_USER.content as string)).toHaveCount(0)
+      await expect(page.getByText('[This comment was deleted]')).toBeVisible()
+      // The placeholder no longer counts; the other member's comment is untouched.
       await expect(commentHeading(page, 1)).toBeVisible()
       await expect(commentBody(page, BY_USER2.content as string)).toBeVisible()
-      expect((await mockRecords(page, 'Comment')).some((c) => c.id === BY_USER.id)).toBe(false)
+      // The row is kept (so the thread keeps its shape) but holds no text and no author any more.
+      const stored = (await mockRecords(page, 'Comment')).find((c) => c.id === BY_USER.id)
+      expect(stored).toMatchObject({deleted: true, content: ''})
+      expect(stored?.owner).toBeUndefined()
     })
 
     test('cancelling the delete confirmation keeps the comment', async ({page}) => {
@@ -675,13 +680,19 @@ test.describe('comments on a tip', () => {
       await expect(commentHeading(page, 2)).toBeVisible()
     })
 
-    test('deletes it after confirming', async ({page}) => {
+    test('deletes it after confirming: it stays as [deleted], anonymised, and the deletion is audited', async ({page}) => {
       await commentBody(page, BY_USER.content as string).getByRole('button', {name: 'Delete'}).click()
       await page.getByRole('dialog').getByRole('button', {name: 'Delete'}).click()
 
       await expect(commentBody(page, BY_USER.content as string)).toHaveCount(0)
+      await expect(page.getByText('[This comment was deleted]')).toBeVisible()
       await expect(commentHeading(page, 1)).toBeVisible()
-      expect((await mockRecords(page, 'Comment')).some((c) => c.id === BY_USER.id)).toBe(false)
+      const stored = (await mockRecords(page, 'Comment')).find((c) => c.id === BY_USER.id)
+      expect(stored).toMatchObject({deleted: true, content: ''})
+      expect(stored?.owner).toBeUndefined()
+      // The original author and text survive only in the audit trail.
+      const audit = (await mockRecords(page, 'AuditLog')).find((row) => row.entityId === BY_USER.id)
+      expect(audit).toMatchObject({action: 'soft_delete', targetUserId: OWNER.user, oldValue: BY_USER.content})
     })
 
     test('edits it, and it stays the member\'s comment', async ({page}) => {
