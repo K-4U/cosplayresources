@@ -11,7 +11,9 @@ definePage({
   },
 })
 import {nextTick, useTemplateRef} from 'vue'
+import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
+import {usePageActions} from '@/composables/usePageActions'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import FeaturedAdminSection from '@/modules/featured/components/FeaturedAdminSection.vue'
 import FeaturedDeleteDialog from '@/modules/featured/components/FeaturedDeleteDialog.vue'
@@ -19,6 +21,11 @@ import {FEATURED_MAX_ACTIVE} from '@/modules/featured/config'
 import {useFeaturedList} from '@/modules/featured/composables/useFeaturedList'
 
 const {t} = useI18n()
+const router = useRouter()
+
+usePageActions(() => [
+  {id: 'list.add', labelKey: 'featured.admin.addPhoto', icon: 'mdi:plus', run: () => router.push('/admin/featured/add')},
+])
 const list = useFeaturedList()
 const {entries, onHome, notShown, loading, loadFailed, announcement} = list
 

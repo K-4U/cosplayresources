@@ -28,6 +28,14 @@ export interface ActionDefinition {
   enabled?: () => boolean
   /** i18n key of the short reason shown next to a greyed-out action. */
   disabledReasonKey?: MaybeRefOrGetter<string>
+  /** Values for the `{placeholders}` of the label, e.g. the author of the comment this action is about. */
+  labelParams?: MaybeRefOrGetter<Record<string, unknown>>
+  /** Listed only once something is typed in the dialog: for actions that exist many times on a page (one per comment). */
+  searchOnly?: boolean
+  /** The telemetry label when `id` is unique per item (`comment.reply.<id>`): a small fixed word, `comment.reply`. Default: `id`. */
+  metricId?: string
+  /** A greyed-out action still keeps its key from the browser (Ctrl/Cmd+S on an editor must never open "Save page as"). */
+  claimKeyWhenDisabled?: boolean
   /** Whatever it returns is ignored; a promise that rejects is reported (see `runAction`). */
   run: () => unknown
 }
@@ -37,12 +45,16 @@ export interface ResolvedAction {
   id: string
   group: ActionGroup
   labelKey: string
+  labelParams?: Record<string, unknown>
   keywordsKey?: string
   icon?: string
   /** Every key that triggers it; the first is the one shown. */
   bindings: KeyBinding[]
   enabled: boolean
   disabledReasonKey?: string
+  searchOnly: boolean
+  metricId: string
+  claimKeyWhenDisabled: boolean
   run: ActionDefinition['run']
 }
 
@@ -80,11 +92,15 @@ function resolve(def: ActionDefinition): ResolvedAction {
     id: def.id,
     group: def.group,
     labelKey: toValue(def.labelKey),
+    labelParams: def.labelParams === undefined ? undefined : toValue(def.labelParams),
     keywordsKey: def.keywordsKey,
     icon: def.icon,
     bindings: bindingsOf(def),
     enabled: def.enabled?.() ?? true,
     disabledReasonKey: def.disabledReasonKey === undefined ? undefined : toValue(def.disabledReasonKey),
+    searchOnly: def.searchOnly ?? false,
+    metricId: def.metricId ?? def.id,
+    claimKeyWhenDisabled: def.claimKeyWhenDisabled ?? false,
     run: def.run,
   }
 }
@@ -133,11 +149,16 @@ export function createActionRegistry() {
 
   /**
    * Runs the action the keydown stands for. A greyed-out action does nothing and leaves the key alone, so it keeps its
-   * normal behaviour; otherwise the key is consumed. Returns the action that ran, for telemetry.
+   * normal behaviour (unless it `claimKeyWhenDisabled`: then the key is consumed and nothing happens); otherwise the key
+   * is consumed. Returns the action that ran, for telemetry.
    */
   function dispatchKey(event: KeyboardEvent): ResolvedAction | null {
     const action = actionForEvent(event)
-    if (!action?.enabled) return null
+    if (!action) return null
+    if (!action.enabled) {
+      if (action.claimKeyWhenDisabled) event.preventDefault()
+      return null
+    }
     event.preventDefault()
     runAction(action)
     return action

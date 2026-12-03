@@ -35,7 +35,7 @@ const sections = computed(() => GROUPS
         </h3>
         <dl class="m-0 border-t-2 border-dashed border-line">
           <div v-for="action in section.items" :key="action.id" class="flex items-center justify-between gap-4 border-b border-line/60 py-2 text-sm">
-            <dt class="font-semibold">{{ t(action.labelKey) }}</dt>
+            <dt class="font-semibold">{{ t(action.labelKey, action.labelParams ?? {}) }}</dt>
             <dd class="m-0"><KeyBadges :bindings="action.bindings" all/></dd>
           </div>
         </dl>

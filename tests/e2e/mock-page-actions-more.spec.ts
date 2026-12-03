@@ -1,0 +1,240 @@
+import {expect, test} from './fixtures/mock-mode'
+import {signInAsPersona} from './helpers/personas'
+import {OTHER_TIP, OWNER, commentRecord, seedTips, signInRequiringMember, tipHeading} from './helpers/contributeTips'
+import type {Page} from '@playwright/test'
+
+// The actions of the profile, preferences, news, admin, "My drafts" and comment views. Same dialog and rules as
+// `mock-page-actions.spec.ts`; here only what is specific to these views.
+const dialog = (page: Page) => page.getByRole('dialog', {name: 'Actions'})
+const searchField = (page: Page) => page.getByRole('combobox', {name: 'Search actions'})
+const thisPage = (page: Page) => dialog(page).getByRole('group', {name: 'This page'})
+
+async function openActions(page: Page) {
+  await page.keyboard.press('ControlOrMeta+k')
+  await expect(dialog(page)).toBeVisible()
+  await expect(searchField(page)).toBeFocused()
+}
+
+/** A bare key is text while a field has focus; wait until the page itself has it. */
+async function pageHasFocus(page: Page) {
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true)
+}
+
+test.describe('profile', () => {
+  test('your own profile offers Edit Profile (E); someone else\'s does not', async ({page}) => {
+    await signInAsPersona(page, 'user')
+    await page.goto('/profile/@cosplayer')
+    await expect(page.getByRole('link', {name: 'Edit Profile'})).toBeVisible()
+    await pageHasFocus(page)
+    await openActions(page)
+    await expect(thisPage(page).getByRole('option', {name: /Edit Profile/})).toContainText('E')
+    await page.keyboard.press('Escape')
+    await expect(dialog(page)).toBeHidden()
+
+    await page.keyboard.press('e')
+    await expect(page).toHaveURL('/profile/@cosplayer/edit')
+
+    await signInAsPersona(page, 'user2')
+    await page.goto('/profile/@cosplayer')
+    await expect(page.getByRole('heading', {name: /cosplayer/i}).first()).toBeVisible()
+    await pageHasFocus(page)
+    await openActions(page)
+    await expect(thisPage(page)).toHaveCount(0)
+  })
+
+  test('the profile editor saves with Ctrl/Cmd+S, also while typing, and Cancel goes back', async ({page}) => {
+    await signInAsPersona(page, 'user')
+    await page.goto('/profile/@cosplayer/edit')
+    const nickname = page.getByRole('textbox', {name: 'Nickname'})
+    await expect(nickname).toBeVisible()
+
+    await openActions(page)
+    await expect(thisPage(page).getByRole('option', {name: /Save Changes/})).toContainText(/Ctrl|⌘/)
+    await expect(thisPage(page).getByRole('option', {name: /Cancel/})).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog(page)).toBeHidden()
+
+    await nickname.fill('Renamed')
+    await page.keyboard.press('ControlOrMeta+s')
+    await expect(page).toHaveURL('/profile/@cosplayer')
+  })
+})
+
+test.describe('preferences', () => {
+  test('Password opens the password page, where Ctrl/Cmd+S sets it like the button', async ({page}) => {
+    await signInAsPersona(page, 'user')
+    await page.goto('/preferences')
+    await expect(page.getByRole('heading', {level: 1}).first()).toBeVisible()
+    await openActions(page)
+    await page.keyboard.type('password')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/preferences/password')
+    await expect(dialog(page)).toBeHidden()
+
+    await expect(page.getByRole('heading', {level: 1, name: 'Password'})).toBeVisible()
+    await openActions(page)
+    await expect(thisPage(page).getByRole('option', {name: /(Change|Set) password/})).toContainText(/Ctrl|⌘/)
+    await expect(thisPage(page).getByRole('option', {name: /Cancel/})).toBeVisible()
+  })
+})
+
+test.describe('news', () => {
+  test('an admin is offered Write News on the list; a member is not', async ({page}) => {
+    await signInAsPersona(page, 'admin')
+    await page.goto('/news')
+    await expect(page.getByRole('heading', {name: /News/}).first()).toBeVisible()
+    await openActions(page)
+    await page.keyboard.type('write')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/admin/news/add')
+    await expect(dialog(page)).toBeHidden()
+
+    await signInAsPersona(page, 'user')
+    await page.goto('/news')
+    await expect(page.getByRole('heading', {name: /News/}).first()).toBeVisible()
+    await openActions(page)
+    await expect(thisPage(page).getByRole('option', {name: /Write News/})).toHaveCount(0)
+  })
+
+  test('the article offers Edit (E), Delete and Back to an admin, only Back to a guest', async ({page}) => {
+    await signInAsPersona(page, 'admin')
+    await page.goto('/news/news-1')
+    await expect(page.getByText('Mock runtime enabled', {exact: true}).first()).toBeVisible()
+    await pageHasFocus(page)
+    await openActions(page)
+    await expect(thisPage(page).getByRole('option', {name: /Edit/})).toContainText('E')
+    await expect(thisPage(page).getByRole('option', {name: /Delete/})).toBeVisible()
+    await expect(thisPage(page).getByRole('option', {name: /Back to News/})).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog(page)).toBeHidden()
+
+    await page.keyboard.press('e')
+    await expect(page).toHaveURL('/admin/news/news-1')
+
+    await signInAsPersona(page, 'guest')
+    await page.goto('/news/news-1')
+    await expect(page.getByText('Mock runtime enabled', {exact: true}).first()).toBeVisible()
+    await pageHasFocus(page)
+    await openActions(page)
+    await expect(thisPage(page).getByRole('option')).toHaveCount(1)
+    await expect(thisPage(page).getByRole('option', {name: /Back to News/})).toBeVisible()
+  })
+
+  test('Delete from the dialog asks first, and Cancel leaves the article alone', async ({page}) => {
+    await signInAsPersona(page, 'admin')
+    await page.goto('/news/news-1')
+    await expect(page.getByText('Mock runtime enabled', {exact: true}).first()).toBeVisible()
+    await openActions(page)
+    await page.keyboard.type('delete')
+    await page.keyboard.press('Enter')
+
+    const confirm = page.getByRole('dialog', {name: 'Are you sure you want to delete this news item?'})
+    await expect(confirm).toBeVisible()
+    await confirm.getByRole('button', {name: 'Cancel'}).click()
+    await expect(confirm).toBeHidden()
+    await expect(page).toHaveURL('/news/news-1')
+  })
+})
+
+test.describe('admin pages', () => {
+  test('`/` takes you to the search field of an admin list', async ({page}) => {
+    await signInAsPersona(page, 'admin')
+    await page.goto('/admin/tips')
+    const search = page.getByPlaceholder('Search...').first()
+    await expect(search).toBeVisible()
+    await pageHasFocus(page)
+
+    await page.keyboard.press('/')
+    await expect(search).toBeFocused()
+    await expect(search).toHaveValue('')
+  })
+
+  test('the materials page offers Add new material name, and it opens the dialog', async ({page}) => {
+    await signInAsPersona(page, 'admin')
+    await page.goto('/admin/tips/materials')
+    await expect(page.getByRole('button', {name: 'Add new material name'})).toBeVisible()
+    await openActions(page)
+    await page.keyboard.type('add new material')
+    await page.keyboard.press('Enter')
+    await expect(dialog(page)).toBeHidden()
+    await expect(page.getByRole('dialog')).toHaveCount(1)
+  })
+
+  test('Add featured photo and Write News are offered on their admin lists', async ({page}) => {
+    await signInAsPersona(page, 'admin')
+    await page.goto('/admin/featured')
+    await expect(page.getByRole('link', {name: 'Add featured photo'}).first()).toBeVisible()
+    await openActions(page)
+    await page.keyboard.type('add featured')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/admin/featured/add')
+    await expect(dialog(page)).toBeHidden()
+    await openActions(page)
+    await expect(thisPage(page).getByRole('option', {name: /Back to list/})).toBeVisible()
+  })
+})
+
+test.describe('comments', () => {
+  const BY_USER = commentRecord({id: 'c-user', content: 'Cosplayer thinks this works great', owner: OWNER.user, tipId: OTHER_TIP.id})
+  const BY_USER2 = commentRecord({id: 'c-user2', content: 'Maker agrees with the shading', owner: OWNER.user2, tipId: OTHER_TIP.id})
+
+  test.beforeEach(async ({page}) => {
+    await seedTips(page, {Comment: [BY_USER, BY_USER2]})
+  })
+
+  test('Write a comment is listed, the per-comment actions only appear once you type', async ({page}) => {
+    await signInRequiringMember(page, 'user')
+    await page.goto(`/tips/${OTHER_TIP.id}`)
+    await expect(tipHeading(page, OTHER_TIP.title)).toBeVisible()
+    await pageHasFocus(page)
+    await openActions(page)
+
+    await expect(thisPage(page).getByRole('option', {name: /Write a comment/})).toContainText('C')
+    await expect(page.getByRole('option', {name: /Reply to/})).toHaveCount(0)
+
+    await page.keyboard.type('reply')
+    await expect(page.getByRole('option', {name: /Reply to/})).toHaveCount(2)
+  })
+
+  test('you may delete your own comment, not someone else\'s, and Delete asks first', async ({page}) => {
+    await signInRequiringMember(page, 'user')
+    await page.goto(`/tips/${OTHER_TIP.id}`)
+    await expect(tipHeading(page, OTHER_TIP.title)).toBeVisible()
+    await openActions(page)
+    await page.keyboard.type('delete comment')
+    await expect(page.getByRole('option', {name: /Delete comment by/})).toHaveCount(1)
+    await page.keyboard.press('Enter')
+
+    const confirm = page.getByRole('dialog', {name: 'Delete this comment? This cannot be undone.'})
+    await expect(confirm).toBeVisible()
+    await confirm.getByRole('button', {name: 'Cancel'}).click()
+    await expect(confirm).toBeHidden()
+    await expect(page.getByText('Cosplayer thinks this works great')).toBeVisible()
+  })
+
+  test('a moderator may delete both', async ({page}) => {
+    await signInRequiringMember(page, 'moderator', true)
+    await page.goto(`/tips/${OTHER_TIP.id}`)
+    await expect(tipHeading(page, OTHER_TIP.title)).toBeVisible()
+    await openActions(page)
+    await page.keyboard.type('delete comment')
+    await expect(page.getByRole('option', {name: /Delete comment by/})).toHaveCount(2)
+  })
+
+  test('Reply from the dialog opens the reply box under that comment, and a guest gets no comment actions', async ({page}) => {
+    await signInRequiringMember(page, 'user')
+    await page.goto(`/tips/${OTHER_TIP.id}`)
+    await expect(tipHeading(page, OTHER_TIP.title)).toBeVisible()
+    await openActions(page)
+    await page.keyboard.type('reply')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('button', {name: 'Cancel reply'})).toHaveCount(1)
+
+    await signInAsPersona(page, 'guest')
+    await page.goto(`/tips/${OTHER_TIP.id}`)
+    await expect(tipHeading(page, OTHER_TIP.title)).toBeVisible()
+    await openActions(page)
+    await page.keyboard.type('comment')
+    await expect(page.getByRole('option')).toHaveCount(0)
+  })
+})

@@ -642,6 +642,7 @@
         "created": "Featured photo added",
         "saved": "Featured photo saved",
         "saveFailed": "Could not save the featured photo",
+      "uploading": "Uploading the picture",
         "deleted": "Featured photo deleted",
         "deleteFailed": "Could not delete the featured photo",
         "reordered": "Order updated",
@@ -1416,6 +1417,11 @@
       "saveFailed": "Saving failed",
       "noChanges": "No changes to publish"
     },
+    "openDraft": "Open {title}",
+    "replyTo": "Reply to {author}",
+    "editCommentBy": "Edit comment by {author}",
+    "deleteCommentBy": "Delete comment by {author}",
+    "writeComment": "Write a comment",
     "toggleTheme": "Toggle dark mode",
     "groups": {
       "page": "This page",
@@ -1426,6 +1432,7 @@
       "shortcuts": "keys hotkeys keyboard help cheat sheet",
       "drafts": "concepts unpublished work in progress",
       "theme": "theme light dark appearance",
+      "password": "password change security login",
       "signOut": "log out logout leave"
     },
     "shortcuts": {

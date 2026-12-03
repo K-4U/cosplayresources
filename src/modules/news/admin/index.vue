@@ -11,7 +11,9 @@ definePage({
   }
 })
 import {computed, onMounted, ref} from 'vue'
+import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
+import {usePageActions} from '@/composables/usePageActions'
 import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
@@ -26,6 +28,11 @@ import {captureHandledError} from '@/plugins/sentry'
 const {t} = useI18n()
 const client = useData({authMode: 'userPool'})
 const toast = useToastStore()
+const router = useRouter()
+
+usePageActions(() => [
+  {id: 'list.add', labelKey: 'news.addTitle', icon: 'mdi:plus', run: () => router.push('/admin/news/add')},
+])
 
 /** `draftOnly`: never published, so it exists only as a private draft. */
 type NewsRow = Schema['NewsItem']['type'] & { draftOnly?: boolean }

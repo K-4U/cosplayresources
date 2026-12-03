@@ -279,10 +279,14 @@ and the global actions (`useGlobalActions`: where to go, theme, sign out) are mo
 - **Keys**: `e`, `/`, `?`, `.` are bare: ignored while typing in a field or inside an open overlay. `mod+s` (Ctrl/Cmd)
   also works inside fields. A page action beats a global one on the same key; two on one page warn in development
   (`findKeyConflicts`; add a unit test for any list you ship). Keep Esc for closing things.
+- **Options for special cases**: `claimKeyWhenDisabled` (a greyed-out action still keeps its key: Ctrl/Cmd+S on editors),
+  `labelParams` (values for `{placeholders}` in the label), `searchOnly` (listed only once something is typed: for an
+  action that exists once per item, e.g. per comment or per draft) and `metricId` (the telemetry label when `id` carries
+  an item id: `comment.reply`, never an id).
 - **Confirm first** for anything destructive or hard to undo (publish, unpublish, discard, delete): `useActionConfirm().ask(...)`
   from `run`, so the key and the dialog share one question. Never a bare key that acts without one.
 - **Draft editors** call `useDraftPageActions` (`src/drafts/`): Save draft (Ctrl/Cmd+S, stays on the page), Publish (`P`,
-  confirm), Unpublish, Discard, Back; the same rules as `DraftActions` / `DraftPublicationPanel`. List pages get Search
+  confirm), Unpublish, Discard, Show draft, Back; the same rules as `DraftActions` / `DraftPublicationPanel`. List pages get Search
   (`/`), view and clear-filters from `FilterableResourceLayout`. A new view with something to do gets its actions here, not a key
   listener.
 - The app-bar hint button shows from 1545px up (the nav labels wrap below that); the keys work at every width.

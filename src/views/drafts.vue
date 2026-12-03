@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 definePage({meta: {requiresAuth: true}})
 import {computed} from 'vue'
+import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import PageTitle from '@/components/layout/PageTitle.vue'
@@ -8,9 +9,11 @@ import DraftList from '@/drafts/components/DraftList.vue'
 import {getDraftTypes} from '@/drafts/registry'
 import {useDraftRows} from '@/drafts/useDraftRows'
 import {useAuth} from '@/modules/users/composables/useAuth'
+import {usePageActions} from '@/composables/usePageActions'
 
 const {t} = useI18n()
 const {user} = useAuth()
+const router = useRouter()
 
 // Every draftable kind (tips, stores, news, ...) shows up here on its own: a module only has to register its draft type.
 const {rows, loading, loadError} = useDraftRows({
@@ -18,6 +21,17 @@ const {rows, loading, loadError} = useDraftRows({
   ownerId: () => user.value?.userId,
   includeOffline: true,
 })
+
+// One "Open <title>" per draft, found by typing: a long list of drafts must not fill the dialog's empty state.
+usePageActions(() => rows.value.map((item) => ({
+  id: `draft.open.${item.type.entityType}.${item.entityId}`,
+  metricId: 'draft.open',
+  labelKey: 'actions.openDraft',
+  labelParams: () => ({title: item.type.titleOf(item.payload) || t('drafts.untitled')}),
+  icon: item.type.icon,
+  searchOnly: true,
+  run: () => router.push(item.type.editPath(item.entityId)),
+})))
 
 const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},

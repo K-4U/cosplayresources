@@ -16,6 +16,7 @@ import {invalidateProfileCache} from '@/composables/useProfileCache'
 import {captureHandledError} from '@/plugins/sentry'
 import {parseSocialLinks, type SocialLinks} from '@/utils/socialLinks'
 import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
+import {usePageActions} from '@/composables/usePageActions'
 
 const socialPlatforms = [
   {key: 'instagram', labelKey: 'profile.fieldInstagram', icon: 'mdi:instagram', prefix: 'instagram.com/'},
@@ -180,6 +181,22 @@ async function saveProfile() {
 }
 
 onMounted(fetchProfile)
+
+// Ctrl/Cmd+S saves, like the Save button (and leaves for the profile, like it); the key never opens the browser's "Save page as".
+usePageActions(() => [
+  {
+    id: 'profile.save',
+    labelKey: 'profile.saveChanges',
+    icon: 'mdi:content-save',
+    key: 'mod+s',
+    claimKeyWhenDisabled: true,
+    permitted: () => !loading.value,
+    enabled: () => !saving.value && !uploadingAvatar.value,
+    disabledReasonKey: () => (uploadingAvatar.value ? 'actions.reasons.uploading' : 'actions.reasons.busy'),
+    run: saveProfile,
+  },
+  {id: 'profile.cancel', labelKey: 'common.cancel', icon: 'mdi:close', run: () => router.push(`/profile/@${routeUsername.value}`)},
+])
 </script>
 
 <template>

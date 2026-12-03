@@ -23,6 +23,8 @@ import {captureHandledError} from '@/plugins/sentry'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
 import ContributorCard from '@/modules/users/components/ContributorCard.vue'
 import {useToastStore} from '@/stores/toast'
+import {usePageActions} from '@/composables/usePageActions'
+import {useActionConfirm} from '@/composables/useActionConfirm'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
@@ -89,6 +91,21 @@ async function deleteNewsItem() {
     toast.error(`${t('news.deleteFailed')}: ${error.message || ''}`)
   }
 }
+
+// What the buttons on this page do, as actions: Edit (the admin editor), Delete (after a confirm) and Back.
+const confirmAction = useActionConfirm()
+const canChange = (ability: 'update' | 'delete') => !!newsItem.value && can(ability, newsSubject(newsItem.value))
+usePageActions(() => [
+  {id: 'item.edit', labelKey: 'common.edit', icon: 'mdi:pencil', key: 'e', permitted: () => canChange('update'), run: () => router.push(`/admin/news/${newsId}`)},
+  {
+    id: 'item.delete',
+    labelKey: 'common.delete',
+    icon: 'mdi:delete',
+    permitted: () => canChange('delete'),
+    run: () => confirmAction.ask({message: t('news.deleteConfirm'), confirmLabel: t('common.delete'), onConfirm: deleteNewsItem}),
+  },
+  {id: 'item.back', labelKey: 'news.backToNews', icon: 'mdi:arrow-left', permitted: () => !!newsItem.value, run: () => router.push('/news')},
+])
 
 onMounted(fetchData)
 watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)

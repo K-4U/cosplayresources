@@ -10,8 +10,9 @@ definePage({
     }
   }
 })
-import {computed, onMounted, ref} from 'vue'
+import {computed, onMounted, ref, useTemplateRef} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {useSearchFieldAction} from '@/composables/useSearchFieldAction'
 import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
@@ -52,6 +53,8 @@ const storeTags = ref<Schema['StoreTag']['type'][]>([])
 const loading = ref(false)
 const showDeleted = ref(false)
 const search = ref('')
+const searchField = useTemplateRef<{ focus: () => void }>('searchField')
+useSearchFieldAction(searchField)
 
 const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},
@@ -164,6 +167,7 @@ onMounted(loadData)
     <v-card class="">
       <v-card-text class="pb-0">
         <v-text-field
+            ref="searchField"
             v-model="search"
             :placeholder="t('common.search')"
             class="mb-2"

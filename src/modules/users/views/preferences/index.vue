@@ -2,6 +2,7 @@
 definePage({meta: {requiresAuth: true}})
 import {computed, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {useRouter} from 'vue-router'
 import {useAbility} from '@casl/vue'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ModuleSettingsCard from '@/components/settings/ModuleSettingsCard.vue'
@@ -10,10 +11,12 @@ import {settingsCardsFor, splitIntoColumns} from '@/modules/settingsEntries'
 import type {AppModule} from '@/modules/types'
 import {useModuleSettingsStore} from '@/stores/moduleSettings'
 import {useToastStore} from '@/stores/toast'
+import {usePageActions} from '@/composables/usePageActions'
 
 const {t} = useI18n()
 const {can} = useAbility()
 const toast = useToastStore()
+const router = useRouter()
 const moduleSettings = useModuleSettingsStore()
 
 const breadcrumbs = computed(() => [
@@ -25,6 +28,11 @@ const breadcrumbs = computed(() => [
 const cards = computed(() => settingsCardsFor(MODULES as readonly AppModule[], can))
 // Two columns, balanced by height. Below md they stack: first column, then second.
 const columns = computed(() => splitIntoColumns(cards.value).filter(column => column.length > 0))
+
+// Settings save by themselves, so there is no Save here; the password has its own page.
+usePageActions(() => [
+  {id: 'preferences.password', labelKey: 'preferences.password.breadcrumb', icon: 'mdi:lock-outline', keywordsKey: 'actions.keywords.password', run: () => router.push('/preferences/password')},
+])
 
 // Settings auto-save; a single toast per burst of changes.
 let toastTimeout: number | undefined

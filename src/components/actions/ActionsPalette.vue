@@ -26,12 +26,15 @@ const activeIndex = ref(0)
 
 const searchable = computed(() => props.actions.map((action) => ({
   action,
-  label: t(action.labelKey),
+  label: t(action.labelKey, action.labelParams ?? {}),
   keywords: action.keywordsKey && te(action.keywordsKey) ? t(action.keywordsKey) : undefined,
 })))
 
+// An action that exists once per item (a comment) stays out of the list until something is typed.
+const listed = computed(() => (query.value.trim() ? searchable.value : searchable.value.filter((item) => !item.action.searchOnly)))
+
 const sections = computed(() => GROUPS
-  .map((group) => ({group, items: searchActions(searchable.value.filter((item) => item.action.group === group), query.value)}))
+  .map((group) => ({group, items: searchActions(listed.value.filter((item) => item.action.group === group), query.value)}))
   .filter((section) => section.items.length > 0))
 
 const options = computed(() => sections.value.flatMap((section) => section.items))

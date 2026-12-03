@@ -21,7 +21,7 @@ const paletteActions = computed(() => registry.actions.value.filter((action) => 
 function run(action: ResolvedAction) {
   // Close first: an action that opens the dialog again (the cheat sheet) then lands on its own view.
   dialog.close()
-  trackEvent('action_run', {action: action.id, via: 'dialog'})
+  trackEvent('action_run', {action: action.metricId, via: 'dialog'})
   runAction(action)
 }
 </script>

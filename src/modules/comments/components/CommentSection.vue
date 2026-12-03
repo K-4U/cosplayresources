@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {computed, nextTick, onMounted, provide, ref} from 'vue'
+import {computed, nextTick, onMounted, provide, ref, useTemplateRef} from 'vue'
 import {useRoute} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {Can, useAbility} from '@casl/vue'
@@ -10,6 +10,7 @@ import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
+import {usePageActions} from '@/composables/usePageActions'
 import CommentEditor from './CommentEditor.vue'
 import CommentThread, {type CommentWithMeta} from './CommentThread.vue'
 
@@ -37,6 +38,20 @@ const audit = useAuditLog()
 const {user} = useAuth()
 
 const permission = {action: 'read', subject: 'Comment'} as const
+
+// "Write a comment": scrolls to the editor, opens it and puts the cursor in it.
+const editorBox = useTemplateRef<HTMLElement>('editorBox')
+async function focusEditor() {
+  const box = editorBox.value
+  if (!box) return
+  box.scrollIntoView({block: 'center'})
+  box.querySelector<HTMLElement>('input[readonly]')?.click()
+  await nextTick()
+  box.querySelector<HTMLElement>('[contenteditable="true"], textarea')?.focus()
+}
+usePageActions(() => [
+  {id: 'comment.write', labelKey: 'actions.writeComment', icon: 'mdi:comment-plus-outline', key: 'c', permitted: () => !!user.value && permitted.value, run: focusEditor},
+])
 const permitted = computed(() => can(permission.action, permission.subject))
 
 const commentRoots = ref<CommentWithMeta[]>([])
@@ -241,7 +256,7 @@ onMounted(() => {
       <h2 class="m-0 text-[22px] leading-7 font-heading font-bold">{{ title ?? t('comments.title') }} ({{ totalComments }})</h2>
     </header>
     <v-card-text class="p-6 pt-0">
-      <template v-if="user">
+      <div v-if="user" ref="editorBox">
         <!--
           Slot: #editor — override the default CommentEditor.
           Tip detail uses TipCommentEditor which emits (content, commentType).
@@ -254,7 +269,7 @@ onMounted(() => {
               @submit="(content) => addTopComment(content)"
           />
         </slot>
-      </template>
+      </div>
       <!-- Signed out: a read-only look-alike of the editor whose footer is the way to sign in. -->
       <div v-else class="mb-6 overflow-hidden rounded-lg border border-line">
         <p class="m-0 min-h-20 px-4 pt-3 text-sm text-medium-emphasis">{{ t('comments.placeholder') }}</p>

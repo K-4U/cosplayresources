@@ -642,6 +642,7 @@
         "created": "Uitgelichte foto toegevoegd",
         "saved": "Uitgelichte foto opgeslagen",
         "saveFailed": "Uitgelichte foto opslaan mislukt",
+      "uploading": "Afbeelding wordt geüpload",
         "deleted": "Uitgelichte foto verwijderd",
         "deleteFailed": "Uitgelichte foto verwijderen mislukt",
         "reordered": "Volgorde bijgewerkt",
@@ -1416,6 +1417,11 @@
       "saveFailed": "Opslaan mislukt",
       "noChanges": "Geen wijzigingen om te publiceren"
     },
+    "openDraft": "{title} openen",
+    "replyTo": "Reageren op {author}",
+    "editCommentBy": "Reactie van {author} bewerken",
+    "deleteCommentBy": "Reactie van {author} verwijderen",
+    "writeComment": "Een reactie schrijven",
     "toggleTheme": "Donkere modus wisselen",
     "groups": {
       "page": "Deze pagina",
@@ -1426,6 +1432,7 @@
       "shortcuts": "toetsen sneltoetsen toetsenbord hulp overzicht",
       "drafts": "concepten ongepubliceerd werk in uitvoering",
       "theme": "thema licht donker uiterlijk",
+      "password": "wachtwoord wijzigen veiligheid inloggen",
       "signOut": "uitloggen afmelden vertrekken"
     },
     "shortcuts": {

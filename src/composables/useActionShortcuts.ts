@@ -24,7 +24,7 @@ export function useActionShortcuts() {
       return
     }
     const action = registry.dispatchKey(event)
-    if (action) trackEvent('shortcut_used', {shortcut: action.id})
+    if (action) trackEvent('shortcut_used', {shortcut: action.metricId})
   }
 
   onMounted(() => window.addEventListener('keydown', onKeydown))

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {subject} from '@casl/ability'
-import {computed, inject, ref, type Ref} from 'vue'
+import {computed, inject, ref, useTemplateRef, type Ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
@@ -18,6 +18,7 @@ import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {wasEdited} from '@/utils/dateFormat'
+import {usePageActions} from '@/composables/usePageActions'
 
 const {t} = useI18n()
 
@@ -150,6 +151,43 @@ function handleDeleted() {
 
 // Optional inject: the section keeps its comment count in step.
 const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted', undefined)
+
+// The buttons under the comment, as actions for the dialog. There is one set per comment, so they are only listed once
+// something is typed ("reply maker"), and name the author. No keys: which comment a key would mean is not clear.
+const deleteAction = useTemplateRef<{ open: () => void }>('deleteAction')
+const actionAuthor = () => ({author: authorLabel.value})
+usePageActions(() => [
+  {
+    id: `comment.reply.${props.comment.id}`,
+    metricId: 'comment.reply',
+    labelKey: 'actions.replyTo',
+    labelParams: actionAuthor,
+    icon: 'mdi:reply',
+    searchOnly: true,
+    permitted: () => !props.comment.deleted && !!user.value,
+    run: () => openReply(props.comment),
+  },
+  {
+    id: `comment.edit.${props.comment.id}`,
+    metricId: 'comment.edit',
+    labelKey: 'actions.editCommentBy',
+    labelParams: actionAuthor,
+    icon: 'mdi:pencil-outline',
+    searchOnly: true,
+    permitted: () => canEditComment(props.comment),
+    run: startEdit,
+  },
+  {
+    id: `comment.delete.${props.comment.id}`,
+    metricId: 'comment.delete',
+    labelKey: 'actions.deleteCommentBy',
+    labelParams: actionAuthor,
+    icon: 'mdi:delete-outline',
+    searchOnly: true,
+    permitted: () => canDeleteComment(props.comment),
+    run: () => deleteAction.value?.open(),
+  },
+])
 </script>
 
 <template>
@@ -259,7 +297,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
             >
               {{ t('common.edit') }}
             </v-btn>
-            <CommentDeleteAction v-if="canDeleteComment(comment)" :comment="comment" @deleted="handleDeleted"/>
+            <CommentDeleteAction v-if="canDeleteComment(comment)" ref="deleteAction" :comment="comment" @deleted="handleDeleted"/>
           </template>
         </div>
       </template>

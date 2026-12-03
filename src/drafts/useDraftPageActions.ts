@@ -2,6 +2,7 @@ import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {usePageActions} from '@/composables/usePageActions'
 import {useActionConfirm} from '@/composables/useActionConfirm'
+import {openDraftPreview} from './loadDraftPreview'
 import type {DraftSession} from './useDraftSession'
 
 export interface DraftPageActionsOptions {
@@ -37,10 +38,21 @@ export function useDraftPageActions({session, saveDraft, publish, unpublish, dis
       labelKey: 'drafts.saveDraft',
       icon: 'mdi:content-save-outline',
       key: 'mod+s',
+      claimKeyWhenDisabled: true,
       permitted: available,
       enabled: idle,
       disabledReasonKey: 'actions.reasons.busy',
       run: saveDraft,
+    },
+    {
+      id: 'draft.show',
+      labelKey: 'drafts.showDraft',
+      icon: 'mdi:file-eye-outline',
+      // Something to look at: a saved draft, or edits autosave has not written yet (the same rule as the button).
+      permitted: () => available() && (entity.hasDraftRow.value || entity.isDirty.value),
+      enabled: idle,
+      disabledReasonKey: 'actions.reasons.busy',
+      run: () => openDraftPreview(entity),
     },
     {
       id: 'draft.publish',

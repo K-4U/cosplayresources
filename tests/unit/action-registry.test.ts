@@ -15,6 +15,40 @@ function action(id: string, init: Partial<ActionDefinition> = {}): ActionDefinit
 
 afterEach(() => vi.restoreAllMocks())
 
+describe('action registry: options', () => {
+  it('a greyed-out action that claims its key swallows it without running', () => {
+    const registry = createActionRegistry()
+    const run = vi.fn()
+    registry.register([action('draft.save', {key: 'mod+s', enabled: () => false, claimKeyWhenDisabled: true, run})])
+    const event = key('s', {ctrlKey: true})
+
+    expect(registry.dispatchKey(event)).toBeNull()
+    expect(event.preventDefault).toHaveBeenCalled()
+    expect(run).not.toHaveBeenCalled()
+  })
+
+  it('a greyed-out action without the option leaves its key to the browser', () => {
+    const registry = createActionRegistry()
+    registry.register([action('draft.save', {key: 'mod+s', enabled: () => false})])
+    const event = key('s', {ctrlKey: true})
+
+    expect(registry.dispatchKey(event)).toBeNull()
+    expect(event.preventDefault).not.toHaveBeenCalled()
+  })
+
+  it('label parameters are read again with the state, and an action is listed unless it is search-only', () => {
+    const registry = createActionRegistry()
+    const author = ref('Maker')
+    registry.register(() => [action('comment.reply.1', {labelParams: () => ({author: author.value}), searchOnly: true, metricId: 'comment.reply'})])
+
+    expect(registry.actions.value[0]).toMatchObject({labelParams: {author: 'Maker'}, searchOnly: true, metricId: 'comment.reply'})
+    author.value = 'Other'
+    expect(registry.actions.value[0].labelParams).toEqual({author: 'Other'})
+    registry.register([action('item.edit')])
+    expect(registry.actions.value.find((a) => a.id === 'item.edit')).toMatchObject({searchOnly: false, metricId: 'item.edit'})
+  })
+})
+
 describe('action registry: listing', () => {
   it('lists registered actions, the current page first, and drops them when the view unmounts', () => {
     const registry = createActionRegistry()
