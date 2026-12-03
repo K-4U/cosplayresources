@@ -15,17 +15,35 @@ import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
-import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
+import {useDraftDeps} from '@/drafts/useDraftDeps'
+import {formatDate} from '@/utils/dateFormat'
+import {useDraftRows} from '@/drafts/useDraftRows'
+import {NEWS_DRAFT_TYPE} from '@/modules/news/drafts/newsDraftType'
 import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const client = useData({authMode: 'userPool'})
-const audit = useAuditLog()
 const toast = useToastStore()
 
-const items = ref<Schema['NewsItem']['type'][]>([])
+/** `draftOnly`: never published, so it exists only as a private draft. */
+type NewsRow = Schema['NewsItem']['type'] & { draftOnly?: boolean }
+
+const draftDeps = useDraftDeps()
+const items = ref<NewsRow[]>([])
+const {rows: draftRows, reload: reloadDrafts} = useDraftRows({types: [NEWS_DRAFT_TYPE], onlyNew: true})
+const draftItems = computed<NewsRow[]>(() => draftRows.value.map(row => ({
+  id: row.entityId,
+  title: row.payload.title ?? '',
+  summary: row.payload.summary ?? '',
+  content: row.payload.content ?? '',
+  owner: row.owner,
+  createdAt: row.createdAt ?? row.updatedAt ?? '',
+  updatedAt: row.updatedAt ?? '',
+  published: false,
+  draftOnly: true,
+} as NewsRow)))
 const loading = ref(true)
 const deletingId = ref<string | null>(null)
 
@@ -35,17 +53,10 @@ const breadcrumbs = [
   {title: t('admin.news.breadcrumb'), disabled: true},
 ]
 
-const sortedItems = computed(() => [...items.value].sort((a, b) =>
+const sortedItems = computed(() => [...draftItems.value, ...items.value].sort((a, b) =>
     new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
 ))
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(value))
-}
 
 async function loadNews() {
   loading.value = true
@@ -61,18 +72,14 @@ async function loadNews() {
   }
 }
 
-async function deleteNewsItem(item: Schema['NewsItem']['type']) {
+async function deleteNewsItem(item: NewsRow) {
   deletingId.value = item.id
   try {
-    await client.models.NewsItem.delete({id: item.id}, {authMode: 'userPool'})
+    // Through the entity, so a leftover draft goes with the item.
+    const entity = await NEWS_DRAFT_TYPE.createEntity(draftDeps)
+    if (await entity.load(item.id) === 'ready') await entity.remove()
     items.value = items.value.filter(entry => entry.id !== item.id)
-    await audit.log({
-      entityType: 'NewsItem',
-      entityId: item.id,
-      entityLabel: item.title,
-      action: 'delete',
-      oldValue: JSON.stringify({title: item.title}),
-    })
+    if (item.draftOnly) await reloadDrafts()
     toast.success(t('news.deleteSuccess'))
   } catch (error: any) {
     captureHandledError(error, { context: 'NewsAdminList.delete' })
@@ -118,7 +125,7 @@ onMounted(loadNews)
         </thead>
         <tbody>
         <tr v-for="item in sortedItems" :key="item.id">
-          <td class="font-medium">{{ item.title }}</td>
+          <td class="font-medium">{{ item.title || t('drafts.untitled') }}</td>
           <td>
             <v-chip
                 :color="item.published ? 'success' : 'warning'"

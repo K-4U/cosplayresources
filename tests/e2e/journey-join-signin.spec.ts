@@ -80,7 +80,7 @@ test.describe('sign in', () => {
     await openLogin(page)
     await submitLogin(page, 'nobody_here', SEEDED_PASSWORD)
 
-    await expect(page.getByText('User does not exist')).toBeVisible()
+    await expect(page.getByText('Incorrect username or password')).toBeVisible()
     await expect(page).toHaveURL('/login')
   })
 
@@ -343,6 +343,15 @@ test.describe('sign up: password', () => {
     await expect(page.getByText('Enter the 6-digit code we sent to')).toHaveCount(0)
   })
 
+  test('a password without a special character is refused here, in our own words, before it reaches Cognito', async ({page}) => {
+    await fillPasswordStep(page, 'Abcdefg1')
+    await nextButton(page).click()
+
+    await expect(page.locator('.v-messages').getByText(/must be at least 8 characters and contain/)).toBeVisible()
+    await expect(page.getByText('Set your password')).toBeVisible()
+    await expect(page.getByText('Enter the 6-digit code we sent to')).toHaveCount(0)
+  })
+
   test('a confirmation that differs is refused and the wizard stays on this step', async ({page}) => {
     await fillPasswordStep(page, NEW_ACCOUNT.password, 'Something-Else1!')
     await nextButton(page).click()
@@ -416,7 +425,7 @@ test.describe('sign up: email verification', () => {
     await signUpUntilVerify(page)
     await typeCode(page, '000000')
 
-    await expect(page.getByRole('alert').filter({hasText: 'Invalid confirmation code'})).toBeVisible()
+    await expect(page.getByRole('alert').filter({hasText: 'That code is not correct'})).toBeVisible()
     await expect(page.getByText('Enter the 6-digit code we sent to')).toBeVisible()
     await expect(page.getByText('Your cosplay identity')).toHaveCount(0)
   })
@@ -434,7 +443,7 @@ test.describe('sign up: email verification', () => {
   test('after a wrong code the right code still works', async ({page}) => {
     await signUpUntilVerify(page)
     await typeCode(page, '000000')
-    await expect(page.getByRole('alert').filter({hasText: 'Invalid confirmation code'})).toBeVisible()
+    await expect(page.getByRole('alert').filter({hasText: 'That code is not correct'})).toBeVisible()
 
     // the OTP field keeps the digits: clear them and try again
     await clearCode(page)
@@ -531,7 +540,6 @@ test.describe('sign up: finish and sign in', () => {
   })
 
   test('"I\'ll do this later" on the avatar step also finishes the sign-up', async ({page}) => {
-    test.fixme(true, 'KNOWN BUG: "I\'ll do this later" on the avatar step calls nextStep(), which does nothing on step 5, so the wizard never finishes')
     await signUpUntilVerify(page)
     await verifyEmail(page)
     await chooseNicknameAndPronouns(page, 'Fresh Cosplayer', 'they/them')
@@ -706,7 +714,7 @@ test.describe('forgot password', () => {
     await expect(page).toHaveURL('/forgot-password')
     await routerPush(page, '/login')
     await submitLogin(page, 'nobody', NEW_PASSWORD)
-    await expect(page.getByText('User does not exist')).toBeVisible()
+    await expect(page.getByText('Incorrect username or password')).toBeVisible()
   })
 })
 

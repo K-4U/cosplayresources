@@ -30,12 +30,12 @@ const open = ref(false);
       </v-card-text>
       <v-card-actions class="p-4 pt-0 gap-2">
         <v-spacer/>
-        <v-btn
+        <v-btn prepend-icon="mdi:close"
             @click="open = false"
         >
           {{ cancelLabel ?? t('common.cancel') }}
         </v-btn>
-        <v-btn
+        <v-btn prepend-icon="mdi:delete-outline"
             :color="color ?? 'error'"
             :loading="loading"
             @click="emit('confirm'); open = false"

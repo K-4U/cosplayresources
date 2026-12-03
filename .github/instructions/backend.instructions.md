@@ -48,8 +48,14 @@ elsewhere in `amplify/`.
 
 ## Data Schema Models
 
-Current models: `Profile`, `ModuleSettings`, `Store`, `Tip`, `NewsItem`, `Comment`, `Vote`, `TipFavourite`,
+Current models: `Profile`, `ModuleSettings`, `Store`, `Tip`, `NewsItem`, `Draft`, `Comment`, `Vote`, `TipFavourite`,
 `StoreFavourite`, `AuditLog`, `StoreTag`, `TipTag`, `MaterialMapping`, `FeaturedCosplay`.
+
+`Draft` is the ONE generic working-copy model (`entityType` + `entityId` identifier, JSON `payload`, `assetKeys`, `isNew`,
+`owner`) behind every draftable entity (tips, stores, news). It has **no public read**: an item that was never published
+exists only as a `Draft`, so it is invisible to the API key. The live row (`Tip`, `Store`, `NewsItem`) is created on first
+publish with the same id. A new draftable entity needs **no schema change** (see "Drafts" in the frontend instructions).
+`published` on a live row is only for taking a once-live item offline; those rows stay API-readable (accepted gap).
 
 `FeaturedCosplay` has raw `delete` disabled (`.disableOperations(['delete'])`): removal goes through the custom
 mutation `removeFeaturedCosplay(id)` (Admin + Moderator, `featured-cleanup` Lambda), which also deletes the S3 objects

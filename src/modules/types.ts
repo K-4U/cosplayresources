@@ -1,5 +1,6 @@
 import type {Component} from 'vue'
 import type {CognitoGroup} from '@amplify/auth/groups'
+import type {DraftType} from '@/drafts/types'
 
 export type Action = 'create' | 'read' | 'update' | 'delete' | 'admin'
 
@@ -47,6 +48,12 @@ export interface AppModule {
   guestFrontPageComponent?: Component | null
   /** Component shown on a user's public profile page. Receives `userId: string` prop. Null = not shown. */
   profileComponent?: Component | null
+
+  /**
+   * Makes this module's items draftable: autosaved working copies, Publish, the draft banner and the "My drafts"
+   * page all pick the module up from here. The class behind it extends `DraftEntity` (see `src/drafts/`).
+   */
+  readonly draftType?: DraftType<any>
 
   /**
    * Settings components shown in this module's card on the Preferences page (rendered in order). Each entry is

@@ -92,7 +92,7 @@ test.describe('add a store: the URL step', () => {
     await fillEditor(page, {name: 'Edited by hand', description: 'My own words about this shop', tags: ['Fabric'], payments: ['iDEAL']})
     await saveButton(page).click()
 
-    await expectOnDetail(page, 'Edited by hand', /\/stores\/store-\d+$/)
+    await expectOnDetail(page, 'Edited by hand', /\/stores\/[\w-]+$/)
     await expect(mainArea(page).getByText('My own words about this shop')).toBeVisible()
     await expect(page.getByText('Mock title')).toHaveCount(0)
     await expect(page.getByText('Mock metadata description')).toHaveCount(0)
@@ -139,15 +139,41 @@ test.describe('add a store: the URL step', () => {
     await expect(page.getByText('https://second-shop.example.org', {exact: true})).toBeVisible()
   })
 
-  test('Cancel on the URL step returns to the list without creating a store', async ({page}) => {
+  test('Cancel on the URL step with an address typed asks first, then returns to the list without creating a store', async ({page}) => {
     await signInAs(page, 'user')
     await page.goto('/stores/add')
     await urlField(page).fill('cosplay-fabrics.example.org')
     await page.getByRole('link', {name: 'Cancel'}).click()
 
+    // Nothing is saved on this step, so leaving loses the address: the dialog says so.
+    const dialog = page.getByRole('dialog', {name: "You'll lose this address"})
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('button', {name: 'Leave without saving'}).click()
+
     await expect(page).toHaveURL('/stores')
     await expect(storeCard(page, 'Foam Depot')).toBeVisible()
     expect(await mockStoreNames(page)).toEqual(['Foam Depot'])
+  })
+
+  test('"Keep going" in the leave dialog stays on the URL step with the address intact', async ({page}) => {
+    await signInAs(page, 'user')
+    await page.goto('/stores/add')
+    await urlField(page).fill('cosplay-fabrics.example.org')
+    await page.getByRole('link', {name: 'Cancel'}).click()
+    await page.getByRole('dialog', {name: "You'll lose this address"}).getByRole('button', {name: 'Keep going'}).click()
+
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page).toHaveURL('/stores/add')
+    await expect(urlField(page)).toHaveValue('cosplay-fabrics.example.org')
+  })
+
+  test('Cancel on an empty URL step leaves without asking', async ({page}) => {
+    await signInAs(page, 'user')
+    await page.goto('/stores/add')
+    await page.getByRole('link', {name: 'Cancel'}).click()
+
+    await expect(page).toHaveURL('/stores')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
   })
 
   test('an address the lookup cannot read offers to continue without details', async ({page}) => {
@@ -212,7 +238,7 @@ test.describe('add a store: the editor', () => {
     await expect(page.getByText('1 selected')).toBeVisible()
     await saveButton(page).click()
 
-    await expect(page).toHaveURL(/\/stores\/store-\d+$/)
+    await expect(page).toHaveURL(/\/stores\/[\w-]+$/)
     await expect(page.getByRole('listitem').filter({hasText: /^Cosplay Armor$/})).toBeVisible()
   })
 
@@ -236,11 +262,14 @@ test.describe('add a store: the editor', () => {
     `)
   })
 
-  test('Cancel in the editor returns to the list without creating a store', async ({page}) => {
+  test('leaving the editor with the back button returns to the list without creating a store', async ({page}) => {
     await signInAs(page, 'user')
     await lookUpUrl(page, 'cosplay-fabrics.example.org')
     await fillEditor(page, {name: 'Never saved', tags: ['Fabric'], payments: ['iDEAL']})
-    await page.getByRole('link', {name: 'Cancel'}).click()
+    // There is no X / Cancel any more: the work autosaves as a draft, so "leave" is just the back button.
+    await expect(page.getByRole('button', {name: 'Cancel'})).toHaveCount(0)
+    await expect(page.getByRole('link', {name: 'Cancel'})).toHaveCount(0)
+    await page.getByRole('link', {name: 'Back to Stores'}).click()
 
     await expect(page).toHaveURL('/stores')
     await expect(storeCard(page, 'Foam Depot')).toBeVisible()
@@ -261,7 +290,7 @@ test.describe('a member adds a store', () => {
     await page.getByRole('option', {name: 'iDEAL', exact: true}).click()
     await saveButton(page).click()
 
-    await expect(page.getByText('Store added successfully!')).toBeVisible()
+    await expect(page.getByText('Published', {exact: true}).first()).toBeVisible()
     await expect(page.getByRole('heading', {level: 1, name: 'Smoke Test Fabrics'})).toBeVisible()
     await goToStoresList(page)
     await expect(storeCard(page, /Smoke Test Fabrics/)).toBeVisible()
@@ -320,7 +349,7 @@ test.describe('a member adds a store', () => {
       await expect(card).toContainText('Next day')
       await expect(card).toContainText('Ships from: EU, China')
       await expect(card).toContainText('Cosplay Armor')
-      await expect(card).toHaveAttribute('href', /\/stores\/store-\d+$/)
+      await expect(card).toHaveAttribute('href', /\/stores\/[\w-]+$/)
       // The other stores are still there.
       await expect(storeCard(page, 'Foam Depot')).toBeVisible()
     })
@@ -490,7 +519,7 @@ test.describe('edit a store', () => {
       })
       await saveButton(page).click()
 
-      await expect(page.getByText('Store updated successfully!')).toBeVisible()
+      await expect(page.getByText('Published', {exact: true}).first()).toBeVisible()
       await expectOnDetail(page, 'Cosplayer Fabrics & Foam', `/stores/${OWN_STORE.id}`)
       await expect(mainArea(page).getByText('Now also selling foam')).toBeVisible()
       await expect(mainArea(page).getByText(OWN_STORE.description)).toHaveCount(0)
@@ -530,15 +559,16 @@ test.describe('edit a store', () => {
   }
 
   for (const persona of ['user', 'moderator'] as const) {
-    test(`saving without changes keeps the store exactly as it was (${persona})`, async ({page}) => {
+    test(`publishing is not offered while nothing changed, and nothing is saved (${persona})`, async ({page}) => {
       await signInAs(page, persona)
       await page.goto(`/stores/${OWN_STORE.id}/edit`)
       await expect(nameField(page)).toHaveValue(OWN_STORE.name)
-      await saveButton(page).click()
 
-      await expectOnDetail(page, OWN_STORE.name, `/stores/${OWN_STORE.id}`)
-      await expect(mainArea(page).getByText(OWN_STORE.description)).toBeVisible()
-      await expectFacts(page, {'Price Range': 'Budget', 'Ships From': 'EU', 'Payment methods': 'iDEAL'})
+      // Nothing changed, so there is nothing to publish: the button waits for a change and no draft is written.
+      await expect(saveButton(page)).toBeDisabled()
+      await page.waitForTimeout(3500) // longer than the autosave delay
+      expect(await mockStoreNames(page)).toEqual(expect.arrayContaining([OWN_STORE.name]))
+      expect(await page.evaluate(() => window.__E2E_MOCK__?.getState().data.recordsByModel.Draft ?? [])).toHaveLength(0)
     })
   }
 
@@ -557,8 +587,13 @@ test.describe('edit a store', () => {
     await signInAs(page, 'user')
     await page.goto(`/stores/${OWN_STORE.id}/edit`)
     await expect(nameField(page)).toHaveValue(OWN_STORE.name)
-    // "Ships From" is a multi-select: clicking the selected chip again deselects it.
-    await page.getByRole('listbox', {name: 'Ships From'}).getByRole('option', {name: 'EU', exact: true}).click()
+    // "Ships From" is a multi-select: clicking the selected chip again deselects it. The flag icons load a moment after
+    // the page opens and swap their content, which swallows a click that lands exactly then: retry until it took.
+    const eu = page.getByRole('listbox', {name: 'Ships From'}).getByRole('option', {name: 'EU', exact: true})
+    await expect(async () => {
+      if ((await eu.getAttribute('aria-selected')) === 'true') await eu.click()
+      await expect(eu).toHaveAttribute('aria-selected', 'false', {timeout: 1500})
+    }).toPass({timeout: 10_000})
     await saveButton(page).click()
 
     await expect(page.getByRole('heading', {level: 1, name: OWN_STORE.name})).toBeVisible()
@@ -593,34 +628,44 @@ test.describe('edit a store', () => {
     })
   }
 
-  test('Cancel leaves the editor without saving and without asking, and the detail page shows the old values', async ({page}) => {
+  test('leaving with unsaved changes asks; discarding returns to the old values and keeps the live store untouched', async ({page}) => {
     await signInAs(page, 'user')
     await openStoreDetail(page, OWN_STORE.id, OWN_STORE.name)
     await openStoreMenu(page)
     await menuEdit(page).click()
     await expect(nameField(page)).toHaveValue(OWN_STORE.name)
     await fillEditor(page, {name: 'Changed but not saved', priceRange: 'Premium'})
-    await page.getByRole('button', {name: 'Cancel'}).click()
+    await page.getByRole('button', {name: 'Back', exact: true}).click()
 
-    // No "discard changes?" prompt: the app simply goes back to the detail page.
-    await expect(page.getByRole('dialog')).toHaveCount(0)
+    // The changes were autosaved as a draft, so leaving asks what to do with them (three ways: keep, keep editing, discard).
+    await expect(page.getByRole('dialog', {name: 'You have unpublished changes'})).toBeVisible()
+    const dialog = page.getByRole('dialog') // its title changes to "Discard your changes for good?" after the first click
+    await dialog.getByRole('button', {name: 'Discard changes'}).click()
+    await dialog.getByRole('button', {name: 'Yes, discard'}).click()
+
     await expect(page).toHaveURL(`/stores/${OWN_STORE.id}`)
     await expect(page.getByRole('heading', {level: 1, name: OWN_STORE.name})).toBeVisible()
     await expectFacts(page, {'Price Range': 'Budget'})
     expect(await mockStoreNames(page)).not.toContain('Changed but not saved')
   })
 
-  test('the Back button leaves the editor without saving', async ({page}) => {
+  test('the Back button leaves the editor without changing the published store', async ({page}) => {
     await signInAs(page, 'user')
     await openStoreDetail(page, OWN_STORE.id, OWN_STORE.name)
     await openStoreMenu(page)
     await menuEdit(page).click()
     await expect(nameField(page)).toHaveValue(OWN_STORE.name)
     await fillEditor(page, {name: 'Changed but not saved'})
+    // Wait for the autosave: the leave guard only asks once the changes are a draft, so clicking earlier is a race.
+    await expect(page.getByText(/Draft changes saved/)).toBeVisible()
     await page.getByRole('button', {name: 'Back', exact: true}).click()
+
+    await expect(page.getByRole('dialog', {name: 'You have unpublished changes'})).toBeVisible()
+    await page.getByRole('dialog').getByRole('button', {name: 'Keep draft'}).click()
 
     await expect(page).toHaveURL(`/stores/${OWN_STORE.id}`)
     await expect(page.getByRole('heading', {level: 1, name: OWN_STORE.name})).toBeVisible()
+    expect(await mockStoreNames(page)).not.toContain('Changed but not saved')
   })
 
   test('a store that does not exist sends the editor back to the stores list', async ({page}) => {
@@ -910,7 +955,7 @@ test.describe('recommend and favourite a store', () => {
     await signInAs(page, 'user')
     await openStoreDetail(page, OTHER_STORE.id, OTHER_STORE.name)
 
-    await expect(mainArea(page).getByRole('button', {name: '', exact: true})).toHaveCount(1)
+    await expect(mainArea(page).getByRole('button', {name: 'Add to Favourites'})).toHaveCount(1)
     await expect(storeMenuButton(page)).toHaveCount(0)
   })
 })

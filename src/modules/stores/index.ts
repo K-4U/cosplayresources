@@ -4,6 +4,7 @@ import StoresGuestCard from './components/StoresGuestCard.vue'
 import StoresProfileSection from './components/StoresProfileSection.vue'
 import StoresLayoutSettings from './components/settings/StoresLayoutSettings.vue'
 import StoresSortSettings from './components/settings/StoresSortSettings.vue'
+import {STORE_DRAFT_TYPE} from './drafts/storeDraftType'
 import {STORES_MODULE_KEY} from './settings'
 
 export const StoreModule = {
@@ -21,6 +22,7 @@ export const StoreModule = {
     frontPageComponent: StoresDashboardCard,
     guestFrontPageComponent: StoresGuestCard,
     profileComponent: StoresProfileSection,
+    draftType: STORE_DRAFT_TYPE,
     settingsComponents: [
         {component: StoresLayoutSettings},
         {component: StoresSortSettings},

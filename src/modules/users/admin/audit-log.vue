@@ -16,6 +16,9 @@ import {useAuth} from '@/modules/users/composables/useAuth'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import {captureHandledError} from '@/plugins/sentry'
 import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
+import {formatDateTime} from '@/utils/dateFormat'
+
+const formatDate = (iso: string) => formatDateTime(iso, {seconds: true})
 
 interface AuditLogEntry {
   id: string
@@ -47,7 +50,7 @@ const filterAction = ref<string>('')
 const filterSearch = ref<string>('')
 
 const entityTypeValues = ['', 'Store', 'Comment', 'Tip', 'Profile', 'UserGroup', 'FeaturedCosplay']
-const actionValues = ['', 'create', 'update', 'delete', 'soft_delete']
+const actionValues = ['', 'create', 'update', 'delete', 'soft_delete', 'publish', 'unpublish']
 const entityTypes = computed(() => entityTypeValues.map(value => ({
   title: value ? t(`admin.audit.entityTypes.${value}`) : t('admin.audit.filterAll'),
   value,
@@ -115,27 +118,35 @@ watch([filteredLogs, itemsPerPage], () => {
   if (page.value < 1) page.value = 1
 })
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleString('en-GB', {
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit', second: '2-digit'
-  })
-}
 
 function actionColor(action: string) {
   switch (action) {
     case 'create':
+    case 'publish':
       return 'success'
     case 'update':
       return 'primary'
     case 'delete':
       return 'error'
     case 'soft_delete':
+    case 'unpublish':
       return 'warning'
     default:
       return 'default'
   }
 }
+
+/** The stored value as readable text: JSON is indented, anything else shown as it is. */
+function pretty(value?: string | null) {
+  if (!value) return ''
+  try {
+    return JSON.stringify(JSON.parse(value), null, 2)
+  } catch {
+    return value
+  }
+}
+
+const detail = ref<AuditLogEntry | null>(null)
 
 function formatEntityType(entityType: string) {
   return t(`admin.audit.entityTypes.${entityType}`)
@@ -261,15 +272,15 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
           </td>
           <td class="text-sm text-medium-emphasis">{{ log.field || '—' }}</td>
           <td>
-              <span v-if="log.oldValue" class="text-xs truncate block" style="max-width: 220px">
+              <button v-if="log.oldValue" :aria-label="t('admin.audit.showValues')" class="text-xs truncate block text-left cursor-pointer" style="max-width: 220px" type="button" @click="detail = log">
                 {{ log.oldValue }}
-              </span>
+              </button>
             <span v-else class="text-medium-emphasis">—</span>
           </td>
           <td>
-              <span v-if="log.newValue" class="text-xs truncate block" style="max-width: 220px">
+              <button v-if="log.newValue" :aria-label="t('admin.audit.showValues')" class="text-xs truncate block text-left cursor-pointer" style="max-width: 220px" type="button" @click="detail = log">
                 {{ log.newValue }}
-              </span>
+              </button>
             <span v-else class="text-medium-emphasis">—</span>
           </td>
         </tr>
@@ -307,5 +318,25 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
         </div>
       </v-card-text>
     </v-card>
+
+    <!-- The whole old and new value of one entry, indented: for a publish this is the item before and after. -->
+    <v-dialog :model-value="!!detail" max-width="1000" @update:model-value="detail = null">
+      <v-card v-if="detail" class="p-6">
+        <h2 class="m-0 mb-4 text-[22px] leading-7 font-heading">{{ detail.entityLabel || detail.entityId }}</h2>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <section :aria-label="t('admin.audit.columnOldValue')">
+            <h3 class="m-0 mb-2 text-base font-semibold">{{ t('admin.audit.columnOldValue') }}</h3>
+            <pre class="m-0 max-h-[60vh] overflow-auto rounded-lg border border-line bg-background/40 p-3 text-xs whitespace-pre-wrap break-words">{{ pretty(detail.oldValue) || '—' }}</pre>
+          </section>
+          <section :aria-label="t('admin.audit.columnNewValue')">
+            <h3 class="m-0 mb-2 text-base font-semibold">{{ t('admin.audit.columnNewValue') }}</h3>
+            <pre class="m-0 max-h-[60vh] overflow-auto rounded-lg border border-line bg-background/40 p-3 text-xs whitespace-pre-wrap break-words">{{ pretty(detail.newValue) || '—' }}</pre>
+          </section>
+        </div>
+        <div class="mt-4 flex justify-end">
+          <v-btn @click="detail = null">{{ t('common.close') }}</v-btn>
+        </div>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>

@@ -5,6 +5,7 @@ import {
     FEATURED_MIN_WIDTH,
 } from '@/modules/featured/config'
 import {featuredOriginalKey} from '@/utils/featured'
+import {captureHandledError} from '@/plugins/sentry'
 
 /** Locale key suffix under `featured.admin.form.photo.errors.*`. */
 export type FeaturedFileError = 'type' | 'size' | 'width' | 'unreadable'
@@ -53,7 +54,8 @@ export async function validateFeaturedFile(file: File): Promise<FeaturedFileErro
     try {
         const width = await readImageWidth(file)
         return width >= FEATURED_MIN_WIDTH ? null : 'width'
-    } catch {
+    } catch (error) {
+        captureHandledError(error, {context: 'featuredUpload.readImageWidth'})
         return 'unreadable'
     }
 }

@@ -74,7 +74,7 @@ function expand() {
           style="min-height: unset"
       />
       <div class="flex items-center gap-2 mt-2">
-        <v-btn
+        <v-btn prepend-icon="mdi:send-outline"
             :disabled="!content.trim()"
             :loading="loading"
            
@@ -85,7 +85,7 @@ function expand() {
         >
           {{ submitLabel ?? t('comments.post') }}
         </v-btn>
-        <v-btn
+        <v-btn prepend-icon="mdi:close"
             density="comfortable"
             size="small"
             @click="handleCancel"

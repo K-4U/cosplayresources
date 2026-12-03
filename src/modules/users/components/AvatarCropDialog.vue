@@ -72,7 +72,7 @@ function save() {
       <p class="m-0 mt-3 text-center text-xs text-medium-emphasis">{{ t('profile.cropAvatarHint') }}</p>
 
       <div class="mt-4 flex gap-3">
-        <v-btn @click="photo = null">{{ t('common.cancel') }}</v-btn>
+        <v-btn prepend-icon="mdi:close" @click="photo = null">{{ t('common.cancel') }}</v-btn>
         <v-spacer/>
         <v-btn color="primary" prepend-icon="mdi:check" @click="save">{{ t('common.save') }}</v-btn>
       </div>

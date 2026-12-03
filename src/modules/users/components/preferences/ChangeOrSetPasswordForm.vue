@@ -48,7 +48,7 @@ watch(() => props.errors.currentPassword, async message => {
         <p class="text-sm text-medium-emphasis">{{ description }}</p>
       </div>
 
-      <v-btn
+      <v-btn prepend-icon="mdi:close"
           :to="'/preferences'"
       >
         {{ t('preferences.password.cancel') }}
@@ -90,7 +90,7 @@ watch(() => props.errors.currentPassword, async message => {
         {{ error }}
       </v-alert>
 
-      <v-btn
+      <v-btn prepend-icon="mdi:lock-check-outline"
           :loading="loading"
           block
           color="primary"

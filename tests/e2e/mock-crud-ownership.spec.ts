@@ -13,9 +13,9 @@ test.describe('mock-mode CRUD and ownership behavior', () => {
     await page.getByRole('textbox', {name: 'Store Name'}).fill('Maker Supply Hub')
     await page.getByRole('option', {name: 'Fabric'}).click()
     await page.getByRole('option', {name: 'iDEAL'}).click()
-    await page.getByRole('button', {name: 'Save Store'}).click()
+    await page.getByRole('button', {name: /^Publish/}).click()
 
-    await expect(page).toHaveURL(/\/stores\/store-\d+$/)
+    await expect(page).toHaveURL(/\/stores\/[\w-]+$/)
     await expect(page.getByText('Maker Supply Hub').first()).toBeVisible()
 
     // "Another user cannot edit it" lives in journey-contribute-stores.spec.ts: a full page load (goto) wipes the
@@ -45,9 +45,9 @@ test.describe('mock-mode CRUD and ownership behavior', () => {
     await page.getByRole('option', {name: 'Painting'}).click()
     await page.getByRole('radio', {name: 'Intermediate'}).check({force: true})
     await page.getByRole('textbox', {name: 'Content'}).fill('Use heat sealing first, then a thin filler pass.')
-    await page.getByRole('button', {name: 'Publish'}).click()
+    await page.getByRole('button', {name: /^Publish/}).click()
 
-    await expect(page).toHaveURL(/\/tips\/tip-\d+$/)
+    await expect(page).toHaveURL(/\/tips\/[\w-]+$/)
     await expect(page.getByText('Seal foam edges cleanly').first()).toBeVisible()
 
     // "Another user cannot edit it" lives in journey-contribute-tips.spec.ts (a full page load would wipe the mock).

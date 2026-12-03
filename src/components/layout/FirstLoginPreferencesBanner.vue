@@ -77,7 +77,7 @@ watch([() => user.value?.userId, () => settings.hasSeenPreferencesHint], ([userI
               </div>
 
               <div class="flex items-center flex-wrap gap-2 md:ms-auto">
-                <v-btn color="primary" @click="goToPreferences">
+                <v-btn prepend-icon="mdi:cog-outline" color="primary" @click="goToPreferences">
                   {{ t('common.preferencesBanner.action') }}
                 </v-btn>
                 <v-btn variant="text"

@@ -30,6 +30,15 @@ function handleSignOut() {
         rounded="lg"
     />
     <v-list-item
+        :title="t('drafts.my.menu')"
+        tabindex="0"
+        class="mx-2 mb-1"
+        color="primary"
+        prepend-icon="mdi:file-document-edit-outline"
+        rounded="lg"
+        to="/drafts"
+    />
+    <v-list-item
         :title="t('userMenu.preferences')"
         tabindex="0"
         class="mx-2 mb-1"

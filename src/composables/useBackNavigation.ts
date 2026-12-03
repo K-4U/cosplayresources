@@ -12,14 +12,15 @@ import {useRouter} from 'vue-router'
  * detail page was opened directly via a shared link, so `history.state.back` is null) — otherwise
  * `router.back()` would navigate the user out of the app entirely.
  */
-export function useBackNavigation(fallbackPath: string): { goBack: () => void } {
+export function useBackNavigation(fallbackPath: string | (() => string)): { goBack: () => void } {
     const router = useRouter()
 
     function goBack() {
         if (window.history.state?.back) {
             router.back()
         } else {
-            void router.push(fallbackPath)
+            // A function lets the fallback depend on what loaded later (an unpublished draft has no detail page).
+            void router.push(typeof fallbackPath === 'function' ? fallbackPath() : fallbackPath)
         }
     }
 

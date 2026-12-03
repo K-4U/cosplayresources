@@ -5,7 +5,8 @@ export type ThemeMode = 'light' | 'dark' | 'auto'
 export type DefaultPage = 'home' | 'stores' | 'tips'
 export type AppLanguage = 'en' | 'nl'
 
-export const DEFAULT_APP_LANGUAGE: AppLanguage = 'en'
+/** Dutch first: the app is made for Dutch cosplayers. A stored preference (or the browser language at sign-up) still wins. */
+export const DEFAULT_APP_LANGUAGE: AppLanguage = 'nl'
 
 /** sessionStorage flag set at the end of signup so the first-login "check your preferences" banner shows once. */
 export const FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY = 'cosplay-first-login-preferences-banner'
@@ -28,5 +29,5 @@ export const USERS_SETTINGS: UsersSettings = {
 
 /** Stored values are user-editable JSON; anything unexpected falls back to the default. */
 export function normalizeLanguage(value: unknown): AppLanguage {
-  return value === 'nl' ? 'nl' : DEFAULT_APP_LANGUAGE
+  return value === 'en' ? 'en' : DEFAULT_APP_LANGUAGE
 }

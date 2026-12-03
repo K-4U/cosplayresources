@@ -11,17 +11,38 @@ import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
+import {isPublished} from '@/drafts/published'
+import {useDraftDeps} from '@/drafts/useDraftDeps'
+import {useDraftRows} from '@/drafts/useDraftRows'
+import {formatDate} from '@/utils/dateFormat'
+import {TIP_DRAFT_TYPE} from '@/modules/tips/drafts/tipDraftType'
 import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const client = useData()
 const toast = useToastStore()
+const audit = useAuditLog()
+const draftDeps = useDraftDeps()
 
-type TipRow = Schema['Tip']['type']
+/** `draftOnly`: never published, so it exists only as a private draft (edit it, there is nothing to unpublish or delete here). */
+type TipRow = Schema['Tip']['type'] & { draftOnly?: boolean }
 
 const tips = ref<TipRow[]>([])
+const {rows: draftRows} = useDraftRows({types: [TIP_DRAFT_TYPE], onlyNew: true})
+const draftTips = computed<TipRow[]>(() => draftRows.value.map(row => ({
+  id: row.entityId,
+  title: row.payload.title ?? '',
+  skillLevel: row.payload.skillLevel ?? null,
+  owner: row.owner,
+  createdAt: row.createdAt ?? row.updatedAt ?? '',
+  updatedAt: row.updatedAt ?? '',
+  published: false,
+  deletedAt: null,
+  draftOnly: true,
+} as TipRow)))
 const loading = ref(false)
 const showDeleted = ref(false)
 const search = ref('')
@@ -40,14 +61,11 @@ const headers = [
   {title: '', key: 'actions', sortable: false, align: 'end' as const},
 ]
 
-const visibleTips = computed(() =>
-    tips.value.filter(tip => showDeleted.value ? true : !tip.deletedAt)
-)
+const visibleTips = computed(() => [
+  ...draftTips.value,
+  ...tips.value.filter(tip => showDeleted.value ? true : !tip.deletedAt),
+])
 
-function formatDate(iso: string | null | undefined) {
-  if (!iso) return '—'
-  return new Date(iso).toLocaleDateString()
-}
 
 async function loadData() {
   loading.value = true
@@ -59,10 +77,14 @@ async function loadData() {
   }
 }
 
+/** Takes a tip offline or puts it back, through the entity so it is audited like every other change. */
 async function togglePublished(tip: TipRow) {
-  const next = !tip.published
+  const next = !isPublished(tip)
   try {
-    await client.models.Tip.update({id: tip.id, published: next}, {authMode: 'userPool'})
+    const entity = await TIP_DRAFT_TYPE.createEntity(draftDeps)
+    if (await entity.load(tip.id) !== 'ready') throw new Error('Tip not found')
+    if (next) await entity.republish()
+    else await entity.unpublish()
     tip.published = next
     toast.success(next ? t('admin.allTips.published') : t('admin.allTips.unpublished'))
   } catch (e: any) {
@@ -76,6 +98,7 @@ async function softDelete(tip: TipRow) {
     const deletedAt = new Date().toISOString()
     await client.models.Tip.update({id: tip.id, deletedAt}, {authMode: 'userPool'})
     tip.deletedAt = deletedAt
+    await audit.log({entityType: 'Tip', entityId: tip.id, entityLabel: tip.title, action: 'soft_delete'})
     toast.success(t('admin.allTips.deleted'))
   } catch (e: any) {
     captureHandledError(e, {context: 'TipsAdmin.restore'})
@@ -87,6 +110,7 @@ async function restore(tip: TipRow) {
   try {
     await client.models.Tip.update({id: tip.id, deletedAt: null}, {authMode: 'userPool'})
     tip.deletedAt = null
+    await audit.log({entityType: 'Tip', entityId: tip.id, entityLabel: tip.title, action: 'update', field: 'deletedAt', oldValue: 'deleted', newValue: null})
     toast.success(t('admin.allTips.restored'))
   } catch (e: any) {
     captureHandledError(e, {context: 'TipsAdmin.hardDelete'})
@@ -96,7 +120,9 @@ async function restore(tip: TipRow) {
 
 async function hardDelete(tip: TipRow) {
   try {
-    await client.models.Tip.delete({id: tip.id}, {authMode: 'userPool'})
+    // Through the entity, so the draft and the tip's images go too, and the deletion is audited.
+    const entity = await TIP_DRAFT_TYPE.createEntity(draftDeps)
+    if (await entity.load(tip.id) === 'ready') await entity.remove()
     tips.value = tips.value.filter(t => t.id !== tip.id)
     toast.success(t('admin.allTips.hardDeleted'))
   } catch (e: any) {
@@ -147,7 +173,7 @@ onMounted(loadData)
         <!-- Title column -->
         <template #item.title="{item}">
           <a
-              :href="`/tips/${item.id}`"
+              :href="item.draftOnly ? `/tips/${item.id}/edit?from=admin` : `/tips/${item.id}`"
               class="font-medium no-underline text-high-emphasis"
               target="_blank"
           >{{ item.title || t('admin.allTips.untitled') }}</a>
@@ -157,12 +183,12 @@ onMounted(loadData)
         <template #item.status="{item}">
           <div class="flex gap-1 flex-wrap">
             <v-chip
-                :color="item.deletedAt ? 'error' : (item.published ? 'success' : 'warning')"
+                :color="item.deletedAt ? 'error' : (isPublished(item) ? 'success' : 'warning')"
                 size="x-small"
                 variant="tonal"
             >
               {{
-                item.deletedAt ? t('admin.allTips.statusDeleted') : (item.published ? t('admin.allTips.statusPublished') : t('admin.allTips.statusDraft'))
+                item.deletedAt ? t('admin.allTips.statusDeleted') : (isPublished(item) ? t('admin.allTips.statusPublished') : t('admin.allTips.statusDraft'))
               }}
             </v-chip>
           </div>
@@ -190,13 +216,14 @@ onMounted(loadData)
                 density="compact"
                 icon="mdi:pencil"
             />
-            <v-btn variant="text"
-                :icon="item.published ? 'mdi:eye-off-outline' : 'mdi:eye-outline'"
-                :title="item.published ? t('admin.allTips.unpublish') : t('admin.allTips.publish')"
+            <v-btn v-if="!item.draftOnly" variant="text"
+                :icon="isPublished(item) ? 'mdi:eye-off-outline' : 'mdi:eye-outline'"
+                :title="isPublished(item) ? t('admin.allTips.unpublish') : t('admin.allTips.publish')"
                 density="compact"
                 @click="togglePublished(item)"
             />
-            <template v-if="!item.deletedAt">
+            <template v-if="item.draftOnly"/>
+            <template v-else-if="!item.deletedAt">
               <ConfirmDialog :message="t('admin.allTips.softDeleteConfirm')" @confirm="softDelete(item)">
                 <template #activator="{props: dp}">
                   <v-btn variant="text"

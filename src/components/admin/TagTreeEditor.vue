@@ -488,8 +488,8 @@ onMounted(loadData)
         </v-card-text>
         <v-card-actions class="p-4 pt-0">
           <v-spacer/>
-          <v-btn @click="tagDialogOpen = false">{{ t('common.cancel') }}</v-btn>
-          <v-btn :loading="tagDialogSaving" color="primary" @click="saveTagDialog">
+          <v-btn prepend-icon="mdi:close" @click="tagDialogOpen = false">{{ t('common.cancel') }}</v-btn>
+          <v-btn prepend-icon="mdi:content-save-outline" :loading="tagDialogSaving" color="primary" @click="saveTagDialog">
             {{ t('common.save') }}
           </v-btn>
         </v-card-actions>
@@ -515,8 +515,8 @@ onMounted(loadData)
         </v-card-text>
         <v-card-actions class="p-4 pt-0">
           <v-spacer/>
-          <v-btn @click="categoryDialogOpen = false">{{ t('common.cancel') }}</v-btn>
-          <v-btn :loading="categoryDialogSaving" color="primary" @click="saveCategoryDialog">
+          <v-btn prepend-icon="mdi:close" @click="categoryDialogOpen = false">{{ t('common.cancel') }}</v-btn>
+          <v-btn prepend-icon="mdi:content-save-outline" :loading="categoryDialogSaving" color="primary" @click="saveCategoryDialog">
             {{ t('common.save') }}
           </v-btn>
         </v-card-actions>

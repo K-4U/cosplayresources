@@ -155,7 +155,7 @@ async function connectMethod(key: LinkedMethodKey) {
             </template>
           </v-tooltip>
 
-          <v-btn
+          <v-btn prepend-icon="mdi:link-variant"
               v-else-if="method.showAction"
               :aria-describedby="`${idBase}-${method.key}-label`"
               :aria-label="method.actionAriaLabel"

@@ -1,25 +1,23 @@
 <script lang="ts" setup>
 definePage({meta: {action: 'admin', subject: 'News'}})
-import {ref} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
-import {useAuditLog} from '@/composables/useAuditLog'
-import {useData} from '@/composables/useData'
-import {useAuth} from '@/modules/users/composables/useAuth'
+import DraftLeaveDialog from '@/drafts/components/DraftLeaveDialog.vue'
+import {useDraftAddressSync} from '@/drafts/useDraftActions'
 import NewsForm from '@/modules/news/components/NewsForm.vue'
-import type {NewsFormValues} from '@/modules/news/composables/useNewsForm'
-import {useToastStore} from '@/stores/toast'
-import {captureHandledError} from '@/plugins/sentry'
+import {useNewsForm} from '@/modules/news/composables/useNewsForm'
 
 const {t} = useI18n()
-const client = useData()
-const audit = useAuditLog()
-const toast = useToastStore()
 const router = useRouter()
-const {user} = useAuth()
 
-const saving = ref(false)
+const {entity, session, title, summary, content, validationError, open, publish, saveDraft, unpublish, discardChanges} = useNewsForm()
+
+// A new item starts as an empty draft; it is only written to the backend once there is something to keep.
+void open(null)
+
+// A refresh after the first autosave lands on the edit page (which opens the draft), not on a blank add page.
+useDraftAddressSync(session, '/admin/news/add', id => `/admin/news/${id}`)
 
 const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},
@@ -28,37 +26,7 @@ const breadcrumbs = [
   {title: t('news.addBreadcrumb'), disabled: true},
 ]
 
-async function saveNews(payload: NewsFormValues) {
-  saving.value = true
-  try {
-    const {data} = await client.models.NewsItem.create({
-      title: payload.title,
-      summary: payload.summary || undefined,
-      content: payload.content,
-      published: payload.published,
-      owner: user.value?.userId,
-    }, {authMode: 'userPool'})
-
-    if (data) {
-      await audit.log({
-        entityType: 'NewsItem',
-        entityId: data.id,
-        entityLabel: data.title,
-        action: 'create',
-        newValue: JSON.stringify({title: data.title, published: data.published}),
-      })
-    }
-
-    toast.success(t('news.saveSuccess'))
-    router.push('/admin/news')
-  } catch (error: any) {
-    captureHandledError(error, { context: 'NewsAdminAdd.create' })
-    console.error(error)
-    toast.error(`${t('news.saveFailed')}: ${error.message || ''}`)
-  } finally {
-    saving.value = false
-  }
-}
+const toList = () => router.push('/admin/news')
 </script>
 
 <template>
@@ -71,13 +39,23 @@ async function saveNews(payload: NewsFormValues) {
           <v-card-title class="text-[28px] leading-9 font-heading p-6 pb-2">{{ t('news.addTitle') }}</v-card-title>
           <v-card-text class="p-6 pt-4">
             <NewsForm
-                :loading="saving"
-                @cancel="router.push('/admin/news')"
-                @submit="saveNews"
+                v-model:content="content"
+                v-model:summary="summary"
+                v-model:title="title"
+                :loading="entity.busy.value === 'publish'"
+                :session="session"
+                :validation-error="validationError"
+                @cancel="toList"
+                @discard="discardChanges"
+                @publish="publish(toList)"
+                @save-draft="saveDraft"
+                @unpublish="unpublish"
             />
           </v-card-text>
         </v-card>
       </v-col>
     </v-row>
+
+    <DraftLeaveDialog :session="session"/>
   </v-container>
 </template>

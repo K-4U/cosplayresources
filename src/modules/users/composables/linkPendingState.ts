@@ -1,3 +1,5 @@
+import {captureHandledError, trackEvent} from '@/plugins/sentry'
+
 // sessionStorage-backed markers that survive the full-page OAuth redirects used while linking a
 // federated identity to an existing account. sessionStorage is used (not localStorage) because
 // Cognito's Hosted UI lands back on the same tab/origin, and a marker must never outlive the tab.
@@ -26,6 +28,7 @@ function readStorage(key: string): string | null {
   try {
     return sessionStorage.getItem(key)
   } catch {
+    trackEvent('storage_unavailable', {context: 'linkPendingState.read'})
     return null
   }
 }
@@ -35,6 +38,7 @@ function writeStorage(key: string, value: string): void {
     sessionStorage.setItem(key, value)
   } catch {
     // Storage blocked: the flow degrades to "no pending marker", never a crash.
+    trackEvent('storage_unavailable', {context: 'linkPendingState.write'})
   }
 }
 
@@ -42,7 +46,7 @@ function removeStorage(key: string): void {
   try {
     sessionStorage.removeItem(key)
   } catch {
-    // ignore
+    trackEvent('storage_unavailable', {context: 'linkPendingState.remove'})
   }
 }
 
@@ -65,8 +69,8 @@ export function consumePendingProviderLink(): PendingProviderLink | null {
     if (typeof parsed?.nativeUsername === 'string' && typeof parsed?.token === 'string') {
       return parsed as PendingProviderLink
     }
-  } catch {
-    // fall through
+  } catch (error) {
+    captureHandledError(error, {context: 'linkPendingState.parseProviderLink'})
   }
   return null
 }
@@ -93,8 +97,8 @@ function readLinkVerification(): PendingLinkVerification | null {
     ) {
       return parsed as PendingLinkVerification
     }
-  } catch {
-    // fall through
+  } catch (error) {
+    captureHandledError(error, {context: 'linkPendingState.parseVerification'})
   }
 
   removeStorage(PENDING_VERIFY_KEY)

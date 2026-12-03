@@ -45,7 +45,8 @@ function parseLinkedIdentities(value: unknown): LinkedAuthIdentity[] {
     }
 
     return parsed.filter((identity): identity is LinkedAuthIdentity => typeof identity === 'object' && identity !== null)
-  } catch {
+  } catch (error) {
+    captureHandledError(error, {context: 'useAuth.parseLinkedIdentities'})
     return []
   }
 }
