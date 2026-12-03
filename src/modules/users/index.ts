@@ -16,7 +16,6 @@ export const UsersModule = {
   groupActions: {
     Unauthenticated: ['read', 'create'],
     User: ['update:own', 'delete:own'],
-    Moderator: ['update', 'delete'],
   },
   // The two pages of the user menu.
   goTo: [

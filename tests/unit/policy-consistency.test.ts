@@ -27,10 +27,7 @@ const VIA_MUTATION: Record<string, string> = {
   'Comment/Moderator/delete': 'softDeleteComment',
 }
 /** KNOWN DEVIATIONS from the intended policy; `it.fails` turns red once fixed so the marker is removed. */
-const KNOWN_GAP: Record<string, string> = {
-  'User/Moderator/update': 'Moderators may edit any profile in the UI, but the Profile model has no Moderator rule',
-  'User/Moderator/delete': 'Moderators may delete any profile in the UI, but the Profile model has no Moderator rule',
-}
+const KNOWN_GAP: Record<string, string> = {}
 
 describe('frontend groupActions are backed by backend authorization rules', () => {
   for (const mod of MODULES) {

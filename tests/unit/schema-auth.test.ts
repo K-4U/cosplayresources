@@ -23,11 +23,8 @@ const FULL: Op[] = ['create', 'read', 'update', 'delete']
 const SEALED: Op[] = [] // nothing
 
 const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, string>>}> = {
-  // Public read, owner edits own. Moderators should edit/delete any profile (confirmed policy) but have no rule today.
-  Profile: {
-    guest: ['read'], user: ['create', 'read'], owner: FULL, moderator: FULL, admin: FULL,
-    known: {moderator: 'Moderator has no rule on Profile, but the intended policy lets moderators edit and delete any profile'},
-  },
+  // Public read, owner edits own, Admin everything. Moderators are plain members here (decided 2026-11-29: no edit/delete of other people's profiles).
+  Profile: {guest: ['read'], user: ['create', 'read'], owner: FULL, moderator: ['create', 'read'], admin: FULL},
   // Per-module user preferences: private to the owner, no Admin rule (an Admin-group list() would return everyone's rows).
   ModuleSettings: {guest: SEALED, user: ['create'], owner: FULL, moderator: ['create'], admin: ['create']},
   StoreTag: {guest: ['read'], user: ['create', 'read'], owner: ['create', 'read'], moderator: ['create', 'read'], admin: FULL},
