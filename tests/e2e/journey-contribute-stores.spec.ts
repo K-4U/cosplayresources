@@ -177,9 +177,9 @@ test.describe('add a store: the URL step', () => {
   })
 
   test('an address the lookup cannot read offers to continue without details', async ({page}) => {
-    test.fixme(true, 'NEEDS MOCK: fetchUrlMetadata always succeeds; a flag such as forceUrlMetadataFailure (empty result) is needed to reach the "Website couldn\'t be reached" state')
     await signInAs(page, 'user')
     await page.goto('/stores/add')
+    await page.evaluate(() => window.__E2E_MOCK__!.setFlags({forceUrlMetadataFailure: true}))
     await urlField(page).fill('unreachable.example.org')
     await page.getByRole('button', {name: 'Look Up'}).click()
 
@@ -903,7 +903,6 @@ test.describe('recommend and favourite a store', () => {
   })
 
   test('a member favourites a store from its detail page and then finds it under "My Favourites"', async ({page}) => {
-    test.fixme(true, 'KNOWN BUG: the favourite heart on the store detail page is an icon-only button without an accessible name (StoreFavouriteButton compact), so it cannot be selected by role/label')
     await seedStores(page)
     await signInAs(page, 'user')
     await openStoreDetail(page, OTHER_STORE.id, OTHER_STORE.name)

@@ -46,6 +46,8 @@ export interface MockRuntimeState {
     forceFeaturedRemoveFailure: boolean
     // Makes `FeaturedCosplay.get` and `.observeQuery` fail (admin list and edit page "could not load" states).
     forceFeaturedLoadFailure: boolean
+    // Makes the `fetchUrlMetadata` query mock find nothing (empty result): the add-store "Website couldn't be reached" step.
+    forceUrlMetadataFailure: boolean
     // Makes `AuditLog.list` return a GraphQL error (the audit log page must say it could not load, not "no entries").
     forceAuditLogLoadFailure: boolean
     // Set to make the `findLinkCandidate` query mock report an existing account the signed-in
@@ -376,6 +378,7 @@ const createInitialState = (): MockRuntimeState => {
       forceFeaturedRemoveFailure: false,
       forceFeaturedLoadFailure: false,
       forceAuditLogLoadFailure: false,
+      forceUrlMetadataFailure: false,
       linkCandidate: null,
     },
     uploads: [],

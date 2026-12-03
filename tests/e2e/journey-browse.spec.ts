@@ -234,7 +234,6 @@ test.describe('tips list', () => {
     })
 
     test('a skill level narrows the list to tips up to that level', async ({page}) => {
-      test.fixme(true, 'NEEDS MOCK: the mock list() filter (src/testing/e2e-mock/data.ts applyFilter) ignores the `le` operator that the skill-level filter sends, so every tip stays listed')
       await page.goto('/tips')
       await expectTipList(page, TIPS_NEWEST_FIRST)
 
@@ -884,7 +883,6 @@ test.describe('store detail', () => {
     })
 
     test('a signed-in user can favourite the store', async ({page}) => {
-      test.fixme(true, 'KNOWN BUG: the heart button on the store page is icon-only without an accessible name (StoreFavouriteButton compact has no aria-label, the tip one has), so no control can be found by role')
       // Intended: like on a tip, a signed-in user has an enabled "Add to Favourites" button, a guest has none.
       await page.goto('/stores/store-foam')
       await expect(page.getByRole('button', {name: 'Recommended (2)', exact: true})).toBeVisible()
