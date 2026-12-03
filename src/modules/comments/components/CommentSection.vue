@@ -168,6 +168,15 @@ async function loadVotes() {
 
 // --- Mutations ---
 
+/**
+ * The thread node for a comment that was just created. `deleted` and `owner` carry field-level auth, so Amplify
+ * generates a resolver for each other Comment field that returns null in any mutation response (content, parent,
+ * type...). Only id, owner and the timestamps come back, so the node is built from what was submitted.
+ */
+function newThreadNode(created: Schema['Comment']['type'], submitted: Record<string, unknown>): CommentWithMeta {
+  return {...created, ...submitted, replies: []} as CommentWithMeta
+}
+
 // commentType is tip-specific (worked / didn't work) — undefined for other contexts
 async function addTopComment(content: string, commentType?: string | null) {
   if (!user.value) {
@@ -181,7 +190,7 @@ async function addTopComment(content: string, commentType?: string | null) {
 
     const {data} = await client.models.Comment.create(payload as any, {authMode: 'userPool'})
     if (data) {
-      commentRoots.value.unshift({...data, replies: []} as CommentWithMeta)
+      commentRoots.value.unshift(newThreadNode(data, payload))
       totalComments.value += 1
       if (props.enableAudit) {
         await audit.log({
@@ -210,14 +219,11 @@ async function submitReply(parentId: string, content: string) {
   }
   submittingReply.value = true
   try {
-    const {data} = await client.models.Comment.create({
-      content,
-      [props.parentField]: props.parentId,
-      parentCommentId: parentId,
-    } as any, {authMode: 'userPool'})
+    const payload = {content, [props.parentField]: props.parentId, parentCommentId: parentId}
+    const {data} = await client.models.Comment.create(payload as any, {authMode: 'userPool'})
 
     if (data) {
-      insertReplyInTree(commentRoots.value, parentId, {...data, replies: []} as CommentWithMeta)
+      insertReplyInTree(commentRoots.value, parentId, newThreadNode(data, payload))
       totalComments.value += 1
       activeReplyId.value = null
       activeReplyContent.value = ''
