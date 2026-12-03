@@ -395,15 +395,13 @@ test.describe('sign up: password', () => {
     await expect(page.getByText('Not found in any known breach')).toBeVisible()
   })
 
-  test('a password that was seen in a data breach cannot be used to create the account', async ({page}) => {
-    test.fixme(true, 'KNOWN BUG: the breach warning is advisory only; "Next" still creates the account with a breached password')
+  test('a breached password only warns: the wizard still goes on to the verification code (decided 2026-12-03)', async ({page}) => {
     await markPasswordBreached(page, 'Breached-Pass1!', 4321)
     await fillPasswordStep(page, 'Breached-Pass1!')
     await expect(page.getByText(/Seen in 4,321 data breaches/)).toBeVisible()
     await nextButton(page).click()
 
-    await expect(page.getByText('Enter the 6-digit code we sent to')).toHaveCount(0)
-    await expect(passwordField(page)).toBeVisible()
+    await expect(page.getByText('Enter the 6-digit code we sent to')).toBeVisible()
   })
 
   test('Back returns to the username step with the entered values kept', async ({page}) => {

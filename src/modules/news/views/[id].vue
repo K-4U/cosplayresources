@@ -12,6 +12,7 @@ import NotFoundPage from '@/components/ui/NotFoundPage.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
 import {useData} from '@/composables/useData'
+import {isPublished} from '@/drafts/published'
 import DraftBanner from '@/drafts/components/DraftBanner.vue'
 import {useDraftDeps} from '@/drafts/useDraftDeps'
 import {useAuth} from '@/modules/users/composables/useAuth'
@@ -65,8 +66,14 @@ async function fetchData() {
       }
     }
 
-    if (data?.title) {
-      breadcrumbs.value[2].title = data.title
+    // An item that is not published is only for those who may edit it; everyone else gets the not-found page.
+    if (newsItem.value && !isPublished(newsItem.value) && !can('update', newsSubject(newsItem.value))) {
+      newsItem.value = null
+      return
+    }
+
+    if (newsItem.value?.title) {
+      breadcrumbs.value[2].title = newsItem.value.title
     }
   } catch (error) {
     captureHandledError(error, { context: 'NewsView.load' })

@@ -116,7 +116,7 @@ async function fetchProfile() {
 
     const ownUsername = data.username ?? ''
     if (ownUsername && routeUsername.value && ownUsername !== routeUsername.value) {
-      await router.replace(`/profile/@${routeUsername.value}`)
+      await router.replace('/403')
       return
     }
 

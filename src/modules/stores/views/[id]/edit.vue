@@ -69,7 +69,7 @@ async function loadPage() {
     }
 
     if (!can('update', storeSubject({owner: entity.ownerId.value}))) {
-      await router.replace(entity.live.value ? `/stores/${storeId}` : '/stores')
+      await router.replace('/403')
       return
     }
 

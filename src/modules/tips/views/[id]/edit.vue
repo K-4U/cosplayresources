@@ -64,7 +64,7 @@ onMounted(async () => {
     }
 
     if (!can('update', tipSubject({owner: entity.ownerId.value}))) {
-      await router.replace(entity.live.value ? `/tips/${tipId}` : '/tips')
+      await router.replace('/403')
       return
     }
 
