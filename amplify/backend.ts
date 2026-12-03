@@ -1,7 +1,7 @@
 import {defineBackend} from '@aws-amplify/backend';
 import {Aspects, IAspect, Stack} from 'aws-cdk-lib';
 import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
-import {Function as LambdaFunction} from 'aws-cdk-lib/aws-lambda';
+import {Function as LambdaFunction, RuntimeFamily} from 'aws-cdk-lib/aws-lambda';
 import {LogRetention, RetentionDays} from 'aws-cdk-lib/aws-logs';
 import type {IConstruct} from 'constructs';
 import {type AmplifyModule, getModule, registerModules} from './AmplifyModule';
@@ -27,6 +27,7 @@ import {linkFederatedAccount} from './functions/link-federated-account/resource'
 import {notifyPasswordChanged} from './functions/notify-password-changed/resource';
 import {setInitialPassword} from './functions/set-initial-password/resource';
 import {fetchUrlMetadata} from './functions/fetch-url-metadata/resource';
+import {search} from './functions/search/resource';
 import {CustomCdn} from './custom/cdn';
 import {configureDataSeeding} from './custom-seed/resource';
 
@@ -44,7 +45,7 @@ class LambdaLogRetention implements IAspect {
     }
 }
 
-const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, customMessage, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, fetchUrlMetadata, linkFederatedAccount, setInitialPassword, notifyPasswordChanged, resizeFeaturedImage, featuredCleanup, softDeleteComment];
+const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, customMessage, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, fetchUrlMetadata, linkFederatedAccount, setInitialPassword, notifyPasswordChanged, resizeFeaturedImage, featuredCleanup, softDeleteComment, search];
 
 // Populate the global registry so getModule() works in postInit callbacks and elsewhere.
 registerModules(modules);
@@ -67,7 +68,7 @@ for (const mod of modules) {
     lambda.addEnvironment('SENTRY_ENVIRONMENT', sentryEnvironment);
     lambda.addEnvironment('SENTRY_RELEASE', sentryRelease);
     lambda.addEnvironment('SENTRY_DSN_BACKEND', sentryDsn);
-    lambda.addEnvironment('NODE_OPTIONS', '--enable-source-maps');
+    if (lambda.runtime.family === RuntimeFamily.NODEJS) lambda.addEnvironment('NODE_OPTIONS', '--enable-source-maps');
 }
 
 // Place the CDN construct inside the storage stack — it only depends on the bucket,
