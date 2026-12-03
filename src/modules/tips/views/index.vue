@@ -22,6 +22,8 @@ import {useTipTagCategories} from '@/modules/tips/composables/useTipTagCategorie
 import {tipMatchesSearch} from '@/modules/tips/utils/tipSearch'
 import type {TipTagLookup} from '@/modules/tips/utils/tipTags'
 import {useAuth} from '@/modules/users/composables/useAuth'
+import {usePageActions} from '@/composables/usePageActions'
+import {useRouter} from 'vue-router'
 import {captureHandledError} from '@/plugins/sentry'
 import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 
@@ -43,6 +45,12 @@ const EMPTY_STATE_ICON = 'mdi:lightbulb-off-outline'
 const {t} = useI18n()
 const client = useData()
 const {user} = useAuth()
+const router = useRouter()
+
+// The header button, as an action: for the actions dialog (and for whoever has no room for the button).
+usePageActions(() => [
+  {id: 'list.add', labelKey: 'tips.addTip', icon: 'mdi:plus', permitted: () => !!user.value, run: () => router.push('/tips/add')},
+])
 const {smAndUp} = useDisplay()
 const settings = useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)
 

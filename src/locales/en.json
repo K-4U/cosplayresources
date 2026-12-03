@@ -1404,6 +1404,18 @@
     "footer": "↑ ↓ to move, Enter to run, Esc to close",
     "footerShortcuts": "All shortcuts",
     "or": "or",
+    "focusSearch": "Search this list",
+    "listView": "Show as list",
+    "gridView": "Show as grid",
+    "clearFilters": "Clear all filters",
+    "unpublish": "Unpublish",
+    "publishConfirm": "Publish this {item}? Visitors will be able to see it.",
+    "publishChangesConfirm": "Publish your changes? Visitors will see the new version.",
+    "reasons": {
+      "busy": "Busy, one moment",
+      "saveFailed": "Saving failed",
+      "noChanges": "No changes to publish"
+    },
     "toggleTheme": "Toggle dark mode",
     "groups": {
       "page": "This page",

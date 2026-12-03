@@ -5,6 +5,7 @@ import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import DraftLeaveDialog from '@/drafts/components/DraftLeaveDialog.vue'
 import {useDraftAddressSync} from '@/drafts/useDraftActions'
+import {useDraftPageActions} from '@/drafts/useDraftPageActions'
 import NewsForm from '@/modules/news/components/NewsForm.vue'
 import {useNewsForm} from '@/modules/news/composables/useNewsForm'
 
@@ -27,6 +28,8 @@ const breadcrumbs = [
 ]
 
 const toList = () => router.push('/admin/news')
+
+useDraftPageActions({session, saveDraft: () => saveDraft(), publish: () => publish(toList), unpublish, discard: discardChanges, back: toList})
 </script>
 
 <template>

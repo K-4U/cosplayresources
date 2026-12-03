@@ -1404,6 +1404,18 @@
     "footer": "↑ ↓ om te bewegen, Enter om uit te voeren, Esc om te sluiten",
     "footerShortcuts": "Alle sneltoetsen",
     "or": "of",
+    "focusSearch": "Zoeken in deze lijst",
+    "listView": "Weergeven als lijst",
+    "gridView": "Weergeven als raster",
+    "clearFilters": "Alle filters wissen",
+    "unpublish": "Onpubliceren",
+    "publishConfirm": "{item} publiceren? Daarna is het zichtbaar voor bezoekers.",
+    "publishChangesConfirm": "Je wijzigingen publiceren? Bezoekers zien dan de nieuwe versie.",
+    "reasons": {
+      "busy": "Bezig, een moment",
+      "saveFailed": "Opslaan mislukt",
+      "noChanges": "Geen wijzigingen om te publiceren"
+    },
     "toggleTheme": "Donkere modus wisselen",
     "groups": {
       "page": "Deze pagina",

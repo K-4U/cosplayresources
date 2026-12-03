@@ -45,12 +45,11 @@
 
 ## Keyboard shortcuts / quick actions:
  - Done: one action registry (`src/composables/useActionRegistry.ts`) behind everything; see "Actions and keyboard shortcuts" in the frontend instructions. Ctrl/Cmd+K and `.` open the actions dialog, `?` the cheat sheet.
- - Done: `E` edit and `F` favourite on tip and store detail pages (plus Delete, Retake screenshot, Back as actions).
- - `S` on editors: save the draft.
- - `P` on editors: publish. Needs care so a stray keypress cannot publish (respect the disabled state, maybe ask first).
- - `Esc` on editors: go Back, which triggers the leave dialog. May clash with closing menus and dialogs.
- - `/` on list pages: focus the search or filter.
- - `G` then `T` or `S`: jump to the tips or stores list (least useful).
+ - Done: `E` edit and `F` favourite on tip and store detail pages (plus Delete, Retake screenshot, Back as actions); `/` search, view toggle, clear filters and Add on the list pages.
+ - Done: editors (tips, stores, news): Ctrl/Cmd+S saves the draft, `P` publishes after a confirm, Unpublish, Discard, Back.
+ - Decided against: Esc to go back (Esc keeps closing things). Not now: `G` then `T`/`S` (the dialog's "Go to" covers it).
+ - Still to give actions: profile edit, preferences, admin pages (lists, tag/material editors, featured, audit log), news list/detail, "Show draft" on the editors, My drafts, comments (reply, delete).
+ - Open: Ctrl/Cmd+S while "nothing to save" lets the browser's save-page dialog open (the key is left alone when greyed out). Decide whether Ctrl/Cmd+S should always be swallowed on editors.
 
 ## Technical:
  - Track how much storage a user uses

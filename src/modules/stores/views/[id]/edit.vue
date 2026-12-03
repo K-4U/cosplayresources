@@ -13,6 +13,7 @@ import {useData} from '@/composables/useData'
 import DraftActions from '@/drafts/components/DraftActions.vue'
 import DraftLeaveDialog from '@/drafts/components/DraftLeaveDialog.vue'
 import DraftNotice from '@/drafts/components/DraftNotice.vue'
+import {useDraftPageActions} from '@/drafts/useDraftPageActions'
 import StoreEditorCard from '@/modules/stores/components/StoreEditorCard.vue'
 import {useStoreEditor} from '@/modules/stores/composables/useStoreEditor'
 import {useAuth} from '@/modules/users/composables/useAuth'
@@ -50,6 +51,9 @@ const breadcrumbs = computed(() => [
 
 /** First publish lands on the new store; later publishes go back to where the editor came from. */
 const afterPublish = (id: string, created: boolean) => created ? router.push(`/stores/${id}`) : cancelEdit()
+
+// Ctrl/Cmd+S saves and stays; `P` publishes (after a question); the same as the buttons, in the actions dialog too.
+useDraftPageActions({session, saveDraft: () => saveDraft(), publish: () => publish(afterPublish), unpublish, discard: discardChanges, back: cancelEdit})
 
 async function loadPage() {
   pageLoading.value = true
