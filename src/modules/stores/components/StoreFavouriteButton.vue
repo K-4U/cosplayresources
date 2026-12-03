@@ -81,8 +81,8 @@ async function toggleFavourite() {
 watch([() => props.storeId, () => user.value?.userId], loadFavourite)
 onMounted(loadFavourite)
 
-// The detail page's `F` shortcut flips the favourite through here, so it behaves exactly like a click.
-defineExpose({toggle: toggleFavourite})
+// The detail page's `F` action flips the favourite through here (so it behaves like a click) and words itself by it.
+defineExpose({toggle: toggleFavourite, isFavourited})
 </script>
 
 <template>

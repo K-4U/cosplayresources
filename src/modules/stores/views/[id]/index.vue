@@ -25,7 +25,8 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
 import WashiTape from '@/components/ui/WashiTape.vue'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
-import {useItemShortcuts} from '@/composables/useItemShortcuts'
+import {useActionConfirm} from '@/composables/useActionConfirm'
+import {usePageActions} from '@/composables/usePageActions'
 import StoreFavouriteButton from '@/modules/stores/components/StoreFavouriteButton.vue'
 import ContributorCard from '@/modules/users/components/ContributorCard.vue'
 import BottomSheetMenu from '@/components/ui/BottomSheetMenu.vue'
@@ -188,18 +189,43 @@ async function vote(value: number) {
   }
 }
 
-// `E` edits, `F` favourites; both stay quiet when the visitor may not do that.
-const favouriteButton = ref<{ toggle: () => void } | null>(null)
-useItemShortcuts({
-  edit: () => {
-    if (!store.value || !canEdit.value) return false
-    void router.push(`/stores/${storeId}/edit`)
+// What a visitor can do on this page, for the actions dialog and the keys: `E` edits, `F` favourites. Each is offered
+// only when this visitor may do it.
+const confirm = useActionConfirm()
+const favouriteButton = ref<{ toggle: () => void; isFavourited: boolean } | null>(null)
+usePageActions(() => [
+  {
+    id: 'item.edit',
+    labelKey: 'common.edit',
+    icon: 'mdi:pencil',
+    key: 'e',
+    permitted: () => canEdit.value,
+    run: () => router.push(`/stores/${storeId}/edit`),
   },
-  favourite: () => {
-    if (!favouriteButton.value) return false
-    favouriteButton.value.toggle()
+  {
+    id: 'item.favourite',
+    labelKey: () => (favouriteButton.value?.isFavourited ? 'stores.unfavourite' : 'stores.favourite'),
+    icon: 'mdi:heart-outline',
+    key: 'f',
+    permitted: () => favouriteButton.value !== null,
+    run: () => favouriteButton.value?.toggle(),
   },
-})
+  {
+    id: 'item.delete',
+    labelKey: 'common.delete',
+    icon: 'mdi:delete',
+    permitted: () => canDelete.value,
+    run: () => confirm.ask({message: t('stores.deleteConfirm'), confirmLabel: t('common.delete'), onConfirm: deleteStore}),
+  },
+  {
+    id: 'item.retakeScreenshot',
+    labelKey: 'stores.retakeScreenshot',
+    icon: 'mdi:camera-retake',
+    permitted: () => canRetakeScreenshot.value && !!store.value?.url,
+    run: retakeScreenshot,
+  },
+  {id: 'item.back', labelKey: 'stores.backToStores', icon: 'mdi:arrow-left', run: goBack},
+])
 
 onMounted(fetchData)
 watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)

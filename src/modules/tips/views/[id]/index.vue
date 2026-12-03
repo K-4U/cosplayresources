@@ -21,7 +21,8 @@ import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
 import RelativeDate from '@/components/ui/RelativeDate.vue'
 import WashiTape from '@/components/ui/WashiTape.vue'
 import {useBackNavigation} from '@/composables/useBackNavigation'
-import {useItemShortcuts} from '@/composables/useItemShortcuts'
+import {useActionConfirm} from '@/composables/useActionConfirm'
+import {usePageActions} from '@/composables/usePageActions'
 import {useData} from '@/composables/useData'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {useAuth} from '@/modules/users/composables/useAuth'
@@ -163,18 +164,36 @@ async function deleteTip() {
   }
 }
 
-// `E` edits, `F` favourites; both stay quiet when the visitor may not do that.
-const favouriteButton = ref<{ toggle: () => void } | null>(null)
-useItemShortcuts({
-  edit: () => {
-    if (!tip.value || !canEdit.value) return false
-    void router.push(`/tips/${tip.value.id}/edit`)
+// What a visitor can do on this page, for the actions dialog and the keys: `E` edits, `F` favourites. Each is offered
+// only when this visitor may do it.
+const confirm = useActionConfirm()
+const favouriteButton = ref<{ toggle: () => void; isFavourited: boolean } | null>(null)
+usePageActions(() => [
+  {
+    id: 'item.edit',
+    labelKey: 'common.edit',
+    icon: 'mdi:pencil',
+    key: 'e',
+    permitted: () => canEdit.value,
+    run: () => router.push(`/tips/${tip.value!.id}/edit`),
   },
-  favourite: () => {
-    if (!favouriteButton.value) return false
-    favouriteButton.value.toggle()
+  {
+    id: 'item.favourite',
+    labelKey: () => (favouriteButton.value?.isFavourited ? 'tips.unfavourite' : 'tips.favourite'),
+    icon: 'mdi:heart-outline',
+    key: 'f',
+    permitted: () => favouriteButton.value !== null,
+    run: () => favouriteButton.value?.toggle(),
   },
-})
+  {
+    id: 'item.delete',
+    labelKey: 'common.delete',
+    icon: 'mdi:delete',
+    permitted: () => canDelete.value,
+    run: () => confirm.ask({message: t('tips.deleteConfirm'), confirmLabel: t('common.delete'), onConfirm: deleteTip}),
+  },
+  {id: 'item.back', labelKey: 'tips.backToTips', icon: 'mdi:arrow-left', run: goBack},
+])
 
 onMounted(fetchData)
 watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)

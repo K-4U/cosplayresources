@@ -45,7 +45,7 @@
 
 ## Keyboard shortcuts / quick actions:
  - Done: one action registry (`src/composables/useActionRegistry.ts`) behind everything; see "Actions and keyboard shortcuts" in the frontend instructions. Ctrl/Cmd+K and `.` open the actions dialog, `?` the cheat sheet.
- - Done: `E` edit and `F` favourite on tip and store detail pages (`src/composables/useItemShortcuts.ts`).
+ - Done: `E` edit and `F` favourite on tip and store detail pages (plus Delete, Retake screenshot, Back as actions).
  - `S` on editors: save the draft.
  - `P` on editors: publish. Needs care so a stray keypress cannot publish (respect the disabled state, maybe ask first).
  - `Esc` on editors: go Back, which triggers the leave dialog. May clash with closing menus and dialogs.
