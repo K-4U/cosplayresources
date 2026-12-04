@@ -10,6 +10,35 @@ const cache = new Map<string, Profile | null>()
 const inflight = new Map<string, Promise<LookupResult>>()
 const cacheVersion = ref(0)
 
+/** Starts (or joins) the lookup of one profile. Concurrent requests for the same id share one call. */
+function lookup(id: string): Promise<LookupResult> {
+    const running = inflight.get(id)
+    if (running) return running
+    const client = useData()
+    const p = client.models.Profile.list({filter: {userId: {eq: id}}}).then(
+        ({data, errors}): LookupResult => {
+            // A GraphQL failure comes back as `errors`, not as a throw: that is not an answer either.
+            if (errors?.length) return {profile: null, answered: false}
+            const profileRecord = data[0] ?? null
+            cache.set(id, profileRecord)
+            return {profile: profileRecord, answered: true}
+        },
+        (): LookupResult => ({profile: null, answered: false}),
+    ).finally(() => inflight.delete(id))
+    inflight.set(id, p)
+    return p
+}
+
+/**
+ * One profile, without a component: from the cache, else fetched (and cached). `null` = the backend says there is none
+ * (a deleted account); `undefined` = the lookup failed, so nothing is known.
+ */
+export async function fetchProfile(userId: string): Promise<Profile | null | undefined> {
+    if (cache.has(userId)) return cache.get(userId) ?? null
+    const result = await lookup(userId)
+    return result.answered ? result.profile : undefined
+}
+
 interface LookupResult {
     profile: Profile | null
     /** False when the lookup itself failed: the profile may well exist. */
@@ -25,7 +54,6 @@ interface LookupResult {
  * false while the lookup runs and when it failed, so a slow or failed lookup never reads as "deleted".
  */
 export function useProfileCache(userId: MaybeRefOrGetter<string | null | undefined>) {
-    const client = useData()
     const profile = ref<Profile | null>(null)
     const missing = ref(false)
 
@@ -45,21 +73,7 @@ export function useProfileCache(userId: MaybeRefOrGetter<string | null | undefin
         // A different id than the one shown before: do not keep the previous answer on screen.
         profile.value = null
         missing.value = false
-        // Deduplicate concurrent requests for the same id
-        if (!inflight.has(id)) {
-            const p = client.models.Profile.list({filter: {userId: {eq: id}}}).then(
-                ({data, errors}): LookupResult => {
-                    // A GraphQL failure comes back as `errors`, not as a throw: that is not an answer either.
-                    if (errors?.length) return {profile: null, answered: false}
-                    const profileRecord = data[0] ?? null
-                    cache.set(id, profileRecord)
-                    return {profile: profileRecord, answered: true}
-                },
-                (): LookupResult => ({profile: null, answered: false}),
-            ).finally(() => inflight.delete(id))
-            inflight.set(id, p)
-        }
-        const result = await inflight.get(id)!
+        const result = await lookup(id)
         if (toValue(userId) !== id) return
         profile.value = result.profile
         missing.value = result.answered && result.profile === null

@@ -1685,5 +1685,129 @@
       "load": "Load image",
       "loadNamed": "Load image from {host}: {alt}"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "pageTitle": "Your notifications",
+    "subtitle": "What happened to your contributions, and what needs a moderator.",
+    "bell": "Notifications",
+    "bellUnread": "Notifications, {count} unread",
+    "unread": "Unread",
+    "empty": "No notifications",
+    "emptyHint": "When something happens to your contributions, you will see it here.",
+    "seeAll": "See all notifications",
+    "markAllRead": "Mark all as read",
+    "nothingUnread": "Nothing unread",
+    "clearAll": "Clear all",
+    "clearConfirm": "Delete all your notifications? This cannot be undone.",
+    "delete": "Delete notification",
+    "handledBy": "handled by {name}",
+    "toastOpen": "Open",
+    "someone": "Someone",
+    "toastOpenList": "View",
+    "toastSummary": "You have {count} unread notifications",
+    "loadFailed": "Notifications could not be loaded.",
+    "retry": "Try again",
+    "unknownType": "Something changed. Open the list for details.",
+    "reasons": {
+      "duplicate": "it is already listed",
+      "not_a_shop": "it is not a shop",
+      "wrong_address": "the address is wrong",
+      "other": "other reason",
+      "closed": "closed"
+    },
+    "types": {
+      "Comment": {
+        "commentOnOwn": {
+          "text": "Someone commented on your contribution.",
+          "store": "Someone commented on your store.",
+          "tip": "Someone commented on your tip.",
+          "news": "Someone commented on your news item.",
+          "storeTitled": "{name} commented on your store “{title}”: “{excerpt}”",
+          "tipTitled": "{name} commented on your tip “{title}”: “{excerpt}”",
+          "newsTitled": "{name} commented on your news item “{title}”: “{excerpt}”",
+          "setting": "Someone comments on something of mine"
+        },
+        "replyToYours": {
+          "text": "Someone replied to your comment.",
+          "store": "Someone replied to your comment on a store.",
+          "tip": "Someone replied to your comment on a tip.",
+          "news": "Someone replied to your comment on a news item.",
+          "storeQuoted": "{name} replied to your comment “{replyTo}” on the store “{title}”: “{excerpt}”",
+          "storeTitled": "{name} replied to your comment on the store “{title}”: “{excerpt}”",
+          "tipQuoted": "{name} replied to your comment “{replyTo}” on the tip “{title}”: “{excerpt}”",
+          "tipTitled": "{name} replied to your comment on the tip “{title}”: “{excerpt}”",
+          "newsQuoted": "{name} replied to your comment “{replyTo}” on the news item “{title}”: “{excerpt}”",
+          "newsTitled": "{name} replied to your comment on the news item “{title}”: “{excerpt}”",
+          "setting": "Someone replies to a comment of mine"
+        }
+      },
+      "Tip": {
+        "upvoteMilestone": {
+          "text": "Your tip reached {count} upvotes.",
+          "first": "Your tip got its first upvote.",
+          "setting": "A tip of mine reaches an upvote milestone"
+        },
+        "favouriteMilestone": {
+          "text": "Your tip was saved as a favourite {count} times.",
+          "first": "Your tip was saved as a favourite for the first time.",
+          "setting": "A tip of mine reaches a favourites milestone"
+        }
+      },
+      "Featured": {
+        "featured": {
+          "text": "You were featured on the home page.",
+          "cosplayer": "A photo of you was featured on the home page.",
+          "photographer": "Your photo was featured on the home page.",
+          "both": "Your photo of yourself was featured on the home page.",
+          "setting": "I am featured on the home page"
+        }
+      },
+      "Store": {
+        "upvoteMilestone": {
+          "text": "Your store reached {count} upvotes.",
+          "first": "Your store got its first upvote.",
+          "setting": "A store of mine reaches an upvote milestone"
+        },
+        "favouriteMilestone": {
+          "text": "Your store was saved as a favourite {count} times.",
+          "first": "Your store was saved as a favourite for the first time.",
+          "setting": "A store of mine reaches a favourites milestone"
+        },
+        "suggestionDecided": {
+          "text": "A moderator reviewed your suggested branch.",
+          "approved": "Your suggested branch was approved and is now on the store page.",
+          "rejected": "Your suggested branch was not accepted: {reason}."
+        },
+        "reportHandled": {
+          "text": "A moderator handled your report.",
+          "dismissed": "A moderator looked at your report and left the branch as it is.",
+          "removed": "Thanks for your report: the branch was removed."
+        },
+        "suggestionFiled": {
+          "text": "A new branch suggestion is waiting for review.",
+          "setting": "A branch suggestion is waiting for review"
+        },
+        "reportFiled": {
+          "text": "A branch was reported: {reason}.",
+          "setting": "A branch is reported"
+        }
+      }
+    },
+    "sounds": {
+      "ding": "Ding"
+    },
+    "settings": {
+      "sound": "Sound",
+      "soundHint": "A short ding when a notification arrives while the site is open.",
+      "soundLabel": "Play a sound",
+      "soundChoice": "Notification sound",
+      "soundPlay": "Play this sound",
+      "staff": "Moderation alerts",
+      "staffHint": "Work that is waiting for you as a moderator.",
+      "engagement": "Activity",
+      "engagementHint": "Replies, votes and other activity on your contributions.",
+      "alwaysOn": "Decisions about your own contributions are always sent."
+    }
   }
 }

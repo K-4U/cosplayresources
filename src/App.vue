@@ -9,6 +9,7 @@ import ActionConfirmDialog from './components/actions/ActionConfirmDialog.vue'
 import ActionsDialog from './components/actions/ActionsDialog.vue'
 import ActionsHintButton from './components/actions/ActionsHintButton.vue'
 import UserMenu from './modules/users/components/UserMenu.vue'
+import NotificationBell from './modules/notifications/components/NotificationBell.vue'
 import MaintenancePage from './components/feedback/MaintenancePage.vue'
 import AppToastQueue from './components/toast/AppToastQueue.vue'
 import FirstLoginPreferencesBanner from './components/layout/FirstLoginPreferencesBanner.vue'
@@ -16,6 +17,7 @@ import AppFooter from './components/layout/AppFooter.vue'
 import PrivacySettingsDialog from './components/privacy/PrivacySettingsDialog.vue'
 import {seedCategories} from './utils/seed'
 import {useModuleSettingsStore} from './stores/moduleSettings'
+import {useNotificationStore} from './stores/notifications'
 import {useUserPreferences} from './modules/users/composables/useUserPreferences'
 import {normalizeLanguage} from './modules/users/settings'
 import i18n from './plugins/i18n'
@@ -32,6 +34,7 @@ const {user, canAccessAdmin, signupResume, loading, checkStatus} = useAuth()
 const theme = useTheme()
 const {mobile, width} = useDisplay()
 const moduleSettings = useModuleSettingsStore()
+const notifications = useNotificationStore()
 const {isDark, setupThemeListener, toggleTheme, settings: userPreferences} = useUserPreferences()
 const routerLoading = useRouterLoadingStore()
 const router = useRouter()
@@ -128,9 +131,11 @@ watch(() => user.value?.userId, (userId) => {
   if (!authInitialized) return
   if (userId) {
     void moduleSettings.hydrateFromCloud(userId)
+    void notifications.start(userId)
     return
   }
   moduleSettings.clearCloudUser()
+  notifications.stop()
 })
 
 watch(signupResume, (step) => {
@@ -146,6 +151,7 @@ onMounted(async () => {
   authInitialized = true
   if (user.value) {
     void moduleSettings.hydrateFromCloud(user.value.userId)
+    void notifications.start(user.value.userId)
   }
   seedCategories()
 })
@@ -204,12 +210,6 @@ onMounted(async () => {
                     rounded="pill"
                 ></v-list-item>
               </template>
-            </v-list>
-          </nav>
-        </v-navigation-drawer>
-
-        <!-- App bar: top navigation on desktop, hamburger + logo on mobile -->
-        <v-app-bar
               <v-divider class="my-3"></v-divider>
               <v-list-item
                   :aria-current="route.path === '/search' ? 'page' : undefined"
@@ -220,6 +220,12 @@ onMounted(async () => {
                   rounded="pill"
                   to="/search"
               ></v-list-item>
+            </v-list>
+          </nav>
+        </v-navigation-drawer>
+
+        <!-- App bar: top navigation on desktop, hamburger + logo on mobile -->
+        <v-app-bar
             v-if="showAppChrome"
             :height="64"
             class="bg-surface border-b-2 border-dashed border-line-strong shadow-none"
@@ -291,7 +297,8 @@ onMounted(async () => {
 
               <ThemeToggle :dark="isDark" class="mr-3" @toggle="toggleTheme()"/>
 
-              <!-- Logged-in user menu -->
+              <!-- Signed in: the notification bell, then the user menu. -->
+              <NotificationBell v-if="user"/>
               <UserMenu v-if="user"/>
 
               <!-- Sign in button for guests -->

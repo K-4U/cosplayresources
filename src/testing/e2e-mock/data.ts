@@ -2,6 +2,9 @@ import {__mockInternals, fetchAuthSession} from './auth'
 import {getMockState, nextMockId} from './state'
 import {runMockSearch} from './search'
 import {addressRecord, geocodeMock, normalisePostcode} from './locations'
+import {featuredRequests, milestoneRequest} from '../../modules/notifications/engagement'
+import {COMMENT_PARENTS, commentNotificationRequests, type CommentParentField} from '../../modules/comments/notificationRequests'
+import {mockMarkHandled, mockNotify, type MockNotifier} from './notifications'
 
 type GraphQLError = {message: string}
 
@@ -113,7 +116,7 @@ const notifyModelObservers = (modelName: string) => {
   }
 }
 
-type RecordEvent = 'create' | 'update'
+type RecordEvent = 'create' | 'update' | 'delete'
 type RecordObserver = {filter?: RecordValue; callback: (record: RecordValue) => void}
 const recordObserversByModel = new Map<string, Record<RecordEvent, Set<RecordObserver>>>()
 
@@ -127,7 +130,7 @@ const notifyRecordObservers = (modelName: string, event: RecordEvent, record: Re
 const subscribeToRecords = (modelName: string, event: RecordEvent, options: {filter?: RecordValue} = {}) => ({
   subscribe(observer: {next?: (record: RecordValue) => void; error?: (error: unknown) => void}) {
     if (!recordObserversByModel.has(modelName)) {
-      recordObserversByModel.set(modelName, {create: new Set(), update: new Set()})
+      recordObserversByModel.set(modelName, {create: new Set(), update: new Set(), delete: new Set()})
     }
     const entry: RecordObserver = {filter: options.filter, callback: observer.next ?? (() => {})}
     recordObserversByModel.get(modelName)![event].add(entry)
@@ -188,6 +191,8 @@ const createModelApi = (modelName: string) => {
       source.push(record)
       notifyModelObservers(modelName)
       notifyRecordObservers(modelName, 'create', record)
+      if (modelName === 'Comment') notifyNewComment(record)
+      else notifyEngagement(modelName, record, undefined)
       return {data: clone(record)}
     },
     async update(input: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
@@ -197,6 +202,7 @@ const createModelApi = (modelName: string) => {
         return {data: null, errors: [{message: `${modelName} not found`}]}
       }
 
+      const before = source[idx]!
       source[idx] = {
         ...source[idx],
         ...clone(input),
@@ -204,6 +210,7 @@ const createModelApi = (modelName: string) => {
       }
       notifyModelObservers(modelName)
       notifyRecordObservers(modelName, 'update', source[idx]!)
+      notifyEngagement(modelName, source[idx]!, before)
       return {data: clone(source[idx])}
     },
     onCreate(options: {filter?: RecordValue} = {}) {
@@ -211,6 +218,9 @@ const createModelApi = (modelName: string) => {
     },
     onUpdate(options: {filter?: RecordValue} = {}) {
       return subscribeToRecords(modelName, 'update', options)
+    },
+    onDelete(options: {filter?: RecordValue} = {}) {
+      return subscribeToRecords(modelName, 'delete', options)
     },
     async delete(identifier: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
       const source = getModelRecords(modelName)
@@ -221,6 +231,7 @@ const createModelApi = (modelName: string) => {
 
       const [removed] = source.splice(idx, 1)
       notifyModelObservers(modelName)
+      notifyRecordObservers(modelName, 'delete', removed!)
       return {data: clone(removed)}
     },
     observeQuery(options: {filter?: RecordValue} = {}) {
@@ -331,6 +342,88 @@ const auditLocation = (user: {userId: string; username: string}, storeId: string
     ...(reason ? {reason} : {}), createdAt: stamp, updatedAt: stamp,
   })
 }
+
+// --- notifications (the `notifications` Lambda behind `notify()`) --------------------------------------------------------
+// Same rules in memory and at once; the rows go through the model API so the browser's subscriptions fire.
+const notifier: MockNotifier = {
+  create(row) {
+    const record = {...row, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()}
+    getModelRecords('Notification').push(record)
+    notifyModelObservers('Notification')
+    notifyRecordObservers('Notification', 'create', record)
+    return record
+  },
+  update(id, fields) {
+    const record = getModelRecords('Notification').find((row) => row.id === id)
+    if (!record) return
+    Object.assign(record, fields, {updatedAt: new Date().toISOString()})
+    notifyModelObservers('Notification')
+    notifyRecordObservers('Notification', 'update', record)
+  },
+  rows: () => getModelRecords('Notification'),
+  settingsOf(userId) {
+    const row = getModelRecords('ModuleSettings').find((record) => record.userId === userId && record.moduleKey === 'Notification')
+    if (!row?.values) return undefined
+    return typeof row.values === 'string' ? JSON.parse(row.values) : row.values
+  },
+}
+const notifyStore = (request: Parameters<typeof mockNotify>[1]) => mockNotify(notifier, request)
+/** The comment-notifier Lambda: the Comment table stream, then the same rule (`commentNotificationRequests`). */
+function notifyNewComment(comment: RecordValue) {
+  const parentField = (Object.keys(COMMENT_PARENTS) as CommentParentField[]).find((field) => typeof comment[field] === 'string' && comment[field])
+  if (!parentField || typeof comment.owner !== 'string' || comment.deleted === true) return
+  const parentId = String(comment[parentField])
+  const parentModel = {storeId: 'Store', tipId: 'Tip', newsItemId: 'NewsItem'}[parentField]
+  const ownerOf = (model: string, id: string) => {
+    const owner = getModelRecords(model).find((record) => record.id === id)?.owner
+    return typeof owner === 'string' && owner ? owner : undefined
+  }
+  const repliedTo = typeof comment.parentCommentId === 'string' && comment.parentCommentId ? comment.parentCommentId : undefined
+  for (const request of commentNotificationRequests({
+    id: String(comment.id),
+    author: comment.owner,
+    parentField,
+    parentId,
+    contentOwner: ownerOf(parentModel, parentId),
+    repliedToOwner: repliedTo ? ownerOf('Comment', repliedTo) : undefined,
+    repliedToId: repliedTo,
+  })) notifyStore(request)
+}
+
+/**
+ * The engagement-notifier Lambda (Vote, TipFavourite, StoreFavourite and FeaturedCosplay streams), same rules
+ * (`engagement.ts`): upvote and favourite milestones for the owner, "featured" for the credited members.
+ */
+function notifyEngagement(model: string, record: RecordValue, before: RecordValue | undefined) {
+  const ownerOf = (parentModel: string, id: unknown) => {
+    const owner = getModelRecords(parentModel).find((row) => row.id === id)?.owner
+    return typeof owner === 'string' && owner ? owner : undefined
+  }
+  const actor = typeof record.owner === 'string' ? record.owner : undefined
+  const send = (signal: 'upvote' | 'favourite', parent: 'tip' | 'store', parentId: unknown, count: number) => {
+    const request = milestoneRequest({signal, parent, parentId: String(parentId), owner: ownerOf(parent === 'tip' ? 'Tip' : 'Store', parentId), count, actor})
+    if (request) notifyStore(request)
+  }
+  if (model === 'Vote') {
+    if (record.value !== 1 || before?.value === 1) return
+    for (const [field, parent] of [['tipId', 'tip'], ['storeId', 'store']] as const) {
+      if (typeof record[field] !== 'string' || !record[field]) continue
+      send('upvote', parent, record[field], getModelRecords('Vote').filter((vote) => vote[field] === record[field] && vote.value === 1).length)
+    }
+  } else if (model === 'TipFavourite' && before === undefined) {
+    send('favourite', 'tip', record.tipId, getModelRecords('TipFavourite').filter((row) => row.tipId === record.tipId).length)
+  } else if (model === 'StoreFavourite' && before === undefined) {
+    send('favourite', 'store', record.storeId, getModelRecords('StoreFavourite').filter((row) => row.storeId === record.storeId).length)
+  } else if (model === 'FeaturedCosplay' && record.active === true && before?.active !== true) {
+    const credit = (value: unknown) => {
+      const userId = (value as {userId?: unknown} | null | undefined)?.userId
+      return typeof userId === 'string' && userId ? userId : undefined
+    }
+    for (const request of featuredRequests({entryId: String(record.id), cosplayerId: credit(record.cosplayer), photographerId: credit(record.photographer)})) notifyStore(request)
+  }
+}
+const handledBy = (module: string, target: {kind: string; id: string}, user: {userId: string; username: string}) =>
+  mockMarkHandled(notifier, {module, target, by: {name: user.username}})
 
 const defaultQueries = {
   // The address behind a postcode + house number: the preview in the shop form (the Lambda reads PDOK, writes nothing).
@@ -544,6 +637,7 @@ const defaultMutations = {
     const id = nextMockId('suggestion')
     getModelRecords('LocationSuggestion').push({id, ...fields, status: 'pending', owner: current.userId, createdAt: stamp, updatedAt: stamp})
     notifyModelObservers('LocationSuggestion')
+    notifyStore({module: 'Store', type: 'suggestionFiled', actor: current.userId, target: {kind: 'locationSuggestion', id}, params: {}})
     return {data: {kind: 'pending', id}}
   },
   async reviewLocation(input: {id: string; decision: string; reason?: string | null; note?: string | null}): Promise<GraphQLResult<boolean>> {
@@ -564,12 +658,16 @@ const defaultMutations = {
       removeRecords('LocationSuggestion', (record) => record.id === suggestion.id)
       notifyModelObservers('Location')
       auditLocation(current, suggestion.storeId, 'create', suggestion)
+      notifyStore({module: 'Store', type: 'suggestionDecided', to: suggestion.owner, actor: current.userId, target: {kind: 'store', id: suggestion.storeId}, params: {decision: 'approved'}})
+      handledBy('Store', {kind: 'locationSuggestion', id: suggestion.id}, current)
       return {data: true}
     }
     if (input.decision !== 'reject' || !REJECT_REASONS.includes(String(input.reason))) return refuse('A reject needs a reason')
     Object.assign(suggestion, {status: 'rejected', rejectReason: input.reason, rejectNote: input.note?.trim().slice(0, 200) || undefined, reviewedBy: current.userId, updatedAt: stamp})
     notifyModelObservers('LocationSuggestion')
     auditLocation(current, suggestion.storeId, 'delete', suggestion, String(input.reason))
+    notifyStore({module: 'Store', type: 'suggestionDecided', to: suggestion.owner, actor: current.userId, target: {kind: 'store', id: suggestion.storeId}, params: {decision: 'rejected', reason: String(input.reason)}})
+    handledBy('Store', {kind: 'locationSuggestion', id: suggestion.id}, current)
     return {data: true}
   },
   async removeLocation(input: {id: string; reason?: string | null}): Promise<GraphQLResult<boolean>> {
@@ -583,7 +681,12 @@ const defaultMutations = {
     const stamp = new Date().toISOString()
     location.deletedAt = stamp
     location.updatedAt = stamp
-    for (const flag of getModelRecords('LocationFlag')) if (flag.locationId === location.id && flag.status === 'open') Object.assign(flag, {status: 'resolved', resolvedBy: current.userId})
+    for (const flag of getModelRecords('LocationFlag')) {
+      if (flag.locationId !== location.id || flag.status !== 'open') continue
+      Object.assign(flag, {status: 'resolved', resolvedBy: current.userId})
+      notifyStore({module: 'Store', type: 'reportHandled', to: flag.owner, actor: current.userId, target: {kind: 'store', id: flag.storeId}, params: {outcome: 'removed'}})
+      handledBy('Store', {kind: 'locationFlag', id: flag.id}, current)
+    }
     notifyModelObservers('Location')
     notifyModelObservers('LocationFlag')
     auditLocation(current, location.storeId, 'delete', location, input.reason ?? null)
@@ -614,6 +717,7 @@ const defaultMutations = {
       status: 'open', owner: current.userId, createdAt: stamp, updatedAt: stamp,
     })
     notifyModelObservers('LocationFlag')
+    notifyStore({module: 'Store', type: 'reportFiled', actor: current.userId, target: {kind: 'locationFlag', id}, params: {reason: input.reason}})
     return {data: {kind: 'flagged', id}}
   },
   async resolveFlag(input: {id: string; outcome: string}): Promise<GraphQLResult<boolean>> {
@@ -622,9 +726,19 @@ const defaultMutations = {
     if (!current || !isStaff(current)) return refuse('Unauthorized')
     const flag = getModelRecords('LocationFlag').find((record) => record.id === input.id)
     if (!flag) return {data: false}
+    if (flag.status === 'resolved') return {data: true}
+    // 'removed': removeLocation resolves every open flag of the location, this one included, and tells the reporters.
+    if (input.outcome === 'removed') {
+      const removal = await defaultMutations.removeLocation({id: flag.locationId, reason: flag.reason})
+      // The location may be gone already: the flag is resolved either way, as in the Lambda.
+      if (flag.status === 'open') Object.assign(flag, {status: 'resolved', resolvedBy: current.userId, updatedAt: new Date().toISOString()})
+      notifyModelObservers('LocationFlag')
+      return removal
+    }
     Object.assign(flag, {status: 'resolved', resolvedBy: current.userId, updatedAt: new Date().toISOString()})
     notifyModelObservers('LocationFlag')
-    if (input.outcome === 'removed') return defaultMutations.removeLocation({id: flag.locationId, reason: flag.reason})
+    notifyStore({module: 'Store', type: 'reportHandled', to: flag.owner, actor: current.userId, target: {kind: 'store', id: flag.storeId}, params: {outcome: 'dismissed'}})
+    handledBy('Store', {kind: 'locationFlag', id: flag.id}, current)
     return {data: true}
   },
   async removeStoreLocations(input: {storeId: string}): Promise<GraphQLResult<boolean>> {
