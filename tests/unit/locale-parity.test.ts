@@ -3,8 +3,8 @@ import en from '../../src/locales/en.json'
 import nl from '../../src/locales/nl.json'
 
 /**
- * vue-i18n falls back to English for a key that is missing in Dutch, so a gap never fails: Dutch users just see
- * English text (this is how the comment delete dialog ended up in English). These tests make a gap fail instead.
+ * vue-i18n falls back to the other language for a key that is missing in one, so a gap never fails: people just see text
+ * in the wrong language (this is how the comment delete dialog once showed in English). These tests make a gap fail instead.
  */
 function flatten(node: unknown, prefix = ''): Record<string, string> {
   if (typeof node !== 'object' || node === null) return {[prefix]: String(node)}

@@ -9,7 +9,7 @@ import {DEFAULT_APP_LANGUAGE} from '../modules/users/settings'
 export default createI18n({
   legacy: false,
     locale: DEFAULT_APP_LANGUAGE as string, // widened: the language switches at runtime (see App.vue)
-    fallbackLocale: 'en',
+    fallbackLocale: DEFAULT_APP_LANGUAGE as string,
   messages: {
       // Vuetify reads its own labels ("Clear", "Close", ...) from `$vuetify` through its vue-i18n adapter.
       en: {...en, legal: legalEn, $vuetify: vuetifyEn},
