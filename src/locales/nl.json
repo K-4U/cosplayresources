@@ -1809,5 +1809,31 @@
       "engagementHint": "Reacties, stemmen en andere activiteit op je bijdragen.",
       "alwaysOn": "Beslissingen over je eigen bijdragen worden altijd verstuurd."
     }
+  },
+  "pageTitles": {
+    "completeProfile": "Maak je profiel af",
+    "forgotPassword": "Wachtwoord herstellen",
+    "login": "Inloggen",
+    "logout": "Uitloggen",
+    "signup": "Registreren",
+    "notFound": "Pagina niet gevonden",
+    "forbidden": "Geen toegang",
+    "adminFeatured": "Uitgelichte foto’s",
+    "adminFeaturedEdit": "Uitgelichte foto bewerken",
+    "adminFeaturedAdd": "Uitgelichte foto toevoegen",
+    "adminNewsEdit": "Nieuws bewerken",
+    "adminNewsAdd": "Nieuws schrijven",
+    "adminStoreLocations": "Winkeladressen",
+    "adminMaterials": "Materiaaltoewijzingen",
+    "preferencesPassword": "Wachtwoord",
+    "profile": "Profiel",
+    "profileEdit": "Profiel bewerken",
+    "store": "Winkel",
+    "storeEdit": "Winkel bewerken",
+    "storeAdd": "Winkel toevoegen",
+    "tip": "Tip",
+    "tipEdit": "Tip bewerken",
+    "tipAdd": "Tip toevoegen",
+    "newsItem": "Nieuws"
   }
 }

@@ -17,6 +17,7 @@ import ProfileBioCard from '@/modules/users/components/ProfileBioCard.vue'
 import {captureHandledError} from '@/plugins/sentry'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {usePageActions} from '@/composables/usePageActions'
+import {usePageTitle} from '@/composables/usePageTitle'
 
 const {t} = useI18n()
 const route = useRoute()
@@ -27,6 +28,7 @@ const {can} = useAbility<AppAbility>()
 const {getRole} = useGroupCache()
 
 const profile = ref<Schema['Profile']['type'] | null>(null)
+usePageTitle(() => profile.value?.nickname || profile.value?.username)
 const profileLoading = ref(true)
 const profileNotFound = ref(false)
 const loadError = ref('')

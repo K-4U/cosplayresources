@@ -252,6 +252,14 @@ count in front of the tab title (`(3) Title`, `(99+)` above 99) and draws a red 
 circle in the top right corner and swaps the `<link rel="icon">` href). At 0 both are back to normal. It re-applies the count when a
 page changes `document.title`. A new favicon must be an SVG with a `viewBox`, otherwise the dot is skipped.
 
+## Tab titles
+
+`Page · Cosplay Resources`, kept by `useDocumentTitle()` (once, in `App.vue`; follows the route and the language). Every route has an
+entry in `PAGE_TITLE_KEYS` (`src/router/pageTitles.ts`, route name -> i18n key; typed over all routes, so a **new page does not
+compile until it has a title**; `null` = the site name alone, the home page). A page that shows one item calls
+`usePageTitle(() => item.value?.name)` (tips, stores, news, profiles) so the tab names the item; until it loads the generic title shows.
+New strings go under `pageTitles.*` unless an existing key fits.
+
 ## Footer, privacy settings and embeds
 
 Design and decisions: `brainstorms/2026-12-04-footer-and-cookie-notice.md`. No cookie banner: nothing needs consent

@@ -26,6 +26,7 @@ import CommentSection from '@/modules/comments/components/CommentSection.vue'
 import ContributorCard from '@/modules/users/components/ContributorCard.vue'
 import {useToastStore} from '@/stores/toast'
 import {usePageActions} from '@/composables/usePageActions'
+import {usePageTitle} from '@/composables/usePageTitle'
 import {useActionConfirm} from '@/composables/useActionConfirm'
 
 const {t} = useI18n()
@@ -40,6 +41,7 @@ const {goBack, fromSearch, backLabelKey} = useBackNavigation('/news', 'news.back
 const newsId = (route.params as { id: string }).id
 
 const newsItem = ref<Schema['NewsItem']['type'] | null>(null)
+usePageTitle(() => newsItem.value?.title)
 const newsOwnerId = computed(() => newsItem.value?.owner ?? null)
 const {profile: authorProfile} = useProfileCache(newsOwnerId)
 const loading = ref(true)

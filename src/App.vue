@@ -19,6 +19,7 @@ import {seedCategories} from './utils/seed'
 import {useModuleSettingsStore} from './stores/moduleSettings'
 import {useNotificationStore} from './stores/notifications'
 import {useUnreadIndicator} from './modules/notifications/composables/useUnreadIndicator'
+import {useDocumentTitle} from './composables/useDocumentTitle'
 import {useUserPreferences} from './modules/users/composables/useUserPreferences'
 import {normalizeLanguage} from './modules/users/settings'
 import i18n from './plugins/i18n'
@@ -38,6 +39,8 @@ const moduleSettings = useModuleSettingsStore()
 const notifications = useNotificationStore()
 // The unread count in the tab title and a red dot on the favicon (nothing at 0).
 useUnreadIndicator(() => notifications.unread)
+// The tab title follows the page and the language (the count above is put back in front whenever it changes).
+useDocumentTitle()
 const {isDark, setupThemeListener, toggleTheme, settings: userPreferences} = useUserPreferences()
 const routerLoading = useRouterLoadingStore()
 const router = useRouter()

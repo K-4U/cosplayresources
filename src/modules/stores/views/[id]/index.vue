@@ -28,6 +28,7 @@ import WashiTape from '@/components/ui/WashiTape.vue'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
 import {useActionConfirm} from '@/composables/useActionConfirm'
 import {usePageActions} from '@/composables/usePageActions'
+import {usePageTitle} from '@/composables/usePageTitle'
 import StoreFavouriteButton from '@/modules/stores/components/StoreFavouriteButton.vue'
 import ContributorCard from '@/modules/users/components/ContributorCard.vue'
 import BottomSheetMenu from '@/components/ui/BottomSheetMenu.vue'
@@ -51,6 +52,7 @@ const {user, checkStatus} = useAuth()
 const storeId = (route.params as any).id as string
 
 const store = ref<Schema['Store']['type'] | null>(null)
+usePageTitle(() => store.value?.name)
 const storeOwnerId = computed(() => store.value?.owner ?? null)
 const {profile: storeOwnerProfile} = useProfileCache(storeOwnerId)
 const storeTags = ref<Schema['StoreTag']['type'][]>([])

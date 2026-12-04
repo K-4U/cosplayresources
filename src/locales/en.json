@@ -1809,5 +1809,31 @@
       "engagementHint": "Replies, votes and other activity on your contributions.",
       "alwaysOn": "Decisions about your own contributions are always sent."
     }
+  },
+  "pageTitles": {
+    "completeProfile": "Complete your profile",
+    "forgotPassword": "Reset password",
+    "login": "Sign in",
+    "logout": "Signing out",
+    "signup": "Sign up",
+    "notFound": "Page not found",
+    "forbidden": "No access",
+    "adminFeatured": "Featured photos",
+    "adminFeaturedEdit": "Edit featured photo",
+    "adminFeaturedAdd": "Add featured photo",
+    "adminNewsEdit": "Edit news",
+    "adminNewsAdd": "Write news",
+    "adminStoreLocations": "Shop addresses",
+    "adminMaterials": "Material mappings",
+    "preferencesPassword": "Password",
+    "profile": "Profile",
+    "profileEdit": "Edit profile",
+    "store": "Store",
+    "storeEdit": "Edit store",
+    "storeAdd": "Add store",
+    "tip": "Tip",
+    "tipEdit": "Edit tip",
+    "tipAdd": "Add tip",
+    "newsItem": "News"
   }
 }

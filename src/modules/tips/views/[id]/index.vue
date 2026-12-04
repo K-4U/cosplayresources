@@ -23,6 +23,7 @@ import WashiTape from '@/components/ui/WashiTape.vue'
 import {useBackNavigation} from '@/composables/useBackNavigation'
 import {useActionConfirm} from '@/composables/useActionConfirm'
 import {usePageActions} from '@/composables/usePageActions'
+import {usePageTitle} from '@/composables/usePageTitle'
 import {useData} from '@/composables/useData'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {useAuth} from '@/modules/users/composables/useAuth'
@@ -76,6 +77,7 @@ const {user, checkStatus} = useAuth()
 const tipId = (route.params as { id: string }).id
 
 const tip = ref<Tip | null>(null)
+usePageTitle(() => tip.value?.title)
 const {profile: authorProfile} = useProfileCache(() => tip.value?.owner ?? null)
 const tipTags = ref<TipTag[]>([])
 const loading = ref(true)
