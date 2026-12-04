@@ -8,6 +8,7 @@ import {notifyPasswordChanged} from '../functions/notify-password-changed/resour
 import {setInitialPassword} from '../functions/set-initial-password/resource';
 import {setUserGroup} from '../functions/set-user-group/resource';
 import {featuredCleanupFn} from '../functions/featured-cleanup/fn';
+import {searchFn} from '../functions/search/fn';
 import {softDeleteCommentFn} from '../functions/soft-delete-comment/fn';
 import {storeScreenshotFn} from '../functions/store-screenshot/fn';
 
@@ -122,6 +123,8 @@ const schema = a.schema({
     skillLevel: a.integer(),
     timeRequired: a.string(),
     budgetImpact: a.string(),
+    // Minutes to read the content, worked out by the frontend when the tip is published (the `reading-time` package).
+    readingMinutes: a.integer(),
     requiredMaterials: a.string().array(),
     safetyWarnings: a.string().array(),
     published: a.boolean(),
@@ -313,6 +316,50 @@ const schema = a.schema({
       }))
       .handler(a.handler.function(fetchUrlMetadataFn))
       .authorization(allow => [allow.authenticated()]),
+
+  // Site-wide search (tips, stores, profiles, news). Python + tantivy Lambda, see brainstorms/2026-12-03-global-search.md.
+  // Expected refusals (too short / too long / rate limited) come back in `error` (+ `retryAfter`), not as a GraphQL error.
+  SearchHit: a.customType({
+    type: a.string().required(),
+    id: a.string().required(),
+    title: a.string().required(),
+    subtitle: a.string(),
+    excerpt: a.string(),
+    imageKey: a.string(),
+    status: a.string().required(),
+    score: a.float().required(),
+    // A tip's author (nickname, else username), for the "By ..." line.
+    author: a.string(),
+    // Raw facts of the row, labelled by the frontend like the list cards. Store: priceRange, shippingTime, shipFrom.
+    // Tip: skillLevel, timeRequired, budgetImpact, readingMinutes. Empty when the row has no value.
+    priceRange: a.string(),
+    shippingTime: a.string(),
+    shipFrom: a.string().array(),
+    skillLevel: a.integer(),
+    timeRequired: a.string(),
+    budgetImpact: a.string(),
+    readingMinutes: a.integer(),
+  }),
+
+  SearchGroup: a.customType({
+    type: a.string().required(),
+    total: a.integer().required(),
+    capped: a.boolean().required(),
+    hits: a.ref('SearchHit').required().array().required(),
+  }),
+
+  SearchResult: a.customType({
+    query: a.string().required(),
+    groups: a.ref('SearchGroup').required().array().required(),
+    error: a.string(),
+    retryAfter: a.integer(),
+  }),
+
+  search: a.query()
+      .arguments({query: a.string().required()})
+      .returns(a.ref('SearchResult'))
+      .handler(a.handler.function(searchFn))
+      .authorization(allow => [allow.publicApiKey(), allow.authenticated()]),
 
   setUserGroup: a.mutation()
       .arguments({userId: a.string().required(), groupName: a.string().required(), inGroup: a.boolean().required()})

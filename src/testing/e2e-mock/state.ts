@@ -50,6 +50,10 @@ export interface MockRuntimeState {
     forceUrlMetadataFailure: boolean
     // Makes `AuditLog.list` return a GraphQL error (the audit log page must say it could not load, not "no entries").
     forceAuditLogLoadFailure: boolean
+    // Makes the `search` query mock answer RATE_LIMITED (the search page's "too many searches" state).
+    forceSearchRateLimit: boolean
+    // Makes the `search` query mock return a GraphQL error (the search page's "did not work" state and the gateway's toast).
+    forceSearchFailure: boolean
     // Set to make the `findLinkCandidate` query mock report an existing account the signed-in
     // federated user must verify against -- see useAccountLinking.ts / LinkAccountPrompt.vue.
     linkCandidate: {maskedUsername: string; hasPassword: boolean; linkedProviders: string[]} | null
@@ -230,6 +234,9 @@ const createInitialState = (): MockRuntimeState => {
             url: 'https://example.com/foam-depot',
             description: 'Foam and thermoplastics',
             tagIds: ['st-fabric'],
+            priceRange: 'budget',
+            shippingTime: 'several_days',
+            shipFrom: ['eu'],
             owner: adminUserId,
             published: true,
             createdAt: now(),
@@ -244,6 +251,10 @@ const createInitialState = (): MockRuntimeState => {
             published: true,
             tagIds: ['tt-paint'],
             requiredMaterials: ['EVA foam', 'Flexible primer'],
+            skillLevel: 2,
+            timeRequired: 'short',
+            budgetImpact: 'cheap',
+            readingMinutes: 1,
             owner: adminUserId,
             createdAt: now(),
             updatedAt: now(),
@@ -378,6 +389,8 @@ const createInitialState = (): MockRuntimeState => {
       forceFeaturedRemoveFailure: false,
       forceFeaturedLoadFailure: false,
       forceAuditLogLoadFailure: false,
+      forceSearchRateLimit: false,
+      forceSearchFailure: false,
       forceUrlMetadataFailure: false,
       linkCandidate: null,
     },

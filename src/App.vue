@@ -12,7 +12,7 @@ import UserMenu from './modules/users/components/UserMenu.vue'
 import MaintenancePage from './components/feedback/MaintenancePage.vue'
 import AppToastQueue from './components/toast/AppToastQueue.vue'
 import FirstLoginPreferencesBanner from './components/layout/FirstLoginPreferencesBanner.vue'
-import AppBarSearchPlaceholder from './components/layout/AppBarSearchPlaceholder.vue'
+import AppBarSearch from './components/layout/AppBarSearch.vue'
 import {seedCategories} from './utils/seed'
 import {useModuleSettingsStore} from './stores/moduleSettings'
 import {useUserPreferences} from './modules/users/composables/useUserPreferences'
@@ -48,8 +48,9 @@ const mobileNavToggleLabel = computed(() =>
     mobileDrawerOpen.value ? t('common.closeNavigationMenu') : t('common.openNavigationMenu')
 )
 
-// Placeholder search field (no behaviour yet): local development only, never in the mock/e2e build or a deployed site.
-const showSearchPlaceholder = import.meta.env.VITE_DEV_MODE === 'true' && import.meta.env.VITE_E2E_MOCK !== 'true'
+// The search field of the bar needs the room of the wide desktop layout (below 1545px the nav labels wrap): narrower, the bar
+// shows a magnifier button that opens the search page instead.
+const showSearchField = computed(() => !mobile.value && width.value >= 1545)
 
 // Paper-grain noise overlay on the shell (an ::after layer, multiply in light mode and overlay in dark mode).
 // overflow-x-clip, not -hidden: hidden makes this shell a scroll container, which stops `sticky` children (like the editor's action bar) from sticking.
@@ -272,7 +273,8 @@ onMounted(async () => {
 
             <v-spacer></v-spacer>
 
-            <AppBarSearchPlaceholder v-if="showSearchPlaceholder && !mobile" class="mr-4 max-[1544px]:hidden"/>
+            <!-- Not on the search page: it has its own, bigger field. -->
+            <AppBarSearch v-if="route.path !== '/search'" :field="showSearchField"/>
 
             <!-- Right cluster: theme toggle, then the user menu or the sign-in button. -->
             <div

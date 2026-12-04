@@ -234,6 +234,13 @@ declare module 'vue-router/auto-routes' {
       { username: ParamValue<false> },
       | never
     >,
+    '/search': RouteRecordInfo<
+      '/search',
+      '/search',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/stores/': RouteRecordInfo<
       '/stores/',
       '/stores',
@@ -530,6 +537,14 @@ declare module 'vue-router/auto-routes' {
     'src/modules/users/views/profile/[username]/edit.vue': {
       routes:
         | '/profile/[username]/edit'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/views/search.vue': {
+      routes:
+        | '/search'
       views:
         | never
       pathParamNames:

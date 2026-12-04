@@ -22,11 +22,15 @@ just e2e            # e2e while developing: only specs touching your changes (or
 just e2e-all        # full e2e suite: ONCE at the end of a change, in the background
 npx ampx sandbox   # Deploy backend sandbox (separate terminal) (Don't ever run this)
 just check-amplify # Type-check amplify/ backend only
+just test-search   # Search Lambda (Python + tantivy) pytest; CI runs it only when amplify/functions/search/ changes
 just check         # Type-check frontend + backend
 ```
 
 ## Rules
 
+- **Production does not exist yet** — the site is not live and ALL data (sandbox, dev) is volatile. No backfills, data
+  migrations, legacy/"existing rows" handling or compatibility clauses, and no todo for them. The user says when they go
+  live and when to start thinking about prod data; until then nothing needs preserving.
 - **NEVER commit** — user commits manually. No exceptions. No `git add`, no `git commit`, no `git push`. Ever.
 - **Always use `git mv`** when moving or renaming files — never delete + recreate
 - **E2E speed** — run `just e2e` (targeted) while developing, `just e2e-all` once at the end in the background; never

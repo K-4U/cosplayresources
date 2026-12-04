@@ -10,6 +10,7 @@ import type {Page} from '@playwright/test'
  *   - icons         api.iconify.design is answered from the installed @iconify-json/mdi set (other sets: empty)
  *   - fonts         Fraunces and Work Sans are self-hosted (src/styles/fonts.css), so they load from the build itself
  *   - CDN assets    markdown-editor scripts (unpkg) are answered empty; profile pictures come from /public
+ *   - favicons      store favicons (the seeded `https://favicons.test/...`) are answered with one local picture
  * Nothing here touches the real network.
  */
 
@@ -20,6 +21,8 @@ let mdi: IconSet | undefined
 const mdiSet = (): IconSet => (mdi ??= JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../node_modules/@iconify-json/mdi/icons.json'), 'utf8')))
 
 const AVATAR_SVG = () => readFileSync(resolve(import.meta.dirname, '../../../public/avatars/they-them.svg'))
+
+const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#A8553A"/><circle cx="16" cy="16" r="7" fill="#F5EFE6"/></svg>'
 
 function iconifyResponse(prefix: string, names: string[]) {
   if (prefix !== 'mdi') return {prefix, icons: {}, not_found: names} // other sets are not installed: icons stay blank, deterministically
@@ -49,6 +52,7 @@ export async function makeRenderingDeterministic(page: Page) {
   await page.route('https://unpkg.com/**', (route) =>
     route.fulfill({status: 200, contentType: route.request().url().endsWith('.css') ? 'text/css' : 'application/javascript', body: ''}),
   )
+  await page.route('https://favicons.test/**', (route) => route.fulfill({status: 200, contentType: 'image/svg+xml', body: FAVICON_SVG}))
   // Profile pictures live on the CDN host (real one locally, a stub host in CI): serve one local picture for all of them.
   await page.route('**/profile-pics/**', (route) => route.fulfill({status: 200, contentType: 'image/svg+xml', body: AVATAR_SVG()}))
 }

@@ -5,6 +5,7 @@ import {cleanList, trimOrNull} from '@/drafts/snapshot'
 import type {DraftDeps, LiveRecord} from '@/drafts/types'
 import {CDN_DOMAIN} from '@/utils/assetUrl'
 import {extractImageKeysFromContent} from '@/utils/tipImageUpload'
+import {readingMinutes} from '../utils/readingTime'
 import {createTipFieldSchemas, isEmptyOtherWarning} from '../utils/tipFormSchema'
 import {TIP_DRAFT_TYPE, type TipPayload} from './tipDraftType'
 
@@ -18,6 +19,7 @@ export interface TipLive extends LiveRecord {
     requiredMaterials?: (string | null)[] | null
     safetyWarnings?: (string | null)[] | null
     imageKeys?: (string | null)[] | null
+    readingMinutes?: number | null
 }
 
 const strings = (list: (string | null)[] | null | undefined) => (list ?? []).filter((v): v is string => v != null && v !== '')
@@ -59,6 +61,7 @@ export class TipDraft extends DraftEntity<TipPayload, TipLive> {
             requiredMaterials: cleanList(payload.requiredMaterials),
             safetyWarnings: cleanList(payload.safetyWarnings).filter(w => !isEmptyOtherWarning(w)),
             imageKeys: this.collectAssetKeys(payload),
+            readingMinutes: readingMinutes(payload.content),
         }
     }
 

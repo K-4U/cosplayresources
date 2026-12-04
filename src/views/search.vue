@@ -1,0 +1,174 @@
+<script lang="ts" setup>
+import {computed, ref, watch} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {useRoute, useRouter} from 'vue-router'
+import PageTitle from '@/components/layout/PageTitle.vue'
+import SearchGroupSection from '@/components/search/SearchGroupSection.vue'
+import SearchRefusal from '@/components/search/SearchRefusal.vue'
+import SearchTypeChips from '@/components/search/SearchTypeChips.vue'
+import {useSearch} from '@/composables/useSearch'
+import {useSearchFieldAction} from '@/composables/useSearchFieldAction'
+import {useAuth} from '@/modules/users/composables/useAuth'
+import {
+  groupsWithHits,
+  limitsFor,
+  SEARCH_TYPE_ICONS,
+  searchTextFromQuery,
+  searchTypeFromQuery,
+  type SearchRefusal as RefusalCode,
+  type SearchType,
+} from '@/utils/search'
+
+const {t} = useI18n()
+const route = useRoute()
+const router = useRouter()
+const {user} = useAuth()
+const {result, loading, failed, search} = useSearch()
+
+const field = ref<{focus?: () => void} | null>(null)
+useSearchFieldAction(field, 'search.focusField')
+
+// The URL is the state: `?q=` is what is searched, `?type=` the picked type (a chip). Every search is a navigation.
+const query = computed(() => searchTextFromQuery(route.query.q))
+const activeType = computed(() => searchTypeFromQuery(route.query.type))
+const text = ref(query.value)
+const limits = computed(() => limitsFor(!!user.value))
+
+watch(query, (value) => {
+  text.value = value
+  void search(value)
+}, {immediate: true})
+
+const clientRefusal = computed<RefusalCode | null>(() => {
+  if (!query.value) return null
+  return query.value.length < limits.value.minChars ? 'QUERY_TOO_SHORT' : null
+})
+const refusal = computed<RefusalCode | null>(() => clientRefusal.value ?? (result.value?.error as RefusalCode | null | undefined) ?? null)
+
+const hasQuery = computed(() => query.value.length > 0)
+const shownGroups = computed(() => (activeType.value ? groupsWithHits(result.value).filter((group) => group.type === activeType.value) : groupsWithHits(result.value)))
+const totalHits = computed(() => groupsWithHits(result.value).reduce((count, group) => count + group.hits.length, 0))
+const hasResults = computed(() => !refusal.value && totalHits.value > 0)
+const noHitsForType = computed(() => hasResults.value && !!activeType.value && shownGroups.value.length === 0)
+const noHitsAtAll = computed(() => !!result.value && !refusal.value && !loading.value && totalHits.value === 0)
+
+function submit() {
+  const value = text.value.trim()
+  if (!value) return
+  if (value === query.value) void search(value) // same words again: run it again (no route change)
+  else void router.push({path: '/search', query: {q: value}})
+}
+
+function pickType(type: SearchType | null) {
+  void router.push({path: '/search', query: type ? {q: query.value, type} : {q: query.value}})
+}
+
+// What the page shows right now: all hits, or only the picked type's. The screen-reader status and the visible line say the same.
+const shownCount = computed(() => shownGroups.value.reduce((count, group) => count + group.hits.length, 0))
+const shownCapped = computed(() => shownGroups.value.some((group) => group.capped))
+const summary = computed(() => {
+  if (!hasResults.value) return ''
+  return shownCapped.value
+    ? t('search.resultCountCapped', {query: query.value, count: shownCount.value})
+    : t('search.resultCount', {query: query.value}, shownCount.value)
+})
+// The field holds words that were not searched yet: the results below still belong to the previous words.
+const unsearched = computed(() => hasResults.value && text.value.trim() !== query.value && text.value.trim().length > 0)
+const BROWSE: {to: string; type: Exclude<SearchType, 'profile'>}[] = [
+  {to: '/stores', type: 'store'},
+  {to: '/tips', type: 'tip'},
+  {to: '/news', type: 'news'},
+]
+</script>
+
+<template>
+  <v-container>
+    <div class="mb-6 flex flex-col gap-4">
+      <PageTitle :title="t('search.title')"/>
+
+      <form class="flex items-stretch gap-3" role="search" @submit.prevent="submit">
+        <v-text-field
+            ref="field"
+            v-model="text"
+            :aria-label="t('search.fieldLabel')"
+            :maxlength="limits.maxChars"
+            :placeholder="t('search.placeholder')"
+            autocomplete="off"
+            autofocus
+            hide-details
+            prepend-inner-icon="mdi:magnify"
+            type="search"
+            variant="outlined"
+        />
+        <v-btn :loading="loading" class="h-auto!" color="primary" type="submit">{{ t('search.submit') }}</v-btn>
+      </form>
+      <p class="m-0 text-sm text-medium-emphasis">{{ t('search.hint', {count: limits.minChars}) }}</p>
+    </div>
+
+    <!-- Read out once per search, not while typing (it follows the URL, not the field). -->
+    <p class="sr-only" role="status">{{ summary }}</p>
+
+    <v-empty-state v-if="!hasQuery" :text="t('search.idleText')" :title="t('search.idleTitle')" icon="mdi:text-search"/>
+
+    <SearchRefusal
+        v-else-if="refusal"
+        :key="`${query}-${refusal}-${result?.retryAfter ?? 0}`"
+        :max-chars="limits.maxChars"
+        :min-chars="limits.minChars"
+        :refusal="refusal"
+        :retry-after="result?.retryAfter"
+        @retry="submit"
+    />
+
+    <div v-else-if="loading && !result" class="flex flex-col gap-3" aria-busy="true">
+      <v-skeleton-loader v-for="index in 4" :key="index" type="list-item-two-line"/>
+    </div>
+
+    <v-empty-state
+        v-else-if="failed"
+        :text="t('search.failedText')"
+        :title="t('search.failedTitle')"
+        icon="mdi:alert-circle-outline"
+    >
+      <template #actions>
+        <v-btn variant="outlined" @click="submit">{{ t('search.retry') }}</v-btn>
+      </template>
+    </v-empty-state>
+
+    <v-empty-state
+        v-else-if="noHitsAtAll"
+        :text="t('search.emptyText')"
+        :title="t('search.emptyTitle', {query})"
+        icon="mdi:text-search-variant"
+    >
+      <template #actions>
+        <v-btn v-for="item in BROWSE" :key="item.type" :prepend-icon="SEARCH_TYPE_ICONS[item.type]" :to="item.to">
+          {{ t('search.browse', {type: t(`search.types.${item.type}`)}) }}
+        </v-btn>
+      </template>
+    </v-empty-state>
+
+    <div v-else-if="result" :aria-busy="loading" class="flex flex-col gap-6">
+      <p aria-hidden="true" class="m-0 text-sm text-medium-emphasis">
+        {{ unsearched ? t('search.pending', {text: text.trim()}) : summary }}
+      </p>
+
+      <SearchTypeChips :active="activeType" :groups="result.groups" @select="pickType"/>
+
+      <v-empty-state v-if="noHitsForType" :title="t('search.emptyTypeTitle', {type: t(`search.types.${activeType}`)})" icon="mdi:text-search-variant">
+        <template #actions>
+          <v-btn variant="outlined" @click="pickType(null)">{{ t('search.showEverything') }}</v-btn>
+        </template>
+      </v-empty-state>
+
+      <SearchGroupSection
+          v-for="group in shownGroups"
+          :key="group.type"
+          :expanded="!!activeType"
+          :group="group"
+          :query="query"
+          @show-all="pickType(group.type as SearchType)"
+      />
+    </div>
+  </v-container>
+</template>

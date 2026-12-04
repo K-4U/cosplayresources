@@ -26,11 +26,15 @@ just e2e            # e2e while developing: only specs touching your changes (or
 just e2e-all        # full e2e suite: ONCE at the end of a change, in the background
 npx ampx sandbox   # Deploy backend sandbox (separate terminal) (Don't ever run this)
 just check-amplify # Type-check amplify/ backend only
+just test-search   # Search Lambda (Python + tantivy) pytest; CI runs it only when amplify/functions/search/ changes
 just check         # Type-check frontend + backend
 ```
 
 ## Rules
 
+- **Production does not exist yet** — the site is not live and ALL data (sandbox, dev) is volatile. No backfills, data
+  migrations, legacy/"existing rows" handling or compatibility clauses, and no todo for them. The user says when they go
+  live and when to start thinking about prod data; until then nothing needs preserving.
 - **NEVER commit** — user commits manually. No `git add`, no `git commit`, no `git push`. Ever. Only exception: the
   `rest-sync` agent commits (never pushes) on the Quarkus/CDK rewrite branch, inside its worktree.
 - **Keep the rewrite branch in sync** — `main` still runs on Amplify; a Quarkus + Java CDK rewrite lives on a separate

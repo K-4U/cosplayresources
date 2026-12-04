@@ -61,6 +61,7 @@ type Audience = 'public' | 'signed-in' | 'moderator+' | 'admin'
 const OPERATIONS: Record<string, Audience> = {
   checkAvailability: 'public', // sign-up asks "is this username free?" before an account exists
   listGroupMembers: 'public', // REVIEW: anyone can list the members of a Cognito group
+  search: 'public', // site-wide search; guests get stricter limits inside the Lambda
   fetchUrlMetadata: 'signed-in',
   logAuditEvent: 'signed-in',
   findLinkCandidate: 'signed-in',

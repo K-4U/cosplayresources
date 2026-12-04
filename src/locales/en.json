@@ -279,6 +279,7 @@
     "timeLong": "Requires a weekend or longer",
     "fieldBudgetImpact": "Budget Impact",
     "budgetSavesMoney": "Will save you money",
+    "readingTime": "{count} min read",
     "budgetCheap": "Cheap",
     "budgetAverage": "Average",
     "budgetInvestment": "Investment",
@@ -642,7 +643,7 @@
         "created": "Featured photo added",
         "saved": "Featured photo saved",
         "saveFailed": "Could not save the featured photo",
-      "uploading": "Uploading the picture",
+        "uploading": "Uploading the picture",
         "deleted": "Featured photo deleted",
         "deleteFailed": "Could not delete the featured photo",
         "reordered": "Order updated",
@@ -1439,12 +1440,60 @@
       "drafts": "concepts unpublished work in progress",
       "theme": "theme light dark appearance",
       "password": "password change security login",
-      "signOut": "log out logout leave"
+      "signOut": "log out logout leave",
+      "search": "find look up lookup"
     },
     "shortcuts": {
       "title": "Keyboard shortcuts",
       "back": "Back to actions",
       "note": "Single keys do not work while you are typing in a field."
     }
+  },
+  "search": {
+    "title": "Search",
+    "fieldLabel": "Search the site",
+    "placeholder": "Search...",
+    "open": "Search",
+    "submit": "Search",
+    "action": "Search the site",
+    "hint": "Type at least {count} characters, then press Enter.",
+    "everywhere": "Search everywhere for “{query}”",
+    "idleTitle": "What are you looking for?",
+    "idleText": "Search all tips, stores, profiles and news in one go.",
+    "chipsLabel": "Show results of one type",
+    "all": "All",
+    "types": {
+      "tip": "Tips",
+      "store": "Stores",
+      "profile": "Profiles",
+      "news": "News"
+    },
+    "showAll": "Show all {count}",
+    "showEverything": "Show all types",
+    "capped": "Showing the first {count} results. Use more specific words to narrow it down.",
+    "resultCount": "No results for “{query}” | 1 result for “{query}” | {count} results for “{query}”",
+    "emptyTitle": "Nothing found for “{query}”",
+    "emptyText": "Check the spelling, or try fewer or different words.",
+    "emptyTypeTitle": "No {type} found",
+    "status": {
+      "unpublished": "Unpublished",
+      "deleted": "Deleted"
+    },
+    "tooShort": "Type at least {count} characters to search.",
+    "tooLong": "That is too long: use at most {count} characters.",
+    "rateLimitedTitle": "That was a lot of searches",
+    "rateLimited": "Please wait a moment and try again, in about {seconds} seconds.",
+    "retryIn": "Try again in {seconds}s",
+    "retry": "Try again",
+    "failedTitle": "The search did not work",
+    "failedText": "Something went wrong on our side. Try again in a moment.",
+    "tooShortTitle": "Type a bit more",
+    "tooLongTitle": "Shorten your search",
+    "resultCountCapped": "Showing the first {count} results for “{query}”",
+    "pending": "Press Enter to search for “{text}”",
+    "browse": "Browse {type}",
+    "backToResults": "Back to results",
+    "by": "By {name}",
+    "focusField": "Go to the search field"
   }
 }

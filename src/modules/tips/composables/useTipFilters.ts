@@ -257,11 +257,11 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
     function budgetIcon(value: string) {
         const map: Record<string, string> = {
             saves_money: 'mdi:cash-plus',
-            cheap: 'mdi:currency-usd-off',
-            average: 'mdi:currency-usd',
+            cheap: 'mdi:currency-eur-off',
+            average: 'mdi:currency-eur',
             investment: 'mdi:trending-up',
         }
-        return map[value] ?? 'mdi:currency-usd'
+        return map[value] ?? 'mdi:currency-eur'
     }
 
     function safetyWarningIcon(value: string) {

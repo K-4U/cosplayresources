@@ -4,6 +4,8 @@ import {signInAsPersona} from './helpers/personas'
 // The actions dialog: opened with Ctrl/Cmd+K, `.` or `?` (or the app-bar button), a searchable list of what can be done.
 const dialog = (page: import('@playwright/test').Page) => page.getByRole('dialog', {name: 'Actions'})
 const searchField = (page: import('@playwright/test').Page) => page.getByRole('combobox', {name: 'Search actions'})
+// Once a query is long enough to search, ONE extra option hands the words over to the site search; these tests count the actions only.
+const actionOptions = (page: import('@playwright/test').Page) => page.getByRole('option').filter({hasNotText: 'Search everywhere for'})
 
 // A bare key is text while a field has focus, and right after a persona switch the login field still does: wait until
 // the page itself has the focus before pressing one.
@@ -84,8 +86,8 @@ test.describe('actions dialog: using the list', () => {
 
     // "My stores" and "My favourite stores" match too, but the plain "Stores" is the closest and comes first.
     await page.keyboard.type('stores')
-    await expect(page.getByRole('option')).toHaveCount(3)
-    await expect(page.getByRole('option').first()).toHaveAccessibleName(/^Stores/)
+    await expect(actionOptions(page)).toHaveCount(3)
+    await expect(actionOptions(page).first()).toHaveAccessibleName(/^Stores/)
     await page.keyboard.press('Enter')
 
     await expect(page).toHaveURL('/stores')
@@ -108,17 +110,23 @@ test.describe('actions dialog: using the list', () => {
     await expect(dialog(page)).toBeHidden()
   })
 
-  test('searching by a hidden keyword finds the action, and a word nobody has says so', async ({page}) => {
+  test('searching by a hidden keyword finds the action, and a word nobody has offers the site search instead', async ({page}) => {
     await signInAsPersona(page, 'user')
     await openWithKey(page, 'ControlOrMeta+k')
 
     await page.keyboard.type('log out')
-    await expect(page.getByRole('option')).toHaveCount(1)
+    await expect(actionOptions(page)).toHaveCount(1)
     await expect(page.getByRole('option', {name: /Sign Out/})).toBeVisible()
 
+    // Long enough to search the site: the hand-off row is the answer, so no "No action matches" line next to it.
     await searchField(page).fill('zzzzz')
-    await expect(page.getByRole('option')).toHaveCount(0)
-    await expect(page.getByRole('status')).toContainText('No action matches "zzzzz"')
+    await expect(actionOptions(page)).toHaveCount(0)
+    await expect(page.getByRole('option', {name: /Search everywhere for/})).toBeVisible()
+    await expect(page.getByText('No action matches')).toHaveCount(0)
+
+    // Too short to search the site: nothing to offer, so the dialog says so.
+    await searchField(page).fill('z')
+    await expect(page.getByRole('status')).toContainText('No action matches "z"')
   })
 
   test('toggle dark mode changes the theme', async ({page}) => {

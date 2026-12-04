@@ -17,3 +17,10 @@ updates:
         patterns:
           - "aws-amplify"
           - "@aws-amplify/*"
+
+  # Search Lambda (Python + tantivy). Its own PRs touch amplify/functions/search/, which triggers
+  # .github/workflows/search-lambda.yml (pytest) and nothing else of the Python side.
+  - package-ecosystem: "pip"
+    directory: "/amplify/functions/search"
+    schedule:
+      interval: "weekly"

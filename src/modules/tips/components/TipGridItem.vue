@@ -1,11 +1,14 @@
 <script lang="ts" setup>
+import FactPills from '@/components/ui/FactPills.vue'
 import WashiTape from '@/components/ui/WashiTape.vue'
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import RelativeDate from '@/components/ui/RelativeDate.vue'
-import {useTipLabels} from '@/modules/tips/composables/useTipLabels'
 import {tipTagEntries, type TipTagLookup} from '@/modules/tips/utils/tipTags'
 import SkillLevelDisplay from './SkillLevelDisplay.vue'
+import TipBudgetFact from './TipBudgetFact.vue'
+import TipReadingTimeFact from './TipReadingTimeFact.vue'
+import TipTimeFact from './TipTimeFact.vue'
 
 type Tip = Schema['Tip']['type'] & {
   /** Never published: comes from a Draft and opens in the editor. */
@@ -18,7 +21,6 @@ type Tip = Schema['Tip']['type'] & {
 }
 
 const {t} = useI18n()
-const {timeLabel, budgetLabel} = useTipLabels()
 
 defineProps<{
   tip: Tip
@@ -45,21 +47,16 @@ defineProps<{
           <v-icon v-if="isFavourite" color="error" size="16">mdi:heart</v-icon>
         </div>
 
-        <div class="flex flex-wrap gap-2 text-xs [&>div]:rounded-full [&>div]:bg-background [&>div]:px-2.5 [&>div]:py-0.5 [&>div]:font-medium [&>div]:text-medium-emphasis">
+        <FactPills>
           <SkillLevelDisplay :level="tip.skillLevel"/>
-          <div v-if="tip.timeRequired" class="flex items-center gap-1">
-            <v-icon size="13">mdi:clock-outline</v-icon>
-            <span>{{ timeLabel(tip.timeRequired) }}</span>
-          </div>
-          <div v-if="tip.budgetImpact" class="flex items-center gap-1">
-            <v-icon size="13">mdi:currency-usd</v-icon>
-            <span>{{ budgetLabel(tip.budgetImpact) }}</span>
-          </div>
+          <TipTimeFact :tip="tip"/>
+          <TipBudgetFact :tip="tip"/>
+          <TipReadingTimeFact :tip="tip"/>
           <div v-if="tip.safetyWarnings?.length" class="flex items-center gap-1">
             <v-icon size="13">mdi:alert-outline</v-icon>
             <span>{{ t('tips.warningCount', tip.safetyWarnings.length) }}</span>
           </div>
-        </div>
+        </FactPills>
 
         <p class="m-0 line-clamp-3 text-sm text-medium-emphasis">{{ tip.content ?? '' }}</p>
 

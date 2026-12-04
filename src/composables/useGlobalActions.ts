@@ -7,6 +7,7 @@ import {useAuth} from '@/modules/users/composables/useAuth'
 import {useUserPreferences} from '@/modules/users/composables/useUserPreferences'
 import {useActionRegistry, type ActionDefinition} from '@/composables/useActionRegistry'
 import {ACTIONS_DIALOG_ACTION_ID, useActionsDialog} from '@/composables/useActionsDialog'
+import {openSiteSearch} from '@/composables/useSiteSearch'
 
 /**
  * The actions that are there on every page: where to go, and the app itself. Registered once, in App.vue; everything a
@@ -49,6 +50,8 @@ export function useGlobalActions() {
 
   const actions = computed<ActionDefinition[]>(() => [
     {id: ACTIONS_DIALOG_ACTION_ID, group: 'app', labelKey: 'actions.open', icon: 'mdi:magnify', key: ['mod+k', '.'], run: () => dialog.openActions()},
+    // `/` is the list filter on a list page (its own page action wins there); everywhere else it is the site search.
+    {id: 'app.search', group: 'app', labelKey: 'search.action', keywordsKey: 'actions.keywords.search', icon: 'mdi:text-search', key: '/', run: () => openSiteSearch(router)},
     {id: 'app.shortcuts', group: 'app', labelKey: 'actions.shortcuts.title', keywordsKey: 'actions.keywords.shortcuts', icon: 'mdi:keyboard-outline', key: '?', run: () => dialog.openShortcuts()},
 
     {id: 'go.home', group: 'go', labelKey: 'common.home', icon: 'mdi:home', run: goTo('/')},

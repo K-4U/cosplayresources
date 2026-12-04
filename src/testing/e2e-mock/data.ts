@@ -1,5 +1,6 @@
 import {__mockInternals, fetchAuthSession} from './auth'
 import {getMockState, nextMockId} from './state'
+import {runMockSearch} from './search'
 
 type GraphQLError = {message: string}
 
@@ -310,6 +311,19 @@ const defaultQueries = {
   async listGroupMembers(input: {groupName: string}): Promise<GraphQLResult<string[]>> {
     const members = Object.values(getMockState().auth.usersById).filter((user) => user.groups.includes(input.groupName))
     return {data: members.map((user) => user.userId)}
+  },
+  async search(input: {query: string}): Promise<GraphQLResult<RecordValue | null>> {
+    const flags = getMockState().flags
+    if (flags.forceSearchFailure) return {data: null, errors: [{message: 'Mock: forced search failure'}]}
+    const current = requireCurrentUser()
+    return {
+      data: runMockSearch({
+        query: input.query,
+        caller: current ? {groups: current.groups} : null,
+        records: getModelRecords,
+        forceRateLimit: flags.forceSearchRateLimit,
+      }) as unknown as RecordValue,
+    }
   },
   async fetchUrlMetadata(input: {url: string}): Promise<GraphQLResult<RecordValue>> {
     // The Lambda found nothing (site unreachable): an empty result, as the real query answers.

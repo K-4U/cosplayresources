@@ -116,6 +116,28 @@ drops `ForbiddenError`: a correct refusal is not a bug. Never put names, emails,
 details. Find them with the Logs Insights filter `@message like /authorization_denied/`. Refusals made by Amplify's own
 rules inside AppSync (owner/group/field rules) never reach a Lambda and are not logged.
 
+## Search Lambda (Python)
+
+`amplify/functions/search/` is the one Python Lambda: Python 3.13 on arm64, tantivy for the index, pure logic in
+`search_core/` (no AWS in it), wiring in `handler.py`. It backs the `search` query (apiKey + userPool); the content tables
+are only read, and the rate-limit counters live in a plain CDK table (`SearchRateLimit`, TTL on `expiresAt`) created in
+`resource.ts`, not an Amplify model.
+
+- **Tests**: `just test-search` (pytest in a venv under `node_modules/.cache`). CI runs them only when something under
+  `amplify/functions/search/` changes (`.github/workflows/search-lambda.yml`); Dependabot watches its `requirements.txt` (pip).
+- **Bundling** (`fn.ts`) runs `python3 -m pip install` for Linux arm64 wheels, no Docker: `ampx sandbox` and the Amplify build
+  need `python3` with pip (`amplify.yml` checks it). Keep the Python version in `fn.ts` and the workflow in step.
+- **Errors**: `search_core/report.py` is the Python `reportError` (same `handled_error` line, Sentry on production). Expected
+  refusals (too short, too long, rate limited) are RETURNED in the result (`error`, `retryAfter`), never thrown.
+- **Authors and images**: a tip hit has `author` (nickname, else username of the profile whose `userId` is the tip's `owner`;
+  absent when that profile is gone). A store hit's `imageKey` is its favicon, never the screenshot.
+- **Hits** carry raw facts of the row (store: `priceRange`, `shippingTime`, `shipFrom`; tip: `skillLevel`, `timeRequired`,
+  `budgetImpact`, `readingMinutes`; only fields that have a value) next to title/subtitle/excerpt, and `excerpt` is the passage of the text around
+  the query words (`snippet_of` in `search_core/text.py`), the start of the text when no word is in it. Facts are listed in
+  `documents.py` and in the `SearchHit` custom type of `amplify/data/resource.ts`: add both together.
+- **Visibility** lives in `search_core/visibility.py` (public: live rows; Admin/Moderator: also unpublished and deleted;
+  `SOURCE_GROUPS` is where a future group-gated module is declared).
+
 ## Lambda Triggers
 
 Post-authentication trigger at `amplify/auth/post-authentication/` — updates `lastLogin` on Profile.

@@ -41,3 +41,8 @@ blob-report
 all-blob-reports
 merged-report
 vitest-report
+
+# Python (search Lambda)
+__pycache__/
+.pytest_cache/
+*.pyc

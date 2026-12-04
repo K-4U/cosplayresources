@@ -5,6 +5,7 @@ import {useI18n} from 'vue-i18n'
 import RelativeDate from '@/components/ui/RelativeDate.vue'
 import {getAssetUrl} from '@/utils/assetUrl'
 import {wasEdited} from '@/utils/dateFormat'
+import FactPills from '@/components/ui/FactPills.vue'
 import StorePriceRangeFact from '@/modules/stores/components/StorePriceRangeFact.vue'
 import StoreShippingTimeFact from '@/modules/stores/components/StoreShippingTimeFact.vue'
 import StoreShipFromFact from '@/modules/stores/components/StoreShipFromFact.vue'
@@ -105,13 +106,11 @@ function storeTagEntries() {
             <v-icon v-else color="medium-emphasis" size="13">mdi:web</v-icon>
             <span class="text-primary text-xs">{{ store.url }}</span>
           </div>
-          <div
-              class="flex flex-wrap gap-2 text-xs text-medium-emphasis mb-2"
-          >
+          <FactPills class="mb-2" plain>
             <StorePriceRangeFact :store="store"/>
             <StoreShippingTimeFact :store="store"/>
             <StoreShipFromFact :store="store"/>
-          </div>
+          </FactPills>
           <p v-if="store.description" class="text-medium-emphasis text-sm line-clamp-2">
             {{ store.description }}
           </p>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
+import FactPills from '@/components/ui/FactPills.vue'
 import WashiTape from '@/components/ui/WashiTape.vue'
 import {getAssetUrl} from '@/utils/assetUrl'
 import StorePriceRangeFact from '@/modules/stores/components/StorePriceRangeFact.vue'
@@ -82,11 +83,11 @@ function storeTagEntries() {
           <p v-if="store.url" class="mt-1 mb-0 truncate text-xs font-medium text-primary">{{ store.url }}</p>
         </div>
 
-        <div class="flex flex-wrap gap-2 text-xs [&>div]:rounded-full [&>div]:bg-background [&>div]:px-2.5 [&>div]:py-0.5 [&>div]:font-medium [&>div]:text-medium-emphasis">
+        <FactPills>
           <StorePriceRangeFact :store="store"/>
           <StoreShippingTimeFact :store="store"/>
           <StoreShipFromFact :store="store"/>
-        </div>
+        </FactPills>
 
         <p class="m-0 line-clamp-3 text-sm text-medium-emphasis">{{ store.description || t('common.noDescription') }}</p>
 
