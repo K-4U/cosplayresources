@@ -53,7 +53,7 @@
               "Gerechtvaardigd belang"
             ],
             [
-              "Bezoekstatistieken en fouten (Amazon CloudWatch RUM): welke pagina je opent (alleen het paginatype, nooit het volledige adres, zoektekst, namen of id's), wanneer, van welke site je kwam, je browser, apparaattype, land en regio, hoe snel de pagina laadt en fouten in je browser (de foutmelding en het begin van de technische trace). Nooit je account, gebruikersnaam of e-mailadres.",
+              "Bezoekstatistieken en fouten (Amazon CloudWatch RUM): welke pagina je opent (alleen het paginatype, nooit het volledige adres, zoektekst, namen of id's), wanneer, het adres van de pagina waar je vandaan kwam, het adres van de grootste afbeelding op de pagina (om te meten hoe snel die laadt), je browser, apparaattype, land en regio, hoe snel de pagina laadt en fouten in je browser (de foutmelding en het begin van de technische trace). Nooit je account, gebruikersnaam of e-mailadres.",
               "Elke keer dat je een pagina opent",
               "Om te zien welke pagina's worden bezocht en hoe snel ze laden",
               "Gerechtvaardigd belang"
@@ -70,6 +70,8 @@
           "Amazon Web Services (AWS) verzorgt de hosting, het inloggen, de opslag en de e-mail. Uitgaande e-mail wordt verstuurd vanuit de AWS-regio in Frankfurt, Duitsland.",
           "Amazon CloudWatch RUM, ook van AWS, ontvangt de bezoekstatistieken en browserfouten, in de regio Frankfurt (Duitsland).",
           "Sentry ontvangt de fout- en prestatiemeldingen.",
+          "Cloudflare verzorgt de mensencontrole (Turnstile) op de aanmeldpagina. Je browser laadt de code van Cloudflare, dus Cloudflare ziet je IP-adres en browsergegevens.",
+          "Have I Been Pwned (api.pwnedpasswords.com) wordt gevraagd of een wachtwoord in een datalek is voorgekomen, terwijl je bij het aanmelden een wachtwoord kiest. Alleen de eerste vijf tekens van een eenrichtingshash van het wachtwoord worden verstuurd, nooit het wachtwoord zelf.",
           "Google en Microsoft komen alleen in beeld als je ervoor kiest om met hun account in te loggen.",
           "Ingesloten inhoud van YouTube, Instagram en vergelijkbare sites wordt pas geladen nadat je erop klikt. Vanaf dat moment gelden de eigen privacyregels van die partij."
         ]
@@ -170,6 +172,12 @@
               "Inlogsessie (tokens van AWS Cognito en Amplify)",
               "Browseropslag (localStorage)",
               "Houdt je ingelogd",
+              "Nee, strikt noodzakelijk voor waar je om vroeg"
+            ],
+            [
+              "Een gast-id dat AWS Amplify (Cognito) aanmaakt wanneer je de site voor het eerst opent",
+              "Browseropslag (localStorage)",
+              "Laat de site verzoeken aan AWS doen voordat je inlogt",
               "Nee, strikt noodzakelijk voor waar je om vroeg"
             ],
             [

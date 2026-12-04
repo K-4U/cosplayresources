@@ -53,7 +53,7 @@
               "Legitimate interest"
             ],
             [
-              "Visit statistics and errors (Amazon CloudWatch RUM): which page you open (the page type only, never the full address, search text, names or IDs), when, the site you came from, your browser, device type, country and region, how fast the page loads and errors in your browser (the error message and the start of its technical trace). Never your account, username or email address.",
+              "Visit statistics and errors (Amazon CloudWatch RUM): which page you open (the page type only, never the full address, search text, names or IDs), when, the address of the page you came from, the address of the largest image on the page (to measure how fast it loads), your browser, device type, country and region, how fast the page loads and errors in your browser (the error message and the start of its technical trace). Never your account, username or email address.",
               "Every time you open a page",
               "To see which pages are visited and how fast they load",
               "Legitimate interest"
@@ -70,6 +70,8 @@
           "Amazon Web Services (AWS) provides hosting, sign-in, storage and email. Outgoing email is sent from the AWS region in Frankfurt, Germany.",
           "Amazon CloudWatch RUM, also from AWS, receives the visit statistics and browser errors, in the Frankfurt region (Germany).",
           "Sentry receives the error and performance reports.",
+          "Cloudflare provides the human check (Turnstile) on the sign-up page. Your browser loads Cloudflare's code, so Cloudflare sees your IP address and browser details.",
+          "Have I Been Pwned (api.pwnedpasswords.com) is asked whether a password has appeared in a data breach, while you choose a password on sign-up. Only the first five characters of a one-way hash of the password are sent, never the password itself.",
           "Google and Microsoft only get involved if you choose to sign in with them.",
           "Embedded content from YouTube, Instagram and similar sites loads only after you click it. From then on, that provider's own privacy rules apply."
         ]
@@ -170,6 +172,12 @@
               "Sign-in session (tokens from AWS Cognito and Amplify)",
               "Browser storage (localStorage)",
               "Keeps you signed in",
+              "No, strictly necessary for what you asked for"
+            ],
+            [
+              "A guest identifier that AWS Amplify (Cognito) creates the first time you open the site",
+              "Browser storage (localStorage)",
+              "Lets the site make requests to AWS before you sign in",
               "No, strictly necessary for what you asked for"
             ],
             [
