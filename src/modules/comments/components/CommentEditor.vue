@@ -65,8 +65,10 @@ function expand() {
 
     <!-- Expanded: full markdown editor + actions -->
     <template v-else>
+      <!-- It only exists once expanded (a click on the field, reply, quote or edit): the cursor goes straight in. -->
       <MarkdownEditor
           v-model="content"
+          auto-focus
           :aria-label="placeholder ?? t('comments.placeholder')"
           :disabled="loading"
           :placeholder="placeholder ?? t('comments.placeholder')"
