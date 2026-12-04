@@ -245,6 +245,13 @@ The dropdown name is the i18n key `notifications.sounds.<id>` when it exists, el
 `soundId` in the Notifications module settings; picking one plays it at once (`previewNotificationSound`), the play button repeats it,
 live arrivals ring the chosen one (`playNotificationSound`, one per 5 s burst).
 
+## Unread count in the tab
+
+`useUnreadIndicator(count)` (called once in `App.vue`, helpers in `src/modules/notifications/unreadIndicator.ts`) puts the unread
+count in front of the tab title (`(3) Title`, `(99+)` above 99) and draws a red dot on the favicon (it reads the icon's SVG, adds a
+circle in the top right corner and swaps the `<link rel="icon">` href). At 0 both are back to normal. It re-applies the count when a
+page changes `document.title`. A new favicon must be an SVG with a `viewBox`, otherwise the dot is skipped.
+
 ## Footer, privacy settings and embeds
 
 Design and decisions: `brainstorms/2026-12-04-footer-and-cookie-notice.md`. No cookie banner: nothing needs consent
