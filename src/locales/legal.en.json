@@ -1,0 +1,268 @@
+{
+  "common": {
+    "lastUpdated": "Last updated: {date}"
+  },
+  "privacy": {
+    "title": "Privacy statement",
+    "intro": "How Cosplay Resources handles your personal data, in plain language.",
+    "sections": [
+      {
+        "title": "Who is responsible",
+        "paragraphs": [
+          "Cosplay Resources is run by {operator}, a private individual in the Netherlands. I decide what happens with your data, which makes me the controller under the GDPR (in Dutch: the AVG).",
+          "Questions or requests about your data: {email}"
+        ]
+      },
+      {
+        "title": "What I collect, and why",
+        "paragraphs": [
+          "This is everything I collect, when it happens and why."
+        ],
+        "table": {
+          "caption": "What I collect, when, why and on what legal basis",
+          "columns": ["What", "When", "Why", "Legal basis"],
+          "rows": [
+            [
+              "Email address, username, nickname, pronouns and an optional avatar. Your password is stored as a hash by AWS Cognito: I never see it.",
+              "When you create an account",
+              "To run your account and let you sign in",
+              "Agreement (you asked for an account)"
+            ],
+            [
+              "Sign-in through Google or Outlook: the identity those providers share with the site, which is your email address and name",
+              "When you choose to sign in with them",
+              "To run your account and let you sign in",
+              "Agreement"
+            ],
+            [
+              "What you post: stores, tips, comments, votes, favourites and photos",
+              "When you contribute",
+              "To show it to the community",
+              "Agreement"
+            ],
+            [
+              "Emails from the site: verification, password reset and a notice that your password was changed",
+              "When you trigger them",
+              "To keep your account secure",
+              "Agreement or legitimate interest"
+            ],
+            [
+              "Error and performance reports: what went wrong, on which page, your browser type, how fast pages load and, if you are signed in, your user ID, username and role. Also anonymous counts of how often features are used.",
+              "When something breaks, and while you use the site",
+              "To find and fix bugs and to see what is slow",
+              "Legitimate interest"
+            ],
+            [
+              "Visit statistics and errors (Amazon CloudWatch RUM): which page you open (the page type only, never the full address, search text, names or IDs), when, the site you came from, your browser, device type, country and region, how fast the page loads and errors in your browser (the error message and the start of its technical trace). Never your account, username or email address.",
+              "Every time you open a page",
+              "To see which pages are visited and how fast they load",
+              "Legitimate interest"
+            ]
+          ]
+        },
+        "after": [
+          "I do not run ads, I do not sell data and I do not build advertising profiles. There are no tracking cookies, no Google Analytics and no session recordings. What the site stores on your device is listed on the [Cookies & storage](/cookies) page. Visit statistics are counted without cookies and without anything stored on your device: a random number that only exists in memory while the page is open can tie the pages of one visit together, and it is gone when you close the page."
+        ]
+      },
+      {
+        "title": "Where your data lives and who handles it",
+        "items": [
+          "Amazon Web Services (AWS) provides hosting, sign-in, storage and email. Outgoing email is sent from the AWS region in Frankfurt, Germany.",
+          "Amazon CloudWatch RUM, also from AWS, receives the visit statistics and browser errors, in the Frankfurt region (Germany).",
+          "Sentry receives the error and performance reports.",
+          "Google and Microsoft only get involved if you choose to sign in with them.",
+          "Embedded content from YouTube, Instagram and similar sites loads only after you click it. From then on, that provider's own privacy rules apply."
+        ]
+      },
+      {
+        "title": "Photos you upload",
+        "paragraphs": [
+          "Photo metadata, including the location if the photo has one, is kept in the public copies of featured photos. Remove location data from your photos before you send them."
+        ]
+      },
+      {
+        "title": "How long I keep it",
+        "items": [
+          "Account data: until you delete your account or ask me to.",
+          "Error and performance reports: for a limited time.",
+          "Visit statistics and browser errors in CloudWatch RUM: 30 days, after which AWS deletes them automatically.",
+          "Server logs: for a limited time."
+        ]
+      },
+      {
+        "title": "Your rights",
+        "paragraphs": [
+          "You can ask me at any time to show, correct, export or delete your data, to stop using it in a certain way, or to withdraw a consent you gave. Email {email}. I answer within one month.",
+          "There is no button to delete your account yet, so for now that request goes by email as well.",
+          "You can also file a complaint with the Dutch data protection authority, the [Autoriteit Persoonsgegevens](https://autoriteitpersoonsgegevens.nl)."
+        ]
+      },
+      {
+        "title": "Children",
+        "paragraphs": [
+          "The site is not meant for children. If you think a child has made an account, email me and I will remove it."
+        ]
+      },
+      {
+        "title": "Changes",
+        "paragraphs": [
+          "I update this page when things change. The date at the top shows when it last changed."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms & rules",
+    "intro": "The terms of use and community rules of Cosplay Resources. Short version: be kind, post only what is yours or free to share, and keep it about cosplay.",
+    "sections": [
+      {
+        "title": "Using the site",
+        "items": [
+          "You can read everything without an account. You need an account to post, vote or comment.",
+          "You are responsible for your account and for what you post with it.",
+          "Posts must be in English, so the whole community can read them. The interface itself is available in English and Dutch."
+        ]
+      },
+      {
+        "title": "What you may post",
+        "items": [
+          "Your own writing and photos, or material you have permission to share. You keep ownership of what you post.",
+          "By posting, you allow Cosplay Resources to show, store and, where needed, resize it on the site, and you allow other members to read it.",
+          "No hate, harassment, spam, adult content involving real people without their consent, personal data of others, or anything illegal.",
+          "Do not post photos of people, including cosplayers, who did not agree to it. Featured cosplayer photos are placed by staff, and consent for those is handled outside the app.",
+          "Store and tip listings are community opinions. I do not check every store, price or technique, and I am not responsible for what you buy or make based on them. Craft tips can involve heat, tools and chemicals: use your own judgement and take care."
+        ]
+      },
+      {
+        "title": "Removing content and accounts",
+        "items": [
+          "Moderators and admins can edit or remove posts, and can suspend accounts that break these rules.",
+          "To report content or ask for it to be taken down, email {email} with the link and the reason. I will look at it as soon as I can, and without delay when it is clearly illegal.",
+          "You can ask me to delete your account at any time. Until the app has a delete button, that goes by email."
+        ]
+      },
+      {
+        "title": "Liability",
+        "paragraphs": [
+          "The site is offered as is, by one person, for free. I do not promise that it is always online or free of errors, and to the extent the law allows I am not liable for indirect damage. This does not take away rights you have by law as a consumer."
+        ]
+      },
+      {
+        "title": "Changes and law",
+        "paragraphs": [
+          "I may update these terms. Important changes will be announced on the site. Dutch law applies."
+        ]
+      }
+    ]
+  },
+  "cookies": {
+    "title": "Cookies & storage",
+    "intro": "This site does not use advertising or tracking cookies. Here is exactly what it stores on your device.",
+    "privacySettings": "Privacy settings",
+    "sections": [
+      {
+        "title": "What is stored",
+        "table": {
+          "caption": "What the site stores on your device, where, why and whether it needs your consent",
+          "columns": ["What", "Where", "Why", "Consent needed"],
+          "rows": [
+            [
+              "Sign-in session (tokens from AWS Cognito and Amplify)",
+              "Browser storage (localStorage)",
+              "Keeps you signed in",
+              "No, strictly necessary for what you asked for"
+            ],
+            [
+              "Your language, theme and list-view preferences",
+              "Browser storage",
+              "Remembers your choices",
+              "No, functional"
+            ],
+            [
+              "A one-time hint to check your preferences after sign-up",
+              "Session storage",
+              "Shows the hint once",
+              "No, functional"
+            ],
+            [
+              "Your choice per embed provider, for example always load YouTube",
+              "Browser storage",
+              "Remembers that you agreed",
+              "No, it only stores your own choice"
+            ],
+            [
+              "Error monitoring (Sentry): a trace identifier for the current tab session",
+              "Session storage",
+              "Connects an error to the page where it happened",
+              "No, low-impact quality measurement of this site"
+            ],
+            [
+              "Visit statistics (CloudWatch RUM): nothing",
+              "Memory only (gone when you close or reload the page)",
+              "Lets the pages of one visit be counted together",
+              "No, nothing is stored on your device"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "What is measured",
+        "paragraphs": [
+          "Page views (which page, not who), how fast pages load and errors, counted with Amazon CloudWatch RUM in AWS Frankfurt, with cookies off and no user ID. Also Sentry error reports and how often features are used. No tracking cookies, no tracking across other sites and no advertising. More about this in the [Privacy statement](/privacy)."
+        ]
+      },
+      {
+        "title": "Embedded content",
+        "paragraphs": [
+          "Tips can contain videos or posts from other sites. Nothing from those sites loads until you click Load. Once loaded, that site may set its own cookies."
+        ]
+      },
+      {
+        "title": "The rule behind this",
+        "paragraphs": [
+          "Dutch law (article 11.7a of the Telecommunicatiewet) lets me store what is strictly necessary, and do low-impact measurement of my own site, without asking for consent. Anything beyond that only happens after you choose it."
+        ]
+      },
+      {
+        "title": "Your choices",
+        "paragraphs": [
+          "You can change your choices, or switch an embed provider off again, at any time. Use the Privacy settings button below or the link at the bottom of every page."
+        ]
+      }
+    ]
+  },
+  "about": {
+    "title": "About",
+    "intro": "Cosplay Resources is a community hub for cosplayers.",
+    "sections": [
+      {
+        "title": "What it is",
+        "paragraphs": [
+          "A vetted database of stores for materials, wigs, lenses, fabric and tools, plus tips and guides written by cosplayers, news and featured cosplayers."
+        ]
+      },
+      {
+        "title": "Who runs it",
+        "paragraphs": [
+          "Cosplay Resources is run by {operator} in the Netherlands, as a hobby project."
+        ]
+      },
+      {
+        "title": "Built by its users",
+        "paragraphs": [
+          "Add a store, write a tip or report a broken link, and the whole community benefits."
+        ]
+      },
+      {
+        "title": "Contact",
+        "items": [
+          "Email: {email}",
+          "Instagram: [{handle}]({instagramUrl})"
+        ],
+        "after": [
+          "Found a bug or have an idea? Send me an email."
+        ]
+      }
+    ]
+  }
+}

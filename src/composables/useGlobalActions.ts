@@ -8,6 +8,7 @@ import {useUserPreferences} from '@/modules/users/composables/useUserPreferences
 import {useActionRegistry, type ActionDefinition} from '@/composables/useActionRegistry'
 import {ACTIONS_DIALOG_ACTION_ID, useActionsDialog} from '@/composables/useActionsDialog'
 import {openSiteSearch} from '@/composables/useSiteSearch'
+import {usePrivacySettings} from '@/composables/usePrivacySettings'
 
 /**
  * The actions that are there on every page: where to go, and the app itself. Registered once, in App.vue; everything a
@@ -19,6 +20,7 @@ export function useGlobalActions() {
   const {user, profile, canAccessAdmin} = useAuth()
   const {toggleTheme} = useUserPreferences()
   const dialog = useActionsDialog()
+  const privacySettings = usePrivacySettings()
 
   const goTo = (to: string) => () => {
     void router.push(to)
@@ -59,6 +61,10 @@ export function useGlobalActions() {
     ...(MODULES as readonly AppModule[]).flatMap(moduleGoTos),
     {id: 'go.drafts', group: 'go', labelKey: 'drafts.my.menu', keywordsKey: 'actions.keywords.drafts', icon: 'mdi:file-document-edit-outline', permitted: () => !!user.value, run: goTo('/drafts')},
     {id: 'go.admin', group: 'go', labelKey: 'common.admin', icon: 'mdi:shield-account', permitted: () => canAccessAdmin.value, run: goTo('/admin')},
+
+    {id: 'app.privacySettings', group: 'app', labelKey: 'actions.privacySettings', icon: 'mdi:shield-check-outline', run: () => privacySettings.open()},
+    {id: 'go.privacy', group: 'go', labelKey: 'actions.privacyStatement', icon: 'mdi:file-document-outline', run: goTo('/privacy')},
+    {id: 'go.terms', group: 'go', labelKey: 'actions.terms', icon: 'mdi:gavel', run: goTo('/terms')},
 
     {id: 'app.theme', group: 'app', labelKey: 'actions.toggleTheme', keywordsKey: 'actions.keywords.theme', icon: 'mdi:theme-light-dark', run: () => toggleTheme()},
     {id: 'app.signOut', group: 'app', labelKey: 'common.signOut', keywordsKey: 'actions.keywords.signOut', icon: 'mdi:logout', permitted: () => !!user.value, run: goTo('/logout')},

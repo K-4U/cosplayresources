@@ -1447,7 +1447,10 @@
       "title": "Sneltoetsen",
       "back": "Terug naar acties",
       "note": "Losse toetsen werken niet terwijl je in een veld typt."
-    }
+    },
+    "privacySettings": "Privacy-instellingen",
+    "privacyStatement": "Privacyverklaring",
+    "terms": "Voorwaarden & regels"
   },
   "search": {
     "title": "Zoeken",
@@ -1495,5 +1498,60 @@
     "backToResults": "Terug naar resultaten",
     "by": "Door {name}",
     "focusField": "Naar het zoekveld"
+  },
+  "footer": {
+    "contribute": "Doe mee",
+    "addStore": "Winkel toevoegen",
+    "writeTip": "Tip schrijven",
+    "reportBug": "Bug melden",
+    "findUs": "Volg ons",
+    "contact": "Contact",
+    "instagram": "Instagram",
+    "smallPrint": "Kleine lettertjes",
+    "privacy": "Privacyverklaring",
+    "terms": "Voorwaarden & regels",
+    "cookies": "Cookies & opslag",
+    "about": "Over ons",
+    "privacySettings": "Privacy-instellingen",
+    "language": "Taal",
+    "languageEnglish": "English",
+    "languageDutch": "Nederlands",
+    "copyright": "© {year} Cosplay Resources",
+    "opensInNewTab": "(opent in een nieuw tabblad)",
+    "legalNav": "Juridisch",
+    "contributeNav": "Doe mee",
+    "findUsNav": "Volg ons",
+    "authLegal": "Privacyverklaring en voorwaarden"
+  },
+  "privacySettings": {
+    "title": "Privacy-instellingen",
+    "intro": "Geen advertenties en geen tracking over sites heen. Dit bewaart deze site op je apparaat, en dit bepaal je zelf.",
+    "storedTitle": "Bewaard op je apparaat",
+    "stored": {
+      "session": "Je inlog, zodat je ingelogd blijft.",
+      "preferences": "Je taal, thema en lijstvoorkeuren.",
+      "embeds": "Van welke ingesloten content je hebt gekozen dat die altijd laadt (hieronder)."
+    },
+    "measuredTitle": "Gemeten",
+    "measured": "Paginaweergaven, laadsnelheid en fouten worden geteld met Amazon CloudWatch RUM (AWS, Frankfurt), zonder cookies en zonder iets op je apparaat op te slaan. Fouten gaan ook naar Sentry, zodat bugs worden opgelost. Geen advertenties, geen profiel van jou, niets wordt verkocht.",
+    "embedsTitle": "Ingesloten content",
+    "embedsIntro": "Tips kunnen video's en berichten van andere sites tonen. Die blijven dicht tot je op Laden klikt, en daarna kan die site zelf cookies plaatsen. Zet een site aan om de content zonder vragen te laden, uit om weer te vragen.",
+    "alwaysLoad": "{provider}-content altijd laden",
+    "alwaysLoadOn": "{provider}: altijd laden.",
+    "alwaysLoadOff": "{provider}: eerst vragen.",
+    "providerPrivacy": "Hoe {provider} gegevens gebruikt",
+    "moreInfo": "Meer hierover",
+    "cookiesPage": "Cookies & opslag",
+    "privacyPage": "Privacyverklaring"
+  },
+  "embed": {
+    "load": "{provider}-content laden",
+    "loadWithTitle": "{provider}-content laden: {title}",
+    "always": "{provider}-content altijd laden",
+    "privacy": "{provider} kan cookies plaatsen als dit laadt. Er wordt niets van {provider} geladen tot je klikt.",
+    "openOn": "Openen op {provider}",
+    "manage": "Privacy-instellingen",
+    "loaded": "{provider}-content geladen.",
+    "frameTitle": "{provider}-content"
   }
 }

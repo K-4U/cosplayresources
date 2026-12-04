@@ -226,6 +226,22 @@ One search over tips, stores, profiles and news (never comments, never drafts): 
   stored as `Tip.readingMinutes`. Cards, detail page and search read the stored number.
 - **Staff** (Admin, Moderator) also get unpublished and deleted rows, with a status badge; nothing to do in the UI beyond the badge.
 
+## Footer, privacy settings and embeds
+
+Design and decisions: `brainstorms/2026-12-04-footer-and-cookie-notice.md`. No cookie banner: nothing needs consent
+(Sentry Replay and profiling are off; reinstate only with an opt-in in Privacy settings).
+
+- **Footer**: `AppFooter` (`components/layout/`) is mounted once in `App.vue`; `slim` (legal line only, links open in a
+  new tab) on pages without app chrome (login, signup). Links: `FooterLink` / `FooterLinkGroup`; language `FooterLanguageSwitch`
+  (writes `settings.language`). Contact, Instagram and operator facts live in `src/config/legal.ts`.
+- **Privacy settings**: `PrivacySettingsDialog` (dialog on desktop, bottom sheet on phones) mounted once in `App.vue`; open
+  it with `usePrivacySettings().open()` (footer, `/cookies`, the `app.privacySettings` action). Closing returns focus.
+- **Embeds**: providers and URL derivation in `src/utils/embedProviders.ts` (allowlist, https only, `embedUrlFor`). The choice
+  is `embedProviders` of the Users module settings, read through `useEmbedConsent()`. Show an embed with
+  `EmbedPlaceholder` (`components/embeds/`): nothing loads until one click on Load, or "Always load" per provider.
+- **Legal pages**: `/privacy`, `/terms`, `/cookies`, `/about` (`views/`), copy in `locales/legal.{en,nl}.json` (a unit test keeps
+  the two in step). Starter copy: needs a lawyer's review and the `[fill in]` facts before launch.
+
 ## Module settings (per-user preferences)
 
 Every per-user preference belongs to a module and lives in `ModuleSettings` (one row per user + `AppModule.key`, JSON

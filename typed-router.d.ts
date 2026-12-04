@@ -87,6 +87,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/about': RouteRecordInfo<
+      '/about',
+      '/about',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/admin/': RouteRecordInfo<
       '/admin/',
       '/admin',
@@ -185,6 +192,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/cookies': RouteRecordInfo<
+      '/cookies',
+      '/cookies',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/drafts': RouteRecordInfo<
       '/drafts',
       '/drafts',
@@ -216,6 +230,13 @@ declare module 'vue-router/auto-routes' {
     '/preferences/password': RouteRecordInfo<
       '/preferences/password',
       '/preferences/password',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/privacy': RouteRecordInfo<
+      '/privacy',
+      '/privacy',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -265,6 +286,13 @@ declare module 'vue-router/auto-routes' {
     '/stores/add': RouteRecordInfo<
       '/stores/add',
       '/stores/add',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/terms': RouteRecordInfo<
+      '/terms',
+      '/terms',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -369,6 +397,14 @@ declare module 'vue-router/auto-routes' {
     'src/views/403.vue': {
       routes:
         | '/403'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/views/about.vue': {
+      routes:
+        | '/about'
       views:
         | never
       pathParamNames:
@@ -486,6 +522,14 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/views/cookies.vue': {
+      routes:
+        | '/cookies'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/views/drafts.vue': {
       routes:
         | '/drafts'
@@ -521,6 +565,14 @@ declare module 'vue-router/auto-routes' {
     'src/modules/users/views/preferences/password.vue': {
       routes:
         | '/preferences/password'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/views/privacy.vue': {
+      routes:
+        | '/privacy'
       views:
         | never
       pathParamNames:
@@ -577,6 +629,14 @@ declare module 'vue-router/auto-routes' {
     'src/modules/stores/views/add.vue': {
       routes:
         | '/stores/add'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/views/terms.vue': {
+      routes:
+        | '/terms'
       views:
         | never
       pathParamNames:

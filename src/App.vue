@@ -13,6 +13,8 @@ import MaintenancePage from './components/feedback/MaintenancePage.vue'
 import AppToastQueue from './components/toast/AppToastQueue.vue'
 import FirstLoginPreferencesBanner from './components/layout/FirstLoginPreferencesBanner.vue'
 import AppBarSearch from './components/layout/AppBarSearch.vue'
+import AppFooter from './components/layout/AppFooter.vue'
+import PrivacySettingsDialog from './components/privacy/PrivacySettingsDialog.vue'
 import {seedCategories} from './utils/seed'
 import {useModuleSettingsStore} from './stores/moduleSettings'
 import {useUserPreferences} from './modules/users/composables/useUserPreferences'
@@ -54,7 +56,7 @@ const showSearchField = computed(() => !mobile.value && width.value >= 1545)
 
 // Paper-grain noise overlay on the shell (an ::after layer, multiply in light mode and overlay in dark mode).
 // overflow-x-clip, not -hidden: hidden makes this shell a scroll container, which stops `sticky` children (like the editor's action bar) from sticking.
-const appShellClass = 'relative w-full min-h-screen overflow-x-clip after:absolute after:inset-0 after:pointer-events-none after:opacity-50 after:mix-blend-multiply after:bg-[url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27120%27%20height=%27120%27%3E%3Cfilter%20id=%27n%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%270.9%27%20numOctaves=%272%27%20stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url%28%23n%29%27%20opacity=%270.05%27/%3E%3C/svg%3E)] dark:after:mix-blend-overlay dark:after:opacity-30'
+const appShellClass = 'relative flex w-full min-h-dvh flex-col overflow-x-clip after:absolute after:inset-0 after:pointer-events-none after:opacity-50 after:mix-blend-multiply after:bg-[url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27120%27%20height=%27120%27%3E%3Cfilter%20id=%27n%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%270.9%27%20numOctaves=%272%27%20stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url%28%23n%29%27%20opacity=%270.05%27/%3E%3C/svg%3E)] dark:after:mix-blend-overlay dark:after:opacity-30'
 
 // Top-nav links: 3px underline marks the active item; hover previews it at 40% primary. The focus ring is drawn
 // inside the link so the bar's edge never clips it.
@@ -303,7 +305,7 @@ onMounted(async () => {
           </div>
         </v-app-bar>
 
-      <v-main id="main-content" class="relative z-1" tabindex="-1">
+      <v-main id="main-content" class="relative z-1 flex-1" tabindex="-1">
         <FirstLoginPreferencesBanner v-if="showAppChrome"/>
         <router-view v-slot="{ Component }">
           <v-fade-transition>
@@ -319,10 +321,14 @@ onMounted(async () => {
           </v-fade-transition>
         </router-view>
       </v-main>
+
+      <!-- Outside the router view, so it does not flash on a route change. Pages without app chrome get the slim legal line. -->
+      <AppFooter :slim="!showAppChrome"/>
     </div>
 
       <ActionsDialog/>
       <ActionConfirmDialog/>
+      <PrivacySettingsDialog/>
 
       <!-- Toast notifications -->
       <AppToastQueue/>

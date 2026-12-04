@@ -18,6 +18,8 @@ export interface UsersSettings {
   defaultPage: DefaultPage
   /** `false` only right after signup, until the user dismisses the preferences banner. */
   hasSeenPreferencesHint: boolean
+  /** Ids of the embed providers (`src/utils/embedProviders.ts`) the person said "always load" for. Empty = ask every time. */
+  embedProviders: string[]
 }
 
 export const USERS_SETTINGS: UsersSettings = {
@@ -25,6 +27,7 @@ export const USERS_SETTINGS: UsersSettings = {
   language: DEFAULT_APP_LANGUAGE,
   defaultPage: 'home',
   hasSeenPreferencesHint: true,
+  embedProviders: [],
 }
 
 /** Stored values are user-editable JSON; anything unexpected falls back to the default. */

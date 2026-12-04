@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Materials selector prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+  /* Kraft tokens from DESIGN.md */
+  :root {
+    --bg: #F5EFE6; --paper: #FBF7F0; --ink: #2A241E; --muted: #6B5F52;
+    --line: #D9CDBB; --line-strong: #C9B996; --primary: #B5502F; --primary-strong: #9C4527; --error: #B3432E;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #211E1B; --paper: #2B2723; --ink: #ECE4D8; --muted: #B3A692;
+      --line: #45403A; --line-strong: #5A5349; --primary: #E08655; --primary-strong: #F0A578; --error: #D97A62;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 2rem 1rem; background: var(--bg); color: var(--ink); font-family: "Work Sans", ui-sans-serif, system-ui, sans-serif; line-height: 1.5; }
+  .card { max-width: 40rem; margin: 0 auto; padding: 1.5rem; background: var(--paper); border: 1px solid var(--line); border-radius: 2px; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  h2 { margin: 0; font-family: Fraunces, "Iowan Old Style", ui-serif, serif; font-size: 1.375rem; font-weight: 600; line-height: 1.27; }
+  .hint { margin: .25rem 0 0; font-size: .875rem; color: var(--muted); }
+  .count { flex-shrink: 0; padding: .125rem .75rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: .75rem; font-weight: 500; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; padding: 0; list-style: none; }
+  .chip { display: inline-flex; align-items: center; gap: .375rem; min-height: 2.25rem; padding: 0 .875rem; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer; transition: border-color 150ms, background-color 150ms; }
+  .chip:hover { border-color: var(--primary); }
+  .chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .chip[aria-pressed="true"] { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary-strong); }
+  .chip svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .search { width: 100%; min-height: 2.5rem; margin-top: 1rem; padding: 0 .75rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: .875rem; }
+  .search:hover { border-color: var(--ink); }
+  .search:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .chip[data-new] { border-style: dashed; }
+  .error { margin: .75rem 0 0; font-size: .75rem; color: var(--error); }
+  @media (prefers-reduced-motion: reduce) { .chip { transition: none; } }
+</style>
+</head>
+<body>
+<section class="card" aria-labelledby="sell-label">
+  <header>
+    <div>
+      <h2 id="sell-label">What do they sell? <span aria-hidden="true">*</span></h2>
+      <p class="hint" id="sell-hint">Pick every material or product type you can buy here</p>
+    </div>
+    <span class="count" id="count" aria-live="polite"></span>
+  </header>
+  <input class="search" id="search" type="text" placeholder="Search or add" aria-label="Search or add">
+  <ul class="chips" id="chips" aria-describedby="sell-hint"></ul>
+  <p class="error" id="error" role="alert" hidden>Please select at least one tag.</p>
+</section>
+
+<script>
+  // Names come from the repo's seed and mock tag data. Two start selected so both states show.
+  const tags = ['Fabric', 'Filament', 'Foam', 'Lenses', 'Wigs']
+  const added = new Set()   // tags that did not exist yet: only an admin could save these for real
+  const selected = new Set(['Foam', 'Fabric'])
+  const icon = {
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+  }
+  const chips = document.getElementById('chips')
+  const search = document.getElementById('search')
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase()
+
+  const esc = text => text.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]))
+
+  function chip(name, on, extra = '') {
+    return `<li><button class="chip" type="button" aria-pressed="${on}" data-name="${esc(name)}" ${extra}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">${on ? icon.check : icon.plus}</svg>${esc(name)}</button></li>`
+  }
+
+  function render() {
+    const query = search.value.trim()
+    const shown = tags.filter(name => name.toLowerCase().includes(query.toLowerCase()))
+    chips.innerHTML = shown.map(name => chip(name, selected.has(name), added.has(name) ? 'data-new' : '')).join('')
+      + (query && !tags.some(name => same(name, query))
+        ? `<li><button class="chip" type="button" data-add="${esc(query)}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon.plus}</svg>Add “${esc(query)}”</button></li>` : '')
+    document.getElementById('count').textContent = `${selected.size} selected`
+    document.getElementById('error').hidden = selected.size > 0
+  }
+
+  function toggle(name) {
+    selected.has(name) ? selected.delete(name) : selected.add(name)
+  }
+
+  function addNew(name) {
+    tags.push(name); added.add(name); selected.add(name)
+    search.value = ''
+  }
+
+  chips.addEventListener('click', event => {
+    const button = event.target.closest('.chip')
+    if (!button) return
+    const {name, add} = button.dataset
+    add ? addNew(add) : toggle(name)
+    render()
+    chips.querySelector(`[data-name="${add ?? name}"]`)?.focus()
+  })
+
+  // Enter picks the single match, or adds the typed name when nothing matches.
+  search.addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return
+    event.preventDefault()
+    const query = search.value.trim()
+    if (!query) return
+    const match = tags.find(name => same(name, query))
+    match ? toggle(match) : addNew(query)
+    search.value = ''
+    render()
+  })
+  search.addEventListener('input', render)
+
+  render()
+</script>
+</body>
+</html>
