@@ -290,14 +290,14 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
               <SafetyWarningsDisplay :warnings="tip.safetyWarnings"/>
             </div>
 
-            <TipDisclaimer class="mt-4"/>
-
             <div class="my-6 border-t-2 border-dashed border-line"/>
             <MarkdownRenderer :content="tip.content ?? ''" :heading-offset="1" class="text-base"/>
 
             <div class="mt-8 border-t border-line pt-6">
               <TipVoteButtons :tip-id="tip.id"/>
             </div>
+
+            <TipDisclaimer class="mt-6 border-t border-line pt-4"/>
           </v-card>
         </div>
 
