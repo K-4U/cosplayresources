@@ -878,6 +878,10 @@
       "end": ".",
       "required": "Confirm that you are 16 or older to continue"
     },
+    "signup": {
+      "subtitle": "Join the cosplay community",
+      "nonProdWarning": "Non-production environment",
+      "step1Title": "Choose your login details",
       "step1Subtitle": "Pick a username, add your email, and verify you're human to continue",
       "step2Title": "Your email address",
       "step2Subtitle": "We'll send a verification code right away",

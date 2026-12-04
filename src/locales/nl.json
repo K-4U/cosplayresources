@@ -878,6 +878,10 @@
       "end": " gelezen.",
       "required": "Bevestig dat je 16 jaar of ouder bent om door te gaan"
     },
+    "signup": {
+      "subtitle": "Word lid van de cosplay community",
+      "nonProdWarning": "Niet-productieomgeving",
+      "step1Title": "Kies je inloggegevens",
       "step1Subtitle": "Kies een gebruikersnaam, voeg je e-mailadres toe en bevestig dat je geen robot bent om door te gaan",
       "step2Title": "Je e-mailadres",
       "step2Subtitle": "We sturen direct een verificatiecode",
