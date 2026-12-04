@@ -1,5 +1,4 @@
 import type {Schema} from '@amplify/data/resource'
-import {getAssetUrl} from '@/utils/assetUrl'
 
 /** What the `search` query returns (amplify/data/resource.ts). */
 export type SearchResult = NonNullable<Schema['search']['returnType']>
@@ -66,10 +65,13 @@ export function hitRoute(hit: Pick<SearchHit, 'type' | 'id' | 'title' | 'subtitl
   }
 }
 
-/** A stored image key (CDN path), or a full URL (a store's favicon): ready for `<img src>`, '' when there is none. */
-export function hitImageSrc(imageKey: string | null | undefined): string {
+/**
+ * A stored image key (CDN path, resolved by `assetUrl`), or a full URL (a store's favicon): ready for `<img src>`, '' when there
+ * is none. The resolver is passed in so this file stays free of `amplify_outputs.json` (generated, not in a clean checkout).
+ */
+export function hitImageSrc(imageKey: string | null | undefined, assetUrl: (key: string) => string): string {
   if (!imageKey) return ''
-  return /^https?:\/\//i.test(imageKey) ? imageKey : getAssetUrl(imageKey)
+  return /^https?:\/\//i.test(imageKey) ? imageKey : assetUrl(imageKey)
 }
 
 /** "7", or "20+" when the Lambda cut the list: the total behind a cut list is not something the page can show. */

@@ -47,9 +47,11 @@ describe('search helpers', () => {
   })
 
   it('keeps a full image URL (a store favicon) as it is and has no image for a missing key', () => {
-    expect(hitImageSrc('https://example.test/favicon.ico')).toBe('https://example.test/favicon.ico')
-    expect(hitImageSrc(null)).toBe('')
-    expect(hitImageSrc('')).toBe('')
+    const cdn = (key: string) => `https://cdn.test/${key}`
+    expect(hitImageSrc('https://example.test/favicon.ico', cdn)).toBe('https://example.test/favicon.ico')
+    expect(hitImageSrc('tips/a.webp', cdn)).toBe('https://cdn.test/tips/a.webp')
+    expect(hitImageSrc(null, cdn)).toBe('')
+    expect(hitImageSrc('', cdn)).toBe('')
   })
 
   it('labels a count "20+" when the list was cut and shows the real total otherwise', () => {

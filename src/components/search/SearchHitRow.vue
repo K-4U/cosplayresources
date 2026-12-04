@@ -3,6 +3,7 @@ import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import SearchHitFacts from '@/components/search/SearchHitFacts.vue'
 import SearchMarked from '@/components/search/SearchMarked.vue'
+import {getAssetUrl} from '@/utils/assetUrl'
 import {hitImageSrc, hitRoute, SEARCH_TYPE_ICONS, type SearchHit} from '@/utils/search'
 
 /**
@@ -18,7 +19,7 @@ const props = defineProps<{
 const {t} = useI18n()
 
 const to = computed(() => hitRoute(props.hit))
-const src = computed(() => hitImageSrc(props.hit.imageKey))
+const src = computed(() => hitImageSrc(props.hit.imageKey, getAssetUrl))
 const isProfile = computed(() => props.hit.type === 'profile')
 // A store's image is its favicon: small and often square with transparent edges, so it is shown whole, not cropped.
 const isFavicon = computed(() => props.hit.type === 'store')
