@@ -13,6 +13,7 @@ import outputs from '../amplify_outputs.json'
 import './plugins/mdEditorLocales'
 import {installPermissionsDevtools} from './plugins/devtools'
 import {initSentry} from './plugins/sentry'
+import {initRum} from './plugins/rum'
 import {AUTH_CUSTOM_DOMAIN} from '@amplify/shared/config'
 
 const configuredOutputs = {
@@ -46,3 +47,4 @@ if (import.meta.env.DEV) {
 }
 
 app.mount('#app')
+initRum(router)

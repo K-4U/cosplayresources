@@ -9,3 +9,6 @@ export const OAUTH_CALLBACK_URLS = [
 ]
 
 export const OAUTH_LOGOUT_URLS = OAUTH_CALLBACK_URLS
+
+/** Production hostnames CloudWatch RUM accepts events from (the app monitor rejects any other domain). */
+export const RUM_DOMAINS = ['cosplayresources.nl', 'www.cosplayresources.nl']
