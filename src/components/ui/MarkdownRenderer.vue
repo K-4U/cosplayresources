@@ -36,6 +36,10 @@ async function offsetHeadings() {
 <template>
   <div ref="root" :class="compact ? '[&_:is(h1,h2,h3)]:text-[1em]!' : ''">
     <MdPreview
+        no-echarts
+        no-highlight
+        no-katex
+        no-mermaid
         :model-value="content"
         :theme="isDark ? 'dark' : 'light'"
         @on-html-changed="offsetHeadings"

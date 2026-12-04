@@ -152,6 +152,16 @@ Signup/onboarding wizard steps in `src/modules/users/components/signup/`: `Step1
 position, not always matching their filename suffix (steps were reordered over time) — check
 `signup.vue`'s `v-stepper-window-item :value` mapping, not just the filename, to find a given step's actual order.
 
+## Icons and third parties
+
+- Icons are `set:name` strings (`mdi:home`, `circle-flags:nl`). The app draws them with `@iconify/vue/offline`, which never
+  calls an Iconify API; the icons come from `src/plugins/icons.generated.ts`, a subset of the `@iconify-json/*` devDependencies.
+- **New icon, or a new icon set** (`ICON_SETS` in `scripts/icons.mjs`, plus its `@iconify-json/<set>` devDependency): write the
+  name as a complete string literal (never `` `mdi:foo-${n}` ``: use a lookup table), then run `npm run generate:icons`.
+  `tests/unit/icons.test.ts` fails on a missing, stale or runtime-built name.
+- A visitor's browser may only talk to the site itself (`tests/e2e/no-third-party-requests.spec.ts`): no CDN, font host, analytics
+  or icon API. A new host needs a reason in that spec's allow-list and a line in the privacy statement.
+
 ## Telemetry (Sentry)
 
 - **Data and storage failures** are reported by the gateway (see Data Access); nothing to add at the call site.
