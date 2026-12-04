@@ -12,7 +12,8 @@ Run commands from the repository root unless a step says otherwise. Use Git Bash
 
 ## 0. Prerequisites (once)
 
-- JDK 21+, Node 22, AWS CLI v2 with credentials for `<ACCOUNT>`, `just` (optional).
+- JDK 21+, Node 22, Python 3.13-compatible `python3` with pip (the search function's package is built with it, no
+  Docker needed), AWS CLI v2 with credentials for `<ACCOUNT>`, `just` (optional).
 - CDK bootstrap in eu-central-1:
 
 ```bash
@@ -45,7 +46,8 @@ cd frontend && npm ci
 The root `npm ci` installs the CDK CLI, esbuild and the migration script dependency, downloads the Chromium layer into
 `infra/layers/` (`npm run download-chromium` if that was skipped) and builds the sharp layer for the featured-photo
 resizer into `infra/layers/sharp/` (`npm run build-sharp-layer`; needs npm 10+ and network). Every `cdk deploy` below
-builds the backend, the resize function (esbuild) and the frontend itself (Maven and npm, or Docker when they are
+builds the backend, the resize function (esbuild), the search function (`scripts/build-search-package.mjs`: pip downloads
+the Linux arm64 wheels, so it needs network access to PyPI) and the frontend itself (Maven and npm, or Docker when they are
 missing) and uploads them.
 
 ## 2. Try it in a throwaway environment first (recommended)
@@ -229,7 +231,7 @@ passwords cannot be exported.
    a user-migration Lambda trigger, which keeps passwords but needs `USER_PASSWORD_AUTH` and a new trigger handler.
    Neither exists in this repo yet.
 3. Build `sub-map.json` (`{"<old sub>": "<new sub>"}`) by matching users on username, then run the migration with
-   `--sub-map sub-map.json`. It rewrites `owner`, `Profile.userId`, `UserSettings.userId` and `AuditLog.actorId`.
+   `--sub-map sub-map.json`. It rewrites `owner`, `Profile.userId`, `ModuleSettings.userId` and `AuditLog.actorId`.
 4. Re-add Admin/Moderator memberships. Google-linked users sign in with Google once and confirm the link.
 
 ## What has not been verified
@@ -248,4 +250,11 @@ Not verified:
 - The screenshot function driving the `@sparticuz/chromium` layer from Java. Its paths and flags are untested; screenshots may fail until adjusted.
 - Presigned uploads from the browser (bucket CORS and the signed `Content-Type`).
 - The Playwright mock suite. It starts a Vite dev server, which this rewrite did not run; the mock-mode build succeeded.
-- The data migration script against real tables (only its argument handling was run).
+- The data migration script against real tables (only its argument handling was run). It no longer copies
+  `UserSettings` (main replaced it by `ModuleSettings`, open decision O9 in the parity checklist) and copies the two
+  composite-key tables `ModuleSettings` and `Draft` as they are.
+- The search function on a real Lambda: whether the bundled tantivy wheel imports on the Python 3.13 arm64 runtime,
+  the two search routes (`GET /api/search`, `GET /api/search/member`) behind API Gateway, and the rate limiter's
+  DynamoDB counter table.
+- The HTTP API access log (needs the CloudWatch Logs resource policy API Gateway creates on deploy).
+- The soft-delete transaction (`TransactWriteItems`) against real DynamoDB; it is only tested against the in-memory store.

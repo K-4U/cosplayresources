@@ -15,15 +15,18 @@
  *   --source-api-id <id>   AppSync API id that is part of the Amplify table names (required)
  *   --target-env <env>     CDK environment name, e.g. dev or prod (required)
  *   --region <region>      default eu-central-1
- *   --models A,B           only these models (default: all 16)
+ *   --models A,B           only these models (default: all 17)
  *   --sub-map <file.json>  {"<old sub>": "<new sub>"}; only needed when users were moved to a NEW user pool.
- *                          Rewrites owner, Profile/UserSettings.userId and AuditLog.actorId.
+ *                          Rewrites owner, Profile/ModuleSettings.userId and AuditLog.actorId.
  *   --execute              actually write
  *
  * What is transformed:
  *   - `__typename` is dropped (nothing reads it any more).
  *   - `owner` values in Amplify's legacy `sub::username` form are normalised to `sub`.
  *   - with --sub-map, ids are remapped as described above; ids missing from the map are reported and kept.
+ * - `UserSettings` is NOT migrated: main replaced it with `ModuleSettings` (one row per user and module, JSON `values`),
+ *   and the rewrite has no UserSettings table. Old preference rows are not converted (open decision, see
+ *   docs/migration/parity-checklist.md); `ModuleSettings` and `Draft` (composite keys) are copied as they are.
  * Everything else, including createdAt/updatedAt and ids, is copied unchanged, so re-running is idempotent
  * (same keys are overwritten with the same content). Rows written to the new tables by the new API after the
  * first run WILL be overwritten if the same key still exists in the source.
@@ -32,10 +35,12 @@ import {readFileSync} from 'node:fs'
 import {parseArgs} from 'node:util'
 import {BatchWriteItemCommand, DescribeTableCommand, DynamoDBClient, ScanCommand} from '@aws-sdk/client-dynamodb'
 
+/** Model -> key attributes (partition key first, then the sort key of the two composite-key models). */
 const MODELS = {
-    Profile: 'userId', UserSettings: 'userId', StoreTag: 'id', StoreTagCategory: 'id', TipTagCategory: 'id',
-    TipTag: 'id', Store: 'id', Tip: 'id', NewsItem: 'id', Comment: 'id', Vote: 'id', TipFavourite: 'id',
-    StoreFavourite: 'id', MaterialMapping: 'id', AuditLog: 'id', FeaturedCosplay: 'id',
+    Profile: ['userId'], ModuleSettings: ['userId', 'moduleKey'], StoreTag: ['id'], StoreTagCategory: ['id'],
+    TipTagCategory: ['id'], TipTag: ['id'], Store: ['id'], Tip: ['id'], NewsItem: ['id'],
+    Draft: ['entityType', 'entityId'], Comment: ['id'], Vote: ['id'], TipFavourite: ['id'], StoreFavourite: ['id'],
+    MaterialMapping: ['id'], AuditLog: ['id'], FeaturedCosplay: ['id'],
 }
 
 const {values: args} = parseArgs({
@@ -95,7 +100,7 @@ function transform(model, item) {
         }
     }
     if (subMap) {
-        const idField = model === 'AuditLog' ? 'actorId' : MODELS[model] === 'userId' ? 'userId' : null
+        const idField = model === 'AuditLog' ? 'actorId' : MODELS[model][0] === 'userId' ? 'userId' : null
         if (idField && out[idField]?.S !== undefined) {
             const mapped = remapSub(out[idField].S)
             if (mapped !== out[idField].S) {
@@ -130,7 +135,7 @@ async function writeBatch(table, items) {
 async function migrate(model) {
     const source = sourceTable(model)
     const target = targetTable(model)
-    const key = MODELS[model]
+    const keys = MODELS[model]
 
     if (!await tableExists(source)) {
         console.log(`${model.padEnd(18)} SKIPPED  source table ${source} not found`)
@@ -149,7 +154,7 @@ async function migrate(model) {
         const batch = []
         for (const raw of page.Items ?? []) {
             read++
-            if (raw[key]?.S === undefined) {
+            if (keys.some(key => raw[key]?.S === undefined)) {
                 invalid++
                 continue
             }

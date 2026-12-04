@@ -13,30 +13,38 @@ Status values:
 
 Nothing in this rewrite has been deployed or run against AWS. "covered" means code + local build/tests only.
 
-## Summary and evidence (2026-11-29, synced with main up to c2e3991)
+## Summary and evidence (2026-12-04, synced with main up to 2de32a1)
 
-- **Rows:** 98. Covered: 86. Covered with a deliberate difference: 8. Unverified (code done, needs real AWS): 2 (screenshots D4, featured resize D8). Decision only: 2 (O4 CI/CD, O6 Discord, off by default). Decided: O1. Open decisions O2–O7 each have a default implemented.
-- **Backend + infra:** `./mvnw verify` at the root passes: backend 79 tests (core 69, api 8, functions 2), infra 17.
-  - `AuthorizationTest`: every rule in sections 1 and 4, plus a consistency check between `Models.java`, the route regex and `api-routes.json`; 16 models.
-  - `CrudServiceTest`: owner, group, soft-delete, pagination, filter and index behaviour.
-  - `FeaturedTest`: FeaturedCosplay rules (read/write, default, nested shapes, raw delete refused) and the cleanup operation (order, scope, idempotence, retry after a failed purge, id validation).
+- **Sync of 70 main commits** (15 needed porting): comments soft delete (f6a95c0), module settings (99986b7), drafts (4e6262d),
+  central data/storage error reporting and refusal logging (2c970eb), search (1c338b7, 4048951, 2250431, 6376f1e), AppSync
+  logging (bb866a7), profile/UI/e2e/CI commits (c2c90fe, 63e2f7c, c6fb177, 1d82641, ea19f5f, 9d0f0cc). The rows these touched are
+  marked with their main commit; open decisions O8 (search runtime/routes) and O9 (UserSettings rows) are new.
+- **Unverified (code done, needs real AWS):** screenshots (D4), featured resize (D8), the search function on a real Lambda (O8, D14),
+  the HTTP API access log (D15), the soft-delete transaction against real DynamoDB. Decision only: O4 CI/CD, O6 Discord (off by default).
+- **Backend + infra:** `./mvnw -B verify` at the root passes: core 81 tests, api 9, functions 2, infra 19.
+  - `AuthorizationTest`: every rule in sections 1 and 4, composite keys, read-only fields, plus a consistency check between `Models.java`, the route regex and `api-routes.json`; 17 models.
+  - `ModelRulesSnapshotTest`: writes the backend's allow/deny matrix to `frontend/tests/unit/fixtures/backend-rules.json` and fails when the committed file is stale (regenerate with `-Dregenerate=true`).
+  - `CrudServiceTest`: owner, group, soft-delete, read-only fields, composite keys, pagination, filter and index behaviour.
+  - `FeaturedTest`: FeaturedCosplay rules and the cleanup operation (order, scope, idempotence, retry after a failed purge, id validation).
   - `AccountServicesTest`: every section 2 account operation against a fake Cognito, incl. no silent linking and the linked-provider list.
-  - `TriggersAndJobsTest`: all seven Cognito triggers, the cleanup job, the audit logger, URL metadata, screenshots and Sentry scrubbing.
+  - `TriggersAndJobsTest`: all seven Cognito triggers, the cleanup job, the audit logger, URL metadata, screenshots (failure flag, retake errors), the comment soft delete and Sentry scrubbing.
   - `ApiTest` (HTTP layer, incl. featured cosplay lifecycle and upload rules) and `HandlersTest` (Lambda runtime).
-- **Resize function:** `npm run test:lambda` (root `npm install` first): 32 `node:test` tests with real sharp and a fake S3/DynamoDB/CloudFront (races, retries, EXIF, formats, loop guard).
-- **Infra:** `cdk synth` passes for `env=dev`, `env=dev -c discord=true`, `env=prod` (with `certArn`), `env=prod -c customDomains=false` and `env=prod -c importUserPool=true` (run with `-c prebuilt=true -c skipChromiumLayer=true`, bundling the resize function with esbuild and using the built sharp layer).
-  The 17 infra template-assertion tests check: pool/group logical ids pinned for the import, prod retention, routes vs `api-routes.json`, SnapStart only via aliases, Cognito admin only on the Account function, the web deployments and every `config.json` key, Discord off by default and opt-in, the featured CDN rules, the resize rule/function/grants, and demo content only in `dev`.
-- **Bundled synth:** `cdk synth -c env=dev` built both Lambda zips with Maven and the frontend with npm (54 s; a second synth reused them in 12 s) when last run on 2026-11-14. After this sync only `-c prebuilt=true` synths were run (the checkout's `mvnw` is not executable on macOS, so the local Maven bundling could not start).
-- **Frontend:** `npm run build` in `frontend/` passes, and so does a mock-mode build (`VITE_E2E_MOCK=true`). The Playwright suite itself was not run because it needs a Vite dev server.
+- **Search function:** `just test-search`: 100 pytest tests (core, guards, rate limiter, cache, HTTP event parsing).
+- **Resize function:** `just lambda-test` (root `npm install` first): 32 `node:test` tests with real sharp and a fake S3/DynamoDB/CloudFront.
+- **Infra:** `cdk synth` passes for `env=dev`, `env=dev -c discord=true`, `env=prod` (with `certArn` and `siteCertArn`), `env=prod -c customDomains=false` and `env=prod -c importUserPool=true` (run with `-c prebuilt=true -c skipChromiumLayer=true`; the search package was built by pip during these synths).
+  The 19 infra template-assertion tests check: pool/group logical ids pinned for the import, the 17 model tables (composite keys of ModuleSettings and Draft) plus the search counters, prod retention, routes vs `api-routes.json` (incl. the two search routes), SnapStart only via aliases, Cognito admin only on the Account function, the web deployments and every `config.json` key, Discord off by default and opt-in, the featured CDN rules, the resize rule/function/grants, the read-only search function, the access log, and demo content only in `dev`.
+- **Bundled synth:** not re-run after this sync: the checkout's `mvnw` is not executable on macOS, so the local Maven bundling cannot start (`-c prebuilt=true` synths were used; the search package bundling did run).
+- **Frontend:** `vue-tsc -b` and `npm run build` in `frontend/` pass; `npm run test:unit` passes (17 files, 361 tests: gateway, REST client, policy consistency against the backend matrix, module settings, drafts, search helpers, actions). The Playwright suite was **not run**: this machine has no Chromium build matching its Playwright version.
 - **Cutover order and commands:** `docs/migration/cutover.md`.
 
 ## 1. Data models
 
 All tables: one DynamoDB table per model, on-demand billing, point-in-time recovery on, partition key as listed, no
-sort key. `createdAt` / `updatedAt` (ISO-8601) are set by the API exactly as AppSync did. `__typename` is not written
+sort key except the two composite-key models (ModuleSettings, Draft; main 99986b7, 4e6262d), whose rows are addressed
+as `/{partition}/{sort}` (`ModelDef.sortKey`, regex path `{id: .+}`). `createdAt` / `updatedAt` (ISO-8601) are set by the API exactly as AppSync did. `__typename` is not written
 any more (nothing reads it). REST base path `/api`. Every model exposes
 `GET /` (list: `filter`, `limit`, `nextToken`, `sortDirection`), `GET /{id}`, `POST /`, `PATCH /{id}`, `DELETE /{id}`
-(except FeaturedCosplay, which has no raw delete).
+(except FeaturedCosplay and Comment, which have no raw delete).
 
 Authorization shorthand: **public** = no token needed (replaces the public API key); **owner** = token `sub` equals the
 item's `owner`; **Mod** / **Admin** = `cognito:groups` contains `Moderator` / `Admin`.
@@ -44,20 +52,21 @@ item's `owner`; **Mod** / **Admin** = `cognito:groups` contains `Moderator` / `A
 | Model | Key | Fields | Relationships / indexes | Amplify rules | REST path | Enforced as | Status |
 |---|---|---|---|---|---|---|---|
 | Profile | `userId` | username, nickname, pronouns, bio, socialLinks (json), profilePic, owner | – | apiKey read; owner (sub) all; Admin all | `/api/profiles` | read public; create/update/delete owner or Admin | covered |
-| UserSettings | `userId` | themeMode, defaultPage, tipsViewMode, storesViewMode, tipsSortBy, storesSortBy, language, tipWizardDisabled, navLayout, hasSeenPreferencesHint, owner | – | apiKey read; owner all; Admin all | `/api/user-settings` | read **owner or Admin only**; write owner or Admin | covered (changed) – D1 |
+| ModuleSettings (main 99986b7; replaces UserSettings) | `userId` + sort `moduleKey` | values (json: that module's settings), owner | – | owner all; **no Admin rule** and no public read (an Admin-group list would return everybody's rows) | `/api/module-settings` | read/write owner only (`ownerRule` + `withoutAdmin`); the path key is `userId/moduleKey`; GET needs a token (`api-routes.json`) | covered (changed) – D1, D13 |
+| Draft (main 4e6262d) | `entityType` + sort `entityId` (the id of the live row publishing creates) | payload (json string), assetKeys[], isNew, owner | – | owner all; Mod all; Admin all; **no public read** (unpublished content must stay unreachable without a token) | `/api/drafts` | read/write owner, Moderator or Admin; GET needs a token | covered – D13 |
 | StoreTag | `id` | name*, slug*, color, categoryId | belongsTo StoreTagCategory | apiKey read; authenticated create; Admin all | `/api/store-tags` | read public; create any signed-in user (store editor adds missing tags); update/delete Admin | covered |
 | StoreTagCategory | `id` | name*, slug*, sortOrder | hasMany StoreTag (`categoryId`) | apiKey read; Admin all | `/api/store-tag-categories` | read public; write Admin | covered |
 | TipTagCategory | `id` | name*, slug*, sortOrder | hasMany TipTag (`categoryId`) | apiKey read; Admin all | `/api/tip-tag-categories` | read public; write Admin | covered |
 | TipTag | `id` | name*, slug*, color, categoryId | belongsTo TipTagCategory | apiKey read; authenticated create; Admin all | `/api/tip-tags` | read public; create any signed-in user (tip editor adds missing tags); update/delete Admin | covered |
-| Store | `id` | name, url, description, tagIds[], screenshotKey, faviconUrl, priceRange, shippingTime, shipFrom[], paymentMethods[], customerServiceLanguages[], deletedAt (soft delete), owner | hasMany Comment (`storeId`), Vote (`storeId`); DynamoDB stream (INSERT → screenshot) | apiKey read; owner all; Mod read/create/update/delete; Admin all | `/api/stores` | read public; create any signed-in user (becomes owner); update/delete owner, Mod or Admin | covered |
-| Tip | `id` | title, content, imageKeys[], tagIds[], skillLevel (int), timeRequired, budgetImpact, requiredMaterials[], safetyWarnings[], published, deletedAt (soft delete), owner | hasMany Comment (`tipId`), Vote (`tipId`) | apiKey read; owner all; Mod r/c/u/d; Admin all | `/api/tips` | same as Store | covered |
+| Store | `id` | name, url, description, tagIds[], screenshotKey, faviconUrl, screenshotFailedAt (timestamp set when the screenshot failed, cleared by the next success; main 63e2f7c), published (main 4e6262d), priceRange, shippingTime, shipFrom[], paymentMethods[], customerServiceLanguages[], deletedAt (soft delete), owner | hasMany Comment (`storeId`), Vote (`storeId`); DynamoDB stream (INSERT → screenshot) | apiKey read; owner all; Mod read/create/update/delete; Admin all | `/api/stores` | read public; create any signed-in user (becomes owner); update/delete owner, Mod or Admin | covered |
+| Tip | `id` | title, content, imageKeys[], tagIds[], skillLevel (int), timeRequired, budgetImpact, requiredMaterials[], safetyWarnings[], readingMinutes (int, computed once at publish; main 6376f1e), published, deletedAt (soft delete), owner | hasMany Comment (`tipId`), Vote (`tipId`) | apiKey read; owner all; Mod r/c/u/d; Admin all | `/api/tips` | same as Store | covered |
 | NewsItem | `id` | title*, content, summary, published, owner | hasMany Comment (`newsItemId`) | apiKey read; Mod r/c/u/d; Admin all | `/api/news-items` | read public; write Mod or Admin (no owner rule) | covered |
-| Comment | `id` | content, storeId, tipId, newsItemId, commentType, parentCommentId, deleted (soft delete), owner | belongsTo Store / Tip / NewsItem | apiKey read; owner all; Mod r/c/u/d; Admin all | `/api/comments` | same as Store | covered |
+| Comment (main f6a95c0) | `id` | content, storeId, tipId, newsItemId, commentType, parentCommentId, deleted (soft delete), owner | belongsTo Store / Tip / NewsItem | apiKey read; owner all; Mod r/c/u/d; Admin all; **raw delete disabled; `deleted` and `owner` read-only for every client** | `/api/comments` | like Store, but no `DELETE` route (`withoutDelete`) and `deleted` / `owner` cannot be written by anybody, an Admin included (`readOnlyFields`; the owner of a new comment is always the caller). Removal is `softDeleteComment` (section 2) | covered |
 | Vote | `id` | value (int), storeId, tipId, owner | belongsTo Store / Tip | apiKey read; owner all; Admin all | `/api/votes` | read public; create signed-in; update/delete owner or Admin | covered |
 | TipFavourite | `id` | tipId*, owner | – | owner all; Admin all (no public read) | `/api/tip-favourites` | signed-in only; list returns only the caller's rows unless Admin; get/delete owner or Admin | covered |
 | StoreFavourite | `id` | storeId*, owner | – | owner all; Admin all (no public read) | `/api/store-favourites` | same as TipFavourite | covered |
 | MaterialMapping | `id` | materialName*, tagId | – | apiKey read; Admin all | `/api/material-mappings` | read public; write Admin | covered |
-| AuditLog | `id` | actorId*, actorName, entityType*, entityId*, entityLabel, action*, field, oldValue, newValue | GSIs `byEntityType`, `byActorId`, `byEntityId` | Admin all; Mod read | `/api/audit-logs` | read Mod or Admin (an `eq` filter on an indexed field uses the GSI); create/update/delete Admin; normal writes go through `log-audit-event` | covered |
+| AuditLog | `id` | actorId*, actorName, entityType*, entityId*, entityLabel, entityPath, action*, field, oldValue, newValue, targetUserId, reason | GSIs `byEntityType`, `byActorId`, `byEntityId`, `byTargetUserId` (main f6a95c0: moderators list the deleted comments of a user) | Admin all; Mod read | `/api/audit-logs` | read Mod or Admin (an `eq` filter on an indexed field uses the GSI); create/update/delete Admin; normal writes go through `log-audit-event` | covered |
 | FeaturedCosplay | `id` | imageVersion, imageWidth, imageHeight, pendingUpload (json `{version*, key*, state, reason, startedAt*}`), altText*, instagramPostUrl, character, event, year, active* (default `false`), sortOrder*, cosplayer* (json credit `{userId, name, instagram}`), photographer (json credit) | – | apiKey read; Mod read/create/update/delete; Admin all; `disableOperations(['delete'])` | `/api/featured-cosplays` | read public; create/update Mod or Admin; `DELETE` refused with 405 (and absent from the OpenAPI document), removal is `removeFeaturedCosplay` in section 2; nested shapes checked by `FeaturedCosplayRules`, `active` default by `ModelDef.defaultValue` – proof: `FeaturedTest`, `ApiTest.featuredCosplayLifecycleAndCleanup` | covered |
 
 `*` = required on create. The frontend never used the lazy relationship loaders (`store.comments()` etc.) – children
@@ -65,6 +74,14 @@ are always fetched with a filtered `list`, which the REST `filter` parameter sup
 `beginsWith`, `gt/ge/lt/le`, `attributeExists`, `and`, `or`, `not`).
 
 The `Tag` alias in `Schema` (`Tag` → `StoreTag`) is kept in the frontend client.
+
+Secondary-index queries: Amplify generated `listAuditLogByEntityId({entityId}, {filter})` and `...ByTargetUserId`. The
+REST client has no such functions; the same call is `AuditLog.list({filter: {entityId: {eq}, ...}})`, and the backend
+answers an `eq` filter on an indexed field from the index (`CrudService.list`).
+
+Authorization proof for the data-model change of this sync: `AuthorizationTest` (composite keys, `withoutAdmin`,
+read-only fields, the no-public-read models), `CrudServiceTest` (composite-key CRUD, read-only `deleted` / `owner`),
+`ModelRecordsTest` and, for the frontend, `ModelRulesSnapshotTest` + `frontend/tests/unit/policy-consistency.test.ts`.
 
 ## 2. Custom queries and mutations
 
@@ -85,6 +102,8 @@ The `Tag` alias in `Schema` (`Tag` → `StoreTag`) is kept in the frontend clien
 | logAuditEvent (mutation) | entityType*, entityId*, entityLabel?, action*, field?, oldValue?, newValue? | boolean | authenticated | `POST /api/ops/log-audit-event` | api | covered |
 | importProviderAvatar (new) | – | `{key, reason}` | authenticated | `POST /api/account/import-provider-avatar` | account | added – replaces the browser-side download in the onboarding wizard; see below |
 | removeFeaturedCosplay (mutation) | id* | boolean | group Admin or Moderator | `POST /api/ops/remove-featured-cosplay` | api (`FeaturedCleanup`) | covered |
+| softDeleteComment (mutation, main f6a95c0) | id*, reason? | boolean | authenticated (author, Moderator or Admin checked inside) | `POST /api/ops/soft-delete-comment` | api (`CommentSoftDelete`) | covered |
+| search (query, main 2250431) | query* | `{query, groups[{type, total, capped, hits[]}], error?, retryAfter?}` | apiKey + authenticated | `GET /api/search` (guests, no token) and `GET /api/search/member` (JWT) | `Search` (Python 3.13 + tantivy) | covered (changed) – D14, unverified |
 | retakeStoreScreenshot (mutation) | storeId* | boolean | group Admin or Moderator | `POST /api/ops/retake-store-screenshot` | api → invokes screenshot | covered (changed) – D4 |
 
 Account linking without silent links (main 88ba39e, synced 2026-11-20): `findLinkCandidate` used to link a native
@@ -100,6 +119,24 @@ provider; the frontend then reconnects the original provider with `beginConnectP
 retried. The id must be a plain token (`[A-Za-z0-9_-]{1,128}`) because it becomes a recursive delete prefix. Proof:
 `FeaturedTest.cleanup*`.
 
+`softDeleteComment` (main f6a95c0) is the only way to delete a comment: the raw delete is disabled and `deleted` /
+`owner` cannot be written. In ONE DynamoDB transaction (`ItemStore.createAndReplace`, guarded on `owner`, `deleted`
+and `updatedAt`, so a concurrent edit makes it fail with 409 instead of auditing something that was not deleted) it
+writes the `AuditLog` row (`targetUserId` = original author, `oldValue` = original text, `actorId`, optional `reason`
+that only a moderator's removal of someone else's comment keeps, `entityPath` = where the comment lived) and anonymises
+the comment (`content` blanked, `owner` and `commentType` removed, `deleted: true`). Idempotent: an already deleted
+comment answers `true` without a second audit row. A refusal (not the author, not a moderator) is a 403 with the
+`authorization_denied` log line. Proof: `TriggersAndJobsTest.softDeleting*`, `anAuthorsOwnDelete*`, `CrudServiceTest`
+(read-only fields), `ModelRulesSnapshotTest`.
+
+Search (main 1c338b7, 4048951, 2250431, 6376f1e): the Python/tantivy code is carried over unchanged in `backend/search/`
+(core, guards, rate limiter, cache, tests), except where the AppSync event used to be: `handler.py` now reads an API
+Gateway HTTP API payload (`search_core/http_event.py`: query from `queryStringParameters.query`, claims from the JWT
+authorizer, IP from `requestContext.http.sourceIp`) and answers `{statusCode, headers, body}`. A JWT authorizer on an HTTP
+API cannot be optional, so there are two routes on the same function (D14). Refusals (too short, too long, rate limited)
+stay in the result body. Proof: `just test-search` (100 pytest tests), `CosplayResourcesStackTest.search*` and the route
+assertions in `routesFollowApiRoutesJson`.
+
 Provider avatar (added, 2026-11-14): when a federated user keeps their Google picture in the onboarding wizard, the
 server imports it instead of the browser. `claimNativeUsername` copies `picture` from the shadow user to the new native
 user, so a retry after the claim still finds it. The import reads `picture` from the caller's own Cognito record (never
@@ -112,7 +149,7 @@ uploads themself still goes straight to S3 from the browser.
 Behaviour carried over line by line from the handlers: federated-username parsing (`Google_…` etc.), provider-name
 casing map, `USERNAME_PATTERN`, masked username, 60 s single-use link token stored in `custom:linkToken` /
 `custom:linkTokenExp`, shadow-user delete before `AdminLinkProviderForUser`, rollback of the claimed native user when
-linking fails, `ADMIN_USER_PASSWORD_AUTH` password proof, audit values truncated to 500 chars, the 200 KB / 10 s limits
+linking fails, `ADMIN_USER_PASSWORD_AUTH` password proof, audit values truncated to 100 000 characters (main f6a95c0 raised the cap from 500 so a whole deleted comment fits), the 200 KB / 10 s limits
 and user agent of the metadata fetcher.
 
 ## 3. Cognito
@@ -154,7 +191,7 @@ and user agent of the metadata fetcher.
 
 | Amplify function | IAM / env in `postInit` | Target Lambda (handler) | IAM in CDK | Status |
 |---|---|---|---|---|
-| (AppSync resolvers + DynamoDB data sources) | managed by Amplify | `api` (HTTP) | read/write on the 16 tables + AuditLog indexes; S3 put/delete on the bucket; `lambda:InvokeFunction` on screenshot | covered |
+| (AppSync resolvers + DynamoDB data sources) | managed by Amplify | `api` (HTTP) | read/write on the 17 tables + AuditLog indexes; S3 put/delete on the bucket; `lambda:InvokeFunction` on screenshot | covered |
 | check-availability | `AdminGetUser`, `ListUsers` on `*`; `USER_POOL_ID` | `account` (HTTP) | scoped to the pool ARN | covered |
 | setUserGroup / listGroupMembers | `ListUsers`, `ListUsersInGroup`, `AdminAddUserToGroup`, `AdminRemoveUserFromGroup`, `AdminListGroupsForUser` on `*` | `account` | scoped to the pool ARN | covered |
 | link-federated-account | 8 `cognito-idp:Admin*`/`ListUsers` actions on `*`; `USER_POOL_ID`, `USER_POOL_CLIENT_ID` | `account` | scoped to the pool ARN | covered |
@@ -164,13 +201,18 @@ and user agent of the metadata fetcher.
 | resize-featured-image (main 5b0a059) | Node 22 arm64, 2048 MB, 60 s; sharp layer; EventBridge rule on S3 "Object Created" `featured/originals/` (2 retries, 1 h); `s3:Get/Put/DeleteObject` + `ListBucket` on `featured/*` only; table read/write; `cloudfront:CreateInvalidation`; `BUCKET_NAME`, `FEATURED_TABLE`, `CDN_DISTRIBUTION_ID` | `FeaturedResize` (`constructs/FeaturedImages`): same runtime, memory, timeout, rule and grants; esbuild-bundled `backend/featured-resize`, sharp layer from `scripts/build-sharp-layer.mjs`; bucket sends events to EventBridge | **unverified** – D8; logic proven by 32 `node:test` tests (real sharp, fake AWS), template by `CosplayResourcesStackTest`, never run on Lambda |
 | featured-cleanup | `featured/*` delete + list, table read/write, `cloudfront:CreateInvalidation`, `CDN_DISTRIBUTION_ID` | `api` (route `remove-featured-cosplay`): list on `featured/*`, delete (bucket wide, as for the admin delete route), invalidation, `CDN_DISTRIBUTION_ID` | covered |
 | fetch-url-metadata | none (outbound HTTP) | `api` | – | covered |
-| store-screenshot | Chromium layer; alias `live`; Store stream (INSERT, batch 1, LATEST); S3 put; Store table r/w; `BUCKET_NAME`, `STORE_TABLE`; 120 s, 1024 MB | `screenshot` | same grants, same stream filter, same layer zip | **unverified** – D4 |
+| soft-delete-comment (main f6a95c0) | Comment + AuditLog read/write (`COMMENT_TABLE`, `AUDIT_TABLE`) | `api` (route `soft-delete-comment`, `CommentSoftDelete`) | part of the table grants | covered |
+| search (main 2250431) | Python 3.13 arm64, 512 MB, 15 s; read on Tip, Store, NewsItem, Profile, TipTag, StoreTag; `UpdateItem` on the `SearchRateLimit` table (TTL `expiresAt`, plain CDK table); env `TIP_TABLE` … `RATE_LIMIT_TABLE`, Sentry vars | `Search` (`constructs/Search`): same runtime, memory, timeout, read-only grants, rate-limit table; package built by `scripts/build-search-package.mjs` (pip wheels for Linux arm64, no Docker; Docker fallback); two routes (D14) | same | covered, **unverified** (needs a deploy and a real tantivy import on Lambda) |
+| AppSync logging (main bb866a7) | `logging: {fieldLogLevel: 'all', excludeVerboseContent: false, retention: '1 week'}`: queries, variables and per-field detail in CloudWatch | HTTP API access log (`Api` construct, 1 week): route, status, latency, authorizer and integration errors. Deliberately **no** client IPs, tokens, query strings or bodies: AppSync's verbose mode logged user data, which has no place in a log. Refusals made in the Quarkus code are logged by the app itself (`authorization_denied`, `Telemetry.logDenied`) | covered (changed) – D15, unverified |
+| store-screenshot | Chromium layer; alias `live`; Store stream (INSERT, batch 1, LATEST); S3 put; Store table r/w; `BUCKET_NAME`, `STORE_TABLE`; 120 s, 1024 MB. Main 63e2f7c: a failed screenshot sets `Store.screenshotFailedAt` (timestamp only), the next success clears it; a retake of a missing store or a store without URL now throws instead of answering `false`; a stream record never throws | `screenshot` (`StoreScreenshots`): same behaviour; proof `TriggersAndJobsTest.screenshotsHandleStreamAndRetakeEvents`, `failedScreenshotsFlagTheStore…` | same grants, same stream filter, same layer zip | **unverified** – D4 |
 | postAuthentication | `AdminUpdateUserAttributes` on `*` (and, in practice, `AdminAddUserToGroup` was missing) | `postAuthentication` | both actions, scoped to user pools in this account/region | covered (changed) – D5 |
 | postConfirmation | `AdminAddUserToGroup` | `postConfirmation` | same scope | covered |
 | preSignUp | `ssm:GetParameter` on `/turnstile/*`; `TURNSTILE_USE_REAL_KEY` | `preSignUp` | same | covered |
 | verifyAuthChallengeResponse | `AdminGetUser`, `AdminUpdateUserAttributes` | `verifyAuthChallengeResponse` | same scope | covered |
 | define/createAuthChallenge, customMessage | none; `APP_BASE_URL` for customMessage | same names | – | covered |
-| All Lambdas | `SENTRY_ENABLED`, `SENTRY_ENVIRONMENT`, `SENTRY_RELEASE`, `SENTRY_DSN_BACKEND`; 1-week log retention | all | env from CDK context; log groups with 7-day retention | covered |
+| All Lambdas | `SENTRY_ENABLED`, `SENTRY_ENVIRONMENT`, `SENTRY_RELEASE`, `SENTRY_DSN_BACKEND`; 1-week log retention | all (the Python search function gets the same variables, minus the JVM flags) | env from CDK context; log groups with 7-day retention | covered |
+| Handled-error reporting (main 2c970eb) | `reportError()` from `amplify/shared/sentry.ts`: ALWAYS one `handled_error` JSON line in CloudWatch (scrubbed context, error name, message, stack), plus Sentry in prod; `withSentry` for uncaught errors | `Telemetry.reportError(error, context)` (same line, same scrub list, Sentry in prod); used by every `catch` that does not rethrow, the `ErrorMappers` for unexpected exceptions, the Python `search_core/report.py` | covered |
+| Refused callers (main 2c970eb) | `ForbiddenError` + `withForbiddenLogging(operation, handler)`: one `authorization_denied` JSON line (operation, `sub`, groups, reason code, target id), rethrown so the client still gets the error; Sentry drops `ForbiddenError` | `ApiException.forbidden(reason, targetId)`; `ErrorMappers` log it with `Telemetry.logDenied` and answer 403; never sent to Sentry. Same Logs Insights filter works (`@message like /authorization_denied/`) | covered |
 
 ## 6. Scheduled jobs
 
@@ -223,14 +265,22 @@ and user agent of the metadata fetcher.
 | Tag creation by any signed-in user (main PR #26, `StoreTag`/`TipTag` `allow.authenticated().to(['create'])`) | `useCreateTag` (`client.models.StoreTag/TipTag.create`), `useTagUsage` (`list({selectionSet: ['tagIds']})`), `TagPicker` | `ModelDef.authenticatedCreate()` on `STORE_TAG` and `TIP_TAG` (`AccessPolicy.canCreate`; update/delete stay Admin) – proof: `AuthorizationTest`, `CrudServiceTest`, `ApiTest`. Both composables are unchanged: they use the REST client through `useData()` (`selectionSet` is ignored, every field comes back) | covered |
 | Store `paymentMethods[]`, `customerServiceLanguages[]` (main PR #26) | nullable string arrays on `Store` | added to `Store` and `StoreInput` records, so to the OpenAPI document and `openapi.d.ts`; DynamoDB needs no schema change; the migration script copies attributes as they are | covered |
 | UI overhaul, Tailwind layers, stores/tips editors (main PR #26 and earlier) | `src/style.css`, `TagSelector`, `RemovableChip`, `FilterFacetMaxRating`, `ProfileInfoCard` at `users/components/` | followed main: new files under `frontend/` (`styles/`, `public/layers.css`, `@iconify/tailwind4` dev dependencies in `frontend/package.json`), deleted files removed, `ProfileInfoCard` at `users/components/profile/`; `@amplify/data/resource` type imports became `@/api/schema`; `noUnusedLocals`/`noUnusedParameters` on in `frontend/tsconfig.app.json` | covered – proof: type-check + build, Playwright specs not run |
+| Data and storage gateways (main 2c970eb) | `useData()` proxy over `generateClient()`, `useStorage()` over `aws-amplify/storage`; one handler `reportDataFailure` (console, toast: admins on prod and everybody elsewhere, Sentry on prod); a unit test fails on any other import of the data libraries | `useData()` proxies `createApiClient()` (models, queries, mutations; no subscriptions), `useStorage()` wraps `uploadFile` / `removeFile`; both report through `plugins/dataErrors.ts`. `tests/unit/data-gateway.test.ts` forbids imports of `@/api/client`, `@/api/storage`, `aws-amplify/data|storage` and `generateClient(` outside the two gateways; `tests/unit/api-client.test.ts` covers composite-key paths, the search route choice and the soft-delete route | covered |
+| Module settings, drafts (main 99986b7, 4e6262d) | `client.models.ModuleSettings` / `Draft` (`get({userId, moduleKey})`, `get({entityType, entityId})`), `UserSettings` and `stores/settings.ts` removed | REST client addresses composite keys as `/api/module-settings/<userId>/<moduleKey>` and `/api/drafts/<entityType>/<entityId>` (`KEY_FIELDS` in `client.ts`); `stores/settings.ts` deleted as on main (`moduleSettings` store replaces it); `RailUserMenu.vue` deleted (rail removed, main c6fb177) | covered |
+| Search (main 2250431, 6376f1e) | `client.queries.search(..., {authMode: 'apiKey' | 'userPool'})` | `client.queries.search` picks `/api/search` (guest) or `/api/search/member` (`authMode: 'userPool'`) and fills facts the Lambda left out with `null` (`api/searchResult.ts`, also used by the mock); `SearchHit` / `SearchResult` types live in `api/schema.ts` (the Python function is not in the OpenAPI document) | covered |
+| Soft delete of comments (main f6a95c0) | `client.mutations.softDeleteComment`, `AuditLog.listAuditLogByEntityId` / `ByTargetUserId` | `client.mutations.softDeleteComment` (`POST /api/ops/soft-delete-comment`); the two index queries are `AuditLog.list({filter: {entityId|targetUserId: {eq}, entityType, action}})`. Comment creation sends no `owner` (the backend sets it) | covered |
+| Profile pictures (main c2c90fe) | upload to `profile-pics/<identityId>/…` (identity pool) in `ProfileAvatarUpload`, the signup and complete-profile flows | the same flows upload to `profile-pics/<sub>/…` (`getCurrentUser().userId`), the only folder the API lets a user write (D3) | covered |
+| Frontend authorization tests (main 63e2f7c lineage, `tests/unit/schema-auth*.test.ts`, `policy-consistency.test.ts`) | parse `amplify/data/resource.ts` and compare it with the module `groupActions` | the Amplify-schema parsers are removed; `ModelRulesSnapshotTest` (backend) writes what `Models.java` allows to `frontend/tests/unit/fixtures/backend-rules.json` and fails when the committed file is stale; `policy-consistency.test.ts` checks every `groupActions` entry against it. The reverse direction (the API being more permissive) is `AuthorizationTest` | covered |
+| e2e mock (main 1d82641, ea19f5f and the search / delete / drafts mock changes) | `src/testing/e2e-mock/` mocks `generateClient` | main's mock files merged as they are (they already sit behind the `@/api/client` / `@/api/storage` aliases); `search.ts` returns the Lambda shape through `completeSearchResult`. The mock still has `observeQuery` and the secondary-index helpers; nothing in the app calls them any more | covered; Playwright suite **not run** (this machine's Playwright wants a Chromium build that is not installed) |
 | Hosted UI logout (main `useSignOut`) | `markHostedUiSession`, `redirectToHostedUiLogout` | main's version taken as is (Cognito auth only, replaces the earlier placeholder) | covered, unverified against real Cognito |
 
 ## Deliberate differences
 
-- **D1 – UserSettings is no longer world-readable.** Amplify exposed it through the public API key. Every frontend
-  read already used the signed-in mode, so nothing depends on public reads. One line in `Models.java` restores parity.
+- **D1 – Per-user settings are not world-readable.** Amplify exposed UserSettings through the public API key; main's
+  replacement `ModuleSettings` is owner-only on Amplify as well. Here it needs a token and has no Admin rule either
+  (`withoutAdmin`), exactly like main.
 - **D2 – `owner` and key fields cannot be reassigned by non-admins**, and non-admins can only create a
-  Profile/UserSettings row whose `userId` is their own `sub`. Amplify allowed both (a documented footgun).
+  Profile/ModuleSettings row whose `userId` is their own `sub`. Amplify allowed both (a documented footgun).
 - **D3 – No identity pool.** `profile-pics/{identityId}/…` becomes `profile-pics/{sub}/…` for new uploads. Existing
   keys keep working because reads go through the CDN and the stored `profilePic` path is not rewritten.
 - **D4 – Screenshot function.** Rewritten from puppeteer to Java driving the same `@sparticuz/chromium` layer binary
@@ -259,6 +309,17 @@ and user agent of the metadata fetcher.
   this branch was synced. `useSignOut.ts` exports an empty function so the build works; replace it by main's version once
   it is committed (the next sync will conflict there on purpose).
 
+- **D13 – Composite keys.** `ModuleSettings` (`userId` + `moduleKey`) and `Draft` (`entityType` + `entityId`) keep their
+  Amplify identifiers as real DynamoDB sort keys, so `get`, `update` and `delete` need both parts, as on Amplify. REST
+  paths are `/api/<model>/<partition>/<sort>`; key values never contain a slash (they are ids and fixed words).
+- **D14 – Search is two routes.** On Amplify one query served guests (API key) and members (user pool). An HTTP API
+  JWT authorizer is all-or-nothing, so the same Python function sits behind `GET /api/search` (no authorizer, guest
+  limits, rate limited by `sourceIp`) and `GET /api/search/member` (JWT, member limits, groups from the validated
+  claims). The client picks the route from its auth mode. The function is the second non-Quarkus Lambda (see D8 and O8).
+- **D15 – No verbose request logging.** Main's AppSync logging records queries, variables and per-field detail, which
+  contain user data. The HTTP API access log here has routes, statuses, latencies and authorizer/integration errors
+  only; application-level logs (`authorization_denied`, `handled_error`) carry reason codes and ids, never user text.
+
 ## Decisions
 
 - **O1 – Existing users: DECIDED (2026-11-14) – import the existing Amplify user pool.** The CDK pool definition
@@ -267,6 +328,25 @@ and user agent of the metadata fetcher.
   of `cutover.md`. The new-pool alternative is kept there for reference only.
 
 ## Open decisions
+
+- **O8 – Search runtime and routes (main 1c338b7 … 6376f1e).** Default implemented: keep the Python + tantivy code as a
+  second non-Quarkus Lambda (Python 3.13, arm64, read-only on the content tables, own rate-limit table) behind two HTTP
+  API routes (D14). Alternatives: a Java full-text index inside the Quarkus function (drops the Python runtime and the
+  pip bundling, loses tantivy's ranking and typo tolerance, needs the tests ported), or one route with an optional
+  token (needs a Lambda authorizer instead of the built-in JWT authorizer). Nothing about it was deployed or run on a
+  real Lambda: tantivy's arm64 wheel is bundled by `scripts/build-search-package.mjs`, but whether it imports on the
+  Lambda runtime is unverified.
+- **O9 – UserSettings rows (main 99986b7).** Main replaced `UserSettings` by `ModuleSettings` (one row per module, JSON
+  `values`). The rewrite has no `UserSettings` table, and `scripts/migrate-data.mjs` no longer copies it: old
+  preference rows are not converted into module settings rows. This follows "production does not exist yet, nothing needs
+  preserving"; if existing preferences must survive the cutover, say so and a converter (`themeMode` etc. to the
+  Users/Tips/Stores modules' keys) gets added to the script. `ModuleSettings` and `Draft` rows themselves are copied as
+  they are.
+- **O4 addendum.** Main's CI changes are Amplify-specific and are not carried to this branch (`ci.yml`, `amplify.yml`,
+  the visual-diff comment of main 9d0f0cc). The one workflow that only concerns the search function,
+  `.github/workflows/search-lambda.yml` (pytest, runs only when `backend/search/` changes), was merged with its paths
+  pointed at `backend/search/`; Dependabot's pip entry already did. It is the only CI job on this branch, so it is
+  unverified until it runs on GitHub.
 
 - **O6 – Discord sign-in.** Main added Discord as a custom OIDC provider. Everything needed is implemented but switched off:
   `-c discord=true` adds the `Discord` identity provider (secret `cosplayresources/<env>/discord-oauth`) and lists `discord`
