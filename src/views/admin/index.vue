@@ -1,17 +1,25 @@
 <script setup lang="ts">
 definePage({meta: {requiresAuth: true}})
-import {computed} from 'vue'
+import {computed, onMounted} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import {useAbility} from '@casl/vue'
-import type {AppAbility, Subject} from '@/plugins/ability'
+import type {Action, AppAbility, Subject} from '@/plugins/ability'
 import type {AppModule} from '@/modules'
 import {MODULES} from '@/modules'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
+import {useLocationModeration} from '@/modules/stores/composables/useLocationModeration'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const router = useRouter()
+
+// Work waiting for a moderator, shown on the card that leads to it.
+const locationQueue = useLocationModeration()
+const badges = computed<Record<string, number>>(() => ({'/admin/stores/locations': locationQueue.pendingCount.value}))
+onMounted(() => {
+  if (can('review', 'Store')) void locationQueue.load()
+})
 
 const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},
@@ -21,7 +29,7 @@ const breadcrumbs = computed(() => [
 const sections = computed(() => {
   const permitted = router.getRoutes()
       .filter(r => r.path.startsWith('/admin/') && r.meta.adminCard && r.meta.subject)
-      .filter(r => can('admin', r.meta.subject as Subject))
+      .filter(r => can((r.meta.action ?? 'admin') as Action, r.meta.subject as Subject))
 
   const grouped = new Map<string, typeof permitted>()
   for (const route of permitted) {
@@ -41,6 +49,7 @@ const sections = computed(() => {
           title: r.meta.adminCard!.title,
           description: r.meta.adminCard!.description,
           to: r.path,
+          badge: badges.value[r.path] ?? 0,
         })),
       }))
 })
@@ -65,6 +74,9 @@ const sections = computed(() => {
               :to="item.to"
               class="h-full"
           >
+            <template v-if="item.badge" #append>
+              <v-chip color="warning" size="small" variant="tonal">{{ t('stores.admin.pending', {count: item.badge}) }}</v-chip>
+            </template>
             <v-card-text>{{ item.description }}</v-card-text>
           </v-card>
         </v-col>

@@ -14,6 +14,7 @@ import {useI18n} from 'vue-i18n'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {storeDomain} from '@/modules/stores/utils/storeDomain'
 import StoreAlternativesCard from '@/modules/stores/components/StoreAlternativesCard.vue'
+import StoreLocationsCard from '@/modules/stores/components/StoreLocationsCard.vue'
 import StoreMaterialChips from '@/modules/stores/components/StoreMaterialChips.vue'
 import StorePassportCard from '@/modules/stores/components/StorePassportCard.vue'
 import StoreRecommendButtons from '@/modules/stores/components/StoreRecommendButtons.vue'
@@ -345,6 +346,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
       <!-- Sidebar -->
       <aside class="wired-stack flex flex-col gap-6 [--wire-gap:1.5rem] md:col-span-4">
         <StorePassportCard :store="store"/>
+        <StoreLocationsCard :can-manage="canEdit" :store="store"/>
 
         <ContributorCard v-if="storeOwnerProfile" :profile="storeOwnerProfile"/>
         <v-card v-else-if="store.owner">

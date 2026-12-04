@@ -6,6 +6,8 @@ import RelativeDate from '@/components/ui/RelativeDate.vue'
 import {getAssetUrl} from '@/utils/assetUrl'
 import {wasEdited} from '@/utils/dateFormat'
 import FactPills from '@/components/ui/FactPills.vue'
+import StoreNearMeFact from '@/modules/stores/components/StoreNearMeFact.vue'
+import type {LocationRecord} from '@/modules/stores/composables/useStoreLocations'
 import StorePriceRangeFact from '@/modules/stores/components/StorePriceRangeFact.vue'
 import StoreShippingTimeFact from '@/modules/stores/components/StoreShippingTimeFact.vue'
 import StoreShipFromFact from '@/modules/stores/components/StoreShipFromFact.vue'
@@ -26,6 +28,8 @@ const props = defineProps<{
   commentCount?: number
   tagLookup?: StoreTagLookup
   isFavourite?: boolean
+  /** The approved shops of this store, for the "near me" pill. */
+  locations?: LocationRecord[]
   /** An unpublished store of the signed-in user: dashed warning look, opens in the editor when never published. */
   draft?: boolean
 }>()
@@ -75,12 +79,12 @@ function storeTagEntries() {
         >
           <template #error>
             <div class="flex items-center justify-center h-full">
-              <v-icon color="primary" size="24">mdi:web</v-icon>
+              <v-icon color="primary" size="24">{{ store.url ? 'mdi:web' : 'mdi:storefront-outline' }}</v-icon>
             </div>
           </template>
         </v-img>
         <div v-else class="flex items-center justify-center h-full">
-          <v-icon color="primary" size="24">mdi:web</v-icon>
+          <v-icon color="primary" size="24">{{ store.url ? 'mdi:web' : 'mdi:storefront-outline' }}</v-icon>
         </div>
       </div>
 
@@ -110,6 +114,7 @@ function storeTagEntries() {
             <StorePriceRangeFact :store="store"/>
             <StoreShippingTimeFact :store="store"/>
             <StoreShipFromFact :store="store"/>
+          <StoreNearMeFact :locations="locations"/>
           </FactPills>
           <p v-if="store.description" class="text-medium-emphasis text-sm line-clamp-2">
             {{ store.description }}

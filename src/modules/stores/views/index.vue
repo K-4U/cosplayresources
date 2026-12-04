@@ -10,7 +10,11 @@ import {combineFacetChips, facetConfigsToDefinitions, type ActiveFilterChip} fro
 import {useData} from '@/composables/useData'
 import {useFilterUrlSync} from '@/composables/useFilterUrlSync'
 import StoreGridItem from '@/modules/stores/components/StoreGridItem.vue'
+import StoreNearMeFacet from '@/modules/stores/components/StoreNearMeFacet.vue'
 import StoreListItem from '@/modules/stores/components/StoreListItem.vue'
+import {useNearMe} from '@/modules/stores/composables/useNearMe'
+import {useAllStoreLocations} from '@/modules/stores/composables/useStoreLocations'
+import {nearestBranch} from '@/modules/stores/utils/geo'
 import {useStoreFilters} from '@/modules/stores/composables/useStoreFilters'
 import {useStoreList, type StoreListRecord} from '@/modules/stores/composables/useStoreList'
 import {useDraftRows} from '@/drafts/useDraftRows'
@@ -55,6 +59,11 @@ const sortBy = computed({
   get: () => settings.sortBy,
   set: (value: SortKey) => { settings.sortBy = value },
 })
+// While near me is on, the default order is nearest first: the select says so instead of "Newest".
+const sortShown = computed({
+  get: () => (nearMe.value && sortBy.value === 'default' ? 'nearest' : sortBy.value),
+  set: (value: string) => { sortBy.value = (value === 'nearest' ? 'default' : value) as SortKey },
+})
 
 const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},
@@ -62,6 +71,15 @@ const breadcrumbs = [
 ]
 
 const {categories: tagCategories} = useStoreTagCategories()
+
+// Every approved shop, grouped by store: the cards show them, and "near me" measures against them.
+const {byStore: locationsByStore, load: loadLocations} = useAllStoreLocations()
+const {position: nearPosition, radiusKm, active: nearMe, clear: nearClear} = useNearMe()
+const nearKm = (store: StoreListRecord): number | null => {
+  const shops = locationsByStore.value.get(store.id)
+  if (!nearPosition.value || !shops?.length) return null
+  return nearestBranch(nearPosition.value, shops)?.km ?? null
+}
 
 const {
   isViewingMine,
@@ -112,7 +130,7 @@ const ownDraftStores = computed<StoreListRecord[]>(() => draftRows.value.map(row
 const allStores = computed<StoreListRecord[]>(() => [...ownDraftStores.value, ...stores.value])
 
 const sortOptions = computed(() => [
-  {title: t('stores.sortDefault'), value: 'default'},
+  nearMe.value ? {title: t('stores.nearMe.sortNearest'), value: 'nearest'} : {title: t('stores.sortDefault'), value: 'default'},
   {title: t('stores.sortNameAsc'), value: 'name-asc'},
   {title: t('stores.sortNameDesc'), value: 'name-desc'},
   {title: t('stores.sortVotesDesc'), value: 'votes-desc'},
@@ -125,9 +143,12 @@ const isSearching = computed(() => searchQuery.value.length > 0)
 const activeFilterChips = computed<ActiveFilterChip[]>(() => {
   const chips = combineFacetChips(facetConfigsToDefinitions(facets.value)).value
 
-  if (!isSearching.value) return chips
+  const nearChip: ActiveFilterChip[] = nearMe.value
+      ? [{key: 'near-me', label: t('stores.nearMe.chip', {km: radiusKm.value}), icon: 'mdi:map-marker-radius-outline', remove: () => nearClear()}]
+      : []
+  if (!isSearching.value) return [...nearChip, ...chips]
 
-  return [{
+  return [...nearChip, {
     key: 'search',
     label: t('stores.filterSearchChip', {query: searchQuery.value}),
     icon: 'mdi:magnify',
@@ -150,8 +171,26 @@ const tagLookup = computed<StoreTagLookup>(() => {
   return lookup
 })
 
-const displayedStores = computed<StoreListRecord[]>(() => sortStores(searchedStores()))
-const displayedEmptyTitle = computed(() => hasActiveFilters.value
+/** Near me keeps the stores with a shop in range (a webshop has none), and "default" then means nearest first. */
+function nearbyStores(items: StoreListRecord[]) {
+  if (!nearMe.value) return items
+  return items.filter(store => {
+    const km = nearKm(store)
+    return km !== null && km <= radiusKm.value
+  })
+}
+
+const displayedStores = computed<StoreListRecord[]>(() => {
+  const found = nearbyStores(searchedStores())
+  if (nearMe.value && sortBy.value === 'default') return [...found].sort((left, right) => (nearKm(left) ?? Infinity) - (nearKm(right) ?? Infinity))
+  return sortStores(found)
+})
+const anyFilterActive = computed(() => hasActiveFilters.value || nearMe.value)
+function clearEverything() {
+  clearAll()
+  nearClear()
+}
+const displayedEmptyTitle = computed(() => anyFilterActive.value
   ? t('stores.filterNoResults')
   : t('stores.noStores'))
 const resultCountText = computed(() => t('stores.filterShowingCount', {count: displayedStores.value.length}))
@@ -257,11 +296,12 @@ watch(() => user.value?.userId, () => void loadFavouriteIds())
 
 // While a search is active (or the list was reset by a filter change), pull in every remaining page so
 // the in-browser search can see all stores.
-watch([isSearching, listKey], ([searching]) => {
-  if (searching) void loadAll(() => isSearching.value)
+watch([isSearching, nearMe, listKey], ([searching, near]) => {
+  if (searching || near) void loadAll(() => isSearching.value || nearMe.value)
 }, {immediate: true})
 
 onMounted(() => {
+  void loadLocations()
   void loadVotes()
   void loadCommentCounts()
   void loadFavouriteIds()
@@ -287,7 +327,7 @@ onMounted(() => {
       :filter-mobile-active-label="mobileFilterActiveLabel"
       :filter-mobile-toggle-label="t('stores.filterMobileToggle')"
       :get-item-key="storeKey"
-      :has-active-filters="hasActiveFilters"
+      :has-active-filters="anyFilterActive"
       :has-loaded-once="hasLoadedOnce"
       :is-draft="isOwnDraftStore"
       :is-favourite="isFavouriteStore"
@@ -305,7 +345,7 @@ onMounted(() => {
       :subtitle="t('stores.subtitle')"
       :title="t('stores.title')"
       :view-mode="settings.viewMode"
-      @clear-all="clearAll"
+      @clear-all="clearEverything"
       @update:search-query="search = $event"
       @update:view-mode="updateViewMode"
     >
@@ -319,9 +359,13 @@ onMounted(() => {
         </v-btn>
       </template>
 
+      <template #filter-extra>
+        <StoreNearMeFacet/>
+      </template>
+
       <template #toolbar-extra>
         <BottomSheetSelect
-            v-model="sortBy"
+            v-model="sortShown"
             :aria-label="t('stores.sortBy')"
             :items="sortOptions"
             density="compact"
@@ -337,6 +381,7 @@ onMounted(() => {
           :comment-count="commentCounts[asStore(item).id]"
           :draft="isDraft"
           :is-favourite="isFavourite"
+          :locations="locationsByStore.get(asStore(item).id)"
           :store="asStore(item)"
           :tag-lookup="tagLookup"
           :vote-count="voteCounts[asStore(item).id]"
@@ -348,6 +393,7 @@ onMounted(() => {
           :comment-count="commentCounts[asStore(item).id]"
           :draft="isDraft"
           :is-favourite="isFavourite"
+          :locations="locationsByStore.get(asStore(item).id)"
           :store="asStore(item)"
           :tag-lookup="tagLookup"
           :vote-count="voteCounts[asStore(item).id]"

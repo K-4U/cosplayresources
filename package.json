@@ -22,7 +22,8 @@
     "build-sharp-layer": "node scripts/build-sharp-layer.mjs",
     "test:lambda": "node scripts/test-lambda.mjs",
     "generate:icons": "node scripts/generate-icons.mjs",
-    "generate:featured-placeholders": "node scripts/generate-featured-placeholders.mjs"
+    "generate:featured-placeholders": "node scripts/generate-featured-placeholders.mjs",
+    "generate:pc4": "node scripts/pc4.mjs"
   },
   "dependencies": {
     "@aws-amplify/core": "^6.16.3",

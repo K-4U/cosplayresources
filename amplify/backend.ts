@@ -28,6 +28,7 @@ import {notifyPasswordChanged} from './functions/notify-password-changed/resourc
 import {setInitialPassword} from './functions/set-initial-password/resource';
 import {fetchUrlMetadata} from './functions/fetch-url-metadata/resource';
 import {search} from './functions/search/resource';
+import {storeLocations} from './functions/store-locations/resource';
 import {CustomCdn} from './custom/cdn';
 import {CustomRum} from './custom/rum';
 import {RUM_DOMAINS} from './shared/config';
@@ -47,7 +48,7 @@ class LambdaLogRetention implements IAspect {
     }
 }
 
-const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, customMessage, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, fetchUrlMetadata, linkFederatedAccount, setInitialPassword, notifyPasswordChanged, resizeFeaturedImage, featuredCleanup, softDeleteComment, search];
+const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, customMessage, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, fetchUrlMetadata, linkFederatedAccount, setInitialPassword, notifyPasswordChanged, resizeFeaturedImage, featuredCleanup, softDeleteComment, search, storeLocations];
 
 // Populate the global registry so getModule() works in postInit callbacks and elsewhere.
 registerModules(modules);

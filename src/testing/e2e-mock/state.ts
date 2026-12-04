@@ -1,3 +1,5 @@
+import {demoRecords} from './locations'
+
 type Primitive = string | number | boolean | null
 
 export type JsonValue = Primitive | JsonRecord | JsonValue[]
@@ -50,6 +52,8 @@ export interface MockRuntimeState {
     forceUrlMetadataFailure: boolean
     // Makes `AuditLog.list` return a GraphQL error (the audit log page must say it could not load, not "no entries").
     forceAuditLogLoadFailure: boolean
+    // Makes the `addLocation` mutation mock answer LOOKUP_FAILED (the address lookup is down: the editor's "try again").
+    forceAddressLookupFailure: boolean
     // Makes the `search` query mock answer RATE_LIMITED (the search page's "too many searches" state).
     forceSearchRateLimit: boolean
     // Makes the `search` query mock return a GraphQL error (the search page's "did not work" state and the gateway's toast).
@@ -274,6 +278,9 @@ const createInitialState = (): MockRuntimeState => {
           },
         ],
         Draft: [],
+        Location: [],
+        LocationSuggestion: [],
+        LocationFlag: [],
         Comment: [],
         Vote: [],
         TipFavourite: [],
@@ -393,6 +400,7 @@ const createInitialState = (): MockRuntimeState => {
       forceSearchRateLimit: false,
       forceSearchFailure: false,
       forceUrlMetadataFailure: false,
+      forceAddressLookupFailure: false,
       linkCandidate: null,
     },
     uploads: [],
@@ -400,6 +408,15 @@ const createInitialState = (): MockRuntimeState => {
       id: 1000,
       token: 1000,
     },
+  }
+
+  // Looking at the feature by hand (`VITE_E2E_MOCK_DEMO=true`, the `mock-preview` launch config): extra stores with
+  // shops, suggestions and a report. Never in the test runs, which rely on `Foam Depot` being the only store.
+  if (import.meta.env.VITE_E2E_MOCK_DEMO === 'true') {
+    const demo = demoRecords({admin: adminUserId, moderator: moderatorUserId, cosplayer: editorUserId, maker: otherUserId}, now())
+    for (const [modelName, records] of Object.entries(demo)) {
+      initial.data.recordsByModel[modelName] = [...(initial.data.recordsByModel[modelName] ?? []), ...records]
+    }
   }
 
   // Test-only overrides (see MockSeed): replace whole models before the app starts.

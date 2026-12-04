@@ -85,15 +85,18 @@ def tip_doc(item: Mapping, tag_names: TagNames, authors: AuthorNames | None = No
     )
 
 
-def store_doc(item: Mapping, tag_names: TagNames) -> SearchDoc:
+def store_doc(item: Mapping, tag_names: TagNames, cities: Sequence[str] = ()) -> SearchDoc:
+    """`cities`: the distinct cities of the store's approved branches. They are matched on (not shown as a fact); a store
+    without a website gets the first city (alphabetical) as its byline."""
     host = _host_of(item.get('url'))
+    cities = sorted(set(cities))
     return SearchDoc(
         type='store', id=item['id'], status=status_of(item),
-        title=item.get('name') or host or '', subtitle=host, excerpt=excerpt_of(item.get('description')),
+        title=item.get('name') or host or '', subtitle=host or (cities[0] if cities else None), excerpt=excerpt_of(item.get('description')),
         image_key=item.get('faviconUrl'),  # the favicon, never the page preview: a small mark reads better in a row
         match_title=item.get('name') or '',
         match_tags=_tag_names(item.get('tagIds'), tag_names),
-        match_body=' '.join([host or '', plain_text(item.get('description'))]),
+        match_body=' '.join([host or '', *cities, plain_text(item.get('description'))]),
         snippet_text=plain_text(item.get('description')),
         facts=_facts(item, 'priceRange', 'shippingTime', 'shipFrom'),
     )

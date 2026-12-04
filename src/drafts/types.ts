@@ -24,8 +24,8 @@ export interface DraftRow {
 
 /** What a DraftEntity needs from the outside world. Injected so the class stays testable and Vue-lifecycle free. */
 export interface DraftDeps {
-    /** The Amplify data client (`useData()`), only `client.models.<Name>` is used. */
-    client: { models: Record<string, any> }
+    /** The Amplify data client (`useData()`): `client.models.<Name>`, and `client.mutations` for what hangs off an item. */
+    client: { models: Record<string, any>; mutations?: Record<string, any> }
     /** Deletes uploaded files; failures are reported, never thrown. */
     removeFiles(keys: string[]): Promise<void>
     /** The signed-in user's id, used as owner of new rows. */

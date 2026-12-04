@@ -5,6 +5,7 @@ import type {Page} from '@playwright/test'
 const moduleAdminRoutes = [
   '/admin/news',
   '/admin/stores',
+  '/admin/stores/locations',
   '/admin/tips',
   '/admin/users',
   '/admin/news/add',
@@ -14,7 +15,7 @@ const moduleAdminRoutes = [
   '/admin/featured/featured-sakura',
 ]
 
-// Admin pages that open for Moderators (they hold the `admin` action on Featured only).
+// Admin pages that open for Moderators (they hold the `admin` action on Featured and the `review` action on Store, the shop review page only).
 const featuredAdminRoutes = ['/admin/featured', '/admin/featured/add', '/admin/featured/featured-sakura']
 // Admin pages that stay closed for Moderators.
 const adminOnlyRoutes = ['/admin/news', '/admin/stores', '/admin/tips', '/admin/users', '/admin/news/add', '/admin/news/news-1']
@@ -81,6 +82,10 @@ test.describe('mock-mode admin routes', () => {
         await expect(page.getByRole('heading', {name: /All Stores/i})).toBeVisible()
         await expect(page.getByText('Name', {exact: true})).toBeVisible()
       },
+      '/admin/stores/locations': async (page: Page) => {
+        await expect(page.getByRole('heading', {level: 1, name: 'Shop addresses'})).toBeVisible()
+        await expect(page.getByRole('region', {name: 'Suggested shops'})).toBeVisible()
+      },
       '/admin/tips': async (page: Page) => {
         await expect(page.getByRole('heading', {name: /All Tips/i})).toBeVisible()
         await expect(page.getByText('Skill', {exact: true})).toBeVisible()
@@ -140,6 +145,13 @@ test.describe('mock-mode admin routes', () => {
       })
     }
 
+    test('moderator can open /admin/stores/locations (shop addresses)', async ({page}) => {
+      await page.goto('/admin/stores/locations')
+
+      await expect(page).toHaveURL('/admin/stores/locations')
+      await expect(page.getByRole('heading', {level: 1, name: 'Shop addresses'})).toBeVisible()
+    })
+
     for (const route of adminOnlyRoutes) {
       test(`moderator denied from ${route}`, async ({page}) => {
         await page.goto(route)
@@ -149,16 +161,16 @@ test.describe('mock-mode admin routes', () => {
       })
     }
 
-    test('moderator can open the /admin hub, which lists only the Featured card', async ({page}) => {
+    test('moderator can open the /admin hub, which lists only the Featured and Shop addresses cards', async ({page}) => {
       await page.goto('/admin')
 
       await expect(page).toHaveURL('/admin')
       await expect(page.getByRole('heading', {name: /Admin Dashboard/i})).toBeVisible()
       const cards = page.locator('main a[href^="/admin/"]')
-      await expect(cards).toHaveCount(1)
-      await expect(cards.first()).toHaveAttribute('href', '/admin/featured')
-      await expect(cards.first()).toContainText('Featured Cosplay')
-      await expect(cards.first()).toContainText('Choose which cosplay photos appear on the home page.')
+      await expect(cards).toHaveCount(2)
+      await expect(page.locator('main a[href="/admin/featured"]')).toContainText('Featured Cosplay')
+      await expect(page.locator('main a[href="/admin/featured"]')).toContainText('Choose which cosplay photos appear on the home page.')
+      await expect(page.locator('main a[href="/admin/stores/locations"]')).toContainText('Shop addresses')
     })
 
     test('moderator reaches the featured list from the hub', async ({page}) => {

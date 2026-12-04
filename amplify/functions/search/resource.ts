@@ -14,6 +14,7 @@ const SOURCE_TABLES = {
     Profile: 'PROFILE_TABLE',
     TipTag: 'TIP_TAG_TABLE',
     StoreTag: 'STORE_TAG_TABLE',
+    Location: 'LOCATION_TABLE_NAME',
 } as const;
 
 /** Backs the `search` query: reads the content tables (never writes them) and counts searches per user / IP. */

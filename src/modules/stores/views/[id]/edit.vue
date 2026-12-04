@@ -30,7 +30,7 @@ const fromAdmin = (route.query.from as string) === 'admin'
 
 const {
   entity, session, url, name, description, priceRange, tagIds, shippingTime, shipFrom, paymentMethods, customerServiceLanguages,
-  errors, publishing, savingDraft, open, publish, saveDraft, unpublish, discardChanges,
+  errors, publishing, savingDraft, shops, locationBusy, locationError, addLocation, removeLocation, open, publish, saveDraft, unpublish, discardChanges,
 } = useStoreEditor()
 
 // A store that was never published has no detail page yet, so "back" falls back to the list.
@@ -112,9 +112,15 @@ onMounted(loadPage)
           :card-title="t('stores.editTitle')"
           :disabled="publishing"
           :errors="errors"
+          :has-url="!!url.trim()"
+          :location-busy="locationBusy"
+          :location-error="locationError"
+          :locations="shops.locations.value"
           :session="session"
+          @add-location="addLocation"
           @discard="discardChanges"
           @submit="publish(afterPublish)"
+          @remove-location="removeLocation"
           @unpublish="unpublish"
       >
         <template #url>

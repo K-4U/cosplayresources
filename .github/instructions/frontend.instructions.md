@@ -252,6 +252,23 @@ Design and decisions: `brainstorms/2026-12-04-footer-and-cookie-notice.md`. No c
 - **Legal pages**: `/privacy`, `/terms`, `/cookies`, `/about` (`views/`), copy in `locales/legal.{en,nl}.json` (a unit test keeps
   the two in step). Starter copy: needs a lawyer's review and the `[fill in]` facts before launch.
 
+## Store shops (physical branches)
+
+A store has a name, an optional website and 0..n shops (`Location` rows). It needs a website OR at least one approved shop
+to be published (`StoreDraft.publishSchema`, fed by `StoreDraft.approvedLocationCount`). Spec: `brainstorms/2026-12-04-store-locations-spec.md`.
+
+- **Writes** only through the `store-locations` Lambda mutations (`useStoreLocations`: `add`, `remove`, `flag`, `dismissSuggestion`;
+  moderation in `useLocationModeration`). Owner/moderator/admin adds are approved at once; other signed-in users create a
+  `LocationSuggestion` that a moderator approves or rejects with a reason (`/admin/stores/locations`, pending count on the admin card). Shops are part of the Stores module (no module or CASL subject of their own): the review page gates on the `review` action on `Store` (`Moderator: [..., 'review']` in `StoreModule.groupActions`), so Moderators review without getting the `admin` pages (All Stores, Tags). Admin hub cards filter on each route's own `action` (default `admin`).
+- **A shop of a never-published store** is written at once against the draft's id (the first shop saves the draft). `DraftEntity.onNeverPublishedGone`
+  / `onRemoved` call `removeStoreLocations`, so a discarded draft takes its shops with it.
+- **No website** hides shipping time and ships-from (editor, overview, saved values) and shows a store-icon tile on cards. A store with a
+  shop gets the payment options `pin` and `cash` (`PHYSICAL_PAYMENT_VALUES`).
+- **Near me** (`useNearMe`, `StoreNearMeFacet`): the visitor's position lives in memory only. Never store it, put it in the URL, a setting,
+  telemetry or send it anywhere. A typed postcode becomes a position through the bundled table `data/pc4Centroids.generated.ts`
+  (`npm run generate:pc4`, PDOK CBS postcode4, CC BY 4.0), and distances are computed in the browser (`utils/geo.ts`).
+- **No third parties from the browser**: address lookup (PDOK) happens in the Lambda; Google is only an outbound "Open in Google Maps" link.
+
 ## Module settings (per-user preferences)
 
 Every per-user preference belongs to a module and lives in `ModuleSettings` (one row per user + `AppModule.key`, JSON

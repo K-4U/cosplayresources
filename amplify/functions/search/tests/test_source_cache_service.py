@@ -47,8 +47,9 @@ ROWS = {
     't-profile': [{'userId': 'u', 'username': 'foamfan'}],
     't-tiptag': [{'id': 'tt1', 'name': 'Painting'}],
     't-storetag': [{'id': 'st1', 'name': 'Wigs'}],
+    't-location': [],
 }
-TABLES = {'tip': 't-tip', 'store': 't-store', 'news': 't-news', 'profile': 't-profile', 'tipTag': 't-tiptag', 'storeTag': 't-storetag'}
+TABLES = {'tip': 't-tip', 'store': 't-store', 'news': 't-news', 'profile': 't-profile', 'tipTag': 't-tiptag', 'storeTag': 't-storetag', 'location': 't-location'}
 
 
 def test_load_index_builds_every_type_and_resolves_tag_names_per_type():
@@ -174,3 +175,45 @@ def test_report_error_writes_one_scrubbed_json_line(capsys):
     assert line['event'] == 'handled_error' and line['handler'] == 'search'
     assert line['token'] == '[Filtered]' and line['nested'] == {'Password': '[Filtered]', 'ok': 1}
     assert line['error']['name'] == 'ValueError' and 'boom' in line['error']['message'] and 'Traceback' in line['error']['stack']
+
+
+def _store_hits(rows: dict, query: str) -> list[dict]:
+    index = load_index(lambda table: rows[table], TABLES)
+    return [hit for group in index.search(query, GUEST, 20)['groups'] if group['type'] == 'store' for hit in group['hits']]
+
+
+BRANCHES = {
+    **ROWS,
+    't-store': [
+        {'id': 'chain', 'name': 'Wig World', 'url': 'https://www.wigworld.example', 'published': True},
+        {'id': 'local', 'name': 'Corner Costumes', 'published': True},
+    ],
+    't-location': [
+        {'id': 'l1', 'storeId': 'chain', 'city': 'Utrecht'},
+        {'id': 'l2', 'storeId': 'chain', 'city': 'Eindhoven'},
+        {'id': 'l3', 'storeId': 'chain', 'city': 'Utrecht'},
+        {'id': 'l4', 'storeId': 'local', 'city': 'Zwolle'},
+        {'id': 'l5', 'storeId': 'local', 'city': 'Arnhem'},
+        {'id': 'l6', 'storeId': 'local', 'city': 'Delft', 'deletedAt': '2026-12-01T00:00:00.000Z'},
+    ],
+}
+
+
+def test_a_store_with_three_branches_matches_a_query_for_one_of_its_cities():
+    rows = {**BRANCHES, 't-location': BRANCHES['t-location'] + [{'id': 'l7', 'storeId': 'chain', 'city': 'Groningen'}]}
+    for city in ('utrecht', 'eindhoven', 'groningen'):
+        assert [hit['id'] for hit in _store_hits(rows, city)] == ['chain']
+    assert _store_hits(rows, 'maastricht') == []
+    # The cities only help matching: the byline of a store with a website stays its host.
+    assert _store_hits(rows, 'utrecht')[0]['subtitle'] == 'wigworld.example'
+
+
+def test_a_store_without_a_website_has_its_first_city_alphabetically_as_byline():
+    [hit] = _store_hits(BRANCHES, 'corner')
+    assert hit['title'] == 'Corner Costumes' and hit['subtitle'] == 'Arnhem'
+    assert _store_hits({**ROWS}, 'foam')[0]['subtitle'] is None  # no website, no branch: no byline
+
+
+def test_a_soft_deleted_branch_is_not_searchable():
+    assert _store_hits(BRANCHES, 'delft') == []
+    assert [hit['id'] for hit in _store_hits(BRANCHES, 'zwolle')] == ['local']
