@@ -25,6 +25,18 @@ describe('reportError', () => {
         assert.match(entry.error.stack, /boom/);
     });
 
+    it('keeps personal data and member-written text out of the line', () => {
+        reportError(new Error('x'), {
+            handler: 'demo',
+            username: 'someone',
+            arguments: {email: 'a@b.example', bio: 'my story', content: 'a tip', nested: {userAttributes: {email: 'a@b.example'}}},
+        });
+
+        const line = lines[0];
+        assert.doesNotMatch(line, /a@b\.example|my story|a tip/);
+        assert.match(line, /someone/);
+    });
+
     it('keeps secrets out of the line', () => {
         reportError(new Error('x'), {handler: 'demo', password: 'hunter2', nested: {token: 'abc'}});
 

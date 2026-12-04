@@ -29,6 +29,8 @@ import {setInitialPassword} from './functions/set-initial-password/resource';
 import {fetchUrlMetadata} from './functions/fetch-url-metadata/resource';
 import {search} from './functions/search/resource';
 import {CustomCdn} from './custom/cdn';
+import {CustomRum} from './custom/rum';
+import {RUM_DOMAINS} from './shared/config';
 import {configureDataSeeding} from './custom-seed/resource';
 
 /** Automatically sets 1-week retention on every Lambda log group in the app.
@@ -92,9 +94,21 @@ for (const mod of [resizeFeaturedImage, featuredCleanup]) {
 
 // Expose the CloudFront domain in amplify_outputs.json so the frontend can use it
 // directly in dev/sandbox (no custom domain setup required).
+// CloudWatch RUM (cookie-less analytics) exists on main only, like Sentry: no monitor, no output, no telemetry elsewhere.
+// Lives in the auth stack next to the guest role it extends, so the policy needs no cross-stack reference.
+const rumApplicationId = process.env.AWS_BRANCH === 'main'
+    ? new CustomRum(Stack.of(backend.auth.resources.userPool), 'CustomRum', {
+        name: 'cosplayresources-production',
+        domains: RUM_DOMAINS,
+        identityPoolId: backend.auth.resources.cfnResources.cfnIdentityPool.ref,
+        guestRole: backend.auth.resources.unauthenticatedUserIamRole,
+    }).applicationId
+    : undefined;
+
 backend.addOutput({
     custom: {
         cdnDomain: cdnConstruct.distributionDomainName,
+        ...(rumApplicationId ? {rum: {applicationId: rumApplicationId}} : {}),
     },
 });
 

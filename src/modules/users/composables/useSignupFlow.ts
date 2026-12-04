@@ -113,6 +113,7 @@ export function useSignupFlow() {
     let emailCheckTimer: ReturnType<typeof setTimeout> | null = null;
     let emailCheckSeq = 0;
     const turnstileToken = ref('');
+    const ageConfirmed = ref(false);
 
     const language = ref<AppLanguage>(getDefaultSignupLanguage());
 
@@ -129,6 +130,7 @@ export function useSignupFlow() {
         if (step.value !== 1) return true;
         return usernameStatus.value === 'available'
             && emailStatus.value === 'available'
+            && ageConfirmed.value
             && !!turnstileToken.value;
     });
 
@@ -409,6 +411,7 @@ export function useSignupFlow() {
         email,
         emailStatus,
         turnstileToken,
+        ageConfirmed,
         verificationCode,
         password,
         confirmPassword,

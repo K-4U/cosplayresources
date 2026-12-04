@@ -13,7 +13,10 @@ import outputs from '../amplify_outputs.json'
 import './plugins/mdEditorLocales'
 import {installPermissionsDevtools} from './plugins/devtools'
 import {initSentry} from './plugins/sentry'
+import {initRum} from './plugins/rum'
 import {AUTH_CUSTOM_DOMAIN} from '@amplify/shared/config'
+import {CDN_DOMAIN} from './utils/assetUrl'
+import {registerOwnImageHost} from './utils/externalImages'
 
 const configuredOutputs = {
     ...outputs,
@@ -32,6 +35,8 @@ if (import.meta.env.VITE_E2E_MOCK !== 'true') {
     Amplify.configure(configuredOutputs)
 }
 
+registerOwnImageHost(CDN_DOMAIN)
+
 const app = createApp(App)
 const pinia = createPinia()
 app.use(pinia)
@@ -46,3 +51,4 @@ if (import.meta.env.DEV) {
 }
 
 app.mount('#app')
+initRum(router)

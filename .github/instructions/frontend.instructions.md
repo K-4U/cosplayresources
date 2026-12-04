@@ -152,6 +152,16 @@ Signup/onboarding wizard steps in `src/modules/users/components/signup/`: `Step1
 position, not always matching their filename suffix (steps were reordered over time) — check
 `signup.vue`'s `v-stepper-window-item :value` mapping, not just the filename, to find a given step's actual order.
 
+## Icons and third parties
+
+- Icons are `set:name` strings (`mdi:home`, `circle-flags:nl`). The app draws them with `@iconify/vue/offline`, which never
+  calls an Iconify API; the icons come from `src/plugins/icons.generated.ts`, a subset of the `@iconify-json/*` devDependencies.
+- **New icon, or a new icon set** (`ICON_SETS` in `scripts/icons.mjs`, plus its `@iconify-json/<set>` devDependency): write the
+  name as a complete string literal (never `` `mdi:foo-${n}` ``: use a lookup table), then run `npm run generate:icons`.
+  `tests/unit/icons.test.ts` fails on a missing, stale or runtime-built name.
+- A visitor's browser may only talk to the site itself (`tests/e2e/no-third-party-requests.spec.ts`): no CDN, font host, analytics
+  or icon API. A new host needs a reason in that spec's allow-list and a line in the privacy statement.
+
 ## Telemetry (Sentry)
 
 - **Data and storage failures** are reported by the gateway (see Data Access); nothing to add at the call site.
@@ -225,6 +235,22 @@ One search over tips, stores, profiles and news (never comments, never drafts): 
   `reading-time/lib/reading-time`: its main entry needs Node `stream`) is computed ONCE at publish in `TipDraft.toLiveInput` and
   stored as `Tip.readingMinutes`. Cards, detail page and search read the stored number.
 - **Staff** (Admin, Moderator) also get unpublished and deleted rows, with a status badge; nothing to do in the UI beyond the badge.
+
+## Footer, privacy settings and embeds
+
+Design and decisions: `brainstorms/2026-12-04-footer-and-cookie-notice.md`. No cookie banner: nothing needs consent
+(Sentry Replay and profiling are off; reinstate only with an opt-in in Privacy settings).
+
+- **Footer**: `AppFooter` (`components/layout/`) is mounted once in `App.vue`; `slim` (legal line only, links open in a
+  new tab) on pages without app chrome (login, signup). Links: `FooterLink` / `FooterLinkGroup`. No language switch here (the language is a
+  Preferences setting). Contact, Instagram, bug/feature links and operator facts live in `src/config/legal.ts`.
+- **Privacy settings**: `PrivacySettingsDialog` (dialog on desktop, bottom sheet on phones) mounted once in `App.vue`; open
+  it with `usePrivacySettings().open()` (footer, `/cookies`, the `app.privacySettings` action). Closing returns focus.
+- **Embeds**: providers and URL derivation in `src/utils/embedProviders.ts` (allowlist, https only, `embedUrlFor`). The choice
+  is `embedProviders` of the Users module settings, read through `useEmbedConsent()`. Show an embed with
+  `EmbedPlaceholder` (`components/embeds/`): nothing loads until one click on Load, or "Always load" per provider.
+- **Legal pages**: `/privacy`, `/terms`, `/cookies`, `/about` (`views/`), copy in `locales/legal.{en,nl}.json` (a unit test keeps
+  the two in step). Starter copy: needs a lawyer's review and the `[fill in]` facts before launch.
 
 ## Module settings (per-user preferences)
 

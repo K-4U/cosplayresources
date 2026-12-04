@@ -41,6 +41,9 @@ const fadeInDelay2Class = 'transition-[opacity,translate] duration-800 delay-400
             <v-btn prepend-icon="mdi:lightbulb-on-outline" to="/tips">
               {{ t('home.getTips') }}
             </v-btn>
+            <v-btn prepend-icon="mdi:account-plus-outline" to="/signup">
+              {{ t('home.createAccount') }}
+            </v-btn>
           </div>
         </div>
         <div :class="fadeInDelay2Class" class="intro-banner-showcase min-w-0">

@@ -64,6 +64,7 @@ test.describe('mock-mode featured showcase on the home page', () => {
       await expect(page.getByRole('heading', {level: 1})).toContainText('Elevate Your')
       await expect(page.getByRole('link', {name: 'Explore Stores'})).toBeVisible()
       await expect(page.getByRole('link', {name: 'Get Tips'})).toBeVisible()
+      await expect(page.getByRole('main').getByRole('link', {name: 'Create account'})).toHaveAttribute('href', '/signup')
       await expect(showcase(page)).toBeVisible()
       await expect(dots(page)).toHaveCount(ACTIVE_COUNT)
       await expect(page.getByTestId('featured-fallback')).toHaveCount(0)

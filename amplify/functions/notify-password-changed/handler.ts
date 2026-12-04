@@ -3,6 +3,7 @@ import {
     CognitoIdentityProviderClient,
 } from '@aws-sdk/client-cognito-identity-provider';
 import {SESv2Client, SendEmailCommand} from '@aws-sdk/client-sesv2';
+import {CONTACT_EMAIL} from '../../../src/config/legal';
 import {buildEmail} from '../../shared/email-builder';
 import {reportError, withSentry} from '../../shared/sentry';
 
@@ -61,7 +62,7 @@ const rawHandler = async (event: AppSyncEvent): Promise<{success: boolean}> => {
     }
 
     const forgotPasswordUrl = `${APP_BASE_URL}/forgot-password`;
-    const supportEmail = 'support@cosplayresources.nl';
+    const supportEmail = CONTACT_EMAIL;
     const contextLabel = context === 'set' ? 'set' : 'changed';
 
     const subject = 'Your CosplayResources password was changed';

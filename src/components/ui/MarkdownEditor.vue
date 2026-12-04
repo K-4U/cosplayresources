@@ -5,6 +5,10 @@ import {useTheme} from 'vuetify'
 import type {ToolbarNames} from 'md-editor-v3'
 import {MdEditor} from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
+import {useMarkdownLanguage} from '@/composables/useMarkdownLanguage'
+import {sanitizeMarkdownHtml, sanitizeMermaidSvg} from '@/utils/sanitizeMarkdown'
+import {findExternalImages} from '@/utils/externalImages'
+import '@/plugins/mdEditorCropper'
 import {Emoji, Mark} from '@vavt/v3-extension'
 import '@vavt/v3-extension/lib/asset/Emoji.css'
 import '@vavt/v3-extension/lib/asset/Mark.css'
@@ -26,7 +30,7 @@ const emit = defineEmits<{
   'update:modelValue': [string]
 }>()
 
-const {locale, t} = useI18n()
+const {t} = useI18n()
 const theme = useTheme()
 const isDark = computed(() => theme.global.current.value.dark)
 const editorId = `markdown-editor-${useId().replace(/:/g, '')}`
@@ -38,8 +42,10 @@ const value = computed({
 })
 const editorAriaLabel = computed(() => props.ariaLabel?.trim() || props.placeholder?.trim() || 'Markdown editor')
 
-/** Map app locale to md-editor-v3 language key */
-const editorLanguage = computed(() => locale.value === 'nl' ? 'nl-NL' : 'en-US')
+const editorLanguage = useMarkdownLanguage()
+
+// A link to an image on another site may be deleted there at any time, and readers see it only after a click.
+const externalImages = computed(() => findExternalImages(props.modelValue))
 
 const compactToolbars: ToolbarNames[] = ['bold', 'italic', 'quote', 1, '=', 'previewOnly']
 
@@ -66,7 +72,6 @@ const toolbars = computed<ToolbarNames[]>(() => {
     ...(props.allowImages ? ['image' satisfies ToolbarNames] : []),
     1,  // Emoji
     '-',
-    'prettier',
     '=',
     'previewOnly',
   ] as ToolbarNames[]
@@ -135,10 +140,17 @@ watch(editorAriaLabel, () => {
           v-model="value"
           :disabled="disabled"
           :language="editorLanguage"
+          no-echarts
+          no-highlight
+          no-katex
+          no-mermaid
+          no-prettier
           :no-upload-img="!allowImages || !onImageUpload"
           :on-upload-img="handleUploadImg"
           :placeholder="placeholder"
           :preview="false"
+          :sanitize="sanitizeMarkdownHtml"
+          :sanitize-mermaid="sanitizeMermaidSvg"
           :theme="isDark ? 'dark' : 'light'"
           :toolbars="toolbars"
           @on-remount="queueAccessibilityFixes"
@@ -149,6 +161,17 @@ watch(editorAriaLabel, () => {
         </template>
       </MdEditor>
     </div>
+
+    <v-alert
+        v-if="externalImages.length"
+        class="mt-2"
+        density="compact"
+        role="status"
+        type="warning"
+        variant="tonal"
+    >
+      {{ allowImages ? t('common.externalImageWarning') : t('common.externalImageWarningNoUpload') }}
+    </v-alert>
 
     <a
         v-if="variant === 'full'"

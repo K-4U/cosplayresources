@@ -73,8 +73,8 @@ Replace whole models per test with `window.__E2E_MOCK_SEED__` through `page.addI
   `__screenshots__/`. Runs only in the `visual` project (`E2E_VISUAL=1`), because baselines are rendered by CI's Linux
   Chromium and must not be compared with a screenshot from another OS. **Do not create or edit baselines by hand.** When
   a change to the look is intended, the owner runs the "Update visual baselines" workflow on the PR branch.
-- `helpers/hermetic.ts` pins everything that varies (fixed clock, reduced motion, icons served from
-  `@iconify-json/mdi`, empty Google Fonts and unpkg answers). Use `fixtures/visual-mode` for any spec that needs
+- `helpers/hermetic.ts` pins everything that varies (fixed clock, reduced motion, local store
+  favicons and profile pictures; icons and fonts are bundled, so nothing is fetched from Iconify, Google Fonts or unpkg). Use `fixtures/visual-mode` for any spec that needs
   pixel-stable rendering. Add a page to both specs by adding it to `helpers/corePages.ts`.
 
 ## Reading the CI results

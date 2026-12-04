@@ -44,7 +44,9 @@ function classifyError(err: unknown): FailureReason {
  * - non-image / unsupported format        -> notAnImage
  * - (oriented) width below MIN_WIDTH      -> tooSmall
  * - undecodable / truncated               -> corrupt
- * Output: WebP at VARIANT_WIDTHS, auto-oriented via EXIF, never upscaled, EXIF kept (orientation reset by sharp).
+ * Output: WebP at VARIANT_WIDTHS, auto-oriented via EXIF, never upscaled. ALL metadata (EXIF incl. GPS, XMP, IPTC)
+ * is stripped from the public variants: sharp drops it unless `keepExif`/`withMetadata` is called, and `.rotate()` bakes the
+ * orientation into the pixels first. Only the private original (`featured/originals/`, never served) keeps its EXIF.
  */
 export async function processImage(sharpFn: Sharp, input: Buffer): Promise<ProcessResult> {
     const options = {failOn: 'error', limitInputPixels: MAX_INPUT_PIXELS} as const;
@@ -67,7 +69,8 @@ export async function processImage(sharpFn: Sharp, input: Buffer): Promise<Proce
 
     try {
         // One decode, three encodes: clones share the input pipeline (auto-orient happens before resize).
-        const base = sharpFn(input, options).rotate().keepExif();
+        // Deliberately no keepExif()/withMetadata(): the variants are public and photos carry GPS coordinates.
+        const base = sharpFn(input, options).rotate();
         const variants = await Promise.all(VARIANT_WIDTHS.map(async (width): Promise<Variant> => ({
             width,
             body: await base.clone()

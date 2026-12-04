@@ -3,6 +3,7 @@ import {computed} from 'vue';
 import {useI18n} from 'vue-i18n';
 import type {UsernameStatus} from '@/modules/users/composables/useUsernameAvailability';
 import TurnstileWidget from '../TurnstileWidget.vue';
+import SignupAgreement from './SignupAgreement.vue';
 import UsernameField from './UsernameField.vue';
 
 type EmailStatus = 'idle' | 'checking' | 'available' | 'taken';
@@ -18,6 +19,7 @@ const props = defineProps<{
 const username = defineModel<string>('username', {required: true});
 const email = defineModel<string>('email', {required: true});
 const turnstileToken = defineModel<string>('turnstileToken', {required: true});
+const ageConfirmed = defineModel<boolean>('ageConfirmed', {required: true});
 
 const {t} = useI18n();
 
@@ -78,6 +80,7 @@ const emailHint = computed(() => {
           <v-progress-circular color="primary" indeterminate size="18" width="2"/>
         </template>
       </v-text-field>
+      <SignupAgreement v-model:confirmed="ageConfirmed"/>
     </div>
 
     <TurnstileWidget

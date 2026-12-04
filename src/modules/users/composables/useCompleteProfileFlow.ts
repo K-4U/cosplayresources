@@ -23,6 +23,8 @@ export function useCompleteProfileFlow() {
   const {checkStatus} = useAuth()
 
   const step = ref(1)
+  const ageConfirmed = ref(false)
+  const agreementError = ref('')
   const customAvatarFile = ref<File | null>(null)
   const providerPictureUrl = ref('')
   const initialLoading = ref(true)
@@ -119,6 +121,9 @@ export function useCompleteProfileFlow() {
     submitError.value = ''
 
     if (step.value === 1) {
+      agreementError.value = ageConfirmed.value ? '' : t('auth.agreement.required')
+      if (!ageConfirmed.value) return
+
       const {valid} = await validateUsername()
       const available = await checkUsernameAvailabilityNow()
 
@@ -266,6 +271,8 @@ export function useCompleteProfileFlow() {
 
   return {
     step,
+    ageConfirmed,
+    agreementError,
     username,
     nickname,
     pronouns,

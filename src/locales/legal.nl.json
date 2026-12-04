@@ -1,0 +1,301 @@
+{
+  "common": {
+    "lastUpdated": "Laatst bijgewerkt: {date}"
+  },
+  "privacy": {
+    "title": "Privacyverklaring",
+    "intro": "Hoe Cosplay Resources met je persoonsgegevens omgaat, in gewone taal.",
+    "sections": [
+      {
+        "title": "Wie is verantwoordelijk",
+        "paragraphs": [
+          "Cosplay Resources wordt gerund door {operator}, een particulier in Nederland. Ik bepaal wat er met je gegevens gebeurt. Daarmee ben ik de verwerkingsverantwoordelijke in de zin van de Algemene verordening gegevensbescherming (AVG).",
+          "Vragen of verzoeken over je gegevens: {email}"
+        ]
+      },
+      {
+        "title": "Wat ik verzamel en waarom",
+        "paragraphs": [
+          "Dit is alles wat ik verzamel, wanneer dat gebeurt en waarom."
+        ],
+        "table": {
+          "caption": "Wat ik verzamel, wanneer, waarom en op welke grondslag",
+          "columns": ["Wat", "Wanneer", "Waarom", "Grondslag"],
+          "rows": [
+            [
+              "E-mailadres, gebruikersnaam, bijnaam, voornaamwoorden en een optionele avatar. Je wachtwoord wordt als hash opgeslagen door AWS Cognito: ik krijg het nooit te zien.",
+              "Wanneer je een account aanmaakt",
+              "Om je account te beheren en je te laten inloggen",
+              "Uitvoering van een overeenkomst (je hebt om een account gevraagd)"
+            ],
+            [
+              "Inloggen met Google of Discord: de identiteit die die partijen met de site delen, namelijk je e-mailadres, je naam en, als je die hebt, je profielfoto",
+              "Wanneer je ervoor kiest om met die partijen in te loggen",
+              "Om je account te beheren en je te laten inloggen",
+              "Uitvoering van een overeenkomst"
+            ],
+            [
+              "Wat je plaatst: winkels, tips, reacties, stemmen, favorieten en foto's",
+              "Wanneer je iets bijdraagt",
+              "Om het aan de community te laten zien",
+              "Uitvoering van een overeenkomst"
+            ],
+            [
+              "Profielgegevens die je zelf toevoegt: een bio en links naar je socialmedia",
+              "Wanneer je ze toevoegt",
+              "Zodat andere leden je kunnen leren kennen",
+              "Toestemming"
+            ],
+            [
+              "E-mails van de site: verificatie, wachtwoord opnieuw instellen en een melding dat je wachtwoord is gewijzigd",
+              "Wanneer je ze zelf in gang zet",
+              "Om je account veilig te houden",
+              "Uitvoering van een overeenkomst of gerechtvaardigd belang"
+            ],
+            [
+              "Fout- en prestatiemeldingen: wat er misging, op welke pagina, je browsertype, hoe snel pagina's laden en, als je bent ingelogd, je gebruikers-ID, gebruikersnaam en rol. Ook anonieme tellingen van hoe vaak functies worden gebruikt.",
+              "Wanneer er iets misgaat en terwijl je de site gebruikt",
+              "Om fouten te vinden en op te lossen en om te zien wat traag is",
+              "Gerechtvaardigd belang"
+            ],
+            [
+              "Bezoekstatistieken en fouten (Amazon CloudWatch RUM): welke pagina je opent (alleen het paginatype, nooit het volledige adres, zoektekst, namen of id's), wanneer, het adres van de pagina waar je vandaan kwam, het adres van de grootste afbeelding op de pagina (om te meten hoe snel die laadt), je browser, apparaattype, land en regio, hoe snel de pagina laadt en fouten in je browser (de foutmelding en het begin van de technische trace). Nooit je account, gebruikersnaam of e-mailadres.",
+              "Elke keer dat je een pagina opent",
+              "Om te zien welke pagina's worden bezocht en hoe snel ze laden",
+              "Gerechtvaardigd belang"
+            ],
+            [
+              "Wanneer je voor het laatst bent ingelogd",
+              "Elke keer dat je inlogt",
+              "Om de accountlijst netjes te houden en ongebruikte accounts te herkennen",
+              "Gerechtvaardigd belang"
+            ],
+            [
+              "Moderatielogboek: wie wat deed, de tekst voor en na een wijziging en de opgegeven reden",
+              "Wanneer een moderator of beheerder iets bewerkt of verwijdert",
+              "Om moderatie eerlijk te houden en vragen erover te kunnen beantwoorden",
+              "Gerechtvaardigd belang"
+            ],
+            [
+              "Uitgelichte cosplayers: de foto, de naam of bijnaam, de naam van de fotograaf, en het evenement en jaar",
+              "Wanneer een cosplayer op de site wordt uitgelicht",
+              "Om ze op de site te laten zien",
+              "Toestemming van de afgebeelde persoon"
+            ]
+          ]
+        },
+        "after": [
+          "Ik toon geen advertenties, verkoop geen gegevens en bouw geen advertentieprofielen op. Er zijn geen trackingcookies, geen Google Analytics en geen sessieopnames. Wat de site op je apparaat opslaat, staat op de pagina [Cookies & opslag](/cookies). Bezoekstatistieken worden geteld zonder cookies en zonder iets op je apparaat op te slaan: een willekeurig nummer dat alleen in het geheugen bestaat zolang de pagina openstaat, kan de pagina's van één bezoek aan elkaar koppelen en is weg zodra je de pagina sluit."
+        ]
+      },
+      {
+        "title": "Waar je gegevens staan en wie ermee werkt",
+        "items": [
+          "Amazon Web Services (AWS) verzorgt de hosting, het inloggen, de opslag en de e-mail. Uitgaande e-mail wordt verstuurd vanuit de AWS-regio in Frankfurt, Duitsland.",
+          "Amazon CloudWatch RUM, ook van AWS, ontvangt de bezoekstatistieken en browserfouten, in de regio Frankfurt (Duitsland).",
+          "Sentry ontvangt de fout- en prestatiemeldingen en slaat ze op in de EU (Frankfurt).",
+          "Cloudflare verzorgt de mensencontrole (Turnstile) op de aanmeldpagina. Je browser laadt de code van Cloudflare, dus Cloudflare ziet je IP-adres en browsergegevens.",
+          "Have I Been Pwned (api.pwnedpasswords.com) wordt gevraagd of een wachtwoord in een datalek is voorgekomen, terwijl je bij het aanmelden een wachtwoord kiest. Alleen de eerste vijf tekens van een eenrichtingshash van het wachtwoord worden verstuurd, nooit het wachtwoord zelf.",
+          "Google en Discord komen alleen in beeld als je ervoor kiest om met hun account in te loggen.",
+          "Ingesloten inhoud van YouTube, Instagram en vergelijkbare sites, en afbeeldingen die een lid van een andere site heeft gelinkt, worden pas geladen nadat je erop klikt. Vanaf dat moment gelden de eigen privacyregels van die partij.",
+          "Het meeste blijft binnen de EU. Cloudflare, Have I Been Pwned, Google, Discord, de aanbieders van ingesloten inhoud en de sites waar gelinkte afbeeldingen op staan zijn geen EU-bedrijven, of kunnen je gegevens buiten de EU verwerken: wat zij krijgen staat hierboven, en bij ingesloten inhoud en gelinkte afbeeldingen pas nadat je op Laden klikt."
+        ]
+      },
+      {
+        "title": "Foto's die je uploadt",
+        "paragraphs": [
+          "Foto's die je aan een tip toevoegt worden in je browser opnieuw opgeslagen voordat ze worden geüpload, waardoor de metadata erin, zoals de locatie, verdwijnt. De openbare kopieën van uitgelichte foto's hebben ook geen metadata. Het origineel van een uitgelichte foto wordt met zijn metadata bewaard op een privéplek die alleen vrijwilligers met beheerrechten kunnen openen, en wordt nooit getoond. Stuur toch alleen foto's die je graag deelt."
+        ]
+      },
+      {
+        "title": "Hoe lang ik gegevens bewaar",
+        "items": [
+          "Accountgegevens: totdat je je account verwijdert of mij daarom vraagt.",
+          "Fout- en prestatiemeldingen in Sentry: 90 dagen.",
+          "Bezoekstatistieken en browserfouten in CloudWatch RUM: 30 dagen, daarna verwijdert AWS ze automatisch.",
+          "Serverlogs: 7 dagen.",
+          "Het moderatielogboek: zolang de inhoud bestaat waar het over gaat, en hooguit twee jaar daarna."
+        ]
+      },
+      {
+        "title": "Jouw rechten",
+        "paragraphs": [
+          "Je kunt me op elk moment vragen om je gegevens in te zien, te corrigeren, over te dragen of te verwijderen, om ze op een bepaalde manier niet meer te gebruiken, of om een toestemming in te trekken. Je kunt ook op elk moment bezwaar maken tegen de fout- en bezoekmetingen: mail me en ik kijk naar je verzoek. Mail naar {email}. Ik antwoord binnen één maand. Om zeker te weten dat jij het bent, voer ik verzoeken alleen uit als ze komen van het e-mailadres van je account.",
+          "Er is nog geen knop om je account te verwijderen, dus ook dat verzoek gaat voorlopig per e-mail.",
+          "Wat er gebeurt als je account wordt verwijderd: je profiel, je instellingen, je stemmen, je favorieten, je concepten en je avatar worden verwijderd. De tips en winkels die je schreef blijven op de site staan, zonder je naam. Je reacties blijven ook staan, met hun tekst, getoond als geschreven door [verwijderde gebruiker]. Wil je dat een tip, winkel of reactie ook verdwijnt, zeg het dan en ik verwijder die.",
+          "Je kunt ook een klacht indienen bij de Nederlandse toezichthouder, de [Autoriteit Persoonsgegevens](https://autoriteitpersoonsgegevens.nl)."
+        ]
+      },
+      {
+        "title": "Kinderen",
+        "paragraphs": [
+          "De site is niet bedoeld voor kinderen. Denk je dat een kind een account heeft aangemaakt, mail me dan en ik verwijder het."
+        ]
+      },
+      {
+        "title": "Wijzigingen",
+        "paragraphs": [
+          "Ik pas deze pagina aan als er iets verandert. De datum bovenaan laat zien wanneer dat voor het laatst gebeurde."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Voorwaarden & regels",
+    "intro": "De gebruiksvoorwaarden en de community-regels van Cosplay Resources. Kort gezegd: wees aardig, plaats alleen wat van jou is of vrij gedeeld mag worden, en hou het bij cosplay.",
+    "sections": [
+      {
+        "title": "De site gebruiken",
+        "items": [
+          "Je kunt alles lezen zonder account. Een account heb je nodig om te plaatsen, te stemmen of te reageren.",
+          "Je bent verantwoordelijk voor je account en voor wat je ermee plaatst.",
+          "Berichten moeten in het Nederlands zijn, zodat de hele community ze kan lezen."
+        ]
+      },
+      {
+        "title": "Wat je mag plaatsen",
+        "items": [
+          "Je eigen teksten en foto's, of materiaal waarvoor je toestemming hebt om het te delen. Wat je plaatst, blijft van jou.",
+          "Door iets te plaatsen geef je Cosplay Resources een gratis, niet-exclusieve licentie, voor de hele wereld, om wat je plaatst te hosten, te kopiëren, te tonen, te indexeren (voor zoeken) en aan te passen (verkleinen, inkorten tot fragmenten en bewerken voor moderatie), op en voor deze site, via de hostingpartijen. De licentie eindigt zodra het bericht is verwijderd. De tips en winkels die je schreef blijven zonder je naam op de site staan als je je account verwijdert, tenzij je me vraagt ze te verwijderen. Je geeft andere leden toestemming om te lezen wat je plaatst.",
+          "Geen haat, pesterij, spam, persoonsgegevens van anderen of iets wat illegaal is.",
+          "Geen inhoud voor volwassenen (18+). Die is op de site voorlopig niet toegestaan. Dat geldt ook voor seksueel expliciete afbeeldingen, links en teksten.",
+          "Plaats geen foto's van mensen, ook niet van cosplayers, die daar niet mee hebben ingestemd. Foto's van uitgelichte cosplayers worden door vrijwilligers geplaatst; de toestemming daarvoor wordt buiten de app geregeld.",
+          "Winkel- en tipvermeldingen zijn meningen uit de community. Ik controleer niet elke winkel, prijs of techniek en ben niet verantwoordelijk voor wat je op basis daarvan koopt of maakt. Knutseltips kunnen met hitte, gereedschap en chemicaliën te maken hebben: gebruik je eigen oordeel en wees voorzichtig."
+        ]
+      },
+      {
+        "title": "Inhoud en accounts verwijderen",
+        "items": [
+          "Moderators en beheerders kunnen berichten aanpassen of verwijderen en kunnen accounts blokkeren die deze regels overtreden.",
+          "Wil je inhoud melden of laten verwijderen, mail dan naar {email} met de link en de reden. Ik kijk er zo snel mogelijk naar, en zonder uitstel als het duidelijk om iets illegaals gaat.",
+          "Je kunt me op elk moment vragen je account te verwijderen. Zolang de app daar nog geen knop voor heeft, gaat dat per e-mail."
+        ]
+      },
+      {
+        "title": "Aansprakelijkheid",
+        "paragraphs": [
+          "Alle tips en winkelvermeldingen zijn geschreven door de community. Ik schrijf, controleer, test of keur ze niet goed, en ik kan niet beloven dat ze juist, volledig of veilig zijn.",
+          "Cosplaywerk kan gevaarlijk zijn: hitte, elektrisch gereedschap, scherpe randen, stof, dampen en chemicaliën. Volg altijd de veiligheidsinstructies van de maker van elk materiaal of gereedschap dat je gebruikt. Een tip volgen, bij een winkel kopen of iets maken is je eigen keuze.",
+          "De site wordt aangeboden zoals hij is, door één persoon en gratis. Ik beloof niet dat hij altijd online is of foutloos werkt, en voor zover de wet dat toestaat ben ik niet aansprakelijk voor indirecte schade. Dit laat de rechten die je als consument van rechtswege hebt onverlet.",
+          "Niets in deze voorwaarden sluit aansprakelijkheid uit die de wet niet kan uitsluiten, zoals aansprakelijkheid bij opzet of grove nalatigheid."
+        ]
+      },
+      {
+        "title": "Wijzigingen en toepasselijk recht",
+        "paragraphs": [
+          "Ik kan deze voorwaarden aanpassen. Belangrijke wijzigingen maak ik op de site bekend. Nederlands recht is van toepassing."
+        ]
+      }
+    ]
+  },
+  "cookies": {
+    "title": "Cookies & opslag",
+    "intro": "Deze site gebruikt geen advertentie- of trackingcookies. Hier staat precies wat de site op je apparaat opslaat.",
+    "privacySettings": "Privacy-instellingen",
+    "sections": [
+      {
+        "title": "Wat er wordt opgeslagen",
+        "table": {
+          "caption": "Wat de site op je apparaat opslaat, waar, waarom en of daarvoor toestemming nodig is",
+          "columns": ["Wat", "Waar", "Waarom", "Toestemming nodig"],
+          "rows": [
+            [
+              "Inlogsessie (tokens van AWS Cognito en Amplify)",
+              "Browseropslag (localStorage)",
+              "Houdt je ingelogd",
+              "Nee, strikt noodzakelijk voor waar je om vroeg"
+            ],
+            [
+              "Een gast-id dat AWS Amplify (Cognito) aanmaakt wanneer je de site voor het eerst opent",
+              "Browseropslag (localStorage)",
+              "Laat de site verzoeken aan AWS doen voordat je inlogt",
+              "Nee, strikt noodzakelijk voor waar je om vroeg"
+            ],
+            [
+              "Je taal, thema en voorkeur voor de lijstweergave",
+              "Browseropslag",
+              "Onthoudt je keuzes",
+              "Nee, functioneel"
+            ],
+            [
+              "Een eenmalige tip om je voorkeuren te controleren na het aanmelden",
+              "Sessieopslag",
+              "Toont de tip één keer",
+              "Nee, functioneel"
+            ],
+            [
+              "Je keuze per aanbieder van ingesloten inhoud, bijvoorbeeld YouTube altijd laden",
+              "Browseropslag",
+              "Onthoudt dat je ermee hebt ingestemd",
+              "Nee, er wordt alleen je eigen keuze opgeslagen"
+            ],
+            [
+              "Bezoekstatistieken (CloudWatch RUM): niets",
+              "Alleen in het geheugen (weg zodra je de pagina sluit of herlaadt)",
+              "Laat de pagina's van één bezoek samen tellen",
+              "Nee, er wordt niets op je apparaat opgeslagen"
+            ]
+          ]
+        }
+      },
+      {
+        "title": "Wat er wordt gemeten",
+        "paragraphs": [
+          "Paginaweergaven (welke pagina, niet wie), hoe snel pagina's laden en fouten, geteld met Amazon CloudWatch RUM in AWS Frankfurt, met cookies uit en zonder gebruikers-ID. Daarnaast foutmeldingen via Sentry en hoe vaak functies worden gebruikt. Geen trackingcookies, geen tracking op andere sites en geen advertenties. Meer hierover staat in de [Privacyverklaring](/privacy)."
+        ]
+      },
+      {
+        "title": "Ingesloten inhoud",
+        "paragraphs": [
+          "Tips kunnen video's of berichten van andere sites bevatten. Van die sites wordt niets geladen voordat je op Laden klikt. Is de inhoud eenmaal geladen, dan kan die site zelf cookies plaatsen."
+        ]
+      },
+      {
+        "title": "De regel erachter",
+        "paragraphs": [
+          "Op grond van artikel 11.7a van de Telecommunicatiewet mag ik zonder toestemming opslaan wat strikt noodzakelijk is en mijn eigen site meten met weinig impact op je privacy. Alles wat verder gaat, gebeurt alleen nadat jij ervoor hebt gekozen."
+        ]
+      },
+      {
+        "title": "Jouw keuzes",
+        "paragraphs": [
+          "Je kunt je keuzes op elk moment aanpassen of een aanbieder van ingesloten inhoud weer uitzetten. Gebruik daarvoor de knop Privacy-instellingen hieronder of de link onderaan elke pagina."
+        ]
+      }
+    ]
+  },
+  "about": {
+    "title": "Over ons",
+    "intro": "Cosplay Resources is een community-hub voor cosplayers.",
+    "sections": [
+      {
+        "title": "Wat het is",
+        "paragraphs": [
+          "Een door de community gebouwde database van winkels voor materialen, pruiken, lenzen, stof en gereedschap, aangevuld met tips en gidsen van cosplayers, nieuws en uitgelichte cosplayers."
+        ]
+      },
+      {
+        "title": "Wie erachter zit",
+        "paragraphs": [
+          "Cosplay Resources wordt in Nederland gerund door {operator}, als hobbyproject."
+        ]
+      },
+      {
+        "title": "Gebouwd door de gebruikers",
+        "paragraphs": [
+          "Voeg een winkel toe, schrijf een tip of meld een kapotte link, en de hele community heeft er baat bij."
+        ]
+      },
+      {
+        "title": "Contact",
+        "items": [
+          "E-mail: {email}",
+          "Instagram: [{handle}]({instagramUrl})"
+        ],
+        "after": [
+          "Een bug gevonden of een idee? Stuur me een e-mail."
+        ]
+      }
+    ]
+  }
+}

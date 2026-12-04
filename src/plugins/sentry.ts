@@ -64,10 +64,11 @@ export function initSentry(app: App, router: Router) {
             dsn: import.meta.env.VITE_SENTRY_DSN,
             release: import.meta.env.VITE_SENTRY_RELEASE,
             environment: 'production',
+            // No Session Replay and no profiling: they record what people do on the page, which needs consent (Telecommunicatiewet
+            // art. 11.7a) and there is no consent banner. Errors, traces and breadcrumbs stay (little privacy impact, disclosed on
+            // the cookies page). Bring Replay back only together with an opt-in under "Privacy settings".
             integrations: [
                 Sentry.browserTracingIntegration({router}),
-                Sentry.replayIntegration(),
-                Sentry.browserProfilingIntegration(),
                 // Captures failed HTTP responses (4xx/5xx) as Sentry error events
                 Sentry.httpClientIntegration(),
                 // Attaches extra properties from Error objects (e.g. err.data, err.statusCode)
@@ -90,9 +91,6 @@ export function initSentry(app: App, router: Router) {
                 if (ctx.attributes?.['sentry.op'] === 'navigation') return 1.0
                 return 0.01
             },
-            profilesSampleRate: 1.0, // profiles are relative to sampled traces
-            replaysSessionSampleRate: 0.01,
-            replaysOnErrorSampleRate: 1.0,
             beforeSend(event) {
                 return scrubEvent(event)
             },

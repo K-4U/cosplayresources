@@ -6,6 +6,7 @@ import {useForm} from 'vee-validate'
 import {useI18n} from 'vue-i18n'
 import {z} from 'zod'
 import {findAuthProviderByKey} from '@amplify/shared/auth-providers'
+import {CONTACT_EMAIL} from '@/config/legal'
 import {createExistingPasswordSchema} from '@/modules/users/constants/authValidation'
 import {validateOnceFlagged} from '@/utils/formValidation'
 import {useAccountLinking, type LinkCandidate} from '@/modules/users/composables/useAccountLinking'
@@ -213,7 +214,7 @@ async function handleAbandon(exhausted = false) {
       </div>
 
       <div class="text-center mt-4">
-        <a class="text-xs text-medium-emphasis" href="mailto:support@cosplayresources.nl">
+        <a :href="`mailto:${CONTACT_EMAIL}`" class="text-xs text-medium-emphasis">
           {{ t('auth.linkAccount.contactSupport') }}
         </a>
       </div>

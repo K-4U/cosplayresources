@@ -92,6 +92,8 @@ onBeforeUnmount(() => {
   <v-container class="h-full flex items-center justify-center py-8">
     <div style="width: 100%; max-width: 480px;">
 
+      <v-btn class="mb-4" prepend-icon="mdi:arrow-left" to="/" variant="text">{{ t('auth.login.backHome') }}</v-btn>
+
       <!-- Branding -->
       <div class="text-center mb-6">
         <div class="text-[28px] leading-9 font-heading font-black">

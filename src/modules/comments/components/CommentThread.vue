@@ -59,9 +59,10 @@ const voteByOwner = inject<Ref<Map<string, number>>>('voteByOwner', ref(new Map(
 const authorVote = computed(() => voteByOwner.value.get(props.comment.owner ?? ''))
 
 // Self-fetching author profile — used for display name and link only
-const {profile: authorProfile} = useProfileCache(() => props.comment.owner)
+const {profile: authorProfile, missing: authorGone} = useProfileCache(() => props.comment.owner)
 
-const authorLabel = computed(() => authorProfile.value?.nickname || authorProfile.value?.username || t('comments.anonymous'))
+// An account that no longer exists leaves its comments behind, text and all, under this name.
+const authorLabel = computed(() => authorProfile.value?.nickname || authorProfile.value?.username || (authorGone.value ? t('comments.deletedUser') : t('comments.anonymous')))
 const authorUsername = computed(() => authorProfile.value?.username ?? null)
 const commentSubject = (comment: CommentWithMeta) => subject('Comment', comment) as any
 
@@ -201,7 +202,8 @@ usePageActions(() => [
           <span class="font-semibold text-sm text-medium-emphasis">{{ t('comments.deletedMarker') }}</span>
         </template>
         <template v-else>
-          <UserAvatar :user-id="comment.owner" size="32" style="flex-shrink: 0"/>
+          <v-icon v-if="authorGone" aria-hidden="true" color="medium-emphasis" size="32" style="flex-shrink: 0">mdi:account-off-outline</v-icon>
+          <UserAvatar v-else :user-id="comment.owner" size="32" style="flex-shrink: 0"/>
           <component
               :is="authorUsername ? 'router-link' : 'span'"
               :class="authorUsername ? 'text-primary' : ''"

@@ -28,6 +28,8 @@
     "edited": "(edited)",
     "noDescription": "No description provided.",
     "markdownHelp": "How does Markdown work?",
+    "externalImageWarning": "This image is on another site and may be deleted there at any time. Upload it with the image button instead. Readers only see an image from another site after they click it.",
+    "externalImageWarningNoUpload": "This image is on another site and may be deleted there at any time. Readers only see an image from another site after they click it.",
     "orContinueWith": "or continue with",
     "write": "Write",
     "preview": "Preview",
@@ -35,7 +37,6 @@
     "appTitle": "Cosplay Resources",
     "search": "Search...",
     "other": "Other",
-    "languageWarning": "Please write your content in English so that everyone in our community can understand it.",
     "save": "Save",
     "clear": "Clear",
     "gridView": "Grid view",
@@ -71,6 +72,7 @@
     "modulesTitle": "Explore the hub",
     "exploreStores": "Explore Stores",
     "getTips": "Get Tips",
+    "createAccount": "Create account",
     "readNews": "Read News",
     "featureStoresTitle": "Store Database",
     "featureStoresDesc": "A curated list of stores for wigs, lenses, fabrics, and specialised tools.",
@@ -286,6 +288,8 @@
     "fieldMaterials": "Required Materials",
     "fieldMaterialsHint": "Type to search or add materials, then press Enter",
     "fieldSafetyWarnings": "Safety Warnings",
+    "disclaimer": "Written by a member and not checked by anyone here. Following it is at your own risk.",
+    "disclaimerLink": "Read the terms",
     "safetyRespirator": "Respirator required",
     "safetyVentilated": "Work in a well-ventilated area",
     "safetySkinIrritant": "Irritating to skin",
@@ -766,6 +770,7 @@
     "alreadySignedIn": "You are already signed in!",
     "goHome": "Go Home",
     "login": {
+      "backHome": "Back to home",
       "subtitle": "Sign in to your account",
       "welcomeSubtitle": "Your account is ready 🎉",
       "welcomeAlert": "Welcome aboard! Sign in to get started.",
@@ -866,6 +871,13 @@
       "verifyError": "We couldn't finish linking your account. You're signed in to your existing account; try connecting from Preferences.",
       "reloginHint": "After verifying, you'll probably have to sign in with {provider} again to finish linking.",
       "reconnecting": "Almost done. You'll probably have to sign in with {provider} again."
+    },
+    "agreement": {
+      "ageLabel": "I am {age} or older",
+      "intro": "By creating an account you agree to the",
+      "and": "and have read the",
+      "end": ".",
+      "required": "Confirm that you are 16 or older to continue"
     },
     "signup": {
       "subtitle": "Join the cosplay community",
@@ -1277,6 +1289,7 @@
     "postSuccess": "Comment posted!",
     "postFailed": "Failed to post comment",
     "anonymous": "Anonymous",
+    "deletedUser": "[deleted user]",
     "typeGeneral": "General",
     "typeQuestion": "Question",
     "typeSuggestion": "Suggestion / Variation",
@@ -1447,7 +1460,10 @@
       "title": "Keyboard shortcuts",
       "back": "Back to actions",
       "note": "Single keys do not work while you are typing in a field."
-    }
+    },
+    "privacySettings": "Privacy settings",
+    "privacyStatement": "Privacy statement",
+    "terms": "Terms & rules"
   },
   "search": {
     "title": "Search",
@@ -1495,5 +1511,64 @@
     "backToResults": "Back to results",
     "by": "By {name}",
     "focusField": "Go to the search field"
+  },
+  "footer": {
+    "contribute": "Contribute",
+    "addStore": "Add a store",
+    "writeTip": "Write a tip",
+    "reportBug": "Report a bug",
+    "requestFeature": "Feature request?",
+    "findUs": "Find us",
+    "contact": "Contact",
+    "instagram": "Instagram",
+    "smallPrint": "Small print",
+    "privacy": "Privacy statement",
+    "terms": "Terms & rules",
+    "cookies": "Cookies & storage",
+    "about": "About",
+    "privacySettings": "Privacy settings",
+    "copyright": "© {year} Cosplay Resources",
+    "opensInNewTab": "(opens in a new tab)",
+    "legalNav": "Legal",
+    "contributeNav": "Contribute",
+    "findUsNav": "Find us",
+    "authLegal": "Privacy statement and terms"
+  },
+  "privacySettings": {
+    "title": "Privacy settings",
+    "intro": "No advertising and no tracking across sites. Here is what this site keeps on your device, and what you decide.",
+    "storedTitle": "Kept on your device",
+    "stored": {
+      "session": "Your sign-in, so you stay signed in.",
+      "preferences": "Your language, theme and list preferences.",
+      "embeds": "Which embedded content you chose to always load (below)."
+    },
+    "measuredTitle": "Measured",
+    "measured": "Page views, page speed and errors are counted with Amazon CloudWatch RUM (AWS, Frankfurt), without cookies and without anything stored on your device. Errors also go to Sentry so bugs get fixed. No advertising, no profile of you, nothing sold.",
+    "embedsTitle": "Embedded content",
+    "embedsIntro": "Tips can show videos and posts from other sites. They stay closed until you click Load, and then that site may set its own cookies. Switch a site on to load its content without asking, off to ask again.",
+    "alwaysLoad": "Always load {provider} content",
+    "alwaysLoadOn": "{provider}: always load.",
+    "alwaysLoadOff": "{provider}: ask first.",
+    "providerPrivacy": "How {provider} uses data",
+    "moreInfo": "More about this",
+    "cookiesPage": "Cookies & storage",
+    "privacyPage": "Privacy statement"
+  },
+  "embed": {
+    "load": "Load {provider} content",
+    "loadWithTitle": "Load {provider} content: {title}",
+    "always": "Always load {provider} content",
+    "privacy": "{provider} may set cookies when this loads. Nothing is loaded from {provider} until you click.",
+    "openOn": "Open on {provider}",
+    "manage": "Privacy settings",
+    "loaded": "{provider} content loaded.",
+    "frameTitle": "{provider} content",
+    "image": {
+      "title": "Image from another site",
+      "note": "This image is on {host}. Nothing is loaded from there until you click, and it may be deleted there at any time.",
+      "load": "Load image",
+      "loadNamed": "Load image from {host}: {alt}"
+    }
   }
 }

@@ -36,6 +36,7 @@ const {
   email,
   emailStatus,
   turnstileToken,
+  ageConfirmed,
   verificationCode,
   password,
   confirmPassword,
@@ -183,6 +184,7 @@ onMounted(async () => {
                 <Suspense>
                   <Step1UsernameEmail
                       v-model:email="email"
+                      v-model:age-confirmed="ageConfirmed"
                       v-model:turnstile-token="turnstileToken"
                       v-model:username="username"
                       :email-error-messages="errors.email"

@@ -11,6 +11,24 @@ const BLOCKED_FIELDS = new Set([
     'refreshToken',
     'idToken',
     'accessToken',
+    // Personal data and what members write: the Lambda arguments end up in Sentry events, so these never do.
+    // (The username and the user id are kept on purpose: they are disclosed in the privacy statement.)
+    'email',
+    'emailAddress',
+    'newEmail',
+    'phoneNumber',
+    'name',
+    'givenName',
+    'familyName',
+    'nickname',
+    'pronouns',
+    'bio',
+    'content',
+    'text',
+    'comment',
+    'reason',
+    'userAttributes',
+    'socialLinks',
 ].map(normalizeFieldName));
 
 let initAttempted = false;

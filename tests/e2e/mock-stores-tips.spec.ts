@@ -75,6 +75,37 @@ test.describe('mock-mode stores and tips flows', () => {
     await expect(page.getByText('Required Materials')).toBeVisible()
   })
 
+  test('a tip says it is not checked and links to the terms', async ({page}) => {
+    await page.goto('/tips/tip-1')
+
+    await expect(page.getByText('not checked by anyone here')).toBeVisible()
+    await page.getByRole('main').getByRole('link', {name: 'Read the terms'}).click()
+    await expect(page).toHaveURL('/terms')
+  })
+
+  test('an image linked from another site loads only after a click, an uploaded one loads at once', async ({page}) => {
+    const requested: string[] = []
+    page.on('request', (request) => requested.push(request.url()))
+    await page.addInitScript(() => {
+      const seed = window.__E2E_MOCK_SEED__ ?? {}
+      const tip = {
+        id: 'tip-images', title: 'Tip with pictures', published: true, owner: 'mock-user-admin', tagIds: ['tt-paint'], requiredMaterials: [],
+        content: '![far away](https://images.example.test/far.png)\n\n![at home](/own-image.png)',
+        createdAt: '2026-03-01T10:00:00.000Z', updatedAt: '2026-03-01T10:00:00.000Z',
+      }
+      window.__E2E_MOCK_SEED__ = {...seed, recordsByModel: {...seed.recordsByModel, Tip: [tip as never]}}
+    })
+
+    await page.goto('/tips/tip-images')
+    const main = page.getByRole('main')
+    await expect(main.getByText('This image is on images.example.test')).toBeVisible()
+    await expect(main.getByRole('img', {name: 'far away'})).toHaveCount(0)
+    expect(requested.filter(url => url.includes('images.example.test'))).toEqual([])
+
+    await main.getByRole('button', {name: /Load image from images.example.test/}).click()
+    await expect(main.getByRole('img', {name: 'far away'})).toHaveAttribute('src', 'https://images.example.test/far.png')
+  })
+
   test('tip add route access for guest', async ({page}) => {
     await signInAsPersona(page, 'guest')
     await page.goto('/tips/add')

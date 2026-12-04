@@ -72,6 +72,7 @@ export async function completeAccountStep(page: Page, username: string, email: s
   await fillAccountStep(page, username, email)
   await expect(page.getByText('Username is available!')).toBeVisible()
   await expect(page.getByText('Email is available!')).toBeVisible()
+  await page.getByRole('checkbox', {name: 'I am 16 or older'}).check()
   await nextButton(page).click()
   await expect(passwordField(page)).toBeVisible()
 }
