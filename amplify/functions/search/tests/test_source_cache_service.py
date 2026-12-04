@@ -41,7 +41,7 @@ def test_scan_table_follows_the_pagination():
 
 
 ROWS = {
-    't-tip': [{'id': 'a', 'title': 'EVA foam basics', 'tagIds': ['tt1'], 'published': True}, {'title': 'no id: skipped'}],
+    't-tip': [{'id': 'a', 'title': 'EVA foam basics', 'tagIds': ['tt1'], 'owner': 'u', 'published': True}, {'title': 'no id: skipped'}],
     't-store': [{'id': 's', 'name': 'Foam Palace', 'tagIds': ['st1'], 'published': True}],
     't-news': [{'id': 'n', 'title': 'Foam news', 'published': True}],
     't-profile': [{'userId': 'u', 'username': 'foamfan'}],
@@ -58,6 +58,7 @@ def test_load_index_builds_every_type_and_resolves_tag_names_per_type():
     assert index.search('painting', GUEST, 20)['groups'][0]['total'] == 1   # tip tag
     assert index.search('wigs', GUEST, 20)['groups'][1]['total'] == 1       # store tag
     assert index.search('painting', GUEST, 20)['groups'][1]['total'] == 0   # a tip tag does not leak onto stores
+    assert index.search('foam', GUEST, 20)['groups'][0]['hits'][0]['author'] == 'foamfan'  # the owner's profile names the author
 
 
 class Clock:

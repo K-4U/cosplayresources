@@ -95,7 +95,7 @@ class SearchIndex:
                 total = result.count
                 for score, address in result.hits:
                     doc = self._docs[self._searcher.doc(address)['key'][0]]
-                    hits.append(doc.to_hit(round(score, 3)))
+                    hits.append(doc.to_hit(round(score, 3), words))
                 hits.sort(key=lambda hit: (-hit['score'], _STATUS_ORDER[hit['status']], hit['title'].casefold(), hit['id']))
             groups.append({'type': search_type, 'total': total, 'capped': total > per_type_limit, 'hits': hits})
         return {'query': query, 'groups': groups}

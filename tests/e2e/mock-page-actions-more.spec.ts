@@ -235,7 +235,8 @@ test.describe('comments', () => {
     await expect(tipHeading(page, OTHER_TIP.title)).toBeVisible()
     await openActions(page)
     await page.keyboard.type('comment')
-    await expect(page.getByRole('option')).toHaveCount(0)
+    // Only the hand-off to the site search is left: no comment action.
+    await expect(page.getByRole('option').filter({hasNotText: 'Search everywhere for'})).toHaveCount(0)
   })
 })
 

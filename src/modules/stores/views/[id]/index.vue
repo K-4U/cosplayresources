@@ -44,7 +44,7 @@ const client = useData()
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
-const {goBack} = useBackNavigation('/stores')
+const {goBack, backLabelKey} = useBackNavigation('/stores', 'stores.backToStores')
 const draftDeps = useDraftDeps()
 const {user, checkStatus} = useAuth()
 const storeId = (route.params as any).id as string
@@ -224,7 +224,7 @@ usePageActions(() => [
     permitted: () => canRetakeScreenshot.value && !!store.value?.url,
     run: retakeScreenshot,
   },
-  {id: 'item.back', labelKey: 'stores.backToStores', icon: 'mdi:arrow-left', run: goBack},
+  {id: 'item.back', labelKey: backLabelKey, icon: 'mdi:arrow-left', run: goBack},
 ])
 
 onMounted(fetchData)
@@ -237,7 +237,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
     <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
       <AppBreadcrumbs :items="breadcrumbs" flush/>
       <v-btn v-if="store && !loading" prepend-icon="mdi:arrow-left" @click="goBack">
-        {{ t('stores.backToStores') }}
+        {{ t(backLabelKey) }}
       </v-btn>
     </div>
 

@@ -9,6 +9,7 @@
   - Settings
   - Sign-up page
   - Sign-in page
+- Add a footer with some links to the website, social media, and contact information.
 - Maybe replace direct delete with a "Request deletion" (stores and tips; today there is a direct Delete on the tip edit page and in the store detail menu):
   - Decide who can still delete directly (Admin/Moderator?) and where requests land (admin queue?)
 
@@ -53,7 +54,7 @@
   - The emails still load Google Fonts (`amplify/shared/email-builder.ts`): switch to fonts that need no request.
 
 ### Admin:
-  - Dashboard with some nice metrics about the side
+  - Dashboard with some nice metrics about the site
   - Admin/moderator should have the ability to hide stores for a bit, pending approval/moderation.
 
 ## User info:

@@ -1,7 +1,7 @@
 import pytest
 
 from search_core import visibility
-from search_core.text import allowed_typos, excerpt_of, normalize, plain_text, tokenize
+from search_core.text import allowed_typos, excerpt_of, normalize, plain_text, snippet_of, tokenize
 from search_core.visibility import Caller, can_search_source, can_see, status_of, tier_of
 from conftest import ADMIN, GUEST, MEMBER, MODERATOR
 
@@ -20,6 +20,26 @@ def test_strips_markdown_and_cuts_snippets_at_a_word():
     assert excerpt_of(None) is None and excerpt_of('   ') is None
     long = excerpt_of('word ' * 100, 40)
     assert long.endswith('…') and len(long) <= 41
+
+
+LONG = ('Cutting foam is easy. ' * 12) + 'Seal it with contact cement before you paint it, then let the cement dry. ' + ('Sanding takes time. ' * 12)
+
+
+def test_a_snippet_is_the_passage_around_the_match_cut_at_words():
+    snippet = snippet_of(LONG, ['cement'])
+    assert snippet.startswith('…') and snippet.endswith('…') and 'contact cement' in snippet
+    assert len(snippet) <= 162 and not snippet.startswith('… ')
+    assert snippet_of(LONG, ['cutting']).startswith('Cutting foam') and not snippet_of(LONG, ['cutting']).startswith('…')
+
+
+def test_a_snippet_prefers_the_passage_with_most_of_the_words_and_ignores_accents_and_case():
+    text = 'Zebra ' + 'filler ' * 40 + 'Café seal and cement go together here ' + 'filler ' * 40
+    assert 'Café seal and cement' in snippet_of(text, ['cafe', 'cement'])
+    assert snippet_of(text, ['zebra']).startswith('Zebra')
+
+
+def test_a_snippet_is_none_without_a_match_so_the_caller_falls_back_to_the_start():
+    assert snippet_of(LONG, ['absent']) is None and snippet_of('', ['a']) is None and snippet_of(LONG, []) is None
 
 
 def test_status_only_an_explicit_published_true_is_live_and_deleted_wins():

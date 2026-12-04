@@ -9,6 +9,7 @@ import ViewModeToggle from '@/components/ui/ViewModeToggle.vue'
 import type {ActiveFilterChip, FilterFacetConfig} from '@/composables/filterFacets'
 import {useFilterDrawerDisclosure} from '@/composables/useFilterDrawerDisclosure'
 import {usePageActions} from '@/composables/usePageActions'
+import {searchLocation} from '@/composables/useSiteSearch'
 import type {ViewMode} from '@/types/viewMode'
 
 type LoadMoreStatus = 'ok' | 'empty' | 'error'
@@ -269,7 +270,14 @@ async function closeFilterPanel() {
           v-if="!loading && hasLoadedOnce && items.length === 0 && !loadError"
           :icon="emptyStateIcon"
           :title="emptyStateTitle"
-      />
+      >
+        <!-- The list filter only looks at this list: offer the site search for the same words. -->
+        <template v-if="searchQuery?.trim()" #actions>
+          <v-btn prepend-icon="mdi:text-search" variant="outlined" :to="searchLocation(searchQuery)">
+            {{ $t('search.everywhere', {query: searchQuery.trim()}) }}
+          </v-btn>
+        </template>
+      </v-empty-state>
 
       <!--
         While the first page for the current filters is loading (`loading === true`), render the
@@ -281,7 +289,7 @@ async function closeFilterPanel() {
       -->
       <template v-else-if="loading">
         <v-row v-if="effectiveViewMode === 'grid'" class="mt-0">
-          <v-col v-for="index in 4" :key="`grid-skeleton-${index}`" cols="12" lg="4" md="4" sm="6" xl="3">
+          <v-col v-for="index in 4" :key="`grid-skeleton-${index}`" cols="12" lg="4" md="4" sm="6">
             <v-skeleton-loader type="card"/>
           </v-col>
         </v-row>
@@ -312,7 +320,7 @@ async function closeFilterPanel() {
 
         <template #loading>
           <v-row v-if="effectiveViewMode === 'grid'" class="mt-0">
-            <v-col v-for="index in 4" :key="`grid-skeleton-${index}`" cols="12" lg="4" md="4" sm="6" xl="3">
+            <v-col v-for="index in 4" :key="`grid-skeleton-${index}`" cols="12" lg="4" md="4" sm="6">
               <v-skeleton-loader type="card"/>
             </v-col>
           </v-row>

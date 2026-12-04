@@ -1,7 +1,7 @@
 """Reads the DynamoDB tables and builds the index. The scan is injected so tests (and the handler) decide how rows arrive."""
 from typing import Any, Callable, Iterable, Iterator, Mapping
 
-from .documents import news_doc, profile_doc, store_doc, tip_doc
+from .documents import author_name, news_doc, profile_doc, store_doc, tip_doc
 from .engine import SearchIndex
 
 # Keys of the table-name mapping (the handler fills it from environment variables).
@@ -46,9 +46,11 @@ def scan_table(client: Any, table_name: str) -> Iterator[dict]:
 def load_index(scan: Scan, tables: Mapping[str, str]) -> SearchIndex:
     tip_tags = {row['id']: row['name'] for row in scan(tables['tipTag']) if row.get('id') and row.get('name')}
     store_tags = {row['id']: row['name'] for row in scan(tables['storeTag']) if row.get('id') and row.get('name')}
+    profiles = [row for row in scan(tables['profile']) if row.get('userId')]
+    authors = {row['userId']: name for row in profiles if (name := author_name(row))}
     docs = []
-    docs += [tip_doc(row, tip_tags) for row in scan(tables['tip']) if row.get('id')]
+    docs += [tip_doc(row, tip_tags, authors) for row in scan(tables['tip']) if row.get('id')]
     docs += [store_doc(row, store_tags) for row in scan(tables['store']) if row.get('id')]
-    docs += [profile_doc(row) for row in scan(tables['profile']) if row.get('userId')]
+    docs += [profile_doc(row) for row in profiles]
     docs += [news_doc(row) for row in scan(tables['news']) if row.get('id')]
     return SearchIndex(docs)

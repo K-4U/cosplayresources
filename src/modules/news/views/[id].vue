@@ -11,6 +11,7 @@ import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
+import {useBackNavigation} from '@/composables/useBackNavigation'
 import {useData} from '@/composables/useData'
 import {isPublished} from '@/drafts/published'
 import DraftBanner from '@/drafts/components/DraftBanner.vue'
@@ -35,6 +36,7 @@ const {checkStatus} = useAuth()
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
+const {goBack, fromSearch, backLabelKey} = useBackNavigation('/news', 'news.backToNews')
 const newsId = (route.params as { id: string }).id
 
 const newsItem = ref<Schema['NewsItem']['type'] | null>(null)
@@ -111,7 +113,7 @@ usePageActions(() => [
     permitted: () => canChange('delete'),
     run: () => confirmAction.ask({message: t('news.deleteConfirm'), confirmLabel: t('common.delete'), onConfirm: deleteNewsItem}),
   },
-  {id: 'item.back', labelKey: 'news.backToNews', icon: 'mdi:arrow-left', permitted: () => !!newsItem.value, run: () => router.push('/news')},
+  {id: 'item.back', labelKey: backLabelKey, icon: 'mdi:arrow-left', permitted: () => !!newsItem.value, run: () => (fromSearch.value ? goBack() : router.push('/news'))},
 ])
 
 onMounted(fetchData)
@@ -131,11 +133,10 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
       <DraftBanner :entity-id="newsItem.id" :owner="newsItem.owner" :published="newsItem.published !== false" :type="NEWS_DRAFT_TYPE"/>
 
       <div class="flex items-center gap-2 mb-4">
-        <v-btn
-
-            prepend-icon="mdi:arrow-left"
-            to="/news"
-        >
+        <v-btn v-if="fromSearch" prepend-icon="mdi:arrow-left" @click="goBack">
+          {{ t('search.backToResults') }}
+        </v-btn>
+        <v-btn v-else prepend-icon="mdi:arrow-left" to="/news">
           {{ t('news.backToNews') }}
         </v-btn>
       </div>

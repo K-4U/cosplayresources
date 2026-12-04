@@ -35,6 +35,7 @@ test.beforeEach(async ({page}) => {
 async function listedTitles(results: Locator, known: string[]): Promise<string[]> {
   const texts = (await results.getByRole('link').evaluateAll((links) => links.map((link) => link.textContent ?? '')))
     .filter((text) => text.trim() !== '' && text.trim() !== 'Visit store') // the external "Visit store" button inside a store card
+    .filter((text) => !text.trim().startsWith('Search everywhere for')) // the empty state's link to the site search
   return texts.map((text) => known.find((title) => text.includes(title)) ?? `?? ${text.slice(0, 40)}`)
 }
 

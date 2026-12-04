@@ -182,13 +182,49 @@ breakpoint (default `lg`, 1145px — `useDisplay().mobile`). There is no left ra
 **Whenever you make a nav-related change** (menu items, dividers, user-menu contents, icons, spacing, a11y
 attributes, etc.), update both the top bar and the mobile drawer, since they list the same items from `topNavItems`.
 Check the bar still fits without wrapping at the breakpoint (1145px) before considering nav work done.
-The search field in the bar is a dev-only placeholder (`VITE_DEV_MODE`, never in the mock/e2e build).
+The bar's search (`AppBarSearch`) is a field from 1545px up and a magnifier button (opens `/search`) below that, on mobile too.
 
 **Page width**: every page is one plain `<v-container>` (never `fluid`, no own `max-width`), so all pages share
 Vuetify's stepped width (700 / 1000 / 1400 / 2000px from 840 / 1145 / 1545 / 2138px). The app bar content follows
 the same widths through the `app-bar-content` utility in `src/styles/tailwind.css`. Only narrow forms (login,
 signup) centre a smaller block inside that container. Filter lists dock their sidebar from `lg` (1145px), so
-they show 3 item columns beside it and 4 from `xl`.
+they show 3 item columns beside it at every width (`ResourceItemsGrid`: `md`/`lg` 4 of 12, no `xl`).
+
+## Site search
+
+One search over tips, stores, profiles and news (never comments, never drafts): `search` query -> Python + tantivy Lambda
+(`amplify/functions/search`, see the backend instructions). Decisions and numbers: `brainstorms/2026-12-03-global-search.md`.
+
+- **Gateway**: `useSearch()` (`src/composables/useSearch.ts`) is the only caller. Guests use `authMode: 'apiKey'`, signed-in
+  people `'userPool'` (bigger limits; the Lambda reads their groups). It ignores an older answer that lands late and counts
+  `search_performed` (outcome + tier only, never the text).
+- **Refusals are data, not errors**: too short, too long and rate limited come back in `result.error` (+ `retryAfter`), so
+  the data gateway does not toast or report them; the page shows them (`SearchRefusal`). A real failure is thrown, reported
+  by the gateway (toast, Sentry) and the page offers a retry.
+- **Pure helpers** in `src/utils/search.ts`: hit routes (a profile hit opens by username: `subtitle ?? title`), `groupCountLabel`
+  ("20+" when the Lambda cut the list), limits per tier (a mirror of the Lambda's `LIMITS`, which stays the authority).
+- **Where it shows**: `/search?q=&type=` (`src/views/search.vue`, URL is the state; searches on Enter only, never while typing:
+  every search counts against a per-minute limit), `AppBarSearch`, the one hand-off row of the actions dialog ("Search
+  everywhere for ..."), `/` on pages without a filter of their own (`openSiteSearch`), and the link in the empty state of a
+  list filter (`FilterableResourceLayout`). The dialog itself searches actions only.
+- **Page states**: a visible summary line above the chips ("N results for ..." for the picked type; "Press Enter to search for ..."
+  while the field holds words that were not searched yet), chips only for types with hits, and an empty state with browse
+  links. The Search button is the plain `color="primary"` button (ink-filled): never give it a `variant`.
+- **Result rows** (`SearchHitRow`): thumbnail or type icon (a store's is its FAVICON, shown whole, never the page preview), title,
+  a byline ("By <author>" for a tip, the host for a store, the username for a profile), fact pills (`SearchHitFacts`), and the passage around the
+  words that matched with those words in `<mark>` (`highlightParts`; the Lambda picks the passage, `excerpt` falls back to the
+  start of the text when the match is in the title or tags). The Lambda sends RAW facts (store: `priceRange`, `shippingTime`,
+  `shipFrom`; tip: `skillLevel`, `timeRequired`, `budgetImpact`, `readingMinutes`); the pills are the same components the list cards use
+  (`Store*Fact`, `SkillLevelDisplay`, `TipTimeFact`, `TipBudgetFact`, `TipReadingTimeFact`), so a label changes in one place. A new fact = a field on
+  `SearchHit`, in `documents.py`, in the mock (`search.ts`) and a pill component shared with the cards.
+- **Title marks**: the title is marked like the passage (`SearchMarked`).
+- **Search page chrome**: the app-bar search is hidden on `/search` (the page has its own field). Opening a tip, store or news
+  item from the results shows "Back to results" instead of "Back to tips/stores/news" (`useBackNavigation(fallback, backKey)`
+  returns `fromSearch` and `backLabelKey`; it reads `window.history.state.back`).
+- **Reading time**: `readingMinutes(markdown)` (`src/modules/tips/utils/readingTime.ts`, the `reading-time` package, imported from
+  `reading-time/lib/reading-time`: its main entry needs Node `stream`) is computed ONCE at publish in `TipDraft.toLiveInput` and
+  stored as `Tip.readingMinutes`. Cards, detail page and search read the stored number.
+- **Staff** (Admin, Moderator) also get unpublished and deleted rows, with a status badge; nothing to do in the UI beyond the badge.
 
 ## Module settings (per-user preferences)
 

@@ -1,11 +1,15 @@
 <script lang="ts" setup>
 import {computed, nextTick, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {useRouter} from 'vue-router'
 import ActionRow from '@/components/actions/ActionRow.vue'
 import KeyBadges from '@/components/actions/KeyBadges.vue'
 import {parseBinding} from '@/composables/actionKeys'
 import {searchActions} from '@/composables/actionSearch'
 import type {ActionGroup, ResolvedAction} from '@/composables/useActionRegistry'
+import {searchLocation} from '@/composables/useSiteSearch'
+import {useAuth} from '@/modules/users/composables/useAuth'
+import {limitsFor} from '@/utils/search'
 
 /** The search field and the grouped, filtered list of actions. Arrow keys move, Enter runs, the dialog closes on Escape. */
 const props = defineProps<{
@@ -17,6 +21,8 @@ const emit = defineEmits<{
 }>()
 
 const {t, te} = useI18n()
+const router = useRouter()
+const {user} = useAuth()
 
 const GROUPS: ActionGroup[] = ['page', 'go', 'app']
 const SHORTCUTS_KEY = [parseBinding('?')]
@@ -54,7 +60,28 @@ function insetOf(items: {action: ResolvedAction}[], index: number): Inset | unde
   return first ? 'first' : last ? 'last' : 'middle'
 }
 
-const options = computed(() => sections.value.flatMap((section) => section.items))
+// The palette searches actions only, never content: once something is typed that is long enough to search, ONE extra entry
+// hands the words over to the search page. Always last, so a matching action still wins Enter.
+const searchEverywhere = computed(() => {
+  const text = query.value.trim()
+  if (text.length < limitsFor(!!user.value).minChars) return null
+  const action: ResolvedAction = {
+    id: 'app.searchEverywhere',
+    group: 'app',
+    labelKey: 'search.everywhere',
+    labelParams: {query: text},
+    icon: 'mdi:text-search',
+    bindings: [],
+    enabled: true,
+    searchOnly: true,
+    metricId: 'app.searchEverywhere',
+    claimKeyWhenDisabled: false,
+    run: () => router.push(searchLocation(text)),
+  }
+  return {action, label: t(action.labelKey, action.labelParams ?? {}), keywords: undefined}
+})
+
+const options = computed(() => [...sections.value.flatMap((section) => section.items), ...(searchEverywhere.value ? [searchEverywhere.value] : [])])
 const optionId = (action: ResolvedAction) => `actions-option-${action.id}`
 const activeId = computed(() => (options.value[activeIndex.value] ? optionId(options.value[activeIndex.value]!.action) : undefined))
 
@@ -132,6 +159,16 @@ function onKeydown(event: KeyboardEvent) {
             />
           </ul>
         </li>
+      </ul>
+      <ul v-if="searchEverywhere" :aria-label="t('search.action')" class="m-0 list-none p-0 pt-2" role="group">
+        <ActionRow
+            :action="searchEverywhere.action"
+            :active="options[activeIndex]?.action.id === searchEverywhere.action.id"
+            :label="searchEverywhere.label"
+            :option-id="optionId(searchEverywhere.action)"
+            @hover="activeIndex = options.indexOf(searchEverywhere)"
+            @run="run(searchEverywhere.action)"
+        />
       </ul>
       <p v-if="options.length === 0" class="m-0 px-3 py-6 text-center text-sm text-medium-emphasis" role="status">
         {{ t('actions.noResults', {query: query.trim()}) }}

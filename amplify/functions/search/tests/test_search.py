@@ -140,3 +140,13 @@ def test_a_group_gated_source_disappears_for_callers_outside_the_group(mixed, mo
     assert [g['type'] for g in mixed.search('foam', MEMBER, 20)['groups']] == ['tip', 'store', 'profile']
     assert 'news' in [g['type'] for g in mixed.search('foam', Caller(sub='b', groups=['Beta']), 20)['groups']]
     assert 'news' in [g['type'] for g in mixed.search('foam', ADMIN, 20)['groups']]
+
+
+def test_a_hit_shows_the_passage_with_the_match_and_the_facts_of_the_row():
+    docs = SearchIndex([
+        tip_doc({'id': 'a', 'title': 'Armour', 'content': 'filler ' * 50 + 'seal with contact cement' + ' filler' * 50,
+                 'skillLevel': 3, 'timeRequired': 'long', 'readingMinutes': 2, 'published': True}, TAGS),
+    ])
+    hit = group(docs.search('cement', GUEST, 20), 'tip')['hits'][0]
+    assert 'contact cement' in hit['excerpt'] and hit['excerpt'].startswith('…')
+    assert (hit['skillLevel'], hit['timeRequired'], hit['readingMinutes']) == (3, 'long', 2) and 'budgetImpact' not in hit

@@ -69,7 +69,7 @@ const client = useData()
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
-const {goBack} = useBackNavigation('/tips')
+const {goBack, backLabelKey} = useBackNavigation('/tips', 'tips.backToTips')
 const draftDeps = useDraftDeps()
 const {user, checkStatus} = useAuth()
 const tipId = (route.params as { id: string }).id
@@ -192,7 +192,7 @@ usePageActions(() => [
     permitted: () => canDelete.value,
     run: () => confirm.ask({message: t('tips.deleteConfirm'), confirmLabel: t('common.delete'), onConfirm: deleteTip}),
   },
-  {id: 'item.back', labelKey: 'tips.backToTips', icon: 'mdi:arrow-left', run: goBack},
+  {id: 'item.back', labelKey: backLabelKey, icon: 'mdi:arrow-left', run: goBack},
 ])
 
 onMounted(fetchData)
@@ -205,7 +205,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
     <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
       <AppBreadcrumbs :items="breadcrumbs" flush/>
       <v-btn v-if="tip && !loading" prepend-icon="mdi:arrow-left" @click="goBack">
-        {{ t('tips.backToTips') }}
+        {{ t(backLabelKey) }}
       </v-btn>
     </div>
 
@@ -260,6 +260,13 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
               <template v-if="edited">
                 <span aria-hidden="true">•</span>
                 <RelativeDate :date="tip.updatedAt" :prefix="t('common.updated')"/>
+              </template>
+              <template v-if="tip.readingMinutes">
+                <span aria-hidden="true">•</span>
+                <span class="inline-flex items-center gap-1.5">
+                  <v-icon size="16">mdi:book-open-page-variant-outline</v-icon>
+                  {{ t('tips.readingTime', {count: tip.readingMinutes}) }}
+                </span>
               </template>
             </div>
 

@@ -123,6 +123,8 @@ const schema = a.schema({
     skillLevel: a.integer(),
     timeRequired: a.string(),
     budgetImpact: a.string(),
+    // Minutes to read the content, worked out by the frontend when the tip is published (the `reading-time` package).
+    readingMinutes: a.integer(),
     requiredMaterials: a.string().array(),
     safetyWarnings: a.string().array(),
     published: a.boolean(),
@@ -326,6 +328,17 @@ const schema = a.schema({
     imageKey: a.string(),
     status: a.string().required(),
     score: a.float().required(),
+    // A tip's author (nickname, else username), for the "By ..." line.
+    author: a.string(),
+    // Raw facts of the row, labelled by the frontend like the list cards. Store: priceRange, shippingTime, shipFrom.
+    // Tip: skillLevel, timeRequired, budgetImpact, readingMinutes. Empty when the row has no value.
+    priceRange: a.string(),
+    shippingTime: a.string(),
+    shipFrom: a.string().array(),
+    skillLevel: a.integer(),
+    timeRequired: a.string(),
+    budgetImpact: a.string(),
+    readingMinutes: a.integer(),
   }),
 
   SearchGroup: a.customType({

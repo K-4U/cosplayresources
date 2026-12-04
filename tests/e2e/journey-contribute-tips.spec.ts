@@ -144,6 +144,9 @@ test.describe('add a tip', () => {
         await expectNewTipDetails(page)
         const created = (await publishedTips(page)).find((tip) => tip.title === NEW_TIP.title)
         expect(created?.owner).toBe(OWNER[persona])
+        // Worked out when publishing, stored on the tip and shown on its detail page.
+        expect(created?.readingMinutes).toBe(1)
+        await expect(page.getByText('1 min read')).toBeVisible()
       })
 
       test(`${persona} publishes a tip through "Go straight to editor" and its detail page shows everything entered`, async ({page}) => {

@@ -279,6 +279,7 @@
     "timeLong": "Vereist een weekend of langer",
     "fieldBudgetImpact": "Impact op Budget",
     "budgetSavesMoney": "Bespaart je geld",
+    "readingTime": "{count} min leestijd",
     "budgetCheap": "Goedkoop",
     "budgetAverage": "Gemiddeld",
     "budgetInvestment": "Investering",
@@ -642,7 +643,7 @@
         "created": "Uitgelichte foto toegevoegd",
         "saved": "Uitgelichte foto opgeslagen",
         "saveFailed": "Uitgelichte foto opslaan mislukt",
-      "uploading": "Afbeelding wordt geüpload",
+        "uploading": "Afbeelding wordt geüpload",
         "deleted": "Uitgelichte foto verwijderd",
         "deleteFailed": "Uitgelichte foto verwijderen mislukt",
         "reordered": "Volgorde bijgewerkt",
@@ -1439,12 +1440,60 @@
       "drafts": "concepten ongepubliceerd werk in uitvoering",
       "theme": "thema licht donker uiterlijk",
       "password": "wachtwoord wijzigen veiligheid inloggen",
-      "signOut": "uitloggen afmelden vertrekken"
+      "signOut": "uitloggen afmelden vertrekken",
+      "search": "zoek vind opzoeken"
     },
     "shortcuts": {
       "title": "Sneltoetsen",
       "back": "Terug naar acties",
       "note": "Losse toetsen werken niet terwijl je in een veld typt."
     }
+  },
+  "search": {
+    "title": "Zoeken",
+    "fieldLabel": "Zoek op de site",
+    "placeholder": "Zoeken...",
+    "open": "Zoeken",
+    "submit": "Zoeken",
+    "action": "Zoek op de site",
+    "hint": "Typ minstens {count} tekens en druk op Enter.",
+    "everywhere": "Overal zoeken naar “{query}”",
+    "idleTitle": "Waar ben je naar op zoek?",
+    "idleText": "Zoek in één keer door alle tips, winkels, profielen en nieuws.",
+    "chipsLabel": "Toon resultaten van één soort",
+    "all": "Alles",
+    "types": {
+      "tip": "Tips",
+      "store": "Winkels",
+      "profile": "Profielen",
+      "news": "Nieuws"
+    },
+    "showAll": "Toon alle {count}",
+    "showEverything": "Toon alle soorten",
+    "capped": "De eerste {count} resultaten worden getoond. Gebruik specifiekere woorden om het te beperken.",
+    "resultCount": "Geen resultaten voor “{query}” | 1 resultaat voor “{query}” | {count} resultaten voor “{query}”",
+    "emptyTitle": "Niets gevonden voor “{query}”",
+    "emptyText": "Controleer de spelling, of probeer minder of andere woorden.",
+    "emptyTypeTitle": "Geen {type} gevonden",
+    "status": {
+      "unpublished": "Niet gepubliceerd",
+      "deleted": "Verwijderd"
+    },
+    "tooShort": "Typ minstens {count} tekens om te zoeken.",
+    "tooLong": "Dat is te lang: gebruik hoogstens {count} tekens.",
+    "rateLimitedTitle": "Dat waren veel zoekopdrachten",
+    "rateLimited": "Wacht even en probeer het opnieuw, over ongeveer {seconds} seconden.",
+    "retryIn": "Opnieuw proberen over {seconds}s",
+    "retry": "Opnieuw proberen",
+    "failedTitle": "Het zoeken is niet gelukt",
+    "failedText": "Er ging iets mis aan onze kant. Probeer het zo meteen opnieuw.",
+    "tooShortTitle": "Typ iets meer",
+    "tooLongTitle": "Maak je zoekopdracht korter",
+    "resultCountCapped": "De eerste {count} resultaten voor “{query}”",
+    "pending": "Druk op Enter om te zoeken naar “{text}”",
+    "browse": "Bekijk {type}",
+    "backToResults": "Terug naar resultaten",
+    "by": "Door {name}",
+    "focusField": "Naar het zoekveld"
   }
 }
