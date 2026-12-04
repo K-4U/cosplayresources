@@ -1,38 +1,69 @@
 <script setup lang="ts">
 definePage({meta: {action: 'create', subject: 'Tip'}})
-import {computed, onMounted, ref, watch} from 'vue'
+import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {useRouter} from 'vue-router'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import {useTipEditor} from '@/modules/tips/composables/useTipEditor'
 import {useAuth} from '@/modules/users/composables/useAuth'
-import {useSettingsStore} from '@/stores/settings'
+import {useSettings} from '@/composables/useSettings'
+import {TIPS_MODULE_KEY, TIPS_SETTINGS} from '@/modules/tips/settings'
 import TipEditorCard from '@/modules/tips/components/TipEditorCard.vue'
 import type {WizardData} from '@/modules/tips/composables/useTipWizardForm'
 import TipAddWizard from '@/modules/tips/components/TipAddWizard.vue'
+import LeaveWithoutSavingDialog from '@/components/ui/LeaveWithoutSavingDialog.vue'
+import {useUnsavedChangesGuard} from '@/composables/useUnsavedChangesGuard'
+import DraftActions from '@/drafts/components/DraftActions.vue'
+import {useDraftAddressSync} from '@/drafts/useDraftActions'
+import DraftLeaveDialog from '@/drafts/components/DraftLeaveDialog.vue'
+import {useDraftPageActions} from '@/drafts/useDraftPageActions'
 
 const {t} = useI18n()
+const router = useRouter()
 const {checkStatus} = useAuth()
-const settings = useSettingsStore()
+const settings = useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)
 
 const {
+  session,
   title, content, tagIds, skillLevel, timeRequired, budgetImpact,
-  requiredMaterials, safetyWarnings, tipTags, published, lastSavedAt, actionLoading, savedTipId,
+  requiredMaterials, safetyWarnings, tipTags, actionLoading,
   readyForAutoSave, timeRequiredOptions, budgetImpactOptions, errors,
-  saveStatus, loadTipTags, handleImageUpload, saveDraft, publish,
+  loadTipTags, handleImageUpload, saveDraft, publish, unpublish, discardChanges,
 } = useTipEditor()
 
-// When the autosave creates the tip for the first time, silently update
-// the URL so a refresh lands on the edit page rather than a blank add page.
-watch(savedTipId, (newId, oldId) => {
-  if (newId && !oldId && window.location.pathname === '/tips/add') {
-    window.history.replaceState({}, '', `/tips/${newId}/edit`)
-  }
-})
+// A refresh after the first autosave lands on the edit page (which opens the draft), not on a blank add page.
+useDraftAddressSync(session, '/tips/add', id => `/tips/${id}/edit`)
 
 const wizardRef = ref<InstanceType<typeof TipAddWizard> | null>(null)
 const wizardDone = ref(false)
 
-const showWizard = computed(() => !settings.tipWizardDisabled && !wizardDone.value)
+const showWizard = computed(() => !settings.wizardDisabled && !wizardDone.value)
+
+/** Anything entered in the wizard so far: it only lives in this page until the wizard is done, so leaving loses it. */
+function wizardHasAnswers() {
+  const data = wizardRef.value?.collectData()
+  return !!data && !!(
+    data.title || data.tagIds.length || data.skillLevel !== null || data.timeRequired || data.budgetImpact
+    || data.safetyWarnings.length || data.requiredMaterials.length
+  )
+}
+
+// "Skip wizard" and finishing carry the answers into the editor (wizardDone), so they never trigger this.
+const {leaveDialogOpen, stay: stayInWizard, leave: leaveWizard} = useUnsavedChangesGuard(() => showWizard.value && wizardHasAnswers())
+
+/** A new tip lands on its page once published. */
+const afterPublish = (id: string) => router.push(`/tips/${id}`)
+
+// The editor's actions; none while the wizard still has the page (nothing is in the draft yet).
+useDraftPageActions({
+  session,
+  saveDraft: () => saveDraft(),
+  publish: () => publish(afterPublish),
+  unpublish,
+  discard: discardChanges,
+  back: () => router.push('/tips'),
+  available: () => !showWizard.value,
+})
 
 const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},
@@ -77,7 +108,7 @@ onMounted(async () => {
   await checkStatus({background: true})
   await loadTipTags()
   // Auto-save starts only after wizard completes (or immediately if wizard is disabled)
-  if (settings.tipWizardDisabled) {
+  if (settings.wizardDisabled) {
     readyForAutoSave.value = true
   }
 })
@@ -137,29 +168,34 @@ onMounted(async () => {
           :budget-impact-options="budgetImpactOptions"
           :errors="errors"
           :card-title="t('tips.shareTitle')"
-          :last-saved-at="lastSavedAt"
-          :published="published"
           :on-image-upload="handleImageUpload"
-          :save-status="saveStatus"
+          :session="session"
           :time-required-options="timeRequiredOptions"
           v-model:tip-tags="tipTags"
+          @discard="discardChanges"
+          @unpublish="unpublish"
       >
-        <template #cancel>
-          <v-btn :aria-label="t('common.cancel')" icon="mdi:close" size="default" to="/tips"></v-btn>
-        </template>
 
         <template #actions>
-          <v-btn :loading="actionLoading === 'draft'" variant="text"
-                 @click="saveDraft({draftUrlOnly: true})">
-            {{ t('tips.saveDraft') }}
-          </v-btn>
-          <v-btn :loading="actionLoading === 'publish'"
-                 color="primary" @click="publish()">
-            {{ t('tips.publish') }}
-          </v-btn>
+          <DraftActions
+              :saving-draft="actionLoading === 'draft'"
+              :session="session"
+              @publish="publish(afterPublish)"
+              @save-draft="saveDraft()"
+          />
         </template>
       </TipEditorCard>
     </template>
 
+    <DraftLeaveDialog :session="session"/>
+    <LeaveWithoutSavingDialog
+        v-model="leaveDialogOpen"
+        :leave-label="t('tips.wizard.leave.leave')"
+        :stay-label="t('tips.wizard.leave.stay')"
+        :text="t('tips.wizard.leave.text')"
+        :title="t('tips.wizard.leave.title')"
+        @leave="leaveWizard"
+        @stay="stayInWizard"
+    />
   </v-container>
 </template>

@@ -64,7 +64,7 @@ public class UrlMetadataFetcher {
             Thread.currentThread().interrupt();
             return fallback;
         } catch (Exception e) {
-            Telemetry.capture(e, "fetch-url-metadata");
+            Telemetry.reportError(e, java.util.Map.of("handler", "fetch-url-metadata", "url", url));
             return fallback;
         }
     }

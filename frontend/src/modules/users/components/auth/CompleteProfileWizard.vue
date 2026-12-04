@@ -119,7 +119,7 @@ onMounted(() => {
               <v-divider />
 
               <v-card-actions class="p-6 gap-3">
-                <v-btn
+                <v-btn prepend-icon="mdi:arrow-left"
                   v-if="step > 1"
                   class="px-6"
                   variant="tonal"
@@ -128,7 +128,7 @@ onMounted(() => {
                   {{ t('auth.signupWizard.back') }}
                 </v-btn>
                 <v-spacer />
-                <v-btn
+                <v-btn prepend-icon="mdi:check"
                   v-if="step === 3"
                   :loading="isSubmitting"
                  
@@ -137,7 +137,7 @@ onMounted(() => {
                 >
                   {{ t('auth.completeProfile.finish') }}
                 </v-btn>
-                <v-btn
+                <v-btn append-icon="mdi:arrow-right"
                   v-else
                   :loading="isSubmitting"
                  

@@ -13,11 +13,19 @@ import StoreGridItem from '@/modules/stores/components/StoreGridItem.vue'
 import StoreListItem from '@/modules/stores/components/StoreListItem.vue'
 import {useStoreFilters} from '@/modules/stores/composables/useStoreFilters'
 import {useStoreList, type StoreListRecord} from '@/modules/stores/composables/useStoreList'
+import {useDraftRows} from '@/drafts/useDraftRows'
+import {STORE_DRAFT_TYPE} from '@/modules/stores/drafts/storeDraftType'
 import {useStoreTagCategories} from '@/modules/stores/composables/useStoreTagCategories'
 import {storeMatchesSearch} from '@/modules/stores/utils/storeSearch'
 import {useAuth} from '@/modules/users/composables/useAuth'
-import {useSettingsStore, type StoresSortKey, type ViewMode} from '@/stores/settings'
+import {usePageActions} from '@/composables/usePageActions'
+import {useQuickFilterActions} from '@/composables/useQuickFilterActions'
+import {useRouter} from 'vue-router'
+import {useSettings} from '@/composables/useSettings'
+import {STORES_MODULE_KEY, STORES_SETTINGS, type StoresSortKey} from '@/modules/stores/settings'
+import type {ViewMode} from '@/types/viewMode'
 import {captureHandledError} from '@/plugins/sentry'
+import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 
 type SortKey = StoresSortKey
 type StoreFavouriteRecord = Schema['StoreFavourite']['type']
@@ -31,15 +39,21 @@ const EMPTY_STATE_ICON = 'mdi:store-off'
 const {t} = useI18n()
 const client = useData()
 const {user} = useAuth()
+const router = useRouter()
+
+// The header button, as an action: for the actions dialog (and for whoever has no room for the button).
+usePageActions(() => [
+  {id: 'list.add', labelKey: 'stores.addStore', icon: 'mdi:plus', permitted: () => !!user.value, run: () => router.push('/stores/add')},
+])
 const {smAndUp} = useDisplay()
-const settings = useSettingsStore()
+const settings = useSettings(STORES_MODULE_KEY, STORES_SETTINGS)
 
 const favouriteIds = ref<Set<string>>(new Set())
 const voteCounts = ref<Record<string, number>>({})
 const commentCounts = ref<Record<string, number>>({})
 const sortBy = computed({
-  get: () => settings.storesSortBy,
-  set: (value: SortKey) => { settings.storesSortBy = value },
+  get: () => settings.sortBy,
+  set: (value: SortKey) => { settings.sortBy = value },
 })
 
 const breadcrumbs = [
@@ -50,6 +64,8 @@ const breadcrumbs = [
 const {categories: tagCategories} = useStoreTagCategories()
 
 const {
+  isViewingMine,
+  quickFilters,
   facets,
   search,
   clearAll,
@@ -65,6 +81,7 @@ const {
 })
 
 useFilterUrlSync(urlSyncFields)
+useQuickFilterActions({quickFilters, signedIn: () => !!user.value, labelKeys: {favourites: 'stores.filterFavourites', mine: 'stores.filterMyStores'}})
 
 const {
   stores,
@@ -74,7 +91,25 @@ const {
   listKey,
   loadMore,
   loadAll,
-} = useStoreList(filterPayload)
+} = useStoreList(filterPayload, {restrictToPublished: () => !isViewingMine.value})
+
+// "My stores" also lists the stores you started but never published. They live only as private drafts.
+const {rows: draftRows} = useDraftRows({
+  types: [STORE_DRAFT_TYPE],
+  ownerId: () => user.value?.userId,
+  onlyNew: true,
+  enabled: isViewingMine,
+})
+const ownDraftStores = computed<StoreListRecord[]>(() => draftRows.value.map(row => ({
+  ...row.payload,
+  id: row.entityId,
+  owner: row.owner,
+  createdAt: row.createdAt ?? row.updatedAt ?? '',
+  updatedAt: row.updatedAt ?? '',
+  published: false,
+  draftOnly: true,
+} as unknown as StoreListRecord)))
+const allStores = computed<StoreListRecord[]>(() => [...ownDraftStores.value, ...stores.value])
 
 const sortOptions = computed(() => [
   {title: t('stores.sortDefault'), value: 'default'},
@@ -127,9 +162,9 @@ const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('
 
 /** Search is matched in the browser (DynamoDB `contains` is case-sensitive), so it needs every store loaded. */
 function searchedStores() {
-  if (!isSearching.value) return stores.value
+  if (!isSearching.value) return allStores.value
 
-  return stores.value.filter(store => storeMatchesSearch(store, searchQuery.value, tagNamesOf(store)))
+  return allStores.value.filter(store => storeMatchesSearch(store, searchQuery.value, tagNamesOf(store)))
 }
 
 function tagNamesOf(store: StoreListRecord): string[] {
@@ -169,7 +204,7 @@ async function loadCommentCounts() {
     const {data} = await client.models.Comment.list()
     const counts: Record<string, number> = {}
     for (const c of data) {
-      if (c.storeId) counts[c.storeId] = (counts[c.storeId] ?? 0) + 1
+      if (c.storeId && !c.deleted) counts[c.storeId] = (counts[c.storeId] ?? 0) + 1
     }
     commentCounts.value = counts
   } catch (error) {
@@ -200,6 +235,12 @@ function storeKey(item: unknown) {
   return (item as StoreListRecord).id
 }
 
+/** Own stores that are not visible to visitors: never published, or taken offline. */
+function isOwnDraftStore(item: unknown) {
+  const store = asStore(item)
+  return !!user.value && store.owner === user.value.userId && store.published === false
+}
+
 function isFavouriteStore(item: unknown) {
   return favouriteIds.value.has((item as StoreListRecord).id)
 }
@@ -209,7 +250,7 @@ function asStore(item: unknown) {
 }
 
 function updateViewMode(mode: ViewMode) {
-  settings.storesViewMode = mode
+  settings.viewMode = mode
 }
 
 watch(() => user.value?.userId, () => void loadFavouriteIds())
@@ -228,7 +269,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <v-container fluid>
+  <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
     <FilterableResourceLayout
@@ -248,6 +289,7 @@ onMounted(() => {
       :get-item-key="storeKey"
       :has-active-filters="hasActiveFilters"
       :has-loaded-once="hasLoadedOnce"
+      :is-draft="isOwnDraftStore"
       :is-favourite="isFavouriteStore"
       :items="displayedStores"
       :list-key="listKey"
@@ -262,7 +304,7 @@ onMounted(() => {
       :search-query="search"
       :subtitle="t('stores.subtitle')"
       :title="t('stores.title')"
-      :view-mode="settings.storesViewMode"
+      :view-mode="settings.viewMode"
       @clear-all="clearAll"
       @update:search-query="search = $event"
       @update:view-mode="updateViewMode"
@@ -278,7 +320,7 @@ onMounted(() => {
       </template>
 
       <template #toolbar-extra>
-        <v-select
+        <BottomSheetSelect
             v-model="sortBy"
             :aria-label="t('stores.sortBy')"
             :items="sortOptions"
@@ -290,9 +332,10 @@ onMounted(() => {
         />
       </template>
 
-      <template #grid-item="{item, isFavourite}">
+      <template #grid-item="{item, isFavourite, isDraft}">
         <StoreGridItem
           :comment-count="commentCounts[asStore(item).id]"
+          :draft="isDraft"
           :is-favourite="isFavourite"
           :store="asStore(item)"
           :tag-lookup="tagLookup"
@@ -300,9 +343,10 @@ onMounted(() => {
         />
       </template>
 
-      <template #list-item="{item, isFavourite}">
+      <template #list-item="{item, isFavourite, isDraft}">
         <StoreListItem
           :comment-count="commentCounts[asStore(item).id]"
+          :draft="isDraft"
           :is-favourite="isFavourite"
           :store="asStore(item)"
           :tag-lookup="tagLookup"

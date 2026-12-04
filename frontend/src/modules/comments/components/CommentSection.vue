@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import {computed, onMounted, provide, ref} from 'vue'
+import {computed, nextTick, onMounted, provide, ref, useTemplateRef} from 'vue'
+import {useRoute} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {Can, useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
@@ -9,6 +10,7 @@ import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
+import {usePageActions} from '@/composables/usePageActions'
 import CommentEditor from './CommentEditor.vue'
 import CommentThread, {type CommentWithMeta} from './CommentThread.vue'
 
@@ -30,11 +32,26 @@ const props = withDefaults(defineProps<{
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const client = useData()
+const route = useRoute()
 const toast = useToastStore()
 const audit = useAuditLog()
 const {user} = useAuth()
 
 const permission = {action: 'read', subject: 'Comment'} as const
+
+// "Write a comment": scrolls to the editor, opens it and puts the cursor in it.
+const editorBox = useTemplateRef<HTMLElement>('editorBox')
+async function focusEditor() {
+  const box = editorBox.value
+  if (!box) return
+  box.scrollIntoView({block: 'center'})
+  box.querySelector<HTMLElement>('input[readonly]')?.click()
+  await nextTick()
+  box.querySelector<HTMLElement>('[contenteditable="true"], textarea')?.focus()
+}
+usePageActions(() => [
+  {id: 'comment.write', labelKey: 'actions.writeComment', icon: 'mdi:comment-plus-outline', key: 'c', permitted: () => !!user.value && permitted.value, run: focusEditor},
+])
 const permitted = computed(() => can(permission.action, permission.subject))
 
 const commentRoots = ref<CommentWithMeta[]>([])
@@ -44,20 +61,21 @@ const submittingTop = ref(false)
 const submittingReply = ref(false)
 const activeReplyId = ref<string | null>(null)
 const activeReplyContent = ref('')
+const highlightedCommentId = ref<string | null>(null)
 
 // CommentThread deep-injects these without needing explicit prop-drilling
 provide('submitReply', submitReply)
 provide('activeReplyId', activeReplyId)
 provide('activeReplyContent', activeReplyContent)
 provide('submittingReply', submittingReply)
+provide('highlightedCommentId', highlightedCommentId)
 
 // Tips only: what each person voted ("worked" +1 / "didn't work" -1), so their comment can show it.
 const voteByOwner = ref(new Map<string, number>())
 provide('voteByOwner', voteByOwner)
-provide('onCommentDeleted', (id: string) => {
-  if (removeFromTree(commentRoots.value, id)) {
-    totalComments.value = Math.max(0, totalComments.value - 1)
-  }
+// A deleted comment stays in the thread as [deleted] but no longer counts.
+provide('onCommentDeleted', () => {
+  totalComments.value = Math.max(0, totalComments.value - 1)
 })
 
 // --- Tree helpers ---
@@ -81,15 +99,6 @@ function buildTree(flat: CommentWithMeta[]): CommentWithMeta[] {
   return roots
 }
 
-function removeFromTree(nodes: CommentWithMeta[], id: string): boolean {
-  const idx = nodes.findIndex(n => n.id === id)
-  if (idx !== -1) {
-    nodes.splice(idx, 1)
-    return true
-  }
-  return nodes.some(n => removeFromTree(n.replies, id))
-}
-
 function insertReplyInTree(nodes: CommentWithMeta[], parentId: string, reply: CommentWithMeta): boolean {
   for (const node of nodes) {
     if (node.id === parentId) {
@@ -102,6 +111,15 @@ function insertReplyInTree(nodes: CommentWithMeta[], parentId: string, reply: Co
 }
 
 // --- Data loading ---
+
+/** Opens the thread at the comment a `#comment-<id>` link points to; the comments load after the page, so the browser can't. */
+async function revealLinkedComment() {
+  if (!route.hash.startsWith('#comment-')) return
+  await nextTick()
+  document.getElementById(route.hash.slice(1))?.scrollIntoView({block: 'center'})
+  highlightedCommentId.value = route.hash.slice('#comment-'.length)
+  setTimeout(() => { highlightedCommentId.value = null }, 3000)
+}
 
 async function loadComments() {
   loading.value = true
@@ -116,8 +134,9 @@ async function loadComments() {
       token = nextToken
     } while (token)
 
-    totalComments.value = all.length
+    totalComments.value = all.filter(comment => !comment.deleted).length
     commentRoots.value = buildTree(all.map(c => ({...c, replies: []})))
+    await revealLinkedComment()
   } catch (err) {
     captureHandledError(err, { context: 'CommentSection.load' })
     console.error('Failed to load comments:', err)
@@ -149,6 +168,15 @@ async function loadVotes() {
 
 // --- Mutations ---
 
+/**
+ * The thread node for a comment that was just created. `deleted` and `owner` carry field-level auth, so Amplify
+ * generates a resolver for each other Comment field that returns null in any mutation response (content, parent,
+ * type...). Only id, owner and the timestamps come back, so the node is built from what was submitted.
+ */
+function newThreadNode(created: Schema['Comment']['type'], submitted: Record<string, unknown>): CommentWithMeta {
+  return {...created, ...submitted, replies: []} as CommentWithMeta
+}
+
 // commentType is tip-specific (worked / didn't work) — undefined for other contexts
 async function addTopComment(content: string, commentType?: string | null) {
   if (!user.value) {
@@ -162,7 +190,7 @@ async function addTopComment(content: string, commentType?: string | null) {
 
     const {data} = await client.models.Comment.create(payload as any, {authMode: 'userPool'})
     if (data) {
-      commentRoots.value.unshift({...data, replies: []} as CommentWithMeta)
+      commentRoots.value.unshift(newThreadNode(data, payload))
       totalComments.value += 1
       if (props.enableAudit) {
         await audit.log({
@@ -191,14 +219,11 @@ async function submitReply(parentId: string, content: string) {
   }
   submittingReply.value = true
   try {
-    const {data} = await client.models.Comment.create({
-      content,
-      [props.parentField]: props.parentId,
-      parentCommentId: parentId,
-    } as any, {authMode: 'userPool'})
+    const payload = {content, [props.parentField]: props.parentId, parentCommentId: parentId}
+    const {data} = await client.models.Comment.create(payload as any, {authMode: 'userPool'})
 
     if (data) {
-      insertReplyInTree(commentRoots.value, parentId, {...data, replies: []} as CommentWithMeta)
+      insertReplyInTree(commentRoots.value, parentId, newThreadNode(data, payload))
       totalComments.value += 1
       activeReplyId.value = null
       activeReplyContent.value = ''
@@ -237,7 +262,7 @@ onMounted(() => {
       <h2 class="m-0 text-[22px] leading-7 font-heading font-bold">{{ title ?? t('comments.title') }} ({{ totalComments }})</h2>
     </header>
     <v-card-text class="p-6 pt-0">
-      <template v-if="user">
+      <div v-if="user" ref="editorBox">
         <!--
           Slot: #editor — override the default CommentEditor.
           Tip detail uses TipCommentEditor which emits (content, commentType).
@@ -250,7 +275,7 @@ onMounted(() => {
               @submit="(content) => addTopComment(content)"
           />
         </slot>
-      </template>
+      </div>
       <!-- Signed out: a read-only look-alike of the editor whose footer is the way to sign in. -->
       <div v-else class="mb-6 overflow-hidden rounded-lg border border-line">
         <p class="m-0 min-h-20 px-4 pt-3 text-sm text-medium-emphasis">{{ t('comments.placeholder') }}</p>
@@ -262,7 +287,7 @@ onMounted(() => {
             <v-icon size="14">mdi:lock-outline</v-icon>
             {{ t('comments.loginToJoin') }}
           </router-link>
-          <v-btn disabled size="small">{{ t('comments.post') }}</v-btn>
+          <v-btn prepend-icon="mdi:send-outline" disabled size="small">{{ t('comments.post') }}</v-btn>
         </div>
       </div>
 

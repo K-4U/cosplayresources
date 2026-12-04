@@ -4,20 +4,23 @@ import {nextTick, onMounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
+import LeaveWithoutSavingDialog from '@/components/ui/LeaveWithoutSavingDialog.vue'
+import {useUnsavedChangesGuard} from '@/composables/useUnsavedChangesGuard'
+import DraftActions from '@/drafts/components/DraftActions.vue'
+import {useDraftAddressSync} from '@/drafts/useDraftActions'
+import DraftLeaveDialog from '@/drafts/components/DraftLeaveDialog.vue'
+import {useDraftPageActions} from '@/drafts/useDraftPageActions'
 import StoreEditorCard from '@/modules/stores/components/StoreEditorCard.vue'
 import StoreUrlBar from '@/modules/stores/components/StoreUrlBar.vue'
 import StoreUrlStep from '@/modules/stores/components/StoreUrlStep.vue'
-import {normalizeStoreUrl, STORE_FORM_URL_STEP, useStoreForm} from '@/modules/stores/composables/useStoreForm'
+import {normalizeStoreUrl, STORE_FORM_URL_STEP} from '@/modules/stores/composables/useStoreForm'
+import {useStoreEditor} from '@/modules/stores/composables/useStoreEditor'
 import {useData} from '@/composables/useData'
-import {useToastStore} from '@/stores/toast'
 import type {Schema} from '@/api/schema'
-import {useAuditLog} from '@/composables/useAuditLog'
 import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const client = useData()
-const audit = useAuditLog()
-const toast = useToastStore()
 const router = useRouter()
 
 const breadcrumbs = [
@@ -32,9 +35,20 @@ const step = ref(STORE_FORM_URL_STEP)
 const tags = ref<Schema['StoreTag']['type'][]>([])
 
 const {
-  url, name, description, faviconUrl, priceRange, tagIds, shippingTime, shipFrom, paymentMethods, customerServiceLanguages,
-  errors, isSubmitting, validateUrl, handleSubmit, collectData,
-} = useStoreForm(step)
+  entity, session, url, name, description, faviconUrl, priceRange, tagIds, shippingTime, shipFrom, paymentMethods, customerServiceLanguages,
+  errors, publishing, savingDraft, validateUrl, open, publish, saveDraft, unpublish, discardChanges,
+} = useStoreEditor(step)
+
+// A new store starts as an empty draft; it is only written to the backend once there is something to keep.
+void open(null)
+
+// A refresh after the first autosave lands on the edit page (which opens the draft), not on a blank add page.
+useDraftAddressSync(session, '/stores/add', id => `/stores/${id}/edit`)
+
+// The address step saves nothing yet: leaving it with an address typed (and no draft behind it) loses that address.
+const {leaveDialogOpen, stay: stayOnUrlStep, leave: leaveUrlStep} = useUnsavedChangesGuard(
+    () => step.value === STORE_FORM_URL_STEP && !entity.hasDraftRow.value && !!url.value.trim(),
+)
 
 // UI state
 const fetchLoading = ref(false)
@@ -96,25 +110,18 @@ function continueWithoutMetadata() {
   step.value = 2
 }
 
-const submit = handleSubmit(async () => {
-  try {
-    const {data: newStore} = await client.models.Store.create(collectData(), {authMode: 'userPool'})
-    if (newStore) {
-      await audit.log({
-        entityType: 'Store',
-        entityId: newStore.id,
-        entityLabel: newStore.name,
-        action: 'create',
-        newValue: JSON.stringify({name: newStore.name, url: newStore.url})
-      })
-    }
-    toast.success(t('stores.saveSuccess'))
-    await router.push(newStore ? `/stores/${newStore.id}` : '/stores')
-  } catch (err: any) {
-    captureHandledError(err, { context: 'StoreAdd.submit' })
-    console.error(err)
-    toast.error(err.message || t('stores.saveFailed'))
-  }
+/** A new store lands on its page once published. */
+const afterPublish = (id: string) => router.push(`/stores/${id}`)
+
+// The editor's actions; none on the address step (nothing is in the draft yet).
+useDraftPageActions({
+  session,
+  saveDraft: () => saveDraft(),
+  publish: () => publish(afterPublish),
+  unpublish,
+  discard: discardChanges,
+  back: () => router.push('/stores'),
+  available: () => step.value !== STORE_FORM_URL_STEP,
 })
 
 onMounted(fetchTags)
@@ -164,9 +171,12 @@ onMounted(fetchTags)
         v-model:tag-ids="tagIds"
         v-model:tags="tags"
         :card-title="t('stores.addTitle')"
-        :disabled="isSubmitting"
+        :disabled="publishing"
         :errors="errors"
-        @submit="submit"
+        :session="session"
+        @discard="discardChanges"
+        @submit="publish(afterPublish)"
+        @unpublish="unpublish"
     >
       <template #url>
         <StoreUrlBar :favicon-url="faviconUrl" :name="name" :url="url">
@@ -182,15 +192,25 @@ onMounted(fetchTags)
         </StoreUrlBar>
       </template>
 
-      <template #cancel>
-        <v-btn :aria-label="t('common.cancel')" icon="mdi:close" size="default" to="/stores"></v-btn>
-      </template>
-
       <template #actions>
-        <v-btn :loading="isSubmitting" color="primary" prepend-icon="mdi:store-plus" @click="submit">
-          {{ t('stores.saveStore') }}
-        </v-btn>
+        <DraftActions
+            :saving-draft="savingDraft"
+            :session="session"
+            @publish="publish(afterPublish)"
+            @save-draft="saveDraft()"
+        />
       </template>
     </StoreEditorCard>
+
+    <DraftLeaveDialog :session="session"/>
+    <LeaveWithoutSavingDialog
+        v-model="leaveDialogOpen"
+        :leave-label="t('stores.leave.leave')"
+        :stay-label="t('stores.leave.stay')"
+        :text="t('stores.leave.text')"
+        :title="t('stores.leave.title')"
+        @leave="leaveUrlStep"
+        @stay="stayOnUrlStep"
+    />
   </v-container>
 </template>

@@ -5,6 +5,7 @@ import type {Schema} from '@/api/schema'
 import {findAuthProviderByKey} from '@/config/authProviders'
 import {useData} from '@/composables/useData'
 import {ability} from '@/plugins/casl'
+import {viewerIsAdmin as isAdmin} from '@/plugins/dataErrors'
 import {canAccessAdminArea, defineAbilityFor, parseGroupsClaim} from '@/plugins/ability'
 import {captureHandledError, clearSentryUserContext, setSentryUserContext} from '@/plugins/sentry'
 import {markHostedUiSession} from '@/modules/users/composables/useSignOut'
@@ -45,7 +46,8 @@ function parseLinkedIdentities(value: unknown): LinkedAuthIdentity[] {
     }
 
     return parsed.filter((identity): identity is LinkedAuthIdentity => typeof identity === 'object' && identity !== null)
-  } catch {
+  } catch (error) {
+    captureHandledError(error, {context: 'useAuth.parseLinkedIdentities'})
     return []
   }
 }
@@ -53,7 +55,6 @@ function parseLinkedIdentities(value: unknown): LinkedAuthIdentity[] {
 // Module-level shared state — all callers of useAuth() see the same refs
 const user = ref<AuthUser | null>(null)
 const profile = ref<Schema['Profile']['type'] | null>(null)
-const isAdmin = ref(false)
 const isModerator = ref(false)
 const signupResume = ref<number | null>(null)
 const loading = ref(true)

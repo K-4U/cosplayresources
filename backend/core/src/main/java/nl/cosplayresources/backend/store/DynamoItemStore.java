@@ -2,6 +2,7 @@ package nl.cosplayresources.backend.store;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,9 +10,12 @@ import java.util.Optional;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
+import software.amazon.awssdk.services.dynamodb.model.Put;
 import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
 import software.amazon.awssdk.services.dynamodb.model.ReturnValue;
 import software.amazon.awssdk.services.dynamodb.model.ScanResponse;
+import software.amazon.awssdk.services.dynamodb.model.TransactWriteItem;
+import software.amazon.awssdk.services.dynamodb.model.TransactionCanceledException;
 
 /** {@link ItemStore} backed by the DynamoDB low-level client. */
 public final class DynamoItemStore implements ItemStore {
@@ -22,8 +26,8 @@ public final class DynamoItemStore implements ItemStore {
     }
 
     @Override
-    public Optional<Map<String, Object>> get(String table, String keyField, String key) {
-        var response = dynamo.getItem(b -> b.tableName(table).key(Map.of(keyField, AttributeValue.fromS(key))));
+    public Optional<Map<String, Object>> get(String table, Map<String, String> key) {
+        var response = dynamo.getItem(b -> b.tableName(table).key(keyAttributes(key)));
         return response.hasItem() && !response.item().isEmpty() ? Optional.of(fromAttributes(response.item()))
                 : Optional.empty();
     }
@@ -34,11 +38,11 @@ public final class DynamoItemStore implements ItemStore {
     }
 
     @Override
-    public boolean putIfAbsent(String table, String keyField, Map<String, Object> item) {
+    public boolean putIfAbsent(String table, List<String> keyFields, Map<String, Object> item) {
         try {
             dynamo.putItem(b -> b.tableName(table).item(toAttributes(item))
                     .conditionExpression("attribute_not_exists(#k)")
-                    .expressionAttributeNames(Map.of("#k", keyField)));
+                    .expressionAttributeNames(Map.of("#k", keyFields.get(0))));
             return true;
         } catch (ConditionalCheckFailedException e) {
             return false;
@@ -46,12 +50,58 @@ public final class DynamoItemStore implements ItemStore {
     }
 
     @Override
-    public Optional<Map<String, Object>> delete(String table, String keyField, String key) {
+    public Optional<Map<String, Object>> delete(String table, Map<String, String> key) {
         var response = dynamo.deleteItem(b -> b.tableName(table)
-                .key(Map.of(keyField, AttributeValue.fromS(key)))
+                .key(keyAttributes(key))
                 .returnValues(ReturnValue.ALL_OLD));
         return response.hasAttributes() && !response.attributes().isEmpty()
                 ? Optional.of(fromAttributes(response.attributes())) : Optional.empty();
+    }
+
+    @Override
+    public boolean createAndReplace(String createdTable, List<String> createdKeyFields, Map<String, Object> created,
+            String table, List<String> keyFields, Map<String, Object> replacement, Map<String, Object> expected,
+            Collection<String> guardFields) {
+        // Condition: unchanged since it was read. A null expectation means "the attribute is absent".
+        // The item must still exist: a Put would otherwise quietly recreate it.
+        List<String> conditions = new ArrayList<>(List.of("attribute_exists(#pk)"));
+        Map<String, String> names = new LinkedHashMap<>(Map.of("#pk", keyFields.get(0)));
+        Map<String, AttributeValue> values = new LinkedHashMap<>();
+        int i = 0;
+        for (String field : guardFields) {
+            String name = "#g" + i;
+            names.put(name, field);
+            Object value = expected.get(field);
+            if (value == null) {
+                conditions.add("attribute_not_exists(" + name + ")");
+            } else {
+                String placeholder = ":g" + i;
+                conditions.add(name + " = " + placeholder);
+                values.put(placeholder, toAttribute(value));
+            }
+            i++;
+        }
+        var createdPut = Put.builder().tableName(createdTable).item(toAttributes(created))
+                .conditionExpression("attribute_not_exists(#k)")
+                .expressionAttributeNames(Map.of("#k", createdKeyFields.get(0))).build();
+        var replace = Put.builder().tableName(table).item(toAttributes(replacement))
+                .conditionExpression(String.join(" AND ", conditions))
+                .expressionAttributeNames(names);
+        if (!values.isEmpty()) replace.expressionAttributeValues(values);
+        try {
+            dynamo.transactWriteItems(b -> b.transactItems(
+                    TransactWriteItem.builder().put(createdPut).build(),
+                    TransactWriteItem.builder().put(replace.build()).build()));
+            return true;
+        } catch (TransactionCanceledException e) {
+            return false;
+        }
+    }
+
+    private static Map<String, AttributeValue> keyAttributes(Map<String, String> key) {
+        Map<String, AttributeValue> out = new LinkedHashMap<>();
+        key.forEach((field, value) -> out.put(field, AttributeValue.fromS(value)));
+        return out;
     }
 
     @Override

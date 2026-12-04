@@ -9,16 +9,24 @@ import FilterableResourceLayout from '@/components/filters/FilterableResourceLay
 import {combineFacetChips, facetConfigsToDefinitions, type ActiveFilterChip} from '@/composables/filterFacets'
 import {useData} from '@/composables/useData'
 import {useFilterUrlSync} from '@/composables/useFilterUrlSync'
-import {useSettingsStore, type TipsSortKey, type ViewMode} from '@/stores/settings'
+import {useSettings} from '@/composables/useSettings'
+import {TIPS_MODULE_KEY, TIPS_SETTINGS, type TipsSortKey} from '@/modules/tips/settings'
+import type {ViewMode} from '@/types/viewMode'
 import TipGridItem from '@/modules/tips/components/TipGridItem.vue'
 import TipListItem from '@/modules/tips/components/TipListItem.vue'
 import {useTipFilters} from '@/modules/tips/composables/useTipFilters'
 import {useTipList, type TipListRecord} from '@/modules/tips/composables/useTipList'
+import {useDraftRows} from '@/drafts/useDraftRows'
+import {TIP_DRAFT_TYPE} from '@/modules/tips/drafts/tipDraftType'
 import {useTipTagCategories} from '@/modules/tips/composables/useTipTagCategories'
 import {tipMatchesSearch} from '@/modules/tips/utils/tipSearch'
 import type {TipTagLookup} from '@/modules/tips/utils/tipTags'
 import {useAuth} from '@/modules/users/composables/useAuth'
+import {usePageActions} from '@/composables/usePageActions'
+import {useQuickFilterActions} from '@/composables/useQuickFilterActions'
+import {useRouter} from 'vue-router'
 import {captureHandledError} from '@/plugins/sentry'
+import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 
 type SortKey = TipsSortKey
 type Tip = Schema['Tip']['type'] & {
@@ -38,15 +46,21 @@ const EMPTY_STATE_ICON = 'mdi:lightbulb-off-outline'
 const {t} = useI18n()
 const client = useData()
 const {user} = useAuth()
+const router = useRouter()
+
+// The header button, as an action: for the actions dialog (and for whoever has no room for the button).
+usePageActions(() => [
+  {id: 'list.add', labelKey: 'tips.addTip', icon: 'mdi:plus', permitted: () => !!user.value, run: () => router.push('/tips/add')},
+])
 const {smAndUp} = useDisplay()
-const settings = useSettingsStore()
+const settings = useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)
 
 const favouriteIds = ref<Set<string>>(new Set())
 const voteCounts = ref<Record<string, number>>({})
 const commentCounts = ref<Record<string, number>>({})
 const sortBy = computed({
-  get: () => settings.tipsSortBy,
-  set: (value: SortKey) => { settings.tipsSortBy = value },
+  get: () => settings.sortBy,
+  set: (value: SortKey) => { settings.sortBy = value },
 })
 
 const breadcrumbs = [
@@ -58,6 +72,7 @@ const {categories: tagCategories} = useTipTagCategories()
 
 const {
   isViewingMine,
+  quickFilters,
   facets,
   search,
   clearAll,
@@ -73,6 +88,7 @@ const {
 })
 
 useFilterUrlSync(urlSyncFields)
+useQuickFilterActions({quickFilters, signedIn: () => !!user.value, labelKeys: {favourites: 'tips.filterFavourites', mine: 'tips.filterMyTips'}})
 
 const {
   tips,
@@ -83,6 +99,24 @@ const {
   loadMore,
   loadAll,
 } = useTipList(filterPayload, {restrictToPublished: () => !isViewingMine.value})
+
+// "My tips" also lists the tips you started but never published. They live only as private drafts, not as tips.
+const {rows: draftRows} = useDraftRows({
+  types: [TIP_DRAFT_TYPE],
+  ownerId: () => user.value?.userId,
+  onlyNew: true,
+  enabled: isViewingMine,
+})
+const ownDraftTips = computed<TipListRecord[]>(() => draftRows.value.map(row => ({
+  ...row.payload,
+  id: row.entityId,
+  owner: row.owner,
+  createdAt: row.createdAt ?? row.updatedAt ?? '',
+  updatedAt: row.updatedAt ?? '',
+  published: false,
+  draftOnly: true,
+} as TipListRecord)))
+const allTips = computed<TipListRecord[]>(() => [...ownDraftTips.value, ...tips.value])
 
 const sortOptions = computed(() => [
   {title: t('tips.sortDefault'), value: 'default'},
@@ -133,16 +167,12 @@ const scrollNoticeText = computed(() => displayedTips.value.length > 0
     ? t('tips.scrollUpToShowResults', {count: displayedTips.value.length})
     : t('tips.scrollUpNoResults'))
 const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('tips.filterMobileActive', {count: activeFilterCount.value}) : null)
-const tipsTitleParts = computed(() => {
-  const [title, titleAccent] = t('tips.title').split(' & ')
-  return {title, titleAccent}
-})
 
 /** Search is matched in the browser (DynamoDB `contains` is case-sensitive), so it needs every tip loaded. */
 function searchedTips() {
-  if (!isSearching.value) return tips.value
+  if (!isSearching.value) return allTips.value
 
-  return tips.value.filter(tip => tipMatchesSearch(tip, searchQuery.value, tagNamesOf(tip)))
+  return allTips.value.filter(tip => tipMatchesSearch(tip, searchQuery.value, tagNamesOf(tip)))
 }
 
 function tagNamesOf(tip: TipListRecord): string[] {
@@ -185,7 +215,7 @@ async function loadCommentCounts() {
     const counts: Record<string, number> = {}
 
     for (const comment of data) {
-      if (comment.tipId) counts[comment.tipId] = (counts[comment.tipId] ?? 0) + 1
+      if (comment.tipId && !comment.deleted) counts[comment.tipId] = (counts[comment.tipId] ?? 0) + 1
     }
 
     commentCounts.value = counts
@@ -231,7 +261,7 @@ function asTip(item: unknown): Tip {
 }
 
 function updateViewMode(mode: ViewMode) {
-  settings.tipsViewMode = mode
+  settings.viewMode = mode
 }
 
 watch(() => user.value?.userId, () => void loadFavouriteIds())
@@ -250,7 +280,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <v-container fluid>
+  <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
     <FilterableResourceLayout
@@ -284,9 +314,8 @@ onMounted(() => {
         :search-placeholder="t('tips.searchPlaceholder')"
         :search-query="search"
         :subtitle="t('tips.subtitle')"
-        :title="tipsTitleParts.title"
-        :title-accent="tipsTitleParts.titleAccent"
-        :view-mode="settings.tipsViewMode"
+        :title="t('tips.title')"
+        :view-mode="settings.viewMode"
         @clear-all="clearAll"
         @update:search-query="search = $event"
         @update:view-mode="updateViewMode"
@@ -302,7 +331,7 @@ onMounted(() => {
       </template>
 
       <template #toolbar-extra>
-        <v-select
+        <BottomSheetSelect
             v-model="sortBy"
             :aria-label="t('tips.sortBy')"
             :items="sortOptions"

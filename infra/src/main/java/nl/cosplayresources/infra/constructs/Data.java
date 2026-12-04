@@ -18,15 +18,19 @@ import software.constructs.Construct;
 
 /**
  * One DynamoDB table per model (parity checklist section 1): on-demand billing, point-in-time recovery, the
- * AuditLog indexes and a stream on Store for the screenshot function. The model list must match
+ * AuditLog indexes, the two composite-key tables (ModuleSettings, Draft) and a stream on Store for the screenshot function. The model list must match
  * {@code backend/core/.../model/Models.java}.
  */
 public class Data extends Construct {
 
-    /** Model name, partition key and indexed attributes. */
-    private record TableSpec(String model, String key, List<String> indexes) {
+    /** Model name, partition key, optional sort key (null for most models) and indexed attributes. */
+    private record TableSpec(String model, String key, String sortKey, List<String> indexes) {
         static TableSpec of(String model) {
-            return new TableSpec(model, "id", List.of());
+            return new TableSpec(model, "id", null, List.of());
+        }
+
+        static TableSpec composite(String model, String key, String sortKey) {
+            return new TableSpec(model, key, sortKey, List.of());
         }
 
         /** Same derivation as ModelDef.tableEnvVar() in the backend. */
@@ -36,13 +40,14 @@ public class Data extends Construct {
     }
 
     private static final List<TableSpec> TABLES = List.of(
-            new TableSpec("Profile", "userId", List.of()),
-            new TableSpec("UserSettings", "userId", List.of()),
+            new TableSpec("Profile", "userId", null, List.of()),
+            TableSpec.composite("ModuleSettings", "userId", "moduleKey"),
             TableSpec.of("StoreTag"), TableSpec.of("StoreTagCategory"), TableSpec.of("TipTagCategory"),
             TableSpec.of("TipTag"), TableSpec.of("Store"), TableSpec.of("Tip"), TableSpec.of("NewsItem"),
+            TableSpec.composite("Draft", "entityType", "entityId"),
             TableSpec.of("Comment"), TableSpec.of("Vote"), TableSpec.of("TipFavourite"),
             TableSpec.of("StoreFavourite"), TableSpec.of("MaterialMapping"),
-            new TableSpec("AuditLog", "id", List.of("entityType", "actorId", "entityId")),
+            new TableSpec("AuditLog", "id", null, List.of("entityType", "actorId", "entityId", "targetUserId")),
             TableSpec.of("FeaturedCosplay"));
 
     /** @param settings environment name and whether data is retained */
@@ -64,6 +69,7 @@ public class Data extends Construct {
                             .pointInTimeRecoveryEnabled(true).build())
                     .deletionProtection(settings.prod())
                     .removalPolicy(settings.prod() ? RemovalPolicy.RETAIN : RemovalPolicy.DESTROY);
+            if (spec.sortKey() != null) builder.sortKey(stringAttribute(spec.sortKey()));
             if (!spec.indexes().isEmpty()) {
                 builder.globalSecondaryIndexes(spec.indexes().stream()
                         .map(field -> GlobalSecondaryIndexPropsV2.builder()

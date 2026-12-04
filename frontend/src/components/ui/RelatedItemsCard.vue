@@ -14,26 +14,32 @@ export interface RelatedItem {
 }
 
 withDefaults(defineProps<{
-  heading: string
-  icon: string
+  /** Left out when something else (e.g. a tab) already names the list. */
+  heading?: string
+  icon?: string
   iconColor?: string
   items: RelatedItem[]
   /** Shown instead of the list when there are no items. */
   emptyText?: string
   loading?: boolean
-  viewAllLabel: string
-  viewAllTo: string
+  /** The footer link; both are needed to show it. */
+  viewAllLabel?: string
+  viewAllTo?: string
 }>(), {
+  heading: undefined,
+  icon: undefined,
   iconColor: 'primary',
   emptyText: undefined,
   loading: false,
+  viewAllLabel: undefined,
+  viewAllTo: undefined,
 })
 </script>
 
 <template>
   <v-card class="p-6">
-    <h3 class="m-0 mb-4 flex items-center gap-2 text-lg font-heading font-bold">
-      <v-icon :color="iconColor" size="20">{{ icon }}</v-icon>
+    <h3 v-if="heading" class="m-0 mb-4 flex items-center gap-2 text-lg font-heading font-bold">
+      <v-icon v-if="icon" :color="iconColor" size="20">{{ icon }}</v-icon>
       {{ heading }}
     </h3>
 
@@ -64,7 +70,7 @@ withDefaults(defineProps<{
       </li>
     </ul>
 
-    <div class="mt-4 border-t border-line pt-3">
+    <div v-if="viewAllLabel && viewAllTo" class="mt-4 border-t border-line pt-3">
       <RouterLink class="flex items-center justify-between text-xs font-semibold text-primary no-underline hover:underline" :to="viewAllTo">
         {{ viewAllLabel }}
         <v-icon size="16">mdi:arrow-right</v-icon>

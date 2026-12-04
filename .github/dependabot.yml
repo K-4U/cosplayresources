@@ -21,3 +21,10 @@ updates:
     directory: "/infra"
     schedule:
       interval: "weekly"
+
+  # Search Lambda (Python + tantivy). Its own PRs touch backend/search/, which triggers
+  # .github/workflows/search-lambda.yml (pytest) and nothing else of the Python side.
+  - package-ecosystem: "pip"
+    directory: "/backend/search"
+    schedule:
+      interval: "weekly"

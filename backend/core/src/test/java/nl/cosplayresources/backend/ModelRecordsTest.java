@@ -51,7 +51,8 @@ class ModelRecordsTest {
                 Map.entry("TipFavourite", Set.of("tipId")),
                 Map.entry("TipTag", Set.of("name", "slug")),
                 Map.entry("TipTagCategory", Set.of("name", "slug")),
-                Map.entry("UserSettings", Set.of("userId")))), new TreeMap<>(required));
+                Map.entry("ModuleSettings", Set.of("userId", "moduleKey")),
+                Map.entry("Draft", Set.of("entityType", "entityId")))), new TreeMap<>(required));
     }
 
     @Test
@@ -62,9 +63,9 @@ class ModelRecordsTest {
         assertEquals(FieldType.BOOL, Models.COMMENT.fields().get("deleted"));
         assertEquals(FieldType.STRING, Models.STORE.fields().get("deletedAt"));
         assertTrue(Models.ALL.stream().allMatch(def -> def.fields().get(def.keyField()) == FieldType.STRING));
-        // Amplify: Store had 13 fields (11 plus paymentMethods and customerServiceLanguages) and Tip 12, each plus the generated id.
-        assertEquals(14, Models.STORE.fields().size());
-        assertEquals(13, Models.TIP.fields().size());
+        // Amplify: Store had 15 fields (13 plus screenshotFailedAt and published) and Tip 13 (12 plus readingMinutes), each plus the generated id.
+        assertEquals(16, Models.STORE.fields().size());
+        assertEquals(14, Models.TIP.fields().size());
     }
 
     private static List<String> names(RecordComponent[] components) {

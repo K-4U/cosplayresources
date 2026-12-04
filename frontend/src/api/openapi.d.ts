@@ -274,12 +274,48 @@ export interface paths {
         get: operations["CommentEndpoint_get"];
         put?: never;
         post?: never;
-        /** Delete */
-        delete: operations["CommentEndpoint_delete"];
+        delete?: never;
         options?: never;
         head?: never;
         /** Update */
         patch: operations["CommentEndpoint_update"];
+        trace?: never;
+    };
+    "/api/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["DraftEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["DraftEndpoint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["DraftEndpoint_get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["DraftEndpoint_delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["DraftEndpoint_update"];
         trace?: never;
     };
     "/api/featured-cosplays": {
@@ -353,6 +389,43 @@ export interface paths {
         head?: never;
         /** Update */
         patch: operations["MaterialMappingEndpoint_update"];
+        trace?: never;
+    };
+    "/api/module-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List */
+        get: operations["ModuleSettingsEndpoint_list"];
+        put?: never;
+        /** Create */
+        post: operations["ModuleSettingsEndpoint_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/module-settings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["ModuleSettingsEndpoint_get"];
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["ModuleSettingsEndpoint_delete"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["ModuleSettingsEndpoint_update"];
         trace?: never;
     };
     "/api/news-items": {
@@ -437,6 +510,23 @@ export interface paths {
         put?: never;
         /** Queue a new screenshot. Admin or Moderator. */
         post: operations["retakeStoreScreenshot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ops/soft-delete-comment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete a comment (anonymise it and audit it). The author, a Moderator or an Admin. */
+        post: operations["softDeleteComment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -827,43 +917,6 @@ export interface paths {
         patch: operations["TipEndpoint_update"];
         trace?: never;
     };
-    "/api/user-settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List */
-        get: operations["UserSettingsEndpoint_list"];
-        put?: never;
-        /** Create */
-        post: operations["UserSettingsEndpoint_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/user-settings/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get */
-        get: operations["UserSettingsEndpoint_get"];
-        put?: never;
-        post?: never;
-        /** Delete */
-        delete: operations["UserSettingsEndpoint_delete"];
-        options?: never;
-        head?: never;
-        /** Update */
-        patch: operations["UserSettingsEndpoint_update"];
-        trace?: never;
-    };
     "/api/votes": {
         parameters: {
             query?: never;
@@ -921,6 +974,9 @@ export interface components {
             entityType: string;
             entityId: string;
             entityLabel: string | null;
+            entityPath: string | null;
+            targetUserId: string | null;
+            reason: string | null;
             action: string;
             field: string | null;
             oldValue: string | null;
@@ -935,6 +991,9 @@ export interface components {
             entityType: string;
             entityId: string;
             entityLabel?: string | null;
+            entityPath?: string | null;
+            targetUserId?: string | null;
+            reason?: string | null;
             action: string;
             field?: string | null;
             oldValue?: string | null;
@@ -979,6 +1038,24 @@ export interface components {
         };
         DeleteResponse: {
             path?: string;
+        };
+        Draft: {
+            entityType: string;
+            entityId: string;
+            payload: string | null;
+            assetKeys: string[] | null;
+            isNew: boolean | null;
+            owner: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        DraftInput: {
+            entityType: string;
+            entityId: string;
+            payload?: string | null;
+            assetKeys?: string[] | null;
+            isNew?: boolean | null;
+            owner?: string | null;
         };
         FeaturedCosplay: {
             id: string;
@@ -1059,12 +1136,20 @@ export interface components {
             items: components["schemas"]["Comment"][];
             nextToken: string | null;
         };
+        ModelPageDraft: {
+            items: components["schemas"]["Draft"][];
+            nextToken: string | null;
+        };
         ModelPageFeaturedCosplay: {
             items: components["schemas"]["FeaturedCosplay"][];
             nextToken: string | null;
         };
         ModelPageMaterialMapping: {
             items: components["schemas"]["MaterialMapping"][];
+            nextToken: string | null;
+        };
+        ModelPageModuleSettings: {
+            items: components["schemas"]["ModuleSettings"][];
             nextToken: string | null;
         };
         ModelPageNewsItem: {
@@ -1107,13 +1192,23 @@ export interface components {
             items: components["schemas"]["TipTagCategory"][];
             nextToken: string | null;
         };
-        ModelPageUserSettings: {
-            items: components["schemas"]["UserSettings"][];
-            nextToken: string | null;
-        };
         ModelPageVote: {
             items: components["schemas"]["Vote"][];
             nextToken: string | null;
+        };
+        ModuleSettings: {
+            userId: string;
+            moduleKey: string;
+            values: unknown;
+            owner: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        ModuleSettingsInput: {
+            userId: string;
+            moduleKey: string;
+            values?: unknown;
+            owner?: string | null;
         };
         NewPasswordRequest: {
             newPassword?: string;
@@ -1179,6 +1274,10 @@ export interface components {
             groupName?: string;
             inGroup?: boolean;
         };
+        SoftDeleteCommentRequest: {
+            id?: string;
+            reason?: string;
+        };
         Store: {
             id: string;
             name: string | null;
@@ -1186,12 +1285,14 @@ export interface components {
             description: string | null;
             tagIds: string[] | null;
             screenshotKey: string | null;
+            screenshotFailedAt: string | null;
             faviconUrl: string | null;
             priceRange: string | null;
             shippingTime: string | null;
             shipFrom: string[] | null;
             paymentMethods: string[] | null;
             customerServiceLanguages: string[] | null;
+            published: boolean | null;
             deletedAt: string | null;
             owner: string | null;
             createdAt: string;
@@ -1216,12 +1317,14 @@ export interface components {
             description?: string | null;
             tagIds?: string[] | null;
             screenshotKey?: string | null;
+            screenshotFailedAt?: string | null;
             faviconUrl?: string | null;
             priceRange?: string | null;
             shippingTime?: string | null;
             shipFrom?: string[] | null;
             paymentMethods?: string[] | null;
             customerServiceLanguages?: string[] | null;
+            published?: boolean | null;
             deletedAt?: string | null;
             owner?: string | null;
         };
@@ -1270,6 +1373,8 @@ export interface components {
             skillLevel: number | null;
             timeRequired: string | null;
             budgetImpact: string | null;
+            /** Format: int32 */
+            readingMinutes: number | null;
             requiredMaterials: string[] | null;
             safetyWarnings: string[] | null;
             published: boolean | null;
@@ -1300,6 +1405,8 @@ export interface components {
             skillLevel?: number | null;
             timeRequired?: string | null;
             budgetImpact?: string | null;
+            /** Format: int32 */
+            readingMinutes?: number | null;
             requiredMaterials?: string[] | null;
             safetyWarnings?: string[] | null;
             published?: boolean | null;
@@ -1354,36 +1461,6 @@ export interface components {
             title?: string;
             description?: string;
             faviconUrl?: string;
-        };
-        UserSettings: {
-            userId: string;
-            themeMode: string | null;
-            defaultPage: string | null;
-            tipsViewMode: string | null;
-            storesViewMode: string | null;
-            tipsSortBy: string | null;
-            storesSortBy: string | null;
-            language: string | null;
-            tipWizardDisabled: boolean | null;
-            navLayout: string | null;
-            hasSeenPreferencesHint: boolean | null;
-            owner: string | null;
-            createdAt: string;
-            updatedAt: string;
-        };
-        UserSettingsInput: {
-            userId: string;
-            themeMode?: string | null;
-            defaultPage?: string | null;
-            tipsViewMode?: string | null;
-            storesViewMode?: string | null;
-            tipsSortBy?: string | null;
-            storesSortBy?: string | null;
-            language?: string | null;
-            tipWizardDisabled?: boolean | null;
-            navLayout?: string | null;
-            hasSeenPreferencesHint?: boolean | null;
-            owner?: string | null;
         };
         UsernameRequest: {
             username?: string;
@@ -1936,28 +2013,6 @@ export interface operations {
             };
         };
     };
-    CommentEndpoint_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Comment"];
-                };
-            };
-        };
-    };
     CommentEndpoint_update: {
         parameters: {
             query?: never;
@@ -1980,6 +2035,135 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Comment"];
+                };
+            };
+        };
+    };
+    DraftEndpoint_list: {
+        parameters: {
+            query?: {
+                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
+                filter?: string;
+                limit?: number;
+                /** @description nextToken of the previous page */
+                nextToken?: string;
+                /** @description ASC or DESC by createdAt */
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPageDraft"];
+                };
+            };
+        };
+    };
+    DraftEndpoint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Draft"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DraftEndpoint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Draft"];
+                };
+            };
+        };
+    };
+    DraftEndpoint_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Draft"];
+                };
+            };
+        };
+    };
+    DraftEndpoint_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Draft"];
                 };
             };
         };
@@ -2220,6 +2404,135 @@ export interface operations {
             };
         };
     };
+    ModuleSettingsEndpoint_list: {
+        parameters: {
+            query?: {
+                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
+                filter?: string;
+                limit?: number;
+                /** @description nextToken of the previous page */
+                nextToken?: string;
+                /** @description ASC or DESC by createdAt */
+                sortDirection?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPageModuleSettings"];
+                };
+            };
+        };
+    };
+    ModuleSettingsEndpoint_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModuleSettingsInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleSettings"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ModuleSettingsEndpoint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleSettings"];
+                };
+            };
+        };
+    };
+    ModuleSettingsEndpoint_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleSettings"];
+                };
+            };
+        };
+    };
+    ModuleSettingsEndpoint_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModuleSettingsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleSettings"];
+                };
+            };
+        };
+    };
     NewsItemEndpoint_list: {
         parameters: {
             query?: {
@@ -2421,6 +2734,37 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RetakeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": boolean;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    softDeleteComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SoftDeleteCommentRequest"];
             };
         };
         responses: {
@@ -3674,135 +4018,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Tip"];
-                };
-            };
-        };
-    };
-    UserSettingsEndpoint_list: {
-        parameters: {
-            query?: {
-                /** @description JSON filter object, e.g. {"published":{"eq":true}} */
-                filter?: string;
-                limit?: number;
-                /** @description nextToken of the previous page */
-                nextToken?: string;
-                /** @description ASC or DESC by createdAt */
-                sortDirection?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ModelPageUserSettings"];
-                };
-            };
-        };
-    };
-    UserSettingsEndpoint_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UserSettingsInput"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserSettings"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    UserSettingsEndpoint_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserSettings"];
-                };
-            };
-        };
-    };
-    UserSettingsEndpoint_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserSettings"];
-                };
-            };
-        };
-    };
-    UserSettingsEndpoint_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UserSettingsInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserSettings"];
                 };
             };
         };

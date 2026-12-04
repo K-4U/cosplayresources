@@ -1,6 +1,7 @@
 import {toValue, unref, type ComputedRef, type MaybeRefOrGetter, type Ref} from 'vue'
 import type {Schema} from '@/api/schema'
 import {useData} from '@/composables/useData'
+import {PUBLISHED_FILTER} from '@/drafts/published'
 import {useResourceList, type ResourceListLoadDone} from '@/composables/useResourceList'
 
 export type TipListRecord = Schema['Tip']['type'] & {
@@ -10,6 +11,8 @@ export type TipListRecord = Schema['Tip']['type'] & {
     timeRequired?: string | null
     budgetImpact?: string | null
     safetyWarnings?: string[] | null
+    /** Never published: comes from a Draft, so it has no detail page yet and opens in the editor. */
+    draftOnly?: boolean
 }
 
 export type TipListFilterRef = Ref<Record<string, any>> | ComputedRef<Record<string, any>>
@@ -59,7 +62,7 @@ export function useTipList(filterPayload: TipListFilterRef, options: UseTipListO
                 limit,
                 nextToken: nextToken ?? undefined,
                 filter: {
-                    ...(restrictToPublished ? {published: {eq: true}} : {}),
+                    ...(restrictToPublished ? PUBLISHED_FILTER : {}),
                     ...unref(filterPayload),
                 } as any,
             })

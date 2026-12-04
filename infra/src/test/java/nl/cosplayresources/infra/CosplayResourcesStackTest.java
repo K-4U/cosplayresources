@@ -132,7 +132,18 @@ class CosplayResourcesStackTest {
     @Test
     void tablesHaveTheBackendModelsAndAuditIndexes() {
         Template template = synth(Map.of("env", "dev"));
-        template.resourceCountIs("AWS::DynamoDB::GlobalTable", 16);
+        // 17 models (incl. the composite-key ModuleSettings and Draft) + the search rate-limit counters.
+        template.resourceCountIs("AWS::DynamoDB::GlobalTable", 18);
+        template.hasResourceProperties("AWS::DynamoDB::GlobalTable", Map.of(
+                "TableName", "cosplayresources-dev-ModuleSettings",
+                "KeySchema", List.of(Map.of("AttributeName", "userId", "KeyType", "HASH"),
+                        Map.of("AttributeName", "moduleKey", "KeyType", "RANGE"))));
+        template.hasResourceProperties("AWS::DynamoDB::GlobalTable", Map.of(
+                "TableName", "cosplayresources-dev-Draft",
+                "KeySchema", List.of(Map.of("AttributeName", "entityType", "KeyType", "HASH"),
+                        Map.of("AttributeName", "entityId", "KeyType", "RANGE"))));
+        assertTrue(resources(template, "AWS::DynamoDB::GlobalTable").values().stream()
+                .noneMatch(t -> String.valueOf(properties(t).get("TableName")).endsWith("UserSettings")));
         template.hasResourceProperties("AWS::DynamoDB::GlobalTable", Map.of(
                 "TableName", "cosplayresources-dev-AuditLog",
                 "GlobalSecondaryIndexes", Match.arrayWith(List.of(
@@ -149,7 +160,11 @@ class CosplayResourcesStackTest {
         Template template = synth(Map.of("env", "prod", "customDomains", "false"));
         for (String type : List.of("AWS::DynamoDB::GlobalTable", "AWS::Cognito::UserPool",
                 "AWS::Cognito::UserPoolGroup")) {
-            resources(template, type).forEach((id, body) -> assertEquals("Retain", body.get("DeletionPolicy"), id));
+            resources(template, type).forEach((id, body) -> {
+                // The search rate-limit counters live for minutes: nothing to keep.
+                if (id.startsWith("SearchRateLimit")) assertEquals("Delete", body.get("DeletionPolicy"), id);
+                else assertEquals("Retain", body.get("DeletionPolicy"), id);
+            });
         }
         long retainedBuckets = resources(template, "AWS::S3::Bucket").values().stream()
                 .filter(b -> "Retain".equals(b.get("DeletionPolicy"))).count();
@@ -171,6 +186,9 @@ class CosplayResourcesStackTest {
             assertEquals("JWT", auth.get(method + " /api/account/{proxy+}"), method);
         }
         assertEquals("NONE", auth.get("GET /api/{proxy+}"));
+        // Search: guests on the public route, signed-in people on the same function behind the authorizer.
+        assertEquals("NONE", auth.get("GET /api/search"));
+        assertEquals("JWT", auth.get("GET /api/search/member"));
         for (JsonNode prefix : routes.get("authenticatedGetPrefixes")) {
             String p = prefix.asText();
             String key = p.equals("/api/account") ? "GET /api/account/{proxy+}" : "GET " + p + "/{proxy+}";
@@ -213,10 +231,12 @@ class CosplayResourcesStackTest {
         assertEquals(7, triggers.size());
         triggers.forEach((name, ref) -> assertTrue(aliasIds.contains(String.valueOf(ref.get("Ref"))), name + " " + ref));
         Map<String, Map<String, Object>> integrations = resources(template, "AWS::ApiGatewayV2::Integration");
-        assertEquals(2, integrations.size());
+        assertEquals(3, integrations.size(), "Api, Account and Search");
         integrations.forEach((id, body) -> {
             @SuppressWarnings("unchecked")
             Map<String, Object> uri = (Map<String, Object>) properties(body).get("IntegrationUri");
+            // The Python search function has no SnapStart, so it is invoked directly.
+            if (id.contains("SearchIntegration")) return;
             assertTrue(aliasIds.contains(String.valueOf(uri.get("Ref"))), id + " " + uri);
         });
     }
@@ -432,5 +452,47 @@ class CosplayResourcesStackTest {
                 assertFalse(templates.contains("Captain Marigold"), env);
             }
         }
+    }
+
+    @Test
+    void searchIsAPythonArm64FunctionThatOnlyReadsTheContentTables() {
+        Template template = synth(Map.of("env", "dev"));
+        template.hasResourceProperties("AWS::Lambda::Function", Map.of(
+                "FunctionName", "cosplayresources-dev-Search",
+                "Runtime", "python3.13",
+                "Handler", "handler.handler",
+                "Architectures", List.of("arm64"),
+                "Environment", Match.objectLike(Map.of("Variables", Match.objectLike(Map.of(
+                        "TIP_TABLE", Match.anyValue(), "STORE_TABLE", Match.anyValue(), "NEWS_TABLE", Match.anyValue(),
+                        "PROFILE_TABLE", Match.anyValue(), "TIP_TAG_TABLE", Match.anyValue(),
+                        "STORE_TAG_TABLE", Match.anyValue(), "RATE_LIMIT_TABLE", Match.anyValue(),
+                        "SENTRY_ENABLED", "false"))))));
+        // Counters expire on their own.
+        String counters = new ObjectMapper().valueToTree(resources(template, "AWS::DynamoDB::GlobalTable")).toString();
+        assertTrue(counters.contains("\"AttributeName\":\"expiresAt\""), "TTL attribute");
+
+        String policy = rolePolicies(template, "SearchFunctionServiceRole");
+        assertTrue(policy.contains("dynamodb:Scan"), "reads the content tables");
+        assertTrue(policy.contains("dynamodb:UpdateItem"), "counts searches");
+        assertFalse(policy.contains("dynamodb:PutItem") || policy.contains("dynamodb:DeleteItem"),
+                "never writes content: " + policy);
+        assertFalse(policy.contains("s3:") || policy.contains("cognito-idp"), policy);
+        // The Quarkus functions do not get it, and it is no SnapStart/Java function.
+        assertFalse(rolePolicies(template, "ApiServiceRole").contains("SearchRateLimit"));
+    }
+
+    @Test
+    void apiAccessLogsHoldRoutesAndStatusesButNoClientData() {
+        Template template = synth(Map.of("env", "dev"));
+        template.hasResourceProperties("AWS::ApiGatewayV2::Stage", Map.of(
+                "AccessLogSettings", Match.objectLike(Map.of("DestinationArn", Match.anyValue(),
+                        "Format", Match.stringLikeRegexp("routeKey")))));
+        String format = String.valueOf(properties(resources(template, "AWS::ApiGatewayV2::Stage").values().iterator()
+                .next()).get("AccessLogSettings"));
+        for (String personal : List.of("sourceIp", "authorization", "queryString", "requestBody", "claims")) {
+            assertFalse(format.contains(personal), personal);
+        }
+        template.hasResourceProperties("AWS::Logs::LogGroup", Map.of("RetentionInDays", 7,
+                "LogGroupName", Match.absent()));
     }
 }

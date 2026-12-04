@@ -121,7 +121,8 @@ test.describe('mock-mode admin routes', () => {
 
       await expect(page).toHaveURL('/admin/news/news-1')
       await expect(page.getByRole('textbox', {name: 'Title'})).toHaveValue('Mock runtime enabled')
-      await expect(page.getByRole('button', {name: 'Save'})).toBeVisible()
+      // A published item has no "save draft": it autosaves, and "Publish changes" waits for a change.
+      await expect(page.getByRole('button', {name: 'Publish changes'})).toBeDisabled()
     })
   })
   test.describe('signed moderator access', () => {
@@ -179,37 +180,33 @@ test.describe('mock-mode admin routes', () => {
     })
   })
 
-  for (const navLayout of ['rail', 'topnav'] as const) {
-    test.describe(`Admin nav link in the ${navLayout} layout`, () => {
-      test.use({navLayout})
+  test.describe('Admin nav link in the top navigation', () => {
+    const adminLink = (page: Page) =>
+      page.getByRole('navigation', {name: 'Navigation'}).getByRole('link', {name: 'Admin', exact: true})
 
-      const adminLink = (page: Page) =>
-        page.getByRole('navigation', {name: 'Navigation'}).getByRole('link', {name: 'Admin', exact: true})
+    for (const persona of ['moderator', 'admin'] as const) {
+      test(`${persona} sees the Admin link and it opens the hub`, async ({page}) => {
+        await signInAsPersona(page, persona)
 
-      for (const persona of ['moderator', 'admin'] as const) {
-        test(`${persona} sees the Admin link and it opens the hub`, async ({page}) => {
-          await signInAsPersona(page, persona)
-
-          await expect(adminLink(page)).toBeVisible()
-          await adminLink(page).click()
-          await expect(page).toHaveURL('/admin')
-          await expect(page.getByRole('heading', {name: /Admin Dashboard/i})).toBeVisible()
-        })
-      }
-
-      test('a regular user does not see the Admin link', async ({page}) => {
-        await signInAsPersona(page, 'user')
-
-        await expect(page.getByRole('navigation', {name: 'Navigation'})).toBeVisible()
-        await expect(adminLink(page)).toHaveCount(0)
+        await expect(adminLink(page)).toBeVisible()
+        await adminLink(page).click()
+        await expect(page).toHaveURL('/admin')
+        await expect(page.getByRole('heading', {name: /Admin Dashboard/i})).toBeVisible()
       })
+    }
 
-      test('a guest does not see the Admin link', async ({page}) => {
-        await page.goto('/')
+    test('a regular user does not see the Admin link', async ({page}) => {
+      await signInAsPersona(page, 'user')
 
-        await expect(page.getByRole('navigation', {name: 'Navigation'})).toBeVisible()
-        await expect(adminLink(page)).toHaveCount(0)
-      })
+      await expect(page.getByRole('navigation', {name: 'Navigation'})).toBeVisible()
+      await expect(adminLink(page)).toHaveCount(0)
     })
-  }
+
+    test('a guest does not see the Admin link', async ({page}) => {
+      await page.goto('/')
+
+      await expect(page.getByRole('navigation', {name: 'Navigation'})).toBeVisible()
+      await expect(adminLink(page)).toHaveCount(0)
+    })
+  })
 })

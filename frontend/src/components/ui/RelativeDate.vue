@@ -10,7 +10,7 @@ const props = defineProps<{
   short?: boolean
 }>()
 
-const relative = computed(() => formatRelativeDate(props.date, 'en', props.short ? 'narrow' : 'long'))
+const relative = computed(() => formatRelativeDate(props.date, undefined, props.short ? 'narrow' : 'long'))
 const absolute = computed(() => formatAbsoluteDate(props.date))
 const text = computed(() => props.prefix ? `${props.prefix} ${relative.value}` : relative.value)
 </script>

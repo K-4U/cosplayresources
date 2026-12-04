@@ -92,11 +92,59 @@ class ApiTest {
         as("sub-carol", "[User]").get("/api/tip-favourites").then().statusCode(200).body("items", hasSize(1));
         as("sub-dave", "[User]").get("/api/tip-favourites").then().statusCode(200).body("items", hasSize(0));
 
-        as("sub-carol", "[User]").body(Map.of("userId", "sub-carol", "themeMode", "dark")).post("/api/user-settings")
-                .then().statusCode(201);
-        as(null, null).get("/api/user-settings/sub-carol").then().statusCode(401);
-        as("sub-dave", "[User]").get("/api/user-settings/sub-carol").then().statusCode(403);
-        as("sub-carol", "[User]").get("/api/user-settings/sub-carol").then().statusCode(200);
+        // Composite key: /api/module-settings/<userId>/<moduleKey>. Not even an Admin reaches somebody else's row.
+        as("sub-carol", "[User]").body(Map.of("userId", "sub-carol", "moduleKey", "Users", "values", "{\"a\":1}"))
+                .post("/api/module-settings").then().statusCode(201).body("owner", equalTo("sub-carol"));
+        as(null, null).get("/api/module-settings/sub-carol/Users").then().statusCode(401);
+        as("sub-dave", "[User]").get("/api/module-settings/sub-carol/Users").then().statusCode(403);
+        as("sub-admin", "[Admin]").get("/api/module-settings/sub-carol/Users").then().statusCode(403);
+        as("sub-carol", "[User]").get("/api/module-settings/sub-carol/Users").then().statusCode(200)
+                .body("values", equalTo("{\"a\":1}"));
+        as("sub-carol", "[User]").get("/api/module-settings/sub-carol").then().statusCode(404);
+        as("sub-carol", "[User]").body("{\"values\":\"{}\"}").patch("/api/module-settings/sub-carol/Users")
+                .then().statusCode(200).body("values", equalTo("{}"));
+        as("sub-carol", "[User]").delete("/api/module-settings/sub-carol/Users").then().statusCode(200);
+        as("sub-carol", "[User]").get("/api/module-settings/sub-carol/Users").then().statusCode(404);
+
+        // Drafts have no public read either.
+        as(null, null).get("/api/drafts").then().statusCode(401);
+        as("sub-carol", "[User]").body(Map.of("entityType", "Tip", "entityId", "tip-9", "payload", "{}", "isNew", true))
+                .post("/api/drafts").then().statusCode(201).body("owner", equalTo("sub-carol"));
+        as("sub-dave", "[User]").get("/api/drafts/Tip/tip-9").then().statusCode(403);
+        as("sub-mod", "[Moderator]").get("/api/drafts/Tip/tip-9").then().statusCode(200);
+        as("sub-dave", "[User]").get("/api/drafts").then().statusCode(200).body("items", hasSize(0));
+        as("sub-carol", "[User]").delete("/api/drafts/Tip/tip-9").then().statusCode(200);
+    }
+
+    @Test
+    void commentsAreDeletedThroughTheSoftDeleteOperationOnly() {
+        String id = as("sub-alice", "[User]").body(Map.of("content", "hello", "tipId", "t1")).post("/api/comments")
+                .then().statusCode(201).body("owner", equalTo("sub-alice")).extract().path("id");
+        // owner and deleted are read-only for every client, the raw delete does not exist.
+        as("sub-alice", "[User]").body(Map.of("content", "x", "owner", "sub-alice")).post("/api/comments")
+                .then().statusCode(403);
+        as("sub-alice", "[User]").body("{\"deleted\":true}").patch("/api/comments/" + id).then().statusCode(403);
+        as("sub-alice", "[User]").delete("/api/comments/" + id).then().statusCode(405);
+
+        Map<String, Object> request = Map.of("id", id, "reason", "spam");
+        as(null, null).body(request).post("/api/ops/soft-delete-comment").then().statusCode(401);
+        as("sub-bob", "[User]").body(request).post("/api/ops/soft-delete-comment").then().statusCode(403);
+        as("sub-mod", "[Moderator]").body(Map.of("id", "nope")).post("/api/ops/soft-delete-comment")
+                .then().statusCode(404);
+        as("sub-mod", "[Moderator]").body(request).post("/api/ops/soft-delete-comment").then().statusCode(200)
+                .body(equalTo("true"));
+        // Anonymised in place, audited with the original text and the reason.
+        as(null, null).get("/api/comments/" + id).then().statusCode(200).body("deleted", equalTo(true))
+                .body("content", equalTo("")).body("owner", nullValue());
+        as("sub-admin", "[Admin]").queryParam("filter", "{\"entityId\":{\"eq\":\"" + id + "\"}}")
+                .get("/api/audit-logs").then().statusCode(200).body("items", hasSize(1))
+                .body("items[0].action", equalTo("soft_delete")).body("items[0].oldValue", equalTo("hello"))
+                .body("items[0].targetUserId", equalTo("sub-alice")).body("items[0].actorId", equalTo("sub-mod"))
+                .body("items[0].reason", equalTo("spam")).body("items[0].entityPath", equalTo("/tips/t1#comment-" + id));
+        // Deleting again is a no-op: still one audit row.
+        as("sub-alice", "[User]").body(Map.of("id", id)).post("/api/ops/soft-delete-comment").then().statusCode(200);
+        as("sub-admin", "[Admin]").queryParam("filter", "{\"entityId\":{\"eq\":\"" + id + "\"}}")
+                .get("/api/audit-logs").then().statusCode(200).body("items", hasSize(1));
     }
 
     @Test
@@ -131,10 +179,14 @@ class ApiTest {
         as("sub-admin", "[Admin]").queryParam("filter", "{\"entityId\":{\"eq\":\"s1\"}}").get("/api/audit-logs")
                 .then().statusCode(200).body("items.actorId", hasItem("sub-alice"));
 
+        // A store that does not exist is an error the moderator sees (it used to answer false).
         Map<String, Object> retake = Map.of("storeId", "does-not-exist");
         as("sub-alice", "[User]").body(retake).post("/api/ops/retake-store-screenshot").then().statusCode(403);
-        as("sub-mod", "[Moderator]").body(retake).post("/api/ops/retake-store-screenshot").then().statusCode(200)
-                .body(equalTo("false"));
+        as("sub-mod", "[Moderator]").body(retake).post("/api/ops/retake-store-screenshot").then().statusCode(404);
+        String noUrl = as("sub-alice", "[User]").body(Map.of("name", "No URL")).post("/api/stores").then()
+                .statusCode(201).extract().path("id");
+        as("sub-mod", "[Moderator]").body(Map.of("storeId", noUrl)).post("/api/ops/retake-store-screenshot")
+                .then().statusCode(400);
     }
 
     @Test

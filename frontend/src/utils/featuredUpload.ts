@@ -1,10 +1,11 @@
-import {uploadFile} from '@/api/storage'
+import {useStorage} from '@/composables/useStorage'
 import {
     FEATURED_ACCEPTED_MIME_TYPES,
     FEATURED_MAX_FILE_BYTES,
     FEATURED_MIN_WIDTH,
 } from '@/modules/featured/config'
 import {featuredOriginalKey} from '@/utils/featured'
+import {captureHandledError} from '@/plugins/sentry'
 
 /** Locale key suffix under `featured.admin.form.photo.errors.*`. */
 export type FeaturedFileError = 'type' | 'size' | 'width' | 'unreadable'
@@ -53,7 +54,8 @@ export async function validateFeaturedFile(file: File): Promise<FeaturedFileErro
     try {
         const width = await readImageWidth(file)
         return width >= FEATURED_MIN_WIDTH ? null : 'width'
-    } catch {
+    } catch (error) {
+        captureHandledError(error, {context: 'featuredUpload.readImageWidth'})
         return 'unreadable'
     }
 }
@@ -75,11 +77,15 @@ export async function uploadFeaturedOriginal(
     file: File,
     onProgress?: (percent: number) => void,
 ): Promise<void> {
-    await uploadFile(target.key, file, {
-        contentType: file.type,
-        onProgress: ({transferredBytes, totalBytes}) => {
-            if (!totalBytes || !onProgress) return
-            onProgress(Math.round((transferredBytes / totalBytes) * 100))
+    await useStorage().upload({
+        path: target.key,
+        data: file,
+        options: {
+            contentType: file.type,
+            onProgress: ({transferredBytes, totalBytes}) => {
+                if (!totalBytes || !onProgress) return
+                onProgress(Math.round((transferredBytes / totalBytes) * 100))
+            },
         },
     })
 }

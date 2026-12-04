@@ -16,10 +16,17 @@ export interface SnackbarMessage {
 
 export const useToastStore = defineStore('toast', () => {
   const messages = ref<SnackbarMessage[]>([])
+  // Data failures (`reportDataFailure`) have their own queue: a queue shows one toast at a time, so sharing one
+  // would hold the app's own friendly message back until the failure toast timed out.
+  const failures = ref<SnackbarMessage[]>([])
 
   function show(message: SnackbarMessage | string) {
     const msg = typeof message === 'string' ? {text: message} : message
     messages.value.push(msg)
+  }
+
+  function failure(text: string) {
+    failures.value.push({text, color: 'error', timeout: 8000})
   }
 
   function success(text: string) {
@@ -66,7 +73,9 @@ export const useToastStore = defineStore('toast', () => {
 
   return {
     messages,
+    failures,
     show,
+    failure,
     success,
     error,
     info,

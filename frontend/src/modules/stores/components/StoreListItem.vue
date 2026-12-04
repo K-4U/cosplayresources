@@ -5,6 +5,7 @@ import {useI18n} from 'vue-i18n'
 import RelativeDate from '@/components/ui/RelativeDate.vue'
 import {getAssetUrl} from '@/utils/assetUrl'
 import {wasEdited} from '@/utils/dateFormat'
+import FactPills from '@/components/ui/FactPills.vue'
 import StorePriceRangeFact from '@/modules/stores/components/StorePriceRangeFact.vue'
 import StoreShippingTimeFact from '@/modules/stores/components/StoreShippingTimeFact.vue'
 import StoreShipFromFact from '@/modules/stores/components/StoreShipFromFact.vue'
@@ -12,6 +13,8 @@ import StoreShipFromFact from '@/modules/stores/components/StoreShipFromFact.vue
 export type StoreTagLookup = Map<string, {name: string; color?: string | null}>
 
 type Store = Schema['Store']['type'] & {
+  /** Never published: comes from a Draft and opens in the editor. */
+  draftOnly?: boolean
   tagIds?: string[] | null
 }
 
@@ -23,6 +26,8 @@ const props = defineProps<{
   commentCount?: number
   tagLookup?: StoreTagLookup
   isFavourite?: boolean
+  /** An unpublished store of the signed-in user: dashed warning look, opens in the editor when never published. */
+  draft?: boolean
 }>()
 
 const dateInfo = computed(() => wasEdited(props.store.createdAt, props.store.updatedAt)
@@ -39,8 +44,8 @@ function storeTagEntries() {
 
 <template>
   <v-card
-    :class="['overflow-hidden transition-transform duration-150 hover:translate-x-1', isFavourite ? 'border-error/35!' : '']"
-    :to="`/stores/${store.id}`"
+    :class="['overflow-hidden transition-transform duration-150 hover:translate-x-1', draft ? 'bg-[color-mix(in_srgb,rgb(var(--v-theme-warning))_6%,rgb(var(--v-theme-card)))]! border-dashed! border-warning/55!' : '', isFavourite ? 'border-error/35!' : '']"
+    :to="store.draftOnly ? `/stores/${store.id}/edit` : `/stores/${store.id}`"
     variant="flat"
   >
     <div class="flex items-stretch">
@@ -82,7 +87,8 @@ function storeTagEntries() {
       <div class="grow min-w-0 p-5 flex flex-col justify-between">
         <div>
           <div class="flex items-center gap-2">
-            <span class="font-bold text-base grow">{{ store.name }}</span>
+            <span class="font-bold text-base grow">{{ store.name || t('drafts.untitled') }}</span>
+            <v-chip v-if="draft" color="warning" size="x-small" variant="tonal">{{ t('drafts.draft') }}</v-chip>
             <v-icon v-if="isFavourite" color="error" size="14">mdi:heart</v-icon>
             <v-spacer/>
             <span class="text-xs text-medium-emphasis whitespace-nowrap">
@@ -100,13 +106,11 @@ function storeTagEntries() {
             <v-icon v-else color="medium-emphasis" size="13">mdi:web</v-icon>
             <span class="text-primary text-xs">{{ store.url }}</span>
           </div>
-          <div
-              class="flex flex-wrap gap-2 text-xs text-medium-emphasis mb-2"
-          >
+          <FactPills class="mb-2" plain>
             <StorePriceRangeFact :store="store"/>
             <StoreShippingTimeFact :store="store"/>
             <StoreShipFromFact :store="store"/>
-          </div>
+          </FactPills>
           <p v-if="store.description" class="text-medium-emphasis text-sm line-clamp-2">
             {{ store.description }}
           </p>

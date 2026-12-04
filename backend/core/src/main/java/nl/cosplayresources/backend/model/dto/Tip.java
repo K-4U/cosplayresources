@@ -12,6 +12,7 @@ public record Tip(
         Integer skillLevel,
         String timeRequired,
         String budgetImpact,
+        Integer readingMinutes,
         List<String> requiredMaterials,
         List<String> safetyWarnings,
         Boolean published,

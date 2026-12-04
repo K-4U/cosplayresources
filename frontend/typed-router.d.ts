@@ -185,6 +185,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/drafts': RouteRecordInfo<
+      '/drafts',
+      '/drafts',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/news/': RouteRecordInfo<
       '/news/',
       '/news',
@@ -225,6 +232,13 @@ declare module 'vue-router/auto-routes' {
       '/profile/:username/edit',
       { username: ParamValue<true> },
       { username: ParamValue<false> },
+      | never
+    >,
+    '/search': RouteRecordInfo<
+      '/search',
+      '/search',
+      Record<never, never>,
+      Record<never, never>,
       | never
     >,
     '/stores/': RouteRecordInfo<
@@ -428,6 +442,12 @@ declare module 'vue-router/auto-routes' {
       views:
         | never
     }
+    'src/views/drafts.vue': {
+      routes:
+        | '/drafts'
+      views:
+        | never
+    }
     'src/modules/news/views/index.vue': {
       routes:
         | '/news/'
@@ -461,6 +481,12 @@ declare module 'vue-router/auto-routes' {
     'src/modules/users/views/profile/[username]/edit.vue': {
       routes:
         | '/profile/[username]/edit'
+      views:
+        | never
+    }
+    'src/views/search.vue': {
+      routes:
+        | '/search'
       views:
         | never
     }

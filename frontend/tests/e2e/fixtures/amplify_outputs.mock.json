@@ -1,0 +1,42 @@
+{
+  "version": "1.4",
+  "auth": {
+    "user_pool_id": "eu-west-1_MOCK",
+    "aws_region": "eu-west-1",
+    "user_pool_client_id": "mock-client-id",
+    "identity_pool_id": "eu-west-1:00000000-0000-0000-0000-000000000000",
+    "oauth": {
+      "identity_providers": [
+        "GOOGLE"
+      ],
+      "redirect_sign_in_uri": [
+        "http://127.0.0.1:4175/"
+      ],
+      "redirect_sign_out_uri": [
+        "http://127.0.0.1:4175/"
+      ],
+      "response_type": "code",
+      "scopes": [
+        "phone",
+        "email",
+        "openid",
+        "profile",
+        "aws.cognito.signin.user.admin"
+      ],
+      "domain": "mock.auth.eu-west-1.amazoncognito.com"
+    },
+    "unauthenticated_identities_enabled": true
+  },
+  "data": {
+    "url": "http://127.0.0.1:0/graphql",
+    "aws_region": "eu-west-1",
+    "default_authorization_type": "API_KEY",
+    "authorization_types": [
+      "AMAZON_COGNITO_USER_POOLS",
+      "AWS_IAM"
+    ]
+  },
+  "custom": {
+    "cdnDomain": "cdn.mock.invalid"
+  }
+}

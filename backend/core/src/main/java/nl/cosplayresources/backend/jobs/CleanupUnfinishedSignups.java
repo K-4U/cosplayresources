@@ -5,7 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Level;
+import java.util.Map;
 import java.util.logging.Logger;
 import nl.cosplayresources.backend.account.CognitoAttributes;
 import nl.cosplayresources.backend.store.ItemStore;
@@ -58,8 +58,7 @@ public final class CleanupUnfinishedSignups {
             try {
                 cognito.adminDeleteUser(b -> b.userPoolId(userPoolId).username(user.username()));
             } catch (RuntimeException e) {
-                Telemetry.capture(e, "cleanup-unfinished-signups.deleteCognitoUser");
-                LOG.log(Level.SEVERE, "Failed to delete Cognito user " + user.username(), e);
+                Telemetry.reportError(e, Map.of("handler", "cleanup-unfinished-signups", "stage", "deleteCognitoUser", "cognitoUsername", user.username()));
                 continue;
             }
             String sub = CognitoAttributes.value(user.attributes(), "sub");
@@ -67,8 +66,7 @@ public final class CleanupUnfinishedSignups {
             try {
                 store.delete(profileTable, "userId", sub);
             } catch (RuntimeException e) {
-                Telemetry.capture(e, "cleanup-unfinished-signups.deleteProfile");
-                LOG.log(Level.SEVERE, "Failed to delete Profile for " + user.username(), e);
+                Telemetry.reportError(e, Map.of("handler", "cleanup-unfinished-signups", "stage", "deleteProfile", "cognitoUsername", user.username()));
             }
         }
         return toDelete.size();

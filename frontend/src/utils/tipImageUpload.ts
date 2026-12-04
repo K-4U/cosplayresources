@@ -1,4 +1,4 @@
-import {uploadFile} from '@/api/storage'
+import {useStorage} from '@/composables/useStorage'
 import {getAssetUrl} from './assetUrl'
 
 export async function uploadTipImage(
@@ -9,11 +9,15 @@ export async function uploadTipImage(
     const uuid = crypto.randomUUID()
     const key = `public/tips/images/${uuid}.${ext}`
 
-    await uploadFile(key, file, {
-        contentType: file.type,
-        onProgress: ({transferredBytes, totalBytes}) => {
-            if (!totalBytes || !onProgress) return
-            onProgress(Math.round((transferredBytes / totalBytes) * 100))
+    await useStorage().upload({
+        path: key,
+        data: file,
+        options: {
+            contentType: file.type,
+            onProgress: ({transferredBytes, totalBytes}) => {
+                if (!totalBytes || !onProgress) return
+                onProgress(Math.round((transferredBytes / totalBytes) * 100))
+            },
         },
     })
 

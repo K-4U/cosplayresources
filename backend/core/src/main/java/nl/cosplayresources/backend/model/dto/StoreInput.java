@@ -14,12 +14,14 @@ public record StoreInput(
         String description,
         List<String> tagIds,
         String screenshotKey,
+        String screenshotFailedAt,
         String faviconUrl,
         String priceRange,
         String shippingTime,
         List<String> shipFrom,
         List<String> paymentMethods,
         List<String> customerServiceLanguages,
+        Boolean published,
         String deletedAt,
         String owner) implements ModelInput {
 }

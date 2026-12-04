@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 definePage({meta: {action: 'read', subject: 'News'}})
 import {subject} from '@casl/ability'
-import {computed, onMounted, ref} from 'vue'
+import {computed, onMounted, ref, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
@@ -11,21 +11,32 @@ import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
-import {useAuditLog} from '@/composables/useAuditLog'
+import {useBackNavigation} from '@/composables/useBackNavigation'
 import {useData} from '@/composables/useData'
+import {isPublished} from '@/drafts/published'
+import DraftBanner from '@/drafts/components/DraftBanner.vue'
+import {useDraftDeps} from '@/drafts/useDraftDeps'
+import {useAuth} from '@/modules/users/composables/useAuth'
+import {formatDate} from '@/utils/dateFormat'
+import {applyDraftPreview, DRAFT_PREVIEW_QUERY, loadDraftPreview} from '@/drafts/loadDraftPreview'
+import {NEWS_DRAFT_TYPE} from '@/modules/news/drafts/newsDraftType'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {captureHandledError} from '@/plugins/sentry'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
 import ContributorCard from '@/modules/users/components/ContributorCard.vue'
 import {useToastStore} from '@/stores/toast'
+import {usePageActions} from '@/composables/usePageActions'
+import {useActionConfirm} from '@/composables/useActionConfirm'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const client = useData()
-const audit = useAuditLog()
+const draftDeps = useDraftDeps()
+const {checkStatus} = useAuth()
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
+const {goBack, fromSearch, backLabelKey} = useBackNavigation('/news', 'news.backToNews')
 const newsId = (route.params as { id: string }).id
 
 const newsItem = ref<Schema['NewsItem']['type'] | null>(null)
@@ -40,22 +51,31 @@ const breadcrumbs = ref([
   {title: '...', disabled: true},
 ])
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(value))
-}
 
 async function fetchData() {
   loading.value = true
   try {
+    // Permissions must be known before anything below asks "may this person edit?" (the draft banner and preview do).
+    await checkStatus({background: true})
     const {data} = await client.models.NewsItem.get({id: newsId})
     newsItem.value = data
 
-    if (data?.title) {
-      breadcrumbs.value[2].title = data.title
+    // `?draft=1`: editors see the item as it will be once the draft is published (or a never-published draft at all).
+    if (DRAFT_PREVIEW_QUERY in route.query) {
+      const preview = await loadDraftPreview(client, NEWS_DRAFT_TYPE, newsId)
+      if (preview && can('update', subject('News', {owner: newsItem.value?.owner ?? preview.owner}) as any)) {
+        newsItem.value = applyDraftPreview(newsItem.value, newsId, preview)
+      }
+    }
+
+    // An item that is not published is only for those who may edit it; everyone else gets the not-found page.
+    if (newsItem.value && !isPublished(newsItem.value) && !can('update', newsSubject(newsItem.value))) {
+      newsItem.value = null
+      return
+    }
+
+    if (newsItem.value?.title) {
+      breadcrumbs.value[2].title = newsItem.value.title
     }
   } catch (error) {
     captureHandledError(error, { context: 'NewsView.load' })
@@ -69,14 +89,9 @@ async function deleteNewsItem() {
   if (!newsItem.value) return
 
   try {
-    await client.models.NewsItem.delete({id: newsId}, {authMode: 'userPool'})
-    await audit.log({
-      entityType: 'NewsItem',
-      entityId: newsId,
-      entityLabel: newsItem.value.title,
-      action: 'delete',
-      oldValue: JSON.stringify({title: newsItem.value.title}),
-    })
+    // Through the entity, so a leftover draft goes with the item.
+    const entity = await NEWS_DRAFT_TYPE.createEntity(draftDeps)
+    if (await entity.load(newsId) === 'ready') await entity.remove()
     toast.success(t('news.deleteSuccess'))
     router.push('/news')
   } catch (error: any) {
@@ -86,7 +101,23 @@ async function deleteNewsItem() {
   }
 }
 
+// What the buttons on this page do, as actions: Edit (the admin editor), Delete (after a confirm) and Back.
+const confirmAction = useActionConfirm()
+const canChange = (ability: 'update' | 'delete') => !!newsItem.value && can(ability, newsSubject(newsItem.value))
+usePageActions(() => [
+  {id: 'item.edit', labelKey: 'common.edit', icon: 'mdi:pencil', key: 'e', permitted: () => canChange('update'), run: () => router.push(`/admin/news/${newsId}`)},
+  {
+    id: 'item.delete',
+    labelKey: 'common.delete',
+    icon: 'mdi:delete',
+    permitted: () => canChange('delete'),
+    run: () => confirmAction.ask({message: t('news.deleteConfirm'), confirmLabel: t('common.delete'), onConfirm: deleteNewsItem}),
+  },
+  {id: 'item.back', labelKey: backLabelKey, icon: 'mdi:arrow-left', permitted: () => !!newsItem.value, run: () => (fromSearch.value ? goBack() : router.push('/news'))},
+])
+
 onMounted(fetchData)
+watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
 </script>
 
 <template>
@@ -98,12 +129,14 @@ onMounted(fetchData)
     </div>
 
     <template v-else-if="newsItem">
-      <div class="flex items-center gap-2 mb-4">
-        <v-btn
+      <!-- Editors only: this page shows the published version while a newer draft exists. -->
+      <DraftBanner :entity-id="newsItem.id" :owner="newsItem.owner" :published="newsItem.published !== false" :type="NEWS_DRAFT_TYPE"/>
 
-            prepend-icon="mdi:arrow-left"
-            to="/news"
-        >
+      <div class="flex items-center gap-2 mb-4">
+        <v-btn v-if="fromSearch" prepend-icon="mdi:arrow-left" @click="goBack">
+          {{ t('search.backToResults') }}
+        </v-btn>
+        <v-btn v-else prepend-icon="mdi:arrow-left" to="/news">
           {{ t('news.backToNews') }}
         </v-btn>
       </div>

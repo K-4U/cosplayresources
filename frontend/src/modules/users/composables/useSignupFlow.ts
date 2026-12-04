@@ -11,17 +11,20 @@ import {
     signIn,
     signUp,
 } from 'aws-amplify/auth';
-import {uploadFile} from '@/api/storage'
+import {useStorage} from '@/composables/useStorage'
 import {useI18n} from 'vue-i18n';
 import {useRouter} from 'vue-router';
 import {useData} from '@/composables/useData';
+import {useSettings} from '@/composables/useSettings';
+import {useModuleSettingsStore} from '@/stores/moduleSettings';
 import {
     DEFAULT_APP_LANGUAGE,
-    DEFAULT_NAV_LAYOUT,
     FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY,
-    useSettingsStore,
-} from '@/stores/settings';
-import type {AppLanguage, NavLayout} from '@/stores/settings';
+    USERS_MODULE_KEY,
+    USERS_SETTINGS,
+} from '@/modules/users/settings';
+import type {AppLanguage} from '@/modules/users/settings';
+import {authErrorMessage} from '@/modules/users/utils/authErrors';
 import {useToastStore} from '@/stores/toast';
 import {usePendingVerificationStore} from '@/stores/pendingVerification';
 import {
@@ -71,7 +74,8 @@ export function useSignupFlow() {
     const {t} = useI18n();
     const toast = useToastStore();
     const client = useData();
-    const settings = useSettingsStore();
+    const settings = useSettings(USERS_MODULE_KEY, USERS_SETTINGS);
+    const moduleSettings = useModuleSettingsStore();
     const router = useRouter();
     const pendingVerification = usePendingVerificationStore();
 
@@ -110,7 +114,6 @@ export function useSignupFlow() {
     const turnstileToken = ref('');
 
     const language = ref<AppLanguage>(getDefaultSignupLanguage());
-    const navLayout = ref<NavLayout>(DEFAULT_NAV_LAYOUT);
 
     const customAvatarFile = ref<File | null>(null);
     const defaultAvatarPreview = computed(() => {
@@ -228,7 +231,7 @@ export function useSignupFlow() {
                 step.value = 1;
                 rejectField('email', t('auth.signup.emailAlreadyExists'));
             } else if (err.name === 'InvalidPasswordException') {
-                rejectField('password', err.message || t('auth.signup.errorGeneric'));
+                rejectField('password', authErrorMessage(err, t, t('auth.signup.errorGeneric')));
             } else {
                 reportError(err.message || t('auth.signup.errorGeneric'));
             }
@@ -272,7 +275,7 @@ export function useSignupFlow() {
             step.value = 4;
         } catch (err: any) {
             captureHandledError(err, {context: 'useSignupFlow.confirmSignUp'});
-            rejectField('verificationCode', err.message || t('auth.signup.errorGeneric'));
+            rejectField('verificationCode', authErrorMessage(err, t, t('auth.signup.errorGeneric')));
         } finally {
             loading.value = false;
         }
@@ -333,12 +336,20 @@ export function useSignupFlow() {
             if (!skipCustomAvatar && customAvatarFile.value) {
                 const sanitized = customAvatarFile.value.name.replace(/\s+/g, '-');
                 profilePicPath = `profile-pics/${userId}/${Date.now()}-${sanitized}`;
-                await uploadFile(profilePicPath, customAvatarFile.value, {contentType: customAvatarFile.value.type || 'application/octet-stream'});
+                await useStorage().upload({
+                    path: profilePicPath,
+                    data: customAvatarFile.value,
+                    options: {contentType: customAvatarFile.value.type || 'application/octet-stream'},
+                });
             } else {
                 const svgUrl = getDefaultAvatarUrl(pronouns.value);
                 const svgContent = await (await fetch(svgUrl)).text();
                 profilePicPath = `profile-pics/${userId}/default-avatar.svg`;
-                await uploadFile(profilePicPath, svgContent, {contentType: 'image/svg+xml'});
+                await useStorage().upload({
+                    path: profilePicPath,
+                    data: svgContent,
+                    options: {contentType: 'image/svg+xml'},
+                });
             }
 
             const authClient = useData({authMode: 'userPool'});
@@ -350,26 +361,9 @@ export function useSignupFlow() {
                 profilePic: profilePicPath,
             });
 
-            const {data: existingSettings} = await authClient.models.UserSettings.get({userId}, {authMode: 'userPool'});
-            if (existingSettings) {
-                await authClient.models.UserSettings.update({
-                    userId,
-                    language: language.value,
-                    navLayout: navLayout.value,
-                    hasSeenPreferencesHint: false,
-                }, {authMode: 'userPool'});
-            } else {
-                await authClient.models.UserSettings.create({
-                    userId,
-                    language: language.value,
-                    navLayout: navLayout.value,
-                    hasSeenPreferencesHint: false,
-                }, {authMode: 'userPool'});
-            }
-
             settings.language = language.value;
-            settings.navLayout = navLayout.value;
             settings.hasSeenPreferencesHint = false;
+            await moduleSettings.flush(userId);
 
             sessionStorage.setItem(FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY, '1');
 
@@ -418,7 +412,6 @@ export function useSignupFlow() {
         nickname,
         pronouns,
         language,
-        navLayout,
         customAvatarFile,
         defaultAvatarPreview,
         resendCooldown,

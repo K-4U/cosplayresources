@@ -1,7 +1,7 @@
 import {signOut} from 'aws-amplify/auth'
 import {Amplify} from 'aws-amplify'
 import {clearCredentials} from '@aws-amplify/core'
-import {captureHandledError} from '@/plugins/sentry'
+import {captureHandledError, trackEvent} from '@/plugins/sentry'
 import {clearLinkVerification} from '@/modules/users/composables/linkPendingState'
 
 // All Amplify auth keys are prefixed with 'CognitoIdentityServiceProvider' (see
@@ -35,6 +35,7 @@ export function markHostedUiSession(): void {
     window.localStorage.setItem(HOSTED_UI_SESSION_KEY, '1')
   } catch {
     // Storage unavailable (private mode, blocked) -- nothing to remember.
+    trackEvent('storage_unavailable', {context: 'useSignOut.mark'})
   }
 }
 
@@ -48,6 +49,7 @@ export function redirectToHostedUiLogout(): boolean {
     marked = window.localStorage.getItem(HOSTED_UI_SESSION_KEY) !== null
     window.localStorage.removeItem(HOSTED_UI_SESSION_KEY)
   } catch {
+    trackEvent('storage_unavailable', {context: 'useSignOut.read'})
     return false
   }
   if (!marked) return false

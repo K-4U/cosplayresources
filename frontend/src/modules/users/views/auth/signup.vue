@@ -102,9 +102,10 @@ async function handleFinish(skipCustomAvatar = false) {
   }
 }
 
+// The last step: there is no "next" after the avatar, skipping finishes the signup with the default avatar.
 function skipAvatarStep() {
   customAvatarFile.value = null;
-  void nextStep();
+  void handleFinish(true);
 }
 
 onMounted(async () => {
@@ -244,11 +245,11 @@ onMounted(async () => {
             <v-divider/>
 
             <v-card-actions class="p-6 gap-3">
-              <v-btn v-if="step === 2 || step === 3" @click="step -= 1">
+              <v-btn prepend-icon="mdi:arrow-left" v-if="step === 2 || step === 3" @click="step -= 1">
                 {{ t('auth.signupWizard.back') }}
               </v-btn>
               <v-spacer/>
-              <v-btn
+              <v-btn prepend-icon="mdi:check"
                   v-if="step === 5"
                   :loading="loading"
                  
@@ -257,7 +258,7 @@ onMounted(async () => {
               >
                 {{ t('auth.signup.finishSetup') }}
               </v-btn>
-              <v-btn
+              <v-btn append-icon="mdi:arrow-right"
                   v-else
                   :disabled="!canProceedCurrent"
                   :loading="loading"
@@ -271,7 +272,7 @@ onMounted(async () => {
           </v-stepper>
 
           <div v-if="step === 5" class="text-center mt-4">
-            <v-btn
+            <v-btn append-icon="mdi:skip-next-outline"
                 :loading="loading"
                
                 size="small"

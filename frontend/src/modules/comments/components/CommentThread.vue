@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {subject} from '@casl/ability'
-import {computed, inject, ref, type Ref} from 'vue'
+import {computed, inject, ref, useTemplateRef, type Ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
@@ -9,7 +9,8 @@ import RelativeDate from '@/components/ui/RelativeDate.vue'
 import UserAvatar from '@/modules/users/components/UserAvatar.vue'
 import MarkdownRenderer from '../../../components/ui/MarkdownRenderer.vue'
 import CommentEditor from './CommentEditor.vue'
-import ConfirmDialog from '../../../components/ui/ConfirmDialog.vue'
+import CommentDeleteAction from './CommentDeleteAction.vue'
+import DeletedCommentModDetail from './DeletedCommentModDetail.vue'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useData} from '@/composables/useData'
 import {useAuditLog} from '@/composables/useAuditLog'
@@ -17,6 +18,7 @@ import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {wasEdited} from '@/utils/dateFormat'
+import {usePageActions} from '@/composables/usePageActions'
 
 const {t} = useI18n()
 
@@ -37,8 +39,10 @@ const props = defineProps<{
 }>()
 
 const {can} = useAbility<AppAbility>()
-const {user} = useAuth()
+const {user, isAdmin, isModerator} = useAuth()
 const client = useData()
+/** Moderators and admins see who wrote and deleted a [deleted] comment. */
+const isStaff = computed(() => isAdmin.value || isModerator.value)
 const audit = useAuditLog()
 const toast = useToastStore()
 
@@ -47,6 +51,8 @@ const submitReply = inject<(parentId: string, content: string) => Promise<void>>
 const activeReplyId = inject<ReturnType<typeof ref<string | null>>>('activeReplyId')!
 const activeReplyContent = inject<ReturnType<typeof ref<string>>>('activeReplyContent')!
 const submittingReply = inject<ReturnType<typeof ref<boolean>>>('submittingReply')!
+/** The comment a `#comment-<id>` link pointed at, shown with a ring for a moment. */
+const highlightedCommentId = inject<Ref<string | null>>('highlightedCommentId', ref(null))
 
 // What the author voted on this tip (tips only; empty elsewhere): +1 worked, -1 didn't work
 const voteByOwner = inject<Ref<Map<string, number>>>('voteByOwner', ref(new Map()))
@@ -65,7 +71,6 @@ const MAX_INDENT = 4
 // Edit state — local to this comment node
 const editing = ref(false)
 const savingEdit = ref(false)
-const deletingId = ref<string | null>(null)
 
 function canEditComment(comment: CommentWithMeta) {
   return !comment.deleted && can('update', commentSubject(comment))
@@ -134,51 +139,61 @@ async function saveEdit(content: string) {
   }
 }
 
-async function deleteComment() {
-  deletingId.value = props.comment.id
-  try {
-    if (props.comment.replies.length > 0) {
-      // Soft delete — keep in tree so replies still have context
-      await client.models.Comment.update(
-          {id: props.comment.id, content: '', deleted: true},
-          {authMode: 'userPool'}
-      )
-      await audit.log({
-        entityType: 'Comment',
-        entityId: props.comment.id,
-        action: 'soft_delete',
-        oldValue: (props.comment.content ?? '').slice(0, 500)
-      })
-      props.comment.content = ''
-      props.comment.deleted = true
-    } else {
-      await client.models.Comment.delete({id: props.comment.id}, {authMode: 'userPool'})
-      await audit.log({
-        entityType: 'Comment',
-        entityId: props.comment.id,
-        action: 'delete',
-        oldValue: (props.comment.content ?? '').slice(0, 500)
-      })
-      // Signal parent to remove from tree — use a custom event via provide/inject
-      onDeleted?.(props.comment.id)
-    }
-    toast.success(t('comments.deleteSuccess'))
-  } catch (err: any) {
-    captureHandledError(err, { context: 'CommentThread.deleteComment' })
-    toast.error(`${t('comments.deleteFailed')}: ${err.message || ''}`)
-  } finally {
-    deletingId.value = null
-  }
+// The server (softDeleteComment) already anonymised the row; mirror that here so the thread updates without a reload.
+// The comment stays in the tree either way, so replies keep their context.
+function handleDeleted() {
+  props.comment.content = ''
+  props.comment.deleted = true
+  props.comment.owner = null
+  props.comment.commentType = null
+  onDeleted?.(props.comment.id)
 }
 
-// Optional inject — parent can provide a callback to remove the node from the list
+// Optional inject: the section keeps its comment count in step.
 const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted', undefined)
+
+// The buttons under the comment, as actions for the dialog. There is one set per comment, so they are only listed once
+// something is typed ("reply maker"), and name the author. No keys: which comment a key would mean is not clear.
+const deleteAction = useTemplateRef<{ open: () => void }>('deleteAction')
+const actionAuthor = () => ({author: authorLabel.value})
+usePageActions(() => [
+  {
+    id: `comment.reply.${props.comment.id}`,
+    metricId: 'comment.reply',
+    labelKey: 'actions.replyTo',
+    labelParams: actionAuthor,
+    icon: 'mdi:reply',
+    searchOnly: true,
+    permitted: () => !props.comment.deleted && !!user.value,
+    run: () => openReply(props.comment),
+  },
+  {
+    id: `comment.edit.${props.comment.id}`,
+    metricId: 'comment.edit',
+    labelKey: 'actions.editCommentBy',
+    labelParams: actionAuthor,
+    icon: 'mdi:pencil-outline',
+    searchOnly: true,
+    permitted: () => canEditComment(props.comment),
+    run: startEdit,
+  },
+  {
+    id: `comment.delete.${props.comment.id}`,
+    metricId: 'comment.delete',
+    labelKey: 'actions.deleteCommentBy',
+    labelParams: actionAuthor,
+    icon: 'mdi:delete-outline',
+    searchOnly: true,
+    permitted: () => canDeleteComment(props.comment),
+    run: () => deleteAction.value?.open(),
+  },
+])
 </script>
 
 <template>
-  <div class="relative">
+  <div :id="`comment-${comment.id}`" class="relative scroll-mt-24">
     <!-- Comment body -->
-    <div class="comment-body relative paper mb-1" style="padding: 16px 20px">
+    <div :class="{'ring-2 ring-primary': highlightedCommentId === comment.id}" class="comment-body relative paper mb-1" style="padding: 16px 20px">
       <!-- Header: avatar | name (link) | date pushed right -->
       <div class="flex items-center mb-3" style="gap: 10px">
         <template v-if="comment.deleted">
@@ -223,6 +238,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
       <!-- Deleted placeholder -->
       <template v-if="comment.deleted">
         <p class="text-sm text-medium-emphasis italic">{{ t('comments.deletedPlaceholder') }}</p>
+        <DeletedCommentModDetail v-if="isStaff" :comment="comment"/>
       </template>
 
       <!-- Inline edit mode -->
@@ -281,20 +297,7 @@ const onDeleted = inject<((id: string) => void) | undefined>('onCommentDeleted',
             >
               {{ t('common.edit') }}
             </v-btn>
-            <ConfirmDialog v-if="canDeleteComment(comment)" :message="t('comments.deleteConfirm')" @confirm="deleteComment">
-              <template #activator="{props: dp}">
-                <v-btn variant="text"
-                    :loading="deletingId === comment.id"
-                    color="error"
-                    density="compact"
-                    prepend-icon="mdi:delete-outline"
-                    size="x-small"
-                    v-bind="dp"
-                >
-                  {{ t('common.delete') }}
-                </v-btn>
-              </template>
-            </ConfirmDialog>
+            <CommentDeleteAction v-if="canDeleteComment(comment)" ref="deleteAction" :comment="comment" @deleted="handleDeleted"/>
           </template>
         </div>
       </template>

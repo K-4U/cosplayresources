@@ -8,10 +8,14 @@ import nl.cosplayresources.backend.model.dto.AuditLog;
 import nl.cosplayresources.backend.model.dto.AuditLogInput;
 import nl.cosplayresources.backend.model.dto.Comment;
 import nl.cosplayresources.backend.model.dto.CommentInput;
+import nl.cosplayresources.backend.model.dto.Draft;
+import nl.cosplayresources.backend.model.dto.DraftInput;
 import nl.cosplayresources.backend.model.dto.FeaturedCosplay;
 import nl.cosplayresources.backend.model.dto.FeaturedCosplayInput;
 import nl.cosplayresources.backend.model.dto.MaterialMapping;
 import nl.cosplayresources.backend.model.dto.MaterialMappingInput;
+import nl.cosplayresources.backend.model.dto.ModuleSettings;
+import nl.cosplayresources.backend.model.dto.ModuleSettingsInput;
 import nl.cosplayresources.backend.model.dto.NewsItem;
 import nl.cosplayresources.backend.model.dto.NewsItemInput;
 import nl.cosplayresources.backend.model.dto.Profile;
@@ -32,8 +36,6 @@ import nl.cosplayresources.backend.model.dto.TipTag;
 import nl.cosplayresources.backend.model.dto.TipTagCategory;
 import nl.cosplayresources.backend.model.dto.TipTagCategoryInput;
 import nl.cosplayresources.backend.model.dto.TipTagInput;
-import nl.cosplayresources.backend.model.dto.UserSettings;
-import nl.cosplayresources.backend.model.dto.UserSettingsInput;
 import nl.cosplayresources.backend.model.dto.Vote;
 import nl.cosplayresources.backend.model.dto.VoteInput;
 
@@ -48,10 +50,16 @@ public final class Models {
     public static final ModelDef PROFILE = ModelDef.of("profiles", "userId", Profile.class, ProfileInput.class)
             .publicRead().ownerRule();
 
-    // Deliberate difference D1: Amplify also had publicApiKey read here. Add .publicRead() to restore that
-    // (and remove /api/user-settings from api-routes.json so API Gateway stops requiring a token).
-    public static final ModelDef USER_SETTINGS = ModelDef.of("user-settings", "userId", UserSettings.class, UserSettingsInput.class)
-            .ownerRule();
+    // Per-user preferences, one row per (user, module): composite key userId + moduleKey. Amplify: owner only, on
+    // purpose no Admin rule (an Admin-group list would return everybody's rows), no public read.
+    public static final ModelDef MODULE_SETTINGS = ModelDef.of("module-settings", "userId", ModuleSettings.class, ModuleSettingsInput.class)
+            .sortKey("moduleKey").ownerRule().withoutAdmin();
+
+    // Generic working copy of any draftable entity: composite key entityType + entityId (the id of the live row
+    // that publishing creates). Amplify: owner (the author of the entity), Moderator all, Admin all, NO public read:
+    // unpublished content must stay unreachable without a token.
+    public static final ModelDef DRAFT = ModelDef.of("drafts", "entityType", Draft.class, DraftInput.class)
+            .sortKey("entityId").ownerRule().moderatorWrite();
 
     public static final ModelDef STORE_TAG = ModelDef.of("store-tags", "id", StoreTag.class, StoreTagInput.class)
             .publicRead().authenticatedCreate();
@@ -74,8 +82,11 @@ public final class Models {
     public static final ModelDef NEWS_ITEM = ModelDef.of("news-items", "id", NewsItem.class, NewsItemInput.class)
             .publicRead().moderatorWrite();
 
+    // Amplify: raw delete disabled and `deleted` / `owner` read-only for every client: the only way to remove a comment
+    // is the soft-delete operation (POST /api/ops/soft-delete-comment), which anonymises it and audits it in one
+    // transaction. The owner of a new comment is always the caller.
     public static final ModelDef COMMENT = ModelDef.of("comments", "id", Comment.class, CommentInput.class)
-            .publicRead().ownerRule().moderatorWrite();
+            .publicRead().ownerRule().moderatorWrite().withoutDelete().readOnlyFields("deleted", "owner");
 
     public static final ModelDef VOTE = ModelDef.of("votes", "id", Vote.class, VoteInput.class)
             .publicRead().ownerRule();
@@ -90,7 +101,7 @@ public final class Models {
             .publicRead();
 
     public static final ModelDef AUDIT_LOG = ModelDef.of("audit-logs", "id", AuditLog.class, AuditLogInput.class)
-            .index("entityType").index("actorId").index("entityId")
+            .index("entityType").index("actorId").index("entityId").index("targetUserId")
             .moderatorRead();
 
     // Amplify: publicApiKey read, Moderator read/create/update/delete, Admin all, raw delete disabled. Removal goes
@@ -99,8 +110,8 @@ public final class Models {
             .publicRead().moderatorWrite().withoutDelete()
             .defaultValue("active", false).validator(FeaturedCosplayRules::validate);
 
-    public static final List<ModelDef> ALL = List.of(PROFILE, USER_SETTINGS, STORE_TAG, STORE_TAG_CATEGORY,
-            TIP_TAG_CATEGORY, TIP_TAG, STORE, TIP, NEWS_ITEM, COMMENT, VOTE, TIP_FAVOURITE, STORE_FAVOURITE,
+    public static final List<ModelDef> ALL = List.of(PROFILE, MODULE_SETTINGS, STORE_TAG, STORE_TAG_CATEGORY,
+            TIP_TAG_CATEGORY, TIP_TAG, STORE, TIP, NEWS_ITEM, DRAFT, COMMENT, VOTE, TIP_FAVOURITE, STORE_FAVOURITE,
             MATERIAL_MAPPING, AUDIT_LOG, FEATURED_COSPLAY);
 
     private static final Map<String, ModelDef> BY_PATH = new LinkedHashMap<>();

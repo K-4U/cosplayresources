@@ -1,232 +1,76 @@
 <script lang="ts" setup>
 definePage({meta: {requiresAuth: true}})
-import {computed} from 'vue'
+import {computed, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
-import LanguageSelect from '@/components/ui/LanguageSelect.vue'
+import {useRouter} from 'vue-router'
+import {useAbility} from '@casl/vue'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
-import SectionCard from '@/components/layout/SectionCard.vue'
-import SelectableOptionCard from '@/components/ui/SelectableOptionCard.vue'
-import ViewModeToggle from '@/components/ui/ViewModeToggle.vue'
-import LinkedAccountsSection from '@/modules/users/components/preferences/LinkedAccountsSection.vue'
-import {type AppLanguage, useSettingsStore} from '@/stores/settings'
+import ModuleSettingsCard from '@/components/settings/ModuleSettingsCard.vue'
+import {MODULES} from '@/modules'
+import {settingsCardsFor, splitIntoColumns} from '@/modules/settingsEntries'
+import type {AppModule} from '@/modules/types'
+import {useModuleSettingsStore} from '@/stores/moduleSettings'
 import {useToastStore} from '@/stores/toast'
+import {usePageActions} from '@/composables/usePageActions'
 
 const {t} = useI18n()
-const settings = useSettingsStore()
+const {can} = useAbility()
 const toast = useToastStore()
+const router = useRouter()
+const moduleSettings = useModuleSettingsStore()
 
 const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},
   {title: t('preferences.breadcrumb'), disabled: true},
 ])
 
-const defaultPageOptions = computed(() => [
-  {value: 'home', title: t('common.home'), icon: 'mdi:home'},
-  {value: 'stores', title: t('common.stores'), icon: 'mdi:store-outline'},
-  {value: 'tips', title: t('common.tips'), icon: 'mdi:lightbulb'},
+// One card per module that contributes settings the user may see. Adding a module needs no change here.
+const cards = computed(() => settingsCardsFor(MODULES as readonly AppModule[], can))
+// Two columns, balanced by height. Below md they stack: first column, then second.
+const columns = computed(() => splitIntoColumns(cards.value).filter(column => column.length > 0))
+
+// Settings save by themselves, so there is no Save here; the password has its own page.
+usePageActions(() => [
+  {id: 'preferences.password', labelKey: 'preferences.password.breadcrumb', icon: 'mdi:lock-outline', keywordsKey: 'actions.keywords.password', run: () => router.push('/preferences/password')},
 ])
 
-const themeModeOptions = computed(() => [
-  {value: 'auto', title: t('preferences.themeAuto'), icon: 'mdi:theme-light-dark', subtitle: t('preferences.themeAutoHint')},
-  {value: 'light', title: t('preferences.themeLight'), icon: 'mdi:white-balance-sunny', subtitle: ''},
-  {value: 'dark', title: t('preferences.themeDark'), icon: 'mdi:moon-waning-crescent', subtitle: ''},
-])
-
-const navLayoutOptions = computed(() => [
-  {value: 'rail', title: t('preferences.navLayoutRail'), icon: 'mdi:dock-left', subtitle: t('preferences.navLayoutRailHint')},
-  {value: 'topnav', title: t('preferences.navLayoutTopnav'), icon: 'mdi:dock-top', subtitle: t('preferences.navLayoutTopnavHint')},
-])
-
-const viewPrefOptions = computed(() => [
-  {
-    key: 'tipsViewMode' as const,
-    sortKey: 'tipsSortBy' as const,
-    label: t('common.tips'),
-    icon: 'mdi:lightbulb',
-    sortOptions: [
-      {title: t('tips.sortDefault'), value: 'default'},
-      {title: t('tips.sortTitleAsc'), value: 'title-asc'},
-      {title: t('tips.sortTitleDesc'), value: 'title-desc'},
-      {title: t('tips.sortVotesDesc'), value: 'votes-desc'},
-      {title: t('tips.sortVotesAsc'), value: 'votes-asc'},
-    ],
-  },
-  {
-    key: 'storesViewMode' as const,
-    sortKey: 'storesSortBy' as const,
-    label: t('common.stores'),
-    icon: 'mdi:store-outline',
-    sortOptions: [
-      {title: t('stores.sortDefault'), value: 'default'},
-      {title: t('stores.sortNameAsc'), value: 'name-asc'},
-      {title: t('stores.sortNameDesc'), value: 'name-desc'},
-      {title: t('stores.sortVotesDesc'), value: 'votes-desc'},
-      {title: t('stores.sortVotesAsc'), value: 'votes-asc'},
-    ],
-  },
-])
-
-function setTheme(value: string) {
-  settings.themeMode = value as any
-  settings.sessionThemeOverride = null
-  toast.success(t('preferences.saved'))
-}
-
-function setLanguage(value: AppLanguage) {
-  settings.language = value
-  toast.success(t('preferences.saved'))
-}
-
-function setNavLayout(value: string) {
-  settings.navLayout = value as any
-  toast.success(t('preferences.saved'))
-}
+// Settings auto-save; a single toast per burst of changes.
+let toastTimeout: number | undefined
+watch(() => moduleSettings.changeCount, () => {
+  window.clearTimeout(toastTimeout)
+  toastTimeout = window.setTimeout(() => toast.success(t('preferences.saved')), 300)
+})
 </script>
 
 <template>
-  <v-container fluid>
+  <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
-    <v-row justify="center">
-      <v-col cols="12" style="max-width: 1400px">
-        <h1 class="text-[28px] leading-9 font-heading font-black mb-6">{{ t('preferences.title') }}</h1>
 
-        <v-row>
-          <!-- Left column -->
-          <v-col cols="12" md="6">
-            <div class="mb-6">
-              <SectionCard :title="t('preferences.language')" icon="mdi:translate">
-                <div class="text-sm text-medium-emphasis mb-4">{{ t('preferences.languageHint') }}</div>
-                <LanguageSelect
-                    :hint="t('language.selectHint')"
-                    :model-value="settings.language"
-                    @update:model-value="setLanguage"
-                />
-              </SectionCard>
-            </div>
+    <div>
+      <header class="mb-8">
+        <h1 class="m-0 text-3xl leading-tight font-bold md:text-4xl">{{ t('preferences.title') }}</h1>
+        <p class="m-0 mt-2 text-base text-medium-emphasis">{{ t('preferences.subtitle') }}</p>
+      </header>
 
-            <!-- Appearance -->
-            <div class="mb-6">
-              <SectionCard :title="t('preferences.appearance')" icon="mdi:palette">
-                <div class="text-sm text-medium-emphasis mb-4">{{ t('preferences.themeLabel') }}</div>
-                <v-row :aria-label="t('preferences.themeLabel')" role="radiogroup">
-                  <v-col v-for="opt in themeModeOptions" :key="opt.value" cols="12" sm="4">
-                    <SelectableOptionCard
-                        :icon="opt.icon"
-                        :selected="settings.themeMode === opt.value"
-                        :subtitle="opt.subtitle || undefined"
-                        :title="opt.title"
-                        @select="setTheme(opt.value)"
-                    />
-                  </v-col>
-                </v-row>
-              </SectionCard>
-            </div>
-
-            <!-- View Preferences -->
-            <SectionCard :title="t('preferences.viewPreferences')" icon="mdi:view-dashboard">
-              <div class="flex flex-col gap-3">
-                <div
-                    v-for="opt in viewPrefOptions"
-                    :key="opt.key"
-                    class="p-4 rounded-xl"
-                    style="border: 1px solid rgba(128,128,128,0.2);"
-                >
-                  <div class="flex items-center gap-3 mb-3">
-                    <v-icon :icon="opt.icon" color="primary" size="22"/>
-                    <div>
-                      <div class="font-medium text-sm">{{ opt.label }}</div>
-                      <div class="text-xs text-medium-emphasis">{{ t('preferences.viewModeHint') }}</div>
-                    </div>
-                  </div>
-                  <div class="flex items-center flex-wrap gap-3">
-                    <v-select
-                        :aria-label="t('preferences.sortOrderLabel')"
-                        :items="opt.sortOptions"
-                        :model-value="settings[opt.sortKey]"
-                        density="compact"
-                        hide-details
-                        style="max-width: 200px"
-                        variant="outlined"
-                        @update:model-value="settings[opt.sortKey] = $event as any; toast.success(t('preferences.saved'))"
-                    />
-                    <v-spacer/>
-                    <ViewModeToggle
-                        :model-value="settings[opt.key]"
-                        @update:model-value="settings[opt.key] = $event as any; toast.success(t('preferences.saved'))"
-                    />
-                  </div>
-                </div>
-              </div>
-            </SectionCard>
-          </v-col>
-
-          <!-- Right column -->
-          <v-col cols="12" md="6">
-            <!-- Default Page -->
-            <div class="mb-6">
-              <SectionCard :title="t('preferences.defaultPage')" icon="mdi:home-circle">
-                <div class="text-sm text-medium-emphasis mb-4">{{ t('preferences.defaultPageHint') }}</div>
-                <v-row :aria-label="t('preferences.defaultPage')" role="radiogroup">
-                  <v-col v-for="opt in defaultPageOptions" :key="opt.value" cols="12" sm="4">
-                    <SelectableOptionCard
-                        :icon="opt.icon"
-                        :selected="settings.defaultPage === opt.value"
-                        :title="opt.title"
-                        @select="settings.defaultPage = opt.value as any; toast.success(t('preferences.saved'))"
-                    />
-                  </v-col>
-                </v-row>
-              </SectionCard>
-            </div>
-
-            <!-- Navigation Layout -->
-            <div class="mb-6">
-              <SectionCard :title="t('preferences.navLayout')" icon="mdi:view-dashboard-variant-outline">
-                <div class="text-sm text-medium-emphasis mb-4">{{ t('preferences.navLayoutHint') }}</div>
-                <v-row :aria-label="t('preferences.navLayout')" role="radiogroup">
-                  <v-col v-for="opt in navLayoutOptions" :key="opt.value" cols="12" sm="6">
-                    <SelectableOptionCard
-                        :icon="opt.icon"
-                        :selected="settings.navLayout === opt.value"
-                        :subtitle="opt.subtitle"
-                        :title="opt.title"
-                        @select="setNavLayout(opt.value)"
-                    />
-                  </v-col>
-                </v-row>
-              </SectionCard>
-            </div>
-
-            <div class="mb-6">
-              <LinkedAccountsSection/>
-            </div>
-
-            <!-- Tips & Tricks -->
-            <SectionCard :title="t('preferences.tipCreation')" icon="mdi:lightbulb-on-outline">
-              <div
-                  class="flex items-center justify-between p-4 rounded-xl"
-                  style="border: 1px solid rgba(128,128,128,0.2);"
-              >
-                <div class="flex items-center gap-3">
-                  <v-icon color="primary" icon="mdi:wizard-hat" size="22"/>
-                  <div>
-                    <div class="font-medium text-sm">{{ t('preferences.tipWizardLabel') }}</div>
-                    <div class="text-xs text-medium-emphasis">{{ t('preferences.tipWizardHint') }}</div>
-                  </div>
-                </div>
-                <v-switch
-                    :aria-label="t('preferences.tipWizardLabel')"
-                    :model-value="!settings.tipWizardDisabled"
-                    color="primary"
-                    density="compact"
-                    hide-details
-                    @update:model-value="settings.tipWizardDisabled = !$event; toast.success(t('preferences.saved'))"
-                />
-              </div>
-            </SectionCard>
-          </v-col>
-        </v-row>
-      </v-col>
-    </v-row>
+      <div class="grid grid-cols-1 items-start gap-8 md:grid-cols-2">
+        <!-- Each column hangs its cards on the one below. Stacked, the first column also hangs on the top of the second. -->
+        <div
+            v-for="(column, columnIndex) in columns"
+            :key="columnIndex"
+            :class="{'max-md:wired-stack-tail': columnIndex < columns.length - 1}"
+            class="wired-stack flex min-w-0 flex-col gap-8"
+        >
+          <!-- Taped: the top card of each column. Stacked, only the very first one. -->
+          <ModuleSettingsCard
+              v-for="(card, cardIndex) in column"
+              :key="card.module.key"
+              :entries="card.entries"
+              :module="card.module"
+              :tape-from="columnIndex > 0 ? 'md' : undefined"
+              :tape-seed="cardIndex === 0 ? `preferences-${columnIndex}` : undefined"
+          />
+        </div>
+      </div>
+    </div>
   </v-container>
 </template>

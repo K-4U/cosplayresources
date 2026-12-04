@@ -2,7 +2,6 @@
 import {computed} from 'vue'
 import type {Schema} from '@/api/schema'
 import {useI18n} from 'vue-i18n'
-import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
 import UserAvatar from '@/modules/users/components/UserAvatar.vue'
 import {useContributorStats} from '@/modules/users/composables/useContributorStats'
 
@@ -31,8 +30,6 @@ const displayName = computed(() => props.profile.nickname || username.value)
         </p>
       </div>
     </div>
-
-    <MarkdownRenderer v-if="profile.bio" :content="profile.bio" class="line-clamp-4 text-xs leading-relaxed text-medium-emphasis" compact/>
 
     <div v-if="username" class="border-t border-line pt-2.5 text-xs">
       <router-link :to="`/profile/@${username}`" class="flex items-center gap-1 font-medium text-primary no-underline hover:underline">

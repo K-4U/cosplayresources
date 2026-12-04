@@ -29,7 +29,9 @@ if (!existsSync(join(root, 'node_modules', 'sharp'))) {
     process.exit(1);
 }
 
-const entries = findTests(sourceDir);
+// Optional filter: `npm run test:lambda -- soft-delete` runs only test files whose path contains the text.
+const filter = process.argv[2];
+const entries = findTests(sourceDir).filter(file => !filter || file.includes(filter));
 if (entries.length === 0) {
     console.error('[test:lambda] No *.test.ts files found under backend/featured-resize/src.');
     process.exit(1);

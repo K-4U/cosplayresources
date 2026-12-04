@@ -27,7 +27,7 @@ public final class FeaturedCleanup {
     /** Admin and Moderator only (the Amplify mutation allowed exactly those groups). */
     public boolean remove(Caller caller, String id) {
         if (!caller.authenticated()) throw ApiException.unauthorized();
-        if (!caller.isAdmin() && !caller.isModerator()) throw ApiException.forbidden();
+        if (!caller.isAdmin() && !caller.isModerator()) throw ApiException.forbidden("not_moderator", id);
         // The id becomes part of S3 prefixes that are deleted recursively: never accept anything but a plain token.
         if (!FeaturedKeys.isSafeToken(id)) throw ApiException.badRequest("Invalid id");
 

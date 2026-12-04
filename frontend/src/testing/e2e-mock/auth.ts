@@ -221,7 +221,7 @@ export async function signUp(input: {
     email,
     password: input.password,
     confirmed: false,
-    groups: [],
+    groups: ['User'], // Cognito's post-authentication trigger adds everyone to User
     passwordSetAt: input.options?.userAttributes?.['custom:passwordSetAt'] ?? '',
   }
 

@@ -7,8 +7,6 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import nl.cosplayresources.backend.account.LinkTokens;
 import nl.cosplayresources.backend.email.EmailBuilder;
 import nl.cosplayresources.backend.telemetry.Telemetry;
@@ -23,7 +21,6 @@ import software.amazon.awssdk.services.cognitoidentityprovider.model.AttributeTy
  * know about.
  */
 public final class CognitoTriggers {
-    private static final Logger LOG = Logger.getLogger(CognitoTriggers.class.getName());
     static final String DEFAULT_GROUP = "User";
 
     private final CognitoIdentityProviderClient cognito;
@@ -66,8 +63,7 @@ public final class CognitoTriggers {
             cognito.adminUpdateUserAttributes(b -> b.userPoolId(pool).username(username).userAttributes(
                     AttributeType.builder().name("custom:lastSeen").value(Instant.now(clock).toString()).build()));
         } catch (RuntimeException e) {
-            Telemetry.capture(e, "post-authentication.updateLastSeen");
-            LOG.log(Level.SEVERE, "Error updating lastSeen", e);
+            Telemetry.reportError(e, Map.of("handler", "post-authentication", "stage", "updateLastSeen"));
         }
         ensureDefaultGroup(event, "post-authentication");
         return event;
@@ -78,8 +74,7 @@ public final class CognitoTriggers {
             cognito.adminAddUserToGroup(b -> b.userPoolId((String) event.get("userPoolId"))
                     .username((String) event.get("userName")).groupName(DEFAULT_GROUP));
         } catch (RuntimeException e) {
-            Telemetry.capture(e, handler + ".ensureUserGroup");
-            LOG.log(Level.SEVERE, "Error adding user to User group", e);
+            Telemetry.reportError(e, Map.of("handler", handler, "stage", "ensureUserGroup"));
         }
     }
 
@@ -129,15 +124,13 @@ public final class CognitoTriggers {
         try {
             if (!tokens.matches(username, candidate)) return event;
         } catch (RuntimeException e) {
-            Telemetry.capture(e, "verify-auth-challenge-response.AdminGetUser");
-            LOG.log(Level.SEVERE, "AdminGetUser failed", e);
+            Telemetry.reportError(e, Map.of("handler", "verify-auth-challenge-response", "stage", "AdminGetUser"));
             return event;
         }
         try {
             tokens.clear(username);
         } catch (RuntimeException e) {
-            Telemetry.capture(e, "verify-auth-challenge-response.AdminUpdateUserAttributes");
-            LOG.log(Level.SEVERE, "failed to clear one-time token", e);
+            Telemetry.reportError(e, Map.of("handler", "verify-auth-challenge-response", "stage", "AdminUpdateUserAttributes"));
             return event;
         }
         response.put("answerCorrect", true);

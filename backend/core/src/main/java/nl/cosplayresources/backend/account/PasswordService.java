@@ -3,8 +3,7 @@ package nl.cosplayresources.backend.account;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.util.Map;
 import nl.cosplayresources.backend.email.EmailBuilder;
 import nl.cosplayresources.backend.telemetry.Telemetry;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
@@ -17,7 +16,6 @@ import software.amazon.awssdk.services.sesv2.model.Message;
 
 /** Ported from {@code set-initial-password} and {@code notify-password-changed}. */
 public final class PasswordService {
-    private static final Logger LOG = Logger.getLogger(PasswordService.class.getName());
     static final String FROM_ADDRESS = "CosplayResources <no-reply@cosplayresources.nl>";
     static final String SUPPORT_EMAIL = "support@cosplayresources.nl";
 
@@ -56,8 +54,7 @@ public final class PasswordService {
                             .value(Instant.now(clock).toString()).build()));
             return new SetInitialPasswordResult(true, null);
         } catch (RuntimeException e) {
-            Telemetry.capture(e, "set-initial-password");
-            LOG.log(Level.SEVERE, "set-initial-password failed", e);
+            Telemetry.reportError(e, Map.of("handler", "set-initial-password"));
             // Same value the Node handler returned: the AWS error name, e.g. InvalidPasswordException.
             String reason = e instanceof AwsServiceException ase && ase.awsErrorDetails() != null
                     ? ase.awsErrorDetails().errorCode() : "error";
@@ -67,17 +64,24 @@ public final class PasswordService {
 
     /** Sends the "your password was changed/set" security notice. Never throws. */
     public boolean notifyPasswordChanged(String username, String context) {
-        if (username == null) return false;
+        if (username == null) {
+            Telemetry.reportError(new IllegalStateException("No username in identity, skipping notification"),
+                    Map.of("handler", "notify-password-changed"));
+            return false;
+        }
         String email;
         try {
             email = CognitoAttributes.value(
                     cognito.adminGetUser(b -> b.userPoolId(userPoolId).username(username)).userAttributes(), "email");
         } catch (RuntimeException e) {
-            Telemetry.capture(e, "notify-password-changed.resolveUserEmail");
-            LOG.log(Level.SEVERE, "Failed to resolve user email", e);
+            Telemetry.reportError(e, Map.of("handler", "notify-password-changed", "stage", "resolveUserEmail"));
             return false;
         }
-        if (email == null || email.isEmpty()) return false;
+        if (email == null || email.isEmpty()) {
+            Telemetry.reportError(new IllegalStateException("No email found for user"),
+                    Map.of("handler", "notify-password-changed", "username", username));
+            return false;
+        }
 
         String label = "set".equals(context) ? "set" : "changed";
         String subject = "Your CosplayResources password was changed";
@@ -101,8 +105,7 @@ public final class PasswordService {
                             .build())));
             return true;
         } catch (RuntimeException e) {
-            Telemetry.capture(e, "notify-password-changed.sendEmail");
-            LOG.log(Level.SEVERE, "Failed to send password-changed email", e);
+            Telemetry.reportError(e, Map.of("handler", "notify-password-changed", "stage", "sendEmail"));
             return false;
         }
     }

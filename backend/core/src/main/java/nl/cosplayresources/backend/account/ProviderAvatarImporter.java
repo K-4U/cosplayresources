@@ -88,8 +88,7 @@ public final class ProviderAvatarImporter {
             picture = CognitoAttributes.value(
                     cognito.adminGetUser(b -> b.userPoolId(userPoolId).username(username)).userAttributes(), "picture");
         } catch (RuntimeException e) {
-            Telemetry.capture(e, "import-provider-avatar.AdminGetUser");
-            LOG.log(Level.SEVERE, "Avatar import for " + username + ": AdminGetUser failed", e);
+            Telemetry.reportError(e, Map.of("handler", "import-provider-avatar", "stage", "AdminGetUser"));
             return AvatarImport.failed("error");
         }
 
@@ -120,8 +119,7 @@ public final class ProviderAvatarImporter {
         try {
             uploader.upload(key, fetched.body(), contentType);
         } catch (RuntimeException e) {
-            Telemetry.capture(e, "import-provider-avatar.upload");
-            LOG.log(Level.SEVERE, "Avatar import for " + username + ": upload failed", e);
+            Telemetry.reportError(e, Map.of("handler", "import-provider-avatar", "stage", "upload"));
             return AvatarImport.failed("error");
         }
         LOG.info("Avatar import for " + username + ": stored " + key + " (" + fetched.body().length + " bytes)");

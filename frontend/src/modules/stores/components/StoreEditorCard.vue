@@ -6,6 +6,9 @@ import TagPicker from '@/components/ui/TagPicker.vue'
 import {useCreateTag} from '@/composables/useCreateTag'
 import {useTagUsage} from '@/composables/useTagUsage'
 import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
+import DraftPublicationPanel from '@/drafts/components/DraftPublicationPanel.vue'
+import DraftStatusLine from '@/drafts/components/DraftStatusLine.vue'
+import type {DraftSession} from '@/drafts/useDraftSession'
 import StoreOverviewCard from '@/modules/stores/components/StoreOverviewCard.vue'
 import StoreOptionChipGroup from '@/modules/stores/components/StoreOptionChipGroup.vue'
 import {useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
@@ -13,13 +16,19 @@ import type {StoreFormValues} from '@/modules/stores/composables/useStoreForm'
 
 defineProps<{
   cardTitle: string
+  /** The store's working copy: drives the status line and the publication card. */
+  session: DraftSession
   /** Validation messages by field; only `name`, `tagIds` and `paymentMethods` can fail. */
   errors: Partial<Record<keyof StoreFormValues, string | undefined>>
   /** True while saving: locks the description editor. */
   disabled?: boolean
 }>()
 
-const emit = defineEmits<{ submit: [] }>()
+const emit = defineEmits<{
+  submit: []
+  unpublish: []
+  discard: []
+}>()
 
 const {t} = useI18n()
 const {
@@ -47,8 +56,9 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
 <template>
   <!-- Fills the page container, as wide as the breadcrumbs. From lg: the form on the left, a sticky summary and save card on the right. -->
   <div>
-    <header class="mb-6">
+    <header class="mb-6 flex flex-wrap items-start justify-between gap-3">
       <h1 class="m-0 text-3xl leading-tight font-bold break-words md:text-4xl">{{ cardTitle }}</h1>
+      <DraftStatusLine :session="session"/>
     </header>
 
     <v-form>
@@ -137,9 +147,10 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
               :values="{name, tagIds, priceRange, shippingTime, shipFrom, paymentMethods, customerServiceLanguages}"
           />
 
-          <EditorSection :title="t('stores.editorSave')" class="max-lg:hidden" icon="mdi:content-save-outline">
-            <div class="flex items-center gap-2 [&_.v-btn:not(.v-btn--icon)]:flex-1" role="group" :aria-label="t('stores.editorSave')">
-              <slot name="cancel"/>
+          <EditorSection :title="t('drafts.publication')" icon="mdi:publish">
+            <DraftPublicationPanel :session="session" allow-delete-draft @discard="emit('discard')" @unpublish="emit('unpublish')"/>
+
+            <div class="mt-4 flex flex-col gap-2 max-lg:hidden [&_.v-btn]:w-full" role="group" :aria-label="t('stores.editorSave')">
               <slot name="actions"/>
             </div>
           </EditorSection>
@@ -149,7 +160,6 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
 
     <!-- Phones and tablets: sticks to the bottom of the screen so Save stays reachable. From lg the save card in the sidebar takes over. -->
     <div :aria-label="t('stores.editorSave')" class="editor-action-bar" role="group">
-      <slot name="cancel"/>
       <v-spacer/>
       <slot name="actions"/>
     </div>

@@ -30,9 +30,14 @@ npm install                   # Root tooling: CDK CLI, migration script, Chromiu
 cd frontend && npm install    # Frontend dependencies
 cd frontend && npm run dev    # Start Vite dev server (Don't ever run this)
 cd frontend && npm run build  # Type-check + build (vue-tsc -b && vite build)
+cd frontend && npm run test:unit    # Vitest: permission policy (CASL), module settings, drafts, REST gateway (no browser, no AWS)
+cd frontend && npm run test:e2e:mock # Playwright on a static mock-mode build (no dev server); E2E_PORT=<n> for a private port
+just e2e                      # e2e while developing: only specs touching your changes (or name them: `just e2e mock-navigation`)
+just e2e-all                  # full e2e suite: ONCE at the end of a change, in the background
 ./mvnw verify                 # Build + test backend and infra (root Maven aggregator)
 just api-types                # Regenerate frontend/src/api/openapi.d.ts from the Quarkus OpenAPI document
 just synth                    # cdk synth; also builds the backend zips and the frontend (local only)
+just test-search               # Search Lambda (Python + tantivy) pytest; CI runs it only when backend/search/ changes
 just lambda-test              # Unit tests of the Node featured-resize function (needs root npm install)
 just check                    # Maven verify + Lambda tests + frontend type-check
 cdk deploy                    # Build + deploy infra, backend and frontend together (Don't ever run this)
@@ -40,6 +45,9 @@ cdk deploy                    # Build + deploy infra, backend and frontend toget
 
 ## Rules
 
+- **Production does not exist yet** — the site is not live and ALL data (sandbox, dev) is volatile. No backfills, data
+  migrations, legacy/"existing rows" handling or compatibility clauses, and no todo for them. The user says when they go
+  live and when to start thinking about prod data; until then nothing needs preserving.
 - **NEVER commit** — user commits manually. No `git add`, no `git commit`, no `git push`. Ever. Only exception: the
   `rest-sync` agent commits (never pushes) on the Quarkus/CDK rewrite branch, inside its worktree.
 - **Keep the rewrite branch in sync** — `main` still runs on Amplify; a Quarkus + Java CDK rewrite lives on a separate
@@ -48,8 +56,14 @@ cdk deploy                    # Build + deploy infra, backend and frontend toget
   committed on main, run the `rest-sync` agent; `just rest-sync-status` shows what is pending. A Stop hook reminds
   Claude when a turn touched such files.
 - **Always use `git mv`** when moving or renaming files — never delete + recreate
+- **E2E speed** — run `just e2e` (targeted) while developing, `just e2e-all` once at the end in the background; never
+  the full suite after every edit (see `frontend/tests/e2e/README.md`)
 - **Never use Vue Options API** — all components use `<script setup lang="ts">`
-- **Never call the API with raw `fetch`** — use `useData()` (data) or `frontend/src/api/storage.ts` (uploads)
+- **Never call the API with raw `fetch`** — use `useData()` (data) or `useStorage()` (uploads). Never import
+  `frontend/src/api/client.ts` / `storage.ts` elsewhere (unit test enforces it): ONE error handler for all data in
+  and out (toast: admins on prod, everybody on dev; Sentry: prod only)
+- **Backend `catch` blocks** call `Telemetry.reportError()` (CloudWatch always, Sentry on prod) — never a bare
+  `printStackTrace` / `console.error`. A refused request is logged with `Telemetry.logDenied`, not reported
 - **Never use `ability.update([])`** — always use `ability.update(defineAbilityFor([], '').rules)` for unauthenticated
   state
 - **Never deploy or change AWS** — no `cdk deploy`, no `cdk import`, no `scripts/migrate-data.mjs --execute`; the
@@ -61,6 +75,9 @@ cdk deploy                    # Build + deploy infra, backend and frontend toget
   `backend/api-routes.json`. Then `just backend && just api-types` — never hand-edit `openapi.d.ts`
 - **Infra is L3 constructs** — the stack only composes `infra/.../constructs/*`; Lambdas are `JavaFunction`
   (extends `Function`); wire domains through construct methods (`grant*`, getters), never by reaching inside
+- **Never hand-regenerate `package-lock.json`** (no `rm` + `npm install`) — after changing dependencies run
+  `just fix-lockfile` (`just fix-lockfile frontend` for the app); `just check-lockfile` = what CI's `npm ci` checks. The
+  `.githooks/pre-commit` hook enforces it
 - **Prefer `just` recipes** for repo checks/tasks when available — use `just check` before calling work done
 - **Vuetify 4 layout**: use `v-container` / `v-row` / `v-col` with breakpoint props — no Vuetify 2/3 props
 - **Always extract UI into components** — any block >~20 lines or used more than once must be a component
@@ -88,6 +105,7 @@ Custom subagents live in [.claude/agents/](.claude/agents/), converted from `.gi
 - **cleanup-specialist** — removes dead code/duplication, improves maintainability
 - **design-planner** — grills you to produce an accessible UI plan (no code output)
 - **ux-specialist** — audits live app flows via the browser tool for navigation/a11y friction (no code output)
+- **e2e-test-writer** — writes Playwright specs against the mock backend for one feature area; tests only, never edits app code (rules: `frontend/tests/e2e/README.md`)
 - **rest-sync** — merges new main commits into the Quarkus/CDK rewrite branch and ports Amplify-specific changes
 
 ## Skills

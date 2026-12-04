@@ -9,7 +9,7 @@ test.describe('mock-mode news, profile, preferences, and access flows', () => {
     await expect(page.getByRole('heading', {name: 'News'})).toBeVisible()
     await expect(page.getByRole('heading', {name: 'Mock runtime enabled'})).toBeVisible()
 
-    await page.locator('.news-list-item', {hasText: 'Mock runtime enabled'}).click()
+    await page.getByRole('heading', {name: 'Mock runtime enabled'}).click()
     await expect(page).toHaveURL('/news/news-1')
     await expect(page.getByRole('link', {name: 'Back to News'})).toBeVisible()
     await expect(page.getByText('This is seeded mock content.')).toBeVisible()
@@ -52,7 +52,7 @@ test.describe('mock-mode news, profile, preferences, and access flows', () => {
 
     await expect(page).toHaveURL('/preferences')
     await expect(page.locator('h1').filter({hasText: 'Preferences'})).toBeVisible()
-    await expect(page.getByText('Navigation Layout')).toBeVisible()
+    await expect(page.getByText('Default Page')).toBeVisible()
   })
 
   test('loads preferences password page for signed user', async ({page}) => {

@@ -4,10 +4,13 @@ import {useDisplay} from 'vuetify'
 import FilterFacetList from '@/components/filters/FilterFacetList.vue'
 import ResourceItemsGrid from '@/components/filters/ResourceItemsGrid.vue'
 import ScrollUpNotice from '@/components/filters/ScrollUpNotice.vue'
+import PageTitle from '@/components/layout/PageTitle.vue'
 import ViewModeToggle from '@/components/ui/ViewModeToggle.vue'
 import type {ActiveFilterChip, FilterFacetConfig} from '@/composables/filterFacets'
 import {useFilterDrawerDisclosure} from '@/composables/useFilterDrawerDisclosure'
-import type {ViewMode} from '@/stores/settings'
+import {usePageActions} from '@/composables/usePageActions'
+import {searchLocation} from '@/composables/useSiteSearch'
+import type {ViewMode} from '@/types/viewMode'
 
 type LoadMoreStatus = 'ok' | 'empty' | 'error'
 type LoadMoreHandler = (options: { done: (status: LoadMoreStatus) => void }) => Promise<void>
@@ -15,8 +18,8 @@ type LoadMoreHandler = (options: { done: (status: LoadMoreStatus) => void }) => 
 const props = withDefaults(defineProps<{
   items: unknown[]
   viewMode: ViewMode
+  /** One or two words, or "A & B": see PageTitle. */
   title: string
-  titleAccent?: string
   /** Muted line under the title. */
   subtitle?: string
   facets: FilterFacetConfig[]
@@ -52,7 +55,6 @@ const props = withDefaults(defineProps<{
   isFavourite?: (item: unknown) => boolean
   isDraft?: (item: unknown) => boolean
 }>(), {
-  titleAccent: undefined,
   subtitle: undefined,
   loading: false,
   loadError: false,
@@ -81,12 +83,15 @@ const emit = defineEmits<{
 }>()
 
 const slots = useSlots()
-// Below `lg` (so on tablets too) the filter panel is toggled open and closed; from `lg` it is a docked sidebar.
+// Below `lg` (1145px, so on tablets too) the filter panel is toggled open and closed; from `lg` it is a docked sidebar.
+// The page container is 1000px wide from `lg` (the shared width, see `v-container`), so the item grid has 3 columns
+// beside the sidebar and 4 from `xl`.
 const {mdAndUp, lgAndUp} = useDisplay()
 const {isOpen: mobileFilterOpen, toggle: toggleMobileFilter, close: closeMobileFilter} = useFilterDrawerDisclosure()
 const filterPanelId = useId()
 const filterToggle = useTemplateRef<{ $el: HTMLElement }>('filterToggle')
 const resultsAnchor = useTemplateRef<HTMLElement>('resultsAnchor')
+const searchField = useTemplateRef<{ focus: () => void }>('searchField')
 
 const viewModeModel = computed({
   get: () => props.viewMode,
@@ -100,6 +105,45 @@ const hasToolbar = computed(() => Boolean(slots['toolbar-extra']) || mdAndUp.val
 const hasBeforeResults = computed(() => Boolean(slots['before-results']))
 const hasActiveChipBar = computed(() => props.activeFilterChips.length > 0)
 
+/** Takes the person to the search field; below `lg` the panel is folded away, so it opens first. */
+async function focusSearch() {
+  if (!lgAndUp.value) {
+    // A press of `/` is already consumed, so nothing is typed into the field it lands in.
+    mobileFilterOpen.value = true
+    await nextTick()
+  }
+  searchField.value?.focus()
+}
+
+// What every list page offers: `/` to search, the other view, no filters. Each only when this list has it.
+usePageActions(() => [
+  {
+    id: 'list.search',
+    labelKey: 'actions.focusSearch',
+    icon: 'mdi:magnify',
+    key: '/',
+    permitted: () => props.searchPlaceholder !== undefined,
+    run: focusSearch,
+  },
+  {
+    id: 'list.view',
+    labelKey: () => (props.viewMode === 'grid' ? 'actions.listView' : 'actions.gridView'),
+    icon: props.viewMode === 'grid' ? 'mdi:view-list' : 'mdi:view-grid',
+    // The list view is a desktop layout: phones only ever show the grid.
+    permitted: () => mdAndUp.value,
+    run: () => {
+      viewModeModel.value = props.viewMode === 'grid' ? 'list' : 'grid'
+    },
+  },
+  {
+    id: 'list.clearFilters',
+    labelKey: 'actions.clearFilters',
+    icon: 'mdi:filter-remove-outline',
+    permitted: () => !!props.hasActiveFilters,
+    run: () => emit('clear-all'),
+  },
+])
+
 /** Escape inside the panel folds it and hands focus back to the toggle. */
 async function closeFilterPanel() {
   closeMobileFilter()
@@ -111,9 +155,7 @@ async function closeFilterPanel() {
 <template>
   <header class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
     <div>
-      <h1 class="m-0 text-4xl font-heading font-extrabold tracking-tight">
-        {{ title }}<template v-if="titleAccent"> &amp; <span class="text-primary">{{ titleAccent }}</span></template>
-      </h1>
+      <PageTitle :title="title"/>
       <p v-if="subtitle" class="mt-1.5 mb-0 max-w-[650px] text-sm text-medium-emphasis">{{ subtitle }}</p>
     </div>
     <div v-if="slots['header-actions']">
@@ -125,7 +167,7 @@ async function closeFilterPanel() {
       ref="filterToggle"
       :aria-controls="filterPanelId"
       :aria-expanded="mobileFilterOpen"
-      class="lg:hidden mb-4"
+      class="min-[1145px]:hidden mb-4"
       prepend-icon="mdi:filter-variant"
       @click="toggleMobileFilter"
   >
@@ -133,7 +175,7 @@ async function closeFilterPanel() {
     <span v-if="filterMobileActiveLabel">&nbsp;({{ filterMobileActiveLabel }})</span>
   </v-btn>
 
-  <div class="grid grid-cols-[1fr] lg:grid-cols-[18rem_minmax(0,1fr)] gap-8 items-start">
+  <div class="grid grid-cols-[1fr] min-[1145px]:grid-cols-[18rem_minmax(0,1fr)] gap-8 items-start">
     <aside
         v-show="mobileFilterOpen || lgAndUp"
         :id="filterPanelId"
@@ -146,7 +188,7 @@ async function closeFilterPanel() {
           <v-icon color="primary" size="20">mdi:tune-variant</v-icon>
           {{ filterHeading }}
         </h2>
-        <v-btn
+        <v-btn prepend-icon="mdi:filter-remove-outline"
             v-if="hasActiveFilters"
            
             color="primary"
@@ -159,6 +201,7 @@ async function closeFilterPanel() {
 
       <v-text-field
           v-if="searchPlaceholder !== undefined"
+          ref="searchField"
           :aria-label="searchLabel ?? searchPlaceholder"
           :model-value="searchQuery ?? ''"
           :placeholder="searchPlaceholder"
@@ -175,7 +218,7 @@ async function closeFilterPanel() {
       <FilterFacetList :facets="facets"/>
 
       <footer class="border-t border-dashed border-line-strong pt-3">
-        <v-btn
+        <v-btn prepend-icon="mdi:filter-remove-outline"
             :disabled="!hasActiveFilters"
             block
            
@@ -211,7 +254,7 @@ async function closeFilterPanel() {
               <v-icon v-if="chip.icon" size="14" start>{{ chip.icon }}</v-icon>
               {{ chip.label }}
             </v-chip>
-            <v-btn size="x-small" @click="emit('clear-all')">{{ clearAllLabel }}</v-btn>
+            <v-btn prepend-icon="mdi:filter-remove-outline" size="x-small" @click="emit('clear-all')">{{ clearAllLabel }}</v-btn>
           </div>
         </div>
 
@@ -227,7 +270,14 @@ async function closeFilterPanel() {
           v-if="!loading && hasLoadedOnce && items.length === 0 && !loadError"
           :icon="emptyStateIcon"
           :title="emptyStateTitle"
-      />
+      >
+        <!-- The list filter only looks at this list: offer the site search for the same words. -->
+        <template v-if="searchQuery?.trim()" #actions>
+          <v-btn prepend-icon="mdi:text-search" variant="outlined" :to="searchLocation(searchQuery)">
+            {{ $t('search.everywhere', {query: searchQuery.trim()}) }}
+          </v-btn>
+        </template>
+      </v-empty-state>
 
       <!--
         While the first page for the current filters is loading (`loading === true`), render the
@@ -239,7 +289,7 @@ async function closeFilterPanel() {
       -->
       <template v-else-if="loading">
         <v-row v-if="effectiveViewMode === 'grid'" class="mt-0">
-          <v-col v-for="index in 4" :key="`grid-skeleton-${index}`" cols="12" lg="3" md="4" sm="6">
+          <v-col v-for="index in 4" :key="`grid-skeleton-${index}`" cols="12" lg="4" md="4" sm="6">
             <v-skeleton-loader type="card"/>
           </v-col>
         </v-row>
@@ -270,7 +320,7 @@ async function closeFilterPanel() {
 
         <template #loading>
           <v-row v-if="effectiveViewMode === 'grid'" class="mt-0">
-            <v-col v-for="index in 4" :key="`grid-skeleton-${index}`" cols="12" lg="3" md="4" sm="6">
+            <v-col v-for="index in 4" :key="`grid-skeleton-${index}`" cols="12" lg="4" md="4" sm="6">
               <v-skeleton-loader type="card"/>
             </v-col>
           </v-row>

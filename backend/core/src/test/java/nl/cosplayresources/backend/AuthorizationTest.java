@@ -30,12 +30,15 @@ class AuthorizationTest {
     static final Map<String, Object> ALICES = Map.of("owner", "sub-alice");
 
     @Test
-    void registryHasAllSixteenModels() {
-        assertEquals(16, Models.ALL.size());
-        assertEquals(16, Models.ALL.stream().map(ModelDef::path).collect(Collectors.toSet()).size());
+    void registryHasAllSeventeenModels() {
+        assertEquals(17, Models.ALL.size());
+        assertEquals(17, Models.ALL.stream().map(ModelDef::path).collect(Collectors.toSet()).size());
         assertEquals("TABLE_STORE_TAG_CATEGORY", Models.STORE_TAG_CATEGORY.tableEnvVar());
-        assertEquals(Map.of("entityType", "byEntityType", "actorId", "byActorId", "entityId", "byEntityId"),
-                Models.AUDIT_LOG.indexes());
+        assertEquals(Map.of("entityType", "byEntityType", "actorId", "byActorId", "entityId", "byEntityId",
+                "targetUserId", "byTargetUserId"), Models.AUDIT_LOG.indexes());
+        assertEquals(List.of("userId", "moduleKey"), Models.MODULE_SETTINGS.keyFields());
+        assertEquals(List.of("entityType", "entityId"), Models.DRAFT.keyFields());
+        assertEquals(List.of("id"), Models.STORE.keyFields());
     }
 
     /** API Gateway only attaches claims on routes with the authorizer, so the two lists must agree. */
@@ -59,7 +62,7 @@ class AuthorizationTest {
                 Models.MATERIAL_MAPPING, Models.FEATURED_COSPLAY)) {
             assertTrue(AccessPolicy.canReadAll(def, ANON), def.name());
         }
-        for (ModelDef def : List.of(Models.USER_SETTINGS, Models.TIP_FAVOURITE, Models.STORE_FAVOURITE,
+        for (ModelDef def : List.of(Models.MODULE_SETTINGS, Models.DRAFT, Models.TIP_FAVOURITE, Models.STORE_FAVOURITE,
                 Models.AUDIT_LOG)) {
             assertFalse(AccessPolicy.canList(def, ANON), def.name());
         }
@@ -67,15 +70,51 @@ class AuthorizationTest {
 
     @Test
     void ownerModels() {
-        for (ModelDef def : List.of(Models.PROFILE, Models.USER_SETTINGS, Models.STORE, Models.TIP, Models.COMMENT,
-                Models.VOTE, Models.TIP_FAVOURITE, Models.STORE_FAVOURITE)) {
+        for (ModelDef def : List.of(Models.PROFILE, Models.MODULE_SETTINGS, Models.DRAFT, Models.STORE, Models.TIP,
+                Models.COMMENT, Models.VOTE, Models.TIP_FAVOURITE, Models.STORE_FAVOURITE)) {
             assertFalse(AccessPolicy.canCreate(def, ANON), def.name());
             assertTrue(AccessPolicy.canCreate(def, ALICE), def.name());
             assertTrue(AccessPolicy.canModify(def, ALICE, ALICES), def.name());
             assertFalse(AccessPolicy.canModify(def, BOB, ALICES), def.name());
-            assertTrue(AccessPolicy.canModify(def, ADMIN, ALICES), def.name());
             assertFalse(AccessPolicy.canActForOthers(def, ALICE), def.name());
+            // ModuleSettings is owner-only on purpose: its Amplify rules had no Admin group.
+            assertEquals(def != Models.MODULE_SETTINGS, AccessPolicy.canModify(def, ADMIN, ALICES), def.name());
         }
+    }
+
+    @Test
+    void moduleSettingsHaveNoAdminRule() {
+        ModelDef def = Models.MODULE_SETTINGS;
+        assertFalse(def.hasAdminAccess());
+        assertFalse(AccessPolicy.canReadAll(def, ADMIN));
+        assertFalse(AccessPolicy.canActForOthers(def, ADMIN));
+        assertFalse(AccessPolicy.canRead(def, ADMIN, ALICES));
+        assertTrue(AccessPolicy.canList(def, ADMIN));
+        assertTrue(AccessPolicy.canRead(def, ALICE, ALICES));
+    }
+
+    /** Draft: owner (the author of the entity), Moderator and Admin write everything, nobody reads without a token. */
+    @Test
+    void draftsAreForTheAuthorModeratorsAndAdminsOnly() {
+        ModelDef def = Models.DRAFT;
+        assertFalse(AccessPolicy.canReadAll(def, ANON));
+        assertFalse(AccessPolicy.canList(def, ANON));
+        assertFalse(AccessPolicy.canReadAll(def, ALICE));
+        assertTrue(AccessPolicy.canRead(def, ALICE, ALICES));
+        assertFalse(AccessPolicy.canRead(def, BOB, ALICES));
+        assertTrue(AccessPolicy.canReadAll(def, MOD));
+        assertTrue(AccessPolicy.canReadAll(def, ADMIN));
+        assertTrue(AccessPolicy.canModify(def, MOD, ALICES));
+        assertTrue(AccessPolicy.canActForOthers(def, MOD));
+        assertTrue(AccessPolicy.canActForOthers(def, ADMIN));
+    }
+
+    /** Comment: raw delete disabled, deleted/owner read-only for every client (the soft-delete operation writes them). */
+    @Test
+    void commentsAreOnlyDeletedThroughTheSoftDeleteOperation() {
+        assertTrue(Models.COMMENT.isDeleteDisabled());
+        assertEquals(Set.of("deleted", "owner"), Models.COMMENT.readOnly());
+        assertTrue(Models.COMMENT.hasAdminAccess());
     }
 
     @Test
@@ -84,7 +123,7 @@ class AuthorizationTest {
             assertTrue(AccessPolicy.canModify(def, MOD, ALICES), def.name());
             assertTrue(AccessPolicy.canCreate(def, MOD), def.name());
         }
-        for (ModelDef def : List.of(Models.PROFILE, Models.USER_SETTINGS, Models.VOTE, Models.TIP_FAVOURITE,
+        for (ModelDef def : List.of(Models.PROFILE, Models.MODULE_SETTINGS, Models.VOTE, Models.TIP_FAVOURITE,
                 Models.STORE_FAVOURITE)) {
             assertFalse(AccessPolicy.canModify(def, MOD, ALICES), def.name());
         }
@@ -130,13 +169,13 @@ class AuthorizationTest {
 
     @Test
     void favouritesAndSettingsAreOnlyVisibleToTheirOwner() {
-        for (ModelDef def : List.of(Models.TIP_FAVOURITE, Models.STORE_FAVOURITE, Models.USER_SETTINGS)) {
+        for (ModelDef def : List.of(Models.TIP_FAVOURITE, Models.STORE_FAVOURITE, Models.MODULE_SETTINGS)) {
             assertTrue(AccessPolicy.canList(def, ALICE), def.name());
             assertFalse(AccessPolicy.canReadAll(def, ALICE), def.name());
             assertFalse(AccessPolicy.canReadAll(def, MOD), def.name());
             assertTrue(AccessPolicy.canRead(def, ALICE, ALICES), def.name());
             assertFalse(AccessPolicy.canRead(def, BOB, ALICES), def.name());
-            assertTrue(AccessPolicy.canReadAll(def, ADMIN), def.name());
+            assertEquals(def != Models.MODULE_SETTINGS, AccessPolicy.canReadAll(def, ADMIN), def.name());
         }
     }
 

@@ -3,9 +3,14 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "description": "Repository tooling: AWS CDK CLI, Chromium and sharp layer builds, featured-resize Lambda tests, Amplify data migration. The web app lives in frontend/.",
   "scripts": {
     "preinstall": "npx only-allow npm",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
+    "check:lockfile": "node scripts/check-lockfile.mjs",
     "postinstall": "node scripts/download-chromium-layer.mjs && node scripts/build-sharp-layer.mjs",
     "download-chromium": "node scripts/download-chromium-layer.mjs",
     "migrate:data": "node scripts/migrate-data.mjs",

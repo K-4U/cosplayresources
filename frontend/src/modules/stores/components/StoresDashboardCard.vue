@@ -4,6 +4,7 @@ import {useI18n} from 'vue-i18n'
 import {Can, useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
+import {PUBLISHED_FILTER} from '@/drafts/published'
 import type {Schema} from '@/api/schema'
 
 const {t} = useI18n()
@@ -18,7 +19,7 @@ const permitted = computed(() => can(permission.action, permission.subject))
 onMounted(async () => {
   if (!permitted.value) return
   try {
-    const res = await client.models.Store.list()
+    const res = await client.models.Store.list({filter: PUBLISHED_FILTER})
     const byDate = (a: { createdAt?: string | null }, b: { createdAt?: string | null }) =>
         (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
     items.value = [...res.data].sort(byDate).slice(0, 5)

@@ -3,6 +3,7 @@ definePage({meta: {action: 'admin', subject: 'Featured'}})
 import {nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
+import {usePageActions} from '@/composables/usePageActions'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import {isFeaturedAwaitingServer} from '@/modules/featured/adminState'
 import FeaturedForm from '@/modules/featured/components/FeaturedForm.vue'
@@ -12,6 +13,10 @@ import type {FeaturedCosplayRecord} from '@/modules/featured/types'
 const {t} = useI18n()
 const route = useRoute()
 const router = useRouter()
+
+usePageActions(() => [
+  {id: 'list.back', labelKey: 'featured.admin.actions.backToList', icon: 'mdi:arrow-left', run: () => router.push('/admin/featured')},
+])
 const admin = useFeaturedAdmin()
 const entryId = (route.params as { id: string }).id
 
@@ -106,7 +111,7 @@ onBeforeUnmount(() => {
     <div v-else-if="notFound" class="flex flex-col items-start gap-3" data-testid="featured-not-found">
       <h1 ref="heading" class="text-[28px] leading-9 font-heading" tabindex="-1">{{ t('featured.admin.notFound.title') }}</h1>
       <p class="text-base">{{ t('featured.admin.notFound.text') }}</p>
-      <v-btn color="primary" to="/admin/featured">{{ t('featured.admin.actions.backToList') }}</v-btn>
+      <v-btn prepend-icon="mdi:arrow-left" color="primary" to="/admin/featured">{{ t('featured.admin.actions.backToList') }}</v-btn>
     </div>
 
     <div v-else-if="loadFailed" class="flex flex-col items-start gap-3" data-testid="featured-load-failed">
@@ -117,7 +122,7 @@ onBeforeUnmount(() => {
           {{ t('featured.admin.actions.tryAgain') }}
         </v-btn>
       </v-alert>
-      <v-btn to="/admin/featured">{{ t('featured.admin.actions.backToList') }}</v-btn>
+      <v-btn prepend-icon="mdi:arrow-left" to="/admin/featured">{{ t('featured.admin.actions.backToList') }}</v-btn>
     </div>
   </v-container>
 </template>

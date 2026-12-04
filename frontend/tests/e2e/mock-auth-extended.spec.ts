@@ -18,7 +18,7 @@ test.describe('mock-mode extended auth and recovery flows', () => {
     await expect(page.getByText('Incorrect username or password')).toBeVisible()
   })
 
-  test('returns to originally requested page after successful login', async ({page}) => {
+  test('returns to originally requested page after successful login @smoke', async ({page}) => {
     await page.goto('/preferences')
     await expect(page).toHaveURL(/\/login\?redirect=\/preferences/)
 

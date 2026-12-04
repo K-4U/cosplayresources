@@ -89,20 +89,23 @@ const liveText = computed(() =>
           :z-index="2"
           contained
           content-class="w-full"
+          data-testid="featured-overlay"
           location="bottom"
           no-click-animation
           persistent
           scroll-strategy="none"
       >
         <div class="flex flex-col items-end">
-          <FeaturedDots
-              v-if="multiple"
-              v-model="index"
-              :count="slides.length"
-              :playing="playback.autoplay.value"
-              class="mr-2 mb-2"
-              @toggle="playback.toggle"
-          />
+          <!-- The spacing lives on the wrapper: a margin on the chip itself would push it past the photo's left edge
+               when many slides make it as wide as the photo (its `max-w-full` is measured inside the wrapper). -->
+          <div v-if="multiple" class="flex justify-end self-stretch pr-2 pb-2">
+            <FeaturedDots
+                v-model="index"
+                :count="slides.length"
+                :playing="playback.autoplay.value"
+                @toggle="playback.toggle"
+            />
+          </div>
           <FeaturedCaption
               v-if="overlayCaption"
               :ref="bindCaption"

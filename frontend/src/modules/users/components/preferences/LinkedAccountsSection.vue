@@ -3,7 +3,7 @@
 import {computed, ref, useId} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
-import SectionCard from '@/components/layout/SectionCard.vue'
+import SettingsGroup from '@/components/settings/SettingsGroup.vue'
 import {useAccountLinking} from '@/modules/users/composables/useAccountLinking'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
@@ -107,8 +107,7 @@ async function connectMethod(key: LinkedMethodKey) {
 </script>
 
 <template>
-  <SectionCard :title="t('preferences.linkedAccounts.title')" icon="mdi:link-variant">
-    <div class="text-sm text-medium-emphasis mb-4">{{ t('preferences.linkedAccounts.hint') }}</div>
+  <SettingsGroup :hint="t('preferences.linkedAccounts.hint')" :title="t('preferences.linkedAccounts.title')">
 
     <div
         v-if="loading && !user"
@@ -119,11 +118,11 @@ async function connectMethod(key: LinkedMethodKey) {
       <span>{{ t('preferences.linkedAccounts.loading') }}</span>
     </div>
 
-    <ul v-else :aria-label="t('preferences.linkedAccounts.listAriaLabel')" class="flex flex-col gap-3">
+    <ul v-else :aria-label="t('preferences.linkedAccounts.listAriaLabel')" class="m-0 flex list-none flex-col gap-3 p-0">
       <li
           v-for="method in methods"
           :key="method.key"
-          class="border border-line-strong/45 flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl"
+          class="border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-lg"
       >
         <div class="flex items-center gap-3 min-w-0">
           <v-icon :icon="method.icon" color="primary" size="22"/>
@@ -156,7 +155,7 @@ async function connectMethod(key: LinkedMethodKey) {
             </template>
           </v-tooltip>
 
-          <v-btn
+          <v-btn prepend-icon="mdi:link-variant"
               v-else-if="method.showAction"
               :aria-describedby="`${idBase}-${method.key}-label`"
               :aria-label="method.actionAriaLabel"
@@ -169,5 +168,5 @@ async function connectMethod(key: LinkedMethodKey) {
         </div>
       </li>
     </ul>
-  </SectionCard>
+  </SettingsGroup>
 </template>

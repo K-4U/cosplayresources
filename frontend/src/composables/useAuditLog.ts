@@ -2,7 +2,7 @@ import {useData} from './useData'
 import {captureHandledError} from '@/plugins/sentry'
 
 type EntityType = 'Store' | 'Comment' | 'Tip' | 'NewsItem' | 'Profile' | 'UserGroup' | 'FeaturedCosplay'
-type Action = 'create' | 'update' | 'delete' | 'soft_delete'
+type Action = 'create' | 'update' | 'delete' | 'soft_delete' | 'publish' | 'unpublish'
 
 export interface AuditEntry {
     entityType: EntityType

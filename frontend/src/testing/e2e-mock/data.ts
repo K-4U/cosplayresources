@@ -1,5 +1,6 @@
 import {__mockInternals, fetchAuthSession} from './auth'
 import {getMockState, nextMockId} from './state'
+import {runMockSearch} from './search'
 
 // In-memory replacement for the REST API client used by the Playwright mock suite.
 type GraphQLError = {message: string}
@@ -13,14 +14,22 @@ type RecordValue = Record<string, any>
 type ObserverPayload = {items: RecordValue[]; isSynced: boolean}
 type ObserverHandler = (payload: ObserverPayload) => void
 
-const identifierFieldsByModel: Record<string, string> = {
+/** Models whose identifier is not `id`: one field, or several for a composite identifier. */
+const identifierFieldsByModel: Record<string, string | readonly string[]> = {
   Profile: 'userId',
-  UserSettings: 'userId',
+  ModuleSettings: ['userId', 'moduleKey'],
+  Draft: ['entityType', 'entityId'],
 }
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 
-const getIdentifierField = (modelName: string) => identifierFieldsByModel[modelName] ?? 'id'
+const getIdentifierFields = (modelName: string): readonly string[] => {
+  const fields = identifierFieldsByModel[modelName] ?? 'id'
+  return typeof fields === 'string' ? [fields] : fields
+}
+
+const matchesIdentifier = (record: RecordValue, identifier: RecordValue | undefined, fields: readonly string[]) =>
+  fields.every((field) => record[field] === identifier?.[field])
 
 const getModelRecords = (modelName: string): RecordValue[] => {
   const state = getMockState()
@@ -56,6 +65,11 @@ const applyFilter = (record: RecordValue, filter: RecordValue | undefined): bool
     if ('beginsWith' in condition) {
       return typeof value === 'string' && value.startsWith(String(condition.beginsWith))
     }
+    // Comparisons, as the generated filters do them (a missing value never satisfies one).
+    if ('le' in condition) return value != null && value <= condition.le
+    if ('lt' in condition) return value != null && value < condition.lt
+    if ('ge' in condition) return value != null && value >= condition.ge
+    if ('gt' in condition) return value != null && value > condition.gt
 
     return true
   })
@@ -100,12 +114,16 @@ const notifyModelObservers = (modelName: string) => {
 }
 
 const createModelApi = (modelName: string) => {
-  const identifierField = getIdentifierField(modelName)
+  const identifierFields = getIdentifierFields(modelName)
+  const identifierField = identifierFields[0]!
 
-  return {
+  const api = {
     async list(options: {filter?: RecordValue; limit?: number; nextToken?: string; sortDirection?: 'ASC' | 'DESC'} = {}) {
       if (modelName === 'FeaturedCosplay' && getMockState().flags.forceFeaturedLoadFailure) {
         return {data: [], nextToken: null, errors: [{message: 'Mock: forced FeaturedCosplay load failure'}]}
+      }
+      if (modelName === 'AuditLog' && getMockState().flags.forceAuditLogLoadFailure) {
+        return {data: [], nextToken: null, errors: [{message: 'Mock: forced AuditLog load failure'}]}
       }
       const source = getModelRecords(modelName)
       const filtered = source.filter((record) => applyFilter(record, options.filter))
@@ -121,8 +139,7 @@ const createModelApi = (modelName: string) => {
         return {data: null, errors: [{message: 'Mock: forced FeaturedCosplay load failure'}]}
       }
       const source = getModelRecords(modelName)
-      const key = identifier?.[identifierField]
-      const found = source.find((record) => record[identifierField] === key) ?? null
+      const found = source.find((record) => matchesIdentifier(record, identifier, identifierFields)) ?? null
       return {data: clone(found)}
     },
     async create(input: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
@@ -131,7 +148,7 @@ const createModelApi = (modelName: string) => {
       const record = clone(input ?? {})
       const currentUserId = getMockState().auth.currentUserId
 
-      if (!record[identifierField]) {
+      if (identifierFields.length === 1 && !record[identifierField]) {
         record[identifierField] = identifierField === 'id' ? nextMockId(modelName.toLowerCase()) : currentUserId ?? nextMockId('user')
       }
       if (!record.owner && currentUserId) {
@@ -148,8 +165,7 @@ const createModelApi = (modelName: string) => {
     },
     async update(input: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
       const source = getModelRecords(modelName)
-      const key = input?.[identifierField]
-      const idx = source.findIndex((record) => record[identifierField] === key)
+      const idx = source.findIndex((record) => matchesIdentifier(record, input, identifierFields))
       if (idx === -1) {
         return {data: null, errors: [{message: `${modelName} not found`}]}
       }
@@ -164,8 +180,7 @@ const createModelApi = (modelName: string) => {
     },
     async delete(identifier: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
       const source = getModelRecords(modelName)
-      const key = identifier?.[identifierField]
-      const idx = source.findIndex((record) => record[identifierField] === key)
+      const idx = source.findIndex((record) => matchesIdentifier(record, identifier, identifierFields))
       if (idx === -1) {
         return {data: null}
       }
@@ -207,6 +222,18 @@ const createModelApi = (modelName: string) => {
       }
     },
   }
+
+  // Secondary-index queries of the generated models (`listAuditLogByEntityId({entityId}, {filter, nextToken})`):
+  // the mock answers them with a plain list filtered on the index key.
+  return new Proxy(api, {
+    get(target, prop, receiver) {
+      const index = typeof prop === 'string' && !(prop in target) ? /^list\w+By(\w+)$/.exec(prop) : null
+      if (!index) return Reflect.get(target, prop, receiver)
+      const field = index[1]!.charAt(0).toLowerCase() + index[1]!.slice(1)
+      return (key: RecordValue, options: {filter?: RecordValue; limit?: number; nextToken?: string} = {}) =>
+        target.list({...options, filter: {and: [{[field]: {eq: key[field]}}, ...(options.filter ? [options.filter] : [])]}})
+    },
+  }) as typeof api & Record<string, (key: RecordValue, options?: {filter?: RecordValue; limit?: number; nextToken?: string}) => ReturnType<typeof api.list>>
 }
 
 const checkAvailability = (input: {username?: string; email?: string}) => {
@@ -248,7 +275,26 @@ const defaultQueries = {
 
     return {data: {found: false}}
   },
+  async listGroupMembers(input: {groupName: string}): Promise<GraphQLResult<string[]>> {
+    const members = Object.values(getMockState().auth.usersById).filter((user) => user.groups.includes(input.groupName))
+    return {data: members.map((user) => user.userId)}
+  },
+  async search(input: {query: string}): Promise<GraphQLResult<RecordValue | null>> {
+    const flags = getMockState().flags
+    if (flags.forceSearchFailure) return {data: null, errors: [{message: 'Mock: forced search failure'}]}
+    const current = requireCurrentUser()
+    return {
+      data: runMockSearch({
+        query: input.query,
+        caller: current ? {groups: current.groups} : null,
+        records: getModelRecords,
+        forceRateLimit: flags.forceSearchRateLimit,
+      }) as unknown as RecordValue,
+    }
+  },
   async fetchUrlMetadata(input: {url: string}): Promise<GraphQLResult<RecordValue>> {
+    // The Lambda found nothing (site unreachable): an empty result, as the real query answers.
+    if (getMockState().flags.forceUrlMetadataFailure) return {data: {}}
     return {
       data: {
         title: 'Mock title',
@@ -344,6 +390,44 @@ const defaultMutations = {
     return {data: {success: true}}
   },
   async retakeStoreScreenshot(): Promise<GraphQLResult<boolean>> {
+    return {data: true}
+  },
+  // Stands in for the soft-delete Lambda: same permission check, same audit row, same anonymised comment.
+  async softDeleteComment(input: {id: string; reason?: string | null}): Promise<GraphQLResult<boolean>> {
+    const refuse = (message: string) => ({data: false, errors: [{message}]})
+    const current = requireCurrentUser()
+    if (!current) return refuse('Unauthorized')
+
+    const comment = getModelRecords('Comment').find((record) => record.id === input.id)
+    if (!comment) return refuse('Comment not found')
+    if (comment.deleted === true) return {data: true}
+
+    const isAuthor = Boolean(comment.owner) && comment.owner === current.userId
+    const isModerator = current.groups.some((group) => group === 'Admin' || group === 'Moderator')
+    if (!isAuthor && !isModerator) return refuse('Unauthorized')
+
+    const now = new Date().toISOString()
+    const parent = comment.storeId ? ['stores', comment.storeId] : comment.tipId ? ['tips', comment.tipId] : comment.newsItemId ? ['news', comment.newsItemId] : null
+    const reason = !isAuthor && typeof input.reason === 'string' ? input.reason.trim().slice(0, 500) : ''
+    getModelRecords('AuditLog').push({
+      id: nextMockId('auditlog'),
+      actorId: current.userId,
+      actorName: current.username,
+      entityType: 'Comment',
+      entityId: comment.id,
+      action: 'soft_delete',
+      ...(comment.owner ? {targetUserId: comment.owner} : {}),
+      ...(parent ? {entityPath: `/${parent[0]}/${parent[1]}#comment-${comment.id}`} : {}),
+      ...(comment.content ? {oldValue: comment.content} : {}),
+      ...(reason ? {reason} : {}),
+      createdAt: now,
+      updatedAt: now,
+    })
+
+    Object.assign(comment, {content: '', deleted: true, updatedAt: now})
+    delete comment.owner
+    delete comment.commentType
+    notifyModelObservers('Comment')
     return {data: true}
   },
   // Stands in for the cleanup Lambda: removes the row (the real one also deletes S3 objects and CDN copies).

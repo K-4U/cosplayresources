@@ -5,8 +5,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import nl.cosplayresources.backend.telemetry.Telemetry;
 import nl.cosplayresources.backend.account.FederatedUsernames.FederatedUser;
 import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.AttributeType;
@@ -25,7 +24,6 @@ import software.amazon.awssdk.services.cognitoidentityprovider.model.UserType;
  * <p>The caller's username always comes from the validated token, never from the request body.
  */
 public final class AccountLinkingService {
-    private static final Logger LOG = Logger.getLogger(AccountLinkingService.class.getName());
     private static final SecureRandom RANDOM = new SecureRandom();
 
     /**
@@ -117,7 +115,7 @@ public final class AccountLinkingService {
         } catch (NotAuthorizedException e) {
             return LinkResult.fail("invalid_password");
         } catch (RuntimeException e) {
-            LOG.log(Level.SEVERE, "AdminInitiateAuth failed unexpectedly", e);
+            Telemetry.reportError(e, Map.of("handler", "link-federated-account", "stage", "AdminInitiateAuth failed unexpectedly"));
             return LinkResult.fail("error");
         }
 
@@ -125,7 +123,7 @@ public final class AccountLinkingService {
             deleteUser(callerUsername);
             linkProvider(nativeUsername, federated.get());
         } catch (RuntimeException e) {
-            LOG.log(Level.SEVERE, "AdminLinkProviderForUser failed", e);
+            Telemetry.reportError(e, Map.of("handler", "link-federated-account", "stage", "AdminLinkProviderForUser failed"));
             return LinkResult.fail("error");
         }
         return LinkResult.ok(nativeUsername, issueOrNull(nativeUsername));
@@ -149,7 +147,7 @@ public final class AccountLinkingService {
         } catch (UserNotFoundException e) {
             // available
         } catch (RuntimeException e) {
-            LOG.log(Level.SEVERE, "claimNativeUsername availability check failed", e);
+            Telemetry.reportError(e, Map.of("handler", "link-federated-account", "stage", "claimNativeUsername availability check failed"));
             return LinkResult.fail("error");
         }
 
@@ -171,14 +169,14 @@ public final class AccountLinkingService {
             cognito.adminSetUserPassword(b -> b.userPoolId(userPoolId).username(requested)
                     .password(generatePassword()).permanent(true));
         } catch (RuntimeException e) {
-            LOG.log(Level.SEVERE, "claimNativeUsername failed to create native user", e);
+            Telemetry.reportError(e, Map.of("handler", "link-federated-account", "stage", "claimNativeUsername failed to create native user"));
             return LinkResult.fail("error");
         }
 
         try {
             deleteUser(callerUsername);
         } catch (RuntimeException e) {
-            LOG.log(Level.SEVERE, "claimNativeUsername failed to delete federated shadow user", e);
+            Telemetry.reportError(e, Map.of("handler", "link-federated-account", "stage", "claimNativeUsername failed to delete federated shadow user"));
             rollbackClaim(requested);
             return LinkResult.fail("error");
         }
@@ -186,7 +184,7 @@ public final class AccountLinkingService {
         try {
             linkProvider(requested, federated.get());
         } catch (RuntimeException e) {
-            LOG.log(Level.SEVERE, "claimNativeUsername AdminLinkProviderForUser failed", e);
+            Telemetry.reportError(e, Map.of("handler", "link-federated-account", "stage", "claimNativeUsername AdminLinkProviderForUser failed"));
             rollbackClaim(requested);
             return LinkResult.fail("error");
         }
@@ -200,7 +198,7 @@ public final class AccountLinkingService {
             deleteUser(callerUsername);
             return new SuccessResult(true);
         } catch (RuntimeException e) {
-            LOG.log(Level.SEVERE, "AdminDeleteUser failed", e);
+            Telemetry.reportError(e, Map.of("handler", "link-federated-account", "stage", "AdminDeleteUser failed"));
             return new SuccessResult(false);
         }
     }
@@ -213,7 +211,7 @@ public final class AccountLinkingService {
         try {
             return new BeginConnectResult(true, callerUsername, tokens.issue(callerUsername));
         } catch (RuntimeException e) {
-            LOG.log(Level.SEVERE, "beginConnectProvider issueLinkToken failed", e);
+            Telemetry.reportError(e, Map.of("handler", "link-federated-account", "stage", "beginConnectProvider issueLinkToken failed"));
             return new BeginConnectResult(false, null, null);
         }
     }
@@ -231,7 +229,7 @@ public final class AccountLinkingService {
         try {
             valid = tokens.matches(nativeUsername, token);
         } catch (RuntimeException e) {
-            LOG.log(Level.SEVERE, "linkAdditionalProvider AdminGetUser failed", e);
+            Telemetry.reportError(e, Map.of("handler", "link-federated-account", "stage", "linkAdditionalProvider AdminGetUser failed"));
             return LinkResult.fail("error");
         }
         if (!valid) return LinkResult.fail("invalid_password");
@@ -240,7 +238,7 @@ public final class AccountLinkingService {
             deleteUser(callerUsername);
             linkProvider(nativeUsername, federated.get());
         } catch (RuntimeException e) {
-            LOG.log(Level.SEVERE, "linkAdditionalProvider AdminLinkProviderForUser failed", e);
+            Telemetry.reportError(e, Map.of("handler", "link-federated-account", "stage", "linkAdditionalProvider AdminLinkProviderForUser failed"));
             return LinkResult.fail("error");
         }
         return LinkResult.ok(nativeUsername, issueOrNull(nativeUsername));
@@ -287,7 +285,7 @@ public final class AccountLinkingService {
         try {
             deleteUser(nativeUsername);
         } catch (RuntimeException e) {
-            LOG.log(Level.SEVERE, "claimNativeUsername cleanup failed", e);
+            Telemetry.reportError(e, Map.of("handler", "link-federated-account", "stage", "claimNativeUsername cleanup failed"));
         }
     }
 
@@ -296,7 +294,7 @@ public final class AccountLinkingService {
         try {
             return tokens.issue(nativeUsername);
         } catch (RuntimeException e) {
-            LOG.log(Level.SEVERE, "issueLinkToken failed", e);
+            Telemetry.reportError(e, Map.of("handler", "link-federated-account", "stage", "issueLinkToken failed"));
             return null;
         }
     }

@@ -8,6 +8,7 @@ import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import SectionCard from '@/components/layout/SectionCard.vue'
 import ChangeOrSetPasswordForm from '@/modules/users/components/preferences/ChangeOrSetPasswordForm.vue'
 import {useChangePassword} from '@/modules/users/composables/useChangePassword'
+import {usePageActions} from '@/composables/usePageActions'
 
 const {t} = useI18n()
 const router = useRouter()
@@ -41,6 +42,22 @@ async function handleSubmit() {
   if (didSubmit) await router.push('/preferences')
 }
 
+// Ctrl/Cmd+S sets the password, like the button (and leaves for the preferences, like it).
+usePageActions(() => [
+  {
+    id: 'password.save',
+    labelKey: () => (mode.value === 'change' ? 'preferences.password.titleChange' : 'preferences.password.titleSet'),
+    icon: 'mdi:content-save',
+    key: 'mod+s',
+    claimKeyWhenDisabled: true,
+    permitted: () => !authLoading.value,
+    enabled: () => !loading.value,
+    disabledReasonKey: 'actions.reasons.busy',
+    run: handleSubmit,
+  },
+  {id: 'password.back', labelKey: 'common.cancel', icon: 'mdi:close', run: () => router.push('/preferences')},
+])
+
 function focusHeading() {
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
@@ -61,11 +78,11 @@ const stopLoadingWatch = watch(authLoading, isLoading => {
 </script>
 
 <template>
-  <v-container fluid>
+  <v-container>
     <AppBreadcrumbs :items="breadcrumbs"/>
 
     <v-row justify="center">
-      <v-col cols="12" style="max-width: 960px">
+      <v-col cols="12">
         <h1
             ref="pageHeading"
             class="text-[28px] leading-9 font-heading font-black mb-6"

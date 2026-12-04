@@ -1,107 +1,40 @@
 <script lang="ts" setup>
-import {computed, onMounted, ref} from 'vue'
+import {defineAsyncComponent} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {Can, useAbility} from '@casl/vue'
-import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
-import {captureHandledError} from '@/plugins/sentry'
-import type {Schema} from '@/api/schema'
+import {useCommentParents} from '@/modules/comments/composables/useCommentParents'
+import ProfileItemsSection from '@/modules/users/components/profile/ProfileItemsSection.vue'
 
 const props = defineProps<{ userId: string }>()
 
+const emit = defineEmits<{ count: [count: number] }>()
+
+// Async: it reads useAuth, and modules are imported by the ability plugin that useAuth itself imports.
+const DeletedCommentsModSection = defineAsyncComponent(() => import('./DeletedCommentsModSection.vue'))
+
 const {t} = useI18n()
-const {can} = useAbility<AppAbility>()
 const client = useData()
+const {loadCommentParents} = useCommentParents()
 
-const permission = {action: 'read', subject: 'Comment'} as const
-const permitted = computed(() => can(permission.action, permission.subject))
+async function load() {
+  const {data: comments} = await client.models.Comment.list({
+    filter: {owner: {contains: props.userId}, deleted: {ne: true}}
+  })
+  const parents = await loadCommentParents(comments)
 
-type CommentContext = { title: string; route: string }
-const items = ref<Schema['Comment']['type'][]>([])
-const contextMap = ref<Record<string, CommentContext>>({})
-const loading = ref(true)
-
-function truncate(text?: string | null, limit = 200) {
-  if (!text) return ''
-  return text.length > limit ? `${text.slice(0, limit).trimEnd()}…` : text
+  return comments.filter(comment => parents[comment.id]).map(comment => ({
+    id: comment.id,
+    to: parents[comment.id].to,
+    title: `${t('publicProfile.commentOn')} ${parents[comment.id].title}`,
+    subtitle: comment.content ?? undefined,
+    fallbackIcon: 'mdi:comment-outline',
+  }))
 }
-
-async function enrichComments(comments: Schema['Comment']['type'][]) {
-  const storeIds = [...new Set(comments.map(c => c.storeId).filter(Boolean) as string[])]
-  const tipIds = [...new Set(comments.map(c => (c as any).tipId).filter(Boolean) as string[])]
-  const newsIds = [...new Set(comments.map(c => c.newsItemId).filter(Boolean) as string[])]
-
-  const [storeResults, tipResults, newsResults] = await Promise.all([
-    Promise.all(storeIds.map(id => client.models.Store.get({id}).catch((err: unknown) => { captureHandledError(err, { context: 'CommentsProfileSection.fetchRecord' }); return null; }))),
-    Promise.all(tipIds.map(id => (client.models.Tip as any).get({id}).catch((err: unknown) => { captureHandledError(err, { context: 'CommentsProfileSection.fetchRecord' }); return null; }))),
-    Promise.all(newsIds.map(id => (client.models.NewsItem as any).get({id}).catch((err: unknown) => { captureHandledError(err, { context: 'CommentsProfileSection.fetchRecord' }); return null; }))),
-  ])
-
-  const map: Record<string, CommentContext> = {}
-  for (const c of comments) {
-    if (c.storeId) {
-      const store = storeResults[storeIds.indexOf(c.storeId)]?.data
-      map[c.id] = {title: store?.name ?? t('home.dashboard.onAStore'), route: `/stores/${c.storeId}`}
-    } else if ((c as any).tipId) {
-      const tip = tipResults[tipIds.indexOf((c as any).tipId)]?.data
-      map[c.id] = {title: tip?.title ?? t('home.dashboard.onATip'), route: `/tips/${(c as any).tipId}`}
-    } else if (c.newsItemId) {
-      const news = newsResults[newsIds.indexOf(c.newsItemId)]?.data
-      map[c.id] = {title: news?.title ?? t('home.dashboard.onNews'), route: `/news/${c.newsItemId}`}
-    }
-  }
-  contextMap.value = map
-}
-
-onMounted(async () => {
-  if (!permitted.value) return
-  try {
-    const res = await client.models.Comment.list({
-      filter: {owner: {contains: props.userId}, deleted: {ne: true}}
-    })
-    items.value = res.data
-    await enrichComments(res.data)
-  } finally {
-    loading.value = false
-  }
-})
 </script>
 
 <template>
-  <Can :I="permission.action" :a="permission.subject">
-  <v-card class="mb-4">
-    <v-card-text class="p-6">
-      <div class="flex items-center gap-2 mb-4">
-        <v-icon color="success">mdi:comment-outline</v-icon>
-        <span class="text-[22px] leading-7 font-heading font-bold">{{ t('publicProfile.tabs.comments') }}</span>
-        <v-chip v-if="!loading" color="success" size="small" variant="tonal">{{ items.length }}</v-chip>
-      </div>
-
-      <template v-if="loading">
-        <v-skeleton-loader v-for="i in 2" :key="`comment-sk-${i}`" class="mb-3" type="article"/>
-      </template>
-      <template v-else-if="items.length">
-        <v-card v-for="comment in items" :key="comment.id"
-                :to="contextMap[comment.id]?.route"
-                class="mb-3" variant="tonal">
-          <v-card-text class="pb-2">
-            <div v-if="contextMap[comment.id]" class="text-xs text-medium-emphasis mb-1">
-              {{ t('publicProfile.commentOn') }}
-              <router-link :to="contextMap[comment.id].route"
-                           class="text-primary no-underline font-medium"
-                           @click.stop>
-                {{ contextMap[comment.id].title }}
-              </router-link>
-            </div>
-            <div class="text-sm">{{ truncate(comment.content, 200) }}</div>
-          </v-card-text>
-        </v-card>
-      </template>
-      <v-empty-state v-else
-                     :text="t('publicProfile.empty.commentsText')"
-                     :title="t('publicProfile.empty.commentsTitle')"
-                     icon="mdi:comment-off-outline"/>
-    </v-card-text>
-  </v-card>
-  </Can>
+  <div>
+    <ProfileItemsSection :empty-text="t('publicProfile.empty.commentsText')" :load="load" subject="Comment" @count="emit('count', $event)"/>
+    <DeletedCommentsModSection :user-id="userId"/>
+  </div>
 </template>

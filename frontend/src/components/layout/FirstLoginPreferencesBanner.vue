@@ -3,12 +3,13 @@ import {ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import {useAuth} from '@/modules/users/composables/useAuth'
-import {FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY, useSettingsStore} from '@/stores/settings'
+import {useSettings} from '@/composables/useSettings'
+import {FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY, USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users/settings'
 
 const {t} = useI18n()
 const router = useRouter()
 const {user} = useAuth()
-const settings = useSettingsStore()
+const settings = useSettings(USERS_MODULE_KEY, USERS_SETTINGS)
 
 const hasPendingFirstLoginBanner = ref(
   typeof window !== 'undefined'
@@ -52,9 +53,9 @@ watch([() => user.value?.userId, () => settings.hasSeenPreferencesHint], ([userI
 </script>
 
 <template>
-  <v-container v-if="visible" class="pt-6 pb-0" fluid>
+  <v-container v-if="visible" class="pt-6 pb-0">
     <v-row justify="center">
-      <v-col class="max-w-[1400px]" cols="12">
+      <v-col cols="12">
         <section
             :aria-label="t('common.preferencesBanner.ariaLabel')"
             aria-atomic="true"
@@ -76,7 +77,7 @@ watch([() => user.value?.userId, () => settings.hasSeenPreferencesHint], ([userI
               </div>
 
               <div class="flex items-center flex-wrap gap-2 md:ms-auto">
-                <v-btn color="primary" @click="goToPreferences">
+                <v-btn prepend-icon="mdi:cog-outline" color="primary" @click="goToPreferences">
                   {{ t('common.preferencesBanner.action') }}
                 </v-btn>
                 <v-btn variant="text"

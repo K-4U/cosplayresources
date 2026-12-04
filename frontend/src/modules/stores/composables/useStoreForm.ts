@@ -2,25 +2,15 @@ import {computed, ref, type Ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {toTypedSchema} from '@vee-validate/zod'
 import {useForm} from 'vee-validate'
-import {z} from 'zod'
-import type {Schema} from '@/api/schema'
+import {z, type ZodTypeAny} from 'zod'
 import {validateOnceFlagged} from '@/utils/formValidation'
+import type {StorePayload} from '../drafts/storeDraftType'
 
 export const STORE_FORM_URL_STEP = 1
 export const STORE_FORM_DETAILS_STEP = 2
 
-export interface StoreFormValues {
-  url: string
-  name: string
-  description: string
-  faviconUrl: string
-  priceRange: string | null
-  tagIds: string[]
-  shippingTime: string | null
-  shipFrom: string[]
-  paymentMethods: string[]
-  customerServiceLanguages: string[]
-}
+/** The form edits exactly what a store draft holds. */
+export type StoreFormValues = StorePayload
 
 type Translate = ReturnType<typeof useI18n>['t']
 
@@ -41,29 +31,25 @@ function urlIssue(value: string, t: Translate) {
   }
 }
 
-const withoutNulls = (list: (string | null)[] | null | undefined) => (list ?? []).filter((item): item is string => item != null)
+/** The address step has one rule of its own: a usable address. It is checked before there is a draft at all. */
+const urlSchema = (t: Translate) => z.object({
+  url: z.string().trim().min(1, t('stores.urlRequired')).superRefine((value, ctx) => {
+    const message = urlIssue(value, t)
+    if (message) ctx.addIssue({code: z.ZodIssueCode.custom, message})
+  }),
+})
 
 /**
- * Store form answers plus one zod schema per step: the URL step only validates the URL, the details step
- * validates the rest. A form without steps (edit) is always on the details step.
+ * Store form answers, bound to vee-validate. The address step validates the address; every other step validates what
+ * publishing needs, and those rules come from the draft (`StoreDraft.publishSchema`), the one place they are written.
+ * A form without steps (edit) is always on the details step.
  */
-export function useStoreForm(step: Ref<number> = ref(STORE_FORM_DETAILS_STEP)) {
+export function useStoreForm(publishSchema: () => ZodTypeAny | null, step: Ref<number> = ref(STORE_FORM_DETAILS_STEP)) {
   const {t} = useI18n()
 
-  const schema = computed(() => toTypedSchema(z.object(step.value === STORE_FORM_URL_STEP
-      ? {
-        url: z.string().trim().min(1, t('stores.urlRequired')).superRefine((value, ctx) => {
-          const message = urlIssue(value, t)
-          if (message) ctx.addIssue({code: z.ZodIssueCode.custom, message})
-        }),
-      }
-      : {
-        name: z.string().trim().min(1, t('stores.validationRequired')),
-        tagIds: z.array(z.string()).min(1, t('stores.validationTagRequired')),
-        paymentMethods: z.array(z.string()).min(1, t('stores.validationPaymentRequired')),
-      })))
+  const schema = computed(() => toTypedSchema(step.value === STORE_FORM_URL_STEP ? urlSchema(t) : (publishSchema() ?? z.object({}))))
 
-  const {defineField, errors, handleSubmit, isSubmitting, resetForm, validateField, values} = useForm<StoreFormValues>({
+  const {defineField, errors, resetForm, validate, validateField, values} = useForm<StoreFormValues>({
     validationSchema: schema,
     initialValues: {
       url: '',
@@ -93,47 +79,34 @@ export function useStoreForm(step: Ref<number> = ref(STORE_FORM_DETAILS_STEP)) {
   /** Validates only the URL, the one field of the first step: a form-wide check would flag the other fields too, and show their errors the moment the details step opens. */
   const validateUrl = () => validateField('url')
 
-  /** Fills the form from a stored store, e.g. when opening the edit page. */
-  function loadStore(store: Schema['Store']['type']) {
-    resetForm({
-      values: {
-        url: store.url ?? '',
-        name: store.name ?? '',
-        description: store.description ?? '',
-        faviconUrl: store.faviconUrl ?? '',
-        priceRange: store.priceRange ?? null,
-        tagIds: withoutNulls(store.tagIds),
-        shippingTime: store.shippingTime ?? null,
-        shipFrom: withoutNulls(store.shipFrom),
-        paymentMethods: withoutNulls(store.paymentMethods),
-        customerServiceLanguages: withoutNulls(store.customerServiceLanguages),
-      },
-    })
+  /** Fills the form from a draft's values (on open and after a discard). */
+  function loadValues(next: StoreFormValues) {
+    // A plain deep copy: the draft's payload is a reactive proxy, which the form must not share.
+    resetForm({values: JSON.parse(JSON.stringify(next)) as StoreFormValues})
   }
 
-  /** The answers as saved on a store: blank optional fields become `undefined`. */
-  function collectData() {
+  /** A plain copy of the answers, in the shape a store draft holds. */
+  function collectValues(): StoreFormValues {
     return {
       url: values.url,
-      name: values.name.trim(),
+      name: values.name,
       description: values.description,
-      faviconUrl: values.faviconUrl || undefined,
-      priceRange: values.priceRange || undefined,
-      tagIds: values.tagIds,
-      shippingTime: values.shippingTime || undefined,
-      shipFrom: values.shipFrom.length > 0 ? values.shipFrom : undefined,
-      paymentMethods: values.paymentMethods,
-      customerServiceLanguages: values.customerServiceLanguages.length > 0 ? values.customerServiceLanguages : undefined,
+      faviconUrl: values.faviconUrl,
+      priceRange: values.priceRange,
+      tagIds: [...values.tagIds],
+      shippingTime: values.shippingTime,
+      shipFrom: [...values.shipFrom],
+      paymentMethods: [...values.paymentMethods],
+      customerServiceLanguages: [...values.customerServiceLanguages],
     }
   }
 
   return {
     url, name, description, faviconUrl, priceRange, tagIds, shippingTime, shipFrom, paymentMethods, customerServiceLanguages,
     errors,
-    isSubmitting,
+    validate,
     validateUrl,
-    handleSubmit,
-    loadStore,
-    collectData,
+    loadValues,
+    collectValues,
   }
 }

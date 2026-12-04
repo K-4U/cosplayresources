@@ -177,7 +177,7 @@ onMounted(async () => {
           />
 
           <div v-if="mode !== 'choice'" class="text-center mt-6">
-            <v-btn
+            <v-btn prepend-icon="mdi:arrow-left"
                 color="primary"
                 @click="handleBackToChoice"
             >

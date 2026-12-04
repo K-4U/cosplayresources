@@ -8,12 +8,16 @@ public final class AccessPolicy {
     private AccessPolicy() {
     }
 
+    private static boolean admin(ModelDef def, Caller caller) {
+        return def.hasAdminAccess() && caller.isAdmin();
+    }
+
     private static boolean groupCanRead(ModelDef def, Caller caller) {
-        return caller.isAdmin() || (caller.isModerator() && (def.isModeratorWrite() || def.isModeratorRead()));
+        return admin(def, caller) || (caller.isModerator() && (def.isModeratorWrite() || def.isModeratorRead()));
     }
 
     private static boolean groupCanWrite(ModelDef def, Caller caller) {
-        return caller.isAdmin() || (caller.isModerator() && def.isModeratorWrite());
+        return admin(def, caller) || (caller.isModerator() && def.isModeratorWrite());
     }
 
     /** Whether the caller may see every row of the model. */

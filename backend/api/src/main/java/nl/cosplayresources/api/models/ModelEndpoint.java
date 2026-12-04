@@ -15,6 +15,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import nl.cosplayresources.api.CallerResolver;
 import nl.cosplayresources.backend.crud.ApiException;
@@ -86,10 +87,14 @@ public abstract class ModelEndpoint<T extends Record, I extends ModelInput> {
         return new ModelPage<>(result.items().stream().map(this::typed).toList(), result.nextToken());
     }
 
+    /**
+     * The key of one row: {@code /<id>}, or {@code /<partition key>/<sort key>} for the composite-key models
+     * (module settings, drafts). Key values never contain a slash.
+     */
     @GET
-    @Path("{id}")
+    @Path("{id: .+}")
     public T get(@PathParam("id") String id) {
-        return typed(crud.get(def, caller(), id));
+        return typed(crud.get(def, caller(), keyParts(id)));
     }
 
     /** The typed body documents the request; the raw JSON object is what is validated and stored. */
@@ -102,14 +107,18 @@ public abstract class ModelEndpoint<T extends Record, I extends ModelInput> {
 
     /** Only the fields present in the body change; an explicit null clears a field. */
     @PATCH
-    @Path("{id}")
+    @Path("{id: .+}")
     public T update(@PathParam("id") String id, I body) {
-        return typed(crud.update(def, caller(), id, rawBody.get()));
+        return typed(crud.update(def, caller(), keyParts(id), rawBody.get()));
     }
 
     @DELETE
-    @Path("{id}")
+    @Path("{id: .+}")
     public T delete(@PathParam("id") String id) {
-        return typed(crud.delete(def, caller(), id));
+        return typed(crud.delete(def, caller(), keyParts(id)));
+    }
+
+    private static List<String> keyParts(String path) {
+        return List.of(path.split("/", -1));
     }
 }

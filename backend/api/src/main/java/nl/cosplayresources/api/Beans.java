@@ -14,6 +14,7 @@ import nl.cosplayresources.backend.featured.FeaturedCleanup;
 import nl.cosplayresources.backend.model.ModelDef;
 import nl.cosplayresources.backend.model.Models;
 import nl.cosplayresources.backend.ops.AuditLogger;
+import nl.cosplayresources.backend.ops.CommentSoftDelete;
 import nl.cosplayresources.backend.ops.UrlMetadataFetcher;
 import nl.cosplayresources.backend.store.DynamoItemStore;
 import nl.cosplayresources.backend.store.ItemStore;
@@ -67,6 +68,12 @@ public class Beans {
     @ApplicationScoped
     AuditLogger auditLogger(ItemStore store, Clock clock) {
         return new AuditLogger(store, table(Models.AUDIT_LOG), clock);
+    }
+
+    @Produces
+    @ApplicationScoped
+    CommentSoftDelete commentSoftDelete(ItemStore store, Clock clock) {
+        return new CommentSoftDelete(store, table(Models.COMMENT), table(Models.AUDIT_LOG), clock);
     }
 
     @Produces

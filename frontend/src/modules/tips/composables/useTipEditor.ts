@@ -1,20 +1,18 @@
 import {computed, ref, watch} from 'vue'
-import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {toTypedSchema} from '@vee-validate/zod'
 import {useForm} from 'vee-validate'
-import {z} from 'zod'
 import type {Schema} from '@/api/schema'
-import {useAutoSave} from '@/composables/useAutoSave'
 import {useData} from '@/composables/useData'
-import {useToastStore} from '@/stores/toast'
-import {captureHandledError} from '@/plugins/sentry'
-import {cdnDomain} from '@/utils/assetUrl'
-import {extractImageKeysFromContent, uploadTipImage} from '@/utils/tipImageUpload'
-import {createTipFieldSchemas, isEmptyOtherWarning} from '../utils/tipFormSchema'
+import {useDraftDeps} from '@/drafts/useDraftDeps'
+import {useDraftActions} from '@/drafts/useDraftActions'
+import {useDraftSession} from '@/drafts/useDraftSession'
+import {uploadTipImage} from '@/utils/tipImageUpload'
 import {validateOnceFlagged} from '@/utils/formValidation'
+import {TipDraft} from '../drafts/TipDraft'
+import type {TipPayload} from '../drafts/tipDraftType'
 
-export type SaveAction = 'draft' | 'publish' | 'delete' | null
+export type SaveAction = 'draft' | 'publish' | null
 
 /** The fields publishing requires; everything else may stay empty, and drafts may be saved with any of it missing. */
 interface PublishFields {
@@ -27,30 +25,20 @@ interface PublishFields {
 /** Messages of the publish rules a "Publish" attempt flagged, per field. */
 export type TipEditorErrors = Partial<Record<keyof PublishFields, string>>
 
-interface SaveOptions {
-    draftUrlOnly?: boolean
-    redirectTo?: string
-    navigate?: () => void
-}
-
-type TipRecord = Schema['Tip']['type']
 type TipTagRecord = Schema['TipTag']['type']
 
+/**
+ * The tip editor's state. Persistence is a `TipDraft` (autosave into a private Draft row, Publish copies it onto the
+ * live tip); this composable only binds it to the form fields and the page's actions.
+ */
 export function useTipEditor() {
     const {t} = useI18n()
     const client = useData()
-    const toast = useToastStore()
-    const router = useRouter()
 
-    const publishSchema = computed(() => {
-        const fields = createTipFieldSchemas(t)
-        return toTypedSchema(z.object({
-            title: fields.title,
-            content: z.string().trim().min(1, t('tips.contentRequired')),
-            skillLevel: fields.skillLevel,
-            safetyWarnings: fields.safetyWarnings,
-        }))
-    })
+    const entity = new TipDraft(useDraftDeps())
+
+    // The rules come from the entity (`TipDraft.publishSchema`), the one place they are written.
+    const publishSchema = computed(() => toTypedSchema(entity.publishSchema()))
 
     const {defineField, errors, validate} = useForm<PublishFields>({
         validationSchema: publishSchema,
@@ -67,13 +55,10 @@ export function useTipEditor() {
     const budgetImpact = ref<string | null>(null)
     const requiredMaterials = ref<string[]>([])
     const tipTags = ref<TipTagRecord[]>([])
-    const savedTipId = ref<string | null>(null)
-    const uploadedKeys = ref<string[]>([])
-    const published = ref(false)
-    /** When the tip was last written to the backend (autosave or a button), for the "saved at" line. */
-    const lastSavedAt = ref<Date | null>(null)
-    const actionLoading = ref<SaveAction>(null)
+    /** Autosave stays off until the add wizard is done (or skipped), so half-answered steps are not saved. */
     const readyForAutoSave = ref(false)
+
+    const session = useDraftSession(entity, {autosave: readyForAutoSave})
 
     const timeRequiredOptions = computed(() => [
         {title: t('tips.timeShort'), value: 'short', iconCount: 1},
@@ -88,74 +73,49 @@ export function useTipEditor() {
         {title: t('tips.budgetInvestment'), value: 'investment', iconText: '€€€'},
     ])
 
-    const {trigger, saveState} = useAutoSave(async () => {
-        await persistTip(published.value)
-    })
+    // --- form <-> draft ----------------------------------------------------------------------------------------
+    let applying = false
 
-    const saveStatus = computed(() => {
-        if (actionLoading.value && actionLoading.value !== 'delete') {
-            return {icon: 'mdi:content-save-outline', color: 'primary', text: t('tips.draftSaving')}
-        }
-        if (saveState.value === 'saving') {
-            return {icon: 'mdi:content-save-outline', color: 'primary', text: t('tips.draftSaving')}
-        }
-        if (saveState.value === 'saved') {
-            return {icon: 'mdi:check-circle-outline', color: 'success', text: t('tips.savedStatus')}
-        }
-        if (saveState.value === 'error') {
-            return {icon: 'mdi:alert-circle-outline', color: 'error', text: t('tips.autoSaveFailed')}
-        }
+    function gather(): TipPayload {
         return {
-            icon: 'mdi:clock-outline',
-            color: 'medium-emphasis',
-            text: published.value ? t('tips.published') : t('tips.draft'),
-        }
-    })
-
-    watch(
-        () => ({
             title: title.value,
             content: content.value,
             tagIds: [...tagIds.value],
-            skillLevel: skillLevel.value,
+            skillLevel: skillLevel.value ?? null,
             timeRequired: timeRequired.value,
             budgetImpact: budgetImpact.value,
             requiredMaterials: [...requiredMaterials.value],
             safetyWarnings: [...safetyWarnings.value],
-        }),
-        () => {
-            if (!readyForAutoSave.value) return
-            if (!title.value.trim() && !content.value.trim()) return
-            trigger()
-        },
-        {deep: true},
-    )
-
-    function normalizeString(value: string) {
-        return value.trim() || null
-    }
-
-    function normalizeList(values: string[]) {
-        return values.map(v => v.trim()).filter(Boolean)
-    }
-
-    function stringList(values: Array<string | null> | null | undefined): string[] {
-        return (values ?? []).filter((v): v is string => Boolean(v))
-    }
-
-    function buildPayload(publishedValue: boolean, imageKeys: string[]) {
-        return {
-            title: normalizeString(title.value),
-            content: normalizeString(content.value),
-            tagIds: [...tagIds.value],
-            skillLevel: skillLevel.value,
-            timeRequired: timeRequired.value,
-            budgetImpact: budgetImpact.value,
-            requiredMaterials: normalizeList(requiredMaterials.value),
-            safetyWarnings: normalizeList(safetyWarnings.value).filter(warning => !isEmptyOtherWarning(warning)),
-            imageKeys,
-            published: publishedValue,
         }
+    }
+
+    /** Fills the form from the draft (on open and after a discard). */
+    function applyPayload(payload: TipPayload) {
+        applying = true
+        try {
+            title.value = payload.title
+            content.value = payload.content
+            tagIds.value = [...payload.tagIds]
+            skillLevel.value = payload.skillLevel
+            timeRequired.value = payload.timeRequired
+            budgetImpact.value = payload.budgetImpact
+            requiredMaterials.value = [...payload.requiredMaterials]
+            safetyWarnings.value = [...payload.safetyWarnings]
+        } finally {
+            applying = false
+        }
+    }
+
+    // Form edits flow into the draft; the draft's own autosave watcher takes it from there.
+    watch(gather, () => {
+        if (!applying && entity.phase.value === 'ready') entity.payload.value = gather()
+    }, {deep: true, flush: 'sync'})
+
+    /** Opens a new tip (`null`) or an existing one by id; the draft, when there is one, wins over the published version. */
+    async function open(id: string | null) {
+        const result = await entity.load(id)
+        if (result === 'ready') applyPayload(entity.payload.value)
+        return result
     }
 
     async function loadTipTags() {
@@ -163,100 +123,35 @@ export function useTipEditor() {
         tipTags.value = [...(data ?? [])].sort((a, b) => a.name.localeCompare(b.name))
     }
 
-    async function cleanupOrphanImages(markdownContent: string, currentImageKeys: string[]) {
-        const referenced = extractImageKeysFromContent(markdownContent, cdnDomain())
-        const orphans = currentImageKeys.filter(key => !referenced.includes(key))
-        if (orphans.length) {
-            const {removeFile} = await import('@/api/storage')
-            await Promise.all(orphans.map(key => removeFile(key)))
-        }
-        return referenced
-    }
-
-    async function persistTip(publishedValue = published.value) {
-        const imageKeys = await cleanupOrphanImages(content.value, uploadedKeys.value)
-        uploadedKeys.value = imageKeys
-        const payload = buildPayload(publishedValue, imageKeys)
-
-        if (!savedTipId.value) {
-            const {data} = await ((client.models.Tip as any).create(payload, {authMode: 'userPool'}) as Promise<{
-                data: TipRecord | null
-            }>)
-            if (data?.id) savedTipId.value = data.id
-        } else {
-            await (client.models.Tip as any).update({id: savedTipId.value, ...payload}, {authMode: 'userPool'})
-        }
-
-        published.value = publishedValue
-        lastSavedAt.value = new Date()
-    }
-
     async function handleImageUpload(file: File) {
         const {key, url} = await uploadTipImage(file)
-        if (!uploadedKeys.value.includes(key)) uploadedKeys.value.push(key)
+        entity.registerAsset(key)
         return url
     }
 
-    async function runSave(publishedValue: boolean, options?: SaveOptions) {
-        actionLoading.value = publishedValue ? 'publish' : 'draft'
-        try {
-            await persistTip(publishedValue)
-            toast.success(publishedValue ? t('tips.shareSuccess') : t('tips.draftSaved'))
-            if (savedTipId.value) {
-                if (!publishedValue && options?.draftUrlOnly) {
-                    // Update the URL bar silently — no navigation, no component swap.
-                    // If the user refreshes, the edit page loads the saved tip by ID.
-                    window.history.replaceState({}, '', `/tips/${savedTipId.value}/edit`)
-                } else if (options?.navigate) {
-                    // Editing an *existing* tip doesn't change its identity, so "where to land
-                    // after saving" is exactly the same destination as Cancel — reuse the same
-                    // back-if-possible navigation instead of always pushing a new history entry
-                    // (which would otherwise leave this edit page stuck in history forever, making
-                    // a later "Back to Tips" land back on the edit form instead of the list).
-                    options.navigate()
-                } else {
-                    await router.push(options?.redirectTo ?? `/tips/${savedTipId.value}`)
-                }
-            }
-        } catch (error) {
-            captureHandledError(error, {context: 'useTipEditor.save'})
-            console.error('Failed to save tip:', error)
-            toast.error(publishedValue ? t('tips.shareFailed') : t('tips.draftSaveFailed'))
-        } finally {
-            actionLoading.value = null
-        }
-    }
+    // --- actions -----------------------------------------------------------------------------------------------
+    // Save draft, Unpublish and Discard are shared with every other draftable editor.
+    const {savingDraft, saveDraft, publish, unpublish, discardChanges} = useDraftActions({
+        session,
+        applyPayload: () => applyPayload(entity.payload.value),
+        listPath: '/tips',
+        context: 'useTipEditor',
+        validate: async () => (await validate()).valid,
+    })
 
-    const saveDraft = (options?: SaveOptions) => runSave(false, options)
+    const actionLoading = computed<SaveAction>(() => {
+        if (entity.busy.value === 'publish') return 'publish'
+        return savingDraft.value ? 'draft' : null
+    })
 
-    /** Publishing is the only save that needs the full schema; a failed attempt only flags the fields. */
-    async function publish(options?: SaveOptions) {
-        if ((await validate()).valid) await runSave(true, options)
-    }
-
-    async function deleteTip() {
-        if (!savedTipId.value) return
-        actionLoading.value = 'delete'
-        try {
-            const {removeFile} = await import('@/api/storage')
-            await Promise.all([...new Set(uploadedKeys.value)].map(key => removeFile(key)))
-            await (client.models.Tip as any).delete({id: savedTipId.value}, {authMode: 'userPool'})
-            toast.success(t('tips.deleteSuccess'))
-            await router.push('/tips')
-        } catch (error) {
-            captureHandledError(error, {context: 'useTipEditor.delete'})
-            console.error('Failed to delete tip:', error)
-            toast.error(t('tips.deleteFailed'))
-        } finally {
-            actionLoading.value = null
-        }
-    }
+    // Opening a blank tip needs no await, so a new tip is ready the moment the page renders.
+    void entity.load(null)
 
     return {
+        entity, session,
         title, content, tagIds, skillLevel, timeRequired, budgetImpact,
-        requiredMaterials, safetyWarnings, tipTags, savedTipId, uploadedKeys,
-        published, lastSavedAt, actionLoading, readyForAutoSave,
-        timeRequiredOptions, budgetImpactOptions, errors, saveStatus,
-        loadTipTags, handleImageUpload, saveDraft, publish, deleteTip, stringList,
+        requiredMaterials, safetyWarnings, tipTags,
+        readyForAutoSave, actionLoading, timeRequiredOptions, budgetImpactOptions, errors,
+        open, loadTipTags, handleImageUpload, saveDraft, publish, unpublish, discardChanges,
     }
 }

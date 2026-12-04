@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type {ViewMode} from '@/stores/settings'
+import type {ViewMode} from '@/types/viewMode'
 
 const props = withDefaults(defineProps<{
   items: unknown[]
@@ -33,7 +33,7 @@ function isDraftItem(item: unknown) {
       :key="itemKey(item, index)"
       class="pt-4 pb-3"
       cols="12"
-      lg="3"
+      lg="4"
       md="4"
       sm="6"
     >

@@ -23,7 +23,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
  *   <li>{@code moderatorWrite} = {@code allow.group('Moderator').to(['read','create','update','delete'])}</li>
  *   <li>{@code moderatorRead} = {@code allow.group('Moderator').to(['read'])}</li>
  *   <li>{@code authenticatedCreate} = {@code allow.authenticated().to(['create'])}</li>
- *   <li>Admin always has full access ({@code allow.group('Admin')}).</li>
+ *   <li>Admin has full access ({@code allow.group('Admin')}) unless the model says {@link #withoutAdmin()}.</li>
  * </ul>
  */
 public final class ModelDef {
@@ -34,6 +34,7 @@ public final class ModelDef {
     private final String name;
     private final String path;
     private final String keyField;
+    private String sortField;
     private final Map<String, FieldType> fields = new LinkedHashMap<>();
     private final Set<String> required = new LinkedHashSet<>();
     private final Map<String, String> indexes = new LinkedHashMap<>();
@@ -43,6 +44,8 @@ public final class ModelDef {
     private boolean moderatorRead;
     private boolean authenticatedCreate;
     private boolean deleteDisabled;
+    private boolean adminAccess = true;
+    private final Set<String> readOnly = new LinkedHashSet<>();
     private final Map<String, Object> defaults = new LinkedHashMap<>();
     private Consumer<Map<String, Object>> validator = fields -> {
     };
@@ -91,6 +94,17 @@ public final class ModelDef {
                 + component.getDeclaringRecord().getSimpleName() + "." + component.getName());
     }
 
+    /**
+     * Makes the key composite: {@code field} becomes the sort key. The REST path of a single row is then
+     * {@code /<path>/<partition key>/<sort key>}.
+     */
+    public ModelDef sortKey(String field) {
+        if (!fields.containsKey(field)) throw new IllegalArgumentException("Unknown sort key " + field);
+        this.sortField = field;
+        required.add(field);
+        return this;
+    }
+
     /** Declares a global secondary index on {@code field}; the index name is {@code by<Field>}. */
     public ModelDef index(String field) {
         indexes.put(field, "by" + Character.toUpperCase(field.charAt(0)) + field.substring(1));
@@ -132,6 +146,28 @@ public final class ModelDef {
         return this;
     }
 
+    /**
+     * No {@code allow.group('Admin')} rule: only the owner reaches the rows (an Admin-group list would return
+     * everybody's). Admin is treated like any other signed-in user.
+     */
+    public ModelDef withoutAdmin() {
+        this.adminAccess = false;
+        return this;
+    }
+
+    /**
+     * Fields no client may write, whatever their group (Amplify field-level rules that only allow read). They are set
+     * by a dedicated operation, or by the server (an {@code owner} comes from the token). A body that names one is
+     * refused with 403.
+     */
+    public ModelDef readOnlyFields(String... names) {
+        for (String name : names) {
+            if (!fields.containsKey(name)) throw new IllegalArgumentException("Unknown field " + name);
+            readOnly.add(name);
+        }
+        return this;
+    }
+
     /** Value used on create when the field is omitted, like an Amplify {@code .default(...)}. */
     public ModelDef defaultValue(String field, Object value) {
         defaults.put(field, value);
@@ -169,6 +205,21 @@ public final class ModelDef {
         return keyField;
     }
 
+    /** The sort key, or null for a model with a single-field key. */
+    public String sortField() {
+        return sortField;
+    }
+
+    /** The key attributes in table order: the partition key, then the sort key if there is one. */
+    public List<String> keyFields() {
+        return sortField == null ? List.of(keyField) : List.of(keyField, sortField);
+    }
+
+    /** True for a model whose rows are keyed by the Cognito sub of their user ({@code Profile}). */
+    public boolean isKeyedByUser() {
+        return keyField.equals("userId");
+    }
+
     public Map<String, FieldType> fields() {
         return fields;
     }
@@ -203,6 +254,15 @@ public final class ModelDef {
 
     public boolean isDeleteDisabled() {
         return deleteDisabled;
+    }
+
+    /** Whether the Admin group has full access (the default). */
+    public boolean hasAdminAccess() {
+        return adminAccess;
+    }
+
+    public Set<String> readOnly() {
+        return readOnly;
     }
 
     public Map<String, Object> defaults() {

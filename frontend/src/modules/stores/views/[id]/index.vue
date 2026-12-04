@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePage({meta: {action: 'read', subject: 'Store'}})
 import {subject} from '@casl/ability'
-import {computed, onMounted, ref} from 'vue'
+import {computed, onMounted, ref, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
@@ -25,9 +25,18 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
 import WashiTape from '@/components/ui/WashiTape.vue'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
+import {useActionConfirm} from '@/composables/useActionConfirm'
+import {usePageActions} from '@/composables/usePageActions'
 import StoreFavouriteButton from '@/modules/stores/components/StoreFavouriteButton.vue'
 import ContributorCard from '@/modules/users/components/ContributorCard.vue'
-import {captureHandledError} from '@/plugins/sentry'
+import BottomSheetMenu from '@/components/ui/BottomSheetMenu.vue'
+import {captureHandledError, trackEvent} from '@/plugins/sentry'
+import DraftBanner from '@/drafts/components/DraftBanner.vue'
+import {useDraftDeps} from '@/drafts/useDraftDeps'
+import {formatDate} from '@/utils/dateFormat'
+import {applyDraftPreview, DRAFT_PREVIEW_QUERY, loadDraftPreview} from '@/drafts/loadDraftPreview'
+import {STORE_DRAFT_TYPE} from '@/modules/stores/drafts/storeDraftType'
+import {isPublished} from '@/drafts/published'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
@@ -35,8 +44,9 @@ const client = useData()
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
-const {goBack} = useBackNavigation('/stores')
-const {user} = useAuth()
+const {goBack, backLabelKey} = useBackNavigation('/stores', 'stores.backToStores')
+const draftDeps = useDraftDeps()
+const {user, checkStatus} = useAuth()
 const storeId = (route.params as any).id as string
 
 const store = ref<Schema['Store']['type'] | null>(null)
@@ -56,15 +66,30 @@ const breadcrumbs = ref([
 const storeSubject = (value: NonNullable<typeof store.value>) => subject('Store', value) as any
 const domain = computed(() => storeDomain(store.value?.url))
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-GB', {day: '2-digit', month: 'short', year: 'numeric'}).format(new Date(value))
-}
 
 async function fetchData() {
   loading.value = true
   try {
+    // Permissions must be known before anything below asks "may this person edit?" (the draft banner and preview do).
+    await checkStatus({background: true})
     const res = await client.models.Store.get({id: storeId})
     store.value = res.data
+
+    // `?draft=1`: editors see the store as it will be once the draft is published (or a never-published draft at all).
+    if (DRAFT_PREVIEW_QUERY in route.query && user.value) {
+      const preview = await loadDraftPreview(client, STORE_DRAFT_TYPE, storeId)
+      if (preview && can('update', subject('Store', {owner: store.value?.owner ?? preview.owner}) as any)) {
+        store.value = applyDraftPreview(store.value, storeId, preview)
+      }
+    }
+
+    // A store taken offline is only for those who may edit it; everyone else gets the not-found page.
+    if (store.value && !isPublished(store.value) && !can('update', storeSubject(store.value))) {
+      store.value = null
+      return
+    }
+
+    if (store.value) trackEvent('item_viewed', {entity: 'Store', preview: DRAFT_PREVIEW_QUERY in route.query, published: isPublished(store.value)})
     if (store.value?.name) breadcrumbs.value[2].title = store.value.name
 
     // Fetch the materials (tags) this store sells
@@ -94,7 +119,9 @@ async function fetchData() {
 
 async function deleteStore() {
   try {
-    await client.models.Store.delete({id: storeId}, {authMode: 'userPool'})
+    // Through the entity, so a leftover draft goes with the store.
+    const entity = await STORE_DRAFT_TYPE.createEntity(draftDeps)
+    if (await entity.load(storeId) === 'ready') await entity.remove()
     toast.success(t('stores.deleteSuccess'))
     router.push('/stores')
   } catch (err: any) {
@@ -115,8 +142,18 @@ function retakeScreenshot() {
     toast.error(t('stores.retakeScreenshotNoUrl'));
     return
   }
+  // Amplify resolves (not rejects) on GraphQL errors, so surface lambda failures explicitly.
+  const request = client.mutations.retakeStoreScreenshot({storeId}, {authMode: 'userPool'})
+      .then(({data, errors}: {data?: boolean | null; errors?: readonly {message: string}[]}) => {
+        if (errors?.length || !data) {
+          const err = new Error(errors?.map(e => e.message).join('; ') || 'Screenshot lambda returned no result')
+          captureHandledError(err, {context: 'StoreView.retakeScreenshot', storeId})
+          throw err
+        }
+        return data
+      })
   toast.promise(
-      client.mutations.retakeStoreScreenshot({storeId}, {authMode: 'userPool'}),
+      request,
       {
         loading: t('stores.retakeScreenshotLoading'),
         subtitle: t('stores.retakeScreenshotHint'),
@@ -152,7 +189,46 @@ async function vote(value: number) {
   }
 }
 
+// What a visitor can do on this page, for the actions dialog and the keys: `E` edits, `F` favourites. Each is offered
+// only when this visitor may do it.
+const confirm = useActionConfirm()
+const favouriteButton = ref<{ toggle: () => void; isFavourited: boolean } | null>(null)
+usePageActions(() => [
+  {
+    id: 'item.edit',
+    labelKey: 'common.edit',
+    icon: 'mdi:pencil',
+    key: 'e',
+    permitted: () => canEdit.value,
+    run: () => router.push(`/stores/${storeId}/edit`),
+  },
+  {
+    id: 'item.favourite',
+    labelKey: () => (favouriteButton.value?.isFavourited ? 'stores.unfavourite' : 'stores.favourite'),
+    icon: 'mdi:heart-outline',
+    key: 'f',
+    permitted: () => favouriteButton.value !== null,
+    run: () => favouriteButton.value?.toggle(),
+  },
+  {
+    id: 'item.delete',
+    labelKey: 'common.delete',
+    icon: 'mdi:delete',
+    permitted: () => canDelete.value,
+    run: () => confirm.ask({message: t('stores.deleteConfirm'), confirmLabel: t('common.delete'), onConfirm: deleteStore}),
+  },
+  {
+    id: 'item.retakeScreenshot',
+    labelKey: 'stores.retakeScreenshot',
+    icon: 'mdi:camera-retake',
+    permitted: () => canRetakeScreenshot.value && !!store.value?.url,
+    run: retakeScreenshot,
+  },
+  {id: 'item.back', labelKey: backLabelKey, icon: 'mdi:arrow-left', run: goBack},
+])
+
 onMounted(fetchData)
+watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
 </script>
 
 <template>
@@ -161,9 +237,12 @@ onMounted(fetchData)
     <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
       <AppBreadcrumbs :items="breadcrumbs" flush/>
       <v-btn v-if="store && !loading" prepend-icon="mdi:arrow-left" @click="goBack">
-        {{ t('stores.backToStores') }}
+        {{ t(backLabelKey) }}
       </v-btn>
     </div>
+
+    <!-- Editors only: this page shows the published version while a newer draft exists. -->
+    <DraftBanner v-if="store && !loading" :entity-id="store.id" :owner="store.owner" :published="isPublished(store)" :type="STORE_DRAFT_TYPE"/>
 
     <div v-if="loading" class="flex min-h-60 items-center justify-center">
       <v-progress-circular :size="64" color="primary" indeterminate/>
@@ -174,23 +253,26 @@ onMounted(fetchData)
       <div class="wired-stack max-md:wired-stack-tail flex flex-col gap-8 md:col-span-8">
         <!-- Tape sits outside the card: v-card clips its overflow, so tape inside it would be cut off. -->
         <div class="relative">
-          <WashiTape :seed="store.id"/>
+          <WashiTape :label="isPublished(store) ? undefined : t('drafts.draft')" :seed="store.id"/>
           <v-card class="p-6 md:p-8">
             <header class="flex items-start justify-between gap-4">
               <div class="min-w-0">
-                <span class="text-xs font-bold tracking-widest text-primary uppercase">{{ t('stores.profileLabel') }}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold tracking-widest text-primary uppercase">{{ t('stores.profileLabel') }}</span>
+                  <v-chip v-if="!isPublished(store)" color="warning" size="x-small" variant="tonal">{{ t('drafts.draft') }}</v-chip>
+                </div>
                 <h1 class="mt-1 mb-0 text-3xl leading-tight font-bold break-words md:text-4xl">{{ store.name }}</h1>
               </div>
 
               <div class="flex shrink-0 items-center gap-1">
-                <StoreFavouriteButton v-if="user" :store-id="storeId" compact/>
-                <v-menu v-if="canEdit || canDelete || canRetakeScreenshot" location="bottom end">
+                <StoreFavouriteButton v-if="user" ref="favouriteButton" :store-id="storeId" compact/>
+                <BottomSheetMenu v-if="canEdit || canDelete || canRetakeScreenshot" :title="t('common.moreOptions')" location="bottom end">
                   <template #activator="{props: menuProps}">
-                    <v-btn variant="text" icon="mdi:dots-vertical" size="small" v-bind="menuProps"/>
+                    <v-btn :aria-label="t('common.moreOptions')" variant="text" icon="mdi:dots-vertical" size="small" v-bind="menuProps"/>
                   </template>
                   <v-list density="compact">
                     <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`/stores/${storeId}/edit`"
-                                 prepend-icon="mdi:pencil"/>
+                                 aria-keyshortcuts="E" prepend-icon="mdi:pencil"/>
                     <v-list-item
                         v-if="canRetakeScreenshot && store.url"
                         :title="t('stores.retakeScreenshot')"
@@ -204,7 +286,7 @@ onMounted(fetchData)
                       </template>
                     </ConfirmDialog>
                   </v-list>
-                </v-menu>
+                </BottomSheetMenu>
               </div>
             </header>
 
@@ -234,6 +316,14 @@ onMounted(fetchData)
               <div class="my-6 border-t-2 border-dashed border-line"/>
               <MarkdownRenderer :content="store.description" class="text-base"/>
             </template>
+
+            <v-alert
+                v-if="canRetakeScreenshot && store.screenshotFailedAt"
+                type="warning"
+                variant="tonal"
+                class="mt-8"
+                :text="t('stores.screenshotFailedNotice')"
+            />
 
             <StoreWebsitePreview v-if="store.screenshotKey" :store="store" class="mt-8"/>
 

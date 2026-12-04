@@ -2,6 +2,7 @@ package nl.cosplayresources.backend;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -23,6 +24,7 @@ import nl.cosplayresources.backend.crud.ApiException;
 import nl.cosplayresources.backend.jobs.CleanupUnfinishedSignups;
 import nl.cosplayresources.backend.ops.AuditLogger;
 import nl.cosplayresources.backend.ops.AuditLogger.AuditEvent;
+import nl.cosplayresources.backend.ops.CommentSoftDelete;
 import nl.cosplayresources.backend.ops.UrlMetadataFetcher;
 import nl.cosplayresources.backend.screenshot.StoreScreenshots;
 import nl.cosplayresources.backend.security.Caller;
@@ -245,11 +247,12 @@ class TriggersAndJobsTest {
         assertEquals(400, assertThrows(ApiException.class, () -> audit.log(alice,
                 new AuditEvent("Store", "", null, "update", null, null, null))).status());
 
-        assertTrue(audit.log(alice, new AuditEvent("Store", "s1", "Shop", "update", "name", "a".repeat(600), "b")));
+        assertTrue(audit.log(alice, new AuditEvent("Store", "s1", "Shop", "update", "name", "a".repeat(AuditLogger.MAX_VALUE + 5), "b")));
         Map<String, Object> row = store.scan("AuditLog", null, 10).items().get(0);
         assertEquals("sub-alice", row.get("actorId"));
         assertEquals("alice", row.get("actorName"));
-        assertEquals(500, ((String) row.get("oldValue")).length());
+        // A value holds a whole item (a tip, a deleted comment): the cap is generous, not 500 characters.
+        assertEquals(AuditLogger.MAX_VALUE, ((String) row.get("oldValue")).length());
         assertEquals("2026-11-14T10:00:00Z", row.get("createdAt"));
     }
 
@@ -303,9 +306,112 @@ class TriggersAndJobsTest {
         assertEquals("Shop", updated.get("name"));
 
         assertEquals(true, screenshots.handle(Map.of("storeId", "s1")));
-        assertEquals(false, screenshots.handle(Map.of("storeId", "s2")));
-        assertEquals(false, screenshots.handle(Map.of("storeId", "missing")));
+        // A retake of a store that is gone, or has no URL, is an error the caller sees (it used to answer false).
+        assertEquals("Store s2 has no URL", assertThrows(IllegalArgumentException.class,
+                () -> screenshots.handle(Map.of("storeId", "s2"))).getMessage());
+        assertEquals("Store missing not found", assertThrows(IllegalArgumentException.class,
+                () -> screenshots.handle(Map.of("storeId", "missing"))).getMessage());
         assertEquals(2, captured.size());
+    }
+
+    @Test
+    void failedScreenshotsFlagTheStoreAndSuccessClearsTheFlag() throws Exception {
+        InMemoryItemStore store = new InMemoryItemStore().withTable("Store", "id");
+        store.put("Store", new HashMap<>(Map.of("id", "s1", "url", "https://shop.example", "name", "Shop")));
+        boolean[] fail = {true};
+        List<String> uploads = new ArrayList<>();
+        StoreScreenshots screenshots = new StoreScreenshots(store, "Store", url -> {
+            if (fail[0]) throw new IllegalStateException("navigation timeout");
+            return new byte[] {1};
+        }, (key, bytes) -> uploads.add(key), CLOCK);
+        Map<String, Object> insert = Map.of("eventName", "INSERT", "dynamodb", Map.of("NewImage",
+                Map.of("id", Map.of("S", "s1"), "url", Map.of("S", "https://shop.example"))));
+
+        // Stream path: never throws (it would block the shard), flags the store with a timestamp only.
+        assertNull(screenshots.handle(Map.of("Records", List.of(insert))));
+        assertEquals("2026-11-14T10:00:00Z", store.get("Store", "id", "s1").orElseThrow().get("screenshotFailedAt"));
+        assertNull(store.get("Store", "id", "s1").orElseThrow().get("screenshotKey"));
+
+        // Retake path: rejects, so the moderator sees the failure, and the flag stays.
+        assertThrows(IllegalStateException.class, () -> screenshots.handle(Map.of("storeId", "s1")));
+        assertNotNull(store.get("Store", "id", "s1").orElseThrow().get("screenshotFailedAt"));
+
+        // A later success stores the key and clears the flag.
+        fail[0] = false;
+        assertEquals(true, screenshots.handle(Map.of("storeId", "s1")));
+        Map<String, Object> ok = store.get("Store", "id", "s1").orElseThrow();
+        assertEquals("screenshots/s1.jpg", ok.get("screenshotKey"));
+        assertFalse(ok.containsKey("screenshotFailedAt"));
+
+        // A store deleted meanwhile is not recreated by a late screenshot.
+        store.delete("Store", Map.of("id", "s1"));
+        assertNull(screenshots.handle(Map.of("Records", List.of(insert))));
+        assertTrue(store.get("Store", "id", "s1").isEmpty());
+    }
+
+    @Test
+    void softDeletingACommentAnonymisesItAndAuditsInOneStep() {
+        InMemoryItemStore store = new InMemoryItemStore().withTable("Comment", "id").withTable("AuditLog", "id");
+        store.put("Comment", new HashMap<>(Map.of("id", "c1", "content", "original text", "tipId", "t1",
+                "owner", "sub-alice", "commentType", "tip", "updatedAt", "2026-11-01T00:00:00.000Z")));
+        CommentSoftDelete softDelete = new CommentSoftDelete(store, "Comment", "AuditLog", CLOCK);
+        Caller alice = Caller.of("sub-alice", "alice", "User");
+        Caller bob = Caller.of("sub-bob", "bob", "User");
+        Caller mod = Caller.of("sub-mod", "mod", "User", "Moderator");
+
+        assertEquals(401, assertThrows(ApiException.class, () -> softDelete.softDelete(Caller.ANONYMOUS, "c1", null)).status());
+        assertEquals(400, assertThrows(ApiException.class, () -> softDelete.softDelete(alice, "", null)).status());
+        assertEquals(400, assertThrows(ApiException.class, () -> softDelete.softDelete(alice, "x".repeat(129), null)).status());
+        assertEquals(404, assertThrows(ApiException.class, () -> softDelete.softDelete(alice, "nope", null)).status());
+        ApiException refused = assertThrows(ApiException.class, () -> softDelete.softDelete(bob, "c1", "why"));
+        assertEquals(403, refused.status());
+        assertEquals(Map.of("reason", "not_author_or_moderator", "targetId", "c1"), refused.details());
+        assertEquals(0, store.scan("AuditLog", null, 10).items().size());
+
+        // A moderator removing somebody else's comment may give a reason.
+        assertTrue(softDelete.softDelete(mod, "c1", "  spam  "));
+        Map<String, Object> comment = store.get("Comment", "id", "c1").orElseThrow();
+        assertEquals("", comment.get("content"));
+        assertEquals(true, comment.get("deleted"));
+        assertFalse(comment.containsKey("owner"));
+        assertFalse(comment.containsKey("commentType"));
+        assertEquals("t1", comment.get("tipId"));
+        assertEquals("2026-11-14T10:00:00Z", comment.get("updatedAt"));
+        List<Map<String, Object>> audit = store.scan("AuditLog", null, 10).items();
+        assertEquals(1, audit.size());
+        Map<String, Object> row = audit.get(0);
+        assertEquals("soft_delete", row.get("action"));
+        assertEquals("Comment", row.get("entityType"));
+        assertEquals("c1", row.get("entityId"));
+        assertEquals("sub-mod", row.get("actorId"));
+        assertEquals("sub-alice", row.get("targetUserId"));
+        assertEquals("original text", row.get("oldValue"));
+        assertEquals("spam", row.get("reason"));
+        assertEquals("/tips/t1#comment-c1", row.get("entityPath"));
+
+        // Idempotent: nobody can delete it twice, and no second audit row appears.
+        assertTrue(softDelete.softDelete(alice, "c1", null));
+        assertEquals(1, store.scan("AuditLog", null, 10).items().size());
+    }
+
+    @Test
+    void anAuthorsOwnDeleteHasNoReasonAndALostRaceWritesNothing() {
+        InMemoryItemStore store = new InMemoryItemStore().withTable("Comment", "id").withTable("AuditLog", "id");
+        store.put("Comment", new HashMap<>(Map.of("id", "c1", "content", "mine", "newsItemId", "n1", "owner", "sub-alice")));
+        CommentSoftDelete softDelete = new CommentSoftDelete(store, "Comment", "AuditLog", CLOCK);
+        assertTrue(softDelete.softDelete(Caller.of("sub-alice", "alice"), "c1", "ignored for the author"));
+        Map<String, Object> row = store.scan("AuditLog", null, 10).items().get(0);
+        assertFalse(row.containsKey("reason"));
+        assertEquals("/news/n1#comment-c1", row.get("entityPath"));
+
+        // The store refuses the combined write when the comment changed since it was read.
+        Map<String, Object> read = new HashMap<>(Map.of("id", "c2", "content", "x", "owner", "sub-alice", "updatedAt", "t1"));
+        store.put("Comment", new HashMap<>(Map.of("id", "c2", "content", "edited", "owner", "sub-alice", "updatedAt", "t2")));
+        boolean done = store.createAndReplace("AuditLog", List.of("id"), Map.of("id", "a-x"), "Comment", List.of("id"),
+                Map.of("id", "c2", "deleted", true), read, List.of("owner", "deleted", "updatedAt"));
+        assertFalse(done);
+        assertTrue(store.get("AuditLog", "id", "a-x").isEmpty());
+        assertEquals("edited", store.get("Comment", "id", "c2").orElseThrow().get("content"));
     }
 
     @Test

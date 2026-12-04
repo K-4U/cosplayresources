@@ -2,7 +2,7 @@
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@/api/schema'
-import {parseSocialLinks} from '@/utils/socialLinks'
+import {parseSocialLinks, type SocialLinks} from '@/utils/socialLinks'
 
 const props = defineProps<{
   profile: Schema['Profile']['type']
@@ -10,73 +10,48 @@ const props = defineProps<{
 
 const {t} = useI18n()
 
-const links = computed(() => parseSocialLinks(props.profile.socialLinks))
+/** Platforms with a `url` get an icon button; the others only show the handle. */
+const platforms: { key: keyof SocialLinks; icon: string; url?: (handle: string) => string }[] = [
+  {key: 'instagram', icon: 'mdi:instagram', url: handle => `https://instagram.com/${handle}`},
+  {key: 'facebook', icon: 'mdi:facebook', url: handle => `https://facebook.com/${handle}`},
+  {key: 'tiktok', icon: 'simple-icons:tiktok', url: handle => `https://tiktok.com/@${handle}`},
+  {key: 'bluesky', icon: 'simple-icons:bluesky', url: handle => `https://bsky.app/profile/${handle}`},
+  {key: 'mastodon', icon: 'mdi:mastodon'},
+  {key: 'discord', icon: 'simple-icons:discord'},
+]
 
-const externalLinks = computed(() => [
-  {
-    key: 'instagram',
-    label: t('publicProfile.social.instagram'),
-    icon: 'mdi:instagram',
-    url: links.value.instagram ? `https://instagram.com/${links.value.instagram}` : ''
-  },
-  {
-    key: 'facebook',
-    label: t('publicProfile.social.facebook'),
-    icon: 'mdi:facebook',
-    url: links.value.facebook ? `https://facebook.com/${links.value.facebook}` : ''
-  },
-  {
-    key: 'tiktok',
-    label: t('publicProfile.social.tiktok'),
-    icon: 'simple-icons:tiktok',
-    url: links.value.tiktok ? `https://tiktok.com/@${links.value.tiktok}` : ''
-  },
-  {
-    key: 'bluesky',
-    label: t('publicProfile.social.bluesky'),
-    icon: 'simple-icons:bluesky',
-    url: links.value.bluesky ? `https://bsky.app/profile/${links.value.bluesky}` : ''
-  },
-].filter(l => l.url))
-
-const textLinks = computed(() => [
-  {key: 'mastodon', label: t('publicProfile.social.mastodon'), icon: 'mdi:mastodon', value: links.value.mastodon || ''},
-  {
-    key: 'discord',
-    label: t('publicProfile.social.discord'),
-    icon: 'simple-icons:discord',
-    value: links.value.discord || ''
-  },
-].filter(l => l.value))
-
-const hasLinks = computed(() => externalLinks.value.length > 0 || textLinks.value.length > 0)
+const rows = computed(() => {
+  const links = parseSocialLinks(props.profile.socialLinks)
+  return platforms.flatMap(({key, icon, url}) => links[key]
+      ? [{key, icon, label: t(`publicProfile.social.${key}`), handle: links[key], href: url?.(links[key])}]
+      : [])
+})
+const linked = computed(() => rows.value.filter(row => row.href))
+const handles = computed(() => rows.value.filter(row => !row.href))
 </script>
 
 <template>
-  <div v-if="hasLinks">
-    <div class="text-sm font-bold mb-3">{{ $t('publicProfile.social.title') }}</div>
+  <div v-if="rows.length" class="mt-5 w-full border-t-2 border-dashed border-line pt-4 text-center">
+    <p class="m-0 mb-3 text-xs font-bold tracking-wider text-medium-emphasis uppercase">{{ t('publicProfile.social.title') }}</p>
 
-    <div v-if="externalLinks.length" class="flex flex-wrap gap-2">
+    <div v-if="linked.length" class="flex flex-wrap justify-center gap-2">
       <v-btn
-          v-for="link in externalLinks"
-          :key="link.key"
-          :aria-label="link.label"
-          :href="link.url"
-          color="primary"
-          icon
+          v-for="row in linked"
+          :key="row.key"
+          :aria-label="row.label"
+          :href="row.href"
+          :icon="row.icon"
           rel="noopener noreferrer"
           target="_blank"
-      >
-        <v-icon>{{ link.icon }}</v-icon>
-      </v-btn>
+      />
     </div>
 
-    <div v-if="textLinks.length" class="flex flex-col gap-2 mt-4">
-      <div v-for="link in textLinks" :key="link.key" class="flex items-center text-sm">
-        <v-icon class="mr-2" size="18">{{ link.icon }}</v-icon>
-        <span class="text-medium-emphasis mr-2">{{ link.label }}:</span>
-        <span>{{ link.value }}</span>
-      </div>
-    </div>
+    <ul v-if="handles.length" class="m-0 mt-4 flex list-none flex-col gap-2 p-0 text-sm">
+      <li v-for="row in handles" :key="row.key" class="flex flex-wrap items-center justify-center gap-x-2 break-all">
+        <v-icon size="18">{{ row.icon }}</v-icon>
+        <span class="text-medium-emphasis">{{ row.label }}:</span>
+        <span>{{ row.handle }}</span>
+      </li>
+    </ul>
   </div>
 </template>

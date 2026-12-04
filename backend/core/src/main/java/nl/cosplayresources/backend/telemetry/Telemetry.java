@@ -9,7 +9,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Backend Sentry wiring, equivalent to {@code amplify/shared/sentry.ts}: only active when
+ * Backend error reporting, equivalent to {@code amplify/shared/sentry.ts}. {@link #reportError} is THE one place a
+ * handled failure ends up (CloudWatch always, Sentry where it is switched on). Sentry is only active when
  * {@code SENTRY_ENABLED=true} and {@code SENTRY_DSN_BACKEND} is set, 1% traces, no default PII, and
  * secret-looking fields are filtered before anything leaves the process.
  */
@@ -17,6 +18,8 @@ public final class Telemetry {
     private static final Logger LOG = Logger.getLogger(Telemetry.class.getName());
     private static final Set<String> BLOCKED = Set.of("password", "newpassword", "token", "linktoken", "authorization",
             "cookie", "code", "secret", "refreshtoken", "idtoken", "accesstoken");
+
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static boolean attempted;
     private static boolean ready;
@@ -47,6 +50,62 @@ public final class Telemetry {
 
     public static void capture(Throwable error, String handler) {
         capture(error, handler, null, null, Map.of());
+    }
+
+    /**
+     * THE one place a handled failure ends up. Use it in every {@code catch} that does not rethrow.
+     * <ul>
+     *   <li>CloudWatch ALWAYS: one structured JSON line on stderr ({@code "event":"handled_error"}, the scrubbed
+     *       context, the error's name, message and stack), on every environment.</li>
+     *   <li>Sentry too, but only where it is switched on (production).</li>
+     * </ul>
+     * Uncaught errors need no call: Lambda logs those itself and the API's error mapper reports them.
+     *
+     * @param context what failed, e.g. {@code Map.of("handler", "post-authentication", "stage", "updateLastSeen")};
+     *                the {@code handler} entry names the Sentry tag
+     */
+    @SuppressWarnings("unchecked")
+    public static void reportError(Throwable error, Map<String, ?> context) {
+        try {
+            Map<String, Object> line = new LinkedHashMap<>();
+            line.put("event", "handled_error");
+            if (context != null) line.putAll((Map<String, Object>) scrub(context, 0));
+            Map<String, Object> described = new LinkedHashMap<>();
+            described.put("name", error.getClass().getSimpleName());
+            described.put("message", error.getMessage());
+            java.io.StringWriter stack = new java.io.StringWriter();
+            error.printStackTrace(new java.io.PrintWriter(stack));
+            described.put("stack", stack.toString());
+            line.put("error", described);
+            System.err.println(JSON.writeValueAsString(line));
+        } catch (Exception e) {
+            LOG.log(Level.SEVERE, "[reportError] could not serialise the failure", error);
+        }
+        Object handler = context == null ? null : context.get("handler");
+        capture(error, handler == null ? "unknown" : String.valueOf(handler), null, null,
+                context == null ? Map.of() : context);
+    }
+
+    /**
+     * One JSON line per refused caller (401/403), found in CloudWatch Logs with the filter
+     * {@code authorization_denied}. It carries the caller's Cognito {@code sub} and groups (an id, not a name or
+     * email) and never the request body. A refusal is the API doing its job, so it is not sent to Sentry.
+     */
+    public static void logDenied(String operation, String callerSub, java.util.Collection<String> callerGroups,
+            int status, String message, Map<String, String> details) {
+        try {
+            Map<String, Object> line = new LinkedHashMap<>();
+            line.put("event", "authorization_denied");
+            line.put("operation", operation);
+            line.put("callerSub", callerSub == null ? "anonymous" : callerSub);
+            line.put("callerGroups", List.copyOf(callerGroups));
+            line.put("status", status);
+            line.put("message", message);
+            if (details != null) line.putAll(details);
+            LOG.warning(JSON.writeValueAsString(line));
+        } catch (Exception e) {
+            LOG.log(Level.WARNING, "[authorization_denied] could not serialise the refusal", e);
+        }
     }
 
     /** Reports an exception with handler name, user and (scrubbed) extra context. Never throws. */

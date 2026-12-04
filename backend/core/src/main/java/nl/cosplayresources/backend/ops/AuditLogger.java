@@ -12,7 +12,11 @@ import nl.cosplayresources.backend.store.ItemStore;
 
 /** Writes AuditLog rows on behalf of any signed-in user. Ported from {@code log-audit-event}. */
 public final class AuditLogger {
-    private static final int MAX_VALUE = 500;
+    /**
+     * Longest old/new value an audit row keeps. Values hold a whole item (a tip's text, a deleted comment) so the cap is
+     * generous; cutting JSON or prose short leaves something unreadable. A DynamoDB item may be 400 KB.
+     */
+    public static final int MAX_VALUE = 100_000;
 
     /** Request body of the log-audit-event operation. */
     public record AuditEvent(String entityType, String entityId, String entityLabel, String action, String field,
@@ -34,8 +38,7 @@ public final class AuditLogger {
         if (event == null || blank(event.entityType()) || blank(event.entityId()) || blank(event.action())) {
             throw ApiException.badRequest("entityType, entityId and action are required");
         }
-        String actorName = first(caller.claims().get("nickname"), caller.claims().get("preferred_username"),
-                caller.claims().get("cognito:username"), caller.username(), "unknown");
+        String actorName = actorName(caller);
         String now = Instant.now(clock).truncatedTo(ChronoUnit.MILLIS).toString();
 
         Map<String, Object> item = new LinkedHashMap<>();
@@ -53,6 +56,12 @@ public final class AuditLogger {
         item.put("updatedAt", now);
         store.put(auditTable, item);
         return true;
+    }
+
+    /** Display name for audit rows: nickname, then preferred username, then Cognito username. */
+    public static String actorName(Caller caller) {
+        return first(caller.claims().get("nickname"), caller.claims().get("preferred_username"),
+                caller.claims().get("cognito:username"), caller.username(), "unknown");
     }
 
     private static String truncate(String value) {

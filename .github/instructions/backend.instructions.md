@@ -54,8 +54,7 @@ applyTo: "backend/**,infra/**,pom.xml,scripts/**"
   `moderatorWrite()`, `moderatorRead()`. Admin always has full access.
 - All decisions go through `AccessPolicy` — pure functions, unit-tested in `AuthorizationTest`. Never put an
   authorization check anywhere else.
-- Non-admins can never set or change `owner` to someone else, nor create a Profile/UserSettings row for another
-  `sub`.
+- Non-admins can never set or change `owner` to someone else, nor create a Profile row for another `sub` or a ModuleSettings row for another user.
 - `FeaturedCosplay` has no raw `DELETE` (`ModelDef.withoutDelete()`, also left out of the OpenAPI document): removal is
   `POST /api/ops/remove-featured-cosplay` (Admin + Moderator), which purges the entry's S3 objects, invalidates the CDN
   and deletes the row last (`FeaturedCleanup`). Its nested JSON fields (`cosplayer`, `photographer`, `pendingUpload`)
@@ -83,13 +82,77 @@ applyTo: "backend/**,infra/**,pom.xml,scripts/**"
 - Quarkus' built-in Lambda security is off (`quarkus.lambda-http.enable-security=false`): it only recognises ID
   tokens.
 
+## Drafts, module settings and comments
+
+- Models: `Profile`, `ModuleSettings`, `Store`, `Tip`, `NewsItem`, `Draft`, `Comment`, `Vote`, `TipFavourite`,
+  `StoreFavourite`, `AuditLog`, `StoreTag`, `TipTag`, `MaterialMapping`, `FeaturedCosplay`. `ModuleSettings`
+  (`userId` + `moduleKey`) and `Draft` (`entityType` + `entityId`) have a **composite key** (DynamoDB partition + sort
+  key): their routes are `/api/<model>/{partition}/{sort}` (`ModelDef.sortKey`, `ModelEndpoint` `@Path("{id: .+}")`,
+  `keyParts`), the item is addressed by both parts, and owner rules compare the partition part where it is the user id.
+- `Draft` is the ONE generic working-copy model (`payload` JSON, `assetKeys`, `isNew`, `owner`) behind every draftable
+  entity (tips, stores, news). It has **no public read** (it is in `authenticatedGetPrefixes` of `api-routes.json`): an
+  item that was never published exists only as a `Draft`. The live row (`Tip`, `Store`, `NewsItem`) is created on first
+  publish with the same id. A new draftable entity needs **no backend change**. `published` on a live row is only for
+  taking a once-live item offline; those rows stay publicly readable (accepted gap).
+- `Comment` has no raw `DELETE` (`withoutDelete`), and `deleted` / `owner` are read-only for clients
+  (`ModelDef.readOnlyFields`; not even an Admin writes them). Deleting is `POST /api/ops/soft-delete-comment`
+  (`CommentSoftDelete`; any signed-in caller, but only the author, a Moderator or an Admin gets through). One DynamoDB
+  transaction (`ItemStore.createAndReplace`) writes the `AuditLog` row (original author in `targetUserId`, original
+  text in `oldValue`, deleter in `actorId`, optional moderator `reason`, where the comment lived in `entityPath`) and
+  anonymises the comment (`content` blanked, `owner` and `commentType` removed, `deleted: true`), so a delete can never
+  skip its audit. It is idempotent; the comment stays in the thread as `[deleted]`.
+- `Store.screenshotFailedAt` is set by the screenshot function when taking the screenshot failed (timestamp only: the
+  details are in CloudWatch) and cleared by the next success.
+
+## Errors and refusals
+
+- **Handled failures** (a `catch` that does not rethrow) call `Telemetry.reportError(error, context)`. It ALWAYS writes
+  one structured JSON line to CloudWatch (`event: "handled_error"`, scrubbed context, the error's class, message and
+  stack) and also sends to Sentry when `SENTRY_ENABLED=true` (prod only). Never a bare `printStackTrace`.
+- **Uncaught errors** need no call: Lambda logs them, and the `ErrorMappers` report unexpected exceptions.
+- **Refused callers** (not signed in, not the owner, wrong group) throw `ApiException.forbidden(reasonCode, targetId)`
+  (or the 401 variant). `ErrorMappers` log one JSON line (`event: "authorization_denied"`: operation, the caller's `sub`
+  and groups, the reason code, the targeted id) with `Telemetry.logDenied` and answer 403; they are **never** sent to
+  Sentry. Never put names, emails, request bodies or user text in the details. Find them with the Logs Insights filter
+  `@message like /authorization_denied/`. The Lambda functions that are not Quarkus (search, resize) return expected
+  refusals in their result instead.
+- Rejections that are the expected outcome of bad input (a bad URL, a refused Turnstile token) are not errors: return the
+  rejection, or log at info/warn.
+
+## Search Lambda (Python)
+
+`backend/search/` is the one Python Lambda (a second non-Quarkus function next to the Node featured-resize one): Python 3.13
+on arm64, tantivy for the index, pure logic in `search_core/` (no AWS in it), wiring in `handler.py` (API Gateway HTTP API
+payload v2 in, `{statusCode, headers, body}` out; `search_core/http_event.py` reads the event). It backs two routes:
+`GET /api/search` (public: guests) and `GET /api/search/member` (same function behind the JWT authorizer: signed-in
+callers; an HTTP API authorizer cannot be optional, so the frontend client picks the route by auth mode). The content
+tables are only read; the rate-limit counters live in the `SearchRateLimit` table (TTL on `expiresAt`) owned by the
+`Search` construct. The rate-limit IP is `requestContext.http.sourceIp`.
+
+- **Tests**: `just test-search` (pytest in a venv under `node_modules/.cache`). CI runs them only when something under
+  `backend/search/` changes (`.github/workflows/search-lambda.yml`).
+- **Packaging** (`scripts/build-search-package.mjs`, run by the `Search` construct's bundling) runs `python3 -m pip install`
+  for Linux arm64 wheels into `backend/search/dist`, with a Docker fallback. Keep the Python version in the construct and
+  the workflow in step.
+- **Errors**: `search_core/report.py` is the Python `Telemetry.reportError` (same `handled_error` line, Sentry on prod).
+  Expected refusals (too short, too long, rate limited) are RETURNED in the result (`error`, `retryAfter`), never thrown.
+- **Authors and images**: a tip hit has `author` (nickname, else username of the profile whose `userId` is the tip's `owner`;
+  absent when that profile is gone). A store hit's `imageKey` is its favicon, never the screenshot.
+- **Hits** carry raw facts of the row (store: `priceRange`, `shippingTime`, `shipFrom`; tip: `skillLevel`, `timeRequired`,
+  `budgetImpact`, `readingMinutes`; only fields that have a value) next to title/subtitle/excerpt, and `excerpt` is the
+  passage of the text around the query words (`snippet_of` in `search_core/text.py`), the start of the text when no word
+  is in it. Facts are listed in `documents.py` and in the `SearchHit` schema of `frontend/src/api/schema.ts`: add both
+  together.
+- **Visibility** lives in `search_core/visibility.py` (public: live rows; Admin/Moderator: also unpublished and deleted;
+  `SOURCE_GROUPS` is where a future group-gated module is declared).
+
 ## Configuration
 
 - Lambdas get table names (`TABLE_<MODEL>`), `USER_POOL_ID`, `BUCKET_NAME` etc. as env vars set in the stack.
   Never look resources up at runtime.
 - Secrets: Google OAuth in Secrets Manager (resolved by CloudFormation), Turnstile in SSM `/turnstile/*`. Never put
   secret values in code, context or env vars.
-- Sentry: `Telemetry.capture(...)`; only active when `SENTRY_ENABLED=true` (env=prod) and a DSN is set.
+- Sentry: `Telemetry.reportError(...)`; only active when `SENTRY_ENABLED=true` (env=prod) and a DSN is set.
 
 ## Infrastructure layout (`infra/src/main/java/nl/cosplayresources/infra/`)
 

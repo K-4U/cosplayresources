@@ -1,0 +1,121 @@
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import {usePageActions} from '@/composables/usePageActions'
+import {useActionConfirm} from '@/composables/useActionConfirm'
+import {openDraftPreview} from './loadDraftPreview'
+import type {DraftSession} from './useDraftSession'
+
+export interface DraftPageActionsOptions {
+  session: DraftSession
+  /** Writes the draft now and stays on the page (the explicit "Save draft" button also leaves; the key must not). */
+  saveDraft: () => unknown
+  /** Validates and publishes; where to go afterwards is the editor's own business. */
+  publish: () => unknown
+  unpublish: () => unknown
+  discard: () => unknown
+  back: () => unknown
+  /** The editor is not on screen yet (an add page that still shows its wizard): none of its actions is on offer. */
+  available?: () => boolean
+}
+
+/**
+ * What a person can do on a draft editor, as page actions: Save draft (Ctrl/Cmd+S, also while typing), Publish (`P`, after
+ * a confirm step), Unpublish, Discard and Back. The same rules as the buttons next to the form (`DraftActions`,
+ * `DraftPublicationPanel`), so the dialog and the keys never offer what the page does not.
+ */
+export function useDraftPageActions({session, saveDraft, publish, unpublish, discard, back, available = () => true}: DraftPageActionsOptions) {
+  const {t} = useI18n()
+  const confirm = useActionConfirm()
+  const entity = session.entity
+  const item = computed(() => t(entity.type.itemKey))
+
+  const idle = () => entity.phase.value === 'ready' && entity.busy.value === null
+  const canPublishNow = () => idle() && entity.canPublish.value && entity.saveState.value !== 'error'
+
+  usePageActions(() => [
+    {
+      id: 'draft.save',
+      labelKey: 'drafts.saveDraft',
+      icon: 'mdi:content-save-outline',
+      key: 'mod+s',
+      claimKeyWhenDisabled: true,
+      permitted: available,
+      enabled: idle,
+      disabledReasonKey: 'actions.reasons.busy',
+      run: saveDraft,
+    },
+    {
+      id: 'draft.show',
+      labelKey: 'drafts.showDraft',
+      icon: 'mdi:file-eye-outline',
+      // Something to look at: a saved draft, or edits autosave has not written yet (the same rule as the button).
+      permitted: () => available() && (entity.hasDraftRow.value || entity.isDirty.value),
+      enabled: idle,
+      disabledReasonKey: 'actions.reasons.busy',
+      run: () => openDraftPreview(entity),
+    },
+    {
+      id: 'draft.publish',
+      labelKey: () => (entity.isPublished.value ? 'drafts.publishChanges' : 'drafts.publish'),
+      icon: 'mdi:publish',
+      key: 'p',
+      permitted: available,
+      enabled: canPublishNow,
+      disabledReasonKey: () => {
+        if (entity.saveState.value === 'error') return 'actions.reasons.saveFailed'
+        return entity.canPublish.value ? 'actions.reasons.busy' : 'actions.reasons.noChanges'
+      },
+      run: () => confirm.ask({
+        message: entity.isPublished.value ? t('actions.publishChangesConfirm') : t('actions.publishConfirm', {item: item.value}),
+        confirmLabel: entity.isPublished.value ? t('drafts.publishChanges') : t('drafts.publish'),
+        confirmIcon: 'mdi:publish',
+        color: 'primary',
+        focusConfirm: true,
+        onConfirm: publish,
+      }),
+    },
+    {
+      id: 'draft.unpublish',
+      labelKey: 'actions.unpublish',
+      icon: 'mdi:eye-off-outline',
+      permitted: () => available() && entity.isPublished.value,
+      enabled: idle,
+      disabledReasonKey: 'actions.reasons.busy',
+      run: () => confirm.ask({
+        message: t('drafts.unpublishConfirm', {item: item.value}),
+        confirmLabel: t('drafts.unpublishConfirmLabel'),
+        confirmIcon: 'mdi:eye-off-outline',
+        color: 'warning',
+        onConfirm: unpublish,
+      }),
+    },
+    {
+      id: 'draft.discardChanges',
+      labelKey: 'drafts.discardChanges',
+      icon: 'mdi:undo-variant',
+      permitted: () => available() && entity.hasUnpublishedChanges.value,
+      enabled: idle,
+      disabledReasonKey: 'actions.reasons.busy',
+      run: () => confirm.ask({
+        message: t('drafts.discardChangesConfirm'),
+        confirmLabel: t('drafts.discardChanges'),
+        confirmIcon: 'mdi:undo-variant',
+        onConfirm: discard,
+      }),
+    },
+    {
+      id: 'draft.discardDraft',
+      labelKey: 'drafts.discardDraft',
+      icon: 'mdi:delete-outline',
+      permitted: () => available() && !entity.live.value,
+      enabled: idle,
+      disabledReasonKey: 'actions.reasons.busy',
+      run: () => confirm.ask({
+        message: t('drafts.discardDraftConfirm'),
+        confirmLabel: t('drafts.discardDraft'),
+        onConfirm: discard,
+      }),
+    },
+    {id: 'draft.back', labelKey: 'common.back', icon: 'mdi:arrow-left', run: back},
+  ])
+}

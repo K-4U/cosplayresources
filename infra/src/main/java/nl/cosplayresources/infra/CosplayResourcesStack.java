@@ -14,6 +14,8 @@ import nl.cosplayresources.infra.constructs.Data.DataProps;
 import nl.cosplayresources.infra.constructs.FeaturedImages;
 import nl.cosplayresources.infra.constructs.FeaturedImages.FeaturedImagesProps;
 import nl.cosplayresources.infra.constructs.LambdaDefaults;
+import nl.cosplayresources.infra.constructs.Search;
+import nl.cosplayresources.infra.constructs.Search.SearchProps;
 import nl.cosplayresources.infra.constructs.StoreScreenshots;
 import nl.cosplayresources.infra.constructs.StoreScreenshots.StoreScreenshotsProps;
 import nl.cosplayresources.infra.constructs.TagSeed;
@@ -45,8 +47,10 @@ public class CosplayResourcesStack extends Stack {
     static final String TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
     static final String CHROMIUM_LAYER_ZIP = "layers/chromium-v133.0.0-layer.zip";
     static final String SEED_DIR = "seed";
-    /** Source of the one non-Quarkus function, and the layer and demo images it uses (relative to infra/). */
+    /** Source of the Node (non-Quarkus) resize function, and the layer and demo images it uses (relative to infra/). */
     static final String RESIZE_SOURCE_DIR = "../backend/featured-resize";
+    /** Source of the Python search function (relative to infra/). */
+    static final String SEARCH_SOURCE_DIR = "../backend/search";
     static final String SHARP_LAYER_DIR = "layers/sharp";
     static final String PLACEHOLDERS_DIR = "seed/featured-placeholders";
 
@@ -73,9 +77,10 @@ public class CosplayResourcesStack extends Stack {
                 data.table("FeaturedCosplay"), RESIZE_SOURCE_DIR,
                 settings.skipSharpLayer() ? null : SHARP_LAYER_DIR, PLACEHOLDERS_DIR));
         new CleanupJob(this, "CleanupJob", new CleanupJobProps(defaults, functionsCode, auth, data.table("Profile")));
+        Search search = new Search(this, "Search", new SearchProps(defaults, data, SEARCH_SOURCE_DIR));
         Api api = new Api(this, "Api", new ApiProps(settings, defaults,
                 BackendCode.forModule(BACKEND_DIR, "api", settings.prebuilt()), ROUTES_FILE,
-                data, assets, auth, screenshots));
+                data, assets, auth, screenshots, search));
         if (!settings.skipSeed()) new TagSeed(this, "TagSeed", new TagSeedProps(SEED_DIR, data, settings.demoContent()));
         WebHosting site = new WebHosting(this, "Site", new WebHostingProps(settings, FRONTEND_DIR,
                 runtimeConfig(settings, auth, api, assets), Map.of(

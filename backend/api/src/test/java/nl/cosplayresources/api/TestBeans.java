@@ -19,7 +19,7 @@ public class TestBeans {
     static final InMemoryItemStore STORE = new InMemoryItemStore();
 
     static {
-        for (ModelDef def : Models.ALL) STORE.withTable(def.name(), def.keyField());
+        for (ModelDef def : Models.ALL) STORE.withTable(def.name(), def.keyField(), def.sortField());
     }
 
     @Produces

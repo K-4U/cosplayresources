@@ -1,0 +1,9 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [
+      "dist-e2e-*/**"
+    ],
+    "ignoreValues": []
+  }
+}

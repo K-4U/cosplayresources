@@ -187,13 +187,13 @@ async function handleAbandon(exhausted = false) {
         </div>
 
         <div class="flex gap-3 justify-end">
-          <v-btn
+          <v-btn prepend-icon="mdi:close"
             :disabled="linking || abandoning"
             @click="confirmingCancel = true"
           >
             {{ t('auth.linkAccount.cancelButton') }}
           </v-btn>
-          <v-btn
+          <v-btn prepend-icon="mdi:link-variant"
             color="primary"
             :loading="linking"
             type="submit"
@@ -204,7 +204,7 @@ async function handleAbandon(exhausted = false) {
       </v-form>
 
       <div v-else class="flex justify-end">
-        <v-btn
+        <v-btn prepend-icon="mdi:close"
           :disabled="linking || abandoning"
           @click="confirmingCancel = true"
         >
@@ -229,10 +229,10 @@ async function handleAbandon(exhausted = false) {
         </v-card-text>
         <v-card-actions class="p-4 pt-0 gap-2">
           <v-spacer />
-          <v-btn @click="confirmingCancel = false">
+          <v-btn prepend-icon="mdi:close" @click="confirmingCancel = false">
             {{ t('common.cancel') }}
           </v-btn>
-          <v-btn
+          <v-btn prepend-icon="mdi:close"
             color="error"
             :loading="abandoning"
             @click="confirmingCancel = false; handleAbandon()"

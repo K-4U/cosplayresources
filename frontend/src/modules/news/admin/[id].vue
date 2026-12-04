@@ -3,28 +3,23 @@ definePage({meta: {action: 'admin', subject: 'News'}})
 import {onMounted, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
-import type {Schema} from '@/api/schema'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
-import {useAuditLog} from '@/composables/useAuditLog'
-import {useData} from '@/composables/useData'
-import {useAuth} from '@/modules/users/composables/useAuth'
+import DraftLeaveDialog from '@/drafts/components/DraftLeaveDialog.vue'
+import DraftNotice from '@/drafts/components/DraftNotice.vue'
+import {useDraftPageActions} from '@/drafts/useDraftPageActions'
 import NewsForm from '@/modules/news/components/NewsForm.vue'
-import type {NewsFormValues} from '@/modules/news/composables/useNewsForm'
-import {useToastStore} from '@/stores/toast'
+import {useNewsForm} from '@/modules/news/composables/useNewsForm'
 import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
-const client = useData()
-const audit = useAuditLog()
-const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
-const {user} = useAuth()
 const newsId = (route.params as { id: string }).id
 
-const newsItem = ref<Schema['NewsItem']['type'] | null>(null)
+const {entity, session, title, summary, content, validationError, open, publish, saveDraft, unpublish, discardChanges} = useNewsForm()
+
 const loading = ref(true)
-const saving = ref(false)
+const found = ref(false)
 
 const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},
@@ -33,57 +28,31 @@ const breadcrumbs = [
   {title: t('news.editBreadcrumb'), disabled: true},
 ]
 
-async function loadNewsItem() {
+const toList = () => router.push('/admin/news')
+
+useDraftPageActions({
+  session,
+  saveDraft: () => saveDraft(),
+  publish: () => publish(toList),
+  unpublish,
+  discard: discardChanges,
+  back: toList,
+  available: () => found.value,
+})
+
+onMounted(async () => {
   loading.value = true
   try {
-    const {data} = await client.models.NewsItem.get({id: newsId}, {authMode: 'userPool'})
-    newsItem.value = data
+    // The draft, when there is one, opens by default: editing never starts from a stale published version.
+    found.value = await open(newsId) === 'ready'
   } catch (error) {
-    captureHandledError(error, { context: 'NewsAdmin.load' })
+    captureHandledError(error, {context: 'NewsAdmin.load'})
     console.error('Failed to load news item:', error)
-    newsItem.value = null
+    found.value = false
   } finally {
     loading.value = false
   }
-}
-
-async function saveNews(payload: NewsFormValues) {
-  if (!newsItem.value) return
-
-  saving.value = true
-  try {
-    const {data} = await client.models.NewsItem.update({
-      id: newsItem.value.id,
-      title: payload.title,
-      summary: payload.summary || undefined,
-      content: payload.content,
-      published: payload.published,
-      owner: newsItem.value.owner ?? user.value?.userId,
-    }, {authMode: 'userPool'})
-
-    if (data) {
-      newsItem.value = data
-      await audit.log({
-        entityType: 'NewsItem',
-        entityId: data.id,
-        entityLabel: data.title,
-        action: 'update',
-        newValue: JSON.stringify({title: data.title, published: data.published}),
-      })
-    }
-
-    toast.success(t('news.saveSuccess'))
-    router.push('/admin/news')
-  } catch (error: any) {
-    captureHandledError(error, { context: 'NewsAdmin.save' })
-    console.error(error)
-    toast.error(`${t('news.saveFailed')}: ${error.message || ''}`)
-  } finally {
-    saving.value = false
-  }
-}
-
-onMounted(loadNewsItem)
+})
 </script>
 
 <template>
@@ -94,16 +63,25 @@ onMounted(loadNewsItem)
       <v-progress-circular :size="48" color="primary" indeterminate/>
     </div>
 
-    <v-row v-else-if="newsItem" justify="center">
+    <v-row v-else-if="found" justify="center">
       <v-col cols="12" lg="8" md="10">
+        <DraftNotice :session="session" :view-path="`/news/${newsId}`" @discard="discardChanges"/>
+
         <v-card class="">
           <v-card-title class="text-[28px] leading-9 font-heading p-6 pb-2">{{ t('news.editBreadcrumb') }}</v-card-title>
           <v-card-text class="p-6 pt-4">
             <NewsForm
-                :loading="saving"
-                :news-item="newsItem"
-                @cancel="router.push('/admin/news')"
-                @submit="saveNews"
+                v-model:content="content"
+                v-model:summary="summary"
+                v-model:title="title"
+                :loading="entity.busy.value === 'publish'"
+                :session="session"
+                :validation-error="validationError"
+                @cancel="toList"
+                @discard="discardChanges"
+                @publish="publish(toList)"
+                @save-draft="saveDraft"
+                @unpublish="unpublish"
             />
           </v-card-text>
         </v-card>
@@ -111,5 +89,7 @@ onMounted(loadNewsItem)
     </v-row>
 
     <v-alert v-else type="error" variant="tonal">{{ t('news.notFound') }}</v-alert>
+
+    <DraftLeaveDialog :session="session"/>
   </v-container>
 </template>

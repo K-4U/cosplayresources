@@ -8,17 +8,17 @@ definePage({
 
 import {onMounted} from 'vue'
 import CenteredSpinner from '@/components/CenteredSpinner.vue'
-import {useSettingsStore} from '@/stores/settings'
+import {useModuleSettingsStore} from '@/stores/moduleSettings'
 import {reallySignOut, redirectToHostedUiLogout} from '@/modules/users/composables/useSignOut'
 
 // A dedicated route (rather than only a signOut() call buried in a menu item) so sign-out can
 // also be triggered directly via a link/URL -- e.g. "sign out everywhere" support emails,
 // bookmarked logout links, or automated tests -- without duplicating the sign-out sequence.
-const settings = useSettingsStore()
+const moduleSettings = useModuleSettingsStore()
 
 onMounted(async () => {
   await reallySignOut()
-  settings.clearCloudUser()
+  moduleSettings.clearCloudUser()
 
   // End Cognito's Hosted UI session too (see redirectToHostedUiLogout); it sends the browser back
   // to the app root once done. Otherwise a stale Hosted UI cookie makes the next social sign-in fail.

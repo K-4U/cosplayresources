@@ -26,12 +26,13 @@ export const TipModule = {
     slug: 'tips',         // URL segment & folder name
     i18nKey: 'common.tips',
     icon: 'mdi:lightbulb-on',
-    menuItem: {to: '/tips'},  // adds entry to sidebar nav
+    menuItem: {to: '/tips'},  // adds entry to the top navigation
     groupActions: {...},    // drives CASL permissions per Cognito group
     enabled: () => true,
     frontPageComponent: ...,       // dashboard card (logged-in users)
     guestFrontPageComponent: ...,  // landing card (unauthenticated)
     profileComponent: ...,         // shown on user profile page
+    settingsComponents: [...],     // cards on the Preferences page, see Module settings
 } satisfies AppModule
 ```
 
@@ -78,25 +79,45 @@ Route guards in `src/router/index.ts` protect routes with `requiresAuth: true` o
 
 ## Data Access
 
-Use `useData()` from `src/composables/useData.ts` — never call the API with raw `fetch`. It wraps the REST client
-(`src/api/client.ts`) to report errors and show admin toast notifications. The client keeps the old Amplify shape:
-every call resolves to `{data, errors?}` (lists also return `nextToken`).
+ONE gateway for everything that goes in or out of the backend. Never import the REST client (`src/api/client.ts`,
+`src/api/storage.ts`), `aws-amplify/data` or `aws-amplify/storage`, and never call the API with raw `fetch`, outside these two
+(a unit test, `tests/unit/data-gateway.test.ts`, fails if you do):
+
+- **`useData()`** (`src/composables/useData.ts`): models (every function, incl. index queries), custom `queries` and
+  `mutations`. It wraps the REST client (`src/api/client.ts`), which keeps the old Amplify shape: every call resolves to
+  `{data, errors?}` (lists also return `nextToken`).
+- **`useStorage()`** (`src/composables/useStorage.ts`): `upload({path, data, options})` (resolves when stored) and
+  `remove({path})`. Users may only write to `public/...` and `profile-pics/<their own sub>/...`.
 
 ```ts
 const client = useData()
 const {data, nextToken} = await client.models.Store.list({filter: {published: {eq: true}}, limit: 20})
 const {data: store} = await client.models.Store.get({id})
 await client.mutations.logAuditEvent({entityType: 'Store', entityId: id, action: 'update'})
+await useStorage().upload({path, data: file, options: {contentType: file.type}})
 ```
+
+Every failure (thrown, or returned in `errors`) lands in ONE handler, `reportDataFailure` in `src/plugins/dataErrors.ts`:
+`console.error`, a red top-right toast, and Sentry. Who sees what:
+
+| Where                                                        | Toast          | Sentry |
+|--------------------------------------------------------------|----------------|--------|
+| Production (production build of `main`)                      | Admins only    | Yes    |
+| Dev server, preview builds, the e2e mock build               | Everybody      | No     |
+
+The handler needs no help from callers: don't add a toast or `captureHandledError` just to report that a data call failed
+(do show a friendly message for the user's sake). A `catch` that is about something else still reports itself (see
+Telemetry). `list()` returns one page (max `limit` rows plus a `nextToken`); read everything with `listAll()` from
+`src/utils/listAll.ts`, which also stops and returns `errors` when a page fails, so the page can say it is incomplete.
 
 - Types: `import type {Schema} from '@/api/schema'` (`Schema['Store']['type']`). They are generated from the
   Quarkus records (`backend/core/.../model/dto/`) via the OpenAPI document — regenerate with `just api-types`,
   never edit `src/api/openapi.d.ts`.
 - Filters use the same operators as before (`eq`, `ne`, `contains`, `beginsWith`, `gt/ge/lt/le`,
   `attributeExists`, `and`, `or`, `not`) and are evaluated by the backend.
-- Uploads/deletes: `uploadFile(path, data, {contentType, onProgress})` / `removeFile(path)` from `src/api/storage.ts`.
-  Users may only write to `public/…` and `profile-pics/<their own sub>/…`.
-- There are no real-time subscriptions; refetch after writes.
+- Composite-key models (`ModuleSettings`: `userId` + `moduleKey`; `Draft`: `entityType` + `entityId`) are addressed with
+  both parts, as in Amplify: `client.models.Draft.get({entityType, entityId})`.
+- There are no real-time subscriptions (no `observeQuery`); refetch after writes.
 - Backend endpoints, the Turnstile site key and maintenance mode come from `config.json`, which the CDK deploy writes
   next to the app; `src/config/backend.ts` loads it before the app starts (`backendConfig`). Local dev has no
   config.json and uses the `VITE_*` values in `.env.local`. Read `backendConfig` at use time, never at module load.
@@ -112,12 +133,15 @@ await client.mutations.logAuditEvent({entityType: 'Store', entityId: id, action:
 | Component              | Purpose                                 | Key props                                             |
 |------------------------|-----------------------------------------|-------------------------------------------------------|
 | `SectionCard`          | Titled card with icon header            | `icon`, `title`                                       |
+| `EditorSection`        | Titled `<section>` card (`components/ui/`), optionally hung with washi tape; used by the editors and the profile | `icon`, `title`, `tapeSeed?`, `tapeFrom?` |
+| `RelatedItemsCard`     | Card with a heading and a list of links, optional "view all" footer | `items`, `heading?`, `icon?`, `emptyText?`, `loading?` |
 | `SelectableOptionCard` | Hoverable option card with active state | `selected`, `icon`, `title`, `subtitle?`              |
 | `ViewModeToggle`       | Grid / list btn-toggle                  | `v-model`                                             |
 | `EmptyState`           | Centered icon + title + body text       | `icon`, `title`, `text?`, `actionLabel?`, `actionTo?` |
 | `CenteredSpinner`      | Full-height loading spinner             | `size?`, `color?`                                     |
 | `ConfirmDialog`        | Destructive-action confirmation dialog  | `message`, `loading?`, activator slot                 |
 | `AppBreadcrumbs`       | Page breadcrumb trail                   | `items`                                               |
+| `PageTitle`            | Page `h1`: serif, second word (or `& word`) in the accent colour; one or two words, or "A & B" | `title`, `tag?` |
 | `MaintenancePage`      | Full-screen maintenance overlay         | —                                                     |
 
 ### User components (`src/modules/users/components/`)
@@ -125,20 +149,35 @@ await client.mutations.logAuditEvent({entityType: 'Store', entityId: id, action:
 | Component            | Purpose                                           | Key props                                              |
 |----------------------|---------------------------------------------------|--------------------------------------------------------|
 | `UserAvatar`         | Avatar with initials fallback                     | `userId?`, `size?`                                     |
-| `UserMenu`           | Popover user dropdown (mobile app-bar / top-nav layout)          | —                                                       |
-| `RailUserMenu`       | Inline accordion variant of the user menu for the expanded desktop rail (expands in place instead of popping over the page) | — |
-| `UserMenuItems`      | Shared menu contents (Profile/Preferences/Dark mode/Sign out) used by both `UserMenu` and `RailUserMenu` so they can't drift apart | — |
+| `UserMenu`           | Popover user dropdown in the app bar (slide-in panel on mobile)  | —                                                       |
+| `UserMenuItems`      | Shared menu contents (Profile/Preferences/Sign out) rendered inside `UserMenuPanel` | — |
 | `TurnstileWidget`    | Cloudflare Turnstile CAPTCHA                      | `siteKey`                                              |
 | `ContributorCard`    | "Contributed by" card on store/tip/news detail    | `profile`                                              |
-| `ProfileInfoCard`    | Left-sidebar card on the profile page only (`components/profile/`) | `profile`, `showEditButton?`  |
-| `ProfileBioCard`     | Bio (markdown) + social links                     | `profile`                                              |
-| `ProfileSocialLinks` | Social links display                              | `profile`                                              |
+| `ProfileInfoCard`    | Left-sidebar card on the profile page only (`components/profile/`) | `profile`                     |
+| `ProfileAvatarUpload`| Avatar + "change picture" upload button on the profile edit page (`components/profile/`) | `userId`, `v-model` (storage path), `v-model:uploading` |
+| `ProfileBioCard`     | "About me" card with the bio rendered as markdown | `profile`                                              |
+| `ProfileSocialLinks` | Social links block of the profile card: icon buttons, plus plain handles for platforms without a URL | `profile` |
+| `ProfileItemsSection`| Shared shell of a module's tab on the profile page (`components/profile/`): read check, loading, count event, `RelatedItemsCard`. A module's `profileComponent` passes only its query | `subject`, `emptyText`, `load()` |
+| `ProfileAvatarViewer`| Avatar of the profile card; opens the stored picture enlarged in a dialog (`components/profile/`) | `profile` |
+| `AvatarCropDialog`   | Circle crop + zoom dialog; hands back a 512px WebP (PNG fallback) as a `File`; used by `ProfileAvatarUpload` and `Step6Avatar` | `v-model` (picked `File`), `@crop` |
 
 Signup/onboarding wizard steps in `src/modules/users/components/signup/`: `Step1UsernameEmail`, `Step4Password`,
 `Step3Verify`, `Step5Identity`, `Step6Avatar` (5 steps) — used only in
 `src/modules/users/views/auth/signup.vue`, driven by `useSignupFlow.ts`. Step components are numbered by wizard
 position, not always matching their filename suffix (steps were reordered over time) — check
 `signup.vue`'s `v-stepper-window-item :value` mapping, not just the filename, to find a given step's actual order.
+
+## Telemetry (Sentry)
+
+- **Data and storage failures** are reported by the gateway (see Data Access); nothing to add at the call site.
+- **Every other failure is reported.** A `catch` that does not rethrow calls `captureHandledError(error, {context: 'Where.what'})`
+  (`src/plugins/sentry.ts`); never leave a `catch` empty or `console.error`-only. The same error object is sent once, so
+  reporting at two layers is safe. Environmental cases (storage blocked) use `trackEvent('storage_unavailable', ...)`.
+- **Usage is counted** with `trackEvent(name, labels)`: drafts (opened, saved, published, unpublished, discarded,
+  deleted, failed, publish blocked, leave choice), item views, favourites, shortcuts (`shortcut_used` with the action id,
+  `actions_dialog_opened`, `action_run`), admin toggles. Labels are small
+  fixed words (entity, kind, outcome): never a title, text, address or id of a person.
+- Drafts report in one place: `DraftEntity` (every lifecycle action) and `useDraftActions` (what the editor does).
 
 ## Toast Notifications
 
@@ -150,36 +189,165 @@ toast.promise(myPromise, {loading: '...', success: 'Done', error: 'Failed'})
 toast.debug(isAdmin, promise, msgs) // only shows if first arg is true
 ```
 
-## Navigation layouts
+## Navigation
 
-`src/App.vue` renders **two structurally different navigation layouts** — a collapsible left rail and a top app
-bar — chosen via `useSettingsStore().navLayout` (`'rail' | 'topnav'`, configurable on the Preferences page and
-defaulted during signup onboarding). There is no floating toggle; the setting is the only way to switch.
+`src/App.vue` renders a **top app bar** on desktop and a **hamburger + overlay drawer** below Vuetify's `mobile`
+breakpoint (default `lg`, 1145px — `useDisplay().mobile`). There is no left rail and no layout preference.
 
 **Whenever you make a nav-related change** (menu items, dividers, user-menu contents, icons, spacing, a11y
-attributes, etc.), **update both layouts** — they're separate template branches in `App.vue` and it's easy to fix
-one and forget the other. Verify both with Playwright (rail closed/open, topnav, each × user-menu open/closed)
-before considering nav work done. For the shared visual language both must follow, see `design.instructions.md`.
+attributes, etc.), update both the top bar and the mobile drawer, since they list the same items from `topNavItems`.
+Check the bar still fits without wrapping at the breakpoint (1145px) before considering nav work done.
+The bar's search (`AppBarSearch`) is a field from 1545px up and a magnifier button (opens `/search`) below that, on mobile too.
 
-## Adding a new user preference/setting
+**Page width**: every page is one plain `<v-container>` (never `fluid`, no own `max-width`), so all pages share
+Vuetify's stepped width (700 / 1000 / 1400 / 2000px from 840 / 1145 / 1545 / 2138px). The app bar content follows
+the same widths through the `app-bar-content` utility in `src/styles/tailwind.css`. Only narrow forms (login,
+signup) centre a smaller block inside that container. Filter lists dock their sidebar from `lg` (1145px), so
+they show 3 item columns beside it at every width (`ResourceItemsGrid`: `md`/`lg` 4 of 12, no `xl`).
 
-Every preference in `useSettingsStore()` (theme, language, nav layout, default page, etc.) follows the same
-5-touchpoint pattern — replicate all 5 for any new one:
+## Site search
 
-1. Add the field to the `UserSettings` and `UserSettingsInput` records in `backend/core/.../model/dto/` (optional,
-   not `@Schema(required = true)`), then `just backend && just api-types`.
-2. Wire it into `src/stores/settings.ts`: a `ref` with a default, `load()`, `persist()`,
-   `loadFromCloud()`/`saveToCloud()`, and the auto-persist `watch([...])` array.
-3. Add a control to the Preferences page (`src/modules/users/views/preferences/index.vue`), typically a
-   `SelectableOptionCard` pair/group, matching the existing Theme/Default Page sections.
-4. Decide whether the preference must be collected during onboarding or can use a sensible default. If onboarding must
-   collect it, wire that question into the signup wizard (`useSignupFlow.ts` + `signup.vue`); if not, initialize the
-   default in `useSignupFlow.ts` and let the Preferences page be the first editable control.
-5. Any quick-access toggle elsewhere (e.g. a menu switch) must write to the same persisted state as the Preferences
-   page control — never a separate transient/session-only override, or the choice won't survive a reload.
+One search over tips, stores, profiles and news (never comments, never drafts): `search` query -> Python + tantivy Lambda
+(`backend/search`, see the backend instructions). Decisions and numbers: `brainstorms/2026-12-03-global-search.md`.
+
+- **Gateway**: `useSearch()` (`src/composables/useSearch.ts`) is the only caller. Guests use `authMode: 'apiKey'` (the client calls the public
+  `GET /api/search`), signed-in people `'userPool'` (`GET /api/search/member`, behind the JWT authorizer: bigger limits; the
+  Lambda reads their groups). It ignores an older answer that lands late and counts
+  `search_performed` (outcome + tier only, never the text).
+- **Refusals are data, not errors**: too short, too long and rate limited come back in `result.error` (+ `retryAfter`), so
+  the data gateway does not toast or report them; the page shows them (`SearchRefusal`). A real failure is thrown, reported
+  by the gateway (toast, Sentry) and the page offers a retry.
+- **Pure helpers** in `src/utils/search.ts`: hit routes (a profile hit opens by username: `subtitle ?? title`), `groupCountLabel`
+  ("20+" when the Lambda cut the list), limits per tier (a mirror of the Lambda's `LIMITS`, which stays the authority).
+- **Where it shows**: `/search?q=&type=` (`src/views/search.vue`, URL is the state; searches on Enter only, never while typing:
+  every search counts against a per-minute limit), `AppBarSearch`, the one hand-off row of the actions dialog ("Search
+  everywhere for ..."), `/` on pages without a filter of their own (`openSiteSearch`), and the link in the empty state of a
+  list filter (`FilterableResourceLayout`). The dialog itself searches actions only.
+- **Page states**: a visible summary line above the chips ("N results for ..." for the picked type; "Press Enter to search for ..."
+  while the field holds words that were not searched yet), chips only for types with hits, and an empty state with browse
+  links. The Search button is the plain `color="primary"` button (ink-filled): never give it a `variant`.
+- **Result rows** (`SearchHitRow`): thumbnail or type icon (a store's is its FAVICON, shown whole, never the page preview), title,
+  a byline ("By <author>" for a tip, the host for a store, the username for a profile), fact pills (`SearchHitFacts`), and the passage around the
+  words that matched with those words in `<mark>` (`highlightParts`; the Lambda picks the passage, `excerpt` falls back to the
+  start of the text when the match is in the title or tags). The Lambda sends RAW facts (store: `priceRange`, `shippingTime`,
+  `shipFrom`; tip: `skillLevel`, `timeRequired`, `budgetImpact`, `readingMinutes`); the pills are the same components the list cards use
+  (`Store*Fact`, `SkillLevelDisplay`, `TipTimeFact`, `TipBudgetFact`, `TipReadingTimeFact`), so a label changes in one place. A new fact = a field on
+  `SearchHit`, in `documents.py`, in the mock (`search.ts`) and a pill component shared with the cards.
+- **Title marks**: the title is marked like the passage (`SearchMarked`).
+- **Search page chrome**: the app-bar search is hidden on `/search` (the page has its own field). Opening a tip, store or news
+  item from the results shows "Back to results" instead of "Back to tips/stores/news" (`useBackNavigation(fallback, backKey)`
+  returns `fromSearch` and `backLabelKey`; it reads `window.history.state.back`).
+- **Reading time**: `readingMinutes(markdown)` (`src/modules/tips/utils/readingTime.ts`, the `reading-time` package, imported from
+  `reading-time/lib/reading-time`: its main entry needs Node `stream`) is computed ONCE at publish in `TipDraft.toLiveInput` and
+  stored as `Tip.readingMinutes`. Cards, detail page and search read the stored number.
+- **Staff** (Admin, Moderator) also get unpublished and deleted rows, with a status badge; nothing to do in the UI beyond the badge.
+
+## Module settings (per-user preferences)
+
+Every per-user preference belongs to a module and lives in `ModuleSettings` (one row per user + `AppModule.key`, JSON
+`values`). The Preferences page (`/preferences`) is generic: it renders one card per module from
+`AppModule.settingsComponents`, so adding a setting or a module never touches the page, the store or the backend.
+
+- **Read/write**: `useSettings(MODULE_KEY, DEFAULTS)` (`src/composables/useSettings.ts`) returns a typed reactive
+  object. Assigning (`settings.viewMode = 'list'`, or `v-model`) persists on its own: localStorage cache immediately,
+  the module's row after a 500 ms debounce. It is the only read/write path, so quick toggles elsewhere (theme switch in
+  the nav) stay in sync with the Preferences cards. Never keep a transient copy of a setting.
+- **Declare**: `src/modules/<feature>/settings.ts` exports `<X>_MODULE_KEY` (`as const`, also used as the module's
+  `key`), the settings interface and `<X>_SETTINGS` defaults. Stored JSON is merged over the defaults, so new
+  settings need no migration.
+- **UI**: one component per group in `src/modules/<feature>/components/settings/`, wrapped in `SettingsGroup`, bound
+  directly to `useSettings` (no props, no own toasts; the page toasts once per change burst). Use Kraft controls
+  (`SelectableOptionCard`, `BottomSheetSelect`, `ViewPreferenceRow`), no inline styles.
+- **Register**: in the module's `index.ts`:
+  ```ts
+  settingsComponents: [
+      {component: TipsViewSettings},                                  // visible if can('read', module.key)
+      {component: TipWizardSettings, ability: {action: 'create'}},    // own CASL check per entry
+  ],
+  settingsTitleKey: 'preferences.general',  // optional card title (default i18nKey)
+  settingsOrder: 0,                         // optional, lower first (default 100)
+  ```
+  A card is hidden when none of its entries pass. `ModuleSettingsEntry` / `visibleSettingsEntries` live in
+  `src/modules/types.ts` and `src/modules/settingsEntries.ts`.
+- **Boot-critical values** (theme, language, default page) are Users-module settings. The cache is read
+  synchronously at boot; `readCachedSettings()` (`src/utils/moduleSettings.ts`) is the Pinia-free reader the router
+  uses. `useUserPreferences()` (`src/modules/users/composables/`) adds `isDark`/`toggleTheme`.
+- **Lifecycle**: `App.vue` calls `useModuleSettingsStore().hydrateFromCloud(userId)` on login and `clearCloudUser()`
+  on logout. After signup, `flush(userId)` saves the seeded values immediately.
+- **Security**: `ModuleSettings` is owner-only (`ownerRule` plus `withoutAdmin`: an Admin-group `list()` would return everyone's rows;
+  the key is `userId` + `moduleKey`, so a caller can only ever address their own rows).
+  Module access only gates what the page shows, via each entry's CASL ability.
+- Import cycle: modules are imported by `plugins/ability.ts`, so a settings component that imports `useAuth` (or
+  anything reaching CASL) must be a `defineAsyncComponent` in the module's `index.ts` (see `UsersModule`).
 
 Backend model changes only reach AWS when the user deploys (`cdk deploy`, see `docs/migration/cutover.md`) — never
 run this yourself.
+
+## Drafts (working copies)
+
+Tips, stores and news are edited through one generic draft system in `src/drafts/`. Every edit autosaves into a private
+`Draft` row; the live row is only written on **Publish**. Never write editor state straight to `Tip` / `Store` /
+`NewsItem`.
+
+- **Base class**: `DraftEntity<TPayload, TLive>` (`src/drafts/DraftEntity.ts`) owns load / autosave / publish / discard /
+  unpublish / remove, the diff against the published version, and file cleanup (autosave never deletes files; only
+  Publish and Discard do). It has no Vue lifecycle: state is exposed as refs/computeds.
+- **New draftable entity** = one subclass + one descriptor, no schema change:
+  1. `src/modules/<feature>/drafts/<x>DraftType.ts`: the payload type and a light `DraftType` (entity type, CASL subject,
+     icon, `editPath`/`viewPath`, `titleOf`, lazy `createEntity`).
+  2. `src/modules/<feature>/drafts/<X>Draft.ts`: `extends DraftEntity`. Implement `emptyPayload`, `fromLive`,
+     `toLiveInput`; override only the hooks you need (`normalize`, `isBlank`, `collectAssetKeys`,
+     `validate`, `onPublished`, `onRemoved`).
+  3. Register `draftType: X_DRAFT_TYPE` on the module (`AppModule.draftType`). The "My drafts" page (`/drafts`) and
+     `getDraftTypes()` pick it up on their own.
+  4. In the editor: `new XDraft(useDraftDeps())` + `useDraftSession(entity)` (debounced autosave, flush on `pagehide`,
+     `beforeunload` while unsaved, the leave guard). Bind form fields into `entity.payload`; see `useTipEditor.ts`,
+     `useStoreEditor.ts`, `useNewsForm.ts`.
+- **Shared editor actions**: `useDraftActions` (`src/drafts/useDraftActions.ts`) gives every editor the same Save draft,
+  Publish, Unpublish and Discard (toasts, errors, navigation). The publish rules are ONE zod schema per entity
+  (`publishSchema()`): the editor feeds it to vee-validate (`toTypedSchema(entity.publishSchema())`) and
+  `entity.validate()` runs the same schema; never a second schema in the editor. "Published" is `isPublished` / `PUBLISHED_FILTER`
+  (`src/drafts/published.ts`): only `published === true`, for every kind; `useDraftAddressSync` swaps `/x/add` for `/x/<id>/edit` after the
+  first autosave. Tips and stores must behave alike: change the shared code, not one editor. A flow whose answers exist
+  only on the page (wizard, store URL step) uses `LeaveWithoutSavingDialog` (`components/ui/`).
+- **Shared UI** (`src/drafts/components/`): `DraftStatusLine`, `DraftActions` (Save draft / Publish / Publish changes),
+  `DraftPublicationPanel` (status, unpublish, discard), `DraftNotice` (edit page), `DraftBanner` (detail page, editors
+  only), `DraftLeaveDialog` (three-way, only when a published item has unpublished changes), `DraftList`.
+- **Rules**: no autosave on open (the baseline is set on load); a blank new item is never written; the draft wins over the
+  published version when an editor opens; strings live under `drafts.*` (en + nl).
+- Lists that must show an editor's own never-published items (My Tips, My Stores, admin lists) merge `useDraftRows`
+  with the live rows; draft-only rows carry `draftOnly: true` and link to the edit page.
+
+## Actions and keyboard shortcuts
+
+ONE list of what a person can do from the keyboard: `useActionRegistry` (`src/composables/`). The actions dialog
+(Ctrl/Cmd+K or `.`), the single keys and the `?` cheat sheet all read it, so they cannot drift. Never add a `keydown`
+listener of your own: register an action. `ActionsDialog`, `ActionConfirmDialog`, the key handler (`useActionShortcuts`)
+and the global actions (`useGlobalActions`: where to go, theme, sign out) are mounted once, in `App.vue`.
+
+- **A view registers its own actions** with `usePageActions(() => [...])` (group "This page"; removed when the view
+  unmounts). An action: `id` (stable, also the telemetry label: `item.edit`), `labelKey` (i18n key, or a getter when it
+  depends on state), `icon`, optional `key`, `permitted` (CASL, signed in: `false` hides it and frees its key),
+  `enabled` + `disabledReasonKey` (`false` greys it out with a reason; its key then does nothing), `run`.
+- **Keys**: `e`, `/`, `?`, `.` are bare: ignored while typing in a field or inside an open overlay. `mod+s` (Ctrl/Cmd)
+  also works inside fields. A page action beats a global one on the same key; two on one page warn in development
+  (`findKeyConflicts`; add a unit test for any list you ship). Keep Esc for closing things.
+- **Options for special cases**: `claimKeyWhenDisabled` (a greyed-out action still keeps its key: Ctrl/Cmd+S on editors),
+  `labelParams` (values for `{placeholders}` in the label), `searchOnly` (listed only once something is typed: for an
+  action that exists once per item, e.g. per comment or per draft) and `metricId` (the telemetry label when `id` carries
+  an item id: `comment.reply`, never an id).
+- **Confirm first** for anything destructive or hard to undo (publish, unpublish, discard, delete): `useActionConfirm().ask(...)`
+  from `run`, so the key and the dialog share one question. Never a bare key that acts without one.
+- **Draft editors** call `useDraftPageActions` (`src/drafts/`): Save draft (Ctrl/Cmd+S, stays on the page), Publish (`P`,
+  confirm), Unpublish, Discard, Show draft, Back; the same rules as `DraftActions` / `DraftPublicationPanel`. List pages get Search
+  (`/`), view and clear-filters from `FilterableResourceLayout`; a list with quick filters (tips, stores) also calls
+  `useQuickFilterActions` (`F` favourites, `M` mine), and its module lists the matching links in `goTo` (see below). A new view with something to do gets its actions here, not a key
+  listener.
+- **"Go to" comes from the modules**: a module with a `menuItem` is listed by itself, and its `goTo` array adds more
+  (`{id, labelKey, icon, to, signedIn?, inset?}`: the views of a list, the user menu's profile and preferences; `inset`
+  draws it under the module's own entry with a tree line). `useGlobalActions` itself only knows the app-level pages
+  (Home, My drafts, Admin). A new module adds its places in its own `index.ts`, not in the global list.
+- The app-bar hint button shows from 1545px up (the nav labels wrap below that); the keys work at every width.
 
 ## Accessibility
 

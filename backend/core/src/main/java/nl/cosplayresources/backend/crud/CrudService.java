@@ -79,7 +79,7 @@ public final class CrudService {
                 if (out.size() == cap) {
                     // Resume right after the last row we returned, not after the page DynamoDB happened to read.
                     Map<String, Object> resume = new LinkedHashMap<>();
-                    resume.put(def.keyField(), raw.get(def.keyField()));
+                    for (String keyField : def.keyFields()) resume.put(keyField, raw.get(keyField));
                     if (indexField != null) resume.put(indexField, raw.get(indexField));
                     return new ListResult(out, encodeToken(resume));
                 }
@@ -121,9 +121,15 @@ public final class CrudService {
         return FilterEvaluator.matches(raw, filter);
     }
 
+    /** Single-key convenience; a composite-key model is addressed with {@link #get(ModelDef, Caller, List)}. */
     public Map<String, Object> get(ModelDef def, Caller caller, String key) {
+        return get(def, caller, List.of(key));
+    }
+
+    /** @param key the key values in table order (partition key, then sort key if the model has one) */
+    public Map<String, Object> get(ModelDef def, Caller caller, List<String> key) {
         if (!AccessPolicy.canList(def, caller)) throw denied(caller);
-        Map<String, Object> item = store.get(tableNames.apply(def), def.keyField(), key)
+        Map<String, Object> item = store.get(tableNames.apply(def), keyMap(def, key))
                 .orElseThrow(() -> ApiException.notFound(def.name()));
         if (!AccessPolicy.canRead(def, caller, item)) throw denied(caller);
         return normalize(def, item);
@@ -145,10 +151,15 @@ public final class CrudService {
         if (keyField.equals("id")) {
             item.putIfAbsent("id", UUID.randomUUID().toString());
         } else {
-            if (!(item.get(keyField) instanceof String k) || k.isBlank()) {
-                throw ApiException.badRequest(keyField + " is required");
+            for (String field : def.keyFields()) {
+                if (!(item.get(field) instanceof String k) || k.isBlank()) {
+                    throw ApiException.badRequest(field + " is required");
+                }
             }
-            if (!forOthers && !k.equals(caller.sub())) throw ApiException.forbidden();
+            // A row of a user can only be created for oneself.
+            if (def.isKeyedByUser() && !forOthers && !item.get(keyField).equals(caller.sub())) {
+                throw ApiException.forbidden();
+            }
         }
 
         if (def.hasOwnerRule()) {
@@ -161,23 +172,30 @@ public final class CrudService {
         item.put(ModelDef.CREATED_AT, now);
         item.put(ModelDef.UPDATED_AT, now);
         item.values().removeIf(Objects::isNull);
-        if (!store.putIfAbsent(tableNames.apply(def), keyField, item)) {
+        if (!store.putIfAbsent(tableNames.apply(def), def.keyFields(), item)) {
             throw ApiException.conflict(def.name() + " already exists");
         }
         return normalize(def, item);
     }
 
     public Map<String, Object> update(ModelDef def, Caller caller, String key, Map<String, Object> input) {
+        return update(def, caller, List.of(key), input);
+    }
+
+    public Map<String, Object> update(ModelDef def, Caller caller, List<String> key, Map<String, Object> input) {
         if (!caller.authenticated()) throw ApiException.unauthorized();
         String table = tableNames.apply(def);
-        Map<String, Object> existing = store.get(table, def.keyField(), key)
+        Map<String, String> keyMap = keyMap(def, key);
+        Map<String, Object> existing = store.get(table, keyMap)
                 .orElseThrow(() -> ApiException.notFound(def.name()));
         if (!AccessPolicy.canModify(def, caller, existing)) throw ApiException.forbidden();
 
         Map<String, Object> changes = validated(def, input);
         def.validator().accept(changes);
-        Object newKey = changes.remove(def.keyField());
-        if (newKey != null && !newKey.equals(key)) throw ApiException.badRequest(def.keyField() + " cannot be changed");
+        keyMap.forEach((field, value) -> {
+            Object newKey = changes.remove(field);
+            if (newKey != null && !newKey.equals(value)) throw ApiException.badRequest(field + " cannot be changed");
+        });
         if (def.hasOwnerRule() && changes.containsKey(ModelDef.OWNER)
                 && !Objects.equals(changes.get(ModelDef.OWNER), existing.get(ModelDef.OWNER))
                 && !AccessPolicy.canActForOthers(def, caller)) {
@@ -200,14 +218,28 @@ public final class CrudService {
     }
 
     public Map<String, Object> delete(ModelDef def, Caller caller, String key) {
+        return delete(def, caller, List.of(key));
+    }
+
+    public Map<String, Object> delete(ModelDef def, Caller caller, List<String> key) {
         if (!caller.authenticated()) throw ApiException.unauthorized();
         if (def.isDeleteDisabled()) throw ApiException.methodNotAllowed(def.name() + " cannot be deleted directly");
         String table = tableNames.apply(def);
-        Map<String, Object> existing = store.get(table, def.keyField(), key)
+        Map<String, String> keyMap = keyMap(def, key);
+        Map<String, Object> existing = store.get(table, keyMap)
                 .orElseThrow(() -> ApiException.notFound(def.name()));
         if (!AccessPolicy.canModify(def, caller, existing)) throw ApiException.forbidden();
-        store.delete(table, def.keyField(), key);
+        store.delete(table, keyMap);
         return normalize(def, existing);
+    }
+
+    /** The key attributes of one row; a wrong number of key parts is a row that cannot exist. */
+    private static Map<String, String> keyMap(ModelDef def, List<String> key) {
+        List<String> fields = def.keyFields();
+        if (key.size() != fields.size()) throw ApiException.notFound(def.name());
+        Map<String, String> out = new LinkedHashMap<>();
+        for (int i = 0; i < fields.size(); i++) out.put(fields.get(i), key.get(i));
+        return out;
     }
 
     /** Checks field names and types; drops server-managed fields the client may echo back. */
@@ -220,6 +252,8 @@ public final class CrudService {
             }
             FieldType type = def.fields().get(field);
             if (type == null) throw ApiException.badRequest("Unknown field: " + field);
+            // Like AppSync, a body that names a field the caller may not write is refused as a whole.
+            if (def.readOnly().contains(field)) throw ApiException.forbidden();
             if (!type.accepts(value)) throw ApiException.badRequest("Wrong type for field: " + field);
             out.put(field, type == FieldType.INT && value instanceof Number n ? (Object) n.longValue() : value);
         });

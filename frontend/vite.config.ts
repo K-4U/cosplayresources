@@ -58,7 +58,6 @@ function vuetifyOptimizeDeps() {
 const OPTIMIZE_DEPS_INCLUDE = [
   '@vavt/v3-extension',
   '@vee-validate/zod',
-  'marked',
   'markdown-it',
   'vee-validate',
   'zod',

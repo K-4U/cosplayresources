@@ -32,7 +32,8 @@ type FeaturedNested<T> = Omit<T, 'pendingUpload' | 'cosplayer' | 'photographer'>
 
 export type Schema = {
     Profile: Model<Omit<S['Profile'], 'socialLinks'> & {socialLinks?: any}, Omit<S['ProfileInput'], 'socialLinks'> & {socialLinks?: any}>
-    UserSettings: Model<S['UserSettings'], S['UserSettingsInput']>
+    ModuleSettings: Model<S['ModuleSettings'], S['ModuleSettingsInput']>
+    Draft: Model<S['Draft'], S['DraftInput']>
     StoreTag: Model<S['StoreTag'], S['StoreTagInput']>
     StoreTagCategory: Model<S['StoreTagCategory'], S['StoreTagCategoryInput']>
     TipTagCategory: Model<S['TipTagCategory'], S['TipTagCategoryInput']>
@@ -59,3 +60,35 @@ export type Availability = S['Availability']
 export type UrlMetadata = S['UrlMetadata']
 export type UploadUrlResponse = S['UploadUrlResponse']
 export type AvatarImport = S['AvatarImport']
+
+/**
+ * Result of the site search (`GET /api/search`, `GET /api/search/member`). Served by the Python Lambda, not by Quarkus, so it
+ * is not in the OpenAPI document: keep it in step with `backend/search/search_core/` (`documents.py` lists the hit facts).
+ * Expected refusals (too short / too long / rate limited) come back in `error` (+ `retryAfter`), not as an HTTP error.
+ */
+export type SearchHit = {
+    type: string
+    id: string
+    title: string
+    status: string
+    score: number
+    subtitle: string | null
+    excerpt: string | null
+    imageKey: string | null
+    /** A tip's author (nickname, else username), for the "By ..." line. */
+    author: string | null
+    /** Raw facts of the row, labelled by the frontend like the list cards. Store: priceRange, shippingTime, shipFrom. */
+    priceRange: string | null
+    shippingTime: string | null
+    shipFrom: string[] | null
+    /** Tip: skillLevel, timeRequired, budgetImpact, readingMinutes. */
+    skillLevel: number | null
+    timeRequired: string | null
+    budgetImpact: string | null
+    readingMinutes: number | null
+}
+/** The Lambda leaves out what a row has no value for; `searchResult()` in the client fills those with null. */
+export type RawSearchHit = Pick<SearchHit, 'type' | 'id' | 'title' | 'status' | 'score'> & Partial<SearchHit>
+export type SearchGroup = {type: string; total: number; capped: boolean; hits: SearchHit[]}
+export type SearchResult = {query: string; groups: SearchGroup[]; error?: string | null; retryAfter?: number | null}
+export type RawSearchResult = Omit<SearchResult, 'groups'> & {groups: (Omit<SearchGroup, 'hits'> & {hits: RawSearchHit[]})[]}

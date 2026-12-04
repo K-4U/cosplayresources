@@ -10,9 +10,11 @@ import nl.cosplayresources.infra.Settings;
 import nl.cosplayresources.infra.constructs.JavaFunction.JavaFunctionProps;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Stack;
+import software.amazon.awscdk.RemovalPolicy;
 import software.amazon.awscdk.aws_apigatewayv2_authorizers.HttpUserPoolAuthorizer;
 import software.amazon.awscdk.aws_apigatewayv2_integrations.HttpLambdaIntegration;
 import software.amazon.awscdk.services.apigatewayv2.AddRoutesOptions;
+import software.amazon.awscdk.services.apigatewayv2.CfnStage;
 import software.amazon.awscdk.services.apigatewayv2.CorsHttpMethod;
 import software.amazon.awscdk.services.apigatewayv2.CorsPreflightOptions;
 import software.amazon.awscdk.services.apigatewayv2.HttpApi;
@@ -21,6 +23,8 @@ import software.amazon.awscdk.services.apigatewayv2.IHttpRouteAuthorizer;
 import software.amazon.awscdk.services.iam.Effect;
 import software.amazon.awscdk.services.iam.PolicyStatement;
 import software.amazon.awscdk.services.lambda.Code;
+import software.amazon.awscdk.services.logs.LogGroup;
+import software.amazon.awscdk.services.logs.RetentionDays;
 import software.constructs.Construct;
 
 /**
@@ -32,6 +36,9 @@ import software.constructs.Construct;
  *       bucket and CDN access, no Cognito.</li>
  *   <li>{@code Account}: {@code /api/account/*}. The only role allowed to administer Cognito users and send email;
  *       it may also write {@code profile-pics/*} (social-login avatar import).</li>
+ *   <li>{@code Search}: the Python function of {@link Search}, on {@code GET /api/search} (guests) and
+ *       {@code GET /api/search/member} (signed in). A JWT authorizer cannot be optional on an HTTP API, so the
+ *       frontend picks the route by whether the user is signed in.</li>
  * </ul>
  *
  * Writes always need a token. Reads are public (they replace Amplify's public API key) unless
@@ -48,10 +55,14 @@ public class Api extends Construct {
      * @param assets      bucket for presigned uploads and deletes
      * @param auth        user pool for the authorizer and the account function
      * @param screenshots function the API invokes for retakes
+     * @param search      function behind the two search routes
      */
     public record ApiProps(Settings settings, LambdaDefaults defaults, Code apiCode, String routesFile, Data data,
-            Assets assets, Auth auth, StoreScreenshots screenshots) {
+            Assets assets, Auth auth, StoreScreenshots screenshots, Search search) {
     }
+
+    /** Public search for guests; {@code /member} is the same function behind the authorizer. */
+    static final String SEARCH_PATH = "/api/search";
 
     private final HttpApi httpApi;
 
@@ -108,6 +119,8 @@ public class Api extends Construct {
                         .build())
                 .build();
 
+        enableAccessLogs();
+
         // Tokens are validated here; the functions only read the resulting claims (sub, username, groups).
         HttpUserPoolAuthorizer jwt = HttpUserPoolAuthorizer.Builder.create("CognitoJwt", auth.userPool())
                 .userPoolClients(List.of(auth.client()))
@@ -129,12 +142,40 @@ public class Api extends Construct {
             route(prefix + "/{proxy+}", List.of(HttpMethod.GET), apiIntegration, jwt);
         }
 
+        // More specific than /api/{proxy+}, so they win over the Quarkus catch-all.
+        HttpLambdaIntegration searchIntegration = new HttpLambdaIntegration("SearchIntegration",
+                props.search().function());
+        route(SEARCH_PATH, List.of(HttpMethod.GET), searchIntegration, null);
+        route(SEARCH_PATH + "/member", List.of(HttpMethod.GET), searchIntegration, jwt);
+
         List<HttpMethod> all = new ArrayList<>(writes);
         all.add(HttpMethod.GET);
         route(accountPrefix + "/{proxy+}", all, accountIntegration, jwt);
         for (JsonNode node : routes.get("publicGetRoutes")) {
             route(node.asText(), List.of(HttpMethod.GET), accountIntegration, null);
         }
+    }
+
+    /**
+     * Access log of the HTTP API in CloudWatch (one week), the counterpart of the AppSync logging main switched on: it
+     * shows which route answered what, and why the authorizer or an integration refused a call. Deliberately without
+     * client IPs, tokens, query strings or bodies (AppSync's verbose mode logged user data; this does not).
+     */
+    private void enableAccessLogs() {
+        LogGroup logs = LogGroup.Builder.create(this, "AccessLogs")
+                .retention(RetentionDays.ONE_WEEK)
+                .removalPolicy(RemovalPolicy.DESTROY)
+                .build();
+        CfnStage stage = (CfnStage) httpApi.getDefaultStage().getNode().getDefaultChild();
+        stage.setAccessLogSettings(CfnStage.AccessLogSettingsProperty.builder()
+                .destinationArn(logs.getLogGroupArn())
+                .format("{\"requestId\":\"$context.requestId\",\"routeKey\":\"$context.routeKey\","
+                        + "\"status\":\"$context.status\",\"latencyMs\":\"$context.responseLatency\","
+                        + "\"integrationStatus\":\"$context.integrationStatus\","
+                        + "\"integrationError\":\"$context.integrationErrorMessage\","
+                        + "\"authorizerError\":\"$context.authorizer.error\","
+                        + "\"error\":\"$context.error.messageString\"}")
+                .build());
     }
 
     private void route(String path, List<HttpMethod> methods, HttpLambdaIntegration integration,

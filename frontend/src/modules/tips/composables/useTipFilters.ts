@@ -16,6 +16,7 @@ import {
     sumFacetCounts,
     type FacetEngine,
     type FilterGroup,
+    type SetFacetEngine,
 } from '@/composables/filterFacetEngine'
 import type {FilterUrlSyncField} from '@/composables/useFilterUrlSync'
 import type {TipTagCategoryGroup} from '@/modules/tips/composables/useTipTagCategories'
@@ -63,6 +64,8 @@ const SAFETY_WARNING_OPTIONS = [
  */
 export function useTipFilters(options: UseTipFiltersOptions = {}): {
     isViewingMine: ComputedRef<boolean>
+    /** The quick filters (`favourites`, `mine`): the page's actions toggle them. */
+    quickFilters: Pick<SetFacetEngine, 'selected' | 'toggle'>
     facets: ComputedRef<FilterFacetConfig[]>
     /** Free-text search, matched in the browser (see `tipMatchesSearch`). */
     search: Ref<string>
@@ -254,11 +257,11 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
     function budgetIcon(value: string) {
         const map: Record<string, string> = {
             saves_money: 'mdi:cash-plus',
-            cheap: 'mdi:currency-usd-off',
-            average: 'mdi:currency-usd',
+            cheap: 'mdi:currency-eur-off',
+            average: 'mdi:currency-eur',
             investment: 'mdi:trending-up',
         }
-        return map[value] ?? 'mdi:currency-usd'
+        return map[value] ?? 'mdi:currency-eur'
     }
 
     function safetyWarningIcon(value: string) {
@@ -287,6 +290,7 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
 
     return {
         isViewingMine,
+        quickFilters: quickFiltersEngine,
         facets,
         search: searchEngine.value,
         clearAll,

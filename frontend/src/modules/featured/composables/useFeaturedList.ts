@@ -11,6 +11,7 @@ import {
 import {startFeaturedPolling, useFeaturedAdmin} from '@/modules/featured/composables/useFeaturedAdmin'
 import type {FeaturedCosplayRecord} from '@/modules/featured/types'
 import {useToastStore} from '@/stores/toast'
+import {captureHandledError} from '@/plugins/sentry'
 
 const REORDER_DEBOUNCE_MS = 500
 
@@ -166,7 +167,7 @@ export function useFeaturedList() {
             }
             admin.reportError(error, 'FeaturedList.reorder', t('featured.admin.toasts.reorderFailed'))
             // Some writes may have gone through before the failure: reconcile with the server in the background.
-            admin.listEntries().then(applySnapshot).catch(() => undefined)
+            admin.listEntries().then(applySnapshot).catch(error => captureHandledError(error, {context: 'FeaturedList.reconcile'}))
         }
     }
 

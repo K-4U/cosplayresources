@@ -8,13 +8,16 @@
  * user is signed in, and responses always carry every field.
  */
 import {ApiError, apiRequest} from './http'
+import {completeSearchResult} from './searchResult'
 import type {
     Availability,
     AvatarImport,
     FindLinkCandidateResult,
     LinkResult,
     ModelName,
+    RawSearchResult,
     Schema,
+    SearchResult,
     UrlMetadata,
 } from './schema'
 
@@ -37,7 +40,8 @@ type CallOptions = {authMode?: string}
 
 const PATHS: Record<ModelName, string> = {
     Profile: 'profiles',
-    UserSettings: 'user-settings',
+    ModuleSettings: 'module-settings',
+    Draft: 'drafts',
     StoreTag: 'store-tags',
     StoreTagCategory: 'store-tag-categories',
     TipTagCategory: 'tip-tag-categories',
@@ -54,9 +58,11 @@ const PATHS: Record<ModelName, string> = {
     FeaturedCosplay: 'featured-cosplays',
 }
 
-const KEY_FIELDS: Partial<Record<ModelName, string>> = {
-    Profile: 'userId',
-    UserSettings: 'userId',
+/** Key fields in path order. A composite key (partition + sort) is addressed as `/<partition>/<sort>`. */
+const KEY_FIELDS: Partial<Record<ModelName, readonly string[]>> = {
+    Profile: ['userId'],
+    ModuleSettings: ['userId', 'moduleKey'],
+    Draft: ['entityType', 'entityId'],
 }
 
 function errorEntry(err: unknown): ApiErrorEntry {
@@ -74,12 +80,13 @@ export type ModelApi<M extends keyof Schema> = {
 
 function modelApi<M extends ModelName>(model: M): ModelApi<M> {
     const base = `/api/${PATHS[model]}`
-    const keyField = KEY_FIELDS[model] ?? 'id'
-    const keyOf = (input: AnyRecord): string => {
-        const key = input?.[keyField]
-        if (typeof key !== 'string' || !key) throw new ApiError(400, `${model}: ${keyField} is required`)
-        return encodeURIComponent(key)
-    }
+    const keyFields = KEY_FIELDS[model] ?? ['id']
+    const keyOf = (input: AnyRecord): string =>
+        keyFields.map(field => {
+            const part = input?.[field]
+            if (typeof part !== 'string' || !part) throw new ApiError(400, `${model}: ${field} is required`)
+            return encodeURIComponent(part)
+        }).join('/')
 
     return {
         async list(options = {}) {
@@ -115,7 +122,7 @@ function modelApi<M extends ModelName>(model: M): ModelApi<M> {
         },
         async update(input) {
             try {
-                const {[keyField]: _key, ...changes} = input as AnyRecord
+                const changes = Object.fromEntries(Object.entries(input as AnyRecord).filter(([field]) => !keyFields.includes(field)))
                 return {data: await apiRequest<Schema[M]['type']>('PATCH', `${base}/${keyOf(input)}`, {body: changes})}
             } catch (err) {
                 return {data: null, errors: [errorEntry(err)]}
@@ -154,6 +161,15 @@ const queries = {
     },
     fetchUrlMetadata: (args: {url: string}, _o?: CallOptions) =>
         call<UrlMetadata>('GET', '/api/ops/url-metadata', {query: args}),
+    /**
+     * Site search. An HTTP API JWT authorizer cannot be optional, so there are two routes on the same Lambda: guests
+     * (`authMode: 'apiKey'`, the default) use the public one, signed-in people (`'userPool'`) the one behind the authorizer.
+     */
+    search: async (args: {query: string}, options?: CallOptions): Promise<Result<SearchResult | null>> => {
+        const path = options?.authMode === 'userPool' ? '/api/search/member' : '/api/search'
+        const result = await call<RawSearchResult>('GET', path, {query: args})
+        return {...result, data: result.data && completeSearchResult(result.data)}
+    },
 }
 
 const mutations = {
@@ -173,6 +189,9 @@ const mutations = {
     /** Deletes the entry with its S3 objects and CDN copies (the raw model delete is disabled). Admin or Moderator. */
     removeFeaturedCosplay: (args: {id: string}, _o?: CallOptions) =>
         call<boolean>('POST', '/api/ops/remove-featured-cosplay', {body: args}),
+    /** The only way to delete a comment: audit row + anonymised comment in one transaction (author, Moderator or Admin). */
+    softDeleteComment: (args: {id: string; reason?: string | null}, _o?: CallOptions) =>
+        call<boolean>('POST', '/api/ops/soft-delete-comment', {body: args}),
     linkFederatedAccount: (args: {password: string}, _o?: CallOptions) =>
         call<LinkResult>('POST', '/api/account/link-federated-account', {body: args}),
     claimNativeUsername: (args: {username: string}, _o?: CallOptions) =>

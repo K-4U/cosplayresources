@@ -6,6 +6,7 @@ import CommentsProfileSection from './components/CommentsProfileSection.vue'
 export const CommentModule = {
   key: 'Comment',
   slug: 'comments',
+  icon: 'mdi:comment-outline',
     groupActions: {
         Unauthenticated: ['read'],
         User: ['create', 'update:own', 'delete:own'],

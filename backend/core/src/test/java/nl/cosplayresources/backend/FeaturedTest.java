@@ -72,7 +72,7 @@ class FeaturedTest {
     @BeforeEach
     void setUp() {
         store = new InMemoryItemStore();
-        for (ModelDef def : Models.ALL) store.withTable(def.name(), def.keyField());
+        for (ModelDef def : Models.ALL) store.withTable(def.name(), def.keyField(), def.sortField());
         crud = new CrudService(store, ModelDef::name, Clock.fixed(Instant.parse("2026-11-14T10:00:00Z"), ZoneOffset.UTC));
         assets = new FakeAssets(store, "entry-1");
         cleanup = new FeaturedCleanup(store, TABLE, assets);

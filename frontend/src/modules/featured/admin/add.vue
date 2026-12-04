@@ -2,11 +2,16 @@
 definePage({meta: {action: 'admin', subject: 'Featured'}})
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
+import {usePageActions} from '@/composables/usePageActions'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import FeaturedForm from '@/modules/featured/components/FeaturedForm.vue'
 
 const {t} = useI18n()
 const router = useRouter()
+
+usePageActions(() => [
+  {id: 'list.back', labelKey: 'featured.admin.actions.backToList', icon: 'mdi:arrow-left', run: () => router.push('/admin/featured')},
+])
 
 const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},

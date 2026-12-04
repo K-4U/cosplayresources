@@ -4,6 +4,7 @@ import {useRouter} from 'vue-router'
 import type {Schema} from '@/api/schema'
 import {useProfileCache} from '@/composables/useProfileCache'
 import UserAvatar from '@/modules/users/components/UserAvatar.vue'
+import {formatDate} from '@/utils/dateFormat'
 
 const props = defineProps<{
   item: Schema['NewsItem']['type']
@@ -23,11 +24,6 @@ const excerpt = computed(() => {
   return `${source.slice(0, 200).trimEnd()}…`
 })
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  }).format(new Date(value))
-}
 </script>
 
 <template>

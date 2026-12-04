@@ -4,46 +4,19 @@ import {useI18n} from 'vue-i18n'
 import {Can, useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
-import {captureHandledError} from '@/plugins/sentry'
+import {useCommentParents, type CommentParent} from '@/modules/comments/composables/useCommentParents'
 import type {Schema} from '@/api/schema'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const client = useData()
+const {loadCommentParents} = useCommentParents()
 
-type CommentContext = { title: string; route: string }
 const items = ref<Schema['Comment']['type'][]>([])
-const contextMap = ref<Record<string, CommentContext>>({})
+const contextMap = ref<Record<string, CommentParent>>({})
 const loading = ref(true)
 const permission = {action: 'read', subject: 'Comment'} as const
 const permitted = computed(() => can(permission.action, permission.subject))
-
-async function enrichComments(comments: Schema['Comment']['type'][]) {
-  const storeIds = [...new Set(comments.map(c => c.storeId).filter(Boolean) as string[])]
-  const tipIds = [...new Set(comments.map(c => (c as any).tipId).filter(Boolean) as string[])]
-  const newsIds = [...new Set(comments.map(c => c.newsItemId).filter(Boolean) as string[])]
-
-  const [storeResults, tipResults, newsResults] = await Promise.all([
-    Promise.all(storeIds.map(id => client.models.Store.get({id}).catch((err: unknown) => { captureHandledError(err, { context: 'CommentsDashboardCard.fetchRecord' }); return null; }))),
-    Promise.all(tipIds.map(id => (client.models.Tip as any).get({id}).catch((err: unknown) => { captureHandledError(err, { context: 'CommentsDashboardCard.fetchRecord' }); return null; }))),
-    Promise.all(newsIds.map(id => (client.models.NewsItem as any).get({id}).catch((err: unknown) => { captureHandledError(err, { context: 'CommentsDashboardCard.fetchRecord' }); return null; }))),
-  ])
-
-  const map: Record<string, CommentContext> = {}
-  for (const c of comments) {
-    if (c.storeId) {
-      const store = storeResults[storeIds.indexOf(c.storeId)]?.data
-      map[c.id] = {title: store?.name ?? t('home.dashboard.onAStore'), route: `/stores/${c.storeId}`}
-    } else if ((c as any).tipId) {
-      const tip = tipResults[tipIds.indexOf((c as any).tipId)]?.data
-      map[c.id] = {title: tip?.title ?? t('home.dashboard.onATip'), route: `/tips/${(c as any).tipId}`}
-    } else if (c.newsItemId) {
-      const news = newsResults[newsIds.indexOf(c.newsItemId)]?.data
-      map[c.id] = {title: news?.title ?? t('home.dashboard.onNews'), route: `/news/${c.newsItemId}`}
-    }
-  }
-  contextMap.value = map
-}
 
 onMounted(async () => {
   if (!permitted.value) return
@@ -51,9 +24,10 @@ onMounted(async () => {
     const res = await client.models.Comment.list()
     const byDate = (a: { createdAt?: string | null }, b: { createdAt?: string | null }) =>
         (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
-    const recent = [...res.data].sort(byDate).slice(0, 5)
+    // Deleted comments are kept as blank rows: they have nothing to show here.
+    const recent = res.data.filter(comment => !comment.deleted).sort(byDate).slice(0, 5)
     items.value = recent
-    await enrichComments(recent)
+    contextMap.value = await loadCommentParents(recent)
   } finally {
     loading.value = false
   }
@@ -77,7 +51,7 @@ onMounted(async () => {
             <v-list-item
                 v-for="comment in items"
                 :key="comment.id"
-                :to="contextMap[comment.id]?.route"
+                :to="contextMap[comment.id]?.to"
                 class="px-2 mb-1"
                 rounded="lg"
             >

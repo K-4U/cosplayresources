@@ -46,6 +46,14 @@ export interface MockRuntimeState {
     forceFeaturedRemoveFailure: boolean
     // Makes `FeaturedCosplay.get` and `.observeQuery` fail (admin list and edit page "could not load" states).
     forceFeaturedLoadFailure: boolean
+    // Makes the `fetchUrlMetadata` query mock find nothing (empty result): the add-store "Website couldn't be reached" step.
+    forceUrlMetadataFailure: boolean
+    // Makes `AuditLog.list` return a GraphQL error (the audit log page must say it could not load, not "no entries").
+    forceAuditLogLoadFailure: boolean
+    // Makes the `search` query mock answer RATE_LIMITED (the search page's "too many searches" state).
+    forceSearchRateLimit: boolean
+    // Makes the `search` query mock return a GraphQL error (the search page's "did not work" state and the gateway's toast).
+    forceSearchFailure: boolean
     // Set to make the `findLinkCandidate` query mock report an existing account the signed-in
     // federated user must verify against -- see useAccountLinking.ts / LinkAccountPrompt.vue.
     linkCandidate: {maskedUsername: string; hasPassword: boolean; linkedProviders: string[]} | null
@@ -94,7 +102,7 @@ const createInitialState = (): MockRuntimeState => {
       email: 'moderator@example.com',
       password: 'Password123!',
       confirmed: true,
-      groups: ['Moderator'],
+      groups: ['User', 'Moderator'],
       pronouns: 'she/they',
       passwordSetAt: now(),
       lastSeen: now(),
@@ -105,7 +113,7 @@ const createInitialState = (): MockRuntimeState => {
       email: 'cosplayer@example.com',
       password: 'Password123!',
       confirmed: true,
-      groups: [],
+      groups: ['User'],
       pronouns: 'she/her',
       passwordSetAt: now(),
       lastSeen: now(),
@@ -116,7 +124,7 @@ const createInitialState = (): MockRuntimeState => {
       email: 'maker2@example.com',
       password: 'Password123!',
       confirmed: true,
-      groups: [],
+      groups: ['User'],
       pronouns: 'he/him',
       passwordSetAt: now(),
       lastSeen: now(),
@@ -201,43 +209,11 @@ const createInitialState = (): MockRuntimeState => {
             updatedAt: now(),
           },
         ],
-        UserSettings: [
-          {
-            userId: moderatorUserId,
-            language: 'en',
-            navLayout: 'rail',
-            hasSeenPreferencesHint: true,
-            owner: moderatorUserId,
-            createdAt: now(),
-            updatedAt: now(),
-          },
-          {
-            userId: adminUserId,
-            language: 'en',
-            navLayout: 'rail',
-            hasSeenPreferencesHint: true,
-            owner: adminUserId,
-            createdAt: now(),
-            updatedAt: now(),
-          },
-          {
-            userId: editorUserId,
-            language: 'en',
-            navLayout: 'topnav',
-            hasSeenPreferencesHint: true,
-            owner: editorUserId,
-            createdAt: now(),
-            updatedAt: now(),
-          },
-          {
-            userId: otherUserId,
-            language: 'en',
-            navLayout: 'rail',
-            hasSeenPreferencesHint: true,
-            owner: otherUserId,
-            createdAt: now(),
-            updatedAt: now(),
-          },
+        ModuleSettings: [
+          {userId: moderatorUserId, moduleKey: 'User', values: JSON.stringify({language: 'en',  hasSeenPreferencesHint: true}), owner: moderatorUserId, createdAt: now(), updatedAt: now()},
+          {userId: adminUserId, moduleKey: 'User', values: JSON.stringify({language: 'en',  hasSeenPreferencesHint: true}), owner: adminUserId, createdAt: now(), updatedAt: now()},
+          {userId: editorUserId, moduleKey: 'User', values: JSON.stringify({language: 'en',  hasSeenPreferencesHint: true}), owner: editorUserId, createdAt: now(), updatedAt: now()},
+          {userId: otherUserId, moduleKey: 'User', values: JSON.stringify({language: 'en',  hasSeenPreferencesHint: true}), owner: otherUserId, createdAt: now(), updatedAt: now()},
         ],
         StoreTagCategory: [
           {id: 'stc-fabrics', name: 'Fabrics', slug: 'fabrics', sortOrder: 1, createdAt: now(), updatedAt: now()},
@@ -258,7 +234,11 @@ const createInitialState = (): MockRuntimeState => {
             url: 'https://example.com/foam-depot',
             description: 'Foam and thermoplastics',
             tagIds: ['st-fabric'],
+            priceRange: 'budget',
+            shippingTime: 'several_days',
+            shipFrom: ['eu'],
             owner: adminUserId,
+            published: true,
             createdAt: now(),
             updatedAt: now(),
           },
@@ -271,6 +251,10 @@ const createInitialState = (): MockRuntimeState => {
             published: true,
             tagIds: ['tt-paint'],
             requiredMaterials: ['EVA foam', 'Flexible primer'],
+            skillLevel: 2,
+            timeRequired: 'short',
+            budgetImpact: 'cheap',
+            readingMinutes: 1,
             owner: adminUserId,
             createdAt: now(),
             updatedAt: now(),
@@ -288,6 +272,7 @@ const createInitialState = (): MockRuntimeState => {
             updatedAt: now(),
           },
         ],
+        Draft: [],
         Comment: [],
         Vote: [],
         TipFavourite: [],
@@ -403,6 +388,10 @@ const createInitialState = (): MockRuntimeState => {
       forceUploadFailure: false,
       forceFeaturedRemoveFailure: false,
       forceFeaturedLoadFailure: false,
+      forceAuditLogLoadFailure: false,
+      forceSearchRateLimit: false,
+      forceSearchFailure: false,
+      forceUrlMetadataFailure: false,
       linkCandidate: null,
     },
     uploads: [],

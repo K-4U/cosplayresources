@@ -38,7 +38,13 @@ migrate-data *args="":
 frontend *args="":
     cd frontend && npm run dev -- {{ args }}
 
-# Type-check the Vue frontend
+# Search Lambda (Python + tantivy): venv in node_modules/.cache, then pytest
+test-search:
+    test -x node_modules/.cache/search-venv/bin/python || python3 -m venv node_modules/.cache/search-venv
+    node_modules/.cache/search-venv/bin/pip install --quiet -r backend/search/requirements-dev.txt
+    node_modules/.cache/search-venv/bin/python -m pytest backend/search -q
+
+# Type-check the Vue frontend application
 check-frontend:
     cd frontend && npx vue-tsc -b --noEmit
 
@@ -51,6 +57,40 @@ check:
     just verify
     just lambda-test
     just check-frontend
+
+# Frontend unit tests (vitest): permission policy (CASL), module settings, drafts, search helpers. No browser, no AWS
+test-unit:
+    cd frontend && npm run test:unit
+
+# Check that package-lock.json (root tooling and frontend/) is in sync with its package.json (same as `npm ci`)
+check-lockfile:
+    node scripts/check-lockfile.mjs
+
+# Repair a lockfile: start from the committed one, re-resolve package.json, verify with `npm ci --dry-run`. `just fix-lockfile frontend` for the app
+fix-lockfile dir=".":
+    cd {{ dir }} && git show HEAD:./package-lock.json > package-lock.json
+    cd {{ dir }} && npm install --package-lock-only --ignore-scripts
+    node scripts/check-lockfile.mjs
+
+# E2E while developing: only the specs touching your changes (or the ones you name), Chromium, private port. Once per batch of changes, not per edit; the full suite is `just e2e-all`, once at the end
+e2e *specs:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    specs="{{ specs }}"
+    if [ -z "$specs" ]; then
+      specs="$(node scripts/e2e-affected.mjs | tr '\n' ' ')"
+      if [ -z "$specs" ]; then echo "No e2e spec touches the changed files. Name one: just e2e mock-navigation"; exit 0; fi
+      echo "Affected specs: $specs"
+    fi
+    cd frontend && E2E_PORT="${E2E_PORT:-4190}" npx playwright test -c playwright.config.ts --project=chromium $specs
+
+# The whole mock e2e suite (Chromium). Run it once, at the end of a change, in the background.
+e2e-all:
+    cd frontend && E2E_PORT="${E2E_PORT:-4191}" npx playwright test -c playwright.config.ts --project=chromium
+
+# Print the specs `just e2e` would run for the current changes
+e2e-affected:
+    node scripts/e2e-affected.mjs
 
 # Run the Playwright mock suite in interactive UI mode
 test-e2e-mock-ui:

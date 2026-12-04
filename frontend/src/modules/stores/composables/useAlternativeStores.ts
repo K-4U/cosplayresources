@@ -1,6 +1,7 @@
 import {computed, ref, toValue, watch, type ComputedRef, type MaybeRefOrGetter} from 'vue'
 import type {Schema} from '@/api/schema'
 import {useData} from '@/composables/useData'
+import {PUBLISHED_FILTER} from '@/drafts/published'
 import {captureHandledError} from '@/plugins/sentry'
 
 type Store = Schema['Store']['type']
@@ -36,7 +37,7 @@ export function useAlternativeStores(
         try {
             const {data} = await client.models.Store.list({
                 limit: 100,
-                filter: {or: tagIds.map(id => ({tagIds: {contains: id}}))} as any,
+                filter: {and: [PUBLISHED_FILTER, {or: tagIds.map(id => ({tagIds: {contains: id}}))}]} as any,
             })
             candidates.value = data.filter((other: Store) => other.id !== current.id)
         } catch (err) {

@@ -49,7 +49,7 @@
   --radius-xl: 1.5rem;
 }
 
-/* Fonts (loaded in index.html). `font-sans` is the body font, `font-heading` the serif for titles. */
+/* Fonts (self-hosted, see fonts.css). `font-sans` is the body font, `font-heading` the serif for titles. */
 @theme static {
   --font-sans: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
   --font-heading: 'Fraunces', 'Iowan Old Style', ui-serif, serif;
@@ -141,6 +141,44 @@
   }
 }
 
+/* A panel that slides in from the right edge (the phone user menu), the same full-width travel as the navigation drawer.
+   Vuetify's own slide-x-reverse transition only moves 15px and fades, which reads as the panel just appearing. The global
+   reduced-motion rule below shortens the duration for people who ask for less motion. */
+.side-panel-right-enter-active,
+.side-panel-right-leave-active {
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.side-panel-right-enter-from,
+.side-panel-right-leave-to {
+  transform: translateX(100%);
+}
+
+/* The action bar floats over the bottom of the screen, so a field scrolled into view (by focus, by Tab, or by a test
+   driver) must stop above it instead of ending up underneath. Bar height (h-10 buttons + py-3) plus its bottom-3 gap, with room to spare. */
+html:has(.editor-action-bar) {
+  scroll-padding-bottom: 6rem;
+}
+
+/* The main action: `<v-btn color="primary">` is an ink-filled button (dark in light mode, light in dark mode), never a
+   terracotta one. Terracotta stays in text, links, icons and focus. Small buttons, icon buttons and text buttons keep
+   the quiet tonal look, so only the one real call to action stands out. Vuetify draws a tonal button as `text-primary`
+   plus an underlay; the underlay is hidden and the button itself is filled. */
+.v-btn.v-btn--variant-tonal.text-primary:not(.v-btn--icon, .v-btn--size-small, .v-btn--size-x-small) {
+  border-color: rgb(var(--v-theme-on-surface));
+  background-color: rgb(var(--v-theme-on-surface));
+  color: rgb(var(--v-theme-background));
+}
+
+.v-btn.v-btn--variant-tonal.text-primary:not(.v-btn--icon, .v-btn--size-small, .v-btn--size-x-small) > .v-btn__underlay {
+  display: none;
+}
+
+/* Small, icon and text buttons that ask for primary stay quiet: neutral ink on the tonal tint, with the usual border. */
+.v-btn.v-btn--variant-tonal.text-primary:is(.v-btn--size-small, .v-btn--size-x-small):not(.v-btn--icon) {
+  color: rgb(var(--v-theme-on-surface));
+}
+
 /* Colors Vuetify components ask for by name through their `color="..."` prop. */
 @theme {
   --color-amber: #FFC107;
@@ -148,6 +186,18 @@
 
 /* Text emphasis levels (Vuetify's names, built on the theme's on-surface color). Vuetify stores theme colors as
    comma-separated channels, so the alpha goes through rgba(), not the `/ alpha` syntax. */
+/* The app bar's content lines up with the page content: the same widths as Vuetify's `v-container` (700 / 1000 / 1400 /
+   2000px from 840 / 1145 / 1545 / 2138px). Done with padding, not a `v-container` block: with the block inside the fixed
+   bar, the store page's "..." menu never became stable in the e2e run (cause not investigated). */
+@utility app-bar-content {
+  --page-width: 100%;
+  padding-inline: max(16px, calc((100% - var(--page-width)) / 2 + 16px));
+  @media (min-width: 840px) { --page-width: 700px; }
+  @media (min-width: 1145px) { --page-width: 1000px; }
+  @media (min-width: 1545px) { --page-width: 1400px; }
+  @media (min-width: 2138px) { --page-width: 2000px; }
+}
+
 @utility text-high-emphasis   { color: rgba(var(--v-theme-on-surface), 0.87) }
 @utility text-medium-emphasis { color: rgba(var(--v-theme-on-surface), 0.7) }
 @utility text-disabled        { color: rgba(var(--v-theme-on-surface), 0.38) }

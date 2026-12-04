@@ -6,6 +6,7 @@ import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
 import type {Schema} from '@/api/schema'
+import {formatDate} from '@/utils/dateFormat'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
@@ -23,9 +24,6 @@ function truncateContent(content: string | null | undefined, maxChars = 800): st
   return content.slice(0, cut > 0 ? cut : maxChars) + '…'
 }
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-GB', {day: '2-digit', month: 'short', year: 'numeric'}).format(new Date(value))
-}
 
 onMounted(async () => {
   if (!permitted.value) return

@@ -91,7 +91,9 @@ public class AccountResource {
     @Path("set-user-group")
     @Operation(operationId = "setUserGroup", summary = "Add or remove a user from a group. Admin only.")
     public boolean setUserGroup(SetUserGroupRequest request) {
-        if (!signedIn().isAdmin()) throw ApiException.forbidden();
+        if (!signedIn().isAdmin()) {
+            throw ApiException.forbidden("not_admin", request == null ? null : request.userId());
+        }
         if (request == null) throw ApiException.badRequest("Request body is required");
         return users.setUserGroup(request.userId(), request.groupName(), request.inGroup());
     }

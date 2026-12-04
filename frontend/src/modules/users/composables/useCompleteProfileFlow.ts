@@ -4,7 +4,7 @@ import {toTypedSchema} from '@vee-validate/zod'
 import {useField, useForm} from 'vee-validate'
 import {z} from 'zod'
 import {fetchUserAttributes, getCurrentUser} from 'aws-amplify/auth'
-import {uploadFile} from '@/api/storage'
+import {useStorage} from '@/composables/useStorage'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import {useData} from '@/composables/useData'
@@ -214,7 +214,11 @@ export function useCompleteProfileFlow() {
       if (customAvatarFile.value) {
         const sanitized = customAvatarFile.value.name.replace(/\s+/g, '-')
         profilePicPath = `profile-pics/${userId}/${Date.now()}-${sanitized}`
-        await uploadFile(profilePicPath, customAvatarFile.value, {contentType: customAvatarFile.value.type || 'application/octet-stream'})
+        await useStorage().upload({
+          path: profilePicPath,
+          data: customAvatarFile.value,
+          options: {contentType: customAvatarFile.value.type || 'application/octet-stream'},
+        })
       } else if (providerPictureUrl.value) {
         // The user kept their Google/Facebook picture: the backend imports it from the identity-provider data it
         // holds (nothing the browser sends is trusted) and logs why when it cannot.
@@ -235,7 +239,11 @@ export function useCompleteProfileFlow() {
         const svgUrl = getDefaultAvatarUrl(values.pronouns)
         const svgContent = await (await fetch(svgUrl)).text()
         profilePicPath = `profile-pics/${userId}/default-avatar.svg`
-        await uploadFile(profilePicPath, svgContent, {contentType: 'image/svg+xml'})
+        await useStorage().upload({
+          path: profilePicPath,
+          data: svgContent,
+          options: {contentType: 'image/svg+xml'},
+        })
       }
 
       await authClient.models.Profile.create({

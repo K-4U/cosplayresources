@@ -60,7 +60,7 @@ public class StorageResource {
     public UploadUrlResponse createUploadUrl(UploadUrlRequest request) {
         Caller caller = signedIn();
         if (request == null || !StorageRules.isValidKey(request.path())) throw ApiException.badRequest("Invalid path");
-        if (!StorageRules.canWrite(caller, request.path())) throw ApiException.forbidden();
+        if (!StorageRules.canWrite(caller, request.path())) throw ApiException.forbidden("path_not_writable", request.path());
         String contentType = request.contentType() == null || request.contentType().isBlank()
                 ? "application/octet-stream" : request.contentType();
 
@@ -78,7 +78,7 @@ public class StorageResource {
     public DeleteResponse deleteObject(@QueryParam("path") String path) {
         Caller caller = signedIn();
         if (!StorageRules.isValidKey(path)) throw ApiException.badRequest("Invalid path");
-        if (!StorageRules.canDelete(caller, path)) throw ApiException.forbidden();
+        if (!StorageRules.canDelete(caller, path)) throw ApiException.forbidden("path_not_deletable", path);
         s3.deleteObject(b -> b.bucket(Beans.env("BUCKET_NAME")).key(path));
         return new DeleteResponse(path);
     }

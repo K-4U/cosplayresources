@@ -24,8 +24,22 @@ public class ErrorMappers {
     @Inject
     CallerResolver callers;
 
+    /**
+     * A refused caller (401/403) is logged to CloudWatch as {@code authorization_denied} and kept out of Sentry: it is the
+     * API doing its job, not a bug.
+     */
     @ServerExceptionMapper
-    public Response api(ApiException e) {
+    public Response api(ApiException e, RoutingContext routingContext) {
+        if (e.status() == 401 || e.status() == 403) {
+            Caller caller = Caller.ANONYMOUS;
+            try {
+                caller = callers.resolve(routingContext);
+            } catch (RuntimeException ignored) {
+                // keep anonymous
+            }
+            Telemetry.logDenied(routingContext.request().method() + " " + routingContext.request().path(),
+                    caller.sub(), caller.groups(), e.status(), e.getMessage(), e.details());
+        }
         return body(e.status(), e.getMessage());
     }
 

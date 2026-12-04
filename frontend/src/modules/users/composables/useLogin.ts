@@ -6,6 +6,7 @@ import {useI18n} from 'vue-i18n';
 import {useRouter} from 'vue-router';
 import {z} from 'zod';
 import {createExistingPasswordSchema} from '@/modules/users/constants/authValidation';
+import {authErrorMessage} from '@/modules/users/utils/authErrors';
 import {validateOnceFlagged} from '@/utils/formValidation';
 import {usePendingVerificationStore} from '@/stores/pendingVerification';
 import {captureHandledError} from '@/plugins/sentry';
@@ -50,7 +51,7 @@ export function useLogin() {
                 await router.push('/signup?unverified=1');
                 return;
             }
-            error.value = err.message || t('auth.login.errorGeneric');
+            error.value = authErrorMessage(err, t, t('auth.login.errorGeneric'));
         } finally {
             loading.value = false;
         }
