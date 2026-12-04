@@ -31,6 +31,7 @@ import {search} from './functions/search/resource';
 import {CustomCdn} from './custom/cdn';
 import {CustomRum} from './custom/rum';
 import {RUM_DOMAINS} from './shared/config';
+import {HostingRewrites} from './custom/hosting-rewrites';
 import {configureDataSeeding} from './custom-seed/resource';
 
 /** Automatically sets 1-week retention on every Lambda log group in the app.
@@ -90,6 +91,11 @@ for (const mod of [resizeFeaturedImage, featuredCleanup]) {
         actions: ['cloudfront:CreateInvalidation'],
         resources: [cdnConstruct.distribution.distributionArn],
     }));
+}
+
+// The hosting app's rewrite rules live in code too (hosted builds only: a sandbox has no hosting app).
+if (process.env.AWS_APP_ID) {
+    new HostingRewrites(Stack.of(backend.storage.resources.bucket), 'HostingRewrites', {appId: process.env.AWS_APP_ID});
 }
 
 // Expose the CloudFront domain in amplify_outputs.json so the frontend can use it
