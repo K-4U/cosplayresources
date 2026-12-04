@@ -7,6 +7,7 @@ import {MdEditor} from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 import {useMarkdownLanguage} from '@/composables/useMarkdownLanguage'
 import {sanitizeMarkdownHtml, sanitizeMermaidSvg} from '@/utils/sanitizeMarkdown'
+import {findExternalImages} from '@/utils/externalImages'
 import '@/plugins/mdEditorCropper'
 import {Emoji, Mark} from '@vavt/v3-extension'
 import '@vavt/v3-extension/lib/asset/Emoji.css'
@@ -42,6 +43,9 @@ const value = computed({
 const editorAriaLabel = computed(() => props.ariaLabel?.trim() || props.placeholder?.trim() || 'Markdown editor')
 
 const editorLanguage = useMarkdownLanguage()
+
+// A link to an image on another site may be deleted there at any time, and readers see it only after a click.
+const externalImages = computed(() => findExternalImages(props.modelValue))
 
 const compactToolbars: ToolbarNames[] = ['bold', 'italic', 'quote', 1, '=', 'previewOnly']
 
@@ -157,6 +161,17 @@ watch(editorAriaLabel, () => {
         </template>
       </MdEditor>
     </div>
+
+    <v-alert
+        v-if="externalImages.length"
+        class="mt-2"
+        density="compact"
+        role="status"
+        type="warning"
+        variant="tonal"
+    >
+      {{ allowImages ? t('common.externalImageWarning') : t('common.externalImageWarningNoUpload') }}
+    </v-alert>
 
     <a
         v-if="variant === 'full'"

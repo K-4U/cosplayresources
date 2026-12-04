@@ -29,6 +29,8 @@ function* walk(dir) {
 const SETS = ICON_SETS.join('|')
 // 'mdi:home', "mdi:home" or `mdi:home` as a whole string literal
 const LITERAL = new RegExp(String.raw`(['"\x60])(${SETS}):([a-z0-9]+(?:-[a-z0-9]+)*)\1`, 'g')
+// <v-icon>mdi:home</v-icon>: the name as the text of an element (Vuetify reads it from the slot)
+const ELEMENT_TEXT = new RegExp(String.raw`>\s*(${SETS}):([a-z0-9]+(?:-[a-z0-9]+)*)\s*<`, 'g')
 // 'mdi:circle-slice-${n}': a name built at runtime cannot be found by a scan, so it is not allowed
 const DYNAMIC = new RegExp(String.raw`(?:${SETS}):[a-z0-9-]*\$\{|['"\x60](?:${SETS}):['"\x60]\s*\+`, 'g')
 
@@ -43,6 +45,7 @@ export function collectUsedIcons() {
     for (const file of walk(join(root, dir))) {
       const text = readFileSync(file, 'utf8')
       for (const [, , set, name] of text.matchAll(LITERAL)) used[set].add(name)
+      for (const [, set, name] of text.matchAll(ELEMENT_TEXT)) used[set].add(name)
       for (const match of text.matchAll(DYNAMIC)) dynamic.push(`${relative(root, file)}: ${match[0]}`)
     }
   }

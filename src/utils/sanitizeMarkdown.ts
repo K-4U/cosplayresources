@@ -1,4 +1,5 @@
 import createDOMPurify from 'dompurify'
+import {EXTERNAL_IMAGE_ATTRIBUTE, isExternalImage} from '@/utils/externalImages'
 
 /**
  * Sanitizer for user-written markdown, shared by every md-editor-v3 instance (`MdPreview` and `MdEditor`).
@@ -14,6 +15,9 @@ import createDOMPurify from 'dompurify'
  * EMBEDS: no iframe ever passes through here, and none should. A video or post link becomes a click-to-load placeholder
  * AFTER sanitizing (`utils/markdownEmbeds.ts` + `EmbedPlaceholder`), and the only iframe is built by `embedUrlFor` from a
  * known provider. Do not add `iframe` to the allowlist: an author's raw iframe must stay stripped.
+ *
+ * EXTERNAL IMAGES: an `<img>` that points at another site loses its `src` here (the address moves to `data-external-src`)
+ * so the browser never requests it; `MarkdownRenderer` shows a click-to-load placeholder instead (`utils/externalImages.ts`).
  */
 
 /** What markdown-it and md-editor-v3 emit for headings, lists, tables, code blocks, task lists and images. */
@@ -54,6 +58,15 @@ function getPurify() {
     }
     // A link a member wrote must not hand the opened page a reference back to this one.
     if (node.nodeName === 'A' && node.hasAttribute('href')) node.setAttribute('rel', 'noopener noreferrer')
+    // An image on another site is held back: the browser has nothing to fetch until the reader clicks.
+    if (node.nodeName === 'IMG') {
+      const src = node.getAttribute('src')
+      if (src && isExternalImage(src)) {
+        node.setAttribute(EXTERNAL_IMAGE_ATTRIBUTE, src)
+        node.removeAttribute('src')
+      }
+      node.setAttribute('referrerpolicy', 'no-referrer')
+    }
   })
 
   return purify

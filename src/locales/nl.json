@@ -28,6 +28,8 @@
     "edited": "(bewerkt)",
     "noDescription": "Geen beschrijving opgegeven.",
     "markdownHelp": "Hoe werkt Markdown?",
+    "externalImageWarning": "Deze afbeelding staat op een andere site en kan daar op elk moment verdwijnen. Upload hem liever met de afbeeldingsknop. Lezers zien een afbeelding van een andere site pas nadat ze erop klikken.",
+    "externalImageWarningNoUpload": "Deze afbeelding staat op een andere site en kan daar op elk moment verdwijnen. Lezers zien een afbeelding van een andere site pas nadat ze erop klikken.",
     "orContinueWith": "of ga verder met",
     "write": "Schrijven",
     "preview": "Voorbeeld",
@@ -1563,6 +1565,12 @@
     "openOn": "Openen op {provider}",
     "manage": "Privacy-instellingen",
     "loaded": "{provider}-content geladen.",
-    "frameTitle": "{provider}-content"
+    "frameTitle": "{provider}-content",
+    "image": {
+      "title": "Afbeelding van een andere site",
+      "note": "Deze afbeelding staat op {host}. Er wordt niets van die site geladen totdat je klikt, en hij kan daar op elk moment verdwijnen.",
+      "load": "Afbeelding laden",
+      "loadNamed": "Afbeelding laden van {host}: {alt}"
+    }
   }
 }

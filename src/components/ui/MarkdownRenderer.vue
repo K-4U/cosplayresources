@@ -7,6 +7,8 @@ import {useMarkdownLanguage} from '@/composables/useMarkdownLanguage'
 import {sanitizeMarkdownHtml, sanitizeMermaidSvg} from '@/utils/sanitizeMarkdown'
 import {type MarkdownEmbed, mountEmbeds} from '@/utils/markdownEmbeds'
 import EmbedPlaceholder from '@/components/embeds/EmbedPlaceholder.vue'
+import ExternalImagePlaceholder from '@/components/embeds/ExternalImagePlaceholder.vue'
+import {type MarkdownExternalImage, mountExternalImages} from '@/utils/externalImages'
 
 const props = defineProps<{
   content: string
@@ -20,6 +22,7 @@ const language = useMarkdownLanguage()
 const isDark = computed(() => theme.global.current.value.dark)
 const root = ref<HTMLElement | null>(null)
 const embeds = shallowRef<MarkdownEmbed[]>([])
+const externalImages = shallowRef<MarkdownExternalImage[]>([])
 
 /** After each render: headings are lowered and provider links become click-to-load placeholders. */
 async function afterRender() {
@@ -30,6 +33,7 @@ async function afterRender() {
   offsetHeadings(container)
   // Keep the placeholders whose spot is still on the page (a render that changed nothing keeps its DOM), add new ones.
   embeds.value = [...embeds.value.filter(embed => container.contains(embed.element)), ...mountEmbeds(container)]
+  externalImages.value = [...externalImages.value.filter(image => container.contains(image.element)), ...mountExternalImages(container)]
 }
 
 /** md-editor's markdown-it config is global, so the offset is applied to this preview's own DOM after each render. */
@@ -65,6 +69,9 @@ function offsetHeadings(container: HTMLElement) {
     />
     <Teleport v-for="(embed, index) in embeds" :key="`${index}-${embed.url}`" :to="embed.element">
       <EmbedPlaceholder :title="embed.title" :url="embed.url"/>
+    </Teleport>
+    <Teleport v-for="(image, index) in externalImages" :key="`${index}-${image.url}`" :to="image.element">
+      <ExternalImagePlaceholder :alt="image.alt" :url="image.url"/>
     </Teleport>
   </div>
 </template>

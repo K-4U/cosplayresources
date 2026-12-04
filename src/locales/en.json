@@ -28,6 +28,8 @@
     "edited": "(edited)",
     "noDescription": "No description provided.",
     "markdownHelp": "How does Markdown work?",
+    "externalImageWarning": "This image is on another site and may be deleted there at any time. Upload it with the image button instead. Readers only see an image from another site after they click it.",
+    "externalImageWarningNoUpload": "This image is on another site and may be deleted there at any time. Readers only see an image from another site after they click it.",
     "orContinueWith": "or continue with",
     "write": "Write",
     "preview": "Preview",
@@ -1563,6 +1565,12 @@
     "openOn": "Open on {provider}",
     "manage": "Privacy settings",
     "loaded": "{provider} content loaded.",
-    "frameTitle": "{provider} content"
+    "frameTitle": "{provider} content",
+    "image": {
+      "title": "Image from another site",
+      "note": "This image is on {host}. Nothing is loaded from there until you click, and it may be deleted there at any time.",
+      "load": "Load image",
+      "loadNamed": "Load image from {host}: {alt}"
+    }
   }
 }

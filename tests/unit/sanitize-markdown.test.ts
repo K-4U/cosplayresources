@@ -118,7 +118,8 @@ describe('sanitizeMarkdownHtml: ordinary markdown survives', () => {
     expect(root.querySelector('blockquote')!.textContent).toContain('quote')
     expect(root.querySelector('pre > code')!.textContent).toContain('const a = 1')
     expect(root.querySelector('a')!.getAttribute('title')).toBe('title')
-    expect(root.querySelector('img')!.getAttribute('src')).toBe('https://example.com/a.png')
+    // An image on another site is held back until a click (see external-images.test.ts): its address waits in a data attribute.
+    expect(root.querySelector('img')!.getAttribute('data-external-src')).toBe('https://example.com/a.png')
     expect(root.querySelector('img')!.getAttribute('alt')).toBe('alt text')
   })
 
