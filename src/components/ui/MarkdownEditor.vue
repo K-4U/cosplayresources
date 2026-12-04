@@ -7,6 +7,7 @@ import {MdEditor} from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 import {useMarkdownLanguage} from '@/composables/useMarkdownLanguage'
 import {sanitizeMarkdownHtml, sanitizeMermaidSvg} from '@/utils/sanitizeMarkdown'
+import '@/plugins/mdEditorCropper'
 import {Emoji, Mark} from '@vavt/v3-extension'
 import '@vavt/v3-extension/lib/asset/Emoji.css'
 import '@vavt/v3-extension/lib/asset/Mark.css'
@@ -67,7 +68,6 @@ const toolbars = computed<ToolbarNames[]>(() => {
     ...(props.allowImages ? ['image' satisfies ToolbarNames] : []),
     1,  // Emoji
     '-',
-    'prettier',
     '=',
     'previewOnly',
   ] as ToolbarNames[]
@@ -136,6 +136,11 @@ watch(editorAriaLabel, () => {
           v-model="value"
           :disabled="disabled"
           :language="editorLanguage"
+          no-echarts
+          no-highlight
+          no-katex
+          no-mermaid
+          no-prettier
           :no-upload-img="!allowImages || !onImageUpload"
           :on-upload-img="handleUploadImg"
           :placeholder="placeholder"

@@ -53,6 +53,10 @@ function offsetHeadings(container: HTMLElement) {
   <div ref="root" :class="compact ? '[&_:is(h1,h2,h3)]:text-[1em]!' : ''">
     <MdPreview
         :language="language"
+        no-echarts
+        no-highlight
+        no-katex
+        no-mermaid
         :model-value="content"
         :sanitize="sanitizeMarkdownHtml"
         :sanitize-mermaid="sanitizeMermaidSvg"
