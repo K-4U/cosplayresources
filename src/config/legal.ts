@@ -12,6 +12,12 @@ export const INSTAGRAM_HANDLE = 'cosplayresources.nl'
 /** Where "Report a bug" goes: GitHub's template chooser (bug templates live in `.github/ISSUE_TEMPLATE/`). */
 export const BUG_REPORT_URL = 'https://github.com/K-4U/cosplayresources/issues/new/choose'
 
+/** Where "Feature request?" goes: the same template chooser (a feature template there is picked up on its own). */
+export const FEATURE_REQUEST_URL = 'https://github.com/K-4U/cosplayresources/issues/new/choose'
+
+/** Minimum age to have an account (GDPR art. 8 + UAVG art. 5 set 16 for consent-based processing in the Netherlands). */
+export const MINIMUM_AGE = 16
+
 // The legal pages print this text as-is, so the square brackets are visible to readers until it is replaced.
 export const OPERATOR_NAME = 'Koen Beckers'
 

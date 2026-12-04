@@ -242,8 +242,8 @@ Design and decisions: `brainstorms/2026-12-04-footer-and-cookie-notice.md`. No c
 (Sentry Replay and profiling are off; reinstate only with an opt-in in Privacy settings).
 
 - **Footer**: `AppFooter` (`components/layout/`) is mounted once in `App.vue`; `slim` (legal line only, links open in a
-  new tab) on pages without app chrome (login, signup). Links: `FooterLink` / `FooterLinkGroup`; language `FooterLanguageSwitch`
-  (writes `settings.language`). Contact, Instagram and operator facts live in `src/config/legal.ts`.
+  new tab) on pages without app chrome (login, signup). Links: `FooterLink` / `FooterLinkGroup`. No language switch here (the language is a
+  Preferences setting). Contact, Instagram, bug/feature links and operator facts live in `src/config/legal.ts`.
 - **Privacy settings**: `PrivacySettingsDialog` (dialog on desktop, bottom sheet on phones) mounted once in `App.vue`; open
   it with `usePrivacySettings().open()` (footer, `/cookies`, the `app.privacySettings` action). Closing returns focus.
 - **Embeds**: providers and URL derivation in `src/utils/embedProviders.ts` (allowlist, https only, `embedUrlFor`). The choice

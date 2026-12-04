@@ -1,7 +1,7 @@
 import {expect, test} from './fixtures/mock-mode'
 
 /**
- * The footer (every page except login/signup/...), the slim legal line on pages without app chrome, the language switch
+ * The footer (every page except login/signup/...), the slim legal line on pages without app chrome
  * and the Privacy settings panel. The embed providers a person allowed are kept in the Users module settings
  * (`embedProviders`, localStorage cache `cosplay-module-settings`).
  */
@@ -13,7 +13,7 @@ test.describe('footer', () => {
     const footer = page.getByRole('contentinfo')
     await expect(footer).toBeVisible()
 
-    for (const name of ['Privacy statement', 'Terms & rules', 'Cookies & storage', 'About', 'Add a store', 'Write a tip', 'Contact', 'Report a bug']) {
+    for (const name of ['Privacy statement', 'Terms & rules', 'Cookies & storage', 'About', 'Add a store', 'Write a tip', 'Contact', 'Report a bug', 'Feature request?']) {
       await expect(footer.getByRole('link', {name})).toBeVisible()
     }
     await expect(footer.getByRole('link', {name: /Instagram/})).toHaveAttribute('href', 'https://www.instagram.com/cosplayresources.nl/')
@@ -21,14 +21,16 @@ test.describe('footer', () => {
     await expect(footer.getByRole('link', {name: 'Contact'})).toHaveAttribute('href', 'mailto:info@cosplayresources.nl')
     await expect(footer.getByRole('link', {name: /Report a bug/})).toHaveAttribute('href', 'https://github.com/K-4U/cosplayresources/issues/new/choose')
     await expect(footer.getByRole('link', {name: /Report a bug/})).toHaveAttribute('target', '_blank')
+    await expect(footer.getByRole('link', {name: /Feature request/})).toHaveAttribute('href', 'https://github.com/K-4U/cosplayresources/issues/new/choose')
     await expect(footer.getByRole('button', {name: 'Privacy settings'})).toBeVisible()
   })
 
-  test('there is no Facebook or TikTok link and no theme switch in the footer', async ({page}) => {
+  test('there is no Facebook or TikTok link, no theme switch and no language switch in the footer', async ({page}) => {
     await page.goto('/')
     const footer = page.getByRole('contentinfo')
     await expect(footer.getByRole('link', {name: /Facebook|TikTok/})).toHaveCount(0)
     await expect(footer.getByRole('switch')).toHaveCount(0)
+    await expect(footer.getByRole('button', {name: /English|Nederlands/})).toHaveCount(0)
   })
 
   test('the legal links open their pages', async ({page}) => {
@@ -42,20 +44,6 @@ test.describe('footer', () => {
     await page.getByRole('contentinfo').getByRole('link', {name: 'Cookies & storage'}).click()
     await expect(page).toHaveURL('/cookies')
     await expect(page.getByRole('heading', {level: 1, name: 'Cookies & storage'})).toBeVisible()
-  })
-
-  test('the language switch changes the language and says which one is on', async ({page}) => {
-    await page.goto('/')
-    const footer = page.getByRole('contentinfo')
-    const english = footer.getByRole('button', {name: 'English'})
-    const dutch = footer.getByRole('button', {name: 'Nederlands'})
-    await expect(english).toHaveAttribute('aria-pressed', 'true')
-    await expect(dutch).toHaveAttribute('aria-pressed', 'false')
-
-    await dutch.click()
-    await expect(dutch).toHaveAttribute('aria-pressed', 'true')
-    await expect(footer.getByRole('link', {name: 'Privacyverklaring'})).toBeVisible()
-    await expect(page.locator('html')).toHaveAttribute('lang', 'nl')
   })
 
   test('the footer sits at the bottom of a short page', async ({page}) => {

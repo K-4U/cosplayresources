@@ -29,15 +29,21 @@
               "Agreement (you asked for an account)"
             ],
             [
-              "Sign-in through Google or Outlook: the identity those providers share with the site, which is your email address and name",
+              "Sign-in through Google or Discord: the identity those providers share with the site, which is your email address, your name and, if you have one, your profile picture",
               "When you choose to sign in with them",
               "To run your account and let you sign in",
-              "Agreement"
+              "Performance of a contract"
             ],
             [
               "What you post: stores, tips, comments, votes, favourites and photos",
               "When you contribute",
               "To show it to the community",
+              "Performance of a contract"
+            ],
+            [
+              "Profile details you choose to add: a bio and links to your social media",
+              "When you add them",
+              "To let other members get to know you",
               "Agreement"
             ],
             [
@@ -57,6 +63,24 @@
               "Every time you open a page",
               "To see which pages are visited and how fast they load",
               "Legitimate interest"
+            ],
+            [
+              "When you last signed in",
+              "Every time you sign in",
+              "To keep the account list tidy and to spot unused accounts",
+              "Legitimate interest"
+            ],
+            [
+              "Moderation log: who did what, the text before and after a change, and the reason given",
+              "When a moderator or admin edits or removes something",
+              "To keep moderation fair and to answer questions about it",
+              "Legitimate interest"
+            ],
+            [
+              "Featured cosplayers: the photo, the name or handle, the photographer's credit, and the event and year",
+              "When a cosplayer is featured on the site",
+              "To show them on the site",
+              "Consent of the person pictured"
             ]
           ]
         },
@@ -69,33 +93,36 @@
         "items": [
           "Amazon Web Services (AWS) provides hosting, sign-in, storage and email. Outgoing email is sent from the AWS region in Frankfurt, Germany.",
           "Amazon CloudWatch RUM, also from AWS, receives the visit statistics and browser errors, in the Frankfurt region (Germany).",
-          "Sentry receives the error and performance reports.",
+          "Sentry receives the error and performance reports, and stores them in the EU (Frankfurt).",
           "Cloudflare provides the human check (Turnstile) on the sign-up page. Your browser loads Cloudflare's code, so Cloudflare sees your IP address and browser details.",
           "Have I Been Pwned (api.pwnedpasswords.com) is asked whether a password has appeared in a data breach, while you choose a password on sign-up. Only the first five characters of a one-way hash of the password are sent, never the password itself.",
-          "Google and Microsoft only get involved if you choose to sign in with them.",
-          "Embedded content from YouTube, Instagram and similar sites loads only after you click it. From then on, that provider's own privacy rules apply."
+          "Google and Discord only get involved if you choose to sign in with them.",
+          "Embedded content from YouTube, Instagram and similar sites, and images that a member linked from another site, load only after you click them. From then on, that site's own privacy rules apply.",
+          "Most of this stays inside the EU. Cloudflare, Have I Been Pwned, Google, Discord, the embed providers and the sites that linked images are hosted on are not EU companies, or may handle your data outside the EU: what they get is described above, and for embedded content and linked images only after you click Load."
         ]
       },
       {
         "title": "Photos you upload",
         "paragraphs": [
-          "Photo metadata, including the location if the photo has one, is kept in the public copies of featured photos. Remove location data from your photos before you send them."
+          "Photos you add to a tip are re-saved in your browser before they are uploaded, which removes the metadata inside them, such as the location. The public copies of featured photos carry no metadata either. The original of a featured photo is kept, with its metadata, in a private place that only admins can open, and it is never shown. Still, only send photos you are happy to share."
         ]
       },
       {
         "title": "How long I keep it",
         "items": [
           "Account data: until you delete your account or ask me to.",
-          "Error and performance reports: for a limited time.",
+          "Error and performance reports in Sentry: 90 days.",
           "Visit statistics and browser errors in CloudWatch RUM: 30 days, after which AWS deletes them automatically.",
-          "Server logs: for a limited time."
+          "Server logs: 7 days.",
+          "The moderation log: as long as the content it is about exists, and at most two years after."
         ]
       },
       {
         "title": "Your rights",
         "paragraphs": [
-          "You can ask me at any time to show, correct, export or delete your data, to stop using it in a certain way, or to withdraw a consent you gave. Email {email}. I answer within one month.",
+          "You can ask me at any time to show, correct, export or delete your data, to stop using it in a certain way, or to withdraw a consent you gave. You can also object to the error and visit measurement at any time: email me and I will look at your request. Email {email}. I answer within one month. To make sure it is you, I only act on requests sent from the email address of your account.",
           "There is no button to delete your account yet, so for now that request goes by email as well.",
+          "What happens when your account is deleted: your profile, your settings, your votes, your favourites, your drafts and your avatar are deleted. The tips and stores you wrote stay on the site, without your name. Your comments stay too, with their text, shown as written by [deleted user]. If you want a tip, store or comment removed as well, say so and I will remove it.",
           "You can also file a complaint with the Dutch data protection authority, the [Autoriteit Persoonsgegevens](https://autoriteitpersoonsgegevens.nl)."
         ]
       },
@@ -129,9 +156,10 @@
         "title": "What you may post",
         "items": [
           "Your own writing and photos, or material you have permission to share. You keep ownership of what you post.",
-          "By posting, you allow Cosplay Resources to show, store and, where needed, resize it on the site, and you allow other members to read it.",
-          "No hate, harassment, spam, adult content involving real people without their consent, personal data of others, or anything illegal.",
-          "Do not post photos of people, including cosplayers, who did not agree to it. Featured cosplayer photos are placed by staff, and consent for those is handled outside the app.",
+          "By posting, you give Cosplay Resources a free, non-exclusive licence, for the whole world, to host, copy, show, index (for search) and adapt (resize, shorten into excerpts and edit for moderation) what you post, on and for this site, through its hosting providers. The licence ends when the post is removed. The tips and stores you wrote stay on the site without your name if you delete your account, unless you ask me to remove them. You allow other members to read what you post.",
+          "No hate, harassment, spam, personal data of others, or anything illegal.",
+          "No adult (18+) content. It is not allowed on the site, for now. That includes images, links and text that are sexually explicit.",
+          "Do not post photos of people, including cosplayers, who did not agree to it. Featured cosplayer photos are placed by volunteers, and consent for those is handled outside the app.",
           "Store and tip listings are community opinions. I do not check every store, price or technique, and I am not responsible for what you buy or make based on them. Craft tips can involve heat, tools and chemicals: use your own judgement and take care."
         ]
       },
@@ -146,7 +174,10 @@
       {
         "title": "Liability",
         "paragraphs": [
-          "The site is offered as is, by one person, for free. I do not promise that it is always online or free of errors, and to the extent the law allows I am not liable for indirect damage. This does not take away rights you have by law as a consumer."
+          "All tips and store listings are written by the community. I do not write, check, test or approve them, and I cannot promise that they are correct, complete or safe.",
+          "Cosplay work can be dangerous: heat, power tools, sharp edges, dust, fumes and chemicals. Always follow the safety instructions of the maker of any material or tool you use. Following a tip, buying from a store or making something is your own choice.",
+          "The site is offered as is, by one person, for free. I do not promise that it is always online or free of errors, and to the extent the law allows I am not liable for indirect damage. This does not take away rights you have by law as a consumer.",
+          "Nothing in these terms excludes liability that cannot be excluded by law, such as liability for intent or gross negligence."
         ]
       },
       {
@@ -199,12 +230,6 @@
               "No, it only stores your own choice"
             ],
             [
-              "Error monitoring (Sentry): a trace identifier for the current tab session",
-              "Session storage",
-              "Connects an error to the page where it happened",
-              "No, low-impact quality measurement of this site"
-            ],
-            [
               "Visit statistics (CloudWatch RUM): nothing",
               "Memory only (gone when you close or reload the page)",
               "Lets the pages of one visit be counted together",
@@ -246,7 +271,7 @@
       {
         "title": "What it is",
         "paragraphs": [
-          "A vetted database of stores for materials, wigs, lenses, fabric and tools, plus tips and guides written by cosplayers, news and featured cosplayers."
+          "A community-built database of stores for materials, wigs, lenses, fabric and tools, plus tips and guides written by cosplayers, news and featured cosplayers."
         ]
       },
       {

@@ -29,6 +29,7 @@ import {useAuth} from '@/modules/users/composables/useAuth'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
 import ContributorCard from '@/modules/users/components/ContributorCard.vue'
 import SafetyWarningsDisplay from '@/modules/tips/components/SafetyWarningsDisplay.vue'
+import TipDisclaimer from '@/modules/tips/components/TipDisclaimer.vue'
 import TipCommentEditor from '@/modules/tips/components/TipCommentEditor.vue'
 import TipDetailsCard from '@/modules/tips/components/TipDetailsCard.vue'
 import TipFavouriteButton from '@/modules/tips/components/TipFavouriteButton.vue'
@@ -288,6 +289,8 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
               </p>
               <SafetyWarningsDisplay :warnings="tip.safetyWarnings"/>
             </div>
+
+            <TipDisclaimer class="mt-4"/>
 
             <div class="my-6 border-t-2 border-dashed border-line"/>
             <MarkdownRenderer :content="tip.content ?? ''" :heading-offset="1" class="text-base"/>

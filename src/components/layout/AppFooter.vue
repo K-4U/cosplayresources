@@ -1,15 +1,14 @@
 <script lang="ts" setup>
 /**
  * The site footer: chrome, like the app bar (raised kraft strip, dashed seam on top), never a second navigation. Three
- * groups (contribute, find us, small print) and a settings row (language, Privacy settings). Pages that hide the app
+ * groups (contribute, find us, small print) and a settings row (Privacy settings). Pages that hide the app
  * chrome (login, signup, ...) get the slim variant: one line, Privacy and Terms, opening in a new tab so a half-filled
  * form is never lost.
  */
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {BUG_REPORT_URL, CONTACT_EMAIL, INSTAGRAM_URL} from '@/config/legal'
+import {BUG_REPORT_URL, CONTACT_EMAIL, FEATURE_REQUEST_URL, INSTAGRAM_URL} from '@/config/legal'
 import {usePrivacySettings} from '@/composables/usePrivacySettings'
-import FooterLanguageSwitch from './FooterLanguageSwitch.vue'
 import FooterLink from './FooterLink.vue'
 import FooterLinkGroup from './FooterLinkGroup.vue'
 
@@ -63,6 +62,9 @@ const seamClass = 'relative z-1 border-t-2 border-dashed border-line-strong bg-s
           <li>
             <FooterLink :href="BUG_REPORT_URL" :label="t('footer.reportBug')" external/>
           </li>
+          <li>
+            <FooterLink :href="FEATURE_REQUEST_URL" :label="t('footer.requestFeature')" external/>
+          </li>
         </FooterLinkGroup>
 
         <FooterLinkGroup :heading="t('footer.findUs')">
@@ -92,7 +94,6 @@ const seamClass = 'relative z-1 border-t-2 border-dashed border-line-strong bg-s
 
       <div class="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-dashed border-line-strong/35 pt-4">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <FooterLanguageSwitch/>
           <v-btn
               aria-haspopup="dialog"
               prepend-icon="mdi:shield-check-outline"

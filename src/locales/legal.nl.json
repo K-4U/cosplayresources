@@ -29,7 +29,7 @@
               "Uitvoering van een overeenkomst (je hebt om een account gevraagd)"
             ],
             [
-              "Inloggen met Google of Outlook: de identiteit die die partijen met de site delen, namelijk je e-mailadres en naam",
+              "Inloggen met Google of Discord: de identiteit die die partijen met de site delen, namelijk je e-mailadres, je naam en, als je die hebt, je profielfoto",
               "Wanneer je ervoor kiest om met die partijen in te loggen",
               "Om je account te beheren en je te laten inloggen",
               "Uitvoering van een overeenkomst"
@@ -39,6 +39,12 @@
               "Wanneer je iets bijdraagt",
               "Om het aan de community te laten zien",
               "Uitvoering van een overeenkomst"
+            ],
+            [
+              "Profielgegevens die je zelf toevoegt: een bio en links naar je socialmedia",
+              "Wanneer je ze toevoegt",
+              "Zodat andere leden je kunnen leren kennen",
+              "Toestemming"
             ],
             [
               "E-mails van de site: verificatie, wachtwoord opnieuw instellen en een melding dat je wachtwoord is gewijzigd",
@@ -57,6 +63,24 @@
               "Elke keer dat je een pagina opent",
               "Om te zien welke pagina's worden bezocht en hoe snel ze laden",
               "Gerechtvaardigd belang"
+            ],
+            [
+              "Wanneer je voor het laatst bent ingelogd",
+              "Elke keer dat je inlogt",
+              "Om de accountlijst netjes te houden en ongebruikte accounts te herkennen",
+              "Gerechtvaardigd belang"
+            ],
+            [
+              "Moderatielogboek: wie wat deed, de tekst voor en na een wijziging en de opgegeven reden",
+              "Wanneer een moderator of beheerder iets bewerkt of verwijdert",
+              "Om moderatie eerlijk te houden en vragen erover te kunnen beantwoorden",
+              "Gerechtvaardigd belang"
+            ],
+            [
+              "Uitgelichte cosplayers: de foto, de naam of bijnaam, de naam van de fotograaf, en het evenement en jaar",
+              "Wanneer een cosplayer op de site wordt uitgelicht",
+              "Om ze op de site te laten zien",
+              "Toestemming van de afgebeelde persoon"
             ]
           ]
         },
@@ -69,33 +93,36 @@
         "items": [
           "Amazon Web Services (AWS) verzorgt de hosting, het inloggen, de opslag en de e-mail. Uitgaande e-mail wordt verstuurd vanuit de AWS-regio in Frankfurt, Duitsland.",
           "Amazon CloudWatch RUM, ook van AWS, ontvangt de bezoekstatistieken en browserfouten, in de regio Frankfurt (Duitsland).",
-          "Sentry ontvangt de fout- en prestatiemeldingen.",
+          "Sentry ontvangt de fout- en prestatiemeldingen en slaat ze op in de EU (Frankfurt).",
           "Cloudflare verzorgt de mensencontrole (Turnstile) op de aanmeldpagina. Je browser laadt de code van Cloudflare, dus Cloudflare ziet je IP-adres en browsergegevens.",
           "Have I Been Pwned (api.pwnedpasswords.com) wordt gevraagd of een wachtwoord in een datalek is voorgekomen, terwijl je bij het aanmelden een wachtwoord kiest. Alleen de eerste vijf tekens van een eenrichtingshash van het wachtwoord worden verstuurd, nooit het wachtwoord zelf.",
-          "Google en Microsoft komen alleen in beeld als je ervoor kiest om met hun account in te loggen.",
-          "Ingesloten inhoud van YouTube, Instagram en vergelijkbare sites wordt pas geladen nadat je erop klikt. Vanaf dat moment gelden de eigen privacyregels van die partij."
+          "Google en Discord komen alleen in beeld als je ervoor kiest om met hun account in te loggen.",
+          "Ingesloten inhoud van YouTube, Instagram en vergelijkbare sites, en afbeeldingen die een lid van een andere site heeft gelinkt, worden pas geladen nadat je erop klikt. Vanaf dat moment gelden de eigen privacyregels van die partij.",
+          "Het meeste blijft binnen de EU. Cloudflare, Have I Been Pwned, Google, Discord, de aanbieders van ingesloten inhoud en de sites waar gelinkte afbeeldingen op staan zijn geen EU-bedrijven, of kunnen je gegevens buiten de EU verwerken: wat zij krijgen staat hierboven, en bij ingesloten inhoud en gelinkte afbeeldingen pas nadat je op Laden klikt."
         ]
       },
       {
         "title": "Foto's die je uploadt",
         "paragraphs": [
-          "Metadata van foto's, inclusief de locatie als die erin zit, blijft bewaard in de openbare kopieën van uitgelichte foto's. Haal locatiegegevens uit je foto's voordat je ze verstuurt."
+          "Foto's die je aan een tip toevoegt worden in je browser opnieuw opgeslagen voordat ze worden geüpload, waardoor de metadata erin, zoals de locatie, verdwijnt. De openbare kopieën van uitgelichte foto's hebben ook geen metadata. Het origineel van een uitgelichte foto wordt met zijn metadata bewaard op een privéplek die alleen vrijwilligers met beheerrechten kunnen openen, en wordt nooit getoond. Stuur toch alleen foto's die je graag deelt."
         ]
       },
       {
         "title": "Hoe lang ik gegevens bewaar",
         "items": [
           "Accountgegevens: totdat je je account verwijdert of mij daarom vraagt.",
-          "Fout- en prestatiemeldingen: beperkte tijd.",
+          "Fout- en prestatiemeldingen in Sentry: 90 dagen.",
           "Bezoekstatistieken en browserfouten in CloudWatch RUM: 30 dagen, daarna verwijdert AWS ze automatisch.",
-          "Serverlogs: beperkte tijd."
+          "Serverlogs: 7 dagen.",
+          "Het moderatielogboek: zolang de inhoud bestaat waar het over gaat, en hooguit twee jaar daarna."
         ]
       },
       {
         "title": "Jouw rechten",
         "paragraphs": [
-          "Je kunt me op elk moment vragen om je gegevens in te zien, te corrigeren, over te dragen of te verwijderen, om ze op een bepaalde manier niet meer te gebruiken, of om een toestemming in te trekken. Mail naar {email}. Ik antwoord binnen één maand.",
+          "Je kunt me op elk moment vragen om je gegevens in te zien, te corrigeren, over te dragen of te verwijderen, om ze op een bepaalde manier niet meer te gebruiken, of om een toestemming in te trekken. Je kunt ook op elk moment bezwaar maken tegen de fout- en bezoekmetingen: mail me en ik kijk naar je verzoek. Mail naar {email}. Ik antwoord binnen één maand. Om zeker te weten dat jij het bent, voer ik verzoeken alleen uit als ze komen van het e-mailadres van je account.",
           "Er is nog geen knop om je account te verwijderen, dus ook dat verzoek gaat voorlopig per e-mail.",
+          "Wat er gebeurt als je account wordt verwijderd: je profiel, je instellingen, je stemmen, je favorieten, je concepten en je avatar worden verwijderd. De tips en winkels die je schreef blijven op de site staan, zonder je naam. Je reacties blijven ook staan, met hun tekst, getoond als geschreven door [verwijderde gebruiker]. Wil je dat een tip, winkel of reactie ook verdwijnt, zeg het dan en ik verwijder die.",
           "Je kunt ook een klacht indienen bij de Nederlandse toezichthouder, de [Autoriteit Persoonsgegevens](https://autoriteitpersoonsgegevens.nl)."
         ]
       },
@@ -129,9 +156,10 @@
         "title": "Wat je mag plaatsen",
         "items": [
           "Je eigen teksten en foto's, of materiaal waarvoor je toestemming hebt om het te delen. Wat je plaatst, blijft van jou.",
-          "Door iets te plaatsen geef je Cosplay Resources toestemming om het op de site te tonen, op te slaan en waar nodig te verkleinen, en geef je andere leden toestemming om het te lezen.",
-          "Geen haat, pesterijen, spam, volwassen inhoud met echte mensen zonder hun toestemming, persoonsgegevens van anderen of iets wat illegaal is.",
-          "Plaats geen foto's van mensen, ook niet van cosplayers, die daar niet mee hebben ingestemd. Foto's van uitgelichte cosplayers worden door medewerkers geplaatst; de toestemming daarvoor wordt buiten de app geregeld.",
+          "Door iets te plaatsen geef je Cosplay Resources een gratis, niet-exclusieve licentie, voor de hele wereld, om wat je plaatst te hosten, te kopiëren, te tonen, te indexeren (voor zoeken) en aan te passen (verkleinen, inkorten tot fragmenten en bewerken voor moderatie), op en voor deze site, via de hostingpartijen. De licentie eindigt zodra het bericht is verwijderd. De tips en winkels die je schreef blijven zonder je naam op de site staan als je je account verwijdert, tenzij je me vraagt ze te verwijderen. Je geeft andere leden toestemming om te lezen wat je plaatst.",
+          "Geen haat, pesterij, spam, persoonsgegevens van anderen of iets wat illegaal is.",
+          "Geen inhoud voor volwassenen (18+). Die is op de site voorlopig niet toegestaan. Dat geldt ook voor seksueel expliciete afbeeldingen, links en teksten.",
+          "Plaats geen foto's van mensen, ook niet van cosplayers, die daar niet mee hebben ingestemd. Foto's van uitgelichte cosplayers worden door vrijwilligers geplaatst; de toestemming daarvoor wordt buiten de app geregeld.",
           "Winkel- en tipvermeldingen zijn meningen uit de community. Ik controleer niet elke winkel, prijs of techniek en ben niet verantwoordelijk voor wat je op basis daarvan koopt of maakt. Knutseltips kunnen met hitte, gereedschap en chemicaliën te maken hebben: gebruik je eigen oordeel en wees voorzichtig."
         ]
       },
@@ -146,7 +174,10 @@
       {
         "title": "Aansprakelijkheid",
         "paragraphs": [
-          "De site wordt aangeboden zoals hij is, door één persoon en gratis. Ik beloof niet dat hij altijd online is of foutloos werkt, en voor zover de wet dat toestaat ben ik niet aansprakelijk voor indirecte schade. Dit laat de rechten die je als consument van rechtswege hebt onverlet."
+          "Alle tips en winkelvermeldingen zijn geschreven door de community. Ik schrijf, controleer, test of keur ze niet goed, en ik kan niet beloven dat ze juist, volledig of veilig zijn.",
+          "Cosplaywerk kan gevaarlijk zijn: hitte, elektrisch gereedschap, scherpe randen, stof, dampen en chemicaliën. Volg altijd de veiligheidsinstructies van de maker van elk materiaal of gereedschap dat je gebruikt. Een tip volgen, bij een winkel kopen of iets maken is je eigen keuze.",
+          "De site wordt aangeboden zoals hij is, door één persoon en gratis. Ik beloof niet dat hij altijd online is of foutloos werkt, en voor zover de wet dat toestaat ben ik niet aansprakelijk voor indirecte schade. Dit laat de rechten die je als consument van rechtswege hebt onverlet.",
+          "Niets in deze voorwaarden sluit aansprakelijkheid uit die de wet niet kan uitsluiten, zoals aansprakelijkheid bij opzet of grove nalatigheid."
         ]
       },
       {
@@ -199,12 +230,6 @@
               "Nee, er wordt alleen je eigen keuze opgeslagen"
             ],
             [
-              "Foutmonitoring (Sentry): een trace-id voor de huidige tabbladsessie",
-              "Sessieopslag",
-              "Koppelt een fout aan de pagina waar die optrad",
-              "Nee, kwaliteitsmeting met weinig impact op je privacy"
-            ],
-            [
               "Bezoekstatistieken (CloudWatch RUM): niets",
               "Alleen in het geheugen (weg zodra je de pagina sluit of herlaadt)",
               "Laat de pagina's van één bezoek samen tellen",
@@ -246,7 +271,7 @@
       {
         "title": "Wat het is",
         "paragraphs": [
-          "Een gecontroleerde database van winkels voor materialen, pruiken, lenzen, stof en gereedschap, aangevuld met tips en gidsen van cosplayers, nieuws en uitgelichte cosplayers."
+          "Een door de community gebouwde database van winkels voor materialen, pruiken, lenzen, stof en gereedschap, aangevuld met tips en gidsen van cosplayers, nieuws en uitgelichte cosplayers."
         ]
       },
       {
