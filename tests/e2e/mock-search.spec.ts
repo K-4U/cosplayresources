@@ -541,20 +541,16 @@ test.describe('site search: entry points', () => {
     }
   })
 
-  test.describe('app bar below 1545px (a magnifier link)', () => {
-    test.use({viewport: {width: 1280, height: 900}})
+  test.describe('the app bar has no search of its own: it lives behind Ctrl/Cmd+K', () => {
+    const widths = [1280, 1600]
+    for (const width of widths) {
+      test(`${width}px: no search field or link in the bar, on any page`, async ({page}) => {
+        await page.setViewportSize({width, height: 900})
+        await openSearch(page, 'user', '/')
 
-    const personas: Persona[] = ['guest', 'user']
-    for (const persona of personas) {
-      test(`${persona}: the magnifier link "Search" opens /search and there is no field in the bar`, async ({page}) => {
-        await signInAsPersona(page, persona)
-        await page.goto('/')
+        await expect(page.getByRole('banner').getByRole('searchbox')).toHaveCount(0)
+        await expect(page.getByRole('banner').getByRole('link', {name: 'Search', exact: true})).toHaveCount(0)
         await expect(searchBox(page)).toHaveCount(0)
-
-        await page.getByRole('link', {name: 'Search', exact: true}).click()
-
-        await expect(page).toHaveURL(/\/search$/)
-        await expect(page.getByText('What are you looking for?')).toBeVisible()
       })
     }
 
@@ -564,50 +560,26 @@ test.describe('site search: entry points', () => {
       await page.keyboard.press('/')
 
       await expect(page).toHaveURL(/\/search$/)
-    })
-  })
-
-  test.describe('the search page itself', () => {
-    test('has no search entry in the app bar below 1545px: the page field is the only one', async ({page}) => {
-      await page.setViewportSize({width: 1280, height: 900})
-      await openSearch(page, 'user')
-
-      await expect(page.getByRole('banner').getByRole('link', {name: 'Search', exact: true})).toHaveCount(0)
-      await expect(searchBox(page)).toHaveCount(1)
+      await expect(page.getByText('What are you looking for?')).toBeVisible()
     })
 
-    test('has no search field in the app bar from 1545px either, and it is back on other pages', async ({page}) => {
+    test('the search page has the one field, the bar has none', async ({page}) => {
       await page.setViewportSize({width: 1600, height: 900})
       await openSearch(page, 'user', '/search?q=foam')
 
       await expect(page.getByRole('banner').getByRole('searchbox')).toHaveCount(0)
       await expect(searchBox(page)).toHaveCount(1)
-
-      await page.getByRole('banner').getByRole('link', {name: 'Stores', exact: true}).click()
-      await expect(page.getByRole('banner').getByRole('searchbox', {name: 'Search the site'})).toBeVisible()
     })
-  })
 
-  test.describe('app bar from 1545px (a field)', () => {
-    test.use({viewport: {width: 1600, height: 900}})
+    test('a phone finds Search in the navigation drawer', async ({page}) => {
+      await page.setViewportSize({width: 390, height: 800})
+      await signInAsPersona(page, 'user')
+      await page.goto('/')
+      await page.getByRole('button', {name: 'Open navigation menu'}).click()
+      await page.getByRole('link', {name: 'Search', exact: true}).click()
 
-    const personas: Persona[] = ['guest', 'user']
-    for (const persona of personas) {
-      test(`${persona}: typing in the app-bar field and pressing Enter opens /search with the words`, async ({page}) => {
-        await signInAsPersona(page, persona)
-        await page.goto('/')
-        await expect(searchBox(page)).toHaveCount(1)
-        // The field replaces the magnifier link.
-        await expect(page.getByRole('link', {name: 'Search', exact: true})).toHaveCount(0)
-
-        await searchBox(page).fill('foam')
-        await searchBox(page).press('Enter')
-
-        await expect(page).toHaveURL(/\/search\?q=foam$/)
-        await expect(visibleSummary(page, '2 results for “foam”')).toBeVisible()
-        await expect(resultGroup(page, 'Tips').getByRole('link', {name: new RegExp(TIP_TITLE)})).toBeVisible()
-      })
-    }
+      await expect(page).toHaveURL(/\/search$/)
+    })
   })
 })
 

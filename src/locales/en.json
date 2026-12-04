@@ -1585,7 +1585,6 @@
     "title": "Search",
     "fieldLabel": "Search the site",
     "placeholder": "Search...",
-    "open": "Search",
     "submit": "Search",
     "action": "Search the site",
     "hint": "Type at least {count} characters, then press Enter.",

@@ -1585,7 +1585,6 @@
     "title": "Zoeken",
     "fieldLabel": "Zoek op de site",
     "placeholder": "Zoeken...",
-    "open": "Zoeken",
     "submit": "Zoeken",
     "action": "Zoek op de site",
     "hint": "Typ minstens {count} tekens en druk op Enter.",

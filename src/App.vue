@@ -12,7 +12,6 @@ import UserMenu from './modules/users/components/UserMenu.vue'
 import MaintenancePage from './components/feedback/MaintenancePage.vue'
 import AppToastQueue from './components/toast/AppToastQueue.vue'
 import FirstLoginPreferencesBanner from './components/layout/FirstLoginPreferencesBanner.vue'
-import AppBarSearch from './components/layout/AppBarSearch.vue'
 import AppFooter from './components/layout/AppFooter.vue'
 import PrivacySettingsDialog from './components/privacy/PrivacySettingsDialog.vue'
 import {seedCategories} from './utils/seed'
@@ -49,10 +48,6 @@ const showCompactAppTitle = computed(() => width.value < 600)
 const mobileNavToggleLabel = computed(() =>
     mobileDrawerOpen.value ? t('common.closeNavigationMenu') : t('common.openNavigationMenu')
 )
-
-// The search field of the bar needs the room of the wide desktop layout (below 1545px the nav labels wrap): narrower, the bar
-// shows a magnifier button that opens the search page instead.
-const showSearchField = computed(() => !mobile.value && width.value >= 1545)
 
 // Paper-grain noise overlay on the shell (an ::after layer, multiply in light mode and overlay in dark mode).
 // overflow-x-clip, not -hidden: hidden makes this shell a scroll container, which stops `sticky` children (like the editor's action bar) from sticking.
@@ -215,6 +210,16 @@ onMounted(async () => {
 
         <!-- App bar: top navigation on desktop, hamburger + logo on mobile -->
         <v-app-bar
+              <v-divider class="my-3"></v-divider>
+              <v-list-item
+                  :aria-current="route.path === '/search' ? 'page' : undefined"
+                  :title="t('search.title')"
+                  class="mb-1 mx-2"
+                  color="primary"
+                  prepend-icon="mdi:magnify"
+                  rounded="pill"
+                  to="/search"
+              ></v-list-item>
             v-if="showAppChrome"
             :height="64"
             class="bg-surface border-b-2 border-dashed border-line-strong shadow-none"
@@ -275,17 +280,14 @@ onMounted(async () => {
 
             <v-spacer></v-spacer>
 
-            <!-- Not on the search page: it has its own, bigger field. -->
-            <AppBarSearch v-if="route.path !== '/search'" :field="showSearchField"/>
-
             <!-- Right cluster: theme toggle, then the user menu or the sign-in button. -->
             <div
                 :class="mobile ? '' : 'border-s border-dashed border-[color-mix(in_srgb,rgb(var(--v-theme-line-strong))_35%,transparent)] pl-3 ml-1'"
                 class="flex items-center h-8"
             >
-              <!-- Wide desktop only: phones have no keyboard (the drawer lists navigation, not actions), and below 1545px
-                   the bar has no room for it (the nav labels wrap). The keys work at every width. -->
-              <ActionsHintButton v-if="!mobile" class="mr-3 max-[1544px]:hidden"/>
+              <!-- Desktop only: it is the way to the site search (Ctrl/Cmd+K, then "Search everywhere"). Below 1545px it
+                   shrinks to the magnifier (the nav labels wrap). Phones have a Search entry in the drawer instead. -->
+              <ActionsHintButton v-if="!mobile" class="mr-3"/>
 
               <ThemeToggle :dark="isDark" class="mr-3" @toggle="toggleTheme()"/>
 
