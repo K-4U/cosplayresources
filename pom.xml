@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>nl.cosplayresources</groupId>
+  <artifactId>cosplayresources</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+  <name>CosplayResources</name>
+
+  <!--
+    Aggregator only: `./mvnw verify` here builds and tests the backend and the infrastructure in one go.
+    Each module stays a self-contained Maven project with its own wrapper, because:
+      - backend/ is bundled by CDK as an isolated asset (in Docker it only sees that directory), and
+      - infra/ is run by the CDK CLI from its own directory (cdk.json, relative paths to ../backend).
+    The frontend is an npm project in frontend/.
+  -->
+  <modules>
+    <module>backend</module>
+    <module>infra</module>
+  </modules>
+</project>

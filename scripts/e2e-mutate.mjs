@@ -3,7 +3,7 @@
  * "Can this test actually fail?" Copies the repo to a temp folder, breaks ONE thing in the copy, runs the given
  * specs there on a private port and reports whether anything went red. The repo itself is never touched.
  *
- *   node scripts/e2e-mutate.mjs --spec tests/e2e/mock-foo.spec.ts \
+ *   node scripts/e2e-mutate.mjs --spec tests/e2e/mock-foo.spec.ts   (paths are relative to frontend/) \
  *        --file src/modules/tips/views/add.vue --find "old text" --replace "new text"
  *   node scripts/e2e-mutate.mjs --spec ... --file src/style.css --append "main { margin-left: 300px !important; }"
  *
@@ -15,7 +15,7 @@ import {tmpdir} from 'node:os'
 import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'frontend')
 const args = process.argv.slice(2)
 const arg = (name) => { const i = args.indexOf(`--${name}`); return i === -1 ? undefined : args[i + 1] }
 const specs = args.flatMap((a, i) => (args[i - 1] === '--spec' ? [a] : []))
@@ -31,11 +31,10 @@ if (!specs.length || !file || (find === undefined && append === undefined) || (f
 }
 
 const work = mkdtempSync(join(tmpdir(), 'e2e-mutate-'))
-const skip = new Set(['node_modules', '.git', 'amplify_outputs.json', 'test-results', 'brainstorms', '.playwright-mcp', 'nav-screenshots', 'layers'])
+const skip = new Set(['node_modules', '.git', 'test-results', 'brainstorms', '.playwright-mcp', 'nav-screenshots', 'layers'])
 try {
   cpSync(root, work, {recursive: true, filter: (src) => !skip.has(src.split('/').pop()) && !/\/dist[^/]*$/.test(src)})
   symlinkSync(join(root, 'node_modules'), join(work, 'node_modules'))
-  cpSync(join(root, 'tests/e2e/fixtures/amplify_outputs.mock.json'), join(work, 'amplify_outputs.json'))
 
   const target = join(work, file)
   if (!existsSync(target)) throw new Error(`${file} does not exist`)

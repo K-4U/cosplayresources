@@ -1,0 +1,380 @@
+<script setup lang="ts">
+definePage({meta: {action: 'read', subject: 'Tip'}})
+import {computed, onMounted, ref, watch} from 'vue'
+import type {Schema} from '@/api/schema'
+import {useI18n} from 'vue-i18n'
+import {useDisplay} from 'vuetify'
+import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
+import FilterableResourceLayout from '@/components/filters/FilterableResourceLayout.vue'
+import {combineFacetChips, facetConfigsToDefinitions, type ActiveFilterChip} from '@/composables/filterFacets'
+import {useData} from '@/composables/useData'
+import {useFilterUrlSync} from '@/composables/useFilterUrlSync'
+import {useSettings} from '@/composables/useSettings'
+import {TIPS_MODULE_KEY, TIPS_SETTINGS, type TipsSortKey} from '@/modules/tips/settings'
+import type {ViewMode} from '@/types/viewMode'
+import TipGridItem from '@/modules/tips/components/TipGridItem.vue'
+import TipListItem from '@/modules/tips/components/TipListItem.vue'
+import {useTipFilters} from '@/modules/tips/composables/useTipFilters'
+import {useTipList, type TipListRecord} from '@/modules/tips/composables/useTipList'
+import {useDraftRows} from '@/drafts/useDraftRows'
+import {TIP_DRAFT_TYPE} from '@/modules/tips/drafts/tipDraftType'
+import {useTipTagCategories} from '@/modules/tips/composables/useTipTagCategories'
+import {tipMatchesSearch} from '@/modules/tips/utils/tipSearch'
+import type {TipTagLookup} from '@/modules/tips/utils/tipTags'
+import {useAuth} from '@/modules/users/composables/useAuth'
+import {usePageActions} from '@/composables/usePageActions'
+import {useQuickFilterActions} from '@/composables/useQuickFilterActions'
+import {useRouter} from 'vue-router'
+import {captureHandledError} from '@/plugins/sentry'
+import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
+
+type SortKey = TipsSortKey
+type Tip = Schema['Tip']['type'] & {
+  tagIds?: string[] | null
+  published?: boolean | null
+  skillLevel?: number | null
+  timeRequired?: string | null
+  budgetImpact?: string | null
+  safetyWarnings?: string[] | null
+}
+
+const FILTER_ARIA_LABEL = 'Filter tips'
+const RESULTS_ARIA_LABEL = 'Tip results'
+const ACTIVE_FILTERS_ARIA_LABEL = 'Active filters'
+const EMPTY_STATE_ICON = 'mdi:lightbulb-off-outline'
+
+const {t} = useI18n()
+const client = useData()
+const {user} = useAuth()
+const router = useRouter()
+
+// The header button, as an action: for the actions dialog (and for whoever has no room for the button).
+usePageActions(() => [
+  {id: 'list.add', labelKey: 'tips.addTip', icon: 'mdi:plus', permitted: () => !!user.value, run: () => router.push('/tips/add')},
+])
+const {smAndUp} = useDisplay()
+const settings = useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)
+
+const favouriteIds = ref<Set<string>>(new Set())
+const voteCounts = ref<Record<string, number>>({})
+const commentCounts = ref<Record<string, number>>({})
+const sortBy = computed({
+  get: () => settings.sortBy,
+  set: (value: SortKey) => { settings.sortBy = value },
+})
+
+const breadcrumbs = [
+  {title: t('breadcrumbs.home'), to: '/'},
+  {title: t('tips.breadcrumb'), disabled: true},
+]
+
+const {categories: tagCategories} = useTipTagCategories()
+
+const {
+  isViewingMine,
+  quickFilters,
+  facets,
+  search,
+  clearAll,
+  hasActiveFilters,
+  activeFilterCount,
+  filterPayload,
+  urlSyncFields,
+} = useTipFilters({
+  tagCategories,
+  favouriteIds,
+  showFavouritesFilter: () => !!user.value,
+  currentUserId: () => user.value?.userId,
+})
+
+useFilterUrlSync(urlSyncFields)
+useQuickFilterActions({quickFilters, signedIn: () => !!user.value, labelKeys: {favourites: 'tips.filterFavourites', mine: 'tips.filterMyTips'}})
+
+const {
+  tips,
+  initialLoading,
+  loadError,
+  hasLoadedOnce,
+  listKey,
+  loadMore,
+  loadAll,
+} = useTipList(filterPayload, {restrictToPublished: () => !isViewingMine.value})
+
+// "My tips" also lists the tips you started but never published. They live only as private drafts, not as tips.
+const {rows: draftRows} = useDraftRows({
+  types: [TIP_DRAFT_TYPE],
+  ownerId: () => user.value?.userId,
+  onlyNew: true,
+  enabled: isViewingMine,
+})
+const ownDraftTips = computed<TipListRecord[]>(() => draftRows.value.map(row => ({
+  ...row.payload,
+  id: row.entityId,
+  owner: row.owner,
+  createdAt: row.createdAt ?? row.updatedAt ?? '',
+  updatedAt: row.updatedAt ?? '',
+  published: false,
+  draftOnly: true,
+} as TipListRecord)))
+const allTips = computed<TipListRecord[]>(() => [...ownDraftTips.value, ...tips.value])
+
+const sortOptions = computed(() => [
+  {title: t('tips.sortDefault'), value: 'default'},
+  {title: t('tips.sortTitleAsc'), value: 'title-asc'},
+  {title: t('tips.sortTitleDesc'), value: 'title-desc'},
+  {title: t('tips.sortVotesDesc'), value: 'votes-desc'},
+  {title: t('tips.sortVotesAsc'), value: 'votes-asc'},
+])
+
+const tagLookup = computed<TipTagLookup>(() => {
+  const lookup: TipTagLookup = new Map()
+
+  for (const category of tagCategories.value) {
+    for (const tag of category.tags) {
+      if (!tag.id) continue
+      lookup.set(tag.id, {
+        name: tag.name ?? tag.id,
+        color: tag.color ?? undefined,
+      })
+    }
+  }
+
+  return lookup
+})
+
+const searchQuery = computed(() => search.value.trim())
+const isSearching = computed(() => searchQuery.value.length > 0)
+
+const activeFilterChips = computed<ActiveFilterChip[]>(() => {
+  const chips = combineFacetChips(facetConfigsToDefinitions(facets.value)).value
+
+  if (!isSearching.value) return chips
+
+  return [{
+    key: 'search',
+    label: t('tips.filterSearchChip', {query: searchQuery.value}),
+    icon: 'mdi:magnify',
+    remove: () => { search.value = '' },
+  }, ...chips]
+})
+const displayedTips = computed<TipListRecord[]>(() => sortTips(searchedTips()))
+
+const displayedEmptyTitle = computed(() => hasActiveFilters.value
+    ? t('tips.filterNoResults')
+    : t('tips.noTips'))
+const resultCountText = computed(() => t('tips.filterShowingCount', {count: displayedTips.value.length}))
+const scrollNoticeText = computed(() => displayedTips.value.length > 0
+    ? t('tips.scrollUpToShowResults', {count: displayedTips.value.length})
+    : t('tips.scrollUpNoResults'))
+const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('tips.filterMobileActive', {count: activeFilterCount.value}) : null)
+
+/** Search is matched in the browser (DynamoDB `contains` is case-sensitive), so it needs every tip loaded. */
+function searchedTips() {
+  if (!isSearching.value) return allTips.value
+
+  return allTips.value.filter(tip => tipMatchesSearch(tip, searchQuery.value, tagNamesOf(tip)))
+}
+
+function tagNamesOf(tip: TipListRecord): string[] {
+  return (tip.tagIds ?? [])
+    .map(tagId => (tagId ? tagLookup.value.get(tagId)?.name : undefined))
+    .filter((name): name is string => !!name)
+}
+
+function sortTips(items: TipListRecord[]) {
+  const sorted = [...items]
+
+  if (sortBy.value === 'default') return sorted.sort((left, right) => (right.createdAt ?? '').localeCompare(left.createdAt ?? ''))
+  if (sortBy.value === 'title-asc') return sorted.sort((left, right) => (left.title ?? '').localeCompare(right.title ?? ''))
+  if (sortBy.value === 'title-desc') return sorted.sort((left, right) => (right.title ?? '').localeCompare(left.title ?? ''))
+  if (sortBy.value === 'votes-desc') return sorted.sort((left, right) => (voteCounts.value[right.id] ?? 0) - (voteCounts.value[left.id] ?? 0))
+  if (sortBy.value === 'votes-asc') return sorted.sort((left, right) => (voteCounts.value[left.id] ?? 0) - (voteCounts.value[right.id] ?? 0))
+
+  return sorted
+}
+
+async function loadVotes() {
+  try {
+    const {data} = await client.models.Vote.list()
+    const counts: Record<string, number> = {}
+
+    for (const vote of data) {
+      if (vote.tipId) counts[vote.tipId] = (counts[vote.tipId] ?? 0) + (vote.value ?? 0)
+    }
+
+    voteCounts.value = counts
+  } catch (error) {
+    captureHandledError(error, {context: 'TipsIndex.loadVotes'})
+    console.error('Failed to load tip votes:', error)
+  }
+}
+
+async function loadCommentCounts() {
+  try {
+    const {data} = await client.models.Comment.list()
+    const counts: Record<string, number> = {}
+
+    for (const comment of data) {
+      if (comment.tipId && !comment.deleted) counts[comment.tipId] = (counts[comment.tipId] ?? 0) + 1
+    }
+
+    commentCounts.value = counts
+  } catch (error) {
+    captureHandledError(error, {context: 'TipsIndex.loadCounts'})
+    console.error('Failed to load tip comment counts:', error)
+  }
+}
+
+async function loadFavouriteIds() {
+  if (!user.value?.userId) {
+    favouriteIds.value = new Set()
+    return
+  }
+
+  try {
+    const {data} = await (client.models.TipFavourite as any).list({
+      filter: {owner: {eq: user.value.userId}},
+      authMode: 'userPool',
+    })
+    favouriteIds.value = new Set((data ?? []).map((f: any) => f.tipId).filter(Boolean))
+  } catch (err) {
+    captureHandledError(err, {context: 'TipsIndex.loadFavourites'})
+    // silently ignore
+  }
+}
+
+function tipKey(item: unknown) {
+  return (item as Tip).id
+}
+
+function isFavouriteTip(item: unknown) {
+  return favouriteIds.value.has((item as Tip).id)
+}
+
+function isOwnDraftTip(item: unknown) {
+  const tip = item as Tip
+  return !!user.value && tip.owner === user.value.userId && tip.published === false
+}
+
+function asTip(item: unknown): Tip {
+  return item as Tip
+}
+
+function updateViewMode(mode: ViewMode) {
+  settings.viewMode = mode
+}
+
+watch(() => user.value?.userId, () => void loadFavouriteIds())
+
+// While a search is active (or the list was reset by a filter change), pull in every remaining page so
+// the in-browser search can see all tips.
+watch([isSearching, listKey], ([searching]) => {
+  if (searching) void loadAll(() => isSearching.value)
+}, {immediate: true})
+
+onMounted(() => {
+  void loadVotes()
+  void loadCommentCounts()
+  void loadFavouriteIds()
+})
+</script>
+
+<template>
+  <v-container>
+    <AppBreadcrumbs :items="breadcrumbs"/>
+
+    <FilterableResourceLayout
+        :active-filter-chips="activeFilterChips"
+        :active-filters-aria-label="ACTIVE_FILTERS_ARIA_LABEL"
+        :active-filters-heading="t('tips.filterActiveHeading')"
+        :clear-all-label="t('tips.filterClearAll')"
+        :clear-label="t('tips.filterClear')"
+        :empty-state-icon="EMPTY_STATE_ICON"
+        :empty-state-title="displayedEmptyTitle"
+        :error-message="t('tips.loadFailed')"
+        :facets="facets"
+        :filter-aria-label="FILTER_ARIA_LABEL"
+        :filter-heading="t('tips.filterHeading')"
+        :filter-mobile-active-label="mobileFilterActiveLabel"
+        :filter-mobile-toggle-label="t('tips.filterMobileToggle')"
+        :get-item-key="tipKey"
+        :has-active-filters="hasActiveFilters"
+        :has-loaded-once="hasLoadedOnce"
+        :is-draft="isOwnDraftTip"
+        :is-favourite="isFavouriteTip"
+        :items="displayedTips"
+        :list-key="listKey"
+        :load-error="loadError"
+        :loading="initialLoading"
+        :on-load-more="loadMore"
+        :result-count-text="resultCountText"
+        :results-aria-label="RESULTS_ARIA_LABEL"
+        :scroll-notice-text="scrollNoticeText"
+        :search-label="t('tips.searchLabel')"
+        :search-placeholder="t('tips.searchPlaceholder')"
+        :search-query="search"
+        :subtitle="t('tips.subtitle')"
+        :title="t('tips.title')"
+        :view-mode="settings.viewMode"
+        @clear-all="clearAll"
+        @update:search-query="search = $event"
+        @update:view-mode="updateViewMode"
+    >
+      <template v-if="user && smAndUp" #header-actions>
+        <v-btn
+            color="primary"
+            prepend-icon="mdi:plus"
+            to="/tips/add"
+        >
+          {{ t('tips.addTip') }}
+        </v-btn>
+      </template>
+
+      <template #toolbar-extra>
+        <BottomSheetSelect
+            v-model="sortBy"
+            :aria-label="t('tips.sortBy')"
+            :items="sortOptions"
+            density="compact"
+            hide-details
+            rounded="lg"
+            style="min-width: 160px"
+            variant="outlined"
+        />
+      </template>
+
+      <template #grid-item="{item, isFavourite, isDraft}">
+        <TipGridItem
+            :comment-count="commentCounts[asTip(item).id]"
+            :draft="isDraft"
+            :is-favourite="isFavourite"
+            :tag-lookup="tagLookup"
+            :tip="asTip(item)"
+            :vote-count="voteCounts[asTip(item).id]"
+        />
+      </template>
+
+      <template #list-item="{item, isFavourite, isDraft}">
+        <TipListItem
+            :comment-count="commentCounts[asTip(item).id]"
+            :draft="isDraft"
+            :is-favourite="isFavourite"
+            :tag-lookup="tagLookup"
+            :tip="asTip(item)"
+            :vote-count="voteCounts[asTip(item).id]"
+        />
+      </template>
+    </FilterableResourceLayout>
+
+    <v-btn
+        v-if="user && !smAndUp"
+        :aria-label="t('tips.addTip')"
+        color="primary"
+        icon="mdi:plus"
+        location="bottom end"
+        position="fixed"
+        style="margin: 1.5rem"
+        to="/tips/add"
+    />
+  </v-container>
+</template>

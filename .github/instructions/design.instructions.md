@@ -1,8 +1,10 @@
 ---
-applyTo: "src/**"
+applyTo: "frontend/**"
 ---
 
 # Design System — "Kraft" (Warm Atelier / Workbench) Theme
+
+The app lives in `frontend/`; paths below are relative to it.
 
 This describes the visual design language: what it looks like and how/where to use it. For component architecture,
 a11y patterns, and other non-visual frontend conventions, see `frontend.instructions.md`.

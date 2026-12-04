@@ -1,0 +1,17 @@
+{
+  "_comment": "Which GET routes need a token at API Gateway. Read by infra (ApiConstruct) and checked against the model registry by ModelsTest. Every non-GET route always needs a token; every GET route not listed here is public.",
+  "authenticatedGetPrefixes": [
+    "/api/module-settings",
+    "/api/drafts",
+    "/api/tip-favourites",
+    "/api/store-favourites",
+    "/api/audit-logs",
+    "/api/ops",
+    "/api/account"
+  ],
+  "publicGetRoutes": [
+    "/api/account/check-availability",
+    "/api/account/list-group-members"
+  ],
+  "accountPrefix": "/api/account"
+}

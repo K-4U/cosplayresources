@@ -5,12 +5,12 @@ name: Search Lambda (Python)
 on:
   pull_request:
     paths:
-      - 'amplify/functions/search/**'
+      - 'backend/search/**'
       - '.github/workflows/search-lambda.yml'
   push:
     branches: [main]
     paths:
-      - 'amplify/functions/search/**'
+      - 'backend/search/**'
       - '.github/workflows/search-lambda.yml'
 
 concurrency:
@@ -32,6 +32,6 @@ jobs:
         with:
           python-version: '3.13'
           cache: pip
-          cache-dependency-path: amplify/functions/search/requirements*.txt
-      - run: pip install -r amplify/functions/search/requirements-dev.txt
-      - run: python -m pytest amplify/functions/search -q
+          cache-dependency-path: backend/search/requirements*.txt
+      - run: pip install -r backend/search/requirements-dev.txt
+      - run: python -m pytest backend/search -q

@@ -2,7 +2,7 @@
 # Block a commit that would make `npm ci` fail in CI (package.json / package-lock.json out of sync).
 # Enabled by `npm install` (the "prepare" script sets core.hooksPath) or manually:
 #   git config core.hooksPath .githooks
-if git diff --cached --name-only | grep -qE '^package(-lock)?\.json$'; then
+if git diff --cached --name-only | grep -qE '^(frontend/)?package(-lock)?\.json$'; then
   node scripts/check-lockfile.mjs || {
     echo "Commit blocked: fix the lockfile first (just fix-lockfile), then commit again." >&2
     exit 1

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Prints the e2e specs that touch what you changed (uncommitted + untracked), one per line, for `just e2e`.
 // Heuristic, on purpose: a spec is affected when (a) it changed itself, (b) a changed module's name is in its FILE name
-// (`src/modules/tips/...` -> `journey-contribute-tips`, `mock-stores-tips`), or (c) its text mentions the changed file's
-// name or folder (`components/actions/...` -> specs that say `actions`). Anything else is caught by the one full run at the end.
+// (`frontend/src/modules/tips/...` -> `journey-contribute-tips`, `mock-stores-tips`), or (c) its text mentions the changed file's
+// name or folder (`frontend/src/components/actions/...` -> specs that say `actions`). Anything else is caught by the one full run at the end.
 import {execSync} from 'node:child_process'
 import {readdirSync, readFileSync} from 'node:fs'
 import {basename, dirname, extname} from 'node:path'
 
-const SPEC_DIR = 'tests/e2e'
+const SPEC_DIR = 'frontend/tests/e2e'
 const changed = execSync('git status --porcelain -uall', {encoding: 'utf8'})
   .split('\n')
   .filter(Boolean)
@@ -22,7 +22,7 @@ const GENERIC = new Set(['views', 'admin', 'index', 'components', 'composables',
 
 /** The module a file belongs to (matched against spec file names), and words that identify the file (matched against spec text). */
 const keywordsOf = (file) => {
-  const parts = file.split('/')
+  const parts = file.replace(/^frontend\//, '').split('/')
   const module = parts[1] === 'modules' ? parts[2] : null
   const words = [basename(file, extname(file)).replace(/^use/, ''), basename(dirname(file))]
     .map((w) => w.toLowerCase())
@@ -36,7 +36,7 @@ for (const file of changed) {
     if (text.has(name)) picked.add(name)
     continue
   }
-  if (!file.startsWith('src/')) continue
+  if (!file.startsWith('frontend/src/')) continue
   const {module, words} = keywordsOf(file)
   for (const [name, body] of text) {
     if (module && name.includes(module)) picked.add(name)

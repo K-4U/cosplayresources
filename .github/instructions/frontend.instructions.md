@@ -1,8 +1,10 @@
 ---
-applyTo: "src/**"
+applyTo: "frontend/**"
 ---
 
 # Frontend Architecture
+
+The app lives in `frontend/`; paths below are relative to it.
 
 ## Routing
 
@@ -77,35 +79,48 @@ Route guards in `src/router/index.ts` protect routes with `requiresAuth: true` o
 
 ## Data Access
 
-ONE gateway for everything that goes in or out of the backend. Never import `aws-amplify/data` or `aws-amplify/storage`
-or call `generateClient()` outside these two (a unit test, `tests/unit/data-gateway.test.ts`, fails if you do):
+ONE gateway for everything that goes in or out of the backend. Never import the REST client (`src/api/client.ts`,
+`src/api/storage.ts`), `aws-amplify/data` or `aws-amplify/storage`, and never call the API with raw `fetch`, outside these two
+(a unit test, `tests/unit/data-gateway.test.ts`, fails if you do):
 
-- **`useData()`** (`src/composables/useData.ts`): models (every function, incl. secondary-index queries), custom
-  `queries`, `mutations`, `subscriptions` and `observeQuery`.
+- **`useData()`** (`src/composables/useData.ts`): models (every function, incl. index queries), custom `queries` and
+  `mutations`. It wraps the REST client (`src/api/client.ts`), which keeps the old Amplify shape: every call resolves to
+  `{data, errors?}` (lists also return `nextToken`).
 - **`useStorage()`** (`src/composables/useStorage.ts`): `upload({path, data, options})` (resolves when stored) and
-  `remove({path})`.
+  `remove({path})`. Users may only write to `public/...` and `profile-pics/<their own sub>/...`.
 
 ```ts
 const client = useData()
-const {data} = await client.models.Store.list()
-const {data: availability} = await client.queries.checkAvailability({username})
+const {data, nextToken} = await client.models.Store.list({filter: {published: {eq: true}}, limit: 20})
+const {data: store} = await client.models.Store.get({id})
+await client.mutations.logAuditEvent({entityType: 'Store', entityId: id, action: 'update'})
 await useStorage().upload({path, data: file, options: {contentType: file.type}})
 ```
 
-Every failure (thrown, returned in a GraphQL `errors` array, or delivered by a subscription) lands in ONE handler,
-`reportDataFailure` in `src/plugins/dataErrors.ts`: `console.error`, a red top-right toast, and Sentry. Who sees what:
+Every failure (thrown, or returned in `errors`) lands in ONE handler, `reportDataFailure` in `src/plugins/dataErrors.ts`:
+`console.error`, a red top-right toast, and Sentry. Who sees what:
 
 | Where                                                        | Toast          | Sentry |
 |--------------------------------------------------------------|----------------|--------|
 | Production (production build of `main`)                      | Admins only    | Yes    |
-| Dev server, sandbox, preview builds, the e2e mock build      | Everybody      | No     |
+| Dev server, preview builds, the e2e mock build               | Everybody      | No     |
 
 The handler needs no help from callers: don't add a toast or `captureHandledError` just to report that a data call failed
 (do show a friendly message for the user's sake). A `catch` that is about something else still reports itself (see
 Telemetry). `list()` returns one page (max `limit` rows plus a `nextToken`); read everything with `listAll()` from
 `src/utils/listAll.ts`, which also stops and returns `errors` when a page fails, so the page can say it is incomplete.
 
-Real-time subscriptions: `client.models.X.observeQuery()` — always unsubscribe in `onBeforeUnmount`.
+- Types: `import type {Schema} from '@/api/schema'` (`Schema['Store']['type']`). They are generated from the
+  Quarkus records (`backend/core/.../model/dto/`) via the OpenAPI document — regenerate with `just api-types`,
+  never edit `src/api/openapi.d.ts`.
+- Filters use the same operators as before (`eq`, `ne`, `contains`, `beginsWith`, `gt/ge/lt/le`,
+  `attributeExists`, `and`, `or`, `not`) and are evaluated by the backend.
+- Composite-key models (`ModuleSettings`: `userId` + `moduleKey`; `Draft`: `entityType` + `entityId`) are addressed with
+  both parts, as in Amplify: `client.models.Draft.get({entityType, entityId})`.
+- There are no real-time subscriptions (no `observeQuery`); refetch after writes.
+- Backend endpoints, the Turnstile site key and maintenance mode come from `config.json`, which the CDK deploy writes
+  next to the app; `src/config/backend.ts` loads it before the app starts (`backendConfig`). Local dev has no
+  config.json and uses the `VITE_*` values in `.env.local`. Read `backendConfig` at use time, never at module load.
 
 ## Component Locations
 
@@ -193,10 +208,11 @@ they show 3 item columns beside it at every width (`ResourceItemsGrid`: `md`/`lg
 ## Site search
 
 One search over tips, stores, profiles and news (never comments, never drafts): `search` query -> Python + tantivy Lambda
-(`amplify/functions/search`, see the backend instructions). Decisions and numbers: `brainstorms/2026-12-03-global-search.md`.
+(`backend/search`, see the backend instructions). Decisions and numbers: `brainstorms/2026-12-03-global-search.md`.
 
-- **Gateway**: `useSearch()` (`src/composables/useSearch.ts`) is the only caller. Guests use `authMode: 'apiKey'`, signed-in
-  people `'userPool'` (bigger limits; the Lambda reads their groups). It ignores an older answer that lands late and counts
+- **Gateway**: `useSearch()` (`src/composables/useSearch.ts`) is the only caller. Guests use `authMode: 'apiKey'` (the client calls the public
+  `GET /api/search`), signed-in people `'userPool'` (`GET /api/search/member`, behind the JWT authorizer: bigger limits; the
+  Lambda reads their groups). It ignores an older answer that lands late and counts
   `search_performed` (outcome + tier only, never the text).
 - **Refusals are data, not errors**: too short, too long and rate limited come back in `result.error` (+ `retryAfter`), so
   the data gateway does not toast or report them; the page shows them (`SearchRefusal`). A real failure is thrown, reported
@@ -230,7 +246,7 @@ One search over tips, stores, profiles and news (never comments, never drafts): 
 
 Every per-user preference belongs to a module and lives in `ModuleSettings` (one row per user + `AppModule.key`, JSON
 `values`). The Preferences page (`/preferences`) is generic: it renders one card per module from
-`AppModule.settingsComponents`, so adding a setting or a module never touches the page, the store or the schema.
+`AppModule.settingsComponents`, so adding a setting or a module never touches the page, the store or the backend.
 
 - **Read/write**: `useSettings(MODULE_KEY, DEFAULTS)` (`src/composables/useSettings.ts`) returns a typed reactive
   object. Assigning (`settings.viewMode = 'list'`, or `v-model`) persists on its own: localStorage cache immediately,
@@ -258,12 +274,13 @@ Every per-user preference belongs to a module and lives in `ModuleSettings` (one
   uses. `useUserPreferences()` (`src/modules/users/composables/`) adds `isDark`/`toggleTheme`.
 - **Lifecycle**: `App.vue` calls `useModuleSettingsStore().hydrateFromCloud(userId)` on login and `clearCloudUser()`
   on logout. After signup, `flush(userId)` saves the seeded values immediately.
-- **Security**: `ModuleSettings` is owner-only (no Admin rule: an Admin-group `list()` would return everyone's rows).
+- **Security**: `ModuleSettings` is owner-only (`ownerRule` plus `withoutAdmin`: an Admin-group `list()` would return everyone's rows;
+  the key is `userId` + `moduleKey`, so a caller can only ever address their own rows).
   Module access only gates what the page shows, via each entry's CASL ability.
 - Import cycle: modules are imported by `plugins/ability.ts`, so a settings component that imports `useAuth` (or
   anything reaching CASL) must be a `defineAsyncComponent` in the module's `index.ts` (see `UsersModule`).
 
-Schema changes to `amplify/data/resource.ts` require the user to run `npx ampx sandbox` manually to deploy — never
+Backend model changes only reach AWS when the user deploys (`cdk deploy`, see `docs/migration/cutover.md`) — never
 run this yourself.
 
 ## Drafts (working copies)

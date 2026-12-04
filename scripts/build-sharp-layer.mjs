@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Builds the sharp Lambda layer (linux / arm64 / glibc) into amplify/layers/sharp/nodejs/node_modules.
+ * Builds the sharp Lambda layer (linux / arm64 / glibc) into infra/layers/sharp/nodejs/node_modules.
  *
- * Why: `defineFunction` cannot bundle sharp's native binaries, so the resize Lambda loads sharp from a layer
+ * Why: a bundled Lambda cannot carry sharp's native binaries, so the featured-resize Lambda loads sharp from a layer
  * (same approach as the chromium layer). The handler imports it from /opt/nodejs/node_modules/sharp/lib/index.js.
  *
  * Runs automatically via `npm run postinstall` (after the chromium download) or manually: `npm run build-sharp-layer`.
@@ -22,7 +22,7 @@ const SHARP_VERSION = '0.34.5';
 const RECIPE = 'linux-arm64-glibc-v1';
 const STAMP = `sharp@${SHARP_VERSION} ${RECIPE}`;
 
-const LAYER_DIR = join(__dirname, '..', 'amplify', 'layers', 'sharp');
+const LAYER_DIR = join(__dirname, '..', 'infra', 'layers', 'sharp');
 const NODE_MODULES = join(LAYER_DIR, 'nodejs', 'node_modules');
 const STAMP_FILE = join(LAYER_DIR, '.version');
 
