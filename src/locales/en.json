@@ -871,6 +871,13 @@
       "subtitle": "Join the cosplay community",
       "nonProdWarning": "Non-production environment",
       "step1Title": "Choose your login details",
+    "agreement": {
+      "ageLabel": "I am {age} or older",
+      "intro": "By creating an account you agree to the",
+      "and": "and have read the",
+      "end": ".",
+      "required": "Confirm that you are 16 or older to continue"
+    },
       "step1Subtitle": "Pick a username, add your email, and verify you're human to continue",
       "step2Title": "Your email address",
       "step2Subtitle": "We'll send a verification code right away",

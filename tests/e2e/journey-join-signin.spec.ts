@@ -256,6 +256,20 @@ test.describe('sign up: username and email', () => {
     await expect(passwordField(page)).toBeVisible()
   })
 
+  test('Next stays blocked until the person confirms their age, and the terms and privacy statement are offered', async ({page}) => {
+    await page.goto('/signup')
+    await fillAccountStep(page, NEW_ACCOUNT.username, NEW_ACCOUNT.email)
+    await expect(page.getByText('Email is available!')).toBeVisible()
+    await expect(nextButton(page)).toBeDisabled()
+
+    const main = page.getByRole('main')
+    await expect(main.getByRole('link', {name: /Terms & rules/})).toHaveAttribute('target', '_blank')
+    await expect(main.getByRole('link', {name: /Privacy statement/})).toHaveAttribute('target', '_blank')
+
+    await page.getByRole('checkbox', {name: 'I am 16 or older'}).check()
+    await expect(nextButton(page)).toBeEnabled()
+  })
+
   test('a username that is taken is flagged, offers free suggestions, and blocks Next', async ({page}) => {
     await page.goto('/signup')
     await fillAccountStep(page, 'cosplayer', NEW_ACCOUNT.email)
@@ -269,6 +283,7 @@ test.describe('sign up: username and email', () => {
     await expect(usernameField(page)).toHaveValue('cosplayer1')
     await expect(page.getByText('Username is available!')).toBeVisible()
     await expect(page.getByText('Email is available!')).toBeVisible()
+    await page.getByRole('checkbox', {name: 'I am 16 or older'}).check()
     await expect(nextButton(page)).toBeEnabled()
   })
 
@@ -313,7 +328,7 @@ test.describe('sign up: username and email', () => {
     await expect(nextButton(page)).toBeDisabled()
   })
 
-  test('Next stays blocked until both fields are filled', async ({page}) => {
+  test('Next stays blocked until both fields are filled and the age is confirmed', async ({page}) => {
     await page.goto('/signup')
     await expect(nextButton(page)).toBeDisabled()
 
@@ -323,6 +338,9 @@ test.describe('sign up: username and email', () => {
 
     await emailField(page).fill(NEW_ACCOUNT.email)
     await expect(page.getByText('Email is available!')).toBeVisible()
+    await expect(nextButton(page)).toBeDisabled()
+
+    await page.getByRole('checkbox', {name: 'I am 16 or older'}).check()
     await expect(nextButton(page)).toBeEnabled()
   })
 })
@@ -789,6 +807,10 @@ test.describe('google sign-in', () => {
     await expect(username).toBeVisible()
     await username.fill('google_cosplayer')
     await expect(page.getByText('Username is available!')).toBeVisible()
+    // The terms and the age are asked here too: Next without the tick says why it does not move on.
+    await nextButton(page).click()
+    await expect(page.getByText('Confirm that you are 16 or older to continue')).toBeVisible()
+    await page.getByRole('checkbox', {name: 'I am 16 or older'}).check()
     await nextButton(page).click()
 
     await page.getByRole('textbox', {name: 'What should we call you?'}).fill('Googler')

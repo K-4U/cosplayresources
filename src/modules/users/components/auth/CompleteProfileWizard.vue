@@ -20,6 +20,8 @@ const {
   usernameStatus,
   usernameSuggestions,
   usernameError,
+  ageConfirmed,
+  agreementError,
   nicknameError,
   pronounsError,
   initialLoading,
@@ -86,7 +88,9 @@ onMounted(() => {
                   <v-stepper-window>
                     <v-stepper-window-item :value="1">
                       <CompleteProfileUsernameStep
+                        v-model:age-confirmed="ageConfirmed"
                         v-model:username="username"
+                        :agreement-error="agreementError"
                         :error-messages="usernameError"
                         :status="usernameStatus"
                         :suggestions="usernameSuggestions"
