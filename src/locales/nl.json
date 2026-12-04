@@ -1585,7 +1585,6 @@
     "title": "Zoeken",
     "fieldLabel": "Zoek op de site",
     "placeholder": "Zoeken...",
-    "open": "Zoeken",
     "submit": "Zoeken",
     "action": "Zoek op de site",
     "hint": "Typ minstens {count} tekens en druk op Enter.",
@@ -1686,5 +1685,155 @@
       "load": "Afbeelding laden",
       "loadNamed": "Afbeelding laden van {host}: {alt}"
     }
+  },
+  "notifications": {
+    "title": "Meldingen",
+    "pageTitle": "Jouw meldingen",
+    "subtitle": "Wat er met je bijdragen gebeurde, en wat een moderator moet doen.",
+    "bell": "Meldingen",
+    "bellUnread": "Meldingen, {count} ongelezen",
+    "unread": "Ongelezen",
+    "empty": "Geen meldingen",
+    "emptyHint": "Als er iets gebeurt met je bijdragen, zie je dat hier.",
+    "seeAll": "Alle meldingen bekijken",
+    "markAllRead": "Alles als gelezen markeren",
+    "nothingUnread": "Niets ongelezen",
+    "clearAll": "Alles wissen",
+    "clearConfirm": "Al je meldingen verwijderen? Dit kan niet ongedaan worden gemaakt.",
+    "delete": "Melding verwijderen",
+    "handledBy": "afgehandeld door {name}",
+    "toastOpen": "Openen",
+    "someone": "Iemand",
+    "toastOpenList": "Bekijken",
+    "toastSummary": "Je hebt {count} ongelezen meldingen",
+    "loadFailed": "Meldingen konden niet worden geladen.",
+    "retry": "Opnieuw proberen",
+    "unknownType": "Er is iets veranderd. Open de lijst voor details.",
+    "reasons": {
+      "duplicate": "de winkel staat er al in",
+      "not_a_shop": "het is geen winkel",
+      "wrong_address": "het adres klopt niet",
+      "other": "een andere reden",
+      "closed": "gesloten"
+    },
+    "types": {
+      "Comment": {
+        "commentOnOwn": {
+          "text": "Iemand heeft gereageerd op je bijdrage.",
+          "store": "Iemand heeft gereageerd op je winkel.",
+          "tip": "Iemand heeft gereageerd op je tip.",
+          "news": "Iemand heeft gereageerd op je nieuwsbericht.",
+          "storeTitled": "{name} heeft gereageerd op je winkel “{title}”: “{excerpt}”",
+          "tipTitled": "{name} heeft gereageerd op je tip “{title}”: “{excerpt}”",
+          "newsTitled": "{name} heeft gereageerd op je nieuwsbericht “{title}”: “{excerpt}”",
+          "setting": "Iemand reageert op iets van mij"
+        },
+        "replyToYours": {
+          "text": "Iemand heeft op je reactie gereageerd.",
+          "store": "Iemand heeft op je reactie bij een winkel gereageerd.",
+          "tip": "Iemand heeft op je reactie bij een tip gereageerd.",
+          "news": "Iemand heeft op je reactie bij een nieuwsbericht gereageerd.",
+          "storeQuoted": "{name} heeft op je reactie “{replyTo}” bij de winkel “{title}” gereageerd: “{excerpt}”",
+          "storeTitled": "{name} heeft op je reactie bij de winkel “{title}” gereageerd: “{excerpt}”",
+          "tipQuoted": "{name} heeft op je reactie “{replyTo}” bij de tip “{title}” gereageerd: “{excerpt}”",
+          "tipTitled": "{name} heeft op je reactie bij de tip “{title}” gereageerd: “{excerpt}”",
+          "newsQuoted": "{name} heeft op je reactie “{replyTo}” bij het nieuwsbericht “{title}” gereageerd: “{excerpt}”",
+          "newsTitled": "{name} heeft op je reactie bij het nieuwsbericht “{title}” gereageerd: “{excerpt}”",
+          "setting": "Iemand reageert op een reactie van mij"
+        }
+      },
+      "Tip": {
+        "upvoteMilestone": {
+          "text": "Je tip heeft {count} upvotes bereikt.",
+          "first": "Je tip kreeg zijn eerste upvote.",
+          "setting": "Een tip van mij bereikt een upvote-mijlpaal"
+        },
+        "favouriteMilestone": {
+          "text": "Je tip is {count} keer als favoriet bewaard.",
+          "first": "Je tip is voor het eerst als favoriet bewaard.",
+          "setting": "Een tip van mij bereikt een favorieten-mijlpaal"
+        }
+      },
+      "Featured": {
+        "featured": {
+          "text": "Je stond in de kijker op de homepage.",
+          "cosplayer": "Een foto van jou stond in de kijker op de homepage.",
+          "photographer": "Jouw foto stond in de kijker op de homepage.",
+          "both": "Jouw foto van jezelf stond in de kijker op de homepage.",
+          "setting": "Ik sta in de kijker op de homepage"
+        }
+      },
+      "Store": {
+        "upvoteMilestone": {
+          "text": "Je winkel heeft {count} upvotes bereikt.",
+          "first": "Je winkel kreeg zijn eerste upvote.",
+          "setting": "Een winkel van mij bereikt een upvote-mijlpaal"
+        },
+        "favouriteMilestone": {
+          "text": "Je winkel is {count} keer als favoriet bewaard.",
+          "first": "Je winkel is voor het eerst als favoriet bewaard.",
+          "setting": "Een winkel van mij bereikt een favorieten-mijlpaal"
+        },
+        "suggestionDecided": {
+          "text": "Een moderator heeft je voorgestelde vestiging beoordeeld.",
+          "approved": "Je voorgestelde vestiging is goedgekeurd en staat nu op de winkelpagina.",
+          "rejected": "Je voorgestelde vestiging is niet geaccepteerd: {reason}."
+        },
+        "reportHandled": {
+          "text": "Een moderator heeft je melding afgehandeld.",
+          "dismissed": "Een moderator heeft je melding bekeken en de vestiging gelaten zoals ze is.",
+          "removed": "Bedankt voor je melding: de vestiging is verwijderd."
+        },
+        "suggestionFiled": {
+          "text": "Een nieuwe vestiging wacht op beoordeling.",
+          "setting": "Een vestiging wacht op beoordeling"
+        },
+        "reportFiled": {
+          "text": "Een vestiging is gemeld: {reason}.",
+          "setting": "Een vestiging wordt gemeld"
+        }
+      }
+    },
+    "sounds": {
+      "ding": "Ding"
+    },
+    "settings": {
+      "sound": "Geluid",
+      "soundHint": "Een kort belletje als er een melding binnenkomt terwijl de site open staat.",
+      "soundLabel": "Geluid afspelen",
+      "soundChoice": "Meldingsgeluid",
+      "soundPlay": "Dit geluid afspelen",
+      "staff": "Moderatiemeldingen",
+      "staffHint": "Werk dat op je wacht als moderator.",
+      "engagement": "Activiteit",
+      "engagementHint": "Reacties, stemmen en andere activiteit op je bijdragen.",
+      "alwaysOn": "Beslissingen over je eigen bijdragen worden altijd verstuurd."
+    }
+  },
+  "pageTitles": {
+    "completeProfile": "Maak je profiel af",
+    "forgotPassword": "Wachtwoord herstellen",
+    "login": "Inloggen",
+    "logout": "Uitloggen",
+    "signup": "Registreren",
+    "notFound": "Pagina niet gevonden",
+    "forbidden": "Geen toegang",
+    "adminFeatured": "Uitgelichte foto’s",
+    "adminFeaturedEdit": "Uitgelichte foto bewerken",
+    "adminFeaturedAdd": "Uitgelichte foto toevoegen",
+    "adminNewsEdit": "Nieuws bewerken",
+    "adminNewsAdd": "Nieuws schrijven",
+    "adminStoreLocations": "Winkeladressen",
+    "adminMaterials": "Materiaaltoewijzingen",
+    "preferencesPassword": "Wachtwoord",
+    "profile": "Profiel",
+    "profileEdit": "Profiel bewerken",
+    "store": "Winkel",
+    "storeEdit": "Winkel bewerken",
+    "storeAdd": "Winkel toevoegen",
+    "tip": "Tip",
+    "tipEdit": "Tip bewerken",
+    "tipAdd": "Tip toevoegen",
+    "newsItem": "Nieuws"
   }
 }

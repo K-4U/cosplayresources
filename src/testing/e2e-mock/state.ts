@@ -1,4 +1,5 @@
 import {demoRecords} from './locations'
+import {demoNotifications} from './notifications'
 
 type Primitive = string | number | boolean | null
 
@@ -281,6 +282,7 @@ const createInitialState = (): MockRuntimeState => {
         Location: [],
         LocationSuggestion: [],
         LocationFlag: [],
+        Notification: [],
         Comment: [],
         Vote: [],
         TipFavourite: [],
@@ -417,6 +419,7 @@ const createInitialState = (): MockRuntimeState => {
     for (const [modelName, records] of Object.entries(demo)) {
       initial.data.recordsByModel[modelName] = [...(initial.data.recordsByModel[modelName] ?? []), ...records]
     }
+    initial.data.recordsByModel.Notification = demoNotifications({admin: adminUserId, moderator: moderatorUserId, cosplayer: editorUserId}, now())
   }
 
   // Test-only overrides (see MockSeed): replace whole models before the app starts.

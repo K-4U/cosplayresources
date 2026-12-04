@@ -29,6 +29,9 @@ import {setInitialPassword} from './functions/set-initial-password/resource';
 import {fetchUrlMetadata} from './functions/fetch-url-metadata/resource';
 import {search} from './functions/search/resource';
 import {storeLocations} from './functions/store-locations/resource';
+import {allowNotifying, notifications} from './functions/notifications/resource';
+import {commentNotifier} from './functions/comment-notifier/resource';
+import {engagementNotifier} from './functions/engagement-notifier/resource';
 import {CustomCdn} from './custom/cdn';
 import {CustomRum} from './custom/rum';
 import {RUM_DOMAINS} from './shared/config';
@@ -49,7 +52,7 @@ class LambdaLogRetention implements IAspect {
     }
 }
 
-const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, customMessage, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, fetchUrlMetadata, linkFederatedAccount, setInitialPassword, notifyPasswordChanged, resizeFeaturedImage, featuredCleanup, softDeleteComment, search, storeLocations];
+const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, customMessage, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, fetchUrlMetadata, linkFederatedAccount, setInitialPassword, notifyPasswordChanged, resizeFeaturedImage, featuredCleanup, softDeleteComment, search, storeLocations, notifications, commentNotifier, engagementNotifier];
 
 // Populate the global registry so getModule() works in postInit callbacks and elsewhere.
 registerModules(modules);
@@ -58,6 +61,9 @@ registerModules(modules);
 const backend = defineBackend(Object.fromEntries(modules.map(m => [m.name, m.resource])) as any);
 
 for (const mod of modules) mod.postInit?.(backend);
+
+// Producers of notifications: they get the bus name and events:PutEvents (the bus lives in the notifications module).
+for (const mod of [storeLocations, commentNotifier, engagementNotifier]) allowNotifying((backend as any)[mod.name].resources.lambda as LambdaFunction);
 
 const sentryEnabled = process.env.AWS_BRANCH === 'main' ? 'true' : 'false';
 const sentryEnvironment = process.env.AWS_BRANCH === 'main' ? 'production' : (process.env.AWS_BRANCH ?? 'sandbox');

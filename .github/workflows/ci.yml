@@ -20,6 +20,9 @@ env:
 jobs:
   typecheck:
     name: Type-check & build
+    # Dependabot PRs run only the unit and e2e jobs (saves runner minutes). `pull_request.user` is the PR author, so a
+    # re-run or a push by someone else to a Dependabot branch behaves the same; on push to main it is empty and this runs.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -103,6 +106,8 @@ jobs:
 
   e2e-webkit:
     name: E2E smoke (iPhone WebKit)
+    # Skipped on Dependabot PRs (see the Type-check job).
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -136,6 +141,8 @@ jobs:
 
   e2e-visual:
     name: Visual snapshots
+    # Skipped on Dependabot PRs (see the Type-check job).
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Only for the failure comment below: it pushes images to the `ci-visual-diffs` branch and edits one PR comment.
@@ -240,4 +247,6 @@ jobs:
       - name: All e2e jobs passed
         run: |
           echo "shards: ${{ needs.e2e.result }}, webkit: ${{ needs.e2e-webkit.result }}, visual: ${{ needs.e2e-visual.result }}"
-          [ "${{ needs.e2e.result }}" = "success" ] && [ "${{ needs.e2e-webkit.result }}" = "success" ] && [ "${{ needs.e2e-visual.result }}" = "success" ]
+          # webkit and visual are skipped on Dependabot PRs (see their `if`), which counts as passed; the shards never are.
+          ok() { [ "$1" = "success" ] || [ "$1" = "skipped" ]; }
+          [ "${{ needs.e2e.result }}" = "success" ] && ok "${{ needs.e2e-webkit.result }}" && ok "${{ needs.e2e-visual.result }}"

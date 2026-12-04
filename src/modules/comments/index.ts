@@ -2,6 +2,7 @@ import type {AppModule} from '../types'
 import CommentsDashboardCard from './components/CommentsDashboardCard.vue'
 import CommunityGuestCard from './components/CommunityGuestCard.vue'
 import CommentsProfileSection from './components/CommentsProfileSection.vue'
+import commentNotifications from './notifications'
 
 export const CommentModule = {
   key: 'Comment',
@@ -16,4 +17,5 @@ export const CommentModule = {
   frontPageComponent: CommentsDashboardCard,
   guestFrontPageComponent: CommunityGuestCard,
   profileComponent: CommentsProfileSection,
+  notifications: commentNotifications,
 } satisfies AppModule

@@ -43,14 +43,16 @@ test.describe('actions dialog: opening and closing', () => {
     await expect(searchField(page)).toBeFocused()
   })
 
-  test('the app-bar button leaves out the room the nav needs: not below 1545px, not on a phone', async ({page}) => {
+  test('the app-bar button shrinks to the magnifier below 1545px and still opens it', async ({page}) => {
     await page.setViewportSize({width: 1300, height: 900})
     await signInAsPersona(page, 'user')
     await expect(page.getByRole('link', {name: 'Tips & Tricks'})).toBeVisible()
-    await expect(page.getByRole('button', {name: 'Search actions'})).toBeHidden()
-    // The key still works at this width.
-    await pageHasFocus(page)
-    await openWithKey(page, 'ControlOrMeta+k')
+    const button = page.getByRole('button', {name: 'Search actions'})
+    await expect(button).toBeVisible()
+    await expect(button.locator('kbd').first()).toBeHidden()
+
+    await button.click()
+    await expect(dialog(page)).toBeVisible()
   })
 
   test('there is no app-bar button below the desktop breakpoint', async ({page}) => {

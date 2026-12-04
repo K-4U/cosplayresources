@@ -4,6 +4,7 @@ import {checkAvailability} from '../functions/check-availability/resource';
 import {fetchUrlMetadataFn} from '../functions/fetch-url-metadata/resource';
 import {linkFederatedAccount} from '../functions/link-federated-account/resource';
 import {logAuditEvent} from '../functions/log-audit-event/resource';
+import {notificationsFn} from '../functions/notifications/fn';
 import {notifyPasswordChanged} from '../functions/notify-password-changed/resource';
 import {setInitialPassword} from '../functions/set-initial-password/resource';
 import {setUserGroup} from '../functions/set-user-group/resource';
@@ -184,6 +185,35 @@ const schema = a.schema({
     allow.group('Admin'),
   ]),
 
+  // One row per recipient per event (spec: brainstorms/2026-12-04-notification-system.md). Written ONLY by the
+  // notifications Lambda, through the AppSync create mutation (schema-level `allow.resource` below) so that the owner's
+  // onCreate subscription fires: a Lambda writing straight to DynamoDB would never reach an open browser.
+  // Clients read, mark read (update) and delete their own rows; nobody can create one. `type` + `params` are rendered
+  // client-side (i18n); params hold codes and ids, never user text. `id` is a hash of (event, recipient), so a retry
+  // never doubles a row. `expiresAt` (epoch seconds, DynamoDB TTL, set in the notifications module) is 90 days out.
+  // Staff rows of one item share `targetKey`; the resolving moderator stamps `handledAt` / `handledBy` on all of them.
+  Notification: a.model({
+    module: a.string().required(),
+    type: a.string().required(),
+    targetKind: a.string().required(),
+    targetId: a.string().required(),
+    // `<module>#<targetKind>#<targetId>`: how the "handled" stamp finds every staff row of one item.
+    targetKey: a.string().required(),
+    params: a.json(),
+    sentAt: a.string().required(),
+    readAt: a.string(),
+    handledAt: a.string(),
+    // Display name of the moderator who handled it. Shown to staff only (staff rows are the only ones stamped).
+    handledBy: a.string(),
+    expiresAt: a.integer().required(),
+    owner: a.string(),
+  }).secondaryIndexes(index => [
+    index('owner').sortKeys(['sentAt']).queryField('listNotificationsByOwner'),
+    index('targetKey'),
+  ]).authorization(allow => [
+    allow.owner().identityClaim('sub').to(['read', 'update', 'delete']),
+  ]),
+
   Tip: a.model({
     title: a.string(),
     content: a.string(),
@@ -310,7 +340,11 @@ const schema = a.schema({
     tipId: a.id(),
     tip: a.belongsTo('Tip', 'tipId'),
     owner: a.string(),
-  }).authorization(allow => [
+  // Indexed by target so the engagement-notifier Lambda can count upvotes of a tip or store (milestones).
+  }).secondaryIndexes(index => [
+    index('tipId').name('votesByTipId'),
+    index('storeId').name('votesByStoreId'),
+  ]).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.owner().identityClaim('sub'),
     allow.group('Admin'),
@@ -319,7 +353,9 @@ const schema = a.schema({
   TipFavourite: a.model({
     tipId: a.id().required(),
     owner: a.string(),
-  }).authorization(allow => [
+  }).secondaryIndexes(index => [
+    index('tipId').name('tipFavouritesByTipId'),
+  ]).authorization(allow => [
     allow.owner().identityClaim('sub'),
     allow.group('Admin'),
   ]),
@@ -327,7 +363,9 @@ const schema = a.schema({
   StoreFavourite: a.model({
     storeId: a.id().required(),
     owner: a.string(),
-  }).authorization(allow => [
+  }).secondaryIndexes(index => [
+    index('storeId').name('storeFavouritesByStoreId'),
+  ]).authorization(allow => [
     allow.owner().identityClaim('sub'),
     allow.group('Admin'),
   ]),
@@ -655,7 +693,10 @@ const schema = a.schema({
       .handler(a.handler.function(linkFederatedAccount.getResource()))
       .authorization(allow => [allow.authenticated()]),
 
-});
+}).authorization(allow => [
+  // The notifications Lambda creates and stamps Notification rows through AppSync (so subscriptions fire). IAM only.
+  allow.resource(notificationsFn).to(['mutate']),
+]);
 
 type GeneratedSchema = ClientSchema<typeof schema>;
 

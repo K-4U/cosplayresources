@@ -192,7 +192,7 @@ breakpoint (default `lg`, 1145px — `useDisplay().mobile`). There is no left ra
 **Whenever you make a nav-related change** (menu items, dividers, user-menu contents, icons, spacing, a11y
 attributes, etc.), update both the top bar and the mobile drawer, since they list the same items from `topNavItems`.
 Check the bar still fits without wrapping at the breakpoint (1145px) before considering nav work done.
-The bar's search (`AppBarSearch`) is a field from 1545px up and a magnifier button (opens `/search`) below that, on mobile too.
+The bar has no search field: site search sits behind Ctrl/Cmd+K (`ActionsHintButton`, a magnifier below 1545px, with the key from there up) and `/`; phones find "Search" at the end of the drawer.
 
 **Page width**: every page is one plain `<v-container>` (never `fluid`, no own `max-width`), so all pages share
 Vuetify's stepped width (700 / 1000 / 1400 / 2000px from 840 / 1145 / 1545 / 2138px). The app bar content follows
@@ -214,8 +214,8 @@ One search over tips, stores, profiles and news (never comments, never drafts): 
 - **Pure helpers** in `src/utils/search.ts`: hit routes (a profile hit opens by username: `subtitle ?? title`), `groupCountLabel`
   ("20+" when the Lambda cut the list), limits per tier (a mirror of the Lambda's `LIMITS`, which stays the authority).
 - **Where it shows**: `/search?q=&type=` (`src/views/search.vue`, URL is the state; searches on Enter only, never while typing:
-  every search counts against a per-minute limit), `AppBarSearch`, the one hand-off row of the actions dialog ("Search
-  everywhere for ..."), `/` on pages without a filter of their own (`openSiteSearch`), and the link in the empty state of a
+  every search counts against a per-minute limit), the one hand-off row of the actions dialog ("Search
+  everywhere for ..."), `/` on pages without a filter of their own (`openSiteSearch`, opens `/search`), and the link in the empty state of a
   list filter (`FilterableResourceLayout`). The dialog itself searches actions only.
 - **Page states**: a visible summary line above the chips ("N results for ..." for the picked type; "Press Enter to search for ..."
   while the field holds words that were not searched yet), chips only for types with hits, and an empty state with browse
@@ -228,13 +228,37 @@ One search over tips, stores, profiles and news (never comments, never drafts): 
   (`Store*Fact`, `SkillLevelDisplay`, `TipTimeFact`, `TipBudgetFact`, `TipReadingTimeFact`), so a label changes in one place. A new fact = a field on
   `SearchHit`, in `documents.py`, in the mock (`search.ts`) and a pill component shared with the cards.
 - **Title marks**: the title is marked like the passage (`SearchMarked`).
-- **Search page chrome**: the app-bar search is hidden on `/search` (the page has its own field). Opening a tip, store or news
+- **Search page chrome**: Opening a tip, store or news
   item from the results shows "Back to results" instead of "Back to tips/stores/news" (`useBackNavigation(fallback, backKey)`
   returns `fromSearch` and `backLabelKey`; it reads `window.history.state.back`).
 - **Reading time**: `readingMinutes(markdown)` (`src/modules/tips/utils/readingTime.ts`, the `reading-time` package, imported from
   `reading-time/lib/reading-time`: its main entry needs Node `stream`) is computed ONCE at publish in `TipDraft.toLiveInput` and
   stored as `Tip.readingMinutes`. Cards, detail page and search read the stored number.
 - **Staff** (Admin, Moderator) also get unpublished and deleted rows, with a status badge; nothing to do in the UI beyond the badge.
+
+## Notification sounds
+
+The sounds are the audio files in `public/sounds/` (`.wav`, `.mp3`, `.ogg`, `.m4a`); the file name without the extension is the
+sound's id (`ding` is the default and the fallback). **Add a sound = drop the file there and run
+`npm run generate:notification-sounds`** (`src/modules/notifications/sounds.generated.ts`; a unit test fails when it is stale).
+The dropdown name is the i18n key `notifications.sounds.<id>` when it exists, else the file name made readable. The choice is
+`soundId` in the Notifications module settings; picking one plays it at once (`previewNotificationSound`), the play button repeats it,
+live arrivals ring the chosen one (`playNotificationSound`, one per 5 s burst).
+
+## Unread count in the tab
+
+`useUnreadIndicator(count)` (called once in `App.vue`, helpers in `src/modules/notifications/unreadIndicator.ts`) puts the unread
+count in front of the tab title (`(3) Title`, `(99+)` above 99) and draws a red dot on the favicon (it reads the icon's SVG, adds a
+circle in the top right corner and swaps the `<link rel="icon">` href). At 0 both are back to normal. It re-applies the count when a
+page changes `document.title`. A new favicon must be an SVG with a `viewBox`, otherwise the dot is skipped.
+
+## Tab titles
+
+`Page · Cosplay Resources`, kept by `useDocumentTitle()` (once, in `App.vue`; follows the route and the language). Every route has an
+entry in `PAGE_TITLE_KEYS` (`src/router/pageTitles.ts`, route name -> i18n key; typed over all routes, so a **new page does not
+compile until it has a title**; `null` = the site name alone, the home page). A page that shows one item calls
+`usePageTitle(() => item.value?.name)` (tips, stores, news, profiles) so the tab names the item; until it loads the generic title shows.
+New strings go under `pageTitles.*` unless an existing key fits.
 
 ## Footer, privacy settings and embeds
 
@@ -373,7 +397,7 @@ and the global actions (`useGlobalActions`: where to go, theme, sign out) are mo
   (`{id, labelKey, icon, to, signedIn?, inset?}`: the views of a list, the user menu's profile and preferences; `inset`
   draws it under the module's own entry with a tree line). `useGlobalActions` itself only knows the app-level pages
   (Home, My drafts, Admin). A new module adds its places in its own `index.ts`, not in the global list.
-- The app-bar hint button shows from 1545px up (the nav labels wrap below that); the keys work at every width.
+- The app-bar hint button shows on desktop at every width (key badges from 1545px up, the nav labels wrap below that); the keys work at every width.
 
 ## Accessibility
 

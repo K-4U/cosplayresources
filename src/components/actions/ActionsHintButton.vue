@@ -4,7 +4,7 @@ import KeyBadges from '@/components/actions/KeyBadges.vue'
 import {parseBinding} from '@/composables/actionKeys'
 import {useActionsDialog} from '@/composables/useActionsDialog'
 
-/** App-bar button (desktop only) that opens the actions dialog and shows its key, so the feature can be found. */
+/** App-bar button (desktop only) that opens the actions dialog, the way to the site search. Shows its key from 1545px up. */
 const {t} = useI18n()
 const dialog = useActionsDialog()
 const KEY = [parseBinding('mod+k')]
@@ -19,6 +19,6 @@ const KEY = [parseBinding('mod+k')]
       @click="dialog.openActions('button')"
   >
     <v-icon aria-hidden="true" size="16">mdi:magnify</v-icon>
-    <KeyBadges :bindings="KEY"/>
+    <KeyBadges :bindings="KEY" class="max-[1544px]:hidden"/>
   </button>
 </template>

@@ -1,0 +1,53 @@
+import type {RouteNamedMap} from 'vue-router/auto-routes'
+
+/**
+ * The tab title of every page: route name -> i18n key of the page's own title (`null`: just the site name, for the home
+ * page). The type makes the list exhaustive, so a new page does not compile until it has a title here. Pages that show an
+ * item (a tip, a store, a news item, a profile) replace the generic title with its name through `usePageTitle`.
+ */
+export const PAGE_TITLE_KEYS: Record<keyof RouteNamedMap, string | null> = {
+  '//complete-profile': 'pageTitles.completeProfile',
+  '//forgot-password': 'pageTitles.forgotPassword',
+  '//login': 'pageTitles.login',
+  '//logout': 'pageTitles.logout',
+  '//signup': 'pageTitles.signup',
+  '/': null,
+  '/[...path]': 'pageTitles.notFound',
+  '/403': 'pageTitles.forbidden',
+  '/about': 'footer.about',
+  '/admin/': 'admin.title',
+  '/admin/featured/': 'pageTitles.adminFeatured',
+  '/admin/featured/[id]': 'pageTitles.adminFeaturedEdit',
+  '/admin/featured/add': 'pageTitles.adminFeaturedAdd',
+  '/admin/news/': 'admin.news.title',
+  '/admin/news/[id]': 'pageTitles.adminNewsEdit',
+  '/admin/news/add': 'pageTitles.adminNewsAdd',
+  '/admin/stores/': 'admin.allStores.title',
+  '/admin/stores/locations': 'pageTitles.adminStoreLocations',
+  '/admin/stores/tags': 'admin.storeTags.title',
+  '/admin/tips/': 'admin.allTips.title',
+  '/admin/tips/materials': 'pageTitles.adminMaterials',
+  '/admin/tips/tip-tags': 'admin.tipTags.title',
+  '/admin/users/': 'admin.users.title',
+  '/admin/users/audit-log': 'admin.audit.title',
+  '/cookies': 'footer.cookies',
+  '/drafts': 'drafts.my.title',
+  '/news/': 'news.title',
+  '/news/[id]': 'pageTitles.newsItem',
+  '/notifications/': 'notifications.title',
+  '/preferences/': 'preferences.title',
+  '/preferences/password': 'pageTitles.preferencesPassword',
+  '/privacy': 'footer.privacy',
+  '/profile/[username]/': 'pageTitles.profile',
+  '/profile/[username]/edit': 'pageTitles.profileEdit',
+  '/search': 'search.title',
+  '/stores/': 'stores.title',
+  '/stores/[id]/': 'pageTitles.store',
+  '/stores/[id]/edit': 'pageTitles.storeEdit',
+  '/stores/add': 'pageTitles.storeAdd',
+  '/terms': 'footer.terms',
+  '/tips/': 'tips.title',
+  '/tips/[id]/': 'pageTitles.tip',
+  '/tips/[id]/edit': 'pageTitles.tipEdit',
+  '/tips/add': 'pageTitles.tipAdd',
+}

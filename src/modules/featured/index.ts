@@ -1,4 +1,5 @@
 import type {AppModule} from '../types'
+import featuredNotifications from './notifications'
 
 export const FeaturedModule = {
   key: 'Featured',
@@ -10,4 +11,5 @@ export const FeaturedModule = {
     Moderator: ['create', 'update', 'delete', 'admin'],
   },
   enabled: () => true,
+  notifications: featuredNotifications,
 } satisfies AppModule

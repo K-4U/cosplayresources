@@ -185,11 +185,14 @@ function setup(opts: { store?: Item | null; draft?: Item | null; at?: string } =
     if (opts.draft) db.put('Draft', opts.draft);
     let clock = new Date(opts.at ?? '2026-12-04T10:00:00.000Z');
     let n = 0;
+    const notes: any[] = [];
+    const handled: any[] = [];
     const core = createStoreLocations({
         dynamo: db.client as any, geocoder: geo.geocoder, tables: T,
+        notifier: {notify: async request => { notes.push(request); }, markHandled: async request => { handled.push(request); }},
         now: () => clock, newId: () => `id-${++n}`,
     });
-    return {core, db, geo, setClock: (iso: string) => { clock = new Date(iso); }};
+    return {core, db, geo, notes, handled, setClock: (iso: string) => { clock = new Date(iso); }};
 }
 
 const add = (extra: Item = {}) => ({storeId: STORE, postcode: '1012 js', houseNumber: 1, ...extra});
@@ -721,5 +724,78 @@ describe('PDOK adapter (the only file that knows PDOK)', () => {
         const bad = createPdokGeocoder({fetchFn: (async () => { calls++; return new Response('x', {status: 400}); }) as any});
         await assert.rejects(bad.lookup({postcode: '1012JS', houseNumber: 1}), /400/);
         assert.equal(calls, 1);
+    });
+});
+
+
+describe('notifications', () => {
+    it('a pending suggestion alerts the staff (not for a direct add)', async () => {
+        const {core, notes} = setup();
+        const {id} = await core.addLocation(STRANGER, add());
+        assert.deepEqual(notes, [{module: 'Store', type: 'suggestionFiled', actor: STRANGER.sub, target: {kind: 'locationSuggestion', id}, params: {}}]);
+
+        const direct = setup();
+        await direct.core.addLocation(OWNER, add());
+        assert.deepEqual(direct.notes, []);
+    });
+
+    it('approve and reject tell the suggester and mark the staff alerts handled', async () => {
+        const {core, notes, handled} = setup();
+        const a = (await core.addLocation(STRANGER, add())).id!;
+        notes.length = 0;
+        await core.reviewLocation(MOD, {id: a, decision: 'approve'});
+        assert.deepEqual(notes, [{
+            module: 'Store', type: 'suggestionDecided', to: STRANGER.sub, actor: MOD.sub,
+            target: {kind: 'store', id: STORE}, params: {decision: 'approved'},
+        }]);
+        assert.deepEqual(handled, [{module: 'Store', target: {kind: 'locationSuggestion', id: a}, by: {id: MOD.sub, name: 'modmod'}}]);
+
+        const b = (await core.addLocation(STRANGER, add({postcode: '2511 CR', houseNumber: 3, addition: '2'}))).id!;
+        notes.length = 0;
+        await core.reviewLocation(MOD, {id: b, decision: 'reject', reason: 'duplicate'});
+        assert.deepEqual(notes[0].params, {decision: 'rejected', reason: 'duplicate'});
+        assert.equal(notes[0].to, STRANGER.sub);
+    });
+
+    it('a failing notifier never fails the action', async () => {
+        const db = createFakeDynamo();
+        db.put('Store', {id: STORE, owner: OWNER.sub, published: true});
+        const core = createStoreLocations({
+            dynamo: db.client as any, geocoder: fakeGeocoder().geocoder, tables: T,
+            notifier: {notify: async () => {}, markHandled: async () => {}},
+        });
+        assert.equal((await core.addLocation(STRANGER, add())).kind, 'pending');
+    });
+
+    it('a flag alerts the staff; resolving it tells the reporter and marks the alerts handled', async () => {
+        const {core, notes, handled, db} = setup();
+        const {id: locationId} = await core.addLocation(OWNER, add());
+        const flag = await core.flagLocation(STRANGER, {locationId, reason: 'closed'});
+        assert.deepEqual(notes, [{module: 'Store', type: 'reportFiled', actor: STRANGER.sub, target: {kind: 'locationFlag', id: flag.id}, params: {reason: 'closed'}}]);
+
+        notes.length = 0;
+        await core.resolveFlag(MOD, {id: flag.id, outcome: 'dismissed'});
+        assert.deepEqual(notes, [{
+            module: 'Store', type: 'reportHandled', to: STRANGER.sub, actor: MOD.sub, target: {kind: 'store', id: STORE}, params: {outcome: 'dismissed'},
+        }]);
+        assert.deepEqual(handled, [{module: 'Store', target: {kind: 'locationFlag', id: flag.id}, by: {id: MOD.sub, name: 'modmod'}}]);
+
+        // Resolving it again changes nothing and says nothing.
+        notes.length = 0;
+        await core.resolveFlag(MOD, {id: flag.id, outcome: 'dismissed'});
+        assert.deepEqual(notes, []);
+        assert.equal(db.rows('LocationFlag')[0].status, 'resolved');
+    });
+
+    it('removing a location tells every reporter of its open flags', async () => {
+        const {core, notes} = setup();
+        const {id} = await core.addLocation(OWNER, add());
+        await core.flagLocation(STRANGER, {locationId: id, reason: 'closed'});
+        await core.flagLocation(OTHER, {locationId: id, reason: 'other'});
+        notes.length = 0;
+        await core.removeLocation(MOD, {id, reason: 'closed down'});
+        assert.deepEqual(notes.map(n => [n.type, n.to, n.params.outcome]).sort(), [
+            ['reportHandled', OTHER.sub, 'removed'], ['reportHandled', STRANGER.sub, 'removed'],
+        ]);
     });
 });

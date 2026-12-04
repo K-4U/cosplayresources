@@ -9,14 +9,17 @@ import ActionConfirmDialog from './components/actions/ActionConfirmDialog.vue'
 import ActionsDialog from './components/actions/ActionsDialog.vue'
 import ActionsHintButton from './components/actions/ActionsHintButton.vue'
 import UserMenu from './modules/users/components/UserMenu.vue'
+import NotificationBell from './modules/notifications/components/NotificationBell.vue'
 import MaintenancePage from './components/feedback/MaintenancePage.vue'
 import AppToastQueue from './components/toast/AppToastQueue.vue'
 import FirstLoginPreferencesBanner from './components/layout/FirstLoginPreferencesBanner.vue'
-import AppBarSearch from './components/layout/AppBarSearch.vue'
 import AppFooter from './components/layout/AppFooter.vue'
 import PrivacySettingsDialog from './components/privacy/PrivacySettingsDialog.vue'
 import {seedCategories} from './utils/seed'
 import {useModuleSettingsStore} from './stores/moduleSettings'
+import {useNotificationStore} from './stores/notifications'
+import {useUnreadIndicator} from './modules/notifications/composables/useUnreadIndicator'
+import {useDocumentTitle} from './composables/useDocumentTitle'
 import {useUserPreferences} from './modules/users/composables/useUserPreferences'
 import {normalizeLanguage} from './modules/users/settings'
 import i18n from './plugins/i18n'
@@ -33,6 +36,11 @@ const {user, canAccessAdmin, signupResume, loading, checkStatus} = useAuth()
 const theme = useTheme()
 const {mobile, width} = useDisplay()
 const moduleSettings = useModuleSettingsStore()
+const notifications = useNotificationStore()
+// The unread count in the tab title and a red dot on the favicon (nothing at 0).
+useUnreadIndicator(() => notifications.unread)
+// The tab title follows the page and the language (the count above is put back in front whenever it changes).
+useDocumentTitle()
 const {isDark, setupThemeListener, toggleTheme, settings: userPreferences} = useUserPreferences()
 const routerLoading = useRouterLoadingStore()
 const router = useRouter()
@@ -49,10 +57,6 @@ const showCompactAppTitle = computed(() => width.value < 600)
 const mobileNavToggleLabel = computed(() =>
     mobileDrawerOpen.value ? t('common.closeNavigationMenu') : t('common.openNavigationMenu')
 )
-
-// The search field of the bar needs the room of the wide desktop layout (below 1545px the nav labels wrap): narrower, the bar
-// shows a magnifier button that opens the search page instead.
-const showSearchField = computed(() => !mobile.value && width.value >= 1545)
 
 // Paper-grain noise overlay on the shell (an ::after layer, multiply in light mode and overlay in dark mode).
 // overflow-x-clip, not -hidden: hidden makes this shell a scroll container, which stops `sticky` children (like the editor's action bar) from sticking.
@@ -133,9 +137,11 @@ watch(() => user.value?.userId, (userId) => {
   if (!authInitialized) return
   if (userId) {
     void moduleSettings.hydrateFromCloud(userId)
+    void notifications.start(userId)
     return
   }
   moduleSettings.clearCloudUser()
+  notifications.stop()
 })
 
 watch(signupResume, (step) => {
@@ -151,6 +157,7 @@ onMounted(async () => {
   authInitialized = true
   if (user.value) {
     void moduleSettings.hydrateFromCloud(user.value.userId)
+    void notifications.start(user.value.userId)
   }
   seedCategories()
 })
@@ -209,6 +216,16 @@ onMounted(async () => {
                     rounded="pill"
                 ></v-list-item>
               </template>
+              <v-divider class="my-3"></v-divider>
+              <v-list-item
+                  :aria-current="route.path === '/search' ? 'page' : undefined"
+                  :title="t('search.title')"
+                  class="mb-1 mx-2"
+                  color="primary"
+                  prepend-icon="mdi:magnify"
+                  rounded="pill"
+                  to="/search"
+              ></v-list-item>
             </v-list>
           </nav>
         </v-navigation-drawer>
@@ -275,21 +292,19 @@ onMounted(async () => {
 
             <v-spacer></v-spacer>
 
-            <!-- Not on the search page: it has its own, bigger field. -->
-            <AppBarSearch v-if="route.path !== '/search'" :field="showSearchField"/>
-
             <!-- Right cluster: theme toggle, then the user menu or the sign-in button. -->
             <div
                 :class="mobile ? '' : 'border-s border-dashed border-[color-mix(in_srgb,rgb(var(--v-theme-line-strong))_35%,transparent)] pl-3 ml-1'"
                 class="flex items-center h-8"
             >
-              <!-- Wide desktop only: phones have no keyboard (the drawer lists navigation, not actions), and below 1545px
-                   the bar has no room for it (the nav labels wrap). The keys work at every width. -->
-              <ActionsHintButton v-if="!mobile" class="mr-3 max-[1544px]:hidden"/>
+              <!-- Desktop only: it is the way to the site search (Ctrl/Cmd+K, then "Search everywhere"). Below 1545px it
+                   shrinks to the magnifier (the nav labels wrap). Phones have a Search entry in the drawer instead. -->
+              <ActionsHintButton v-if="!mobile" class="mr-3"/>
 
               <ThemeToggle :dark="isDark" class="mr-3" @toggle="toggleTheme()"/>
 
-              <!-- Logged-in user menu -->
+              <!-- Signed in: the notification bell, then the user menu. -->
+              <NotificationBell v-if="user"/>
               <UserMenu v-if="user"/>
 
               <!-- Sign in button for guests -->

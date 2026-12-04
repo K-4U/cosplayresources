@@ -21,8 +21,11 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   ariaLabel?: string
   variant?: 'full' | 'compact'
+  /** Put the cursor in the text area when the editor appears (for an editor opened by a click). */
+  autoFocus?: boolean
 }>(), {
   allowImages: false,
+  autoFocus: false,
   variant: 'full',
 })
 
@@ -138,6 +141,7 @@ watch(editorAriaLabel, () => {
       <MdEditor
           :id="editorId"
           v-model="value"
+          :auto-focus="autoFocus"
           :disabled="disabled"
           :language="editorLanguage"
           no-echarts

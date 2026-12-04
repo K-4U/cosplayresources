@@ -174,6 +174,19 @@ are only read, and the rate-limit counters live in a plain CDK table (`SearchRat
 - **Visibility** lives in `search_core/visibility.py` (public: live rows; Admin/Moderator: also unpublished and deleted;
   `SOURCE_GROUPS` is where a future group-gated module is declared).
 
+## Notifications
+
+Spec: `brainstorms/2026-12-04-notification-system.md`. Producers call `notify()` / `markHandled()` (`amplify/shared/notify.ts`,
+typed from the modules' `src/modules/<feature>/notifications.ts` declarations) and never write a `Notification` row: the bus ->
+queue -> `notifications` Lambda validates, applies the recipient's switches and writes rows through an IAM-signed AppSync
+mutation (a direct DynamoDB write would not fire the browser's subscriptions). A producer Lambda is listed in the
+`allowNotifying` loop of `backend.ts`. Comment notifications come from the Comment table stream (`comment-notifier`, INSERT
+only); the who-hears-what rule is `src/modules/comments/notificationRequests.ts`, shared with the e2e mock. Upvote and
+favourite milestones and "featured" come from the Vote, TipFavourite, StoreFavourite and FeaturedCosplay streams
+(`engagement-notifier`; rules in `src/modules/notifications/engagement.ts`, ladders in `milestones.ts`). Counts use the
+explicitly named indexes `votesByTipId`, `votesByStoreId`, `tipFavouritesByTipId`, `storeFavouritesByStoreId`. A request that
+must be sent at most once carries a `dedupeKey` (row id = hash of key + recipient, instead of the event id).
+
 ## Lambda Triggers
 
 Post-authentication trigger at `amplify/auth/post-authentication/` — updates `lastLogin` on Profile.

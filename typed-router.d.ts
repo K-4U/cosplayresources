@@ -227,6 +227,13 @@ declare module 'vue-router/auto-routes' {
       { id: ParamValue<false> },
       | never
     >,
+    '/notifications/': RouteRecordInfo<
+      '/notifications/',
+      '/notifications',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/preferences/': RouteRecordInfo<
       '/preferences/',
       '/preferences',
@@ -568,6 +575,14 @@ declare module 'vue-router/auto-routes' {
         | never
       pathParamNames:
         | 'id'
+    }
+    'src/modules/notifications/views/index.vue': {
+      routes:
+        | '/notifications/'
+      views:
+        | never
+      pathParamNames:
+        | never
     }
     'src/modules/users/views/preferences/index.vue': {
       routes:
