@@ -5,7 +5,7 @@ from .documents import author_name, news_doc, profile_doc, store_doc, tip_doc
 from .engine import SearchIndex
 
 # Keys of the table-name mapping (the handler fills it from environment variables).
-TABLE_KEYS = ('tip', 'store', 'news', 'profile', 'tipTag', 'storeTag')
+TABLE_KEYS = ('tip', 'store', 'news', 'profile', 'tipTag', 'storeTag', 'location')
 
 Scan = Callable[[str], Iterable[dict]]
 
@@ -46,11 +46,17 @@ def scan_table(client: Any, table_name: str) -> Iterator[dict]:
 def load_index(scan: Scan, tables: Mapping[str, str]) -> SearchIndex:
     tip_tags = {row['id']: row['name'] for row in scan(tables['tipTag']) if row.get('id') and row.get('name')}
     store_tags = {row['id']: row['name'] for row in scan(tables['storeTag']) if row.get('id') and row.get('name')}
+    # Branch cities per store: a search for "Utrecht" finds a store that has a shop there. Soft-deleted branches are
+    # skipped; pending / rejected suggestions live in another table and are never read.
+    cities: dict[str, set[str]] = {}
+    for row in scan(tables['location']):
+        if row.get('storeId') and row.get('city') and not row.get('deletedAt'):
+            cities.setdefault(row['storeId'], set()).add(row['city'])
     profiles = [row for row in scan(tables['profile']) if row.get('userId')]
     authors = {row['userId']: name for row in profiles if (name := author_name(row))}
     docs = []
     docs += [tip_doc(row, tip_tags, authors) for row in scan(tables['tip']) if row.get('id')]
-    docs += [store_doc(row, store_tags) for row in scan(tables['store']) if row.get('id')]
+    docs += [store_doc(row, store_tags, sorted(cities.get(row['id'], ()))) for row in scan(tables['store']) if row.get('id')]
     docs += [profile_doc(row) for row in profiles]
     docs += [news_doc(row) for row in scan(tables['news']) if row.get('id')]
     return SearchIndex(docs)

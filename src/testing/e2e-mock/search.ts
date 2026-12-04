@@ -81,12 +81,16 @@ function docsOf(records: MockSearchInput['records']): Doc[] {
       facts: factsOf(row, 'skillLevel', 'timeRequired', 'budgetImpact', 'readingMinutes'),
       author: authors.get(String(row.owner)) || undefined,
     })),
-    ...records('Store').map((row): Doc => ({
-      type: 'store', id: String(row.id), status: statusOf(row), title: String(row.name ?? ''), subtitle: null,
-      excerpt: excerpt(row.description), imageKey: (row.faviconUrl as string | null) ?? null,
-      title_: String(row.name ?? ''), tags: tagText(row.tagIds, storeTags), body: plain(row.description),
-      snippetText: plain(row.description), facts: factsOf(row, 'priceRange', 'shippingTime', 'shipFrom'),
-    })),
+    ...records('Store').map((row): Doc => {
+      // The cities of the store's approved shops are searchable; a store with no website shows its first city as byline.
+      const cities = [...new Set(records('Location').filter((loc) => loc.storeId === row.id && !loc.deletedAt).map((loc) => String(loc.city ?? '')).filter(Boolean))].sort()
+      return {
+        type: 'store', id: String(row.id), status: statusOf(row), title: String(row.name ?? ''), subtitle: row.url ? null : cities[0] ?? null,
+        excerpt: excerpt(row.description), imageKey: (row.faviconUrl as string | null) ?? null,
+        title_: String(row.name ?? ''), tags: tagText(row.tagIds, storeTags), body: `${cities.join(' ')} ${plain(row.description)}`.trim(),
+        snippetText: plain(row.description), facts: factsOf(row, 'priceRange', 'shippingTime', 'shipFrom'),
+      }
+    }),
     ...records('Profile').map((row): Doc => {
       const nickname = String(row.nickname ?? '').trim()
       const username = String(row.username ?? '').trim()

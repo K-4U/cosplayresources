@@ -11,7 +11,7 @@ defineProps<{
   unreachable: boolean
 }>()
 
-const emit = defineEmits<{ lookup: []; continue: [] }>()
+const emit = defineEmits<{ lookup: []; continue: []; noWebsite: [] }>()
 
 const url = defineModel<string>('url', {required: true})
 const {t} = useI18n()
@@ -43,6 +43,14 @@ defineExpose({focus: () => field.value?.focus?.()})
         <v-btn append-icon="mdi:arrow-right" color="warning" size="small" @click="emit('continue')">{{ t('stores.continueAnyway') }}</v-btn>
       </div>
     </v-alert>
+
+    <p class="m-0 mt-5 text-sm text-medium-emphasis">
+      <button
+          class="cursor-pointer border-none bg-transparent p-0 font-medium text-primary underline underline-offset-2"
+          type="button"
+          @click="emit('noWebsite')"
+      >{{ t('stores.noWebsiteLink') }}</button>
+    </p>
 
     <div class="mt-6 flex items-center justify-between gap-3">
       <v-btn prepend-icon="mdi:close" to="/stores">{{ t('common.cancel') }}</v-btn>

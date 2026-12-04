@@ -2,6 +2,8 @@
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import FactPills from '@/components/ui/FactPills.vue'
+import StoreNearMeFact from '@/modules/stores/components/StoreNearMeFact.vue'
+import type {LocationRecord} from '@/modules/stores/composables/useStoreLocations'
 import WashiTape from '@/components/ui/WashiTape.vue'
 import {getAssetUrl} from '@/utils/assetUrl'
 import StorePriceRangeFact from '@/modules/stores/components/StorePriceRangeFact.vue'
@@ -24,6 +26,8 @@ const props = defineProps<{
   commentCount?: number
   tagLookup?: StoreTagLookup
   isFavourite?: boolean
+  /** The approved shops of this store, for the "near me" pill. */
+  locations?: LocationRecord[]
   /** An unpublished store of the signed-in user: dashed warning look, opens in the editor when never published. */
   draft?: boolean
 }>()
@@ -59,12 +63,12 @@ function storeTagEntries() {
         </template>
         <template #error>
           <div class="flex h-40 shrink-0 items-center justify-center bg-primary/6">
-            <v-icon color="primary" size="28">mdi:web</v-icon>
+            <v-icon color="primary" size="28">{{ store.url ? 'mdi:web' : 'mdi:storefront-outline' }}</v-icon>
           </div>
         </template>
       </v-img>
       <div v-else class="flex h-40 shrink-0 items-center justify-center border-b border-line bg-primary/6">
-        <v-icon color="primary" size="28">mdi:web</v-icon>
+        <v-icon color="primary" size="28">{{ store.url ? 'mdi:web' : 'mdi:storefront-outline' }}</v-icon>
       </div>
 
       <div class="flex grow flex-col gap-3 p-4">
@@ -87,6 +91,7 @@ function storeTagEntries() {
           <StorePriceRangeFact :store="store"/>
           <StoreShippingTimeFact :store="store"/>
           <StoreShipFromFact :store="store"/>
+          <StoreNearMeFact :locations="locations"/>
         </FactPills>
 
         <p class="m-0 line-clamp-3 text-sm text-medium-emphasis">{{ store.description || t('common.noDescription') }}</p>

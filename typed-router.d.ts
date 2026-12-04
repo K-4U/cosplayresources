@@ -150,6 +150,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/admin/stores/locations': RouteRecordInfo<
+      '/admin/stores/locations',
+      '/admin/stores/locations',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/admin/stores/tags': RouteRecordInfo<
       '/admin/stores/tags',
       '/admin/stores/tags',
@@ -469,6 +476,14 @@ declare module 'vue-router/auto-routes' {
     'src/modules/stores/admin/index.vue': {
       routes:
         | '/admin/stores/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/modules/stores/admin/locations.vue': {
+      routes:
+        | '/admin/stores/locations'
       views:
         | never
       pathParamNames:

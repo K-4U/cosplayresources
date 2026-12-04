@@ -51,6 +51,11 @@ const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, stri
   TipFavourite: {guest: SEALED, user: ['create'], owner: FULL, moderator: ['create'], admin: FULL},
   StoreFavourite: {guest: SEALED, user: ['create'], owner: FULL, moderator: ['create'], admin: FULL},
   AuditLog: {guest: SEALED, user: SEALED, owner: SEALED, moderator: ['read'], admin: FULL},
+  // Shop addresses of a store. Raw writes are disabled on all three: only the store-locations Lambda writes them.
+  // Location (approved branches) is public; a suggestion is private to its suggester and the moderators; a flag too.
+  Location: {guest: ['read'], user: ['read'], owner: ['read'], moderator: ['read'], admin: ['read']},
+  LocationSuggestion: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
+  LocationFlag: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
   // Working copies of tips, stores and news (never-published items live ONLY here). Private: no public read.
   // The author, moderators and admins can read and write; everyone else can only create their own.
   Draft: {guest: SEALED, user: ['create'], owner: FULL, moderator: FULL, admin: FULL},
@@ -74,6 +79,14 @@ const OPERATIONS: Record<string, Audience> = {
   beginConnectProvider: 'signed-in',
   linkAdditionalProvider: 'signed-in',
   softDeleteComment: 'signed-in', // the Lambda itself only lets the author, a moderator or an admin through
+  lookupAddress: 'signed-in', // read only: shows the street and city of a postcode + house number while typing
+  addLocation: 'signed-in', // the Lambda decides: the store's owner, a Moderator or an Admin is approved at once, anyone else only suggests
+  removeLocation: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin through
+  removeSuggestion: 'signed-in', // the Lambda only lets the suggester (or a moderator) delete it
+  flagLocation: 'signed-in',
+  removeStoreLocations: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin through
+  reviewLocation: 'moderator+',
+  resolveFlag: 'moderator+',
   retakeStoreScreenshot: 'moderator+',
   removeFeaturedCosplay: 'moderator+',
   setUserGroup: 'admin',

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
 import EditorSection from '@/components/ui/EditorSection.vue'
@@ -9,13 +10,22 @@ import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 import DraftPublicationPanel from '@/drafts/components/DraftPublicationPanel.vue'
 import DraftStatusLine from '@/drafts/components/DraftStatusLine.vue'
 import type {DraftSession} from '@/drafts/useDraftSession'
+import StoreLocationsSection from '@/modules/stores/components/StoreLocationsSection.vue'
 import StoreOverviewCard from '@/modules/stores/components/StoreOverviewCard.vue'
 import StoreOptionChipGroup from '@/modules/stores/components/StoreOptionChipGroup.vue'
-import {useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
+import {PHYSICAL_PAYMENT_VALUES, useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
 import type {StoreFormValues} from '@/modules/stores/composables/useStoreForm'
+import type {LocationRecord, NewLocation} from '@/modules/stores/composables/useStoreLocations'
 
-defineProps<{
+const props = defineProps<{
   cardTitle: string
+  /** The store has a website: only then are shipping time and shipping origin asked. */
+  hasUrl: boolean
+  /** The shops of the store. */
+  locations: LocationRecord[]
+  locationBusy?: boolean
+  /** What the server refused when a shop was added, worded for the person. */
+  locationError?: string
   /** The store's working copy: drives the status line and the publication card. */
   session: DraftSession
   /** Validation messages by field; only `name`, `tagIds` and `paymentMethods` can fail. */
@@ -28,6 +38,8 @@ const emit = defineEmits<{
   submit: []
   unpublish: []
   discard: []
+  addLocation: [location: NewLocation]
+  removeLocation: [id: string]
 }>()
 
 const {t} = useI18n()
@@ -48,6 +60,10 @@ const shipFrom = defineModel<string[]>('shipFrom', {required: true})
 const paymentMethods = defineModel<string[]>('paymentMethods', {required: true})
 const customerServiceLanguages = defineModel<string[]>('customerServiceLanguages', {required: true})
 const description = defineModel<string>('description', {required: true})
+
+/** Paying in a shop (card, cash) is only offered to a store that has one, or that already answered it. */
+const visiblePaymentOptions = computed(() => paymentMethodOptions.value.filter(option =>
+  !PHYSICAL_PAYMENT_VALUES.includes(option.value) || props.locations.length > 0 || paymentMethods.value.includes(option.value)))
 
 const {usage} = useTagUsage('Store')
 const {createTag} = useCreateTag('StoreTag', tags, tagIds)
@@ -90,6 +106,16 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
             />
           </EditorSection>
 
+          <StoreLocationsSection
+              :busy="locationBusy"
+              :error="locationError"
+              :locations="locations"
+              :ready="!!name.trim()"
+              :url-error="errors.url"
+              @add="emit('addLocation', $event)"
+              @remove="emit('removeLocation', $event)"
+          />
+
           <EditorSection :title="t('stores.fieldLogistics')" icon="mdi:truck-delivery-outline">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <StoreOptionChipGroup
@@ -99,12 +125,14 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
                   icon="mdi:cash-multiple"
               />
               <StoreOptionChipGroup
+                  v-if="hasUrl"
                   v-model="shippingTime"
                   :label="t('stores.filterShippingTimeHeading')"
                   :options="shippingTimeOptions"
                   icon="mdi:truck-delivery-outline"
               />
               <StoreOptionChipGroup
+                  v-if="hasUrl"
                   v-model="shipFrom"
                   :label="t('stores.filterShipFromHeading')"
                   :options="shipFromOptions"
@@ -116,7 +144,7 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
                   v-model="paymentMethods"
                   :error="errors.paymentMethods"
                   :label="`${t('stores.paymentMethodsHeading')} *`"
-                  :options="paymentMethodOptions"
+                  :options="visiblePaymentOptions"
                   icon="mdi:credit-card-outline"
                   multiple
               />
@@ -144,6 +172,8 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
         <div class="editor-sidebar">
           <StoreOverviewCard
               :tags="tags"
+              :has-url="hasUrl"
+              :locations="locations.length"
               :values="{name, tagIds, priceRange, shippingTime, shipFrom, paymentMethods, customerServiceLanguages}"
           />
 

@@ -101,6 +101,9 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
 
     protected async onRemoved(_live: TLive): Promise<void> {}
 
+    /** An item that was never published is gone for good (discarded or deleted): clean up what hangs off its id. */
+    protected async onNeverPublishedGone(): Promise<void> {}
+
     // --- derived state -----------------------------------------------------------------------------------------
     /**
      * Canonical string of everything autosave persists. Empty until the entity is loaded: before that the payload is
@@ -300,6 +303,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
                 await this.deleteDraftRow()
                 await this.removeUnreferenced(this.assetKeys.value, new Set())
                 this.assetKeys.value = []
+                await this.onNeverPublishedGone()
             } else {
                 await this.deleteDraftRow()
                 await this.removeUnreferenced(this.assetKeys.value, new Set(this.collectAssetKeys(this.fromLive(live))))
@@ -352,6 +356,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             this.assetKeys.value = []
             this.persisted.value = this.snapshot.value
             if (live) await this.onRemoved(live)
+            else await this.onNeverPublishedGone()
             if (live) await this.audit('delete', live, {old: this.auditPayload(live)})
             trackEvent('draft_deleted', {entity: this.type.entityType, kind: live ? 'published' : 'draft'})
         })

@@ -2,7 +2,7 @@ import type {Component} from 'vue'
 import type {CognitoGroup} from '@amplify/auth/groups'
 import type {DraftType} from '@/drafts/types'
 
-export type Action = 'create' | 'read' | 'update' | 'delete' | 'admin'
+export type Action = 'create' | 'read' | 'update' | 'delete' | 'admin' | 'review'
 
 /** Unauthenticated is the baseline for everyone; CognitoGroup covers the rest. */
 export type AppGroup = 'Unauthenticated' | CognitoGroup

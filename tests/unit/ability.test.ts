@@ -9,7 +9,7 @@ import {canAccessAdminArea, defineAbilityFor, type Action} from '@/plugins/abili
  *   guest      read everything; can sign up
  *   user       create tips / stores / comments; edit + delete only their OWN tips, stores, comments, profile
  *   moderator  (also a User) create / edit / delete ANY tip, store, news, featured; edit / delete ANY comment (NOT other people's profiles);
- *              the only admin-area section they reach is Featured
+ *              the only admin-area sections they reach are Featured and the shop-address review (Location)
  *   admin      everything
  */
 type Policy = {
@@ -19,12 +19,12 @@ type Policy = {
   moderator: Action[]
   admin: Action[]
 }
-const ALL: Action[] = ['create', 'read', 'update', 'delete', 'admin']
+const ALL: Action[] = ['create', 'read', 'update', 'delete', 'admin', 'review']
 const FULL_CONTENT: Action[] = ['create', 'read', 'update', 'delete']
 
 const POLICY: Record<string, Policy> = {
   Tip: {guest: ['read'], userOther: ['read', 'create'], userOwn: FULL_CONTENT, moderator: FULL_CONTENT, admin: ALL},
-  Store: {guest: ['read'], userOther: ['read', 'create'], userOwn: FULL_CONTENT, moderator: FULL_CONTENT, admin: ALL},
+  Store: {guest: ['read'], userOther: ['read', 'create'], userOwn: FULL_CONTENT, moderator: [...FULL_CONTENT, 'review'], admin: ALL},
   Comment: {guest: ['read'], userOther: ['read', 'create'], userOwn: FULL_CONTENT, moderator: FULL_CONTENT, admin: ALL},
   News: {guest: ['read'], userOther: ['read'], userOwn: ['read'], moderator: FULL_CONTENT, admin: ALL},
   Featured: {guest: ['read'], userOther: ['read'], userOwn: ['read'], moderator: [...FULL_CONTENT, 'admin'], admin: ALL},
@@ -85,10 +85,12 @@ describe('frontend permission policy (CASL)', () => {
       expect(canAccessAdminArea(callers.moderator())).toBe(true)
       expect(canAccessAdminArea(callers.admin())).toBe(true)
     })
-    it('a moderator holds the admin action on Featured only', () => {
+    it('a moderator holds the admin action on Featured only, and the review action on Store (shop review) ', () => {
       const moderator = callers.moderator()
       const withAdminAction = Object.keys(POLICY).filter((name) => moderator.can('admin', name as never))
       expect(withAdminAction).toEqual(['Featured'])
+      expect(moderator.can('review', 'Store' as never)).toBe(true)
+      expect(callers.user().can('review', 'Store' as never)).toBe(false)
     })
   })
 })

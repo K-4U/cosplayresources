@@ -36,7 +36,7 @@ const tags = ref<Schema['StoreTag']['type'][]>([])
 
 const {
   entity, session, url, name, description, faviconUrl, priceRange, tagIds, shippingTime, shipFrom, paymentMethods, customerServiceLanguages,
-  errors, publishing, savingDraft, validateUrl, open, publish, saveDraft, unpublish, discardChanges,
+  errors, publishing, savingDraft, shops, locationBusy, locationError, addLocation, removeLocation, validateUrl, open, publish, saveDraft, unpublish, discardChanges,
 } = useStoreEditor(step)
 
 // A new store starts as an empty draft; it is only written to the backend once there is something to keep.
@@ -105,6 +105,13 @@ async function fetchMetadata() {
   }
 }
 
+/** The side door: a shop with no website goes straight to the details, with its shop address as the way to find it. */
+function addWithoutWebsite() {
+  url.value = ''
+  urlUnreachable.value = false
+  step.value = 2
+}
+
 function continueWithoutMetadata() {
   urlUnreachable.value = false
   step.value = 2
@@ -150,6 +157,7 @@ onMounted(fetchTags)
               :unreachable="urlUnreachable"
               @continue="continueWithoutMetadata"
               @lookup="fetchMetadata"
+              @no-website="addWithoutWebsite"
           />
         </v-col>
         <v-col class="hidden lg:flex items-end justify-center p-0" cols="4">
@@ -173,13 +181,24 @@ onMounted(fetchTags)
         :card-title="t('stores.addTitle')"
         :disabled="publishing"
         :errors="errors"
+        :has-url="!!url.trim()"
+        :location-busy="locationBusy"
+        :location-error="locationError"
+        :locations="shops.locations.value"
         :session="session"
+        @add-location="addLocation"
         @discard="discardChanges"
         @submit="publish(afterPublish)"
+        @remove-location="removeLocation"
         @unpublish="unpublish"
     >
       <template #url>
-        <StoreUrlBar :favicon-url="faviconUrl" :name="name" :url="url">
+        <p v-if="!url.trim()" class="m-0 mb-4 flex flex-wrap items-center gap-2 text-sm text-medium-emphasis">
+          <v-icon size="18">mdi:storefront-outline</v-icon>
+          {{ t('stores.noWebsiteYet') }}
+          <v-btn size="x-small" variant="text" prepend-icon="mdi:web" @click="step = STORE_FORM_URL_STEP">{{ t('stores.addWebsite') }}</v-btn>
+        </p>
+        <StoreUrlBar v-else :favicon-url="faviconUrl" :name="name" :url="url">
           <v-btn
               :title="t('stores.changeUrl')"
               color="medium-emphasis"

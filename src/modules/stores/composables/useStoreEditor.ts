@@ -3,6 +3,7 @@ import {useDraftDeps} from '@/drafts/useDraftDeps'
 import {useDraftActions} from '@/drafts/useDraftActions'
 import {useDraftSession} from '@/drafts/useDraftSession'
 import {StoreDraft} from '../drafts/StoreDraft'
+import {useLocationErrorText, useStoreLocations, type NewLocation} from './useStoreLocations'
 import {STORE_FORM_DETAILS_STEP, useStoreForm} from './useStoreForm'
 
 /**
@@ -17,6 +18,15 @@ export function useStoreEditor(step: Ref<number> = ref(STORE_FORM_DETAILS_STEP))
 
     /** Nothing is saved while only the address is being looked up: the draft starts on the details step. */
     const session = useDraftSession(entity, {autosave: () => step.value === STORE_FORM_DETAILS_STEP})
+
+    // The shops of the store. They are their own rows and are written at once, against the draft's id.
+    const shops = useStoreLocations(() => entity.entityId.value)
+    const locationErrorText = useLocationErrorText()
+    const locationBusy = ref(false)
+    const locationError = ref('')
+    watch(shops.locations, rows => {
+        entity.approvedLocationCount.value = rows.length
+    })
 
     let applying = false
 
@@ -37,8 +47,33 @@ export function useStoreEditor(step: Ref<number> = ref(STORE_FORM_DETAILS_STEP))
     /** Opens a new store (`null`) or an existing one by id; the draft, when there is one, wins over the live store. */
     async function open(id: string | null) {
         const result = await entity.load(id)
-        if (result === 'ready') applyPayload()
+        if (result === 'ready') {
+            applyPayload()
+            if (id) await shops.load()
+        }
         return result
+    }
+
+    /** Adds a shop. A shop belongs to a store, so the first one saves the draft (the store needs a name for that). */
+    async function addLocation(input: NewLocation): Promise<boolean> {
+        locationError.value = ''
+        locationBusy.value = true
+        try {
+            if (!(await session.flush()) || (!entity.hasDraftRow.value && !entity.live.value)) {
+                locationError.value = locationErrorText({ok: false, error: 'FAILED'})
+                return false
+            }
+            const outcome = await shops.add(input)
+            if (!outcome.ok) locationError.value = locationErrorText(outcome)
+            return outcome.ok
+        } finally {
+            locationBusy.value = false
+        }
+    }
+
+    async function removeLocation(id: string) {
+        locationError.value = ''
+        if (!(await shops.remove(id))) locationError.value = locationErrorText({ok: false, error: 'FAILED'})
     }
 
     const publishing = computed(() => entity.busy.value === 'publish')
@@ -52,5 +87,5 @@ export function useStoreEditor(step: Ref<number> = ref(STORE_FORM_DETAILS_STEP))
         validate: async () => (await form.validate()).valid,
     })
 
-    return {entity, session, ...form, publishing, savingDraft, open, publish, saveDraft, unpublish, discardChanges}
+    return {entity, session, ...form, shops, locationBusy, locationError, addLocation, removeLocation, publishing, savingDraft, open, publish, saveDraft, unpublish, discardChanges}
 }

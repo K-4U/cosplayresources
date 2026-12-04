@@ -215,6 +215,8 @@ async function closeFilterPanel() {
           @update:model-value="emit('update:searchQuery', $event ?? '')"
       />
 
+      <slot name="filter-extra"/>
+
       <FilterFacetList :facets="facets"/>
 
       <footer class="border-t border-dashed border-line-strong pt-3">

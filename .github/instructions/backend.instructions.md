@@ -49,7 +49,8 @@ elsewhere in `amplify/`.
 ## Data Schema Models
 
 Current models: `Profile`, `ModuleSettings`, `Store`, `Tip`, `NewsItem`, `Draft`, `Comment`, `Vote`, `TipFavourite`,
-`StoreFavourite`, `AuditLog`, `StoreTag`, `TipTag`, `MaterialMapping`, `FeaturedCosplay`.
+`StoreFavourite`, `AuditLog`, `StoreTag`, `TipTag`, `MaterialMapping`, `FeaturedCosplay`, `Location`, `LocationSuggestion`,
+`LocationFlag`.
 
 `Draft` is the ONE generic working-copy model (`entityType` + `entityId` identifier, JSON `payload`, `assetKeys`, `isNew`,
 `owner`) behind every draftable entity (tips, stores, news). It has **no public read**: an item that was never published
@@ -68,6 +69,31 @@ author in `targetUserId`, full original text in `oldValue`, deleter in `actorId`
 comment lived in `entityPath`) and anonymises the comment (`content` blanked, `owner` and `commentType` removed,
 `deleted: true`), so a delete can never skip its audit. The comment stays in the thread as `[deleted]`. Never write
 `deleted` or `owner` from the client.
+
+`Location` (an approved shop address / branch of a store, public read), `LocationSuggestion` (pending or rejected, readable by
+the suggester and staff) and `LocationFlag` (readable by the flagger and staff) have raw create/update/delete disabled:
+every write goes through the `store-locations` Lambda (`amplify/functions/store-locations/`), behind seven custom mutations
+(and the read-only query `lookupAddress`, the address preview while typing: signed-in, 240 per hour; `addLocation`, `reviewLocation`, `removeLocation`, `removeSuggestion`, `flagLocation`, `resolveFlag`, `removeStoreLocations`).
+Spec: `brainstorms/2026-12-04-store-locations-spec.md`.
+
+- **Layout**: `locations.ts` is the pure core (DynamoDB, the `Geocoder`, the clock and the table names are injected),
+  `pdok.ts` the ONLY file that knows PDOK (query, response parsing; `centroide_ll` is longitude first), `handler.ts` only
+  wires and dispatches on `event.fieldName` (Amplify hands a custom mutation's Lambda `{typeName, fieldName, arguments, identity}`, NOT the AppSync event: there is no `event.info`), `resource.ts` the IAM grants, env vars and the `StoreLocationsRateLimit`
+  counter table. Tests: `locations.test.ts` (`node:test` with an in-memory fake DynamoDB: `npm run test:lambda -- store-locations`).
+- **Ownership is decided server-side**: the caller owns a store when the live `Store.owner` or the `Draft` row (`entityType`
+  `Store`) `owner` equals their Cognito `sub`; Moderator/Admin come from the identity's groups. Owner/Moderator/Admin writes
+  a `Location` directly; anyone else a `LocationSuggestion` (`pending`). Approve is ONE transaction (put Location, delete
+  suggestion, audit); reject needs a reason (`duplicate | not_a_shop | wrong_address | other`) and keeps the row.
+  `removeLocation` soft-deletes (`deletedAt`) and resolves the open flags; a flag row's id is `<locationId>_<sub>`, which is
+  what makes it one open flag per user per location.
+- **Expected refusals are data**: `LocationResult.error` is `INVALID_POSTCODE | INVALID_HOUSE_NUMBER | INVALID_ADDITION |
+  INVALID_INPUT | STORE_NOT_FOUND | DUPLICATE | ADDRESS_NOT_FOUND | LOCATION_NOT_FOUND | RATE_LIMITED (+ retryAfter) |
+  LOOKUP_FAILED` (PDOK down: `reportError`, never thrown). Limits: 20 pending suggestions per user, 30 `addLocation` calls
+  per user per hour. Refused callers throw `ForbiddenError`.
+- **Audit**: `AuditLog` rows with `entityType: 'Store'`, `entityId` = the store, `field: 'location'`, `newValue` "street number, city".
+- **Indexes**: queries by `storeId` use the Amplify-generated GSI names `locationsByStoreId` / `locationSuggestionsByStoreId`
+  (constants in `locations.ts`). `LocationFlag` and the per-user pending count have no index and use a filtered scan (tiny
+  tables); add an index in the schema and switch the helper if they ever grow.
 
 Default auth mode: `apiKey` (public reads). Writes require authenticated users. Admin group has full access.
 
@@ -143,6 +169,8 @@ are only read, and the rate-limit counters live in a plain CDK table (`SearchRat
   `budgetImpact`, `readingMinutes`; only fields that have a value) next to title/subtitle/excerpt, and `excerpt` is the passage of the text around
   the query words (`snippet_of` in `search_core/text.py`), the start of the text when no word is in it. Facts are listed in
   `documents.py` and in the `SearchHit` custom type of `amplify/data/resource.ts`: add both together.
+- **Branch cities**: `load_index` also scans the `Location` table (`LOCATION_TABLE_NAME`) and groups the cities of non-deleted
+  branches per store; they are matched on (`match_body`), and a store without a website uses the first city as `subtitle`.
 - **Visibility** lives in `search_core/visibility.py` (public: live rows; Admin/Moderator: also unpublished and deleted;
   `SOURCE_GROUPS` is where a future group-gated module is declared).
 

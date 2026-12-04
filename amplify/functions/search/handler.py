@@ -19,6 +19,7 @@ def _dependencies():
         tables = {
             'tip': os.environ['TIP_TABLE'], 'store': os.environ['STORE_TABLE'], 'news': os.environ['NEWS_TABLE'],
             'profile': os.environ['PROFILE_TABLE'], 'tipTag': os.environ['TIP_TAG_TABLE'], 'storeTag': os.environ['STORE_TAG_TABLE'],
+            'location': os.environ['LOCATION_TABLE_NAME'],
         }
         on_cache_error = lambda error: report_error(error, {'handler': 'search', 'stage': 'rebuild-index'})  # noqa: E731
         cache = IndexCache(lambda: load_index(lambda table: scan_table(client, table), tables), on_error=on_cache_error)

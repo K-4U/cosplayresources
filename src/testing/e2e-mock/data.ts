@@ -1,6 +1,7 @@
 import {__mockInternals, fetchAuthSession} from './auth'
 import {getMockState, nextMockId} from './state'
 import {runMockSearch} from './search'
+import {addressRecord, geocodeMock, normalisePostcode} from './locations'
 
 type GraphQLError = {message: string}
 
@@ -295,7 +296,55 @@ const requireCurrentUser = () => {
   return getMockState().auth.usersById[userId] ?? null
 }
 
+// --- shop addresses (the `store-locations` Lambda) ------------------------------------------------------------
+// Same permission rules and results as the Lambda: the store's owner (or a Moderator/Admin) adds an address that is
+// live at once, anyone else only suggests one; refusals the user can fix come back in `error`, not as a GraphQL error.
+type LocationResult = {kind?: string | null; id?: string | null; error?: string | null; retryAfter?: number | null}
+const REJECT_REASONS = ['duplicate', 'not_a_shop', 'wrong_address', 'other']
+
+const isStaff = (user: {groups: string[]}) => user.groups.some((group) => group === 'Admin' || group === 'Moderator')
+
+/** The live store's owner, or the owner of the store's draft when it was never published. */
+const ownsStore = (storeId: string, userId: string) => {
+  const live = getModelRecords('Store').find((record) => record.id === storeId)
+  if (live) return live.owner === userId
+  return getModelRecords('Draft').some((record) => record.entityType === 'Store' && record.entityId === storeId && record.owner === userId)
+}
+
+const sameAddress = (a: RecordValue, b: RecordValue) =>
+  a.storeId === b.storeId && a.postcode === b.postcode && a.houseNumber === b.houseNumber
+  && (a.houseLetter ?? '') === (b.houseLetter ?? '') && (a.houseNumberAddition ?? '') === (b.houseNumberAddition ?? '')
+
+const removeRecords = (modelName: string, predicate: (record: RecordValue) => boolean) => {
+  const source = getModelRecords(modelName)
+  for (let index = source.length - 1; index >= 0; index -= 1) if (predicate(source[index]!)) source.splice(index, 1)
+  notifyModelObservers(modelName)
+}
+
+const auditLocation = (user: {userId: string; username: string}, storeId: string, action: string, location: RecordValue, reason?: string | null) => {
+  const stamp = new Date().toISOString()
+  const store = getModelRecords('Store').find((record) => record.id === storeId)
+  getModelRecords('AuditLog').push({
+    id: nextMockId('auditlog'), actorId: user.userId, actorName: user.username, entityType: 'Store', entityId: storeId,
+    ...(store?.name ? {entityLabel: store.name} : {}), action, field: 'location',
+    newValue: `${location.street} ${location.houseNumber}${location.houseLetter ?? ''}, ${location.city}`,
+    ...(reason ? {reason} : {}), createdAt: stamp, updatedAt: stamp,
+  })
+}
+
 const defaultQueries = {
+  // The address behind a postcode + house number: the preview in the shop form (the Lambda reads PDOK, writes nothing).
+  async lookupAddress(input: {postcode: string; houseNumber: number; addition?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
+    if (!requireCurrentUser()) return {data: null, errors: [{message: 'Unauthorized'}]}
+    if (getMockState().flags.forceAddressLookupFailure) return {data: {error: 'LOOKUP_FAILED'}}
+    const postcode = normalisePostcode(input.postcode)
+    const houseNumber = Number(input.houseNumber)
+    if (!postcode) return {data: {error: 'INVALID_POSTCODE'}}
+    if (!Number.isInteger(houseNumber) || houseNumber < 1 || houseNumber > 99999) return {data: {error: 'INVALID_HOUSE_NUMBER'}}
+    const address = geocodeMock(postcode, houseNumber, input.addition)
+    if (!address) return {data: {error: 'ADDRESS_NOT_FOUND'}}
+    return {data: {postcode: address.postcode, houseNumber: address.houseNumber, houseLetter: address.houseLetter, houseNumberAddition: address.houseNumberAddition, street: address.street, city: address.city}}
+  },
   async checkAvailability(input: {username?: string; email?: string}): Promise<GraphQLResult<RecordValue>> {
     return {data: checkAvailability(input)}
   },
@@ -460,6 +509,129 @@ const defaultMutations = {
     delete comment.owner
     delete comment.commentType
     notifyModelObservers('Comment')
+    return {data: true}
+  },
+  async addLocation(input: {storeId: string; postcode: string; houseNumber: number; addition?: string | null; label?: string | null}): Promise<GraphQLResult<LocationResult | null>> {
+    const current = requireCurrentUser()
+    if (!current) return {data: null, errors: [{message: 'Unauthorized'}]}
+    if (getMockState().flags.forceAddressLookupFailure) return {data: {error: 'LOOKUP_FAILED'}}
+
+    const postcode = normalisePostcode(input.postcode)
+    const houseNumber = Number(input.houseNumber)
+    const address = postcode && Number.isInteger(houseNumber) && houseNumber >= 1 && houseNumber <= 99999
+      ? geocodeMock(postcode, houseNumber, input.addition)
+      : null
+    if (!address) return {data: {error: 'ADDRESS_NOT_FOUND'}}
+
+    const fields = {storeId: input.storeId, ...addressRecord(address, input.label)}
+    const duplicate = getModelRecords('Location').some((record) => !record.deletedAt && sameAddress(record, fields))
+      || getModelRecords('LocationSuggestion').some((record) => record.owner === current.userId && record.status === 'pending' && sameAddress(record, fields))
+    if (duplicate) return {data: {error: 'DUPLICATE'}}
+
+    const stamp = new Date().toISOString()
+    if (ownsStore(input.storeId, current.userId) || isStaff(current)) {
+      const id = nextMockId('location')
+      getModelRecords('Location').push({id, ...fields, suggestedBy: current.userId, approvedBy: current.userId, createdAt: stamp, updatedAt: stamp})
+      notifyModelObservers('Location')
+      auditLocation(current, input.storeId, 'create', fields)
+      return {data: {kind: 'approved', id}}
+    }
+
+    const pending = getModelRecords('LocationSuggestion').filter((record) => record.owner === current.userId && record.status === 'pending')
+    if (pending.length >= 20) return {data: {error: 'RATE_LIMITED', retryAfter: 3600}}
+    // A new suggestion of an address that was turned down replaces the old answer.
+    removeRecords('LocationSuggestion', (record) => record.owner === current.userId && record.status === 'rejected' && sameAddress(record, fields))
+    const id = nextMockId('suggestion')
+    getModelRecords('LocationSuggestion').push({id, ...fields, status: 'pending', owner: current.userId, createdAt: stamp, updatedAt: stamp})
+    notifyModelObservers('LocationSuggestion')
+    return {data: {kind: 'pending', id}}
+  },
+  async reviewLocation(input: {id: string; decision: string; reason?: string | null; note?: string | null}): Promise<GraphQLResult<boolean>> {
+    const refuse = (message: string) => ({data: false, errors: [{message}]})
+    const current = requireCurrentUser()
+    if (!current || !isStaff(current)) return refuse('Unauthorized')
+    const suggestion = getModelRecords('LocationSuggestion').find((record) => record.id === input.id)
+    if (!suggestion) return {data: false}
+
+    const stamp = new Date().toISOString()
+    if (input.decision === 'approve') {
+      // Same address already live (approved by someone else meanwhile): nothing changes, like the Lambda.
+      const same = getModelRecords('Location').some((record) => !record.deletedAt && record.storeId === suggestion.storeId && record.postcode === suggestion.postcode
+        && record.houseNumber === suggestion.houseNumber && (record.houseLetter ?? '') === (suggestion.houseLetter ?? '') && (record.houseNumberAddition ?? '') === (suggestion.houseNumberAddition ?? ''))
+      if (same) return {data: false}
+      const {id: _id, status: _status, owner, rejectReason: _reason, rejectNote: _note, reviewedBy: _by, createdAt: _created, updatedAt: _updated, ...address} = suggestion
+      getModelRecords('Location').push({id: nextMockId('location'), ...address, suggestedBy: owner, approvedBy: current.userId, createdAt: stamp, updatedAt: stamp})
+      removeRecords('LocationSuggestion', (record) => record.id === suggestion.id)
+      notifyModelObservers('Location')
+      auditLocation(current, suggestion.storeId, 'create', suggestion)
+      return {data: true}
+    }
+    if (input.decision !== 'reject' || !REJECT_REASONS.includes(String(input.reason))) return refuse('A reject needs a reason')
+    Object.assign(suggestion, {status: 'rejected', rejectReason: input.reason, rejectNote: input.note?.trim().slice(0, 200) || undefined, reviewedBy: current.userId, updatedAt: stamp})
+    notifyModelObservers('LocationSuggestion')
+    auditLocation(current, suggestion.storeId, 'delete', suggestion, String(input.reason))
+    return {data: true}
+  },
+  async removeLocation(input: {id: string; reason?: string | null}): Promise<GraphQLResult<boolean>> {
+    const refuse = (message: string) => ({data: false, errors: [{message}]})
+    const current = requireCurrentUser()
+    if (!current) return refuse('Unauthorized')
+    const location = getModelRecords('Location').find((record) => record.id === input.id && !record.deletedAt)
+    if (!location) return {data: true}
+    if (!isStaff(current) && !ownsStore(location.storeId, current.userId)) return refuse('Unauthorized')
+
+    const stamp = new Date().toISOString()
+    location.deletedAt = stamp
+    location.updatedAt = stamp
+    for (const flag of getModelRecords('LocationFlag')) if (flag.locationId === location.id && flag.status === 'open') Object.assign(flag, {status: 'resolved', resolvedBy: current.userId})
+    notifyModelObservers('Location')
+    notifyModelObservers('LocationFlag')
+    auditLocation(current, location.storeId, 'delete', location, input.reason ?? null)
+    return {data: true}
+  },
+  async removeSuggestion(input: {id: string}): Promise<GraphQLResult<boolean>> {
+    const refuse = (message: string) => ({data: false, errors: [{message}]})
+    const current = requireCurrentUser()
+    if (!current) return refuse('Unauthorized')
+    const suggestion = getModelRecords('LocationSuggestion').find((record) => record.id === input.id)
+    if (!suggestion) return {data: true}
+    if (suggestion.owner !== current.userId && !isStaff(current)) return refuse('Unauthorized')
+    removeRecords('LocationSuggestion', (record) => record.id === input.id)
+    return {data: true}
+  },
+  async flagLocation(input: {locationId: string; reason: string; note?: string | null}): Promise<GraphQLResult<LocationResult | null>> {
+    const current = requireCurrentUser()
+    if (!current) return {data: null, errors: [{message: 'Unauthorized'}]}
+    const location = getModelRecords('Location').find((record) => record.id === input.locationId && !record.deletedAt)
+    if (!location) return {data: {error: 'ADDRESS_NOT_FOUND'}}
+    if (getModelRecords('LocationFlag').some((record) => record.locationId === location.id && record.owner === current.userId && record.status === 'open')) {
+      return {data: {error: 'DUPLICATE'}}
+    }
+    const stamp = new Date().toISOString()
+    const id = nextMockId('flag')
+    getModelRecords('LocationFlag').push({
+      id, locationId: location.id, storeId: location.storeId, reason: input.reason, ...(input.note?.trim() ? {note: input.note.trim().slice(0, 200)} : {}),
+      status: 'open', owner: current.userId, createdAt: stamp, updatedAt: stamp,
+    })
+    notifyModelObservers('LocationFlag')
+    return {data: {kind: 'flagged', id}}
+  },
+  async resolveFlag(input: {id: string; outcome: string}): Promise<GraphQLResult<boolean>> {
+    const refuse = (message: string) => ({data: false, errors: [{message}]})
+    const current = requireCurrentUser()
+    if (!current || !isStaff(current)) return refuse('Unauthorized')
+    const flag = getModelRecords('LocationFlag').find((record) => record.id === input.id)
+    if (!flag) return {data: false}
+    Object.assign(flag, {status: 'resolved', resolvedBy: current.userId, updatedAt: new Date().toISOString()})
+    notifyModelObservers('LocationFlag')
+    if (input.outcome === 'removed') return defaultMutations.removeLocation({id: flag.locationId, reason: flag.reason})
+    return {data: true}
+  },
+  async removeStoreLocations(input: {storeId: string}): Promise<GraphQLResult<boolean>> {
+    const current = requireCurrentUser()
+    if (!current) return {data: false, errors: [{message: 'Unauthorized'}]}
+    if (!isStaff(current) && !ownsStore(input.storeId, current.userId)) return {data: false, errors: [{message: 'Unauthorized'}]}
+    for (const model of ['Location', 'LocationSuggestion', 'LocationFlag']) removeRecords(model, (record) => record.storeId === input.storeId)
     return {data: true}
   },
   // Stands in for the cleanup Lambda: removes the row (the real one also deletes S3 objects and CDN copies).
