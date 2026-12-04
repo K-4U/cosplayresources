@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest a new feature or idea for the site
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Got an idea for something the site doesn't do yet? Tell us! It doesn't have to fit an existing page or be a fix for a problem.
+        **Don't include passwords, personal data or private links.**
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: Describe the feature you'd like to see.
+      placeholder: "It would be great if the site had ..."
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it be great?
+      description: Who would use it and what would it add for the community?
+  - type: textarea
+    id: how
+    attributes:
+      label: How could it work?
+      description: Optional. Sketch what it might look like or how people would use it. Screenshots, drawings and links to examples on other sites are welcome.
