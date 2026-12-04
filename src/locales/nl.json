@@ -72,6 +72,7 @@
     "modulesTitle": "Ontdek de hub",
     "exploreStores": "Winkels Ontdekken",
     "getTips": "Tips Bekijken",
+    "createAccount": "Account aanmaken",
     "readNews": "Nieuws Lezen",
     "featureStoresTitle": "Winkeldatabase",
     "featureStoresDesc": "Een handige lijst met winkels voor pruiken, lenzen, stoffen en gespecialiseerd gereedschap.",
@@ -769,6 +770,7 @@
     "alreadySignedIn": "Je bent al ingelogd!",
     "goHome": "Naar Home",
     "login": {
+      "backHome": "Terug naar home",
       "subtitle": "Log in op je account",
       "welcomeSubtitle": "Je account is klaar 🎉",
       "welcomeAlert": "Welkom aan boord! Log in om aan de slag te gaan.",

@@ -63,6 +63,13 @@ test.describe('sign in', () => {
     await expectSignedIn(page)
   })
 
+  test('the login page has a way back to the home page', async ({page}) => {
+    await openLogin(page)
+
+    await page.getByRole('main').getByRole('link', {name: 'Back to home'}).click()
+    await expect(page).toHaveURL('/')
+  })
+
   test('a wrong password is rejected with a message and the user stays signed out', async ({page}) => {
     await openLogin(page)
     await submitLogin(page, 'cosplayer', 'WrongPassword!')

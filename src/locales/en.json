@@ -72,6 +72,7 @@
     "modulesTitle": "Explore the hub",
     "exploreStores": "Explore Stores",
     "getTips": "Get Tips",
+    "createAccount": "Create account",
     "readNews": "Read News",
     "featureStoresTitle": "Store Database",
     "featureStoresDesc": "A curated list of stores for wigs, lenses, fabrics, and specialised tools.",
@@ -769,6 +770,7 @@
     "alreadySignedIn": "You are already signed in!",
     "goHome": "Go Home",
     "login": {
+      "backHome": "Back to home",
       "subtitle": "Sign in to your account",
       "welcomeSubtitle": "Your account is ready 🎉",
       "welcomeAlert": "Welcome aboard! Sign in to get started.",
