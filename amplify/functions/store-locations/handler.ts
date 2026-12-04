@@ -1,5 +1,6 @@
 import {DynamoDBClient} from '@aws-sdk/client-dynamodb';
 import {withForbiddenLogging} from '../../shared/forbidden';
+import {notifier} from '../../shared/notify';
 import {withSentry} from '../../shared/sentry';
 import {createStoreLocations} from './locations';
 import type {AddressResult, LocationResult} from './locations';
@@ -8,6 +9,7 @@ import {createPdokGeocoder} from './pdok';
 const locations = createStoreLocations({
     dynamo: new DynamoDBClient({}),
     geocoder: createPdokGeocoder(),
+    notifier: notifier(),
     tables: {
         location: process.env.LOCATION_TABLE!,
         suggestion: process.env.LOCATION_SUGGESTION_TABLE!,

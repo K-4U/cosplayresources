@@ -50,6 +50,9 @@ const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, stri
   // Favourites are private: nobody but the owner (and admins) can even read them.
   TipFavourite: {guest: SEALED, user: ['create'], owner: FULL, moderator: ['create'], admin: FULL},
   StoreFavourite: {guest: SEALED, user: ['create'], owner: FULL, moderator: ['create'], admin: FULL},
+  // One row per recipient. The notifications Lambda creates and stamps rows through AppSync (schema-level
+  // `allow.resource`, IAM only), so no signed-in caller can create one; the owner reads, marks read and deletes their own.
+  Notification: {guest: SEALED, user: SEALED, owner: ['read', 'update', 'delete'], moderator: SEALED, admin: SEALED},
   AuditLog: {guest: SEALED, user: SEALED, owner: SEALED, moderator: ['read'], admin: FULL},
   // Shop addresses of a store. Raw writes are disabled on all three: only the store-locations Lambda writes them.
   // Location (approved branches) is public; a suggestion is private to its suggester and the moderators; a flag too.

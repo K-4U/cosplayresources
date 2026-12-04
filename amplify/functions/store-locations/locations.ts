@@ -12,7 +12,9 @@ import {randomUUID} from 'crypto';
 import {callerOf} from '../../shared/caller';
 import type {Caller} from '../../shared/caller';
 import {ForbiddenError} from '../../shared/forbidden';
+import type {HandledRequest} from '../../shared/notify';
 import {reportError} from '../../shared/sentry';
+import type {NotificationRequest} from '../../../src/modules/notifications/registry';
 
 /**
  * Pure core of the store-locations Lambda (spec: brainstorms/2026-12-04-store-locations-spec.md, section 3). All
@@ -73,8 +75,16 @@ export interface TableNames {
     rateLimit: string;
 }
 
+/** What the Lambda tells the notification system (`notify()` / `markHandled()` of amplify/shared/notify.ts). */
+export interface Notifier {
+    notify(request: NotificationRequest): Promise<void>;
+    markHandled(request: HandledRequest): Promise<void>;
+}
+
 export interface LocationsDeps {
     dynamo: Pick<DynamoDBClient, 'send'>;
+    /** Optional so tests that do not care about notifications need no fake; the handler passes the real one. */
+    notifier?: Notifier;
     geocoder: Geocoder;
     tables: TableNames;
     now?: () => Date;
@@ -187,6 +197,7 @@ export function createStoreLocations(deps: LocationsDeps) {
     const {dynamo, geocoder, tables} = deps;
     const now = deps.now ?? (() => new Date());
     const newId = deps.newId ?? randomUUID;
+    const notifier: Notifier = deps.notifier ?? {notify: async () => {}, markHandled: async () => {}};
 
     // -- DynamoDB access ------------------------------------------------------------------------------------------
 
@@ -312,15 +323,28 @@ export function createStoreLocations(deps: LocationsDeps) {
 
     // -- flags ----------------------------------------------------------------------------------------------------
 
-    async function resolveOpenFlags(where: Item, resolvedBy: string) {
+    /**
+     * Resolves the open flags that match, tells each reporter what became of their report, and stamps the staff alerts of
+     * those flags as handled. Notifying never fails the action (the notifier reports its own failures).
+     */
+    async function resolveOpenFlags(where: Item, caller: Caller & { sub: string }, outcome: 'dismissed' | 'removed') {
         const open = await scanWhere(tables.flag, {...where, status: 'open'});
         const timestamp = now().toISOString();
         await Promise.all(open.map(flag => dynamo.send(new UpdateItemCommand({
             TableName: tables.flag,
             Key: marshall({id: flag.id}),
             ConditionExpression: 'attribute_exists(id)',
-            ...updateParts({status: 'resolved', resolvedBy, updatedAt: timestamp}),
+            ...updateParts({status: 'resolved', resolvedBy: caller.sub, updatedAt: timestamp}),
         }))));
+        await Promise.all(open.flatMap(flag => [
+            flag.owner ? notifier.notify({
+                module: 'Store', type: 'reportHandled', to: flag.owner, actor: caller.sub,
+                target: {kind: 'store', id: flag.storeId}, params: {outcome},
+            }) : Promise.resolve(),
+            notifier.markHandled({
+                module: 'Store', target: {kind: 'locationFlag', id: flag.id}, by: {id: caller.sub, name: caller.name},
+            }),
+        ]));
     }
 
     /** Soft-deletes a Location, audits it, and resolves its open flags. Safe to repeat: a retry still heals the flags. */
@@ -331,7 +355,7 @@ export function createStoreLocations(deps: LocationsDeps) {
                 auditRow(caller, location.storeId, 'delete', location, {reason}),
             ]);
         }
-        await resolveOpenFlags({locationId: location.id}, caller.sub);
+        await resolveOpenFlags({locationId: location.id}, caller, 'removed');
     }
 
     // -- addLocation ----------------------------------------------------------------------------------------------
@@ -476,6 +500,9 @@ export function createStoreLocations(deps: LocationsDeps) {
             createdAt: timestamp, updatedAt: timestamp, __typename: 'LocationSuggestion',
         };
         await transact([put(tables.suggestion, suggestion), ...removeReplaced]);
+        await notifier.notify({
+            module: 'Store', type: 'suggestionFiled', actor: caller.sub, target: {kind: 'locationSuggestion', id}, params: {},
+        });
         return {kind: 'pending', id};
     }
 
@@ -523,6 +550,7 @@ export function createStoreLocations(deps: LocationsDeps) {
                 {Delete: {TableName: tables.suggestion, Key: marshall({id: suggestion.id}), ConditionExpression: 'attribute_exists(id)'}},
                 auditRow(caller, suggestion.storeId, 'create', location, {targetUserId: suggestion.owner}),
             ]);
+            await tellSuggester(caller, suggestion, 'approved');
             return true;
         }
 
@@ -536,7 +564,21 @@ export function createStoreLocations(deps: LocationsDeps) {
                 reason: note ? `${reason}: ${note}` : reason,
             }),
         ]);
+        await tellSuggester(caller, suggestion, 'rejected', reason);
         return true;
+    }
+
+    /** The suggester hears the decision; every staff alert of the suggestion shows who handled it. */
+    async function tellSuggester(caller: Caller & { sub: string }, suggestion: Item, decision: 'approved' | 'rejected', reason?: string) {
+        await Promise.all([
+            suggestion.owner ? notifier.notify({
+                module: 'Store', type: 'suggestionDecided', to: suggestion.owner, actor: caller.sub,
+                target: {kind: 'store', id: suggestion.storeId}, params: {decision, ...(reason ? {reason} : {})},
+            }) : Promise.resolve(),
+            notifier.markHandled({
+                module: 'Store', target: {kind: 'locationSuggestion', id: suggestion.id}, by: {id: caller.sub, name: caller.name},
+            }),
+        ]);
     }
 
     // -- removeLocation / removeSuggestion ------------------------------------------------------------------------
@@ -604,6 +646,9 @@ export function createStoreLocations(deps: LocationsDeps) {
             if ((error as Error)?.name === 'ConditionalCheckFailedException') return {error: 'DUPLICATE'};
             throw error;
         }
+        await notifier.notify({
+            module: 'Store', type: 'reportFiled', actor: caller.sub, target: {kind: 'locationFlag', id}, params: {reason: args.reason},
+        });
         return {kind: 'flagged', id};
     }
 
@@ -621,7 +666,7 @@ export function createStoreLocations(deps: LocationsDeps) {
             if (location) await softDeleteLocation(caller, location, `flag: ${flag.reason}`);
         }
         // Removing the location resolved every open flag of it; this makes sure the one at hand is, in both outcomes.
-        await resolveOpenFlags({id: flag.id}, caller.sub);
+        await resolveOpenFlags({id: flag.id}, caller, args.outcome);
         return true;
     }
 

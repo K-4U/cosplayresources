@@ -6,6 +6,7 @@ import TipsLayoutSettings from './components/settings/TipsLayoutSettings.vue'
 import TipsSortSettings from './components/settings/TipsSortSettings.vue'
 import TipWizardSettings from './components/settings/TipWizardSettings.vue'
 import {TIP_DRAFT_TYPE} from './drafts/tipDraftType'
+import tipNotifications from './notifications'
 import {TIPS_MODULE_KEY} from './settings'
 
 export const TipModule = {
@@ -33,4 +34,5 @@ export const TipModule = {
     {component: TipsSortSettings},
     {component: TipWizardSettings, ability: {action: 'create'}},
   ],
+  notifications: tipNotifications,
 } satisfies AppModule

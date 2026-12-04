@@ -1,6 +1,7 @@
 import type {Component} from 'vue'
 import type {CognitoGroup} from '@amplify/auth/groups'
 import type {DraftType} from '@/drafts/types'
+import type {ModuleNotifications} from './notifications/declarations'
 
 export type Action = 'create' | 'read' | 'update' | 'delete' | 'admin' | 'review'
 
@@ -81,6 +82,12 @@ export interface AppModule {
    * filtered by its own `ability`; the card is hidden when no entry passes. Values live in `useSettings(key, defaults)`.
    */
   readonly settingsComponents?: readonly ModuleSettingsEntry[]
+  /**
+   * The notification types this module can send (its `notifications.ts`, pure TypeScript shared with the backend).
+   * The Notifications settings, the list rendering and the typed `notify()` all read them; a module with
+   * `enabled() === false` produces and lists nothing.
+   */
+  readonly notifications?: ModuleNotifications
   /** i18n key for the settings card title. Defaults to `i18nKey`. */
   readonly settingsTitleKey?: string
   /** Sort position of the settings card (lower first, default 100). */
