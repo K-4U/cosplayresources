@@ -2,6 +2,14 @@ import {getMockState, nextMockId, recordMockUpload} from './state'
 
 type UploadProgress = {transferredBytes: number; totalBytes?: number}
 
+/** True when a Blob still holds EXIF metadata (JPEG `Exif`, PNG `eXIf`, WebP `EXIF` markers), like a real S3 object would. */
+async function containsExif(data: unknown): Promise<boolean | undefined> {
+  if (!(data instanceof Blob)) return undefined
+  const bytes = new Uint8Array(await data.slice(0, 2 * 1024 * 1024).arrayBuffer())
+  const text = Array.from(bytes, (byte) => String.fromCharCode(byte)).join('').toLowerCase()
+  return text.includes('exif')
+}
+
 const sizeOf = (data: unknown): number =>
   typeof data === 'string' ? data.length : data instanceof Blob ? data.size : 0
 
@@ -21,7 +29,7 @@ export function uploadData(input: {
       throw new Error('Mock upload failed')
     }
     input.options?.onProgress?.({transferredBytes: size, totalBytes: size})
-    recordMockUpload({path: input.path, size, contentType})
+    recordMockUpload({path: input.path, size, contentType, hasExif: await containsExif(input.data)})
     return {
       path: input.path,
       key: input.path,

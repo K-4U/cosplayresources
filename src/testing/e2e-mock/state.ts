@@ -58,8 +58,9 @@ export interface MockRuntimeState {
     // federated user must verify against -- see useAccountLinking.ts / LinkAccountPrompt.vue.
     linkCandidate: {maskedUsername: string; hasPassword: boolean; linkedProviders: string[]} | null
   }
-  // Every `uploadData` call of the mock (path, size, content type), for test assertions.
-  uploads: Array<{path: string; size: number; contentType: string}>
+  // Every `uploadData` call of the mock (path, size, content type), for test assertions. `hasExif` says whether the
+  // uploaded bytes still contain an EXIF block (only set for Blob data; text uploads such as SVG have none).
+  uploads: Array<{path: string; size: number; contentType: string; hasExif?: boolean}>
   counters: {
     id: number
     token: number
@@ -448,7 +449,7 @@ export const seedModelRecord = (modelName: string, record: JsonRecord) => {
   runtimeState.data.recordsByModel[modelName] = records
 }
 
-export const recordMockUpload = (upload: {path: string; size: number; contentType: string}) => {
+export const recordMockUpload = (upload: {path: string; size: number; contentType: string; hasExif?: boolean}) => {
   runtimeState.uploads.push(upload)
 }
 

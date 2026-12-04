@@ -90,6 +90,14 @@ Only works on models with no required fields (or where all required fields also 
 **Storage — duplicate group access:** Specifying the same group in multiple `allow.groups([...])` rules on the same path
 causes `InvalidStorageAccessDefinitionError`. Combine into one rule.
 
+**Storage — per-user paths:** `{entity_id}` is enforced per user ONLY by `allow.entity('identity')`; in guest, authenticated and
+`allow.groups` rules it becomes `*`, so those rules must never carry `write`/`delete` on a member-owned path. A user in a
+Cognito group (every member is in `User`) assumes the GROUP role, which `allow.entity` never reaches: the per-user
+write/delete for group roles is the CDK policy in `amplify/storage/member-access.ts`. The folder is the Cognito identity
+POOL id (`fetchAuthSession().identityId`), not the user pool `sub`; layout in `amplify/shared/member-keys.ts`
+(`profile-pics/{identityId}/`, `public/tips/images/{identityId}/`). A path with `{entity_id}` cannot sit under another
+rule's path (no `public/*`). `tests/unit/storage-access.test.ts` guards all of this.
+
 **Storage syntax:** `allow.guest` and `allow.authenticated` are PROPERTIES (no parentheses) in storage rules. In data
 rules, `allow.guest()` is a METHOD (with parentheses). Mixing causes TypeScript errors.
 
