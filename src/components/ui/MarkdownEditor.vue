@@ -5,6 +5,8 @@ import {useTheme} from 'vuetify'
 import type {ToolbarNames} from 'md-editor-v3'
 import {MdEditor} from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
+import {useMarkdownLanguage} from '@/composables/useMarkdownLanguage'
+import {sanitizeMarkdownHtml, sanitizeMermaidSvg} from '@/utils/sanitizeMarkdown'
 import {Emoji, Mark} from '@vavt/v3-extension'
 import '@vavt/v3-extension/lib/asset/Emoji.css'
 import '@vavt/v3-extension/lib/asset/Mark.css'
@@ -26,7 +28,7 @@ const emit = defineEmits<{
   'update:modelValue': [string]
 }>()
 
-const {locale, t} = useI18n()
+const {t} = useI18n()
 const theme = useTheme()
 const isDark = computed(() => theme.global.current.value.dark)
 const editorId = `markdown-editor-${useId().replace(/:/g, '')}`
@@ -38,8 +40,7 @@ const value = computed({
 })
 const editorAriaLabel = computed(() => props.ariaLabel?.trim() || props.placeholder?.trim() || 'Markdown editor')
 
-/** Map app locale to md-editor-v3 language key */
-const editorLanguage = computed(() => locale.value === 'nl' ? 'nl-NL' : 'en-US')
+const editorLanguage = useMarkdownLanguage()
 
 const compactToolbars: ToolbarNames[] = ['bold', 'italic', 'quote', 1, '=', 'previewOnly']
 
@@ -139,6 +140,8 @@ watch(editorAriaLabel, () => {
           :on-upload-img="handleUploadImg"
           :placeholder="placeholder"
           :preview="false"
+          :sanitize="sanitizeMarkdownHtml"
+          :sanitize-mermaid="sanitizeMermaidSvg"
           :theme="isDark ? 'dark' : 'light'"
           :toolbars="toolbars"
           @on-remount="queueAccessibilityFixes"
