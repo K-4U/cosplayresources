@@ -8,6 +8,8 @@ export interface MockSearchInput {
   caller: {groups: string[]} | null
   records: (model: string) => Row[]
   forceRateLimit?: boolean
+  /** Closed stores (a confirmed report marked them closed) are left out of the results unless this is true. */
+  includeClosed?: boolean
 }
 
 const STAFF = ['Admin', 'Moderator']
@@ -62,6 +64,8 @@ interface Doc {
   facts: Record<string, unknown>
   /** A tip's author (nickname, else username). */
   author?: string
+  /** A store with `closedAt`. */
+  closed?: boolean
 }
 
 function docsOf(records: MockSearchInput['records']): Doc[] {
@@ -89,6 +93,7 @@ function docsOf(records: MockSearchInput['records']): Doc[] {
         excerpt: excerpt(row.description), imageKey: (row.faviconUrl as string | null) ?? null,
         title_: String(row.name ?? ''), tags: tagText(row.tagIds, storeTags), body: `${cities.join(' ')} ${plain(row.description)}`.trim(),
         snippetText: plain(row.description), facts: factsOf(row, 'priceRange', 'shippingTime', 'shipFrom'),
+        closed: Boolean(row.closedAt),
       }
     }),
     ...records('Profile').map((row): Doc => {
@@ -131,7 +136,7 @@ export function runMockSearch(input: MockSearchInput): SearchResult {
 
   const groups = SEARCH_TYPES.map((type) => {
     const scored = docs
-      .filter((doc) => doc.type === type && (staff || doc.status === 'live'))
+      .filter((doc) => doc.type === type && (staff || doc.status === 'live') && (input.includeClosed === true || !doc.closed))
       .map((doc) => {
         const [title, tags, body] = [normalize(doc.title_), normalize(doc.tags), normalize(doc.body)]
         let score = 0
@@ -151,7 +156,7 @@ export function runMockSearch(input: MockSearchInput): SearchResult {
       hits: scored.slice(0, limit).map(({doc, score}) => ({
         type: doc.type, id: doc.id, title: doc.title, subtitle: doc.subtitle,
         excerpt: snippet(doc.snippetText, words) ?? doc.excerpt,
-        imageKey: doc.imageKey, status: doc.status, score, ...(doc.author ? {author: doc.author} : {}), ...doc.facts,
+        imageKey: doc.imageKey, status: doc.status, score, ...(doc.author ? {author: doc.author} : {}), ...(doc.closed ? {closed: true} : {}), ...doc.facts,
       })),
     }
   })

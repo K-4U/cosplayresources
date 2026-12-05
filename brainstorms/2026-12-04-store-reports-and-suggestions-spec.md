@@ -6,9 +6,9 @@ Not live yet: no backfill, no legacy handling, no migration (CLAUDE.md). Nothing
 
 ## 0. Prerequisites (separate projects, built first)
 
-1. **Notification system** (Q12): this feature only EMITS events (section 8). It needs its own grill and spec.
-2. **User ban system** (Q18): this feature calls one shared helper, `mayContribute(sub)`, in the Lambda; until the ban project exists it returns `true`.
-3. **Refactor of today's shop review** (Q23): remove the `Location` module/subject, see section 7.
+1. **Notification system** (Q12): DONE and merged. This feature produces notifications through `notify()` / `markHandled()` (`amplify/shared/notify.ts`, types declared in `src/modules/stores/notifications.ts`), see section 6.
+2. **User ban system** (Q18): does not exist yet. This feature calls one shared helper, `mayContribute(sub)`, in the Lambda; it is a stub that always returns `true` until the ban project exists.
+3. **Refactor of today's shop review** (Q23): the `Location` module/subject was already removed; the page and composable are replaced by the generic review queue, see section 7.
 
 ## 1. Goals and non-goals
 
@@ -27,7 +27,7 @@ Not live yet: no backfill, no legacy handling, no migration (CLAUDE.md). Nothing
 ## 2. Data model (`amplify/data/resource.ts`)
 
 ### 2.1 New fields on `Store`
-`closedAt`, `websiteDownAt` (ISO strings, nullable), `unpublishedReason` (enum code), `unpublishedNote` (max 300), `unpublishedAt`. Written ONLY by the Lambda (and cleared on republish / reopen / website accept). Raw `update` on `Store` stays owner/staff, so field-level auth must stop owners from setting `closedAt`/`unpublished*` themselves (read-only fields like `Comment.deleted`; check the required-fields-need-field-auth pitfall in the backend instructions).
+`closedAt`, `websiteDownAt` (ISO strings, nullable), `unpublishedReason` (enum code), `unpublishedNote` (max 300), `unpublishedAt`. Written ONLY by the Lambda (and cleared on republish / reopen / website accept). Raw `update` on `Store` stays owner/staff. Field-level auth to make these read-only was tried and removed: a Store is created with an explicit `id`, and with any field-level rule the generated create resolver refuses `id` for a plain owner ("Unauthorized on [id]"). The fields are plain; owners can already set `published` on their own store, so little is lost.
 
 Reasons (`UNPUBLISH_REASONS`): `duplicate | scam | not_a_store | other` (Q9, Q13). An owner unpublishing their own store sets none and gets no banner.
 
@@ -60,7 +60,9 @@ Mutations: `reportStore`, `suggestStoreEdit`, `decideReport(id, decision, note?,
 | report dismissed | resolved with an optional note |
 | suggestion accepted | live `Store` field updated; see 3.2 |
 | `reopenStore` | clears `closedAt` |
-| moderator manual unpublish (existing action) | now requires a reason (same fields) (Q13) |
+| moderator manual unpublish (existing Draft-flow action) | now goes through the Lambda (`unpublishStore`) and requires a reason (same fields) (Q13); an owner unpublishing their own store gives none and the reason fields are cleared |
+
+Note: before this feature, unpublishing was a client-side `published=false` update through the Draft flow, without reason, notification or banner. All store unpublishes now go through the Lambda so a stale banner can never survive; the banner counts only while `published === false`.
 
 A confirmed `duplicate` also notes `duplicateOfStoreId` for the owner's banner.
 
@@ -94,9 +96,9 @@ A confirmed `duplicate` also notes `duplicateOfStoreId` for the owner's banner.
 - Search Lambda: closed stores excluded unless asked (`includeClosed`), staff rules unchanged; `closedAt` in `documents.py`/`SearchHit` if the hit needs the pill. Update `src/testing/e2e-mock/search.ts` with the same rule.
 - Mock backend (`src/testing/e2e-mock/`): add mocks for every new operation, flags for failures, seeds and demo data; log in `tests/e2e/MOCK_CHANGES.md`.
 
-## 6. Events for the notification system (Q12)
-Payloads are ids and codes only (store id, reason code, outcome), never user text:
-`store.unpublished` (owner), `store.report.created` / `store.suggestion.created` (owner, when the owner is not the author), `store.report.decided` / `store.suggestion.decided` (author), `store.closed`, `store.reopened`. Emitted from the Lambda through one `emit()` seam that is a no-op until the notification project provides it.
+## 6. Notifications (Q12)
+Sent from the Lambda with `notify()` (never Vue's `emit`); payloads are ids and codes only, never user text. Types are declared in `src/modules/stores/notifications.ts`:
+`unpublished` (owner), `storeReportReceived` / `storeSuggestionReceived` (owner, when the owner is not the author), `storeReportFiled` / `storeSuggestionFiled` (staff queue), `storeReportDecided` / `storeSuggestionDecided` (author), `storeClosed`, `storeReopened`. When an item is decided the matching received/filed notifications are cleared with `markHandled()` (target kinds `storeReport` / `storeSuggestion`). The Lambda is listed in the `allowNotifying` loop of `backend.ts`.
 
 ## 7. Permission refactor (Q23)
 - Delete `src/modules/locations/`, its entry in `src/modules/index.ts`, the `Location` expectations in `tests/unit/ability.test.ts` / policy-consistency, and `can('admin','Location')` in `src/views/admin/index.vue`.
@@ -111,7 +113,7 @@ Payloads are ids and codes only (store id, reason code, outcome), never user tex
 - After the user commits: run the `rest-sync` agent (new Lambda, models, mock).
 
 ## 9. Build order
-1. Notification project (own spec) and ban project (own spec), in either order, before step 4.
+1. Notification project (done). Ban project (own spec, later; `mayContribute` is a stub).
 2. Permission refactor (section 7), so the shop review keeps working under the generic `review` action.
 3. Store fields + `unpublish` reason (banner, editor banner, reason picker on manual unpublish): useful on its own.
 4. `store-reports` Lambda + models + mock.
@@ -124,4 +126,4 @@ Payloads are ids and codes only (store id, reason code, outcome), never user tex
 - Exact numbers for the caps (section 3) and whether the queue needs sorting by severity (scam first) and pagination.
 - Whether a `closed` and a `website_dead` marker can coexist (proposal: closed wins in the banner).
 - `Vote` stays UI-frozen unless votes later move behind a mutation.
-- Check that the field-level auth on `Store` lets `closedAt`/`unpublished*` be read by everyone but written only by the Lambda.
+- Decided: no field-level auth on the `Store` status fields (see section 2.1).

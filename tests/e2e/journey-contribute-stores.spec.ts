@@ -68,6 +68,14 @@ async function expectNoFact(page: Page, label: string) {
   await expect(passportCard(page).getByRole('term', {name: label, exact: true})).toHaveCount(0)
 }
 
+/** Everybody gets the "..." menu (Report, Suggest a change); only the owner and staff find Edit and Delete in it. */
+async function expectMenuWithoutEditOrDelete(page: Page) {
+  await storeMenuButton(page).click()
+  await expect(page.getByRole('listitem').filter({hasText: /^Suggest a change$/})).toBeVisible()
+  await expect(menuEdit(page)).toHaveCount(0)
+  await expect(menuDelete(page)).toHaveCount(0)
+}
+
 test.describe('add a store: the URL step', () => {
   test('looking up a URL prefills name, description and favicon, and all of them can be changed', async ({page}) => {
     await signInAs(page, 'user')
@@ -707,13 +715,11 @@ test.describe('who can edit a store', () => {
     })
   }
 
-  test('a member cannot change a store they did not add: its details page offers no menu', async ({page}) => {
+  test('a member cannot change a store they did not add: its menu only offers Report and Suggest a change', async ({page}) => {
     await signInAs(page, 'user')
     await openStoreDetail(page, OTHER_STORE.id, OTHER_STORE.name)
 
-    await expect(storeMenuButton(page)).toHaveCount(0)
-    await expect(menuEdit(page)).toHaveCount(0)
-    await expect(menuDelete(page)).toHaveCount(0)
+    await expectMenuWithoutEditOrDelete(page)
   })
 
   for (const persona of ['guest', 'user2'] as const) {
@@ -721,9 +727,7 @@ test.describe('who can edit a store', () => {
       await signInAs(page, persona)
       await openStoreDetail(page, OWN_STORE.id, OWN_STORE.name)
 
-      await expect(storeMenuButton(page)).toHaveCount(0)
-      await expect(menuEdit(page)).toHaveCount(0)
-      await expect(menuDelete(page)).toHaveCount(0)
+      await expectMenuWithoutEditOrDelete(page)
     })
   }
 
@@ -949,13 +953,13 @@ test.describe('recommend and favourite a store', () => {
     await expect(page.getByRole('checkbox', {name: 'My Stores'})).toHaveCount(0)
   })
 
-  test('a member who is not the owner sees the favourite heart but no editing menu', async ({page}) => {
+  test('a member who is not the owner sees the favourite heart but no Edit or Delete', async ({page}) => {
     await seedStores(page)
     await signInAs(page, 'user')
     await openStoreDetail(page, OTHER_STORE.id, OTHER_STORE.name)
 
     await expect(mainArea(page).getByRole('button', {name: 'Add to Favourites'})).toHaveCount(1)
-    await expect(storeMenuButton(page)).toHaveCount(0)
+    await expectMenuWithoutEditOrDelete(page)
   })
 })
 

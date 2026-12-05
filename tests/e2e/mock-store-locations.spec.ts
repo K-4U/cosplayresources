@@ -28,12 +28,14 @@ import {
  * (`gotoInApp` / `switchPersonaInApp`) and starts from `seedShops`.
  */
 
-const ADMIN_PAGE = '/admin/stores/locations'
+const ADMIN_PAGE = '/admin/stores/review'
 /** Who reviews shop suggestions and reports: moderators and admins (CASL subject `Location`). */
 const REVIEWERS = ['admin', 'moderator'] as const
+/** The rows of the review queue (one list item each), narrowed to one kind by the label on the row. */
+const queueRows = (page: Page, kind: 'Suggested shop' | 'Shop report') => page.locator('main').getByRole('listitem').filter({hasText: kind})
 const suggestButton = (page: Page) => page.getByRole('button', {name: 'Suggest a shop'})
 const addButton = (page: Page) => page.getByRole('button', {name: 'Add a shop'})
-const reportButtons = (page: Page) => page.getByRole('button', {name: /^Report /})
+const reportButtons = (page: Page) => page.getByRole('button', {name: /^Report (?!this store)/})
 const removeButtons = (page: Page) => page.getByRole('button', {name: /^Remove /})
 
 /** Signs in without a reload and opens a store page. */
@@ -176,12 +178,12 @@ test.describe('suggesting a shop', () => {
     await expect(page.getByText('Waiting for a moderator.')).toBeVisible()
 
     await switchPersonaInApp(page, reviewer, ADMIN_PAGE)
-    const suggestions = page.getByRole('region', {name: 'Suggested shops'})
+    const suggestions = queueRows(page, 'Suggested shop')
     await expect(suggestions).toContainText('Stoffenparadijs')
     await expect(suggestions).toContainText('Ginnekenstraat 31A, 4811 DD Breda')
     await suggestions.getByRole('button', {name: 'Approve'}).click()
     await expect(page.getByText('Shop approved')).toBeVisible()
-    await expect(suggestions.getByText('No suggestions waiting.')).toBeVisible()
+    await expect(suggestions).toHaveCount(0)
 
     await switchPersonaInApp(page, 'user2', `/stores/${CHAIN.id}`)
     await expectShopsLoaded(page, CHAIN.name)
@@ -198,14 +200,14 @@ test.describe('suggesting a shop', () => {
     await expect(page.getByText('Waiting for a moderator.')).toBeVisible()
 
     await switchPersonaInApp(page, reviewer, ADMIN_PAGE)
-    const suggestions = page.getByRole('region', {name: 'Suggested shops'})
+    const suggestions = queueRows(page, 'Suggested shop')
     await suggestions.getByRole('button', {name: 'Reject'}).click()
     await suggestions.getByText('wrong address', {exact: true}).click()
     await expect(suggestions.getByRole('radio', {name: 'wrong address'})).toBeChecked()
     await suggestions.getByRole('textbox', {name: 'Note for the person (optional)'}).fill('Check the house number')
     await suggestions.getByRole('button', {name: 'Reject', exact: true}).click()
     await expect(page.getByText('Suggestion rejected')).toBeVisible()
-    await expect(suggestions.getByText('No suggestions waiting.')).toBeVisible()
+    await expect(suggestions).toHaveCount(0)
 
     await switchPersonaInApp(page, 'user2', `/stores/${CHAIN.id}`)
     await expectShopsLoaded(page, CHAIN.name)
@@ -347,14 +349,14 @@ test.describe('reporting a shop', () => {
     await expect(shopRow(page, 'Amsterdam Centrum')).toBeVisible()
 
     await switchPersonaInApp(page, reviewer, ADMIN_PAGE)
-    const reports = page.getByRole('region', {name: 'Reports'})
+    const reports = queueRows(page, 'Shop report')
     await expect(reports).toContainText('Stoffenparadijs')
     await expect(reports).toContainText('Nieuwmarkt 40, 1011 PA Amsterdam')
     await expect(reports).toContainText('The address is wrong')
     await expect(reports).toContainText('It is on the other side of the square')
     await reports.getByRole('button', {name: 'Remove shop'}).click()
     await expect(page.getByText('Shop removed')).toBeVisible()
-    await expect(reports.getByText('No open reports.')).toBeVisible()
+    await expect(reports).toHaveCount(0)
 
     await switchPersonaInApp(page, 'user', `/stores/${CHAIN.id}`)
     await expectShopsLoaded(page, CHAIN.name)
@@ -369,11 +371,11 @@ test.describe('reporting a shop', () => {
     await openStoreAs(page, reviewer, CHAIN)
     await gotoInApp(page, ADMIN_PAGE)
 
-    const reports = page.getByRole('region', {name: 'Reports'})
+    const reports = queueRows(page, 'Shop report')
     await expect(reports).toContainText('Shut since March')
     await reports.getByRole('button', {name: 'Dismiss'}).click()
     await expect(page.getByText('Report dismissed')).toBeVisible()
-    await expect(reports.getByText('No open reports.')).toBeVisible()
+    await expect(reports).toHaveCount(0)
 
     await gotoInApp(page, `/stores/${CHAIN.id}`)
     await expectShopsLoaded(page, CHAIN.name)
@@ -406,7 +408,7 @@ test.describe('reporting a shop', () => {
   })
 })
 
-test.describe('the shop addresses page', () => {
+test.describe('the store review page: shop addresses', () => {
   const queue = () => ({
     LocationSuggestion: [suggestion('sug-1', CHAIN.id, OWNER.user2, 'amersfoort', 5, {label: 'Amersfoort'})],
     LocationFlag: [flag('flag-1', 'loc-amsterdam', CHAIN.id, OWNER.user, 'not_a_shop')],
@@ -418,45 +420,45 @@ test.describe('the shop addresses page', () => {
     await signInAsPersona(page, reviewer)
     await gotoInApp(page, ADMIN_PAGE)
 
-    await expect(page.getByRole('heading', {level: 1, name: 'Shop addresses'})).toBeVisible()
+    await expect(page.getByRole('heading', {level: 1, name: 'Store review'})).toBeVisible()
     await expect(page.getByText('2 waiting')).toBeVisible()
-    const suggestions = page.getByRole('region', {name: 'Suggested shops'})
+    const suggestions = queueRows(page, 'Suggested shop')
     await expect(suggestions).toContainText('Langestraat 5, 3811 AB Amersfoort')
     await expect(suggestions.getByRole('button', {name: 'Approve'})).toBeVisible()
     await expect(suggestions.getByRole('link', {name: 'Stoffenparadijs'})).toHaveAttribute('href', `/stores/${CHAIN.id}`)
-    const reports = page.getByRole('region', {name: 'Reports'})
+    const reports = queueRows(page, 'Shop report')
     await expect(reports).toContainText('This is not a shop')
     await expect(reports.getByRole('button', {name: 'Dismiss'})).toBeVisible()
   })
 
-  test(`the Admin hub has a Shop addresses card for ${reviewer}, with the work waiting on it`, async ({page}) => {
+  test(`the Admin hub has a Store review card for ${reviewer}, with the work waiting on it`, async ({page}) => {
     await seedShops(page, queue())
     await signInAsPersona(page, reviewer)
     await gotoInApp(page, '/admin')
 
-    const card = page.getByRole('link', {name: /Shop addresses/})
+    const card = page.getByRole('link', {name: /Store review/})
     await expect(card).toContainText('2 waiting')
     await card.click()
 
     await expect(page).toHaveURL(ADMIN_PAGE)
-    await expect(page.getByRole('heading', {level: 1, name: 'Shop addresses'})).toBeVisible()
+    await expect(page.getByRole('heading', {level: 1, name: 'Store review'})).toBeVisible()
   })
   }
 
-  test('the Admin hub has no Shop addresses card for a plain member', async ({page}) => {
+  test('the Admin hub has no Store review card for a plain member', async ({page}) => {
     await seedShops(page, queue())
     await signInAsPersona(page, 'user')
     await gotoInApp(page, '/admin')
 
     await expect(page).toHaveURL('/403')
-    await expect(page.getByRole('link', {name: /Shop addresses/})).toHaveCount(0)
+    await expect(page.getByRole('link', {name: /Store review/})).toHaveCount(0)
   })
 
   test('rejecting can be cancelled and then nothing changes', async ({page}) => {
     await seedShops(page, queue())
     await signInAsPersona(page, 'admin')
     await gotoInApp(page, ADMIN_PAGE)
-    const suggestions = page.getByRole('region', {name: 'Suggested shops'})
+    const suggestions = queueRows(page, 'Suggested shop')
 
     await suggestions.getByRole('button', {name: 'Reject'}).click()
     await suggestions.getByRole('button', {name: 'Cancel'}).click()
@@ -489,7 +491,7 @@ test.describe('the shop addresses page', () => {
   // Moderators hold no `admin` action on Store in this app (src/modules/stores/index.ts), so for now the page is
   // for admins only. Pending policy decision: if moderators should review shops, this test flips.
 
-  test('a moderator still has no Stores admin area: /admin/stores stays closed while shop addresses is open', async ({page}) => {
+  test('a moderator still has no Stores admin area: /admin/stores stays closed while the store review page is open', async ({page}) => {
     await seedShops(page)
     await signInAsPersona(page, 'moderator')
     await page.goto('/admin/stores')

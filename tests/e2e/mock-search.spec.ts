@@ -546,7 +546,8 @@ test.describe('site search: entry points', () => {
     for (const width of widths) {
       test(`${width}px: no search field or link in the bar, on any page`, async ({page}) => {
         await page.setViewportSize({width, height: 900})
-        await openSearch(page, 'user', '/')
+        await signInAsPersona(page, 'user')
+        await page.goto('/')
 
         await expect(page.getByRole('banner').getByRole('searchbox')).toHaveCount(0)
         await expect(page.getByRole('banner').getByRole('link', {name: 'Search', exact: true})).toHaveCount(0)

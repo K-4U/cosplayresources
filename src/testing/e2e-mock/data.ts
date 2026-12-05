@@ -5,6 +5,7 @@ import {addressRecord, geocodeMock, normalisePostcode} from './locations'
 import {featuredRequests, milestoneRequest} from '../../modules/notifications/engagement'
 import {COMMENT_PARENTS, commentNotificationRequests, type CommentParentField} from '../../modules/comments/notificationRequests'
 import {mockMarkHandled, mockNotify, type MockNotifier} from './notifications'
+import {createMockStoreFeedback, MockRefusal} from './storeFeedback'
 
 type GraphQLError = {message: string}
 
@@ -34,6 +35,20 @@ const getIdentifierFields = (modelName: string): readonly string[] => {
 const matchesIdentifier = (record: RecordValue, identifier: RecordValue | undefined, fields: readonly string[]) =>
   fields.every((field) => record[field] === identifier?.[field])
 
+/**
+ * Models the `store-reports` Lambda writes: raw create / update / delete are disabled, and a row is readable by its author
+ * and by staff only (the schema's auth rules). Everything else here goes through the mutation mocks.
+ */
+const FEEDBACK_MODELS = ['StoreReport', 'StoreSuggestion']
+const readableRecords = (modelName: string, records: RecordValue[]): RecordValue[] => {
+  if (!FEEDBACK_MODELS.includes(modelName)) return records
+  const user = requireCurrentUser()
+  if (!user) return []
+  if (user.groups.some((group) => group === 'Admin' || group === 'Moderator')) return records
+  return records.filter((record) => record.owner === user.userId)
+}
+const refusedWrite = (modelName: string): GraphQLResult<null> | null =>
+  FEEDBACK_MODELS.includes(modelName) ? {data: null, errors: [{message: `Unauthorized: ${modelName} can only be written by its mutations`}]} : null
 const getModelRecords = (modelName: string): RecordValue[] => {
   const state = getMockState()
   if (!state.data.recordsByModel[modelName]) {
@@ -107,7 +122,7 @@ const notifyModelObservers = (modelName: string) => {
   const observers = observersByModel.get(modelName)
   if (!observers) return
 
-  const source = getModelRecords(modelName)
+  const source = readableRecords(modelName, getModelRecords(modelName))
   for (const observer of observers) {
     observer.callback({
       items: clone(source.filter((record) => applyFilter(record, observer.filter))),
@@ -154,7 +169,7 @@ const createModelApi = (modelName: string) => {
       if (modelName === 'AuditLog' && getMockState().flags.forceAuditLogLoadFailure) {
         return {data: [], nextToken: null, errors: [{message: 'Mock: forced AuditLog load failure'}]}
       }
-      const source = getModelRecords(modelName)
+      const source = readableRecords(modelName, getModelRecords(modelName))
       const filtered = source.filter((record) => applyFilter(record, options.filter))
       const sorted = sortRecords(filtered, options.sortDirection)
       const paged = paginate(sorted, options.limit, options.nextToken ?? null)
@@ -167,11 +182,13 @@ const createModelApi = (modelName: string) => {
       if (modelName === 'FeaturedCosplay' && getMockState().flags.forceFeaturedLoadFailure) {
         return {data: null, errors: [{message: 'Mock: forced FeaturedCosplay load failure'}]}
       }
-      const source = getModelRecords(modelName)
+      const source = readableRecords(modelName, getModelRecords(modelName))
       const found = source.find((record) => matchesIdentifier(record, identifier, identifierFields)) ?? null
       return {data: clone(found)}
     },
     async create(input: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
+      const refused = refusedWrite(modelName)
+      if (refused) return refused
       const source = getModelRecords(modelName)
       const now = new Date().toISOString()
       const record = clone(input ?? {})
@@ -196,6 +213,8 @@ const createModelApi = (modelName: string) => {
       return {data: clone(record)}
     },
     async update(input: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
+      const refused = refusedWrite(modelName)
+      if (refused) return refused
       const source = getModelRecords(modelName)
       const idx = source.findIndex((record) => matchesIdentifier(record, input, identifierFields))
       if (idx === -1) {
@@ -223,6 +242,8 @@ const createModelApi = (modelName: string) => {
       return subscribeToRecords(modelName, 'delete', options)
     },
     async delete(identifier: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
+      const refused = refusedWrite(modelName)
+      if (refused) return refused
       const source = getModelRecords(modelName)
       const idx = source.findIndex((record) => matchesIdentifier(record, identifier, identifierFields))
       if (idx === -1) {
@@ -254,7 +275,7 @@ const createModelApi = (modelName: string) => {
           observersByModel.get(modelName)!.add(entry)
 
           callback({
-            items: clone(getModelRecords(modelName).filter((record) => applyFilter(record, options.filter))),
+            items: clone(readableRecords(modelName, getModelRecords(modelName)).filter((record) => applyFilter(record, options.filter))),
             isSynced: true,
           })
 
@@ -425,7 +446,44 @@ function notifyEngagement(model: string, record: RecordValue, before: RecordValu
 const handledBy = (module: string, target: {kind: string; id: string}, user: {userId: string; username: string}) =>
   mockMarkHandled(notifier, {module, target, by: {name: user.username}})
 
+// --- store reports and suggested edits (the `store-reports` Lambda) ---------------------------------------------------------
+// `createMockStoreFeedback` (storeFeedback.ts) is the mirror of the Lambda's pure core; this is the wiring to the mock.
+const storeFeedback = createMockStoreFeedback({
+  caller: () => {
+    const user = requireCurrentUser()
+    return user ? {userId: user.userId, username: user.username, groups: user.groups} : null
+  },
+  records: getModelRecords,
+  changed(model, event, record) {
+    notifyModelObservers(model)
+    notifyRecordObservers(model, event, record)
+  },
+  notify: notifyStore,
+  markHandled: (target, by) => handledBy('Store', target, by),
+  newId: nextMockId,
+  now: () => new Date(),
+  get sends() {
+    return getMockState().storeFeedbackSends
+  },
+  forceRateLimit: () => getMockState().flags.forceStoreFeedbackRateLimit,
+})
+/** A refused caller (the Lambda's `ForbiddenError`, a bad id) is a GraphQL error; everything else answers in `data`. */
+function answerFeedback<T>(run: () => T): GraphQLResult<T | null> {
+  try {
+    return {data: run()}
+  } catch (error) {
+    if (error instanceof MockRefusal) return {data: null, errors: [{message: error.message}]}
+    throw error
+  }
+}
+
 const defaultQueries = {
+  async storeFeedback(input: {storeId: string}): Promise<GraphQLResult<RecordValue[] | null>> {
+    return answerFeedback(() => clone(storeFeedback.storeFeedback(input)) as RecordValue[])
+  },
+  async reviewQueue(): Promise<GraphQLResult<RecordValue[] | null>> {
+    return answerFeedback(() => clone(storeFeedback.reviewQueue()) as RecordValue[])
+  },
   // The address behind a postcode + house number: the preview in the shop form (the Lambda reads PDOK, writes nothing).
   async lookupAddress(input: {postcode: string; houseNumber: number; addition?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
     if (!requireCurrentUser()) return {data: null, errors: [{message: 'Unauthorized'}]}
@@ -454,7 +512,7 @@ const defaultQueries = {
     const members = Object.values(getMockState().auth.usersById).filter((user) => user.groups.includes(input.groupName))
     return {data: members.map((user) => user.userId)}
   },
-  async search(input: {query: string}): Promise<GraphQLResult<RecordValue | null>> {
+  async search(input: {query: string; includeClosed?: boolean | null}): Promise<GraphQLResult<RecordValue | null>> {
     const flags = getMockState().flags
     if (flags.forceSearchFailure) return {data: null, errors: [{message: 'Mock: forced search failure'}]}
     const current = requireCurrentUser()
@@ -464,6 +522,7 @@ const defaultQueries = {
         caller: current ? {groups: current.groups} : null,
         records: getModelRecords,
         forceRateLimit: flags.forceSearchRateLimit,
+        includeClosed: input.includeClosed === true,
       }) as unknown as RecordValue,
     }
   },
@@ -747,6 +806,29 @@ const defaultMutations = {
     if (!isStaff(current) && !ownsStore(input.storeId, current.userId)) return {data: false, errors: [{message: 'Unauthorized'}]}
     for (const model of ['Location', 'LocationSuggestion', 'LocationFlag']) removeRecords(model, (record) => record.storeId === input.storeId)
     return {data: true}
+  },
+  // Reports and suggested edits: see storeFeedback.ts (same arguments, results, errors and effects as the Lambda).
+  // `proposedValue` arrives as a JSON string (AWSJSON) and rows / items hand it back as one.
+  async reportStore(input: {storeId: string; reason: string; duplicateOfStoreId?: string | null; note?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
+    return answerFeedback(() => ({...storeFeedback.reportStore(input)}))
+  },
+  async suggestStoreEdit(input: {storeId: string; field: string; proposedValue: unknown; note?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
+    return answerFeedback(() => ({...storeFeedback.suggestStoreEdit(input)}))
+  },
+  async decideReport(input: {id: string; decision: string; note?: string | null; unpublishReason?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
+    return answerFeedback(() => ({...storeFeedback.decideReport(input)}))
+  },
+  async decideSuggestion(input: {id: string; decision: string; declineReason?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
+    return answerFeedback(() => ({...storeFeedback.decideSuggestion(input)}))
+  },
+  async reopenStore(input: {storeId: string}): Promise<GraphQLResult<RecordValue | null>> {
+    return answerFeedback(() => ({...storeFeedback.reopenStore(input)}))
+  },
+  async unpublishStore(input: {storeId: string; reason?: string | null; note?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
+    return answerFeedback(() => ({...storeFeedback.unpublishStore(input)}))
+  },
+  async dismissFeedback(input: {id: string; kind: string}): Promise<GraphQLResult<boolean | null>> {
+    return answerFeedback(() => storeFeedback.dismissFeedback(input))
   },
   // Stands in for the cleanup Lambda: removes the row (the real one also deletes S3 objects and CDN copies).
   async removeFeaturedCosplay(input: {id: string}): Promise<GraphQLResult<boolean>> {
