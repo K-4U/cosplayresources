@@ -23,7 +23,7 @@ export const PAGE_TITLE_KEYS: Record<keyof RouteNamedMap, string | null> = {
   '/admin/news/[id]': 'pageTitles.adminNewsEdit',
   '/admin/news/add': 'pageTitles.adminNewsAdd',
   '/admin/stores/': 'admin.allStores.title',
-  '/admin/stores/locations': 'pageTitles.adminStoreLocations',
+  '/admin/stores/review': 'pageTitles.adminStoreReview',
   '/admin/stores/tags': 'admin.storeTags.title',
   '/admin/tips/': 'admin.allTips.title',
   '/admin/tips/materials': 'pageTitles.adminMaterials',

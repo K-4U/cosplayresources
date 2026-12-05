@@ -282,8 +282,8 @@ A store has a name, an optional website and 0..n shops (`Location` rows). It nee
 to be published (`StoreDraft.publishSchema`, fed by `StoreDraft.approvedLocationCount`). Spec: `brainstorms/2026-12-04-store-locations-spec.md`.
 
 - **Writes** only through the `store-locations` Lambda mutations (`useStoreLocations`: `add`, `remove`, `flag`, `dismissSuggestion`;
-  moderation in `useLocationModeration`). Owner/moderator/admin adds are approved at once; other signed-in users create a
-  `LocationSuggestion` that a moderator approves or rejects with a reason (`/admin/stores/locations`, pending count on the admin card). Shops are part of the Stores module (no module or CASL subject of their own): the review page gates on the `review` action on `Store` (`Moderator: [..., 'review']` in `StoreModule.groupActions`), so Moderators review without getting the `admin` pages (All Stores, Tags). Admin hub cards filter on each route's own `action` (default `admin`).
+  moderation in `useReviewQueue`). Owner/moderator/admin adds are approved at once; other signed-in users create a
+  `LocationSuggestion` that a moderator approves or rejects with a reason (`/admin/stores/review`, ONE pending count on the admin card). Shops are part of the Stores module (no module or CASL subject of their own): the review page gates on the `review` action on `Store` (`Moderator: [..., 'review']` in `StoreModule.groupActions`), so Moderators review without getting the `admin` pages (All Stores, Tags). Admin hub cards filter on each route's own `action` (default `admin`).
 - **A shop of a never-published store** is written at once against the draft's id (the first shop saves the draft). `DraftEntity.onNeverPublishedGone`
   / `onRemoved` call `removeStoreLocations`, so a discarded draft takes its shops with it.
 - **No website** hides shipping time and ships-from (editor, overview, saved values) and shows a store-icon tile on cards. A store with a
@@ -292,6 +292,24 @@ to be published (`StoreDraft.publishSchema`, fed by `StoreDraft.approvedLocation
   telemetry or send it anywhere. A typed postcode becomes a position through the bundled table `data/pc4Centroids.generated.ts`
   (`npm run generate:pc4`, PDOK CBS postcode4, CC BY 4.0), and distances are computed in the browser (`utils/geo.ts`).
 - **No third parties from the browser**: address lookup (PDOK) happens in the Lambda; Google is only an outbound "Open in Google Maps" link.
+
+## Store reports and suggested edits
+
+Signed-in people report a store (closed, duplicate, scam, website down, other) or suggest ONE field change; the store's owner
+or a Moderator/Admin decides. Spec: `brainstorms/2026-12-04-store-reports-and-suggestions-spec.md`; backend rules in the backend instructions.
+
+- **Data**: only `useStoreFeedback(storeId, {canDecide, onChanged})` and `useReviewQueue()` (`src/modules/stores/composables/`); the pure
+  reasons/fields/limits come from `src/modules/stores/storeFeedback.ts`. Refusals come back as outcomes (`useFeedbackErrorText`).
+- **Components** (`src/modules/stores/components/`): `StoreReportDialog`, `StoreSuggestEditDialog`, `StoreSuggestionDiff` (description uses
+  `diff` `diffWords`; marks are underline/strikethrough plus hidden text, never colour alone), `StoreFeedbackCard` (owner/staff "N waiting"),
+  `StoreMyFeedbackCard` (own submissions + status), `StoreFeedbackDecision` (shared accept/decline/confirm/dismiss buttons), `StoreStatusBanner`
+  (closed / website may be down / unpublished with reason). The review page `admin/review.vue` (`action: 'review'`, subject `Store`) is ONE mixed
+  queue with a `ReviewRow` shell and one body component per kind (shop suggestion, shop flag, store report, store suggestion).
+- **Closed stores** (`closedAt`): hidden from the list and site search unless "show closed" (`?closed=1`) is on; always shown in My stores,
+  own favourites and by direct link; voting is disabled with a reason; Near me and shop pills ignore them; `StoreClosedPill` marks them.
+- **Unpublish with a reason**: `DraftEntity.unpublish(options?)` has an overridable hook; `StoreDraft` calls `unpublishStoreWithReason`.
+  A moderator who is not the owner picks a reason (`DraftPublicationPanel` `unpublishReasons` prop); the owner gives none.
+- **Mock**: `src/testing/e2e-mock/storeFeedback.ts` mirrors the Lambda; demo seeds in `storeFeedbackDemo.ts`; flag `forceStoreFeedbackRateLimit`.
 
 ## Module settings (per-user preferences)
 

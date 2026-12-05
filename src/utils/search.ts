@@ -41,6 +41,21 @@ export function searchTypeFromQuery(value: unknown): SearchType | null {
   return isSearchType(first) ? first : null
 }
 
+/** `?closed=1` from the URL: closed stores are part of the results. Anything else (or nothing) leaves them out. */
+export function searchClosedFromQuery(value: unknown): boolean {
+  const first = Array.isArray(value) ? value[0] : value
+  return first === '1'
+}
+
+/** The query string of the search page for these parts: empty text, no type and no closed switch leave their key out. */
+export function searchQueryOf(parts: {q: string; type?: SearchType | null; closed?: boolean}): Record<string, string> {
+  const query: Record<string, string> = {}
+  if (parts.q) query.q = parts.q
+  if (parts.type) query.type = parts.type
+  if (parts.closed) query.closed = '1'
+  return query
+}
+
 /** `?q=` from the URL, trimmed. */
 export function searchTextFromQuery(value: unknown): string {
   const first = Array.isArray(value) ? value[0] : value

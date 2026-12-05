@@ -8,6 +8,13 @@ import {storeDomain} from '@/modules/stores/utils/storeDomain'
 
 const props = defineProps<{
   store: Schema['Store']['type']
+  /** Offer "Report" and "Suggest a change" (a store that is not published has nobody to tell). */
+  feedbackActions?: boolean
+}>()
+
+const emit = defineEmits<{
+  report: []
+  suggest: []
 }>()
 
 const {t} = useI18n()
@@ -93,6 +100,12 @@ const facts = computed(() => {
       >
         {{ t('stores.visitDomain', {domain}) }}
       </v-btn>
+
+      <!-- Quiet on purpose: Visit is the one main action of this card. `data-feedback-actions` is where a closed dialog returns the focus. -->
+      <div v-if="feedbackActions" class="mt-4 flex flex-wrap justify-center gap-x-2 border-t border-line pt-3" data-feedback-actions>
+        <v-btn prepend-icon="mdi:flag-outline" size="small" variant="text" @click="emit('report')">{{ t('stores.feedback.actions.report') }}</v-btn>
+        <v-btn prepend-icon="mdi:pencil-outline" size="small" variant="text" @click="emit('suggest')">{{ t('stores.feedback.actions.suggest') }}</v-btn>
+      </div>
     </v-card>
   </div>
 </template>

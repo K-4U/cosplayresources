@@ -14,11 +14,17 @@ import {useI18n} from 'vue-i18n'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {storeDomain} from '@/modules/stores/utils/storeDomain'
 import StoreAlternativesCard from '@/modules/stores/components/StoreAlternativesCard.vue'
+import StoreFeedbackCard from '@/modules/stores/components/StoreFeedbackCard.vue'
 import StoreLocationsCard from '@/modules/stores/components/StoreLocationsCard.vue'
 import StoreMaterialChips from '@/modules/stores/components/StoreMaterialChips.vue'
+import StoreMyFeedbackCard from '@/modules/stores/components/StoreMyFeedbackCard.vue'
 import StorePassportCard from '@/modules/stores/components/StorePassportCard.vue'
 import StoreRecommendButtons from '@/modules/stores/components/StoreRecommendButtons.vue'
 import StoreRelatedTipsCard from '@/modules/stores/components/StoreRelatedTipsCard.vue'
+import StoreReportDialog from '@/modules/stores/components/StoreReportDialog.vue'
+import StoreSignInDialog from '@/modules/stores/components/StoreSignInDialog.vue'
+import StoreStatusBanner from '@/modules/stores/components/StoreStatusBanner.vue'
+import StoreSuggestEditDialog from '@/modules/stores/components/StoreSuggestEditDialog.vue'
 import StoreWebsitePreview from '@/modules/stores/components/StoreWebsitePreview.vue'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
@@ -39,6 +45,10 @@ import {formatDate} from '@/utils/dateFormat'
 import {applyDraftPreview, DRAFT_PREVIEW_QUERY, loadDraftPreview} from '@/drafts/loadDraftPreview'
 import {STORE_DRAFT_TYPE} from '@/modules/stores/drafts/storeDraftType'
 import {isPublished} from '@/drafts/published'
+import {useFeedbackSubmit} from '@/modules/stores/composables/useFeedbackSubmit'
+import {useStoreFeedback} from '@/modules/stores/composables/useStoreFeedback'
+import type {SuggestibleField} from '@/modules/stores/storeFeedback'
+import {isClosedStore} from '@/modules/stores/utils/storeClosed'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
@@ -56,6 +66,8 @@ usePageTitle(() => store.value?.name)
 const storeOwnerId = computed(() => store.value?.owner ?? null)
 const {profile: storeOwnerProfile} = useProfileCache(storeOwnerId)
 const storeTags = ref<Schema['StoreTag']['type'][]>([])
+/** Every store tag: a suggested tag change picks from them and a diff names them. */
+const allTags = ref<Schema['StoreTag']['type'][]>([])
 const votes = ref<Schema['Vote']['type'][]>([])
 const myVote = ref<Schema['Vote']['type'] | null>(null)
 const loading = ref(true)
@@ -70,8 +82,9 @@ const storeSubject = (value: NonNullable<typeof store.value>) => subject('Store'
 const domain = computed(() => storeDomain(store.value?.url))
 
 
-async function fetchData() {
-  loading.value = true
+/** `afterChange`: a decision or a reopen changed the store; read it again without the spinner (the cards and dialogs stay put). */
+async function fetchData({afterChange = false}: { afterChange?: boolean } = {}) {
+  if (!afterChange) loading.value = true
   try {
     // Permissions must be known before anything below asks "may this person edit?" (the draft banner and preview do).
     await checkStatus({background: true})
@@ -96,10 +109,11 @@ async function fetchData() {
     if (store.value?.name) breadcrumbs.value[2].title = store.value.name
 
     // Fetch the materials (tags) this store sells
-    if (store.value?.tagIds?.length) {
-      const {data: allTags} = await client.models.StoreTag.list()
-      storeTags.value = allTags.filter((t: Schema['StoreTag']['type']) => store.value!.tagIds!.includes(t.id))
+    if (!afterChange) {
+      const {data: tags} = await client.models.StoreTag.list()
+      allTags.value = tags
     }
+    storeTags.value = allTags.value.filter((tag: Schema['StoreTag']['type']) => store.value?.tagIds?.includes(tag.id))
 
     const {data: vts} = await client.models.Vote.list({filter: {storeId: {eq: storeId}}})
     votes.value = vts
@@ -118,6 +132,8 @@ async function fetchData() {
   } finally {
     loading.value = false
   }
+  // The reports and suggestions of this store (the person's own, and what waits for the owner or a moderator).
+  if (!afterChange && store.value) await feedback.load()
 }
 
 async function deleteStore() {
@@ -136,6 +152,42 @@ async function deleteStore() {
 
 const canEdit = computed(() => !!store.value && can('update', storeSubject(store.value)))
 const canDelete = computed(() => !!store.value && can('delete', storeSubject(store.value)))
+const isOwner = computed(() => !!user.value && !!store.value && store.value.owner === user.value.userId)
+const isStaff = computed(() => can('review', 'Store'))
+/** The owner and the moderators decide the reports and suggestions of a store, and reopen it. */
+const canDecide = computed(() => isOwner.value || isStaff.value)
+const isClosed = computed(() => !!store.value && isClosedStore(store.value))
+const isLive = computed(() => !!store.value && isPublished(store.value))
+
+const feedback = useStoreFeedback(storeId, {canDecide: () => canDecide.value, onChanged: () => fetchData({afterChange: true})})
+
+const reportOpen = ref(false)
+const suggestOpen = ref(false)
+const signInOpen = ref(false)
+/** The field the suggest dialog opens on (the banner asks for a new address); none: the person picks one. */
+const suggestField = ref<SuggestibleField | null>(null)
+
+/** Guests are asked to sign in first: only people with an account can report or suggest. */
+function openReport() {
+  if (user.value) reportOpen.value = true
+  else signInOpen.value = true
+}
+
+function openSuggest(field: SuggestibleField | null = null) {
+  if (!user.value) {
+    signInOpen.value = true
+    return
+  }
+  suggestField.value = field
+  suggestOpen.value = true
+}
+
+const reopenRequest = useFeedbackSubmit()
+
+async function reopen() {
+  if (!(await reopenRequest.run(() => feedback.reopen(), t('stores.feedback.banner.reopened')))) toast.error(reopenRequest.error.value)
+}
+
 const canRetakeScreenshot = computed(() =>
     !!store.value && can('update', subject('Store', {owner: 'someone-else'}) as any)
 )
@@ -168,6 +220,7 @@ function retakeScreenshot() {
 
 async function vote(value: number) {
   if (!user.value) { toast.error(t('auth.loginRequired')); return }
+  if (isClosed.value) return
   try {
     const {data: myVotes} = await client.models.Vote.list({
       filter: {storeId: {eq: storeId}},
@@ -214,6 +267,27 @@ usePageActions(() => [
     run: () => favouriteButton.value?.toggle(),
   },
   {
+    id: 'item.suggest',
+    labelKey: 'stores.feedback.actions.suggest',
+    icon: 'mdi:pencil-outline',
+    permitted: () => isLive.value,
+    run: () => openSuggest(),
+  },
+  {
+    id: 'item.report',
+    labelKey: 'stores.feedback.actions.report',
+    icon: 'mdi:flag-outline',
+    permitted: () => isLive.value,
+    run: openReport,
+  },
+  {
+    id: 'item.reopen',
+    labelKey: 'stores.feedback.banner.reopen',
+    icon: 'mdi:lock-open-outline',
+    permitted: () => canDecide.value && isClosed.value,
+    run: reopen,
+  },
+  {
     id: 'item.delete',
     labelKey: 'common.delete',
     icon: 'mdi:delete',
@@ -230,8 +304,8 @@ usePageActions(() => [
   {id: 'item.back', labelKey: backLabelKey, icon: 'mdi:arrow-left', run: goBack},
 ])
 
-onMounted(fetchData)
-watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
+onMounted(() => fetchData())
+watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
 </script>
 
 <template>
@@ -246,6 +320,16 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
 
     <!-- Editors only: this page shows the published version while a newer draft exists. -->
     <DraftBanner v-if="store && !loading" :entity-id="store.id" :owner="store.owner" :published="isPublished(store)" :type="STORE_DRAFT_TYPE"/>
+
+    <!-- Closed, website may be down, or (owner and moderators) taken offline and why. -->
+    <StoreStatusBanner
+        v-if="store && !loading"
+        :busy="reopenRequest.busy.value"
+        :can-manage="canDecide"
+        :store="store"
+        @reopen="reopen"
+        @suggest-url="openSuggest('url')"
+    />
 
     <div v-if="loading" class="flex min-h-60 items-center justify-center">
       <v-progress-circular :size="64" color="primary" indeterminate/>
@@ -269,7 +353,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
 
               <div class="flex shrink-0 items-center gap-1">
                 <StoreFavouriteButton v-if="user" ref="favouriteButton" :store-id="storeId" compact/>
-                <BottomSheetMenu v-if="canEdit || canDelete || canRetakeScreenshot" :title="t('common.moreOptions')" location="bottom end">
+                <BottomSheetMenu v-if="canEdit || canDelete || canRetakeScreenshot || isLive" :title="t('common.moreOptions')" location="bottom end">
                   <template #activator="{props: menuProps}">
                     <v-btn :aria-label="t('common.moreOptions')" variant="text" icon="mdi:dots-vertical" size="small" v-bind="menuProps"/>
                   </template>
@@ -282,6 +366,8 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
                         prepend-icon="mdi:camera-retake"
                         @click="retakeScreenshot"
                     />
+                    <v-list-item v-if="isLive" :title="t('stores.feedback.actions.suggest')" prepend-icon="mdi:pencil-outline" @click="openSuggest()"/>
+                    <v-list-item v-if="isLive" :title="t('stores.feedback.actions.report')" prepend-icon="mdi:flag-outline" @click="openReport"/>
                     <ConfirmDialog v-if="canDelete" :message="t('stores.deleteConfirm')" @confirm="deleteStore">
                       <template #activator="{props: dp}">
                         <v-list-item :title="t('common.delete')" base-color="error" prepend-icon="mdi:delete"
@@ -331,7 +417,13 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
             <StoreWebsitePreview v-if="store.screenshotKey" :store="store" class="mt-8"/>
 
             <div class="mt-8 border-t border-line pt-6">
-              <StoreRecommendButtons :my-vote="myVote" :votes="votes" @vote="vote"/>
+              <StoreRecommendButtons
+                  :disabled="isClosed"
+                  :disabled-reason="t('stores.feedback.closedVoting')"
+                  :my-vote="myVote"
+                  :votes="votes"
+                  @vote="vote"
+              />
             </div>
           </v-card>
         </div>
@@ -347,8 +439,10 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
 
       <!-- Sidebar -->
       <aside class="wired-stack flex flex-col gap-6 [--wire-gap:1.5rem] md:col-span-4">
-        <StorePassportCard :store="store"/>
+        <StoreFeedbackCard v-if="canDecide && feedback.waitingCount.value > 0" :feedback="feedback" :staff="isStaff && !isOwner" :store="store" :tags="allTags"/>
+        <StorePassportCard :feedback-actions="isLive" :store="store" @report="openReport" @suggest="openSuggest()"/>
         <StoreLocationsCard :can-manage="canEdit" :store="store"/>
+        <StoreMyFeedbackCard v-if="user" :feedback="feedback" :store="store" :tags="allTags"/>
 
         <ContributorCard v-if="storeOwnerProfile" :profile="storeOwnerProfile"/>
         <v-card v-else-if="store.owner">
@@ -365,5 +459,11 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
     </div>
 
     <NotFoundPage v-else/>
+
+    <template v-if="store">
+      <StoreReportDialog v-model="reportOpen" :feedback="feedback" :store="store"/>
+      <StoreSuggestEditDialog v-model="suggestOpen" :feedback="feedback" :field="suggestField" :store="store" :tags="allTags"/>
+      <StoreSignInDialog v-model="signInOpen"/>
+    </template>
   </v-container>
 </template>

@@ -3,6 +3,7 @@ import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import SearchHitFacts from '@/components/search/SearchHitFacts.vue'
 import SearchMarked from '@/components/search/SearchMarked.vue'
+import StoreClosedPill from '@/modules/stores/components/StoreClosedPill.vue'
 import {getAssetUrl} from '@/utils/assetUrl'
 import {hitImageSrc, hitRoute, SEARCH_TYPE_ICONS, type SearchHit} from '@/utils/search'
 
@@ -55,6 +56,7 @@ const status = computed(() => (props.hit.status === 'unpublished' || props.hit.s
           <v-chip v-if="status" :color="status === 'deleted' ? 'error' : 'warning'" size="x-small" variant="tonal">
             {{ t(`search.status.${status}`) }}
           </v-chip>
+          <StoreClosedPill v-if="hit.closed"/>
         </div>
         <p v-if="byline" class="m-0 text-xs text-medium-emphasis">
           <template v-if="hit.author">{{ byline }}</template>

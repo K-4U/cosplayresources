@@ -1,8 +1,10 @@
 import {ref} from 'vue'
 import {z} from 'zod'
-import {DraftEntity} from '@/drafts/DraftEntity'
+import {DraftEntity, type UnpublishOptions} from '@/drafts/DraftEntity'
 import {captureHandledError} from '@/plugins/sentry'
 import type {DraftDeps, LiveRecord} from '@/drafts/types'
+import {unpublishStoreWithReason} from '../feedbackOutcome'
+import {isUnpublishReason} from '../storeFeedback'
 import {STORE_DRAFT_TYPE, type StorePayload} from './storeDraftType'
 
 export interface StoreLive extends LiveRecord {
@@ -16,6 +18,12 @@ export interface StoreLive extends LiveRecord {
     shipFrom?: (string | null)[] | null
     paymentMethods?: (string | null)[] | null
     customerServiceLanguages?: (string | null)[] | null
+    // Written by the `store-reports` Lambda only (the banners on the store page and in the editor).
+    closedAt?: string | null
+    websiteDownAt?: string | null
+    unpublishedReason?: string | null
+    unpublishedNote?: string | null
+    duplicateOfStoreId?: string | null
 }
 
 const strings = (list: (string | null)[] | null | undefined) => (list ?? []).filter((v): v is string => v != null)
@@ -99,6 +107,25 @@ export class StoreDraft extends DraftEntity<StorePayload, StoreLive> {
                 ctx.addIssue({code: z.ZodIssueCode.custom, path: ['url'], message: t('stores.validationUrlOrLocation')})
             }
         })
+    }
+
+    /**
+     * EVERY store unpublish goes through the `store-reports` Lambda, so the banner fields (why it went offline) can never be
+     * stale: a moderator gives a reason and a note, an owner none (and the Lambda clears an earlier banner). It also writes the
+     * audit row, so the base class does not. A refusal throws: the editor shows its "could not unpublish" toast.
+     */
+    protected override async takeOffline(options?: UnpublishOptions): Promise<StoreLive> {
+        const id = this.entityId.value
+        const reason = isUnpublishReason(options?.reason) ? options.reason : undefined
+        const outcome = await unpublishStoreWithReason(this.deps.client, id, reason, options?.note)
+        if (!outcome.ok) throw new Error(`Store.unpublish: ${outcome.error}`)
+        // The Lambda wrote the banner fields: read the row again so the page shows them.
+        const fresh = await this.model.get({id}, {authMode: 'userPool'})
+        return (fresh?.data as StoreLive | null) ?? {...this.live.value!, published: false}
+    }
+
+    protected override get auditsOwnUnpublish() {
+        return true
     }
 
     /** Takes every shop with it when the store goes: a store that was never published, or a published one deleted. */

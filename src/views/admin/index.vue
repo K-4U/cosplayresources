@@ -8,17 +8,17 @@ import type {Action, AppAbility, Subject} from '@/plugins/ability'
 import type {AppModule} from '@/modules'
 import {MODULES} from '@/modules'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
-import {useLocationModeration} from '@/modules/stores/composables/useLocationModeration'
+import {useReviewQueue} from '@/modules/stores/composables/useReviewQueue'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const router = useRouter()
 
-// Work waiting for a moderator, shown on the card that leads to it.
-const locationQueue = useLocationModeration()
-const badges = computed<Record<string, number>>(() => ({'/admin/stores/locations': locationQueue.pendingCount.value}))
+// Everything waiting for a moderator (shops, reports, suggested edits): one number, on the card that leads to the queue.
+const reviewQueue = useReviewQueue()
+const badges = computed<Record<string, number>>(() => ({'/admin/stores/review': reviewQueue.pendingCount.value}))
 onMounted(() => {
-  if (can('review', 'Store')) void locationQueue.load()
+  if (can('review', 'Store')) void reviewQueue.load()
 })
 
 const breadcrumbs = computed(() => [

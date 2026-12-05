@@ -13,6 +13,8 @@ import {
   groupsWithHits,
   limitsFor,
   SEARCH_TYPE_ICONS,
+  searchClosedFromQuery,
+  searchQueryOf,
   searchTextFromQuery,
   searchTypeFromQuery,
   type SearchRefusal as RefusalCode,
@@ -31,12 +33,16 @@ useSearchFieldAction(field, 'search.focusField')
 // The URL is the state: `?q=` is what is searched, `?type=` the picked type (a chip). Every search is a navigation.
 const query = computed(() => searchTextFromQuery(route.query.q))
 const activeType = computed(() => searchTypeFromQuery(route.query.type))
+// `?closed=1` adds closed stores to the results; changing it runs the current search again.
+const includeClosed = computed(() => searchClosedFromQuery(route.query.closed))
 const text = ref(query.value)
 const limits = computed(() => limitsFor(!!user.value))
 
 watch(query, (value) => {
   text.value = value
-  void search(value)
+})
+watch([query, includeClosed], ([value, closed]) => {
+  void search(value, closed)
 }, {immediate: true})
 
 const clientRefusal = computed<RefusalCode | null>(() => {
@@ -55,12 +61,16 @@ const noHitsAtAll = computed(() => !!result.value && !refusal.value && !loading.
 function submit() {
   const value = text.value.trim()
   if (!value) return
-  if (value === query.value) void search(value) // same words again: run it again (no route change)
-  else void router.push({path: '/search', query: {q: value}})
+  if (value === query.value) void search(value, includeClosed.value) // same words again: run it again (no route change)
+  else void router.push({path: '/search', query: searchQueryOf({q: value, closed: includeClosed.value})})
 }
 
 function pickType(type: SearchType | null) {
-  void router.push({path: '/search', query: type ? {q: query.value, type} : {q: query.value}})
+  void router.push({path: '/search', query: searchQueryOf({q: query.value, type, closed: includeClosed.value})})
+}
+
+function setIncludeClosed(closed: boolean) {
+  void router.push({path: '/search', query: searchQueryOf({q: query.value, type: activeType.value, closed})})
 }
 
 // What the page shows right now: all hits, or only the picked type's. The screen-reader status and the visible line say the same.
@@ -103,6 +113,15 @@ const BROWSE: {to: string; type: Exclude<SearchType, 'profile'>}[] = [
         <v-btn :loading="loading" class="h-auto!" color="primary" type="submit">{{ t('search.submit') }}</v-btn>
       </form>
       <p class="m-0 text-sm text-medium-emphasis">{{ t('search.hint', {count: limits.minChars}) }}</p>
+      <v-switch
+          :label="t('stores.closed.includeClosed')"
+          :model-value="includeClosed"
+          class="self-start"
+          color="primary"
+          density="compact"
+          hide-details
+          @update:model-value="setIncludeClosed($event === true)"
+      />
     </div>
 
     <!-- Read out once per search, not while typing (it follows the URL, not the field). -->

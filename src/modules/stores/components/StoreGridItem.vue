@@ -2,6 +2,7 @@
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import FactPills from '@/components/ui/FactPills.vue'
+import StoreClosedPill from '@/modules/stores/components/StoreClosedPill.vue'
 import StoreNearMeFact from '@/modules/stores/components/StoreNearMeFact.vue'
 import type {LocationRecord} from '@/modules/stores/composables/useStoreLocations'
 import WashiTape from '@/components/ui/WashiTape.vue'
@@ -9,6 +10,7 @@ import {getAssetUrl} from '@/utils/assetUrl'
 import StorePriceRangeFact from '@/modules/stores/components/StorePriceRangeFact.vue'
 import StoreShippingTimeFact from '@/modules/stores/components/StoreShippingTimeFact.vue'
 import StoreShipFromFact from '@/modules/stores/components/StoreShipFromFact.vue'
+import {isClosedStore} from '@/modules/stores/utils/storeClosed'
 
 export type StoreTagLookup = Map<string, {name: string; color?: string | null}>
 
@@ -82,6 +84,7 @@ function storeTagEntries() {
               @error="($event.target as HTMLImageElement).style.display = 'none'"
             />
             <h3 class="m-0 min-w-0 grow truncate text-base leading-tight font-heading font-bold">{{ store.name || t('drafts.untitled') }}</h3>
+            <StoreClosedPill v-if="isClosedStore(store)" class="shrink-0"/>
             <v-icon v-if="isFavourite" color="error" size="16">mdi:heart</v-icon>
           </div>
           <p v-if="store.url" class="mt-1 mb-0 truncate text-xs font-medium text-primary">{{ store.url }}</p>
@@ -91,7 +94,7 @@ function storeTagEntries() {
           <StorePriceRangeFact :store="store"/>
           <StoreShippingTimeFact :store="store"/>
           <StoreShipFromFact :store="store"/>
-          <StoreNearMeFact :locations="locations"/>
+          <StoreNearMeFact :locations="isClosedStore(store) ? undefined : locations"/>
         </FactPills>
 
         <p class="m-0 line-clamp-3 text-sm text-medium-emphasis">{{ store.description || t('common.noDescription') }}</p>

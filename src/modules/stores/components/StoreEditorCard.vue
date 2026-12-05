@@ -9,6 +9,7 @@ import {useTagUsage} from '@/composables/useTagUsage'
 import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 import DraftPublicationPanel from '@/drafts/components/DraftPublicationPanel.vue'
 import DraftStatusLine from '@/drafts/components/DraftStatusLine.vue'
+import type {UnpublishOptions} from '@/drafts/DraftEntity'
 import type {DraftSession} from '@/drafts/useDraftSession'
 import StoreLocationsSection from '@/modules/stores/components/StoreLocationsSection.vue'
 import StoreOverviewCard from '@/modules/stores/components/StoreOverviewCard.vue'
@@ -32,11 +33,13 @@ const props = defineProps<{
   errors: Partial<Record<keyof StoreFormValues, string | undefined>>
   /** True while saving: locks the description editor. */
   disabled?: boolean
+  /** Unpublishing asks WHY (a moderator taking somebody else's store offline): the reasons to pick from. The owner passes none. */
+  unpublishReasons?: readonly string[]
 }>()
 
 const emit = defineEmits<{
   submit: []
-  unpublish: []
+  unpublish: [options?: UnpublishOptions]
   discard: []
   addLocation: [location: NewLocation]
   removeLocation: [id: string]
@@ -50,6 +53,9 @@ const {
   paymentMethodOptions,
   customerServiceLanguageOptions,
 } = useStoreFieldOptions()
+
+/** The words for one unpublish reason (the moderator's pick, shown to the owner in a banner). */
+const unpublishReasonKey = (reason: string) => `stores.feedback.unpublishReasons.${reason}`
 
 const name = defineModel<string>('name', {required: true})
 const tags = defineModel<Schema['StoreTag']['type'][]>('tags', {required: true})
@@ -178,7 +184,14 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
           />
 
           <EditorSection :title="t('drafts.publication')" icon="mdi:publish">
-            <DraftPublicationPanel :session="session" allow-delete-draft @discard="emit('discard')" @unpublish="emit('unpublish')"/>
+            <DraftPublicationPanel
+                :session="session"
+                :unpublish-reason-key="unpublishReasonKey"
+                :unpublish-reasons="unpublishReasons"
+                allow-delete-draft
+                @discard="emit('discard')"
+                @unpublish="emit('unpublish', $event)"
+            />
 
             <div class="mt-4 flex flex-col gap-2 max-lg:hidden [&_.v-btn]:w-full" role="group" :aria-label="t('stores.editorSave')">
               <slot name="actions"/>

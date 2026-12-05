@@ -9,6 +9,8 @@ import {
   hitImageSrc,
   hitRoute,
   limitsFor,
+  searchClosedFromQuery,
+  searchQueryOf,
   searchTextFromQuery,
   searchTypeFromQuery,
   type SearchGroup,
@@ -70,6 +72,17 @@ describe('search helpers', () => {
     expect(searchTypeFromQuery(['tip'])).toBe('tip')
   })
 
+  it('reads ?closed=1 and builds the query string of the search page', () => {
+    expect(searchClosedFromQuery('1')).toBe(true)
+    expect(searchClosedFromQuery(['1'])).toBe(true)
+    expect(searchClosedFromQuery('true')).toBe(false)
+    expect(searchClosedFromQuery(undefined)).toBe(false)
+    expect(searchQueryOf({q: 'foam'})).toEqual({q: 'foam'})
+    expect(searchQueryOf({q: 'foam', type: 'store', closed: true})).toEqual({q: 'foam', type: 'store', closed: '1'})
+    expect(searchQueryOf({q: '', type: null, closed: false})).toEqual({})
+    expect(searchQueryOf({q: '', closed: true})).toEqual({closed: '1'})
+  })
+
   it('mirrors the Lambda limits per tier and builds the search location', () => {
     expect(limitsFor(false)).toEqual({minChars: 3, maxChars: 60})
     expect(limitsFor(true)).toEqual({minChars: 2, maxChars: 100})
@@ -95,12 +108,18 @@ describe('useSearch', () => {
     queries.search.mockResolvedValue({data: {query: 'foam', groups: [group('tip', 1)], error: null, retryAfter: null}})
     const guest = useSearch()
     await guest.search('  foam  ')
-    expect(queries.search).toHaveBeenLastCalledWith({query: 'foam'}, {authMode: 'apiKey'})
+    expect(queries.search).toHaveBeenLastCalledWith({query: 'foam', includeClosed: false}, {authMode: 'apiKey'})
     expect(guest.result.value?.groups[0]?.hits).toHaveLength(1)
 
     user.value = {userId: 'u1'}
     await useSearch().search('foam')
-    expect(queries.search).toHaveBeenLastCalledWith({query: 'foam'}, {authMode: 'userPool'})
+    expect(queries.search).toHaveBeenLastCalledWith({query: 'foam', includeClosed: false}, {authMode: 'userPool'})
+  })
+
+  it('asks for closed stores only when told to', async () => {
+    queries.search.mockResolvedValue({data: {query: 'foam', groups: [], error: null, retryAfter: null}})
+    await useSearch().search('foam', true)
+    expect(queries.search).toHaveBeenLastCalledWith({query: 'foam', includeClosed: true}, {authMode: 'apiKey'})
   })
 
   it('does not call the backend for a query below the tier minimum', async () => {

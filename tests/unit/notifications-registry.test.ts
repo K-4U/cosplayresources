@@ -1,5 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
+import en from '../../src/locales/en.json'
+import nl from '../../src/locales/nl.json'
 import {describe, expect, it} from 'vitest'
 // @ts-expect-error plain .mjs shared with scripts/generate-notifications.mjs, no type declarations
 import {GENERATED_FILE, modulesWithNotifications, renderGeneratedModule} from '../../scripts/notifications.mjs'
@@ -93,4 +95,20 @@ describe('cleanParams', () => {
     expect(cleanParams(declaration, {a: 'x', b: true, n: 'no'})).toBeNull()
     expect(cleanParams(declaration, null)).toBeNull()
   })
+})
+
+describe('notification texts', () => {
+  const texts = {en, nl} as unknown as Record<string, { notifications: { types: Record<string, Record<string, Record<string, string>>> } }>
+
+  for (const language of ['en', 'nl']) {
+    it(`${language}: every declared type has its sentence, and a switch label when it can be switched off`, () => {
+      const missing: string[] = []
+      for (const {module, type, declaration} of allDeclaredTypes()) {
+        const entry = texts[language].notifications.types[module]?.[type]
+        if (!entry?.text) missing.push(`notifications.types.${module}.${type}.text`)
+        if (declaration.mutable && !entry?.setting) missing.push(`notifications.types.${module}.${type}.setting`)
+      }
+      expect(missing, `add these to src/locales/${language}.json`).toEqual([])
+    })
+  }
 })

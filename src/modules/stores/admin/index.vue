@@ -25,12 +25,21 @@ import {isPublished} from '@/drafts/published'
 import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
 import {formatDate} from '@/utils/dateFormat'
+import {useAuth} from '@/modules/users/composables/useAuth'
+import DraftUnpublishDialog from '@/drafts/components/DraftUnpublishDialog.vue'
+import {UNPUBLISH_REASONS} from '@/modules/stores/storeFeedback'
+import type {UnpublishOptions} from '@/drafts/DraftEntity'
 
 const {t} = useI18n()
 const client = useData()
 const toast = useToastStore()
 const audit = useAuditLog()
 const draftDeps = useDraftDeps()
+const {user} = useAuth()
+
+/** Taking somebody else's store offline needs a reason (the owner sees it in a banner); your own store needs none. */
+const needsReason = (store: StoreRow) => isPublished(store) && store.owner !== user.value?.userId
+const unpublishReasonKey = (reason: string) => `stores.feedback.unpublishReasons.${reason}`
 
 /** `draftOnly`: never published, so it exists only as a private draft (edit it, there is nothing to unpublish or delete here). */
 type StoreRow = Schema['Store']['type'] & { draftOnly?: boolean }
@@ -92,13 +101,13 @@ async function loadData() {
 }
 
 /** Takes a store offline or puts it back, through the entity so it is audited like every other change. */
-async function togglePublished(store: StoreRow) {
+async function togglePublished(store: StoreRow, options?: UnpublishOptions) {
   const next = !isPublished(store)
   try {
     const entity = await STORE_DRAFT_TYPE.createEntity(draftDeps)
     if (await entity.load(store.id) !== 'ready') throw new Error('Store not found')
     if (next) await entity.republish()
-    else await entity.unpublish()
+    else await entity.unpublish(options)
     store.published = next
     toast.success(next ? t('admin.allStores.published') : t('admin.allStores.unpublished'))
   } catch (e: any) {
@@ -247,7 +256,23 @@ onMounted(loadData)
                 density="compact"
                 icon="mdi:pencil"
             />
-            <v-btn v-if="!item.draftOnly" variant="text"
+            <DraftUnpublishDialog
+                v-if="!item.draftOnly && needsReason(item)"
+                :item="t(STORE_DRAFT_TYPE.itemKey).toLowerCase()"
+                :reason-key="unpublishReasonKey"
+                :reasons="UNPUBLISH_REASONS"
+                @confirm="togglePublished(item, $event)"
+            >
+              <template #activator="{props: dp}">
+                <v-btn variant="text"
+                    :title="t('admin.allStores.unpublish')"
+                    density="compact"
+                    icon="mdi:eye-off-outline"
+                    v-bind="dp"
+                />
+              </template>
+            </DraftUnpublishDialog>
+            <v-btn v-else-if="!item.draftOnly" variant="text"
                 :icon="isPublished(item) ? 'mdi:eye-off-outline' : 'mdi:eye-outline'"
                 :title="isPublished(item) ? t('admin.allStores.unpublish') : t('admin.allStores.publish')"
                 density="compact"

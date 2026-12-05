@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed} from 'vue'
+import {computed, useId} from 'vue'
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 
@@ -10,6 +10,10 @@ const props = defineProps<{
   votes: Vote[]
   /** The signed-in user's own vote, if any. */
   myVote: Vote | null
+  /** Voting is closed (the store has closed): the buttons stay, greyed out, with `disabledReason` under them. */
+  disabled?: boolean
+  /** Why voting is closed, in words: shown while `disabled`. */
+  disabledReason?: string
 }>()
 
 defineEmits<{
@@ -18,6 +22,7 @@ defineEmits<{
 
 const {t} = useI18n()
 
+const reasonId = useId()
 const recommendedCount = computed(() => props.votes.filter(vote => vote.value === 1).length)
 const notRecommendedCount = computed(() => props.votes.filter(vote => vote.value === -1).length)
 </script>
@@ -25,7 +30,9 @@ const notRecommendedCount = computed(() => props.votes.filter(vote => vote.value
 <template>
   <div class="flex flex-wrap gap-3">
     <v-btn
+        :aria-describedby="disabled && disabledReason ? reasonId : undefined"
         :aria-pressed="myVote?.value === 1"
+        :disabled="disabled"
         :variant="myVote?.value === 1 ? 'flat' : 'tonal'"
         class="grow basis-48"
         color="success"
@@ -35,7 +42,9 @@ const notRecommendedCount = computed(() => props.votes.filter(vote => vote.value
       {{ t('stores.recommended') }} ({{ recommendedCount }})
     </v-btn>
     <v-btn
+        :aria-describedby="disabled && disabledReason ? reasonId : undefined"
         :aria-pressed="myVote?.value === -1"
+        :disabled="disabled"
         :variant="myVote?.value === -1 ? 'flat' : 'tonal'"
         class="grow basis-48"
         color="error"
@@ -44,5 +53,6 @@ const notRecommendedCount = computed(() => props.votes.filter(vote => vote.value
     >
       {{ t('stores.notRecommended') }} ({{ notRecommendedCount }})
     </v-btn>
+    <p v-if="disabled && disabledReason" :id="reasonId" class="m-0 basis-full text-sm text-medium-emphasis">{{ disabledReason }}</p>
   </div>
 </template>

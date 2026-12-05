@@ -19,6 +19,7 @@ import {
 import type {FilterUrlSyncField} from '@/composables/useFilterUrlSync'
 import {useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
 import type {StoreTagCategoryGroup} from '@/modules/stores/composables/useStoreTagCategories'
+import {closedStoresHidden, SHOW_CLOSED_VALUE} from '@/modules/stores/utils/storeClosed'
 
 export type StoreListFilterPayload = Record<string, any>
 
@@ -57,6 +58,8 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
     urlSyncFields: FilterUrlSyncField[]
     /** The "My Stores" quick filter is on. */
     isViewingMine: ComputedRef<boolean>
+    /** Closed stores are left out of the list: "Show closed stores" is off and no own-stores quick filter is on. */
+    closedHidden: ComputedRef<boolean>
     /** The quick filters (`favourites`, `mine`): the page's actions toggle them. */
     quickFilters: Pick<SetFacetEngine, 'selected' | 'toggle'>
 } {
@@ -84,6 +87,9 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
         },
     })
 
+    // `?closed=1`. Closed stores are hidden in the browser (see `closedStoresHidden`), so this adds nothing to the server filter.
+    const showClosedEngine = createSetFacetEngine({urlKey: 'closed', buildPayload: () => null})
+
     const searchEngine = createTextFacetEngine({urlKey: 'q'})
 
     const engines: FacetEngine[] = [
@@ -94,9 +100,14 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
         shipFromEngine,
         paymentMethodsEngine,
         quickFiltersEngine,
+        showClosedEngine,
     ]
 
     const isViewingMine = computed(() => quickFiltersEngine.selected.value.has('mine'))
+    const closedHidden = computed(() => closedStoresHidden({
+        showClosed: showClosedEngine.selected.value.has(SHOW_CLOSED_VALUE),
+        quick: quickFiltersEngine.selected.value,
+    }))
     const hasActiveFilters = computed(() => combineFacetActive(engines))
     const activeFilterCount = computed(() => sumFacetCounts(engines))
     const filterPayload = computed<StoreListFilterPayload>(() => combineFacetPayloads(engines))
@@ -194,6 +205,17 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                 selected: paymentMethodsEngine.selected,
                 onToggle: paymentMethodsEngine.toggle,
             },
+            {
+                id: 'showClosed',
+                type: 'checkbox-group',
+                domId: 'show-closed',
+                heading: t('stores.closed.heading'),
+                headingIcon: 'mdi:store-off',
+                presentation: 'list',
+                options: [{value: SHOW_CLOSED_VALUE, label: t('stores.closed.showClosed')}],
+                selected: showClosedEngine.selected,
+                onToggle: showClosedEngine.toggle,
+            },
         )
 
         return nextFacets
@@ -212,6 +234,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
         filterPayload,
         urlSyncFields,
         isViewingMine,
+        closedHidden,
         quickFilters: quickFiltersEngine,
     }
 }
