@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import type {RejectReason, StoreRecord} from '../../composables/useReviewQueue'
+import type {RejectReason, StoreRecord} from '../../composables/storeQueue'
 import type {LocationSuggestionRecord} from '../../composables/useStoreLocations'
 import {cityLine, locationTitle, mapsUrl, streetLine} from '../../utils/location'
 import ReviewRow from './ReviewRow.vue'
@@ -9,12 +9,15 @@ import ReviewRow from './ReviewRow.vue'
 /** A suggested shop address: approve it, or reject it with a reason and an optional note for the person. */
 defineProps<{
   item: LocationSuggestionRecord
-  stores: Map<string, StoreRecord>
+  /** The queue row contract (see `FeedbackQueueSource`): every store by id. */
+  entities: Map<string, StoreRecord>
+  context?: Record<string, unknown>
+  busy?: boolean
 }>()
 
 const emit = defineEmits<{
-  approve: []
-  reject: [reason: RejectReason, note: string]
+  (e: 'decide', action: 'approve'): void
+  (e: 'decide', action: 'reject', reason: RejectReason, note: string): void
 }>()
 
 const {t} = useI18n()
@@ -31,13 +34,13 @@ function startReject() {
 }
 
 function confirmReject() {
-  emit('reject', rejectReason.value, rejectNote.value)
+  emit('decide', 'reject', rejectReason.value, rejectNote.value)
   rejecting.value = false
 }
 </script>
 
 <template>
-  <ReviewRow :created-at="item.createdAt" :store-id="item.storeId" :stores="stores" kind="shopSuggestion">
+  <ReviewRow :created-at="item.createdAt" :store-id="item.storeId" :stores="entities" kind="shopSuggestion">
     <template v-if="item.label" #title-extra>
       <span class="font-normal text-medium-emphasis"> · {{ locationTitle(item) }}</span>
     </template>
@@ -49,8 +52,8 @@ function confirmReject() {
 
     <template v-if="!rejecting" #actions>
       <div class="flex gap-2">
-        <v-btn color="success" prepend-icon="mdi:check" size="small" @click="emit('approve')">{{ t('stores.admin.approve') }}</v-btn>
-        <v-btn color="error" prepend-icon="mdi:close" size="small" @click="startReject">{{ t('stores.admin.reject') }}</v-btn>
+        <v-btn :disabled="busy" color="success" prepend-icon="mdi:check" size="small" @click="emit('decide', 'approve')">{{ t('stores.admin.approve') }}</v-btn>
+        <v-btn :disabled="busy" color="error" prepend-icon="mdi:close" size="small" @click="startReject">{{ t('stores.admin.reject') }}</v-btn>
       </div>
     </template>
 

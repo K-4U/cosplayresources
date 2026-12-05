@@ -1,12 +1,13 @@
 import type {AppModule} from '../types'
 
 /**
- * The generic reports and suggested edits engine (`./registry.ts`, `./types.ts`, the dialogs and cards in `./components/`).
- * It has no pages and no list of its own: the module exists so that the engine has a CASL subject, a place in `MODULES` and one
- * folder. A module that takes reports and suggestions registers a `feedbackTarget` on its own `AppModule` (see `./types.ts`).
- * Anyone signed in may file (`create`, backed by the `reportTarget` and `suggestEdit` mutations); deciding is the target's
- * owner plus the staff of the target's own module, so it is not an action here.
- * The report buttons do not check `can('create', 'Feedback')` yet: a guest still gets the sign-in dialog, not a hidden button.
+ * The generic reports and suggested edits engine (`./registry.ts`, `./types.ts`, the dialogs and cards in `./components/`)
+ * and the moderators' queue (`./admin/`, `/admin/feedback`). A module that takes reports and suggestions registers a
+ * `feedbackTarget` on its own `AppModule` (see `./types.ts`) and grants its people `report` in its own `groupActions`.
+ *
+ * What this module grants is the REVIEW of what was filed: Moderators work the queue (`review`, Admin has everything).
+ * Deciding on one's own item is the item's owner, not a right on this module. The Lambda stays authoritative (the
+ * `reviewQueue` query is for the Admin and Moderator groups only); CASL only decides what the interface offers.
  */
 export const FeedbackModule = {
   key: 'Feedback',
@@ -14,7 +15,8 @@ export const FeedbackModule = {
   i18nKey: 'feedback.title',
   icon: 'mdi:message-alert',
   groupActions: {
-    User: ['create'],
+    Moderator: ['read', 'review'],
+    Admin: ['read', 'review'],
   },
   enabled: () => true,
 } satisfies AppModule

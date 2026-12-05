@@ -21,8 +21,8 @@ export const StoreModule = {
     ],
     groupActions: {
         Unauthenticated: ['read'],
-        User: ['create', 'update:own', 'delete:own'],
-        Moderator: ['create', 'update', 'delete', 'review'],
+        User: ['create', 'update:own', 'delete:own', 'report'],
+        Moderator: ['create', 'update', 'delete'],
     },
     enabled: () => true,
     frontPageComponent: StoresDashboardCard,

@@ -33,6 +33,51 @@ export interface FeedbackRelatedPickerProps {
     targetId: string
 }
 
+/** What a module loads once for its rows in the moderators' queue: its entities by id (names, live values) and its own extras. */
+export interface FeedbackQueueData {
+    /** The module's raw entities by id: a row names its entity with `labelOf` and compares a suggestion with the live value. */
+    entities: Map<string, any>
+    /** Whatever the module's own components need next to the entities (the stores: their tags). Opaque to the engine. */
+    context?: Record<string, unknown>
+}
+
+/** One thing waiting in a module's own source. */
+export interface FeedbackQueueEntry<TItem = any> {
+    id: string
+    /** When it was filed: the queue lists the oldest first. */
+    createdAt: string
+    item: TItem
+}
+
+/** What carrying out a decision from a source row came to: the words to show are i18n keys. */
+export type FeedbackQueueResult = {ok: true; successKey: string} | {ok: false; errorKey: string}
+
+/**
+ * Something else a module's moderators review in the shared queue, next to its reports and suggested edits (the stores:
+ * suggested shops and reports on shop addresses, which have their own backend). The page renders it without knowing it:
+ * a filter chip, the rows, the busy and toast handling. The row component gets `item`, `entities`, `context` and `busy`
+ * as props and emits `decide(action, ...args)`; `decide` here carries that out.
+ */
+export interface FeedbackQueueSource<TItem = any> {
+    /** Unique within the module; the filter chip and the row key. */
+    kind: string
+    /** i18n keys of the row label ("Suggested shop") and the filter chip ("Suggested shops"). */
+    labelKey: string
+    pluralKey: string
+    /** A full literal, so the icon generator finds it. */
+    icon: string
+    /** Reads everything of this kind that waits; `context` is merged over the module's own for these rows. */
+    load(shared: FeedbackQueueData): Promise<{entries: FeedbackQueueEntry<TItem>[]; context?: Record<string, unknown>}>
+    Row: Component
+    decide(id: string, action: string, args: unknown[]): Promise<FeedbackQueueResult>
+}
+
+/** How a module takes part in the moderators' queue (`/admin/feedback`), beyond the reports and suggestions every target has. */
+export interface FeedbackQueue {
+    load(): Promise<FeedbackQueueData>
+    sources?: readonly FeedbackQueueSource[]
+}
+
 /**
  * What one module declares to take reports and suggested edits on its items: registered through
  * `AppModule.feedbackTarget`, read by every component and composable of `src/modules/feedback/`. The Lambda has the matching
@@ -77,6 +122,8 @@ export interface FeedbackTarget<TEntity = any> {
     readonly prepareValue?: (field: string, value: SuggestionValue) => SuggestionValue
     /** A reason the typed value cannot be sent (an address that cannot be used); `null` when it is fine. */
     readonly valueProblem?: (field: string, value: SuggestionValue) => string | null
+    /** What its rows in the moderators' queue need, and what else its moderators review there. */
+    readonly queue: FeedbackQueue
     readonly components: {
         /** The input for the new value of ONE field. */
         readonly FieldInput: Component

@@ -25,7 +25,6 @@ const VIA_MUTATION: Record<string, string> = {
   'Featured/Moderator/delete': 'removeFeaturedCosplay', // raw delete is disabled on the model
   'Comment/User/delete': 'softDeleteComment', // raw delete is disabled on the model
   'Comment/Moderator/delete': 'softDeleteComment',
-  'Feedback/User/create': 'reportTarget', // the Report and Suggestion rows are written by the feedback Lambda only; `suggestEdit` has the same rule
 }
 /** KNOWN DEVIATIONS from the intended policy; `it.fails` turns red once fixed so the marker is removed. */
 const KNOWN_GAP: Record<string, string> = {}
@@ -36,9 +35,11 @@ describe('frontend groupActions are backed by backend authorization rules', () =
     for (const [group, actions] of Object.entries(mod.groupActions ?? {})) {
       for (const scoped of (actions ?? []) as ScopedAction[]) {
         const [action, scope] = scoped.split(':') as [string, string | undefined]
-        if (!['create', 'read', 'update', 'delete'].includes(action)) continue // 'admin' is UI-only (the /admin area)
+        if (!['create', 'read', 'update', 'delete', 'report'].includes(action)) continue // 'admin' and 'review' are UI-only (the /admin area; the Lambda checks the group itself)
 
         const id = `${mod.key}/${group}/${action}`
+        // `report` (and `suggestEdit`, same rule) is allowed through the feedback Lambda's mutation: the Report and Suggestion rows are written by it only
+        if (action === 'report') VIA_MUTATION[id] = 'reportTarget'
         if (NOT_A_DATA_WRITE[id]) continue
 
         const caller = CALLER_OF[group]

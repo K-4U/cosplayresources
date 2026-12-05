@@ -50,14 +50,14 @@ interface FeedbackTargetAdapter {
 Pure shared code (importable by Lambda, frontend and mock, no Vue / no Amplify / no `@/`): generic constants and
 validators in `src/modules/feedback/core.ts` (`MAX_NOTE_LENGTH`, `MAX_OPEN_ITEMS`, `MAX_SENDS_PER_HOUR`, statuses,
 `DECLINE_REASONS`, `FieldSpec`, `FieldKind`, `cleanText`, value helpers); the store specifics stay in
-`src/modules/stores/storeFeedback.ts` (reasons, `FIELD_SPECS`, unpublish reasons).
+`src/modules/stores/storeOptions.ts` (reasons, `FIELD_SPECS`, unpublish reasons).
 
 ## Frontend
 
 New module `src/modules/feedback/` (generic engine; an `AppModule` like Notifications, key `Feedback`):
 - `types.ts`: `FeedbackTarget` (the registered config), `registry.ts`: `registerFeedbackTarget` / `getFeedbackTarget(module)`.
 - Composables: `useTargetFeedback(module, targetId)` (was `useStoreFeedback`), `useFeedbackSubmit`, `useReviewFeed(module)`
-  (the feedback half of `useReviewQueue`), `useHandledReports(module)`, `feedbackOutcome.ts`.
+  (the feedback half of the old store review queue), `useHandledReports(module)`, `feedbackOutcome.ts`.
 - Components: report dialog, suggest-edit dialog, "my submissions" card + row, owner's open-feedback card + row, decide
   buttons, handled-report row, sign-in dialog, diff pieces that are not store-specific. They take the module key (and the
   raw target entity) and read everything module-specific from the registered `FeedbackTarget`.
@@ -66,8 +66,9 @@ New module `src/modules/feedback/` (generic engine; an `AppModule` like Notifica
   (`StoreDuplicatePicker`), `labelOf(entity)`, `routeOf(id)`, the module's icon, the unpublish reasons, and store-only
   UI that stays store (`StoreClosedPill`, `StoreStatusBanner`, `StoreUnpublishedDetails`, `StoreDraftConflictNotice`,
   `StoreDraft` conflict logic).
-- The review queue page `/admin/stores/review` keeps shop suggestions / flags (Location*), and gets its report and
-  suggestion rows from `useReviewFeed('Store')`.
+- The review queue page is `/admin/feedback` (`src/modules/feedback/admin/index.vue`, `review` on `Feedback`): reports and suggestions of every
+  registered module via `useReviewFeed(module)`, plus each module's own queue sources (`FeedbackTarget.queue`; the stores' suggested shops
+  and shop reports). `report` is a CASL action per module (`User: [..., 'report']` on the Store module); `review` is granted on Feedback.
 
 Texts: generic UI in `feedback.*` (dialog titles, buttons, errors `feedback.errors.*`, statuses, handled tab); module
 specifics stay in the module (`stores.feedback.reasons.*`, `stores.feedback.fields.*`, ...). en and nl stay in parity.

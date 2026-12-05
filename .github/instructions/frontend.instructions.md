@@ -282,8 +282,8 @@ A store has a name, an optional website and 0..n shops (`Location` rows). It nee
 to be published (`StoreDraft.publishSchema`, fed by `StoreDraft.approvedLocationCount`). Spec: `brainstorms/2026-12-04-store-locations-spec.md`.
 
 - **Writes** only through the `store-locations` Lambda mutations (`useStoreLocations`: `add`, `remove`, `flag`, `dismissSuggestion`;
-  moderation in `useReviewQueue`). Owner/moderator/admin adds are approved at once; other signed-in users create a
-  `LocationSuggestion` that a moderator approves or rejects with a reason (`/admin/stores/review`, ONE pending count on the admin card). Shops are part of the Stores module (no module or CASL subject of their own): the review page gates on the `review` action on `Store` (`Moderator: [..., 'review']` in `StoreModule.groupActions`), so Moderators review without getting the `admin` pages (All Stores, Tags). Admin hub cards filter on each route's own `action` (default `admin`).
+  moderation in the Feedback queue, `stores/composables/storeQueue.ts`). Owner/moderator/admin adds are approved at once; other signed-in users create a
+  `LocationSuggestion` that a moderator approves or rejects with a reason (the Feedback queue at `/admin/feedback`, ONE pending count on the admin card). Shops are part of the Stores module (no module or CASL subject of their own): the queue is gated by the `review` action on `Feedback` (`Moderator: ['review']` in `FeedbackModule.groupActions`), so Moderators review without getting the `admin` pages (All Stores, Tags). Admin hub cards filter on each route's own `action` (default `admin`).
 - **A shop of a never-published store** is written at once against the draft's id (the first shop saves the draft). `DraftEntity.onNeverPublishedGone`
   / `onRemoved` call `removeStoreLocations`, so a discarded draft takes its shops with it.
 - **No website** hides shipping time and ships-from (editor, overview, saved values) and shows a store-icon tile on cards. A store with a
@@ -296,8 +296,9 @@ to be published (`StoreDraft.publishSchema`, fed by `StoreDraft.approvedLocation
 ## Reports and suggested edits (the Feedback module)
 
 Signed-in people report a target (for stores: closed, duplicate, scam, website down, other) or suggest ONE field change; the
-target's owner or a Moderator/Admin decides. `Feedback` is an `AppModule` (`src/modules/feedback/`, key `Feedback`, `User: ['create']`)
-and the generic engine; a module opts in by registering a target. Design: `brainstorms/2026-12-05-generic-feedback-design.md`;
+target's owner or a Moderator/Admin decides. `Feedback` is an `AppModule` (`src/modules/feedback/`, key `Feedback`, `Moderator: ['review']`)
+and the generic engine; a module opts in by registering a target and grants its own users `report` (`StoreModule.groupActions`: `User: [..., 'report']`).
+`review` (work the queue at `/admin/feedback`) is the one action Feedback itself grants; the Lambda stays the authority. Design: `brainstorms/2026-12-05-generic-feedback-design.md`;
 backend rules in the backend instructions.
 
 - **Registering a module**: set `feedbackTarget` on the module's `AppModule` to a `FeedbackTarget` (`satisfies FeedbackTarget`, like
@@ -305,18 +306,23 @@ backend rules in the backend instructions.
   `components` it brings (`FieldInput`, `Diff`, optional `RelatedPicker`). `getFeedbackTarget(module)` reads `MODULES`. Spread
   `feedbackNotificationTypes()` into the module's `notifications.ts`. Generic texts are `feedback.*`; a module's own are
   `<textKey>.feedback.*` (reasons, fields).
-- **Data**: only `useTargetFeedback(module, targetId, {canDecide, onChanged})`, `useReviewFeed(module)`, `useHandledReports(module)`
+- **Data**: only `useTargetFeedback(module, targetId, {canDecide, onChanged})`, `useReviewFeed(module)`, `useFeedbackQueue()`, `useHandledReports(module)`
   and `useFeedbackSubmit` (`src/modules/feedback/composables/`); the pure limits and value rules come from
-  `src/modules/feedback/core.ts`, the store's reasons/fields from `src/modules/stores/storeFeedback.ts`. Refusals come back as
+  `src/modules/feedback/core.ts`, the store's reasons/fields from `src/modules/stores/storeOptions.ts`. Refusals come back as
   outcomes (`useFeedbackText`).
 - **Components** (`src/modules/feedback/components/`, they take the module key plus the raw entity and read the rest from the
   target): `FeedbackReportDialog`, `FeedbackSuggestEditDialog`, `FeedbackSuggestionDiff` (description uses `diff` `diffWords`; marks
   are underline/strikethrough plus hidden text, never colour alone), `FeedbackOpenCard` (owner/staff "N waiting"), `FeedbackMyCard`
   (own submissions + status), `FeedbackDecision` (shared accept/decline/confirm/dismiss buttons), `FeedbackHandledReport` and the
   queue rows. Store-only UI stays in `src/modules/stores/components/`: `StoreStatusBanner` (closed / website may be down /
-  unpublished with reason), `StoreClosedPill`, `StoreDraftConflictNotice`. The review page `stores/admin/review.vue`
-  (`action: 'review'`, subject `Store`) is ONE mixed queue with a Waiting and a Handled reports tab: shop suggestions and flags next to
-  the feedback rows from `useReviewFeed('Store')`.
+  unpublished with reason), `StoreClosedPill`, `StoreDraftConflictNotice`. The review page `feedback/admin/index.vue`
+  (`/admin/feedback`, `action: 'review'`, subject `Feedback`) is ONE mixed queue over every registered module, with a Waiting and a Handled
+  reports tab and filter chips per kind (and per module once there is more than one): `useFeedbackQueue` merges the rows from
+  `useReviewFeed(module)` with the module's own **queue sources**. A module adds a source through `FeedbackTarget.queue`
+  (`{load(), sources?: FeedbackQueueSource[]}`, see `src/modules/feedback/types.ts`): `kind`, `labelKey` / `pluralKey`, `icon`, `load(shared)`,
+  a `Row` component (props `item`, `entities`, `context`, `busy`; emits `decide(action, ...args)`) and `decide(id, action, args)`. The stores add
+  suggested shops and shop reports that way (`stores/composables/storeQueue.ts`). Words: `feedback.review.*` generic, the module's own in
+  `<textKey>.feedback.review.*` (`module`, `kinds.report`, `kindsPlural.report`, `kinds.suggestion`, ...).
 - **Closed stores** (`closedAt`): hidden from the list and site search unless "show closed" (`?closed=1`) is on; always shown in My stores,
   own favourites and by direct link; voting is disabled with a reason; Near me and shop pills ignore them; `StoreClosedPill` marks them.
 - **Unpublish with a reason**: `DraftEntity.unpublish(options?)` has an overridable hook; `StoreDraft` calls `unpublishStoreWithReason`.

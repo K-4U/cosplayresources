@@ -12,7 +12,7 @@ import {flag as shopFlag, mockRows, shop as shopRow, suggestion as shopSuggestio
  *
  * Who may do what: any signed-in member reports and suggests (a guest is asked to sign in); the store's owner and every
  * moderator / admin decide what is waiting on a store, reopen it, and read why it went offline; moderators and admins also
- * work the queue at /admin/stores/review; a moderator taking somebody else's store offline gives a reason, an owner none.
+ * work the queue at /admin/feedback; a moderator taking somebody else's store offline gives a reason, an owner none.
  *
  * A full page load wipes the in-memory mock: every flow signs in once and then stays in the page (`gotoInApp` /
  * `switchPersonaInApp`). The success toast is not asserted anywhere: a queued notification toast can cover it, so the
@@ -20,7 +20,7 @@ import {flag as shopFlag, mockRows, shop as shopRow, suggestion as shopSuggestio
  */
 
 const STAMP = '2026-03-01T10:00:00.000Z'
-const ADMIN_PAGE = '/admin/stores/review'
+const ADMIN_PAGE = '/admin/feedback'
 
 type Rec = Record<string, unknown>
 type Place = {id: string; name: string}
@@ -741,7 +741,7 @@ test.describe('the moderators\' review queue', () => {
       await signInAsPersona(page, reviewer)
       await gotoInApp(page, ADMIN_PAGE)
 
-      await expect(page.getByRole('heading', {level: 1, name: 'Store review'})).toBeVisible()
+      await expect(page.getByRole('heading', {level: 1, name: 'Feedback review'})).toBeVisible()
       await expect(page.getByRole('heading', {level: 2, name: 'Waiting for a decision (5)'})).toBeVisible()
       const reports = queueRows(page, 'Store report')
       await expect(reports).toHaveCount(2)
@@ -960,7 +960,7 @@ test.describe('the moderators\' review queue', () => {
     await seedFeedback(page, queue())
     await page.goto(ADMIN_PAGE)
 
-    await expect(page).toHaveURL(/\/login\?redirect=(%2F|\/)admin(%2F|\/)stores(%2F|\/)review/)
+    await expect(page).toHaveURL(/\/login\?redirect=(%2F|\/)admin(%2F|\/)feedback/)
     await expect(queueRows(page, 'Store report')).toHaveCount(0)
   })
 

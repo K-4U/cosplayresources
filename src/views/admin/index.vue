@@ -8,17 +8,17 @@ import type {Action, AppAbility, Subject} from '@/plugins/ability'
 import type {AppModule} from '@/modules'
 import {MODULES} from '@/modules'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
-import {useReviewQueue} from '@/modules/stores/composables/useReviewQueue'
+import {useFeedbackQueue} from '@/modules/feedback/composables/useFeedbackQueue'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const router = useRouter()
 
-// Everything waiting for a moderator (shops, reports, suggested edits): one number, on the card that leads to the queue.
-const reviewQueue = useReviewQueue()
-const badges = computed<Record<string, number>>(() => ({'/admin/stores/review': reviewQueue.pendingCount.value}))
+// Everything waiting for a moderator (reports, suggested edits, suggested shops): one number, on the card that leads to the queue.
+const feedbackQueue = useFeedbackQueue()
+const badges = computed<Record<string, number>>(() => ({'/admin/feedback': feedbackQueue.pendingCount.value}))
 onMounted(() => {
-  if (can('review', 'Store')) void reviewQueue.load()
+  if (can('review', 'Feedback')) void feedbackQueue.load()
 })
 
 const breadcrumbs = computed(() => [
@@ -75,7 +75,7 @@ const sections = computed(() => {
               class="h-full"
           >
             <template v-if="item.badge" #append>
-              <v-chip color="warning" size="small" variant="tonal">{{ t('stores.admin.pending', {count: item.badge}) }}</v-chip>
+              <v-chip color="warning" size="small" variant="tonal">{{ t('feedback.review.pending', {count: item.badge}) }}</v-chip>
             </template>
             <v-card-text>{{ item.description }}</v-card-text>
           </v-card>

@@ -5,7 +5,7 @@ import {defineNotifications} from '../notifications/declarations'
  * What the Stores module notifies about (producers: the store-locations and feedback Lambdas). PURE TypeScript, see
  * `src/modules/notifications/declarations.ts`. The module key is `STORES_MODULE_KEY` ('Store'); a unit test keeps them equal.
  */
-const feedbackTypes = feedbackNotificationTypes({targetLink: (id) => `/stores/${id}`, reviewLink: '/admin/stores/review'})
+const feedbackTypes = feedbackNotificationTypes({targetLink: (id) => `/stores/${id}`, reviewLink: '/admin/feedback'})
 
 export default defineNotifications({
   module: 'Store',

@@ -3,7 +3,7 @@ import {computed} from 'vue'
 import FeedbackSuggestionDiff from '@/modules/feedback/components/FeedbackSuggestionDiff.vue'
 import {isOneOf, parseFeedbackValue, readSuggestionValue, type SuggestionValue} from '@/modules/feedback/core'
 import {useStoreFieldOptions, type StoreFieldOption} from '../composables/useStoreFieldOptions'
-import {FIELD_SPECS, SUGGESTIBLE_FIELDS, type SuggestibleField} from '../storeFeedback'
+import {FIELD_SPECS, SUGGESTIBLE_FIELDS, type SuggestibleField} from '../storeOptions'
 
 /**
  * A suggestion for ONE store field next to today's value. Today's value is the store's live one when `entity` is given (a

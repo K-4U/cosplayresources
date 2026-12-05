@@ -1,5 +1,6 @@
 import {useI18n} from 'vue-i18n'
 import type {FeedbackOutcome} from '../feedbackOutcome'
+import {getFeedbackTarget} from '../registry'
 import type {FeedbackTarget} from '../types'
 
 /**
@@ -24,4 +25,13 @@ export function useFeedbackText(target: () => FeedbackTarget) {
 export function useFeedbackErrorText(target: () => FeedbackTarget) {
     const {ft} = useFeedbackText(target)
     return (outcome: Extract<FeedbackOutcome, {ok: false}>) => ft(`errors.${outcome.error}`, {seconds: outcome.retryAfter ?? 60})
+}
+
+/** The same words for ANY registered module, picked per call: the moderators' queue serves every module at once. */
+export function useFeedbackTextOf() {
+    const {t, te} = useI18n()
+    return (module: string, key: string, params?: Record<string, unknown>) => {
+        const own = `${getFeedbackTarget(module).textKey}.feedback.${key}`
+        return t(te(own) ? own : `feedback.${key}`, params ?? {})
+    }
 }

@@ -3,9 +3,9 @@ import {z} from 'zod'
 import {DraftEntity, type UnpublishOptions} from '@/drafts/DraftEntity'
 import {captureHandledError} from '@/plugins/sentry'
 import type {DraftDeps, LiveRecord} from '@/drafts/types'
-import {unpublishStoreWithReason} from '../storeUnpublish'
+import {unpublishStoreWithReason} from '../composables/storeOffline'
 import {isOneOf} from '../../feedback/core'
-import {STORE_UNPUBLISH_REASONS} from '../storeFeedback'
+import {STORE_UNPUBLISH_REASONS} from '../storeOptions'
 import {STORE_DRAFT_TYPE, type StorePayload} from './storeDraftType'
 
 export interface StoreLive extends LiveRecord {

@@ -47,9 +47,9 @@ import {formatDate} from '@/utils/dateFormat'
 import {applyDraftPreview, DRAFT_PREVIEW_QUERY, loadDraftPreview} from '@/drafts/loadDraftPreview'
 import {STORE_DRAFT_TYPE} from '@/modules/stores/drafts/storeDraftType'
 import {isPublished} from '@/drafts/published'
-import {useStoreReopen} from '@/modules/stores/composables/useStoreReopen'
+import {useStoreReopen} from '@/modules/stores/composables/storeOffline'
 import {STORES_MODULE_KEY} from '@/modules/stores/settings'
-import type {SuggestibleField} from '@/modules/stores/storeFeedback'
+import type {SuggestibleField} from '@/modules/stores/storeOptions'
 import {isClosedStore} from '@/modules/stores/utils/storeClosed'
 
 const {t} = useI18n()
@@ -155,11 +155,14 @@ async function deleteStore() {
 const canEdit = computed(() => !!store.value && can('update', storeSubject(store.value)))
 const canDelete = computed(() => !!store.value && can('delete', storeSubject(store.value)))
 const isOwner = computed(() => !!user.value && !!store.value && store.value.owner === user.value.userId)
-const isStaff = computed(() => can('review', 'Store'))
+/** Moderators work the feedback queue, so they also decide the reports and suggestions of any store. */
+const isStaff = computed(() => can('review', 'Feedback'))
 /** The owner and the moderators decide the reports and suggestions of a store, and reopen it. */
 const canDecide = computed(() => isOwner.value || isStaff.value)
 const isClosed = computed(() => !!store.value && isClosedStore(store.value))
 const isLive = computed(() => !!store.value && isPublished(store.value))
+/** Report and suggest are offered to people who may (`report`), and to guests, who are asked to sign in first. */
+const canReport = computed(() => isLive.value && (!user.value || can('report', 'Store')))
 
 const feedback = useTargetFeedback(STORES_MODULE_KEY, storeId, {canDecide: () => canDecide.value, onChanged: () => fetchData({afterChange: true})})
 /** What the page loaded for the store's own suggestion inputs and diffs. */
@@ -275,14 +278,14 @@ usePageActions(() => [
     id: 'item.suggest',
     labelKey: 'stores.feedback.actions.suggest',
     icon: 'mdi:pencil-outline',
-    permitted: () => isLive.value,
+    permitted: () => canReport.value,
     run: () => openSuggest(),
   },
   {
     id: 'item.report',
     labelKey: 'stores.feedback.actions.report',
     icon: 'mdi:flag-outline',
-    permitted: () => isLive.value,
+    permitted: () => canReport.value,
     run: openReport,
   },
   {
@@ -371,8 +374,8 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
                         prepend-icon="mdi:camera-retake"
                         @click="retakeScreenshot"
                     />
-                    <v-list-item v-if="isLive" :title="t('stores.feedback.actions.suggest')" prepend-icon="mdi:pencil-outline" @click="openSuggest()"/>
-                    <v-list-item v-if="isLive" :title="t('stores.feedback.actions.report')" prepend-icon="mdi:flag-outline" @click="openReport"/>
+                    <v-list-item v-if="canReport" :title="t('stores.feedback.actions.suggest')" prepend-icon="mdi:pencil-outline" @click="openSuggest()"/>
+                    <v-list-item v-if="canReport" :title="t('stores.feedback.actions.report')" prepend-icon="mdi:flag-outline" @click="openReport"/>
                     <ConfirmDialog v-if="canDelete" :message="t('stores.deleteConfirm')" @confirm="deleteStore">
                       <template #activator="{props: dp}">
                         <v-list-item :title="t('common.delete')" base-color="error" prepend-icon="mdi:delete"
@@ -445,7 +448,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
       <!-- Sidebar -->
       <aside class="wired-stack flex flex-col gap-6 [--wire-gap:1.5rem] md:col-span-4">
         <FeedbackOpenCard v-if="canDecide && feedback.waitingCount.value > 0" :context="feedbackContext" :entity="store" :feedback="feedback" :staff="isStaff && !isOwner"/>
-        <StorePassportCard :feedback-actions="isLive" :store="store" @report="openReport" @suggest="openSuggest()"/>
+        <StorePassportCard :feedback-actions="canReport" :store="store" @report="openReport" @suggest="openSuggest()"/>
         <StoreLocationsCard :can-manage="canEdit" :store="store"/>
         <FeedbackMyCard v-if="user" :context="feedbackContext" :entity="store" :feedback="feedback"/>
 

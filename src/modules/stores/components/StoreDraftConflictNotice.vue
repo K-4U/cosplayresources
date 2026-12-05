@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {FIELD_SPECS, SUGGESTIBLE_FIELDS} from '../storeFeedback'
+import {FIELD_SPECS, SUGGESTIBLE_FIELDS} from '../storeOptions'
 
 /**
  * The editor's heads-up: an accepted suggestion changed the live store while this draft already had its own value for the

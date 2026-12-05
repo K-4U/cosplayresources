@@ -251,7 +251,7 @@
     "addWebsite": "Website toevoegen",
     "noWebsiteLink": "Geen website? Voeg een winkeladres toe",
     "feedback": {
-    "title": "Feedback",
+      "title": "Feedback",
       "reasons": {
         "closed": "Deze winkel is voorgoed gesloten",
         "duplicate": "Deze winkel is een dubbele van een andere winkel",
@@ -331,6 +331,21 @@
       "conflict": {
         "title": "Aangepast door een voorstel: {fields}",
         "text": "Je concept had hier een eigen versie van, dus je concept wint van het voorstel zodra je publiceert. Sla het concept op om deze melding te verbergen."
+      },
+      "review": {
+        "module": "Winkels",
+        "kinds": {
+          "report": "Melding over winkel",
+          "suggestion": "Voorgestelde wijziging",
+          "shopSuggestion": "Voorgestelde vestiging",
+          "shopFlag": "Melding over vestiging"
+        },
+        "kindsPlural": {
+          "report": "Meldingen over winkels",
+          "suggestion": "Voorgestelde wijzigingen",
+          "shopSuggestion": "Voorgestelde vestigingen",
+          "shopFlag": "Meldingen over vestigingen"
+        }
       }
     },
     "locations": {
@@ -428,50 +443,7 @@
       },
       "sortNearest": "Dichtstbij"
     },
-    "review": {
-      "title": "Winkels beoordelen",
-      "filterLabel": "Filter op soort",
-      "all": "Alles",
-      "kinds": {
-        "shopSuggestion": "Voorgestelde vestiging",
-        "shopFlag": "Melding over vestiging",
-        "storeReport": "Melding over winkel",
-        "storeSuggestion": "Voorgestelde wijziging"
-      },
-      "kindsPlural": {
-        "shopSuggestion": "Voorgestelde vestigingen",
-        "shopFlag": "Meldingen over vestigingen",
-        "storeReport": "Meldingen over winkels",
-        "storeSuggestion": "Voorgestelde wijzigingen"
-      },
-      "listHeading": "Wacht op een besluit ({count})",
-      "empty": "Er wacht niets",
-      "emptyText": "Voorgestelde vestigingen, meldingen en voorgestelde wijzigingen verschijnen hier.",
-      "emptyFiltered": "Er wacht niets van deze soort",
-      "showAll": "Toon alles",
-      "loadFailed": "De wachtrij kon niet worden geladen.",
-      "retry": "Probeer opnieuw",
-      "report": {
-        "confirm": "Melding bevestigd",
-        "dismiss": "Melding afgewezen"
-      },
-      "suggestion": {
-        "accept": "Voorstel overgenomen",
-        "decline": "Voorstel geweigerd"
-      },
-      "tabs": {
-        "waiting": "Wachtend",
-        "handled": "Afgehandelde meldingen"
-      },
-      "handled": {
-        "heading": "Afgehandelde meldingen ({count})",
-        "empty": "Nog geen meldingen afgehandeld",
-        "emptyText": "Meldingen die een moderator heeft bevestigd of afgewezen staan hier, met wie ze afhandelde en de notitie.",
-        "loadFailed": "De afgehandelde meldingen konden niet worden geladen."
-      }
-    },
     "admin": {
-      "pending": "{count} wachten",
       "approve": "Goedkeuren",
       "reject": "Afwijzen",
       "rejectReason": "Reden",
@@ -1889,7 +1861,46 @@
     "handled": {
       "reportedBy": "Gemeld door {name} op {date}",
       "handledBy": "Afgehandeld door {name} op {date}",
-      "moderatorNote": "Notitie van de moderator:"
+      "moderatorNote": "Notitie van de moderator:",
+      "heading": "Afgehandelde meldingen ({count})",
+      "empty": "Nog geen meldingen afgehandeld",
+      "emptyText": "Meldingen die een moderator heeft bevestigd of afgewezen staan hier, met wie ze afhandelde en de notitie.",
+      "loadFailed": "De afgehandelde meldingen konden niet worden geladen."
+    },
+    "review": {
+      "title": "Feedback beoordelen",
+      "pending": "{count} wachten",
+      "filterLabel": "Filter op soort",
+      "moduleFilterLabel": "Filter op onderdeel",
+      "all": "Alles",
+      "module": "Onderdeel",
+      "kinds": {
+        "report": "Melding",
+        "suggestion": "Voorgestelde wijziging"
+      },
+      "kindsPlural": {
+        "report": "Meldingen",
+        "suggestion": "Voorgestelde wijzigingen"
+      },
+      "listHeading": "Wacht op een besluit ({count})",
+      "empty": "Er wacht niets",
+      "emptyText": "Voorgestelde vestigingen, meldingen en voorgestelde wijzigingen verschijnen hier.",
+      "emptyFiltered": "Er wacht niets van deze soort",
+      "showAll": "Toon alles",
+      "loadFailed": "De wachtrij kon niet worden geladen.",
+      "retry": "Probeer opnieuw",
+      "report": {
+        "confirm": "Melding bevestigd",
+        "dismiss": "Melding afgewezen"
+      },
+      "suggestion": {
+        "accept": "Voorstel overgenomen",
+        "decline": "Voorstel geweigerd"
+      },
+      "tabs": {
+        "waiting": "Wachtend",
+        "handled": "Afgehandelde meldingen"
+      }
     }
   },
   "notifications": {
@@ -2072,7 +2083,6 @@
     "adminFeaturedAdd": "Uitgelichte foto toevoegen",
     "adminNewsEdit": "Nieuws bewerken",
     "adminNewsAdd": "Nieuws schrijven",
-    "adminStoreReview": "Winkels beoordelen",
     "adminMaterials": "Materiaaltoewijzingen",
     "preferencesPassword": "Wachtwoord",
     "profile": "Profiel",
@@ -2083,6 +2093,7 @@
     "tip": "Tip",
     "tipEdit": "Tip bewerken",
     "tipAdd": "Tip toevoegen",
-    "newsItem": "Nieuws"
+    "newsItem": "Nieuws",
+    "adminFeedback": "Feedback beoordelen"
   }
 }

@@ -7,7 +7,7 @@ import {
   STORE_UNPUBLISH_REASONS,
   SUGGESTIBLE_FIELDS,
   type UnpublishReason,
-} from '../../modules/stores/storeFeedback'
+} from '../../modules/stores/storeOptions'
 import {normalizeStoreUrl, storeUrlProblem} from '../../modules/stores/utils/storeUrl'
 import {
   cleanText,

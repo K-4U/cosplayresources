@@ -3,7 +3,7 @@
  * PURE TypeScript on purpose (no Vue, no Amplify, no `@/` alias): the `feedback` Lambda, the frontend and the e2e mock
  * all import this one file, so the limits, statuses and value rules cannot drift apart. What a module can be reported
  * for, and which fields it takes suggestions on, is declared by the module (the stores do in
- * `src/modules/stores/storeFeedback.ts`).
+ * `src/modules/stores/storeOptions.ts`).
  */
 
 /** Why a suggested edit was turned down. */

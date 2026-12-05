@@ -5,7 +5,7 @@ import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 import TagPicker from '@/components/ui/TagPicker.vue'
 import {useStoreFieldOptions, type StoreFieldOption} from '../composables/useStoreFieldOptions'
 import type {SuggestionValue} from '@/modules/feedback/core'
-import {FIELD_SPECS, type SuggestibleField} from '../storeFeedback'
+import {FIELD_SPECS, type SuggestibleField} from '../storeOptions'
 import {storeUrlProblem} from '../utils/storeUrl'
 import StoreOptionChipGroup from './StoreOptionChipGroup.vue'
 

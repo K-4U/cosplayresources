@@ -3,7 +3,8 @@ import StoreDuplicatePicker from './components/StoreDuplicatePicker.vue'
 import StoreSuggestFieldInput from './components/StoreSuggestFieldInput.vue'
 import StoreSuggestionDiff from './components/StoreSuggestionDiff.vue'
 import {cleanSuggestionValue, DECLINE_REASONS, isOneOf, readSuggestionValue} from '../feedback/core'
-import {FIELD_SPECS, REPORT_REASONS, STORE_UNPUBLISH_REASONS, SUGGESTIBLE_FIELDS} from './storeFeedback'
+import {FIELD_SPECS, REPORT_REASONS, STORE_UNPUBLISH_REASONS, SUGGESTIBLE_FIELDS} from './storeOptions'
+import {STORE_QUEUE} from './composables/storeQueue'
 import {STORES_MODULE_KEY} from './settings'
 import {isClosedStore} from './utils/storeClosed'
 import {normalizeStoreUrl, storeUrlProblem} from './utils/storeUrl'
@@ -24,7 +25,7 @@ const FIELD_ICONS = {
 } as const
 
 /**
- * What a store is reported and edited for (`AppModule.feedbackTarget`): the reasons and fields come from `storeFeedback.ts`,
+ * What a store is reported and edited for (`AppModule.feedbackTarget`): the reasons and fields come from `storeOptions.ts`,
  * the same file the `feedback` Lambda's store adapter reads. Its words live under `stores.feedback.*`.
  */
 export const STORE_FEEDBACK_TARGET = {
@@ -51,6 +52,7 @@ export const STORE_FEEDBACK_TARGET = {
     // An address gets its `https://` like in the editor.
     prepareValue: (field, value) => field === 'url' && typeof value === 'string' && value.trim() ? normalizeStoreUrl(value) : value,
     valueProblem: (field, value) => field === 'url' ? storeUrlProblem(String(value)) : null,
+    queue: STORE_QUEUE,
     components: {
         FieldInput: StoreSuggestFieldInput,
         Diff: StoreSuggestionDiff,

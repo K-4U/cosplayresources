@@ -111,7 +111,7 @@ create/update/delete are disabled and the rows are readable by their author, Mod
   `dispatch.ts` maps `event.fieldName` to a function, `handler.ts` wires AWS and lists the adapters, `resource.ts` grants/env and
   the rate-limit table. Tests: `reports.test.ts` (`npm run test:lambda -- feedback`). The pure shared code is Vue-free on purpose:
   generic limits, statuses and value rules in `src/modules/feedback/core.ts`; the store's reasons and `FIELD_SPECS` in
-  `src/modules/stores/storeFeedback.ts` (+ `storeOptions.ts`, `utils/storeUrl.ts`); the Lambda, the frontend and the e2e mock
+  `src/modules/stores/storeOptions.ts` (+ `utils/storeUrl.ts`); the Lambda, the frontend and the e2e mock
   (`src/testing/e2e-mock/feedback.ts`, `feedbackStore.ts`) all import them: never copy them.
 - **Adding a module**: write an adapter in `targets/<module>.ts` (load the target, owner, reasons, suggestible fields, what a
   confirmed report and an accepted suggestion do) and add its factory to `handler.ts`; an unknown `targetModule` is refused

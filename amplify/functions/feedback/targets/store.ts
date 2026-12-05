@@ -10,8 +10,8 @@ import {
     REPORT_REASONS,
     STORE_UNPUBLISH_REASONS,
     SUGGESTIBLE_FIELDS,
-} from '../../../../src/modules/stores/storeFeedback';
-import type {SuggestibleField, UnpublishReason} from '../../../../src/modules/stores/storeFeedback';
+} from '../../../../src/modules/stores/storeOptions';
+import type {SuggestibleField, UnpublishReason} from '../../../../src/modules/stores/storeOptions';
 import {normalizeStoreUrl, storeUrlProblem} from '../../../../src/modules/stores/utils/storeUrl';
 import {cleanText, isId, isStaff, parseJson, requireUser} from '../helpers';
 import type {

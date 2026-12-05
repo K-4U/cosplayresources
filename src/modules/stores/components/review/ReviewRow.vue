@@ -2,15 +2,15 @@
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import FeedbackQueueRow from '@/modules/feedback/components/FeedbackQueueRow.vue'
-import type {ReviewKind, StoreRecord} from '../../composables/useReviewQueue'
-import {REVIEW_KIND_ICON} from '../../utils/reviewKinds'
+import type {StoreRecord} from '../../composables/storeQueue'
+import {SHOP_KIND_ICON, type ShopKind} from '../../utils/reviewKinds'
 
 /**
  * The shell of ONE shop row in the moderators' queue: what it is, which store, when. It is the engine's queue row
  * with the store review page's kind words and the store's name and link.
  */
 const props = defineProps<{
-  kind: ReviewKind
+  kind: ShopKind
   storeId: string
   createdAt?: string | null
   stores: Map<string, StoreRecord>
@@ -23,8 +23,8 @@ const storeName = computed(() => props.stores.get(props.storeId)?.name || props.
 <template>
   <FeedbackQueueRow
       :created-at="createdAt"
-      :kind-icon="REVIEW_KIND_ICON[kind]"
-      :kind-label="t(`stores.review.kinds.${kind}`)"
+      :kind-icon="SHOP_KIND_ICON[kind]"
+      :kind-label="t(`stores.feedback.review.kinds.${kind}`)"
       :title="storeName"
       :to="`/stores/${storeId}`"
   >

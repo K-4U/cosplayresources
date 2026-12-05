@@ -40,7 +40,7 @@ const {
  * A moderator taking somebody else's store offline says why (the owner sees it in a banner). The owner never gives a reason,
  * and a moderator editing their own store does not either (the Lambda decides the same way).
  */
-const needsUnpublishReason = computed(() => can('review', 'Store') && entity.ownerId.value !== user.value?.userId)
+const needsUnpublishReason = computed(() => can('review', 'Feedback') && entity.ownerId.value !== user.value?.userId)
 
 /** Only what the offline banner reads: the editor says why the store is offline, never "closed" (that is for the store page). */
 const offlineNotice = computed(() => {

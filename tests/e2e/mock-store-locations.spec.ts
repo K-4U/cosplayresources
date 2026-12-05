@@ -28,7 +28,7 @@ import {
  * (`gotoInApp` / `switchPersonaInApp`) and starts from `seedShops`.
  */
 
-const ADMIN_PAGE = '/admin/stores/review'
+const ADMIN_PAGE = '/admin/feedback'
 /** Who reviews shop suggestions and reports: moderators and admins (CASL subject `Location`). */
 const REVIEWERS = ['admin', 'moderator'] as const
 /** The rows of the review queue (one list item each), narrowed to one kind by the label on the row. */
@@ -420,7 +420,7 @@ test.describe('the store review page: shop addresses', () => {
     await signInAsPersona(page, reviewer)
     await gotoInApp(page, ADMIN_PAGE)
 
-    await expect(page.getByRole('heading', {level: 1, name: 'Store review'})).toBeVisible()
+    await expect(page.getByRole('heading', {level: 1, name: 'Feedback review'})).toBeVisible()
     await expect(page.getByText('2 waiting')).toBeVisible()
     const suggestions = queueRows(page, 'Suggested shop')
     await expect(suggestions).toContainText('Langestraat 5, 3811 AB Amersfoort')
@@ -431,27 +431,27 @@ test.describe('the store review page: shop addresses', () => {
     await expect(reports.getByRole('button', {name: 'Dismiss'})).toBeVisible()
   })
 
-  test(`the Admin hub has a Store review card for ${reviewer}, with the work waiting on it`, async ({page}) => {
+  test(`the Admin hub has a Feedback review card for ${reviewer}, with the work waiting on it`, async ({page}) => {
     await seedShops(page, queue())
     await signInAsPersona(page, reviewer)
     await gotoInApp(page, '/admin')
 
-    const card = page.getByRole('link', {name: /Store review/})
+    const card = page.getByRole('link', {name: /Feedback review/})
     await expect(card).toContainText('2 waiting')
     await card.click()
 
     await expect(page).toHaveURL(ADMIN_PAGE)
-    await expect(page.getByRole('heading', {level: 1, name: 'Store review'})).toBeVisible()
+    await expect(page.getByRole('heading', {level: 1, name: 'Feedback review'})).toBeVisible()
   })
   }
 
-  test('the Admin hub has no Store review card for a plain member', async ({page}) => {
+  test('the Admin hub has no Feedback review card for a plain member', async ({page}) => {
     await seedShops(page, queue())
     await signInAsPersona(page, 'user')
     await gotoInApp(page, '/admin')
 
     await expect(page).toHaveURL('/403')
-    await expect(page.getByRole('link', {name: /Store review/})).toHaveCount(0)
+    await expect(page.getByRole('link', {name: /Feedback review/})).toHaveCount(0)
   })
 
   test('rejecting can be cancelled and then nothing changes', async ({page}) => {

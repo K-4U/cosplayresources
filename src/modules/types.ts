@@ -4,7 +4,11 @@ import type {DraftType} from '@/drafts/types'
 import type {FeedbackTarget} from '@/modules/feedback/types'
 import type {ModuleNotifications} from './notifications/declarations'
 
-export type Action = 'create' | 'read' | 'update' | 'delete' | 'admin' | 'review'
+/**
+ * `report`: file a report or suggested edit about an item of THIS module (granted per target module, see `feedbackTarget`).
+ * `review`: work the moderators' feedback queue (granted on `Feedback`). `admin`: open the module's admin pages.
+ */
+export type Action = 'create' | 'read' | 'update' | 'delete' | 'admin' | 'review' | 'report'
 
 /** Unauthenticated is the baseline for everyone; CognitoGroup covers the rest. */
 export type AppGroup = 'Unauthenticated' | CognitoGroup

@@ -251,7 +251,7 @@
     "addWebsite": "Add a website",
     "noWebsiteLink": "No website? Add a shop address instead",
     "feedback": {
-    "title": "Feedback",
+      "title": "Feedback",
       "reasons": {
         "closed": "This store has closed for good",
         "duplicate": "This store is a duplicate of another store",
@@ -331,6 +331,21 @@
       "conflict": {
         "title": "Changed by a suggestion: {fields}",
         "text": "Your draft had its own version of this, so your draft overrides the suggestion when you publish. Saving the draft hides this notice."
+      },
+      "review": {
+        "module": "Stores",
+        "kinds": {
+          "report": "Store report",
+          "suggestion": "Suggested edit",
+          "shopSuggestion": "Suggested shop",
+          "shopFlag": "Shop report"
+        },
+        "kindsPlural": {
+          "report": "Store reports",
+          "suggestion": "Suggested edits",
+          "shopSuggestion": "Suggested shops",
+          "shopFlag": "Shop reports"
+        }
       }
     },
     "locations": {
@@ -428,50 +443,7 @@
       },
       "sortNearest": "Nearest"
     },
-    "review": {
-      "title": "Store review",
-      "filterLabel": "Filter by kind",
-      "all": "All",
-      "kinds": {
-        "shopSuggestion": "Suggested shop",
-        "shopFlag": "Shop report",
-        "storeReport": "Store report",
-        "storeSuggestion": "Suggested edit"
-      },
-      "kindsPlural": {
-        "shopSuggestion": "Suggested shops",
-        "shopFlag": "Shop reports",
-        "storeReport": "Store reports",
-        "storeSuggestion": "Suggested edits"
-      },
-      "listHeading": "Waiting for a decision ({count})",
-      "empty": "Nothing is waiting",
-      "emptyText": "Suggested shops, reports and suggested edits show up here.",
-      "emptyFiltered": "Nothing of this kind is waiting",
-      "showAll": "Show everything",
-      "loadFailed": "The review queue could not be loaded.",
-      "retry": "Try again",
-      "report": {
-        "confirm": "Report confirmed",
-        "dismiss": "Report dismissed"
-      },
-      "suggestion": {
-        "accept": "Suggestion accepted",
-        "decline": "Suggestion declined"
-      },
-      "tabs": {
-        "waiting": "Waiting",
-        "handled": "Handled reports"
-      },
-      "handled": {
-        "heading": "Handled reports ({count})",
-        "empty": "No reports handled yet",
-        "emptyText": "Reports that a moderator confirmed or dismissed show up here, with who handled them and their note.",
-        "loadFailed": "The handled reports could not be loaded."
-      }
-    },
     "admin": {
-      "pending": "{count} waiting",
       "approve": "Approve",
       "reject": "Reject",
       "rejectReason": "Reason",
@@ -1889,7 +1861,46 @@
     "handled": {
       "reportedBy": "Reported by {name} on {date}",
       "handledBy": "Handled by {name} on {date}",
-      "moderatorNote": "Moderator's note:"
+      "moderatorNote": "Moderator's note:",
+      "heading": "Handled reports ({count})",
+      "empty": "No reports handled yet",
+      "emptyText": "Reports that a moderator confirmed or dismissed show up here, with who handled them and their note.",
+      "loadFailed": "The handled reports could not be loaded."
+    },
+    "review": {
+      "title": "Feedback review",
+      "pending": "{count} waiting",
+      "filterLabel": "Filter by kind",
+      "moduleFilterLabel": "Filter by module",
+      "all": "All",
+      "module": "Items",
+      "kinds": {
+        "report": "Report",
+        "suggestion": "Suggested edit"
+      },
+      "kindsPlural": {
+        "report": "Reports",
+        "suggestion": "Suggested edits"
+      },
+      "listHeading": "Waiting for a decision ({count})",
+      "empty": "Nothing is waiting",
+      "emptyText": "Suggested shops, reports and suggested edits show up here.",
+      "emptyFiltered": "Nothing of this kind is waiting",
+      "showAll": "Show everything",
+      "loadFailed": "The review queue could not be loaded.",
+      "retry": "Try again",
+      "report": {
+        "confirm": "Report confirmed",
+        "dismiss": "Report dismissed"
+      },
+      "suggestion": {
+        "accept": "Suggestion accepted",
+        "decline": "Suggestion declined"
+      },
+      "tabs": {
+        "waiting": "Waiting",
+        "handled": "Handled reports"
+      }
     }
   },
   "notifications": {
@@ -2072,7 +2083,6 @@
     "adminFeaturedAdd": "Add featured photo",
     "adminNewsEdit": "Edit news",
     "adminNewsAdd": "Write news",
-    "adminStoreReview": "Store review",
     "adminMaterials": "Material mappings",
     "preferencesPassword": "Password",
     "profile": "Profile",
@@ -2083,6 +2093,7 @@
     "tip": "Tip",
     "tipEdit": "Edit tip",
     "tipAdd": "Add tip",
-    "newsItem": "News"
+    "newsItem": "News",
+    "adminFeedback": "Feedback review"
   }
 }
