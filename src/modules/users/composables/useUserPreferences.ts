@@ -1,6 +1,6 @@
 import {computed, ref} from 'vue'
 import {useSettings} from '@/composables/useSettings'
-import {USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users/settings'
+import {USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users'
 
 // Shared by every caller, like the rest of the app shell state.
 const systemPrefersDark = ref(

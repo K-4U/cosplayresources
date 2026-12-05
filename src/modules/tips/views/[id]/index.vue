@@ -34,6 +34,13 @@ import TipDisclaimer from '@/modules/tips/components/TipDisclaimer.vue'
 import TipCommentEditor from '@/modules/tips/components/TipCommentEditor.vue'
 import TipDetailsCard from '@/modules/tips/components/TipDetailsCard.vue'
 import TipFavouriteButton from '@/modules/tips/components/TipFavouriteButton.vue'
+import TipUnpublishedNotice from '@/modules/tips/components/TipUnpublishedNotice.vue'
+import {TIPS_MODULE_KEY} from '@/modules/tips'
+import {useTipReport} from '@/modules/tips/composables/useTipReport'
+import FeedbackMyCard from '@/modules/feedback/components/FeedbackMyCard.vue'
+import FeedbackOpenCard from '@/modules/feedback/components/FeedbackOpenCard.vue'
+import FeedbackReportDialog from '@/modules/feedback/components/FeedbackReportDialog.vue'
+import FeedbackSignInDialog from '@/modules/feedback/components/FeedbackSignInDialog.vue'
 import TipRelatedStores from '@/modules/tips/components/TipRelatedStores.vue'
 import TipRelatedTipsCard from '@/modules/tips/components/TipRelatedTipsCard.vue'
 import TipVoteButtons from '@/modules/tips/components/TipVoteButtons.vue'
@@ -92,6 +99,8 @@ const breadcrumbs = ref([
 const tipSubject = (value: Tip) => subject('Tip', value) as any
 const canEdit = computed(() => !!tip.value && can('update', tipSubject(tip.value)))
 const canDelete = computed(() => !!tip.value && can('delete', tipSubject(tip.value)))
+// Reporting: offered to everyone but the author on a published tip (guests are asked to sign in), decided by staff.
+const {canReport, canDecide, feedback, reportOpen, signInOpen, openReport} = useTipReport(tip, {onChanged: fetchData})
 
 /** A tip only counts as updated when it was edited well after it was posted, so quick touch-ups stay quiet. */
 const EDITED_AFTER_MS = 60 * 60 * 1000
@@ -189,6 +198,13 @@ usePageActions(() => [
     run: () => favouriteButton.value?.toggle(),
   },
   {
+    id: 'item.report',
+    labelKey: 'tips.feedback.actions.report',
+    icon: 'mdi:flag-outline',
+    permitted: () => canReport.value,
+    run: openReport,
+  },
+  {
     id: 'item.delete',
     labelKey: 'common.delete',
     icon: 'mdi:delete',
@@ -214,6 +230,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
 
     <!-- Editors only: this page shows the published version while a newer draft exists. -->
     <DraftBanner v-if="tip && !loading" :entity-id="tip.id" :owner="tip.owner" :published="isPublished(tip)" :type="TIP_DRAFT_TYPE"/>
+    <TipUnpublishedNotice v-if="tip && !loading && canEdit" :tip="tip"/>
 
     <div v-if="loading" class="flex min-h-60 items-center justify-center">
       <v-progress-circular :size="64" color="primary" indeterminate/>
@@ -237,12 +254,13 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
 
               <div class="flex shrink-0 items-center gap-1">
                 <TipFavouriteButton v-if="user" ref="favouriteButton" :tip-id="tip.id" compact/>
-                <BottomSheetMenu v-if="canEdit || canDelete" :title="t('common.moreOptions')" location="bottom end">
+                <BottomSheetMenu v-if="canEdit || canDelete || canReport" :title="t('common.moreOptions')" location="bottom end">
                   <template #activator="{props: menuProps}">
                     <v-btn variant="text" :aria-label="t('common.moreOptions')" icon="mdi:dots-vertical" size="small" v-bind="menuProps"/>
                   </template>
                   <v-list density="compact">
                     <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`/tips/${tip.id}/edit`" aria-keyshortcuts="E" prepend-icon="mdi:pencil"/>
+                    <v-list-item v-if="canReport" :title="t('tips.feedback.actions.report')" prepend-icon="mdi:flag-outline" @click="openReport"/>
                     <ConfirmDialog v-if="canDelete" :message="t('tips.deleteConfirm')" @confirm="deleteTip">
                       <template #activator="{props: dialogProps}">
                         <v-list-item :loading="deleting" :title="t('common.delete')" base-color="error"
@@ -315,7 +333,9 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
 
       <!-- Sidebar -->
       <aside :aria-label="t('tips.sidebarLabel')" class="wired-stack flex flex-col gap-6 [--wire-gap:1.5rem] md:col-span-4">
+        <FeedbackOpenCard v-if="canDecide && feedback.waitingCount.value > 0" :entity="tip" :feedback="feedback" staff/>
         <TipDetailsCard v-if="mdAndUp" :tip="tip"/>
+        <FeedbackMyCard v-if="user" :entity="tip" :feedback="feedback"/>
 
         <ContributorCard v-if="authorProfile" :profile="authorProfile"/>
         <v-card v-else-if="tip.owner">
@@ -332,5 +352,10 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
     </div>
 
     <NotFoundPage v-else/>
+
+    <template v-if="tip">
+      <FeedbackReportDialog v-model="reportOpen" :entity="tip" :feedback="feedback"/>
+      <FeedbackSignInDialog v-model="signInOpen" :module="TIPS_MODULE_KEY"/>
+    </template>
   </v-container>
 </template>

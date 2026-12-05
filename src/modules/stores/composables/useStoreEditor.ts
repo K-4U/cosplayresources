@@ -3,7 +3,7 @@ import {useDraftDeps} from '@/drafts/useDraftDeps'
 import {useDraftActions} from '@/drafts/useDraftActions'
 import {useDraftSession} from '@/drafts/useDraftSession'
 import {StoreDraft} from '../drafts/StoreDraft'
-import {useLocationErrorText, useStoreLocations, type NewLocation} from './useStoreLocations'
+import {openLocations, useLocationErrorText, useStoreLocations, type NewLocation} from './useStoreLocations'
 import {STORE_FORM_DETAILS_STEP, useStoreForm} from './useStoreForm'
 
 /**
@@ -25,7 +25,7 @@ export function useStoreEditor(step: Ref<number> = ref(STORE_FORM_DETAILS_STEP))
     const locationBusy = ref(false)
     const locationError = ref('')
     watch(shops.locations, rows => {
-        entity.approvedLocationCount.value = rows.length
+        entity.approvedLocationCount.value = openLocations(rows).length
     })
 
     let applying = false

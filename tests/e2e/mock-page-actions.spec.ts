@@ -43,7 +43,7 @@ test.describe('a tip page offers what this visitor may do', () => {
     await expect(group.getByRole('option', {name: /Back to Tips/})).toBeVisible()
   })
 
-  test('a guest only gets Back: no Edit, Favourite or Delete', async ({page}) => {
+  test('a guest only gets Report and Back: no Edit, Favourite or Delete', async ({page}) => {
     await signInAsPersona(page, 'guest')
     await page.goto(`/tips/${OWN_TIP.id}`)
     await expect(tipHeading(page, OWN_TIP.title)).toBeVisible()
@@ -51,7 +51,8 @@ test.describe('a tip page offers what this visitor may do', () => {
     await openActions(page)
 
     const group = thisPage(page)
-    await expect(group.getByRole('option')).toHaveCount(1)
+    await expect(group.getByRole('option')).toHaveCount(2)
+    await expect(group.getByRole('option', {name: /Report this tip/})).toBeVisible()
     await expect(group.getByRole('option', {name: /Back to Tips/})).toBeVisible()
   })
 

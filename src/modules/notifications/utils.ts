@@ -55,9 +55,9 @@ export function parseNotificationParams(value: unknown): Record<string, string |
 /**
  * What to show for a row. The text is rendered from the type + params in the reader's language (no snapshot is stored);
  * a type this build does not know (a newer deploy, a removed type) falls back to generic wording and no link.
- * The sentence of a type lives at `notifications.types.<module>.<type>.text`; with a `decision`/`outcome`/`where`/`role` param (or `first` for a count of 1) the
+ * The sentence of a type lives at `notifications.types.<module>.<type>.text`; with a `decision`/`outcome`/`where`/`role` param (or `first` for a count of 1, or a target kind the type lists) the
  * more specific `<type>.<value>` key is used when present. A `reason` code is replaced by its words
- * (`notifications.reasons.<code>`). `details` are words the app fetched for the row (see `NotificationDetails`).
+ * (`notifications.reasons.<code>`), a `field` code by `notifications.fields.<code>`. `details` are words the app fetched for the row (see `NotificationDetails`).
  */
 export function describeNotification(
   notification: Pick<NotificationRecord, 'module' | 'type' | 'targetKind' | 'targetId' | 'params'>,
@@ -75,12 +75,16 @@ export function describeNotification(
   if (typeof params.reason === 'string' && i18n.te(`notifications.reasons.${params.reason}`)) {
     params.reason = i18n.t(`notifications.reasons.${params.reason}`)
   }
+  // A store field code ("priceRange") is replaced by its words ("price range").
+  if (typeof params.field === 'string' && i18n.te(`notifications.fields.${params.field}`)) {
+    params.field = i18n.t(`notifications.fields.${params.field}`)
+  }
   if (!declaration) {
     return {messageKey: 'notifications.unknownType', params, link: null, category: null}
   }
   const base = `notifications.types.${notification.module}.${notification.type}`
   // The most specific sentence that exists: one that quotes the answered comment, one that names the page, then the
-  // plain per-kind, per-role, per-decision ones, then the type's `text`.
+  // plain per-role, per-decision ones, then the type's `text`.
   const where = typeof params.where === 'string' ? params.where : undefined
   const candidates = [
     where && params.title && params.excerpt && params.replyTo ? `${where}Quoted` : undefined,

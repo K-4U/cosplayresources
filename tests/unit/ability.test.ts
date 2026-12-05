@@ -7,9 +7,10 @@ import {canAccessAdminArea, defineAbilityFor, type Action} from '@/plugins/abili
  * fails here. Source of truth in code: src/modules/<module>/index.ts -> src/plugins/ability.ts.
  *
  *   guest      read everything; can sign up
- *   user       create tips / stores / comments; edit + delete only their OWN tips, stores, comments, profile
+ *   user       create tips / stores / comments; edit + delete only their OWN tips, stores, comments, profile;
+ *              `report` a store (per module: only modules that registered a feedback target grant it)
  *   moderator  (also a User) create / edit / delete ANY tip, store, news, featured; edit / delete ANY comment (NOT other people's profiles);
- *              the only admin-area sections they reach are Featured and the shop-address review (Location)
+ *              the only admin-area sections they reach are Featured (`admin`) and the feedback queue (`review` on Feedback)
  *   admin      everything
  */
 type Policy = {
@@ -19,13 +20,17 @@ type Policy = {
   moderator: Action[]
   admin: Action[]
 }
-const ALL: Action[] = ['create', 'read', 'update', 'delete', 'admin', 'review']
+const ALL: Action[] = ['create', 'read', 'update', 'delete', 'admin', 'review', 'report']
 const FULL_CONTENT: Action[] = ['create', 'read', 'update', 'delete']
 
 const POLICY: Record<string, Policy> = {
-  Tip: {guest: ['read'], userOther: ['read', 'create'], userOwn: FULL_CONTENT, moderator: FULL_CONTENT, admin: ALL},
-  Store: {guest: ['read'], userOther: ['read', 'create'], userOwn: FULL_CONTENT, moderator: [...FULL_CONTENT, 'review'], admin: ALL},
-  Comment: {guest: ['read'], userOther: ['read', 'create'], userOwn: FULL_CONTENT, moderator: FULL_CONTENT, admin: ALL},
+  // `report` is granted per module; whether a person may report their own tip is the target's `canReport` (not CASL).
+  Tip: {guest: ['read'], userOther: ['read', 'create', 'report'], userOwn: [...FULL_CONTENT, 'report'], moderator: [...FULL_CONTENT, 'report'], admin: ALL},
+  Store: {guest: ['read'], userOther: ['read', 'create', 'report'], userOwn: [...FULL_CONTENT, 'report'], moderator: [...FULL_CONTENT, 'report'], admin: ALL},
+  // The generic reports + suggested edits engine: `report` lives on each module, `review` (the queue) here.
+  Feedback: {guest: [], userOther: [], userOwn: [], moderator: ['review'], admin: ALL},
+  // `report` as for tips: whether a person may report their own comment is the target's `canReport`.
+  Comment: {guest: ['read'], userOther: ['read', 'create', 'report'], userOwn: [...FULL_CONTENT, 'report'], moderator: [...FULL_CONTENT, 'report'], admin: ALL},
   News: {guest: ['read'], userOther: ['read'], userOwn: ['read'], moderator: FULL_CONTENT, admin: ALL},
   Featured: {guest: ['read'], userOther: ['read'], userOwn: ['read'], moderator: [...FULL_CONTENT, 'admin'], admin: ALL},
   // "User" is the profile/account subject. Guests (and everyone) hold `create` because signing up is open.
@@ -85,12 +90,13 @@ describe('frontend permission policy (CASL)', () => {
       expect(canAccessAdminArea(callers.moderator())).toBe(true)
       expect(canAccessAdminArea(callers.admin())).toBe(true)
     })
-    it('a moderator holds the admin action on Featured only, and the review action on Store (shop review) ', () => {
+    it('a moderator holds the admin action on Featured only, and the review action on Feedback (the queue)', () => {
       const moderator = callers.moderator()
       const withAdminAction = Object.keys(POLICY).filter((name) => moderator.can('admin', name as never))
       expect(withAdminAction).toEqual(['Featured'])
-      expect(moderator.can('review', 'Store' as never)).toBe(true)
-      expect(callers.user().can('review', 'Store' as never)).toBe(false)
+      expect(moderator.can('review', 'Feedback' as never)).toBe(true)
+      expect(moderator.can('review', 'Store' as never)).toBe(false)
+      expect(callers.user().can('review', 'Feedback' as never)).toBe(false)
     })
   })
 })

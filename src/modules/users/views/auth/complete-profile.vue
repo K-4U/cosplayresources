@@ -17,7 +17,7 @@ import {useAuth} from '@/modules/users/composables/useAuth'
 import {useAccountLinking} from '@/modules/users/composables/useAccountLinking'
 import {consumeLinkVerification} from '@/modules/users/composables/linkPendingState'
 import {captureHandledError} from '@/plugins/sentry'
-import {findAuthProviderByKey, parseFederatedUsername} from '@amplify/shared/auth-providers'
+import {findAuthProviderByKey, parseFederatedUsername} from '@amplify/modules/users/auth/auth-providers'
 import {useToastStore} from '@/stores/toast'
 
 const router = useRouter()

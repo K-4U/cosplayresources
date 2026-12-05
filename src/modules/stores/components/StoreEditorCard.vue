@@ -9,13 +9,14 @@ import {useTagUsage} from '@/composables/useTagUsage'
 import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 import DraftPublicationPanel from '@/drafts/components/DraftPublicationPanel.vue'
 import DraftStatusLine from '@/drafts/components/DraftStatusLine.vue'
+import type {UnpublishOptions} from '@/drafts/DraftEntity'
 import type {DraftSession} from '@/drafts/useDraftSession'
 import StoreLocationsSection from '@/modules/stores/components/StoreLocationsSection.vue'
 import StoreOverviewCard from '@/modules/stores/components/StoreOverviewCard.vue'
 import StoreOptionChipGroup from '@/modules/stores/components/StoreOptionChipGroup.vue'
 import {PHYSICAL_PAYMENT_VALUES, useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
 import type {StoreFormValues} from '@/modules/stores/composables/useStoreForm'
-import type {LocationRecord, NewLocation} from '@/modules/stores/composables/useStoreLocations'
+import {openLocations, type LocationRecord, type NewLocation} from '@/modules/stores/composables/useStoreLocations'
 
 const props = defineProps<{
   cardTitle: string
@@ -32,11 +33,13 @@ const props = defineProps<{
   errors: Partial<Record<keyof StoreFormValues, string | undefined>>
   /** True while saving: locks the description editor. */
   disabled?: boolean
+  /** Unpublishing asks WHY (a moderator taking somebody else's store offline): the reasons to pick from. The owner passes none. */
+  unpublishReasons?: readonly string[]
 }>()
 
 const emit = defineEmits<{
   submit: []
-  unpublish: []
+  unpublish: [options?: UnpublishOptions]
   discard: []
   addLocation: [location: NewLocation]
   removeLocation: [id: string]
@@ -51,6 +54,9 @@ const {
   customerServiceLanguageOptions,
 } = useStoreFieldOptions()
 
+/** The words for one unpublish reason (the moderator's pick, shown to the owner in a banner). */
+const unpublishReasonKey = (reason: string) => `stores.feedback.unpublishReasons.${reason}`
+
 const name = defineModel<string>('name', {required: true})
 const tags = defineModel<Schema['StoreTag']['type'][]>('tags', {required: true})
 const tagIds = defineModel<string[]>('tagIds', {required: true})
@@ -61,9 +67,12 @@ const paymentMethods = defineModel<string[]>('paymentMethods', {required: true})
 const customerServiceLanguages = defineModel<string[]>('customerServiceLanguages', {required: true})
 const description = defineModel<string>('description', {required: true})
 
+/** The shops a visitor can still go to: a closed one does not make the store a physical one. */
+const openShops = computed(() => openLocations(props.locations).length)
+
 /** Paying in a shop (card, cash) is only offered to a store that has one, or that already answered it. */
 const visiblePaymentOptions = computed(() => paymentMethodOptions.value.filter(option =>
-  !PHYSICAL_PAYMENT_VALUES.includes(option.value) || props.locations.length > 0 || paymentMethods.value.includes(option.value)))
+  !PHYSICAL_PAYMENT_VALUES.includes(option.value) || openShops.value > 0 || paymentMethods.value.includes(option.value)))
 
 const {usage} = useTagUsage('Store')
 const {createTag} = useCreateTag('StoreTag', tags, tagIds)
@@ -173,12 +182,19 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
           <StoreOverviewCard
               :tags="tags"
               :has-url="hasUrl"
-              :locations="locations.length"
+              :locations="openShops"
               :values="{name, tagIds, priceRange, shippingTime, shipFrom, paymentMethods, customerServiceLanguages}"
           />
 
           <EditorSection :title="t('drafts.publication')" icon="mdi:publish">
-            <DraftPublicationPanel :session="session" allow-delete-draft @discard="emit('discard')" @unpublish="emit('unpublish')"/>
+            <DraftPublicationPanel
+                :session="session"
+                :unpublish-reason-key="unpublishReasonKey"
+                :unpublish-reasons="unpublishReasons"
+                allow-delete-draft
+                @discard="emit('discard')"
+                @unpublish="emit('unpublish', $event)"
+            />
 
             <div class="mt-4 flex flex-col gap-2 max-lg:hidden [&_.v-btn]:w-full" role="group" :aria-label="t('stores.editorSave')">
               <slot name="actions"/>

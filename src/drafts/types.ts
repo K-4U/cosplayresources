@@ -17,6 +17,8 @@ export interface DraftRow {
     assetKeys?: (string | null)[] | null
     /** No live row existed when the draft was saved: an item that was never published. */
     isNew?: boolean | null
+    /** Payload keys changed on the live row while the draft held its own value (see `DraftEntity.conflictFields`). */
+    conflictFields?: (string | null)[] | null
     owner?: string | null
     createdAt?: string
     updatedAt?: string

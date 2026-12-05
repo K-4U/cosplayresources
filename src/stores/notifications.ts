@@ -6,7 +6,7 @@ import {useSettings} from '@/composables/useSettings'
 import {MODULES} from '@/modules'
 import {EXCERPT_MAX, excerptOf, REPLIED_TO_MAX, shorten, TITLE_MAX} from '@/modules/comments/excerpt'
 import {playNotificationSound} from '@/modules/notifications/composables/useNotificationSound'
-import {NOTIFICATION_SETTINGS, NOTIFICATIONS_MODULE_KEY} from '@/modules/notifications/settings'
+import {NOTIFICATION_SETTINGS, NOTIFICATIONS_MODULE_KEY} from '@/modules/notifications'
 import {
   bySentAtDescending,
   describeNotification,

@@ -52,7 +52,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      # Permission policy (CASL), backend authorization rules read from amplify/data/resource.ts, and the
+      # Permission policy (CASL), backend authorization rules read from amplify/data/resource.ts + amplify/modules/<module>/data.ts, and the
       # frontend-vs-backend consistency check. No browser, no AWS.
       # On GitHub Actions vitest.config.ts adds inline annotations and writes vitest-report/results.json.
       - run: npm run test:unit

@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest'
-import {DEFAULT_APP_LANGUAGE, normalizeLanguage, USERS_SETTINGS} from '@/modules/users/settings'
+import {USERS_SETTINGS} from '@/modules/users'
+import {DEFAULT_APP_LANGUAGE, normalizeLanguage} from '@/plugins/i18n'
 
 describe('the app speaks Dutch unless told otherwise', () => {
   it('Dutch is the default language, also in the preferences defaults', () => {

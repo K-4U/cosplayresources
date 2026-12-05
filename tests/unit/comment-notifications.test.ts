@@ -73,10 +73,24 @@ describe('comment notification text and links', () => {
     expect(describeNotification(row('commentOnOwn'), only, {title: 'T', excerpt: 'x'}).messageKey).toBe('notifications.types.Comment.commentOnOwn.store')
   })
 
-  it('declares both types as mutable engagement', () => {
-    for (const declaration of Object.values(commentNotifications.types)) {
-      expect(declaration.category).toBe('engagement')
-      expect(declaration.mutable).toBe(true)
+  it('declares the two comment types as mutable engagement', () => {
+    for (const type of ['commentOnOwn', 'replyToYours'] as const) {
+      expect(commentNotifications.types[type].category).toBe('engagement')
+      expect(commentNotifications.types[type].mutable).toBe(true)
     }
+  })
+
+  it('declares what a moderator did to a comment as an outcome the author cannot switch off, linked to the comment', () => {
+    for (const type of ['removedByModerator', 'editedByModerator'] as const) {
+      const declaration = commentNotifications.types[type]
+      expect(declaration.category).toBe('outcome')
+      expect(declaration.mutable).toBe(false)
+      expect(declaration.link({kind: 'tips', id: 't1'}, {commentId: 'c1'})).toBe('/tips/t1#comment-c1')
+    }
+  })
+
+  it('declares the report types: the staff alert and the answer to the reporter (linked through the comment redirect)', () => {
+    expect(commentNotifications.types.reportFiled.audience).toBe('staff')
+    expect(commentNotifications.types.reportDecided.link({kind: 'comment', id: 'c1'}, {outcome: 'confirmed'})).toBe('/comments/c1')
   })
 })

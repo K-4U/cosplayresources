@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import {useI18n} from 'vue-i18n';
-import {getEnabledAuthProviders} from '@amplify/shared/auth-providers';
+import {getEnabledAuthProviders} from '@amplify/modules/users/auth/auth-providers';
 
 const props = withDefaults(defineProps<{
   // Registry key of the provider whose redirect is in flight, if any.

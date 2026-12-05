@@ -4,7 +4,7 @@ import {useI18n} from 'vue-i18n'
 import SettingsGroup from '@/components/settings/SettingsGroup.vue'
 import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 import {useSettings} from '@/composables/useSettings'
-import {STORES_MODULE_KEY, STORES_SETTINGS} from '@/modules/stores/settings'
+import {STORES_MODULE_KEY, STORES_SETTINGS} from '@/modules/stores'
 
 const {t} = useI18n()
 const settings = useSettings(STORES_MODULE_KEY, STORES_SETTINGS)

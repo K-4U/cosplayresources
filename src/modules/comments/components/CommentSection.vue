@@ -11,6 +11,10 @@ import {captureHandledError} from '@/plugins/sentry'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
 import {usePageActions} from '@/composables/usePageActions'
+import FeedbackReportDialog from '@/modules/feedback/components/FeedbackReportDialog.vue'
+import FeedbackSignInDialog from '@/modules/feedback/components/FeedbackSignInDialog.vue'
+import {useTargetFeedback} from '@/modules/feedback/composables/useTargetFeedback'
+import {COMMENTS_MODULE_KEY} from '..'
 import CommentEditor from './CommentEditor.vue'
 import CommentThread, {type CommentWithMeta} from './CommentThread.vue'
 
@@ -69,6 +73,22 @@ provide('activeReplyId', activeReplyId)
 provide('activeReplyContent', activeReplyContent)
 provide('submittingReply', submittingReply)
 provide('highlightedCommentId', highlightedCommentId)
+
+// Reporting a comment: ONE dialog for the whole thread (a comment's own button hands its comment up). Only staff decide a
+// report, in the moderators' queue, so nothing is loaded for the comments here (`canDecide` is false).
+const reportedComment = ref<CommentWithMeta | null>(null)
+const reportOpen = ref(false)
+const signInOpen = ref(false)
+const reportFeedback = useTargetFeedback(COMMENTS_MODULE_KEY, () => reportedComment.value?.id, {canDecide: () => false})
+/** Guests are asked to sign in first: only people with an account can report. */
+provide('reportComment', (comment: CommentWithMeta) => {
+  if (!user.value) {
+    signInOpen.value = true
+    return
+  }
+  reportedComment.value = comment
+  reportOpen.value = true
+})
 
 // Tips only: what each person voted ("worked" +1 / "didn't work" -1), so their comment can show it.
 const voteByOwner = ref(new Map<string, number>())
@@ -303,5 +323,7 @@ onMounted(() => {
       </div>
     </v-card-text>
   </v-card>
+  <FeedbackReportDialog v-if="reportedComment" v-model="reportOpen" :entity="reportedComment" :feedback="reportFeedback"/>
+  <FeedbackSignInDialog v-model="signInOpen" :module="COMMENTS_MODULE_KEY"/>
   </Can>
 </template>

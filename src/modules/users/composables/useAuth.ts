@@ -2,7 +2,7 @@ import {computed, ref} from 'vue'
 import {fetchAuthSession, fetchUserAttributes, getCurrentUser, signInWithRedirect} from 'aws-amplify/auth'
 import {Hub} from 'aws-amplify/utils'
 import type {Schema} from '@amplify/data/resource'
-import {findAuthProviderByKey} from '@amplify/shared/auth-providers'
+import {findAuthProviderByKey} from '@amplify/modules/users/auth/auth-providers'
 import {useData} from '@/composables/useData'
 import {ability} from '@/plugins/casl'
 import {viewerIsAdmin as isAdmin} from '@/plugins/dataErrors'
@@ -82,7 +82,7 @@ export function useAuth() {
   const client = useData()
   const hasPassword = computed(() => Boolean(user.value?.passwordSetAt))
 
-  // Starts the OAuth redirect for any provider in the shared registry (amplify/shared/auth-providers.ts):
+  // Starts the OAuth redirect for any provider in the shared registry (amplify/modules/users/auth/auth-providers.ts):
   // built-in Cognito providers use Amplify's own provider name, custom OIDC providers the `{custom}` form.
   //
   // `allowWhileSignedIn` bypasses Amplify's assertUserNotAuthenticated() guard (which otherwise

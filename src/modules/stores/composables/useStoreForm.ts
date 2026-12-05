@@ -5,6 +5,7 @@ import {useForm} from 'vee-validate'
 import {z, type ZodTypeAny} from 'zod'
 import {validateOnceFlagged} from '@/utils/formValidation'
 import type {StorePayload} from '../drafts/storeDraftType'
+import {normalizeStoreUrl, storeUrlProblem} from '../utils/storeUrl'
 
 export const STORE_FORM_URL_STEP = 1
 export const STORE_FORM_DETAILS_STEP = 2
@@ -14,21 +15,12 @@ export type StoreFormValues = StorePayload
 
 type Translate = ReturnType<typeof useI18n>['t']
 
-/** Prepends `https://` when the user left the protocol out. */
-export function normalizeStoreUrl(value: string) {
-  const trimmed = value.trim()
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
-}
+export {normalizeStoreUrl}
 
 /** A usable store URL needs a hostname with at least one dot and a top-level domain of 2+ characters. */
 function urlIssue(value: string, t: Translate) {
-  try {
-    const labels = new URL(normalizeStoreUrl(value)).hostname.split('.')
-    const tld = labels[labels.length - 1]
-    return labels.length < 2 || tld.length < 2 || labels[0] === '' ? t('stores.urlInvalidDomain') : null
-  } catch {
-    return t('stores.urlInvalid')
-  }
+  const problem = storeUrlProblem(value)
+  return problem === 'domain' ? t('stores.urlInvalidDomain') : problem === 'format' ? t('stores.urlInvalid') : null
 }
 
 /** The address step has one rule of its own: a usable address. It is checked before there is a draft at all. */

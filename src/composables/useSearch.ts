@@ -5,7 +5,7 @@ import {trackEvent} from '@/plugins/sentry'
 import {limitsFor, type SearchResult} from '@/utils/search'
 
 /**
- * The site-wide search (`search` query, amplify/functions/search). Guests call it with the API key, signed-in people
+ * The site-wide search (`search` query, amplify/modules/generic/search). Guests call it with the API key, signed-in people
  * with their user pool token (bigger limits, and the Lambda knows their groups).
  *
  * Expected refusals (too short, too long, rate limited) come back INSIDE the result (`result.error`, `result.retryAfter`)
@@ -21,8 +21,11 @@ export function useSearch() {
   const failed = ref(false)
   let latest = 0
 
-  /** Runs one search; an older one still in flight is ignored when it lands. Resolves to nothing: read the refs. */
-  async function search(text: string): Promise<void> {
+  /**
+   * Runs one search; an older one still in flight is ignored when it lands. Resolves to nothing: read the refs.
+   * Closed stores are left out of the results unless `includeClosed`.
+   */
+  async function search(text: string, includeClosed = false): Promise<void> {
     const query = text.trim()
     const signedIn = !!user.value
     if (query.length < limitsFor(signedIn).minChars) {
@@ -37,7 +40,7 @@ export function useSearch() {
     loading.value = true
     failed.value = false
     try {
-      const {data} = await client.queries.search({query}, {authMode: signedIn ? 'userPool' : 'apiKey'})
+      const {data} = await client.queries.search({query, includeClosed}, {authMode: signedIn ? 'userPool' : 'apiKey'})
       if (ticket !== latest) return
       result.value = data ?? null
       failed.value = !data

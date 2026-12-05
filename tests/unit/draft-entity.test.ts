@@ -406,6 +406,72 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
         })
     })
 
+    describe('unpublish with a reason and the conflict marker', () => {
+        /** An entity whose backend operation takes the reason (as the store's does) and writes the audit row itself. */
+        class ReasonedNote extends NoteDraft {
+            readonly seen: unknown[] = []
+
+            protected override async takeOffline(options?: {reason?: string; note?: string}): Promise<NoteLive> {
+                this.seen.push(options)
+                return {...this.live.value!, published: false}
+            }
+
+            protected override get auditsOwnUnpublish() {
+                return true
+            }
+        }
+
+        function reasoned() {
+            return new ReasonedNote({client: fake.client, removeFiles: async () => undefined, currentUserId: () => 'user-1', t: key => key, audit})
+        }
+
+        beforeEach(() => {
+            fake.tables.Note.push({id: 'n1', title: 'Live title', body: '', published: true, owner: 'author-1'})
+        })
+
+        it('hands the options to the hook, and skips its own audit row when the hook wrote one', async () => {
+            const entity = reasoned()
+            await entity.load('n1')
+            await entity.unpublish({reason: 'scam', note: 'fake shop'})
+            expect(entity.seen).toEqual([{reason: 'scam', note: 'fake shop'}])
+            expect(entity.isPublished.value).toBe(false)
+            expect(audit).not.toHaveBeenCalled()
+        })
+
+        it('keeps today\'s raw update (and audit row) when nobody overrides the hook', async () => {
+            await note.load('n1')
+            await note.unpublish({reason: 'ignored'})
+            expect(fake.tables.Note[0]).toMatchObject({published: false})
+            expect(audit).toHaveBeenCalledTimes(1)
+        })
+
+        it('reads the conflict marker from the draft row', async () => {
+            fake.tables.Draft.push({entityType: 'Note', entityId: 'n1', payload: JSON.stringify({title: 'Mine', body: ''}), assetKeys: [], conflictFields: ['title', null]})
+            await note.load('n1')
+            expect(note.conflictFields.value).toEqual(['title'])
+        })
+
+        it('autosave keeps the marker; an explicit save clears it, even with nothing else changed', async () => {
+            fake.tables.Draft.push({entityType: 'Note', entityId: 'n1', payload: JSON.stringify({title: 'Mine', body: ''}), assetKeys: [], conflictFields: ['title']})
+            await note.load('n1')
+            note.payload.value.body = 'typing'
+            await note.saveDraft()
+            expect(fake.tables.Draft[0]).toMatchObject({conflictFields: ['title']})
+            expect(note.conflictFields.value).toEqual(['title'])
+
+            await note.saveDraft({explicit: true})
+            expect(fake.tables.Draft[0]).toMatchObject({conflictFields: null})
+            expect(note.conflictFields.value).toEqual([])
+        })
+
+        it('discarding the draft takes the marker with it', async () => {
+            fake.tables.Draft.push({entityType: 'Note', entityId: 'n1', payload: JSON.stringify({title: 'Mine', body: ''}), assetKeys: [], conflictFields: ['title']})
+            await note.load('n1')
+            await note.discard()
+            expect(note.conflictFields.value).toEqual([])
+        })
+    })
+
     describe('robustness', () => {
         it('reports an unknown id as notFound', async () => {
             expect(await note.load('nope')).toBe('notFound')

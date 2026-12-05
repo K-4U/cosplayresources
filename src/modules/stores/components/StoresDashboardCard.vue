@@ -5,6 +5,7 @@ import {Can, useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
 import {PUBLISHED_FILTER} from '@/drafts/published'
+import {isClosedStore} from '@/modules/stores/utils/storeClosed'
 import type {Schema} from '@amplify/data/resource'
 
 const {t} = useI18n()
@@ -22,7 +23,8 @@ onMounted(async () => {
     const res = await client.models.Store.list({filter: PUBLISHED_FILTER})
     const byDate = (a: { createdAt?: string | null }, b: { createdAt?: string | null }) =>
         (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
-    items.value = [...res.data].sort(byDate).slice(0, 5)
+    // Recent stores are for discovering: closed ones stay out.
+    items.value = res.data.filter(store => !isClosedStore(store)).sort(byDate).slice(0, 5)
   } finally {
     loading.value = false
   }

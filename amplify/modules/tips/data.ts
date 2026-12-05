@@ -1,0 +1,68 @@
+import {a} from '@aws-amplify/backend';
+
+/**
+ * Data fragment of the tips module: Tips, their tags and favourites.
+ * Plain object, spread into the one `a.schema({...})` in `amplify/data/resource.ts` (relationships and `a.ref` use model
+ * names, so every fragment has to be in that one schema). Models first, then custom types, then queries and mutations.
+ */
+export const tipsData = {
+  TipTagCategory: a.model({
+    name: a.string().required(),
+    slug: a.string().required(),
+    sortOrder: a.integer(),
+    tags: a.hasMany('TipTag', 'categoryId'),
+  }).authorization(allow => [
+    allow.publicApiKey().to(['read']),
+    allow.group('Admin'),
+  ]),
+
+  TipTag: a.model({
+    name: a.string().required(),
+    slug: a.string().required(),
+    color: a.string(),
+    categoryId: a.id(),
+    category: a.belongsTo('TipTagCategory', 'categoryId'),
+  }).authorization(allow => [
+    allow.publicApiKey().to(['read']),
+    // Any signed-in user can add a missing tag from the tip editor; only Admins edit or delete.
+    allow.authenticated().to(['create']),
+    allow.group('Admin'),
+  ]),
+
+  Tip: a.model({
+    title: a.string(),
+    content: a.string(),
+    imageKeys: a.string().array(),
+    tagIds: a.string().array(),
+    skillLevel: a.integer(),
+    timeRequired: a.string(),
+    budgetImpact: a.string(),
+    // Minutes to read the content, worked out by the frontend when the tip is published (the `reading-time` package).
+    readingMinutes: a.integer(),
+    requiredMaterials: a.string().array(),
+    safetyWarnings: a.string().array(),
+    published: a.boolean(),
+    // Why a moderator took the tip offline after a report (written by the feedback Lambda); only counts while `published` is false.
+    unpublishedReason: a.string(),
+    unpublishedAt: a.string(),
+    deletedAt: a.string(),
+    owner: a.string(),
+    comments: a.hasMany('Comment', 'tipId'),
+    votes: a.hasMany('Vote', 'tipId'),
+  }).authorization(allow => [
+    allow.publicApiKey().to(['read']),
+    allow.owner().identityClaim('sub'),
+    allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
+    allow.group('Admin'),
+  ]),
+
+  TipFavourite: a.model({
+    tipId: a.id().required(),
+    owner: a.string(),
+  }).secondaryIndexes(index => [
+    index('tipId').name('tipFavouritesByTipId'),
+  ]).authorization(allow => [
+    allow.owner().identityClaim('sub'),
+    allow.group('Admin'),
+  ]),
+};

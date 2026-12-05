@@ -8,6 +8,8 @@ export interface MockSearchInput {
   caller: {groups: string[]} | null
   records: (model: string) => Row[]
   forceRateLimit?: boolean
+  /** Closed stores (a confirmed report marked them closed) are left out of the results unless this is true. */
+  includeClosed?: boolean
 }
 
 const STAFF = ['Admin', 'Moderator']
@@ -62,6 +64,8 @@ interface Doc {
   facts: Record<string, unknown>
   /** A tip's author (nickname, else username). */
   author?: string
+  /** A store with `closedAt`. */
+  closed?: boolean
 }
 
 function docsOf(records: MockSearchInput['records']): Doc[] {
@@ -83,12 +87,13 @@ function docsOf(records: MockSearchInput['records']): Doc[] {
     })),
     ...records('Store').map((row): Doc => {
       // The cities of the store's approved shops are searchable; a store with no website shows its first city as byline.
-      const cities = [...new Set(records('Location').filter((loc) => loc.storeId === row.id && !loc.deletedAt).map((loc) => String(loc.city ?? '')).filter(Boolean))].sort()
+      const cities = [...new Set(records('Location').filter((loc) => loc.storeId === row.id && !loc.deletedAt && !loc.closedAt).map((loc) => String(loc.city ?? '')).filter(Boolean))].sort()
       return {
         type: 'store', id: String(row.id), status: statusOf(row), title: String(row.name ?? ''), subtitle: row.url ? null : cities[0] ?? null,
         excerpt: excerpt(row.description), imageKey: (row.faviconUrl as string | null) ?? null,
         title_: String(row.name ?? ''), tags: tagText(row.tagIds, storeTags), body: `${cities.join(' ')} ${plain(row.description)}`.trim(),
         snippetText: plain(row.description), facts: factsOf(row, 'priceRange', 'shippingTime', 'shipFrom'),
+        closed: Boolean(row.closedAt),
       }
     }),
     ...records('Profile').map((row): Doc => {
@@ -111,7 +116,7 @@ function docsOf(records: MockSearchInput['records']): Doc[] {
 }
 
 /**
- * The `search` query of the mock. NOT the real engine (that is tantivy, tested in amplify/functions/search): every word
+ * The `search` query of the mock. NOT the real engine (that is tantivy, tested in amplify/modules/generic/search): every word
  * has to appear somewhere in the title, tags or body (so prefix and middle of a word work), title ranks above tags above
  * body, and there is no typo tolerance. The guards, the visibility rule (live for everyone, the rest for Admin and
  * Moderator) and the response shape follow the Lambda.
@@ -131,7 +136,7 @@ export function runMockSearch(input: MockSearchInput): SearchResult {
 
   const groups = SEARCH_TYPES.map((type) => {
     const scored = docs
-      .filter((doc) => doc.type === type && (staff || doc.status === 'live'))
+      .filter((doc) => doc.type === type && (staff || doc.status === 'live') && (input.includeClosed === true || !doc.closed))
       .map((doc) => {
         const [title, tags, body] = [normalize(doc.title_), normalize(doc.tags), normalize(doc.body)]
         let score = 0
@@ -151,7 +156,7 @@ export function runMockSearch(input: MockSearchInput): SearchResult {
       hits: scored.slice(0, limit).map(({doc, score}) => ({
         type: doc.type, id: doc.id, title: doc.title, subtitle: doc.subtitle,
         excerpt: snippet(doc.snippetText, words) ?? doc.excerpt,
-        imageKey: doc.imageKey, status: doc.status, score, ...(doc.author ? {author: doc.author} : {}), ...doc.facts,
+        imageKey: doc.imageKey, status: doc.status, score, ...(doc.author ? {author: doc.author} : {}), ...(doc.closed ? {closed: true} : {}), ...doc.facts,
       })),
     }
   })

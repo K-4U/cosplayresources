@@ -6,7 +6,7 @@ test.describe('mock-mode stores and tips flows', () => {
     await page.goto('/stores')
 
     await expect(page).toHaveURL('/stores')
-    await expect(page.getByRole('heading', {name: 'Stores'})).toBeVisible()
+    await expect(page.getByRole('heading', {name: 'Stores', exact: true})).toBeVisible()
     await expect(page.getByRole('link', {name: 'Foam Depot'})).toBeVisible()
   })
 

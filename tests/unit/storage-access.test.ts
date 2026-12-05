@@ -6,11 +6,11 @@ import {Template} from 'aws-cdk-lib/assertions'
 import {Role, ServicePrincipal} from 'aws-cdk-lib/aws-iam'
 import {Bucket} from 'aws-cdk-lib/aws-s3'
 import {describe, expect, it} from 'vitest'
-import {MEMBER_OWNED_PREFIXES, memberOwnedStoragePath} from '@amplify/shared/member-keys'
-import {grantMembersOwnFolders, IDENTITY_ID_VARIABLE} from '@amplify/storage/member-access'
+import {MEMBER_OWNED_PREFIXES, memberOwnedStoragePath} from '@amplify/modules/generic/shared/member-keys'
+import {grantMembersOwnFolders, IDENTITY_ID_VARIABLE} from '@amplify/modules/generic/storage/member-access'
 
 /**
- * Who may WRITE or DELETE in the bucket, asserted from amplify/storage/resource.ts (read statically, nothing is
+ * Who may WRITE or DELETE in the bucket, asserted from amplify/modules/generic/storage/config.ts (read statically, nothing is
  * deployed) plus the group-role policy it adds. Why this matters: in Amplify Gen 2 the `{entity_id}` token is enforced
  * per user ONLY by `allow.entity('identity')`; in guest / authenticated / groups rules it silently becomes `*`.
  */
@@ -18,7 +18,7 @@ import {grantMembersOwnFolders, IDENTITY_ID_VARIABLE} from '@amplify/storage/mem
 type StorageRule = {strategy: string; arg: string; actions: string[]}
 
 function readStorageRules(): Record<string, StorageRule[]> {
-  const file = resolve(import.meta.dirname, '../../amplify/storage/resource.ts')
+  const file = resolve(import.meta.dirname, '../../amplify/modules/generic/storage/config.ts')
   const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
   const rules: Record<string, StorageRule[]> = {}
 
@@ -50,7 +50,7 @@ const rules = readStorageRules()
 const WRITES = ['write', 'delete']
 const writers = (path: string) => rules[path]!.filter(r => r.actions.some(a => WRITES.includes(a)))
 
-describe('storage rules (amplify/storage/resource.ts)', () => {
+describe('storage rules (amplify/modules/generic/storage/config.ts)', () => {
   it('has a per-user rule for every member-owned prefix', () => {
     for (const prefix of MEMBER_OWNED_PREFIXES) {
       expect(rules[memberOwnedStoragePath(prefix)], prefix).toBeDefined()

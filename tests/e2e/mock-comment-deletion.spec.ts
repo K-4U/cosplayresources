@@ -6,7 +6,7 @@ import {signInAsPersona} from './helpers/personas'
  * Deleting a comment: it stays in the thread as [deleted] (also when nothing replies to it), the author and text are
  * wiped, moderators still see who wrote it and who deleted it, and the dialog speaks the member's language.
  * The mock `softDeleteComment` stands in for the Lambda; its audit rules are unit-tested in
- * amplify/functions/soft-delete-comment/softDelete.test.ts.
+ * amplify/modules/comments/functions/soft-delete-comment/src/softDelete.test.ts.
  */
 
 const COSPLAYER = 'mock-user-editor' // persona `user`

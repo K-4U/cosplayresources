@@ -1,3 +1,5 @@
+> **Superseded (2026-12-05) for the review flow.** `LocationSuggestion`, `LocationFlag`, `reviewLocation`, `flagLocation`, `resolveFlag` and `removeSuggestion` no longer exist: a suggested branch is a generic `Suggestion` (field `locations`) and a branch report a generic `Report` with a `subTargetId`. See `brainstorms/2026-12-05-generic-feedback-design.md` ("Parts of a target"). The `Location` data, the add flow for owners/staff and the PDOK rules below still hold.
+
 # Spec: stores with an optional website and moderated branches ("shops near me")
 
 Date: 2026-12-04 · Status: draft for review · Source: `brainstorms/2026-12-04-store-ship-to-and-physical-locations.md` (Q-numbers below refer to it)

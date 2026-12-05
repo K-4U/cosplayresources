@@ -1,6 +1,6 @@
 import {computed, ref} from 'vue'
 import {useSettings} from '@/composables/useSettings'
-import {USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users/settings'
+import {USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users'
 import {normalizeEmbedProviderIds} from '@/utils/embedProviders'
 import {trackEvent} from '@/plugins/sentry'
 

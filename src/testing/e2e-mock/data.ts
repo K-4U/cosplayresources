@@ -1,10 +1,14 @@
 import {__mockInternals, fetchAuthSession} from './auth'
 import {getMockState, nextMockId} from './state'
 import {runMockSearch} from './search'
-import {addressRecord, geocodeMock, normalisePostcode} from './locations'
+import {addressRecord, describeAddress, geocodeMock, normalisePostcode} from './locations'
 import {featuredRequests, milestoneRequest} from '../../modules/notifications/engagement'
 import {COMMENT_PARENTS, commentNotificationRequests, type CommentParentField} from '../../modules/comments/notificationRequests'
 import {mockMarkHandled, mockNotify, type MockNotifier} from './notifications'
+import {createMockFeedback, MockRefusal} from './feedback'
+import {createCommentAdapter} from './feedbackComment'
+import {softDelete as softDeleteRows} from './commentModeration'
+import {createTipAdapter} from './feedbackTip'
 
 type GraphQLError = {message: string}
 
@@ -34,6 +38,20 @@ const getIdentifierFields = (modelName: string): readonly string[] => {
 const matchesIdentifier = (record: RecordValue, identifier: RecordValue | undefined, fields: readonly string[]) =>
   fields.every((field) => record[field] === identifier?.[field])
 
+/**
+ * Models the `feedback` Lambda writes: raw create / update / delete are disabled, and a row is readable by its author
+ * and by staff only (the schema's auth rules). Everything else here goes through the mutation mocks.
+ */
+const FEEDBACK_MODELS = ['Report', 'Suggestion']
+const readableRecords = (modelName: string, records: RecordValue[]): RecordValue[] => {
+  if (!FEEDBACK_MODELS.includes(modelName)) return records
+  const user = requireCurrentUser()
+  if (!user) return []
+  if (user.groups.some((group) => group === 'Admin' || group === 'Moderator')) return records
+  return records.filter((record) => record.owner === user.userId)
+}
+const refusedWrite = (modelName: string): GraphQLResult<null> | null =>
+  FEEDBACK_MODELS.includes(modelName) ? {data: null, errors: [{message: `Unauthorized: ${modelName} can only be written by its mutations`}]} : null
 const getModelRecords = (modelName: string): RecordValue[] => {
   const state = getMockState()
   if (!state.data.recordsByModel[modelName]) {
@@ -107,7 +125,7 @@ const notifyModelObservers = (modelName: string) => {
   const observers = observersByModel.get(modelName)
   if (!observers) return
 
-  const source = getModelRecords(modelName)
+  const source = readableRecords(modelName, getModelRecords(modelName))
   for (const observer of observers) {
     observer.callback({
       items: clone(source.filter((record) => applyFilter(record, observer.filter))),
@@ -154,7 +172,7 @@ const createModelApi = (modelName: string) => {
       if (modelName === 'AuditLog' && getMockState().flags.forceAuditLogLoadFailure) {
         return {data: [], nextToken: null, errors: [{message: 'Mock: forced AuditLog load failure'}]}
       }
-      const source = getModelRecords(modelName)
+      const source = readableRecords(modelName, getModelRecords(modelName))
       const filtered = source.filter((record) => applyFilter(record, options.filter))
       const sorted = sortRecords(filtered, options.sortDirection)
       const paged = paginate(sorted, options.limit, options.nextToken ?? null)
@@ -167,11 +185,13 @@ const createModelApi = (modelName: string) => {
       if (modelName === 'FeaturedCosplay' && getMockState().flags.forceFeaturedLoadFailure) {
         return {data: null, errors: [{message: 'Mock: forced FeaturedCosplay load failure'}]}
       }
-      const source = getModelRecords(modelName)
+      const source = readableRecords(modelName, getModelRecords(modelName))
       const found = source.find((record) => matchesIdentifier(record, identifier, identifierFields)) ?? null
       return {data: clone(found)}
     },
     async create(input: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
+      const refused = refusedWrite(modelName)
+      if (refused) return refused
       const source = getModelRecords(modelName)
       const now = new Date().toISOString()
       const record = clone(input ?? {})
@@ -196,6 +216,8 @@ const createModelApi = (modelName: string) => {
       return {data: clone(record)}
     },
     async update(input: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
+      const refused = refusedWrite(modelName)
+      if (refused) return refused
       const source = getModelRecords(modelName)
       const idx = source.findIndex((record) => matchesIdentifier(record, input, identifierFields))
       if (idx === -1) {
@@ -223,6 +245,8 @@ const createModelApi = (modelName: string) => {
       return subscribeToRecords(modelName, 'delete', options)
     },
     async delete(identifier: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
+      const refused = refusedWrite(modelName)
+      if (refused) return refused
       const source = getModelRecords(modelName)
       const idx = source.findIndex((record) => matchesIdentifier(record, identifier, identifierFields))
       if (idx === -1) {
@@ -254,7 +278,7 @@ const createModelApi = (modelName: string) => {
           observersByModel.get(modelName)!.add(entry)
 
           callback({
-            items: clone(getModelRecords(modelName).filter((record) => applyFilter(record, options.filter))),
+            items: clone(readableRecords(modelName, getModelRecords(modelName)).filter((record) => applyFilter(record, options.filter))),
             isSynced: true,
           })
 
@@ -308,10 +332,10 @@ const requireCurrentUser = () => {
 }
 
 // --- shop addresses (the `store-locations` Lambda) ------------------------------------------------------------
-// Same permission rules and results as the Lambda: the store's owner (or a Moderator/Admin) adds an address that is
-// live at once, anyone else only suggests one; refusals the user can fix come back in `error`, not as a GraphQL error.
-type LocationResult = {kind?: string | null; id?: string | null; error?: string | null; retryAfter?: number | null}
-const REJECT_REASONS = ['duplicate', 'not_a_shop', 'wrong_address', 'other']
+// Same permission rules and results as the Lambda: only the store's owner (or a Moderator/Admin) adds an address, live at
+// once; anyone else suggests a missing shop through the generic feedback (`suggestEdit`, field `locations`). Refusals the
+// user can fix come back in `error`, not as a GraphQL error.
+type LocationResult = {id?: string | null; error?: string | null; retryAfter?: number | null}
 
 const isStaff = (user: {groups: string[]}) => user.groups.some((group) => group === 'Admin' || group === 'Moderator')
 
@@ -338,7 +362,7 @@ const auditLocation = (user: {userId: string; username: string}, storeId: string
   getModelRecords('AuditLog').push({
     id: nextMockId('auditlog'), actorId: user.userId, actorName: user.username, entityType: 'Store', entityId: storeId,
     ...(store?.name ? {entityLabel: store.name} : {}), action, field: 'location',
-    newValue: `${location.street} ${location.houseNumber}${location.houseLetter ?? ''}, ${location.city}`,
+    newValue: describeAddress(location),
     ...(reason ? {reason} : {}), createdAt: stamp, updatedAt: stamp,
   })
 }
@@ -425,7 +449,45 @@ function notifyEngagement(model: string, record: RecordValue, before: RecordValu
 const handledBy = (module: string, target: {kind: string; id: string}, user: {userId: string; username: string}) =>
   mockMarkHandled(notifier, {module, target, by: {name: user.username}})
 
+// --- reports and suggested edits (the `feedback` Lambda) -------------------------------------------------------------------
+// `createMockFeedback` (feedback.ts) is the mirror of the Lambda's pure core; this is the wiring to the mock.
+const feedback = createMockFeedback({
+  caller: () => {
+    const user = requireCurrentUser()
+    return user ? {userId: user.userId, username: user.username, groups: user.groups} : null
+  },
+  records: getModelRecords,
+  changed(model, event, record) {
+    notifyModelObservers(model)
+    notifyRecordObservers(model, event, record)
+  },
+  notify: (request) => notifyStore(request as unknown as Parameters<typeof notifyStore>[0]),
+  markHandled: (module, target, by) => handledBy(module, target, by),
+  newId: nextMockId,
+  now: () => new Date(),
+  get sends() {
+    return getMockState().feedbackSends
+  },
+  forceRateLimit: () => getMockState().flags.forceFeedbackRateLimit,
+  forceAddressLookupFailure: () => getMockState().flags.forceAddressLookupFailure,
+}, {adapters: [createTipAdapter, createCommentAdapter]})
+/** A refused caller (the Lambda's `ForbiddenError`, a bad id) is a GraphQL error; everything else answers in `data`. */
+function answerFeedback<T>(run: () => T): GraphQLResult<T | null> {
+  try {
+    return {data: run()}
+  } catch (error) {
+    if (error instanceof MockRefusal) return {data: null, errors: [{message: error.message}]}
+    throw error
+  }
+}
+
 const defaultQueries = {
+  async targetFeedback(input: {targetModule: string; targetId: string}): Promise<GraphQLResult<RecordValue[] | null>> {
+    return answerFeedback(() => clone(feedback.targetFeedback(input)) as RecordValue[])
+  },
+  async reviewQueue(input: {targetModule: string}): Promise<GraphQLResult<RecordValue[] | null>> {
+    return answerFeedback(() => clone(feedback.reviewQueue(input)) as RecordValue[])
+  },
   // The address behind a postcode + house number: the preview in the shop form (the Lambda reads PDOK, writes nothing).
   async lookupAddress(input: {postcode: string; houseNumber: number; addition?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
     if (!requireCurrentUser()) return {data: null, errors: [{message: 'Unauthorized'}]}
@@ -454,7 +516,7 @@ const defaultQueries = {
     const members = Object.values(getMockState().auth.usersById).filter((user) => user.groups.includes(input.groupName))
     return {data: members.map((user) => user.userId)}
   },
-  async search(input: {query: string}): Promise<GraphQLResult<RecordValue | null>> {
+  async search(input: {query: string; includeClosed?: boolean | null}): Promise<GraphQLResult<RecordValue | null>> {
     const flags = getMockState().flags
     if (flags.forceSearchFailure) return {data: null, errors: [{message: 'Mock: forced search failure'}]}
     const current = requireCurrentUser()
@@ -464,6 +526,7 @@ const defaultQueries = {
         caller: current ? {groups: current.groups} : null,
         records: getModelRecords,
         forceRateLimit: flags.forceSearchRateLimit,
+        includeClosed: input.includeClosed === true,
       }) as unknown as RecordValue,
     }
   },
@@ -580,33 +643,17 @@ const defaultMutations = {
     const isModerator = current.groups.some((group) => group === 'Admin' || group === 'Moderator')
     if (!isAuthor && !isModerator) return refuse('Unauthorized')
 
-    const now = new Date().toISOString()
-    const parent = comment.storeId ? ['stores', comment.storeId] : comment.tipId ? ['tips', comment.tipId] : comment.newsItemId ? ['news', comment.newsItemId] : null
     const reason = !isAuthor && typeof input.reason === 'string' ? input.reason.trim().slice(0, 500) : ''
-    getModelRecords('AuditLog').push({
-      id: nextMockId('auditlog'),
-      actorId: current.userId,
-      actorName: current.username,
-      entityType: 'Comment',
-      entityId: comment.id,
-      action: 'soft_delete',
-      ...(comment.owner ? {targetUserId: comment.owner} : {}),
-      ...(parent ? {entityPath: `/${parent[0]}/${parent[1]}#comment-${comment.id}`} : {}),
-      ...(comment.content ? {oldValue: comment.content} : {}),
-      ...(reason ? {reason} : {}),
-      createdAt: now,
-      updatedAt: now,
-    })
-
-    Object.assign(comment, {content: '', deleted: true, updatedAt: now})
-    delete comment.owner
-    delete comment.commentType
+    const {audit} = softDeleteRows(nextMockId, current, comment, new Date().toISOString(), reason || undefined)
+    getModelRecords('AuditLog').push(audit)
     notifyModelObservers('Comment')
     return {data: true}
   },
   async addLocation(input: {storeId: string; postcode: string; houseNumber: number; addition?: string | null; label?: string | null}): Promise<GraphQLResult<LocationResult | null>> {
     const current = requireCurrentUser()
     if (!current) return {data: null, errors: [{message: 'Unauthorized'}]}
+    // Only the store's owner and the moderators add a shop themselves; anyone else suggests one through the generic feedback.
+    if (!ownsStore(input.storeId, current.userId) && !isStaff(current)) return {data: null, errors: [{message: 'Unauthorized'}]}
     if (getMockState().flags.forceAddressLookupFailure) return {data: {error: 'LOOKUP_FAILED'}}
 
     const postcode = normalisePostcode(input.postcode)
@@ -617,58 +664,15 @@ const defaultMutations = {
     if (!address) return {data: {error: 'ADDRESS_NOT_FOUND'}}
 
     const fields = {storeId: input.storeId, ...addressRecord(address, input.label)}
-    const duplicate = getModelRecords('Location').some((record) => !record.deletedAt && sameAddress(record, fields))
-      || getModelRecords('LocationSuggestion').some((record) => record.owner === current.userId && record.status === 'pending' && sameAddress(record, fields))
-    if (duplicate) return {data: {error: 'DUPLICATE'}}
+    // A closed branch still is a branch: the same address cannot be added again. A deleted one can.
+    if (getModelRecords('Location').some((record) => !record.deletedAt && sameAddress(record, fields))) return {data: {error: 'DUPLICATE'}}
 
     const stamp = new Date().toISOString()
-    if (ownsStore(input.storeId, current.userId) || isStaff(current)) {
-      const id = nextMockId('location')
-      getModelRecords('Location').push({id, ...fields, suggestedBy: current.userId, approvedBy: current.userId, createdAt: stamp, updatedAt: stamp})
-      notifyModelObservers('Location')
-      auditLocation(current, input.storeId, 'create', fields)
-      return {data: {kind: 'approved', id}}
-    }
-
-    const pending = getModelRecords('LocationSuggestion').filter((record) => record.owner === current.userId && record.status === 'pending')
-    if (pending.length >= 20) return {data: {error: 'RATE_LIMITED', retryAfter: 3600}}
-    // A new suggestion of an address that was turned down replaces the old answer.
-    removeRecords('LocationSuggestion', (record) => record.owner === current.userId && record.status === 'rejected' && sameAddress(record, fields))
-    const id = nextMockId('suggestion')
-    getModelRecords('LocationSuggestion').push({id, ...fields, status: 'pending', owner: current.userId, createdAt: stamp, updatedAt: stamp})
-    notifyModelObservers('LocationSuggestion')
-    notifyStore({module: 'Store', type: 'suggestionFiled', actor: current.userId, target: {kind: 'locationSuggestion', id}, params: {}})
-    return {data: {kind: 'pending', id}}
-  },
-  async reviewLocation(input: {id: string; decision: string; reason?: string | null; note?: string | null}): Promise<GraphQLResult<boolean>> {
-    const refuse = (message: string) => ({data: false, errors: [{message}]})
-    const current = requireCurrentUser()
-    if (!current || !isStaff(current)) return refuse('Unauthorized')
-    const suggestion = getModelRecords('LocationSuggestion').find((record) => record.id === input.id)
-    if (!suggestion) return {data: false}
-
-    const stamp = new Date().toISOString()
-    if (input.decision === 'approve') {
-      // Same address already live (approved by someone else meanwhile): nothing changes, like the Lambda.
-      const same = getModelRecords('Location').some((record) => !record.deletedAt && record.storeId === suggestion.storeId && record.postcode === suggestion.postcode
-        && record.houseNumber === suggestion.houseNumber && (record.houseLetter ?? '') === (suggestion.houseLetter ?? '') && (record.houseNumberAddition ?? '') === (suggestion.houseNumberAddition ?? ''))
-      if (same) return {data: false}
-      const {id: _id, status: _status, owner, rejectReason: _reason, rejectNote: _note, reviewedBy: _by, createdAt: _created, updatedAt: _updated, ...address} = suggestion
-      getModelRecords('Location').push({id: nextMockId('location'), ...address, suggestedBy: owner, approvedBy: current.userId, createdAt: stamp, updatedAt: stamp})
-      removeRecords('LocationSuggestion', (record) => record.id === suggestion.id)
-      notifyModelObservers('Location')
-      auditLocation(current, suggestion.storeId, 'create', suggestion)
-      notifyStore({module: 'Store', type: 'suggestionDecided', to: suggestion.owner, actor: current.userId, target: {kind: 'store', id: suggestion.storeId}, params: {decision: 'approved'}})
-      handledBy('Store', {kind: 'locationSuggestion', id: suggestion.id}, current)
-      return {data: true}
-    }
-    if (input.decision !== 'reject' || !REJECT_REASONS.includes(String(input.reason))) return refuse('A reject needs a reason')
-    Object.assign(suggestion, {status: 'rejected', rejectReason: input.reason, rejectNote: input.note?.trim().slice(0, 200) || undefined, reviewedBy: current.userId, updatedAt: stamp})
-    notifyModelObservers('LocationSuggestion')
-    auditLocation(current, suggestion.storeId, 'delete', suggestion, String(input.reason))
-    notifyStore({module: 'Store', type: 'suggestionDecided', to: suggestion.owner, actor: current.userId, target: {kind: 'store', id: suggestion.storeId}, params: {decision: 'rejected', reason: String(input.reason)}})
-    handledBy('Store', {kind: 'locationSuggestion', id: suggestion.id}, current)
-    return {data: true}
+    const id = nextMockId('location')
+    getModelRecords('Location').push({id, ...fields, suggestedBy: current.userId, approvedBy: current.userId, createdAt: stamp, updatedAt: stamp})
+    notifyModelObservers('Location')
+    auditLocation(current, input.storeId, 'create', fields)
+    return {data: {id}}
   },
   async removeLocation(input: {id: string; reason?: string | null}): Promise<GraphQLResult<boolean>> {
     const refuse = (message: string) => ({data: false, errors: [{message}]})
@@ -681,72 +685,39 @@ const defaultMutations = {
     const stamp = new Date().toISOString()
     location.deletedAt = stamp
     location.updatedAt = stamp
-    for (const flag of getModelRecords('LocationFlag')) {
-      if (flag.locationId !== location.id || flag.status !== 'open') continue
-      Object.assign(flag, {status: 'resolved', resolvedBy: current.userId})
-      notifyStore({module: 'Store', type: 'reportHandled', to: flag.owner, actor: current.userId, target: {kind: 'store', id: flag.storeId}, params: {outcome: 'removed'}})
-      handledBy('Store', {kind: 'locationFlag', id: flag.id}, current)
-    }
     notifyModelObservers('Location')
-    notifyModelObservers('LocationFlag')
     auditLocation(current, location.storeId, 'delete', location, input.reason ?? null)
-    return {data: true}
-  },
-  async removeSuggestion(input: {id: string}): Promise<GraphQLResult<boolean>> {
-    const refuse = (message: string) => ({data: false, errors: [{message}]})
-    const current = requireCurrentUser()
-    if (!current) return refuse('Unauthorized')
-    const suggestion = getModelRecords('LocationSuggestion').find((record) => record.id === input.id)
-    if (!suggestion) return {data: true}
-    if (suggestion.owner !== current.userId && !isStaff(current)) return refuse('Unauthorized')
-    removeRecords('LocationSuggestion', (record) => record.id === input.id)
-    return {data: true}
-  },
-  async flagLocation(input: {locationId: string; reason: string; note?: string | null}): Promise<GraphQLResult<LocationResult | null>> {
-    const current = requireCurrentUser()
-    if (!current) return {data: null, errors: [{message: 'Unauthorized'}]}
-    const location = getModelRecords('Location').find((record) => record.id === input.locationId && !record.deletedAt)
-    if (!location) return {data: {error: 'ADDRESS_NOT_FOUND'}}
-    if (getModelRecords('LocationFlag').some((record) => record.locationId === location.id && record.owner === current.userId && record.status === 'open')) {
-      return {data: {error: 'DUPLICATE'}}
-    }
-    const stamp = new Date().toISOString()
-    const id = nextMockId('flag')
-    getModelRecords('LocationFlag').push({
-      id, locationId: location.id, storeId: location.storeId, reason: input.reason, ...(input.note?.trim() ? {note: input.note.trim().slice(0, 200)} : {}),
-      status: 'open', owner: current.userId, createdAt: stamp, updatedAt: stamp,
-    })
-    notifyModelObservers('LocationFlag')
-    notifyStore({module: 'Store', type: 'reportFiled', actor: current.userId, target: {kind: 'locationFlag', id}, params: {reason: input.reason}})
-    return {data: {kind: 'flagged', id}}
-  },
-  async resolveFlag(input: {id: string; outcome: string}): Promise<GraphQLResult<boolean>> {
-    const refuse = (message: string) => ({data: false, errors: [{message}]})
-    const current = requireCurrentUser()
-    if (!current || !isStaff(current)) return refuse('Unauthorized')
-    const flag = getModelRecords('LocationFlag').find((record) => record.id === input.id)
-    if (!flag) return {data: false}
-    if (flag.status === 'resolved') return {data: true}
-    // 'removed': removeLocation resolves every open flag of the location, this one included, and tells the reporters.
-    if (input.outcome === 'removed') {
-      const removal = await defaultMutations.removeLocation({id: flag.locationId, reason: flag.reason})
-      // The location may be gone already: the flag is resolved either way, as in the Lambda.
-      if (flag.status === 'open') Object.assign(flag, {status: 'resolved', resolvedBy: current.userId, updatedAt: new Date().toISOString()})
-      notifyModelObservers('LocationFlag')
-      return removal
-    }
-    Object.assign(flag, {status: 'resolved', resolvedBy: current.userId, updatedAt: new Date().toISOString()})
-    notifyModelObservers('LocationFlag')
-    notifyStore({module: 'Store', type: 'reportHandled', to: flag.owner, actor: current.userId, target: {kind: 'store', id: flag.storeId}, params: {outcome: 'dismissed'}})
-    handledBy('Store', {kind: 'locationFlag', id: flag.id}, current)
     return {data: true}
   },
   async removeStoreLocations(input: {storeId: string}): Promise<GraphQLResult<boolean>> {
     const current = requireCurrentUser()
     if (!current) return {data: false, errors: [{message: 'Unauthorized'}]}
     if (!isStaff(current) && !ownsStore(input.storeId, current.userId)) return {data: false, errors: [{message: 'Unauthorized'}]}
-    for (const model of ['Location', 'LocationSuggestion', 'LocationFlag']) removeRecords(model, (record) => record.storeId === input.storeId)
+    removeRecords('Location', (record) => record.storeId === input.storeId)
     return {data: true}
+  },
+  // Reports and suggested edits: see feedback.ts (same arguments, results, errors and effects as the Lambda).
+  // `proposedValue` arrives as a JSON string (AWSJSON) and rows / items hand it back as one.
+  async reportTarget(input: {targetModule: string; targetId: string; reason: string; relatedTargetId?: string | null; subTargetId?: string | null; note?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
+    return answerFeedback(() => ({...feedback.reportTarget(input)}))
+  },
+  async suggestEdit(input: {targetModule: string; targetId: string; field: string; proposedValue: unknown; note?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
+    return answerFeedback(() => ({...feedback.suggestEdit(input)}))
+  },
+  async decideReport(input: {id: string; decision: string; note?: string | null; action?: string | null; text?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
+    return answerFeedback(() => ({...feedback.decideReport(input)}))
+  },
+  async decideSuggestion(input: {id: string; decision: string; declineReason?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
+    return answerFeedback(() => ({...feedback.decideSuggestion(input)}))
+  },
+  async reopenStore(input: {storeId: string}): Promise<GraphQLResult<RecordValue | null>> {
+    return answerFeedback(() => ({...feedback.reopenStore(input)}))
+  },
+  async unpublishStore(input: {storeId: string; reason?: string | null; note?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
+    return answerFeedback(() => ({...feedback.unpublishStore(input)}))
+  },
+  async dismissFeedback(input: {id: string; kind: string}): Promise<GraphQLResult<boolean | null>> {
+    return answerFeedback(() => feedback.dismissFeedback(input))
   },
   // Stands in for the cleanup Lambda: removes the row (the real one also deletes S3 objects and CDN copies).
   async removeFeaturedCosplay(input: {id: string}): Promise<GraphQLResult<boolean>> {

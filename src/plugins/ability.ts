@@ -9,7 +9,7 @@ export {MODULES} from '../modules'
 export type AppAbility = MongoAbility<[Action, Subject]>
 export const createAbility = () => createMongoAbility<AppAbility>([])
 
-export const ACTIONS: readonly Action[] = ['create', 'read', 'update', 'delete', 'admin', 'review']
+export const ACTIONS: readonly Action[] = ['create', 'read', 'update', 'delete', 'admin', 'review', 'report']
 
 export function parseGroupsClaim(groupsClaim: unknown): string[] {
   if (Array.isArray(groupsClaim)) return groupsClaim.filter((g): g is string => typeof g === 'string')
@@ -55,7 +55,7 @@ export function defineAbilityFor(groups: string[], userId: string): AppAbility {
 
 /**
  * True when the user may open the admin area: Admins (`manage all`) and any group that holds the
- * `admin` or `review` action on at least one module (Moderators: `admin` on Featured, `review` on Store). The `/admin` hub only
+ * `admin` or `review` action on at least one module (Moderators: `admin` on Featured, `review` on Feedback). The `/admin` hub only
  * lists the cards each user can access; every admin page still enforces its own `action`/`subject`.
  */
 export function canAccessAdminArea(abilityToCheck: Pick<AppAbility, 'can'>): boolean {

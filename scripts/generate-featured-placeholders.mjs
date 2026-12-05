@@ -5,9 +5,9 @@
  * so there are no licensing concerns.
  *
  * Output mirrors the real S3 key layout (`featured/resized/{w}/{id}/{version}.webp`):
- *   amplify/custom-seed/featured-placeholders/{480,960,1600}/{id}/{version}.webp
+ *   amplify/modules/featured/seed/featured-placeholders/{480,960,1600}/{id}/{version}.webp
  *
- * Keep ids/version/dimensions in sync with amplify/custom-seed/data/FeaturedCosplay.json (the script prints the
+ * Keep ids/version/dimensions in sync with amplify/modules/featured/seed/data/FeaturedCosplay.json (the script prints the
  * values to use). Deterministic: re-running yields identical output for the same sharp version.
  *
  *   npm run generate:featured-placeholders
@@ -18,7 +18,7 @@ import {dirname, join} from 'path';
 import {fileURLToPath} from 'url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const outRoot = join(root, 'amplify', 'custom-seed', 'featured-placeholders');
+const outRoot = join(root, 'amplify', 'modules', 'featured', 'seed', 'featured-placeholders');
 
 const VERSION = 'seed-v1';
 const WIDTHS = [480, 960, 1600];

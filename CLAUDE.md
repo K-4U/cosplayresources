@@ -26,7 +26,7 @@ just e2e            # e2e while developing: only specs touching your changes (or
 just e2e-all        # full e2e suite: ONCE at the end of a change, in the background
 npx ampx sandbox   # Deploy backend sandbox (separate terminal) (Don't ever run this)
 just check-amplify # Type-check amplify/ backend only
-just test-search   # Search Lambda (Python + tantivy) pytest; CI runs it only when amplify/functions/search/ changes
+just test-search   # Search Lambda (Python + tantivy) pytest; CI runs it only when amplify/modules/generic/search/ changes
 just check         # Type-check frontend + backend
 ```
 
@@ -49,7 +49,7 @@ just check         # Type-check frontend + backend
 - **Never call `generateClient()` directly** — use `useData()` composable instead; file storage goes through `useStorage()`.
   Never import `aws-amplify/data` or `aws-amplify/storage` elsewhere (unit test enforces it): ONE error handler for all data
   in and out (toast: admins on prod, everybody on dev/sandbox; Sentry: prod only)
-- **Lambda `catch` blocks** call `reportError()` from `amplify/shared/sentry.ts` (CloudWatch always, Sentry on prod) — never a bare `console.error`
+- **Lambda `catch` blocks** call `reportError()` from `amplify/modules/generic/shared/sentry.ts` (CloudWatch always, Sentry on prod) — never a bare `console.error`
 - **Never use `ability.update([])`** — always use `ability.update(defineAbilityFor([], '').rules)` for unauthenticated
   state
 - **Never use Amplify CLI v1** commands (`amplify push`, `amplify add`, `aws-exports.js`) — Gen 2 is code-first only

@@ -15,6 +15,7 @@ import StoreListItem from '@/modules/stores/components/StoreListItem.vue'
 import {useNearMe} from '@/modules/stores/composables/useNearMe'
 import {useAllStoreLocations} from '@/modules/stores/composables/useStoreLocations'
 import {nearestBranch} from '@/modules/stores/utils/geo'
+import {isClosedStore, withoutHiddenClosed} from '@/modules/stores/utils/storeClosed'
 import {useStoreFilters} from '@/modules/stores/composables/useStoreFilters'
 import {useStoreList, type StoreListRecord} from '@/modules/stores/composables/useStoreList'
 import {useDraftRows} from '@/drafts/useDraftRows'
@@ -26,7 +27,7 @@ import {usePageActions} from '@/composables/usePageActions'
 import {useQuickFilterActions} from '@/composables/useQuickFilterActions'
 import {useRouter} from 'vue-router'
 import {useSettings} from '@/composables/useSettings'
-import {STORES_MODULE_KEY, STORES_SETTINGS, type StoresSortKey} from '@/modules/stores/settings'
+import {STORES_MODULE_KEY, STORES_SETTINGS, type StoresSortKey} from '@/modules/stores'
 import type {ViewMode} from '@/types/viewMode'
 import {captureHandledError} from '@/plugins/sentry'
 import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
@@ -76,6 +77,8 @@ const {categories: tagCategories} = useStoreTagCategories()
 const {byStore: locationsByStore, load: loadLocations} = useAllStoreLocations()
 const {position: nearPosition, radiusKm, active: nearMe, clear: nearClear} = useNearMe()
 const nearKm = (store: StoreListRecord): number | null => {
+  // A closed store has no shops to visit: no distance, so near me leaves it out.
+  if (isClosedStore(store)) return null
   const shops = locationsByStore.value.get(store.id)
   if (!nearPosition.value || !shops?.length) return null
   return nearestBranch(nearPosition.value, shops)?.km ?? null
@@ -83,6 +86,7 @@ const nearKm = (store: StoreListRecord): number | null => {
 
 const {
   isViewingMine,
+  closedHidden,
   quickFilters,
   facets,
   search,
@@ -106,6 +110,7 @@ const {
   initialLoading,
   loadError,
   hasLoadedOnce,
+  hasMore,
   listKey,
   loadMore,
   loadAll,
@@ -128,6 +133,8 @@ const ownDraftStores = computed<StoreListRecord[]>(() => draftRows.value.map(row
   draftOnly: true,
 } as unknown as StoreListRecord)))
 const allStores = computed<StoreListRecord[]>(() => [...ownDraftStores.value, ...stores.value])
+// Closed stores are left out unless "Show closed stores" is on or the list is about the visitor's own stores.
+const listedStores = computed<StoreListRecord[]>(() => withoutHiddenClosed(allStores.value, closedHidden.value))
 
 const sortOptions = computed(() => [
   nearMe.value ? {title: t('stores.nearMe.sortNearest'), value: 'nearest'} : {title: t('stores.sortDefault'), value: 'default'},
@@ -201,9 +208,9 @@ const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('
 
 /** Search is matched in the browser (DynamoDB `contains` is case-sensitive), so it needs every store loaded. */
 function searchedStores() {
-  if (!isSearching.value) return allStores.value
+  if (!isSearching.value) return listedStores.value
 
-  return allStores.value.filter(store => storeMatchesSearch(store, searchQuery.value, tagNamesOf(store)))
+  return listedStores.value.filter(store => storeMatchesSearch(store, searchQuery.value, tagNamesOf(store)))
 }
 
 function tagNamesOf(store: StoreListRecord): string[] {
@@ -298,6 +305,11 @@ watch(() => user.value?.userId, () => void loadFavouriteIds())
 // the in-browser search can see all stores.
 watch([isSearching, nearMe, listKey], ([searching, near]) => {
   if (searching || near) void loadAll(() => isSearching.value || nearMe.value)
+}, {immediate: true})
+
+// A first page of only closed stores would show the empty state while more pages wait: keep loading until one shows.
+watch(() => closedHidden.value && hasLoadedOnce.value && hasMore.value && displayedStores.value.length === 0, stuck => {
+  if (stuck) void loadAll(() => displayedStores.value.length === 0)
 }, {immediate: true})
 
 onMounted(() => {

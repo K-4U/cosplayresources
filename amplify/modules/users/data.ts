@@ -1,0 +1,205 @@
+import {a} from '@aws-amplify/backend';
+import {checkAvailability} from './functions/check-availability/resource';
+import {linkFederatedAccount} from './functions/link-federated-account/resource';
+import {logAuditEvent} from './functions/log-audit-event/resource';
+import {notifyPasswordChanged} from './functions/notify-password-changed/resource';
+import {setInitialPassword} from './functions/set-initial-password/resource';
+import {setUserGroup} from './functions/set-user-group/resource';
+
+/**
+ * Data fragment of the users module: Profiles, per-user module settings, the audit log and everything account related (sign-in linking, groups, passwords).
+ * Plain object, spread into the one `a.schema({...})` in `amplify/data/resource.ts` (relationships and `a.ref` use model
+ * names, so every fragment has to be in that one schema). Models first, then custom types, then queries and mutations.
+ */
+export const usersData = {
+  Profile: a.model({
+    userId: a.string().required(),
+    username: a.string(),
+    nickname: a.string(),
+    pronouns: a.string(),
+    bio: a.string(),
+    socialLinks: a.json(),
+    profilePic: a.string(),
+    owner: a.string(),
+  }).identifier(['userId']).authorization(allow => [
+    allow.publicApiKey().to(['read']),
+    allow.owner().identityClaim('sub'),
+    allow.group('Admin'),
+  ]),
+
+  // Per-user preferences, one row per (user, module). `moduleKey` is the AppModule `key`; `values` is that
+  // module's settings object (JSON), merged over the module's typed defaults on the client.
+  // Owner-only on purpose: no Admin group rule, because an Admin-group list() would return every user's rows.
+  ModuleSettings: a.model({
+    userId: a.string().required(),
+    moduleKey: a.string().required(),
+    values: a.json(),
+    owner: a.string(),
+  }).identifier(['userId', 'moduleKey']).authorization(allow => [
+    allow.owner().identityClaim('sub'),
+  ]),
+
+  AuditLog: a.model({
+    actorId: a.string().required(),
+    actorName: a.string(),
+    entityType: a.string().required(),
+    entityId: a.string().required(),
+    entityLabel: a.string(),
+    // Route (with #comment-<id>) of where a deleted comment lived; only set by softDeleteComment.
+    entityPath: a.string(),
+    // Author of the entity the action was done to, when that isn't the actor (a moderator removing a comment).
+    // Written by the Lambda from the stored row, never taken from the client.
+    targetUserId: a.string(),
+    // Optional moderator note on why someone else's comment was removed.
+    reason: a.string(),
+    action: a.string().required(),
+    field: a.string(),
+    oldValue: a.string(),
+    newValue: a.string(),
+  }).secondaryIndexes(index => [
+    index('entityType'),
+    index('actorId'),
+    index('entityId'),
+    index('targetUserId'),
+  ]).authorization(allow => [
+    allow.group('Admin'),
+    allow.group('Moderator').to(['read']),
+  ]),
+
+  checkAvailability: a.query()
+      .arguments({username: a.string(), email: a.string()})
+      .returns(a.customType({
+        usernameAvailable: a.boolean().required(),
+        emailAvailable: a.boolean().required(),
+      }))
+      .handler(a.handler.function(checkAvailability.getResource()))
+      .authorization(allow => [allow.publicApiKey()]),
+
+  setUserGroup: a.mutation()
+      .arguments({userId: a.string().required(), groupName: a.string().required(), inGroup: a.boolean().required()})
+      .returns(a.boolean())
+      .handler(a.handler.function(setUserGroup.getResource()))
+      .authorization(allow => [allow.group('Admin')]),
+
+  logAuditEvent: a.mutation()
+      .arguments({
+        entityType: a.string().required(),
+        entityId: a.string().required(),
+        entityLabel: a.string(),
+        action: a.string().required(),
+        field: a.string(),
+        oldValue: a.string(),
+        newValue: a.string(),
+      })
+      .returns(a.boolean())
+      .handler(a.handler.function(logAuditEvent.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  listGroupMembers: a.query()
+      .arguments({groupName: a.string().required()})
+      .returns(a.string().array())
+      .handler(a.handler.function(setUserGroup.getResource()))
+      .authorization(allow => [allow.publicApiKey()]),
+
+  findLinkCandidate: a.query()
+      .returns(a.customType({
+        found: a.boolean().required(),
+        maskedUsername: a.string(),
+        hasPassword: a.boolean(),
+        linkedProviders: a.string().array(),
+      }))
+      .handler(a.handler.function(linkFederatedAccount.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  linkFederatedAccount: a.mutation()
+      .arguments({password: a.string().required()})
+      .returns(a.customType({
+        success: a.boolean().required(),
+        reason: a.string(),
+        nativeUsername: a.string(),
+        linkToken: a.string(),
+      }))
+      .handler(a.handler.function(linkFederatedAccount.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  setInitialPassword: a.mutation()
+      .arguments({newPassword: a.string().required()})
+      .returns(a.customType({
+        success: a.boolean().required(),
+        reason: a.string(),
+      }))
+      .handler(a.handler.function(setInitialPassword.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  notifyPasswordChanged: a.mutation()
+      .arguments({context: a.string()})
+      .returns(a.customType({
+        success: a.boolean().required(),
+      }))
+      .handler(a.handler.function(notifyPasswordChanged.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  // First-time federated sign-ins that have no existing native account to link to still need a
+  // permanent native Cognito username, because all app-owned data is keyed by the long-lived
+  // native account's `sub`, not the disposable provider shadow user Cognito creates during the
+  // OAuth callback. This mutation atomically claims that username, migrates the verified email,
+  // links the provider identity onto the new native user, and mints the one-time silent re-auth
+  // token the frontend uses to switch into that new account before creating Profile/ModuleSettings.
+  claimNativeUsername: a.mutation()
+      .arguments({username: a.string().required()})
+      .returns(a.customType({
+        success: a.boolean().required(),
+        reason: a.string(),
+        nativeUsername: a.string(),
+        linkToken: a.string(),
+      }))
+      .handler(a.handler.function(linkFederatedAccount.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  // Imports the caller's social-provider profile picture (their Cognito `picture` attribute) into
+  // the storage bucket server-side and returns the key to store in Profile.profilePic. Used by the
+  // onboarding wizard when the user keeps the provider picture instead of uploading their own.
+  importProviderAvatar: a.mutation()
+      .returns(a.customType({
+        success: a.boolean().required(),
+        reason: a.string(),
+        profilePicPath: a.string(),
+      }))
+      .handler(a.handler.function(linkFederatedAccount.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  abandonFederatedSignup: a.mutation()
+      .returns(a.customType({
+        success: a.boolean().required(),
+      }))
+      .handler(a.handler.function(linkFederatedAccount.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  // Lets an already-signed-in NATIVE user proactively attach an additional social login to
+  // their own account (e.g. "connect Google" from Preferences). Mints a short-lived, single-use
+  // token bound to the caller's own username -- carried through the OAuth redirect client-side
+  // -- so linkAdditionalProvider can later prove the connect request really originated from
+  // this account, without trusting anything else the client says.
+  beginConnectProvider: a.mutation()
+      .returns(a.customType({
+        success: a.boolean().required(),
+        nativeUsername: a.string(),
+        token: a.string(),
+      }))
+      .handler(a.handler.function(linkFederatedAccount.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  // Called after the OAuth redirect completes (now authenticated as the brand-new federated
+  // shadow user) to finish attaching that identity to the native account that requested it via
+  // beginConnectProvider. Re-validates the token server-side before linking anything.
+  linkAdditionalProvider: a.mutation()
+      .arguments({nativeUsername: a.string().required(), token: a.string().required()})
+      .returns(a.customType({
+        success: a.boolean().required(),
+        reason: a.string(),
+        nativeUsername: a.string(),
+        linkToken: a.string(),
+      }))
+      .handler(a.handler.function(linkFederatedAccount.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+};

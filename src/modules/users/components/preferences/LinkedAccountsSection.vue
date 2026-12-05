@@ -7,10 +7,10 @@ import SettingsGroup from '@/components/settings/SettingsGroup.vue'
 import {useAccountLinking} from '@/modules/users/composables/useAccountLinking'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
-import {findAuthProviderByKey, getEnabledAuthProviders} from '@amplify/shared/auth-providers'
+import {findAuthProviderByKey, getEnabledAuthProviders} from '@amplify/modules/users/auth/auth-providers'
 import {captureHandledError} from '@/plugins/sentry'
 
-// 'password' or a provider registry key (see amplify/shared/auth-providers.ts)
+// 'password' or a provider registry key (see amplify/modules/users/auth/auth-providers.ts)
 type LinkedMethodKey = string
 
 interface LinkedMethodRow {

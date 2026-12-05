@@ -1,5 +1,6 @@
 import {demoRecords} from './locations'
 import {demoNotifications} from './notifications'
+import {demoFeedback} from './feedbackDemo'
 
 type Primitive = string | number | boolean | null
 
@@ -55,6 +56,8 @@ export interface MockRuntimeState {
     forceAuditLogLoadFailure: boolean
     // Makes the `addLocation` mutation mock answer LOOKUP_FAILED (the address lookup is down: the editor's "try again").
     forceAddressLookupFailure: boolean
+    // Makes `reportTarget` and `suggestEdit` answer RATE_LIMITED with retryAfter 30 (the "too many reports" state).
+    forceFeedbackRateLimit: boolean
     // Makes the `search` query mock answer RATE_LIMITED (the search page's "too many searches" state).
     forceSearchRateLimit: boolean
     // Makes the `search` query mock return a GraphQL error (the search page's "did not work" state and the gateway's toast).
@@ -66,6 +69,8 @@ export interface MockRuntimeState {
   // Every `uploadData` call of the mock (path, size, content type), for test assertions. `hasExif` says whether the
   // uploaded bytes still contain an EXIF block (only set for Blob data; text uploads such as SVG have none).
   uploads: Array<{path: string; size: number; contentType: string; hasExif?: boolean}>
+  // The `feedback` per-user hourly send counter (`feedback#<userId>#<hour window>` -> sends this hour).
+  feedbackSends: Record<string, number>
   counters: {
     id: number
     token: number
@@ -280,8 +285,8 @@ const createInitialState = (): MockRuntimeState => {
         ],
         Draft: [],
         Location: [],
-        LocationSuggestion: [],
-        LocationFlag: [],
+        Report: [],
+        Suggestion: [],
         Notification: [],
         Comment: [],
         Vote: [],
@@ -403,9 +408,11 @@ const createInitialState = (): MockRuntimeState => {
       forceSearchFailure: false,
       forceUrlMetadataFailure: false,
       forceAddressLookupFailure: false,
+      forceFeedbackRateLimit: false,
       linkCandidate: null,
     },
     uploads: [],
+    feedbackSends: {},
     counters: {
       id: 1000,
       token: 1000,
@@ -417,6 +424,10 @@ const createInitialState = (): MockRuntimeState => {
   if (import.meta.env.VITE_E2E_MOCK_DEMO === 'true') {
     const demo = demoRecords({admin: adminUserId, moderator: moderatorUserId, cosplayer: editorUserId, maker: otherUserId}, now())
     for (const [modelName, records] of Object.entries(demo)) {
+      initial.data.recordsByModel[modelName] = [...(initial.data.recordsByModel[modelName] ?? []), ...records]
+    }
+    const feedback = demoFeedback({admin: adminUserId, moderator: moderatorUserId, cosplayer: editorUserId, maker: otherUserId}, now())
+    for (const [modelName, records] of Object.entries(feedback)) {
       initial.data.recordsByModel[modelName] = [...(initial.data.recordsByModel[modelName] ?? []), ...records]
     }
     initial.data.recordsByModel.Notification = demoNotifications({admin: adminUserId, moderator: moderatorUserId, cosplayer: editorUserId}, now())

@@ -4,7 +4,7 @@ import {describe, expect, it} from 'vitest'
 // @ts-expect-error plain .mjs shared with scripts/generate-notification-sounds.mjs, no type declarations
 import {GENERATED_FILE, renderGeneratedModule, soundFiles} from '../../scripts/notification-sounds.mjs'
 import {DEFAULT_SOUND_ID, findSound, NOTIFICATION_SOUNDS, readableSoundName, soundsFrom} from '@/modules/notifications/sounds'
-import {NOTIFICATION_SETTINGS} from '@/modules/notifications/settings'
+import {NOTIFICATION_SETTINGS} from '@/modules/notifications'
 
 describe('notification sounds', () => {
   it('is not stale: run `npm run generate:notification-sounds` after adding or removing a file in public/sounds', () => {
@@ -18,15 +18,15 @@ describe('notification sounds', () => {
   })
 
   it('makes an id from the file name and lists the default first', () => {
-    const sounds = soundsFrom(['bell.mp3', 'ding.wav', 'soft chime.ogg'])
-    expect(sounds.map((sound) => sound.id)).toEqual(['ding', 'bell', 'soft chime'])
+    const sounds = soundsFrom(['bell.mp3', 'message-ringtone-magic.mp3', 'soft chime.ogg'])
+    expect(sounds.map((sound) => sound.id)).toEqual(['message-ringtone-magic', 'bell', 'soft chime'])
     expect(sounds[2]!.path).toBe('/sounds/soft%20chime.ogg')
   })
 
   it('falls back to the default, then the first sound, for a saved id that is gone', () => {
-    const sounds = soundsFrom(['bell.mp3', 'ding.wav'])
+    const sounds = soundsFrom(['bell.mp3', 'message-ringtone-magic.mp3'])
     expect(findSound('bell', sounds)?.id).toBe('bell')
-    expect(findSound('removed', sounds)?.id).toBe('ding')
+    expect(findSound('removed', sounds)?.id).toBe('message-ringtone-magic')
     expect(findSound(undefined, soundsFrom(['bell.mp3']))?.id).toBe('bell')
     expect(findSound('x', [])).toBeUndefined()
   })

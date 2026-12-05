@@ -51,7 +51,7 @@
   - Social links on profiles: check they are plain outbound links with no embeds or widgets (a plain link does not set cookies by itself).
   - What we store in the browser: sign-in tokens and preferences (likely "strictly necessary"). Re-check if we add view counts or analytics (see "Technical" below).
   - Decide: a banner, or remove the calls so none is needed (bundle the icons, host the editor scripts ourselves).
-  - The emails still load Google Fonts (`amplify/shared/email-builder.ts`): switch to fonts that need no request.
+  - The emails still load Google Fonts (`amplify/users/email-builder.ts`): switch to fonts that need no request.
 
 ### Admin:
   - Dashboard with some nice metrics about the site
@@ -70,4 +70,5 @@
  - Implement a way to see how often something gets viewed. Maybe google analytics? Does Sentry/Amazon have something for this?
  - When clicking 'show all tips' there should be a filter with the materials selected
  - Maybe add OR filters to materials for that
+ - Add email identity dns records
 

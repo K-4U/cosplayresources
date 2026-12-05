@@ -1,28 +1,19 @@
+import {feedbackNotificationTypes} from '../feedback/notificationTypes'
 import {defineNotifications} from '../notifications/declarations'
 
 /**
- * What the Stores module notifies about (producers: the store-locations Lambda). PURE TypeScript, see
+ * What the Stores module notifies about (producer: the feedback Lambda, with the engagement streams). PURE TypeScript, see
  * `src/modules/notifications/declarations.ts`. The module key is `STORES_MODULE_KEY` ('Store'); a unit test keeps them equal.
  */
+const feedbackTypes = feedbackNotificationTypes({targetLink: (id) => `/stores/${id}`, reviewLink: '/admin/feedback'})
+
 export default defineNotifications({
   module: 'Store',
   types: {
-    // A moderator approved or rejected a branch you suggested. Moderation outcomes are always on.
-    suggestionDecided: {
-      category: 'outcome',
-      audience: 'user',
-      mutable: false,
-      params: {decision: 'string', reason: 'string?'},
-      link: (target) => `/stores/${target.id}`,
-    },
-    // A moderator handled a branch report you filed.
-    reportHandled: {
-      category: 'outcome',
-      audience: 'user',
-      mutable: false,
-      params: {outcome: 'string'},
-      link: (target) => `/stores/${target.id}`,
-    },
+    // Reports (on the store or on one of its branches) and suggested edits (a field, or a new branch): shared with every
+    // module that takes them, see `src/modules/feedback/notificationTypes.ts`.
+    ...feedbackTypes,
+
     // Milestones of upvotes / favourites on a store you own (ladders: `src/modules/notifications/milestones.ts`).
     upvoteMilestone: {
       category: 'engagement',
@@ -38,19 +29,26 @@ export default defineNotifications({
       params: {count: 'number'},
       link: (target) => `/stores/${target.id}`,
     },
-    // Staff alerts: one row per Admin / Moderator, opens the review queue.
-    suggestionFiled: {
-      category: 'staff',
-      audience: 'staff',
-      mutable: true,
-      link: () => '/stores/admin/locations',
-    },
-    reportFiled: {
-      category: 'staff',
-      audience: 'staff',
-      mutable: true,
+    // A moderator took your store offline (the reason is on the store page and in the editor). Always on.
+    unpublished: {
+      category: 'outcome',
+      audience: 'user',
+      mutable: false,
       params: {reason: 'string'},
-      link: () => '/stores/admin/locations',
+      link: (target) => `/stores/${target.id}`,
+    },
+    // A moderator marked your store as closed / reopened it. Always on.
+    storeClosed: {
+      category: 'outcome',
+      audience: 'user',
+      mutable: false,
+      link: (target) => `/stores/${target.id}`,
+    },
+    storeReopened: {
+      category: 'outcome',
+      audience: 'user',
+      mutable: false,
+      link: (target) => `/stores/${target.id}`,
     },
   },
 })

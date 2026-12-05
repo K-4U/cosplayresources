@@ -11,7 +11,7 @@ import {fileURLToPath} from 'url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const VERSION = '133.0.0';
 const URL = `https://github.com/Sparticuz/chromium/releases/download/v${VERSION}/chromium-v${VERSION}-layer.zip`;
-const DEST = join(__dirname, '..', 'amplify', 'layers', `chromium-v${VERSION}-layer.zip`);
+const DEST = join(__dirname, '..', 'amplify', 'modules', 'generic', 'layers', `chromium-v${VERSION}-layer.zip`);
 
 if (existsSync(DEST)) {
     console.log(`[chromium-layer] Already exists: ${DEST}`);

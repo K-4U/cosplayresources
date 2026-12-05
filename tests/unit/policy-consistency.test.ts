@@ -12,7 +12,7 @@ import {allows, readSchemaAuth, type Caller, type Op} from './helpers/schemaAuth
 const schema = readSchemaAuth()
 
 // Module key (CASL subject) -> data model name, where they differ.
-const MODEL_OF: Record<string, string> = {Featured: 'FeaturedCosplay', News: 'NewsItem', User: 'Profile'}
+const MODEL_OF: Record<string, string> = {Featured: 'FeaturedCosplay', News: 'NewsItem', User: 'Profile', Feedback: 'Report'}
 
 const CALLER_OF: Record<string, Caller['kind']> = {Unauthenticated: 'guest', User: 'user', Moderator: 'moderator'}
 
@@ -35,9 +35,11 @@ describe('frontend groupActions are backed by backend authorization rules', () =
     for (const [group, actions] of Object.entries(mod.groupActions ?? {})) {
       for (const scoped of (actions ?? []) as ScopedAction[]) {
         const [action, scope] = scoped.split(':') as [string, string | undefined]
-        if (!['create', 'read', 'update', 'delete'].includes(action)) continue // 'admin' is UI-only (the /admin area)
+        if (!['create', 'read', 'update', 'delete', 'report'].includes(action)) continue // 'admin' and 'review' are UI-only (the /admin area; the Lambda checks the group itself)
 
         const id = `${mod.key}/${group}/${action}`
+        // `report` (and `suggestEdit`, same rule) is allowed through the feedback Lambda's mutation: the Report and Suggestion rows are written by it only
+        if (action === 'report') VIA_MUTATION[id] = 'reportTarget'
         if (NOT_A_DATA_WRITE[id]) continue
 
         const caller = CALLER_OF[group]

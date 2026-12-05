@@ -48,7 +48,7 @@ Amplify Gen 2 automatically detects the build settings for Vue and Vite. Ensure 
 
 Social login (Google; Facebook is scaffolded but currently disabled/commented out)
 reads its Client IDs and Secrets via Amplify's own `secret()` mechanism (see
-`amplify/auth/resource.ts`). These are managed per-branch in the Amplify Console and
+`amplify/modules/users/auth/resource.ts`). These are managed per-branch in the Amplify Console and
 per-sandbox locally — **not** shared automatically between them.
 
 **Production (`main` branch):**
@@ -103,7 +103,7 @@ Notes:
 `main` uses a custom Cognito Hosted UI domain: `auth.cosplayresources.nl`.
 Non-main branches keep using their regular Amplify/Cognito-generated domains.
 
-In `amplify/auth/resource.ts`, include the production domain in both callbacks:
+In `amplify/modules/users/auth/resource.ts`, include the production domain in both callbacks:
 
 ```typescript
 logoutUrls: [
@@ -140,7 +140,7 @@ Requirements for custom domain on `main`:
 
 ### 4b. Backend Sentry (main branch only ingest)
 
-All Amplify Lambda handlers are wrapped with shared backend Sentry instrumentation (`amplify/shared/sentry.ts`).
+All Amplify Lambda handlers are wrapped with shared backend Sentry instrumentation (`amplify/modules/generic/shared/sentry.ts`).
 
 Set these Amplify environment variables:
 
@@ -195,7 +195,7 @@ The script always writes `proxied=false` and upserts an existing CNAME if found.
 
 ### 6. Custom Domain & CDN
 
-The project includes a custom CDK stack for CloudFront (`amplify/custom/cdn.ts`). 
+The project includes a custom CDK stack for CloudFront (`amplify/modules/generic/hosting/cdn.ts`). 
 To fully activate `cdn.cosplayresources.nl`:
 
 1. Ensure the domain `cosplayresources.nl` is managed in Route 53.
@@ -204,7 +204,7 @@ To fully activate `cdn.cosplayresources.nl`:
 
 ### 7. Post-Authentication Lambda
 
-The system automatically tracks the `lastLogin` timestamp using a Post-Authentication Lambda trigger. No manual configuration is required as it is defined in `amplify/auth/resource.ts`.
+The system automatically tracks the `lastLogin` timestamp using a Post-Authentication Lambda trigger. No manual configuration is required as it is defined in `amplify/modules/users/auth/resource.ts`.
 
 ### 8. Account Linking (Social Login → Existing Native Account)
 
@@ -212,10 +212,10 @@ When someone signs in with Google/Microsoft using the same (verified) email as a
 existing native (username/password) account, sign-up alone no longer auto-links the
 two — the user is prompted, right after their first federated login, to enter that
 account's password to confirm the link (see `LinkAccountPrompt.vue` and
-`amplify/functions/link-federated-account`). This requires:
+`amplify/modules/users/functions/link-federated-account`). This requires:
 
 - `ALLOW_ADMIN_USER_PASSWORD_AUTH` on the user pool client (added via CDK escape hatch
-  in `amplify/auth/resource.ts`'s `postInit`), so the backend can verify the entered
+  in `amplify/modules/users/auth/resource.ts`'s `postInit`), so the backend can verify the entered
   password with `AdminInitiateAuth` before calling `AdminLinkProviderForUser`.
 - The `link-federated-account` Lambda's IAM role additionally has
   `cognito-idp:AdminInitiateAuth`, `cognito-idp:AdminLinkProviderForUser`, and

@@ -3,6 +3,7 @@ import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
 import {PUBLISHED_FILTER} from '@/drafts/published'
 import {captureHandledError} from '@/plugins/sentry'
+import {isClosedStore} from '@/modules/stores/utils/storeClosed'
 
 type Store = Schema['Store']['type']
 type StoreTag = Schema['StoreTag']['type']
@@ -39,7 +40,8 @@ export function useAlternativeStores(
                 limit: 100,
                 filter: {and: [PUBLISHED_FILTER, {or: tagIds.map(id => ({tagIds: {contains: id}}))}]} as any,
             })
-            candidates.value = data.filter((other: Store) => other.id !== current.id)
+            // A closed store is no alternative: nobody can buy there any more.
+            candidates.value = data.filter((other: Store) => other.id !== current.id && !isClosedStore(other))
         } catch (err) {
             captureHandledError(err, {context: 'StoreView.alternatives'})
             candidates.value = []

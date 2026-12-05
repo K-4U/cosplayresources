@@ -1,12 +1,12 @@
 import {fetchAuthSession} from 'aws-amplify/auth'
-import {tipImageKey} from '@amplify/shared/member-keys'
+import {tipImageKey} from '@amplify/modules/generic/shared/member-keys'
 import {useStorage} from '@/composables/useStorage'
 import {getAssetUrl} from './assetUrl'
 import {imageExtension, stripImageMetadata} from './stripImageMetadata'
 
 /**
  * Uploads an image of a tip to `public/tips/images/{identityId}/<uuid>.<ext>` (only the signed-in member can write
- * into their own folder, see amplify/storage/). The photo is re-encoded first so EXIF data such as the GPS position
+ * into their own folder, see amplify/modules/generic/storage/). The photo is re-encoded first so EXIF data such as the GPS position
  * never reaches the public bucket (`stripImageMetadata`).
  */
 export async function uploadTipImage(

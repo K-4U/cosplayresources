@@ -1,4 +1,4 @@
-import {VARIANT_WIDTHS} from '@amplify/shared/featured-keys'
+import {VARIANT_WIDTHS} from '@amplify/modules/featured/featured-keys'
 
 /** Aspect ratio of the showcase frame (CSS `aspect-ratio`); feeds `--featured-frame-ratio`. Flip to '3 / 4' or '4 / 5' later. */
 export const FEATURED_FRAME_RATIO = '4 / 3'

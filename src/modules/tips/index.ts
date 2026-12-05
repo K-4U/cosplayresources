@@ -1,3 +1,4 @@
+import type {ViewMode} from '@/types/viewMode'
 import type {AppModule} from '../types'
 import TipsDashboardCard from './components/TipsDashboardCard.vue'
 import TipsGuestCard from './components/TipsGuestCard.vue'
@@ -6,8 +7,27 @@ import TipsLayoutSettings from './components/settings/TipsLayoutSettings.vue'
 import TipsSortSettings from './components/settings/TipsSortSettings.vue'
 import TipWizardSettings from './components/settings/TipWizardSettings.vue'
 import {TIP_DRAFT_TYPE} from './drafts/tipDraftType'
+import {TIP_FEEDBACK_TARGET} from './feedback'
 import tipNotifications from './notifications'
-import {TIPS_MODULE_KEY} from './settings'
+
+/** Tips module settings. Stored via `useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)`. */
+export const TIPS_MODULE_KEY = 'Tip' as const
+
+export type TipsSortKey = 'default' | 'title-asc' | 'title-desc' | 'votes-desc' | 'votes-asc'
+
+export interface TipsSettings {
+  [key: string]: unknown
+  viewMode: ViewMode
+  sortBy: TipsSortKey
+  /** `true` skips the step-by-step creation wizard and opens the editor directly. */
+  wizardDisabled: boolean
+}
+
+export const TIPS_SETTINGS: TipsSettings = {
+  viewMode: 'grid',
+  sortBy: 'default',
+  wizardDisabled: false,
+}
 
 export const TipModule = {
   key: TIPS_MODULE_KEY,
@@ -21,7 +41,7 @@ export const TipModule = {
   ],
   groupActions: {
     Unauthenticated: ['read'],
-    User: ['create', 'update:own', 'delete:own'],
+    User: ['create', 'update:own', 'delete:own', 'report'],
     Moderator: ['create', 'update', 'delete'],
   },
   enabled: () => true,
@@ -29,6 +49,7 @@ export const TipModule = {
   guestFrontPageComponent: TipsGuestCard,
   profileComponent: TipsProfileSection,
   draftType: TIP_DRAFT_TYPE,
+  feedbackTarget: TIP_FEEDBACK_TARGET,
   settingsComponents: [
     {component: TipsLayoutSettings},
     {component: TipsSortSettings},

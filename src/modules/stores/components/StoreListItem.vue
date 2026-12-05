@@ -6,11 +6,13 @@ import RelativeDate from '@/components/ui/RelativeDate.vue'
 import {getAssetUrl} from '@/utils/assetUrl'
 import {wasEdited} from '@/utils/dateFormat'
 import FactPills from '@/components/ui/FactPills.vue'
+import StoreClosedPill from '@/modules/stores/components/StoreClosedPill.vue'
 import StoreNearMeFact from '@/modules/stores/components/StoreNearMeFact.vue'
 import type {LocationRecord} from '@/modules/stores/composables/useStoreLocations'
 import StorePriceRangeFact from '@/modules/stores/components/StorePriceRangeFact.vue'
 import StoreShippingTimeFact from '@/modules/stores/components/StoreShippingTimeFact.vue'
 import StoreShipFromFact from '@/modules/stores/components/StoreShipFromFact.vue'
+import {isClosedStore} from '@/modules/stores/utils/storeClosed'
 
 export type StoreTagLookup = Map<string, {name: string; color?: string | null}>
 
@@ -93,6 +95,7 @@ function storeTagEntries() {
           <div class="flex items-center gap-2">
             <span class="font-bold text-base grow">{{ store.name || t('drafts.untitled') }}</span>
             <v-chip v-if="draft" color="warning" size="x-small" variant="tonal">{{ t('drafts.draft') }}</v-chip>
+            <StoreClosedPill v-if="isClosedStore(store)"/>
             <v-icon v-if="isFavourite" color="error" size="14">mdi:heart</v-icon>
             <v-spacer/>
             <span class="text-xs text-medium-emphasis whitespace-nowrap">
@@ -114,7 +117,7 @@ function storeTagEntries() {
             <StorePriceRangeFact :store="store"/>
             <StoreShippingTimeFact :store="store"/>
             <StoreShipFromFact :store="store"/>
-          <StoreNearMeFact :locations="locations"/>
+            <StoreNearMeFact :locations="isClosedStore(store) ? undefined : locations"/>
           </FactPills>
           <p v-if="store.description" class="text-medium-emphasis text-sm line-clamp-2">
             {{ store.description }}

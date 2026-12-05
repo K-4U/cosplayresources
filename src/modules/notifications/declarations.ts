@@ -18,7 +18,7 @@ export type NotificationParamKind = 'string' | 'string?' | 'number' | 'number?' 
 
 /** The thing a notification is about: its link, and what a staff "handled" stamp matches on. */
 export interface NotificationTarget {
-  /** Small fixed word, e.g. `store`, `locationSuggestion`. */
+  /** Small fixed word, e.g. `store`, `report`. */
   readonly kind: string
   readonly id: string
 }

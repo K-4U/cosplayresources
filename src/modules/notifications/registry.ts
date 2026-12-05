@@ -71,3 +71,15 @@ export function findDeclaration(
 export function typeSettingKey(module: string, type: string): string {
   return `${module}.${type}`
 }
+
+/**
+ * The key of the Notifications module and of its `ModuleSettings` row (`useSettings(NOTIFICATIONS_MODULE_KEY, NOTIFICATION_SETTINGS)`).
+ * Here, with `isTypeEnabled`, because the notifications Lambda reads the same row to honour a recipient's switches.
+ */
+export const NOTIFICATIONS_MODULE_KEY = 'Notification' as const
+
+/** Whether the person wants this type: only an explicit `false` on a mutable type mutes it (a missing row means all on). */
+export function isTypeEnabled(values: Record<string, unknown> | undefined, module: string, type: string, mutable: boolean): boolean {
+  if (!mutable) return true
+  return values?.[typeSettingKey(module, type)] !== false
+}

@@ -4,39 +4,14 @@ import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
 import {Function as LambdaFunction, RuntimeFamily} from 'aws-cdk-lib/aws-lambda';
 import {LogRetention, RetentionDays} from 'aws-cdk-lib/aws-logs';
 import type {IConstruct} from 'constructs';
-import {type AmplifyModule, getModule, registerModules} from './AmplifyModule';
-import {auth} from './auth/resource';
-import {customMessage} from './auth/custom-message/resource';
-import {data} from './data/resource';
-import {storage} from './storage/resource';
-import {postAuthentication} from './auth/post-authentication/resource';
-import {postConfirmation} from './auth/post-confirmation/resource';
-import {preSignUp} from './auth/pre-signup/resource';
-import {defineAuthChallenge} from './auth/define-auth-challenge/resource';
-import {createAuthChallenge} from './auth/create-auth-challenge/resource';
-import {verifyAuthChallengeResponse} from './auth/verify-auth-challenge-response/resource';
-import {cleanupUnfinishedSignups} from './jobs/cleanup-unfinished-signups/resource';
-import {storeScreenshot} from './functions/store-screenshot/resource';
-import {setUserGroup} from './functions/set-user-group/resource';
-import {logAuditEvent} from './functions/log-audit-event/resource';
-import {resizeFeaturedImage} from './functions/resize-featured-image/resource';
-import {featuredCleanup} from './functions/featured-cleanup/resource';
-import {softDeleteComment} from './functions/soft-delete-comment/resource';
-import {checkAvailability} from './functions/check-availability/resource';
-import {linkFederatedAccount} from './functions/link-federated-account/resource';
-import {notifyPasswordChanged} from './functions/notify-password-changed/resource';
-import {setInitialPassword} from './functions/set-initial-password/resource';
-import {fetchUrlMetadata} from './functions/fetch-url-metadata/resource';
-import {search} from './functions/search/resource';
-import {storeLocations} from './functions/store-locations/resource';
-import {allowNotifying, notifications} from './functions/notifications/resource';
-import {commentNotifier} from './functions/comment-notifier/resource';
-import {engagementNotifier} from './functions/engagement-notifier/resource';
-import {CustomCdn} from './custom/cdn';
-import {CustomRum} from './custom/rum';
-import {RUM_DOMAINS} from './shared/config';
-import {HostingRewrites} from './custom/hosting-rewrites';
-import {configureDataSeeding} from './custom-seed/resource';
+import {type AmplifyModule, getModule, registerModules} from './modules/generic/AmplifyModule';
+import {CustomCdn, CustomRum, genericModules, HostingRewrites, RUM_DOMAINS} from './modules/generic';
+import {usersModules} from './modules/users';
+import {storesModules} from './modules/stores';
+import {commentsModules} from './modules/comments';
+import {configureDataSeeding, featuredModules} from './modules/featured';
+import {allowNotifying, notificationsModules} from './modules/notifications';
+import {feedbackModules} from './modules/feedback';
 
 /** Automatically sets 1-week retention on every Lambda log group in the app.
  *  Uses LogRetention (custom resource backed) instead of LogGroup so it works
@@ -52,7 +27,17 @@ class LambdaLogRetention implements IAspect {
     }
 }
 
-const modules: AmplifyModule[] = [auth, data, storage, postAuthentication, postConfirmation, preSignUp, defineAuthChallenge, createAuthChallenge, verifyAuthChallengeResponse, customMessage, cleanupUnfinishedSignups, storeScreenshot, setUserGroup, logAuditEvent, checkAvailability, fetchUrlMetadata, linkFederatedAccount, setInitialPassword, notifyPasswordChanged, resizeFeaturedImage, featuredCleanup, softDeleteComment, search, storeLocations, notifications, commentNotifier, engagementNotifier];
+// ONE import per module (`amplify/modules/<module>/index.ts`): a function is added to its own module's index, a new module is one
+// import line above plus one spread here. The order only decides the order the constructs are created in.
+const modules: AmplifyModule[] = [
+    ...usersModules,
+    ...genericModules,
+    ...storesModules,
+    ...commentsModules,
+    ...featuredModules,
+    ...notificationsModules,
+    ...feedbackModules,
+];
 
 // Populate the global registry so getModule() works in postInit callbacks and elsewhere.
 registerModules(modules);
@@ -62,8 +47,11 @@ const backend = defineBackend(Object.fromEntries(modules.map(m => [m.name, m.res
 
 for (const mod of modules) mod.postInit?.(backend);
 
-// Producers of notifications: they get the bus name and events:PutEvents (the bus lives in the notifications module).
-for (const mod of [storeLocations, commentNotifier, engagementNotifier]) allowNotifying((backend as any)[mod.name].resources.lambda as LambdaFunction);
+// Producers of notifications declare `notifies: true` in their defineModule. They get the bus name and events:PutEvents here,
+// AFTER every postInit: the bus is created in the notifications module's postInit, and `allowNotifying` throws before that.
+for (const mod of modules) {
+    if (mod.notifies) allowNotifying((backend as any)[mod.name].resources.lambda as LambdaFunction);
+}
 
 const sentryEnabled = process.env.AWS_BRANCH === 'main' ? 'true' : 'false';
 const sentryEnvironment = process.env.AWS_BRANCH === 'main' ? 'production' : (process.env.AWS_BRANCH ?? 'sandbox');
@@ -91,7 +79,7 @@ const cdnConstruct = new CustomCdn(
 
 // Both featured Lambdas purge CDN paths (resize: replaced versions, cleanup: removed entries).
 // Wired here because the distribution only exists after CustomCdn is created.
-for (const mod of [resizeFeaturedImage, featuredCleanup]) {
+for (const mod of featuredModules) {
     const lambda = (backend as any)[mod.name].resources.lambda as LambdaFunction;
     lambda.addEnvironment('CDN_DISTRIBUTION_ID', cdnConstruct.distribution.distributionId);
     lambda.addToRolePolicy(new PolicyStatement({

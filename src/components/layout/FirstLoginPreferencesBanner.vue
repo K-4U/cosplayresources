@@ -4,7 +4,7 @@ import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useSettings} from '@/composables/useSettings'
-import {FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY, USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users/settings'
+import {FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY, USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users'
 
 const {t} = useI18n()
 const router = useRouter()

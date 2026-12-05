@@ -14,7 +14,10 @@ import DraftActions from '@/drafts/components/DraftActions.vue'
 import DraftLeaveDialog from '@/drafts/components/DraftLeaveDialog.vue'
 import DraftNotice from '@/drafts/components/DraftNotice.vue'
 import {useDraftPageActions} from '@/drafts/useDraftPageActions'
+import StoreDraftConflictNotice from '@/modules/stores/components/StoreDraftConflictNotice.vue'
 import StoreEditorCard from '@/modules/stores/components/StoreEditorCard.vue'
+import StoreStatusBanner from '@/modules/stores/components/StoreStatusBanner.vue'
+import {STORE_UNPUBLISH_REASONS} from '@/modules/stores/storeOptions'
 import {useStoreEditor} from '@/modules/stores/composables/useStoreEditor'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {captureHandledError} from '@/plugins/sentry'
@@ -24,7 +27,7 @@ const {can} = useAbility<AppAbility>()
 const client = useData()
 const route = useRoute()
 const router = useRouter()
-const {checkStatus} = useAuth()
+const {user, checkStatus} = useAuth()
 const storeId = String((route.params as { id?: string }).id ?? '')
 const fromAdmin = (route.query.from as string) === 'admin'
 
@@ -32,6 +35,18 @@ const {
   entity, session, url, name, description, priceRange, tagIds, shippingTime, shipFrom, paymentMethods, customerServiceLanguages,
   errors, publishing, savingDraft, shops, locationBusy, locationError, addLocation, removeLocation, open, publish, saveDraft, unpublish, discardChanges,
 } = useStoreEditor()
+
+/**
+ * A moderator taking somebody else's store offline says why (the owner sees it in a banner). The owner never gives a reason,
+ * and a moderator editing their own store does not either (the Lambda decides the same way).
+ */
+const needsUnpublishReason = computed(() => can('review', 'Feedback') && entity.ownerId.value !== user.value?.userId)
+
+/** Only what the offline banner reads: the editor says why the store is offline, never "closed" (that is for the store page). */
+const offlineNotice = computed(() => {
+  const live = entity.live.value
+  return live ? {published: live.published, unpublishedReason: live.unpublishedReason, unpublishedNote: live.unpublishedNote, duplicateOfStoreId: live.duplicateOfStoreId} : null
+})
 
 // A store that was never published has no detail page yet, so "back" falls back to the list.
 const {goBack: cancelEdit} = useBackNavigation(() => fromAdmin ? '/admin/stores' : entity.live.value ? `/stores/${storeId}` : '/stores')
@@ -53,7 +68,15 @@ const breadcrumbs = computed(() => [
 const afterPublish = (id: string, created: boolean) => created ? router.push(`/stores/${id}`) : cancelEdit()
 
 // Ctrl/Cmd+S saves and stays; `P` publishes (after a question); the same as the buttons, in the actions dialog too.
-useDraftPageActions({session, saveDraft: () => saveDraft(), publish: () => publish(afterPublish), unpublish, discard: discardChanges, back: cancelEdit})
+useDraftPageActions({
+  session,
+  saveDraft: () => saveDraft(),
+  publish: () => publish(afterPublish),
+  unpublish,
+  unpublishNeedsReason: () => needsUnpublishReason.value,
+  discard: discardChanges,
+  back: cancelEdit,
+})
 
 async function loadPage() {
   pageLoading.value = true
@@ -97,7 +120,9 @@ onMounted(loadPage)
     </div>
 
     <template v-if="!pageLoading">
+      <StoreStatusBanner v-if="offlineNotice" :can-manage="true" :store="offlineNotice"/>
       <DraftNotice :session="session" :view-path="`/stores/${storeId}`" @discard="discardChanges"/>
+      <StoreDraftConflictNotice :fields="entity.conflictFields.value"/>
 
       <StoreEditorCard
           v-model:customer-service-languages="customerServiceLanguages"
@@ -117,11 +142,12 @@ onMounted(loadPage)
           :location-error="locationError"
           :locations="shops.locations.value"
           :session="session"
+          :unpublish-reasons="needsUnpublishReason ? STORE_UNPUBLISH_REASONS : undefined"
           @add-location="addLocation"
           @discard="discardChanges"
           @submit="publish(afterPublish)"
           @remove-location="removeLocation"
-          @unpublish="unpublish"
+          @unpublish="unpublish($event)"
       >
         <template #url>
           <v-text-field

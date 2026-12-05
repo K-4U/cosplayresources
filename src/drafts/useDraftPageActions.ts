@@ -16,6 +16,11 @@ export interface DraftPageActionsOptions {
   back: () => unknown
   /** The editor is not on screen yet (an add page that still shows its wizard): none of its actions is on offer. */
   available?: () => boolean
+  /**
+   * Unpublishing asks for a reason (a moderator taking somebody else's store offline): that needs the dialog of the
+   * Publication card, so the key and the dialog entry are greyed out with a reason instead of acting without one.
+   */
+  unpublishNeedsReason?: () => boolean
 }
 
 /**
@@ -23,7 +28,7 @@ export interface DraftPageActionsOptions {
  * a confirm step), Unpublish, Discard and Back. The same rules as the buttons next to the form (`DraftActions`,
  * `DraftPublicationPanel`), so the dialog and the keys never offer what the page does not.
  */
-export function useDraftPageActions({session, saveDraft, publish, unpublish, discard, back, available = () => true}: DraftPageActionsOptions) {
+export function useDraftPageActions({session, saveDraft, publish, unpublish, discard, back, available = () => true, unpublishNeedsReason = () => false}: DraftPageActionsOptions) {
   const {t} = useI18n()
   const confirm = useActionConfirm()
   const entity = session.entity
@@ -79,8 +84,8 @@ export function useDraftPageActions({session, saveDraft, publish, unpublish, dis
       labelKey: 'actions.unpublish',
       icon: 'mdi:eye-off-outline',
       permitted: () => available() && entity.isPublished.value,
-      enabled: idle,
-      disabledReasonKey: 'actions.reasons.busy',
+      enabled: () => idle() && !unpublishNeedsReason(),
+      disabledReasonKey: () => (unpublishNeedsReason() ? 'actions.reasons.unpublishNeedsReason' : 'actions.reasons.busy'),
       run: () => confirm.ask({
         message: t('drafts.unpublishConfirm', {item: item.value}),
         confirmLabel: t('drafts.unpublishConfirmLabel'),

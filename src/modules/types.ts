@@ -1,9 +1,14 @@
 import type {Component} from 'vue'
-import type {CognitoGroup} from '@amplify/auth/groups'
+import type {CognitoGroup} from '@amplify/modules/users/auth/groups'
 import type {DraftType} from '@/drafts/types'
+import type {FeedbackTarget} from '@/modules/feedback/types'
 import type {ModuleNotifications} from './notifications/declarations'
 
-export type Action = 'create' | 'read' | 'update' | 'delete' | 'admin' | 'review'
+/**
+ * `report`: file a report or suggested edit about an item of THIS module (granted per target module, see `feedbackTarget`).
+ * `review`: work the moderators' feedback queue (granted on `Feedback`). `admin`: open the module's admin pages.
+ */
+export type Action = 'create' | 'read' | 'update' | 'delete' | 'admin' | 'review' | 'report'
 
 /** Unauthenticated is the baseline for everyone; CognitoGroup covers the rest. */
 export type AppGroup = 'Unauthenticated' | CognitoGroup
@@ -16,6 +21,18 @@ export interface ModuleSettingsEntry {
   /** Binds to the module's values through `useSettings()`. No props; it renders its own controls. */
   readonly component: Component
   /** CASL check the user must pass to see this entry. Defaults to `read` on the module's own `key`. */
+  readonly ability?: {
+    readonly action: Action
+    /** Defaults to the module's `key`. */
+    readonly subject?: string
+  }
+}
+
+/** One card a module contributes to the /admin hub (see `AppModule.adminComponents`). */
+export interface ModuleAdminEntry {
+  /** One `<v-card>` (no wrapper, no props): the hub puts it in its grid. It loads whatever it shows (a number, a status) itself. */
+  readonly component: Component
+  /** CASL check the user must pass to see this card. Defaults to `admin` on the module's own `key`, like the static `adminCard` cards. */
   readonly ability?: {
     readonly action: Action
     /** Defaults to the module's `key`. */
@@ -78,6 +95,12 @@ export interface AppModule {
   readonly draftType?: DraftType<any>
 
   /**
+   * Makes this module's items reportable and open to suggested edits: the report and suggest dialogs, the owner's
+   * and the moderators' decide cards and the handled history all pick the module up from here (see `src/modules/feedback/`).
+   */
+  readonly feedbackTarget?: FeedbackTarget<any>
+
+  /**
    * Settings components shown in this module's card on the Preferences page (rendered in order). Each entry is
    * filtered by its own `ability`; the card is hidden when no entry passes. Values live in `useSettings(key, defaults)`.
    */
@@ -88,6 +111,12 @@ export interface AppModule {
    * `enabled() === false` produces and lists nothing.
    */
   readonly notifications?: ModuleNotifications
+  /**
+   * Custom cards in the /admin hub, under this module's heading: for a card that is more than a title and a link (a live
+   * count, a status). A plain admin page needs none of this: its `adminCard` page meta makes the card. Each entry is
+   * filtered by its own `ability` (default `admin` on the module's `key`).
+   */
+  readonly adminComponents?: readonly ModuleAdminEntry[]
   /** i18n key for the settings card title. Defaults to `i18nKey`. */
   readonly settingsTitleKey?: string
   /** Sort position of the settings card (lower first, default 100). */

@@ -54,7 +54,16 @@ describe('schema authorization parser', () => {
     expect(schema.get('Feed')!.rules[0]!.ops).toEqual(['read'])
   })
 
-  it('finds every entry of the real schema', () => {
-    expect(readSchemaAuth().size).toBeGreaterThan(30)
+  it('reads a module fragment (`export const xData = {...}` in data.ts)', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'schema-auth-'))
+    const file = join(dir, 'data.ts')
+    writeFileSync(file, `import {a} from '@aws-amplify/backend'\nexport const thingsData = {\nThing: a.model({}).authorization(allow => [allow.publicApiKey()]),\n}\n`)
+    const schema = readSchemaAuth(file)
+    expect(schema.get('Thing')!.kind).toBe('model')
+    expect(allows(schema.get('Thing')!.rules, 'guest', 'delete')).toBe(true)
+  })
+
+  it('finds every entry of the real schema (composer + all fragments)', () => {
+    expect(readSchemaAuth().size).toBeGreaterThan(60)
   })
 })

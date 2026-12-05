@@ -32,13 +32,27 @@ export const shop = (id: string, storeId: string, place: PlaceKey, houseNumber: 
   id, storeId, ...PLACE[place], houseNumber, ...extra, suggestedBy: OWNER.admin, approvedBy: OWNER.admin, ...base,
 })
 
-export const suggestion = (id: string, storeId: string, owner: string, place: PlaceKey, houseNumber: number, extra: Rec = {}): Rec => {
+/** A shop a moderator closed after a report: it stays listed, shown as closed (`Location.closedAt`). */
+export const closedShop = (id: string, storeId: string, place: PlaceKey, houseNumber: number, extra: {label?: string} = {}): Rec =>
+  ({...shop(id, storeId, place, houseNumber, extra), closedAt: STAMP})
+
+/**
+ * A suggested shop: a generic `Suggestion` on the field `locations`. Its value is the verified "Street 12, City" the server
+ * kept, the address itself is what accepting turns into a `Location` (`prepared`).
+ */
+export const branchSuggestion = (id: string, storeId: string, owner: string, place: PlaceKey, houseNumber: number, extra: Rec = {}): Rec => {
   const {postcode, street, city, lat, lng} = PLACE[place]
-  return {id, storeId, postcode, street, city, lat, lng, houseNumber, status: 'pending', owner, ...extra, ...base}
+  return {
+    id, targetModule: 'Store', targetId: storeId, field: 'locations', baseValue: JSON.stringify(''),
+    proposedValue: JSON.stringify(`${street} ${houseNumber}, ${city}`),
+    prepared: JSON.stringify({postcode, houseNumber, street, city, lat, lng}),
+    status: 'open', owner, ...extra, ...base,
+  }
 }
 
-export const flag = (id: string, locationId: string, storeId: string, owner: string, reason: string, note?: string): Rec => ({
-  id, locationId, storeId, reason, ...(note ? {note} : {}), status: 'open', owner, ...base,
+/** A report on ONE shop of a store: a generic `Report` with a `subTargetId`. */
+export const branchReport = (id: string, locationId: string, storeId: string, owner: string, reason: 'branch_closed' | 'branch_wrong_address' | 'branch_not_a_shop', extra: Rec = {}): Rec => ({
+  id, targetModule: 'Store', targetId: storeId, subTargetId: locationId, reason, status: 'open', owner, ...extra, ...base,
 })
 
 /** A chain with six shops (more than the card shows at once). Owned by admin, so nobody who signs in here owns it. */
@@ -66,8 +80,8 @@ export async function seedShops(page: Page, extra: Record<string, Rec[]> = {}) {
       store(LOCAL.id, LOCAL.name, OWNER.admin),
     ],
     Location: [...chainShops(), shop('loc-local', LOCAL.id, 'maastricht', 9)],
-    LocationSuggestion: [],
-    LocationFlag: [],
+    Report: [],
+    Suggestion: [],
     ...extra,
   })
 }

@@ -4,6 +4,7 @@ import {useI18n} from 'vue-i18n'
 import {captureHandledError, trackEvent} from '@/plugins/sentry'
 import {useToastStore} from '@/stores/toast'
 import {formatTime} from '@/utils/dateFormat'
+import type {UnpublishOptions} from './DraftEntity'
 import type {DraftSession} from './useDraftSession'
 
 export interface DraftActionsOptions {
@@ -39,7 +40,7 @@ export function useDraftActions({session, applyPayload, listPath, context, valid
         savingDraft.value = true
         try {
             trackEvent('draft_save_clicked', {entity: entity.type.entityType})
-            if (!(await entity.saveDraft())) throw entity.saveError.value ?? new Error('save failed')
+            if (!(await entity.saveDraft({explicit: true}))) throw entity.saveError.value ?? new Error('save failed')
             toast.success(t('drafts.savedDraftAt', {time: session.savedAtTime.value || formatTime(new Date())}))
             await options?.navigate?.()
         } catch (error) {
@@ -68,10 +69,10 @@ export function useDraftActions({session, applyPayload, listPath, context, valid
         }
     }
 
-    /** Takes the live item offline; its comments, votes and favourites stay. */
-    async function unpublish() {
+    /** Takes the live item offline; its comments, votes and favourites stay. `options`: the reason a moderator gives (stores only). */
+    async function unpublish(options?: UnpublishOptions) {
         try {
-            await entity.unpublish()
+            await entity.unpublish(options)
             toast.success(t('drafts.unpublished'))
         } catch (error) {
             captureHandledError(error, {context: `${context}.unpublish`})
