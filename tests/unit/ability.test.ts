@@ -24,11 +24,13 @@ const ALL: Action[] = ['create', 'read', 'update', 'delete', 'admin', 'review', 
 const FULL_CONTENT: Action[] = ['create', 'read', 'update', 'delete']
 
 const POLICY: Record<string, Policy> = {
-  Tip: {guest: ['read'], userOther: ['read', 'create'], userOwn: FULL_CONTENT, moderator: FULL_CONTENT, admin: ALL},
+  // `report` is granted per module; whether a person may report their own tip is the target's `canReport` (not CASL).
+  Tip: {guest: ['read'], userOther: ['read', 'create', 'report'], userOwn: [...FULL_CONTENT, 'report'], moderator: [...FULL_CONTENT, 'report'], admin: ALL},
   Store: {guest: ['read'], userOther: ['read', 'create', 'report'], userOwn: [...FULL_CONTENT, 'report'], moderator: [...FULL_CONTENT, 'report'], admin: ALL},
   // The generic reports + suggested edits engine: `report` lives on each module, `review` (the queue) here.
   Feedback: {guest: [], userOther: [], userOwn: [], moderator: ['review'], admin: ALL},
-  Comment: {guest: ['read'], userOther: ['read', 'create'], userOwn: FULL_CONTENT, moderator: FULL_CONTENT, admin: ALL},
+  // `report` as for tips: whether a person may report their own comment is the target's `canReport`.
+  Comment: {guest: ['read'], userOther: ['read', 'create', 'report'], userOwn: [...FULL_CONTENT, 'report'], moderator: [...FULL_CONTENT, 'report'], admin: ALL},
   News: {guest: ['read'], userOther: ['read'], userOwn: ['read'], moderator: FULL_CONTENT, admin: ALL},
   Featured: {guest: ['read'], userOther: ['read'], userOwn: ['read'], moderator: [...FULL_CONTENT, 'admin'], admin: ALL},
   // "User" is the profile/account subject. Guests (and everyone) hold `create` because signing up is open.

@@ -9,8 +9,10 @@ export {feedbackFn};
 /**
  * Backs the report and suggested-edit operations (reportTarget, suggestEdit, decideReport, decideSuggestion,
  * reopenStore, unpublishStore, dismissFeedback, targetFeedback, reviewQueue): the only write path to Report and
- * Suggestion, and (through the Store adapter) to the `closedAt` / `websiteDownAt` / `unpublished*` fields of Store.
- * A module that takes reports or suggestions gets its table access here and an adapter in `targets/`.
+ * Suggestion, and (through the module adapters) to the `closedAt` / `websiteDownAt` / `unpublished*` fields of Store, the
+ * `closedAt` / `deletedAt` of a store's branch (`Location`) and the branches an accepted suggestion adds, the
+ * `published` / `unpublished*` fields of Tip and the `content` / `deleted` / `editedByModeratorAt` fields of Comment.
+ * A module that takes reports or suggestions gets its table access here and an adapter in its own folder.
  */
 export const feedback = defineModule({
     name: 'feedback',
@@ -37,6 +39,24 @@ export const feedback = defineModule({
         tables['Store'].grantReadWriteData(lambda);
         tables['Draft'].grantReadWriteData(lambda);
         tables['AuditLog'].grantWriteData(lambda);
+        // A confirmed report on a tip can take it offline (`published`, `unpublishedReason`); suggestions do not apply to tips.
+        tables['Tip'].grantReadWriteData(lambda);
+        lambda.addEnvironment('TIP_TABLE', tables['Tip'].tableName);
+        // A confirmed report on a comment can remove it or replace its text (the same transaction as the audit row), and the
+        // queue reads what a removed comment said from its audit row (a query by `entityId`; nothing else is ever read).
+        tables['Comment'].grantReadWriteData(lambda);
+        lambda.addEnvironment('COMMENT_TABLE', tables['Comment'].tableName);
+        lambda.addToRolePolicy(new PolicyStatement({
+            actions: ['dynamodb:Query'],
+            resources: [tables['AuditLog'].tableArn, `${tables['AuditLog'].tableArn}/index/*`],
+        }));
+        // A confirmed branch report closes or deletes a `Location`, an accepted suggested branch adds one (queried by `storeId`).
+        tables['Location'].grantReadWriteData(lambda);
+        lambda.addToRolePolicy(new PolicyStatement({
+            actions: ['dynamodb:Query'],
+            resources: [`${tables['Location'].tableArn}/index/*`],
+        }));
+        lambda.addEnvironment('LOCATION_TABLE', tables['Location'].tableName);
         lambda.addEnvironment('STORE_TABLE', tables['Store'].tableName);
         lambda.addEnvironment('DRAFT_TABLE', tables['Draft'].tableName);
         lambda.addEnvironment('AUDIT_TABLE', tables['AuditLog'].tableName);

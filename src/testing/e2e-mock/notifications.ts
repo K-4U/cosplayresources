@@ -68,9 +68,9 @@ export function demoNotifications(ids: { admin: string; moderator: string; cospl
     owner, createdAt: stamp, updatedAt: stamp, ...extra,
   })
   return [
-    row('demo-notification-5', ids.cosplayer, 'suggestionDecided', {kind: 'store', id: 'store-chain'}, {decision: 'approved'}),
-    row('demo-notification-90', ids.cosplayer, 'suggestionDecided', {kind: 'store', id: 'store-chain'}, {decision: 'rejected', reason: 'duplicate'}, {readAt: stamp}),
-    row('demo-notification-12', ids.moderator, 'suggestionFiled', {kind: 'locationSuggestion', id: 'demo-suggestion'}, {}),
-    row('demo-notification-300', ids.moderator, 'reportFiled', {kind: 'locationFlag', id: 'demo-flag'}, {reason: 'closed'}, {handledAt: stamp, handledBy: 'Admin'}),
+    row('demo-notification-5', ids.cosplayer, 'suggestionDecided', {kind: 'store', id: 'store-chain'}, {decision: 'accepted', field: 'locations'}),
+    row('demo-notification-90', ids.cosplayer, 'suggestionDecided', {kind: 'store', id: 'store-chain'}, {decision: 'declined', field: 'locations', reason: 'incorrect'}, {readAt: stamp}),
+    row('demo-notification-12', ids.moderator, 'suggestionFiled', {kind: 'suggestion', id: 'sugg-branch'}, {field: 'locations'}),
+    row('demo-notification-300', ids.moderator, 'reportFiled', {kind: 'report', id: 'report-branch'}, {reason: 'branch_closed'}, {handledAt: stamp, handledBy: 'Admin'}),
   ]
 }

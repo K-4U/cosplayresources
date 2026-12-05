@@ -1,10 +1,13 @@
 import type {FeedbackTarget} from '@/modules/feedback/types'
+import StoreBranchLabel from './components/StoreBranchLabel.vue'
+import StoreBranchPicker from './components/StoreBranchPicker.vue'
 import StoreDuplicatePicker from './components/StoreDuplicatePicker.vue'
 import StoreSuggestFieldInput from './components/StoreSuggestFieldInput.vue'
 import StoreSuggestionDiff from './components/StoreSuggestionDiff.vue'
 import {cleanSuggestionValue, DECLINE_REASONS, isOneOf, readSuggestionValue} from '../feedback/core'
-import {FIELD_SPECS, REPORT_REASONS, STORE_UNPUBLISH_REASONS, SUGGESTIBLE_FIELDS} from './storeOptions'
+import {BRANCH_ACTIONS, BRANCH_ACTIONS_FOR, BRANCH_REPORT_REASONS, FIELD_SPECS, isBranchReason, REPORT_REASONS, STORE_UNPUBLISH_REASONS, SUGGESTIBLE_FIELDS} from './storeOptions'
 import {STORE_QUEUE} from './composables/storeQueue'
+import {parseBranchAddress} from './utils/branchAddress'
 import {isClosedStore} from './utils/storeClosed'
 import {normalizeStoreUrl, storeUrlProblem} from './utils/storeUrl'
 
@@ -21,6 +24,7 @@ const FIELD_ICONS = {
     paymentMethods: 'mdi:credit-card-outline',
     languages: 'mdi:translate',
     tags: 'mdi:tag-multiple-outline',
+    locations: 'mdi:map-marker-plus-outline',
 } as const
 
 /**
@@ -32,8 +36,16 @@ export const STORE_FEEDBACK_TARGET = {
     eventPrefix: 'store',
     reasons: REPORT_REASONS,
     relatedReason: 'duplicate',
-    takesOfflineReasons: ['duplicate', 'scam'],
-    unpublishReasons: STORE_UNPUBLISH_REASONS,
+    subTargetReasons: BRANCH_REPORT_REASONS,
+    // Confirming a duplicate or a scam takes the store offline (the moderator says why; the owner confirming their own gives none).
+    // Confirming a branch report closes the branch (it stays, shown as closed) or deletes it, or does nothing; the owner picks too.
+    // Every confirmation takes the optional note.
+    confirm: {
+        options: [...STORE_UNPUBLISH_REASONS.map(value => ({value})), ...BRANCH_ACTIONS.map(value => ({value, forOwner: true}))],
+        optionsFor: reason => isBranchReason(reason) ? BRANCH_ACTIONS_FOR[reason] : reason === 'duplicate' || reason === 'scam' ? STORE_UNPUBLISH_REASONS : [],
+        allowNone: reason => isBranchReason(reason),
+        defaultFor: reason => isBranchReason(reason) ? BRANCH_ACTIONS_FOR[reason][0] : isOneOf(STORE_UNPUBLISH_REASONS, reason) ? reason : 'other',
+    },
     declineReasons: DECLINE_REASONS,
     fields: FIELD_SPECS,
     fieldIcons: FIELD_ICONS,
@@ -45,15 +57,18 @@ export const STORE_FEEDBACK_TARGET = {
     availableReasons: store => REPORT_REASONS.filter(reason =>
         !(reason === 'closed' && isClosedStore(store as never))
         && !(reason === 'website_dead' && (!store.url || store.websiteDownAt))),
-    // A store without a website has no shipping to describe (the editor hides them too).
-    availableFields: store => SUGGESTIBLE_FIELDS.filter(field => store.url || (field !== 'shippingTime' && field !== 'shipFrom')),
+    // A store without a website has no shipping to describe (the editor hides them too). A missing shop is suggested from the
+    // store's shops card (it opens straight on that field), so it is not one of the fields to pick from.
+    availableFields: store => SUGGESTIBLE_FIELDS.filter(field => field !== 'locations' && (store.url || (field !== 'shippingTime' && field !== 'shipFrom'))),
     // An address gets its `https://` like in the editor.
     prepareValue: (field, value) => field === 'url' && typeof value === 'string' && value.trim() ? normalizeStoreUrl(value) : value,
-    valueProblem: (field, value) => field === 'url' ? storeUrlProblem(String(value)) : null,
+    valueProblem: (field, value) => field === 'url' ? storeUrlProblem(String(value)) : field === 'locations' && !parseBranchAddress(value) ? 'address' : null,
     queue: STORE_QUEUE,
     components: {
         FieldInput: StoreSuggestFieldInput,
         Diff: StoreSuggestionDiff,
         RelatedPicker: StoreDuplicatePicker,
+        SubTargetPicker: StoreBranchPicker,
+        SubTarget: StoreBranchLabel,
     },
 } satisfies FeedbackTarget<StoreEntity>

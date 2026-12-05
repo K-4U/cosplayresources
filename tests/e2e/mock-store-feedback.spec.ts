@@ -3,7 +3,7 @@ import type {Locator, Page} from '@playwright/test'
 import {OWNER, storeCard, toggleFilter} from './helpers/contributeStores'
 import {gotoInApp, seed, switchPersonaInApp} from './helpers/contributeTips'
 import {signInAsPersona, type Persona} from './helpers/personas'
-import {flag as shopFlag, mockRows, shop as shopRow, suggestion as shopSuggestion} from './helpers/storeLocations'
+import {mockRows} from './helpers/storeLocations'
 
 /**
  * Reports and suggested edits on a store, end to end (`brainstorms/2026-12-04-store-reports-and-suggestions-spec.md`):
@@ -53,7 +53,7 @@ const edit = (id: string, storeId: string, owner: string, field: string, base: u
 async function seedFeedback(page: Page, extra: Record<string, Rec[]> = {}) {
   await seed(page, {
     Store: [store(SHOP), store(MINE), store(OTHER), store(THIRD)],
-    Report: [], Suggestion: [], Draft: [], Vote: [], Location: [], LocationSuggestion: [], LocationFlag: [],
+    Report: [], Suggestion: [], Draft: [], Vote: [], Location: [],
     ...extra,
   })
 }
@@ -72,7 +72,7 @@ const banner = (page: Page, title: string) => page.getByRole('status').filter({h
 const votes = (page: Page) => page.getByRole('button', {name: /^(Recommended|Not recommended) \(/})
 /** A row of a card or the queue by what it says. */
 const rowWith = (scope: Locator, text: string | RegExp) => scope.getByRole('listitem').filter({hasText: text})
-const queueRows = (page: Page, kind: 'Suggested shop' | 'Store report' | 'Suggested edit') => page.locator('main').getByRole('listitem').filter({hasText: kind})
+const queueRows = (page: Page, kind: 'Store report' | 'Suggested edit') => page.locator('main').getByRole('listitem').filter({hasText: kind})
 
 /** Signs in without a reload (a guest loads the page) and opens a store page, waiting for its title. */
 async function openStoreAs(page: Page, persona: Persona, place: Place) {
@@ -510,7 +510,7 @@ test.describe('who decides what is waiting on a store', () => {
     await row.getByRole('button', {name: 'Confirm'}).click()
     await expect(row.getByText('Confirming takes your store offline.')).toBeVisible()
     await expect(row.getByRole('radio')).toHaveCount(0)
-    await row.getByRole('button', {name: 'Confirm and take offline'}).click()
+    await row.getByRole('button', {name: 'Confirm report'}).click()
 
     await expect(waitingCard(page)).toHaveCount(0)
     const saved = await liveStore(page, MINE.id)
@@ -552,7 +552,9 @@ test.describe('a closed store', () => {
     await expect(votes(page).first()).toBeEnabled()
     await expect(banner(page, 'This store has closed')).toHaveCount(0)
 
-    await rowWith(waitingCard(page), 'This store has closed for good').getByRole('button', {name: 'Confirm'}).click()
+    const closedRow = rowWith(waitingCard(page), 'This store has closed for good')
+    await closedRow.getByRole('button', {name: 'Confirm'}).click()
+    await closedRow.getByRole('button', {name: 'Confirm report'}).click()
 
     await expect(banner(page, 'This store has closed')).toContainText('The page and the comments stay readable, but voting is closed.')
     await expect(waitingCard(page)).toHaveCount(0)
@@ -673,7 +675,9 @@ test.describe('a closed store', () => {
     await openStoreAs(page, 'user', MINE)
     await expect(banner(page, 'The website may be down')).toHaveCount(0)
 
-    await rowWith(waitingCard(page), 'The website no longer works').getByRole('button', {name: 'Confirm'}).click()
+    const deadRow = rowWith(waitingCard(page), 'The website no longer works')
+    await deadRow.getByRole('button', {name: 'Confirm'}).click()
+    await deadRow.getByRole('button', {name: 'Confirm report'}).click()
 
     await expect(banner(page, 'The website may be down')).toBeVisible()
     await expect(waitingCard(page)).toHaveCount(0)
@@ -730,9 +734,6 @@ test.describe('the moderators\' review queue', () => {
       report('r-closed', MINE.id, OWNER.user2, 'closed', {createdAt: '2026-03-01T10:02:00.000Z'}),
     ],
     Suggestion: [edit('s-name', MINE.id, OWNER.user2, 'name', MINE.name, 'Cosplayer Fabrics Utrecht', {note: 'That is on their invoices', createdAt: '2026-03-01T10:03:00.000Z'})],
-    Location: [shopRow('loc-1', SHOP.id, 'utrecht', 12)],
-    LocationSuggestion: [shopSuggestion('l-sug', SHOP.id, OWNER.user2, 'amersfoort', 5)],
-    LocationFlag: [shopFlag('l-flag', 'loc-1', SHOP.id, OWNER.user2, 'closed')],
   })
 
   for (const reviewer of REVIEWERS) {
@@ -742,7 +743,7 @@ test.describe('the moderators\' review queue', () => {
       await gotoInApp(page, ADMIN_PAGE)
 
       await expect(page.getByRole('heading', {level: 1, name: 'Feedback review'})).toBeVisible()
-      await expect(page.getByRole('heading', {level: 2, name: 'Waiting for a decision (5)'})).toBeVisible()
+      await expect(page.getByRole('heading', {level: 2, name: 'Waiting for a decision (3)'})).toBeVisible()
       const reports = queueRows(page, 'Store report')
       await expect(reports).toHaveCount(2)
       await expect(reports.filter({hasText: 'Never delivered my order'})).toContainText(THIRD.name)
@@ -754,8 +755,6 @@ test.describe('the moderators\' review queue', () => {
       await expect(edits).toContainText('Cosplayer Fabrics Utrecht')
       await expect(edits.getByRole('button', {name: 'Accept'})).toBeVisible()
       await expect(edits.getByRole('button', {name: 'Decline'})).toBeVisible()
-      await expect(queueRows(page, 'Suggested shop').getByRole('button', {name: 'Approve'})).toBeVisible()
-      await expect(page.locator('main').getByRole('listitem').filter({hasText: 'Shop report'}).getByRole('button', {name: 'Remove shop'})).toBeVisible()
     })
   }
 
@@ -767,7 +766,7 @@ test.describe('the moderators\' review queue', () => {
     const all = filter.getByRole('button', {name: /^All/})
     const reportsChip = filter.getByRole('button', {name: /^Store reports/})
     const editsChip = filter.getByRole('button', {name: /^Suggested edits/})
-    await expect(all).toContainText('5')
+    await expect(all).toContainText('3')
     await expect(reportsChip).toContainText('2')
     await expect(all).toHaveAttribute('aria-pressed', 'true')
 
@@ -781,10 +780,9 @@ test.describe('the moderators\' review queue', () => {
     await editsChip.click()
     await expect(page.getByRole('heading', {level: 2, name: 'Waiting for a decision (3)'})).toBeVisible()
     await expect(queueRows(page, 'Suggested edit')).toHaveCount(1)
-    await expect(queueRows(page, 'Suggested shop')).toHaveCount(0)
 
     await all.click()
-    await expect(page.getByRole('heading', {level: 2, name: 'Waiting for a decision (5)'})).toBeVisible()
+    await expect(page.getByRole('heading', {level: 2, name: 'Waiting for a decision (3)'})).toBeVisible()
   })
 
   for (const reviewer of REVIEWERS) {
@@ -795,15 +793,15 @@ test.describe('the moderators\' review queue', () => {
 
       const row = queueRows(page, 'Store report').filter({hasText: 'Never delivered my order'})
       await row.getByRole('button', {name: 'Confirm'}).click()
-      await expect(row.getByText('Why does the store go offline?')).toBeVisible()
+      await expect(row.getByRole('radiogroup', {name: 'What should happen?'})).toBeVisible()
       // The report's own reason is picked to begin with; the moderator may choose another.
-      await expect(row.getByRole('radio', {name: 'Scam or harmful'})).toBeChecked()
-      await pick(row, 'Not a real store')
+      await expect(row.getByRole('radio', {name: 'Take the store offline: scam or harmful'})).toBeChecked()
+      await pick(row, 'Take the store offline: not a real store')
       await row.getByRole('textbox', {name: 'Note (optional)'}).fill('No chamber of commerce entry')
-      await row.getByRole('button', {name: 'Confirm and take offline'}).click()
+      await row.getByRole('button', {name: 'Confirm report'}).click()
 
       await expect(queueRows(page, 'Store report')).toHaveCount(1)
-      await expect(page.getByRole('heading', {level: 2, name: 'Waiting for a decision (4)'})).toBeVisible()
+      await expect(page.getByRole('heading', {level: 2, name: 'Waiting for a decision (2)'})).toBeVisible()
       expect(await liveStore(page, THIRD.id)).toMatchObject({published: false, unpublishedReason: 'not_a_store', unpublishedNote: 'No chamber of commerce entry'})
 
       // Visitors (the reporter too) lose the store...
@@ -826,8 +824,8 @@ test.describe('the moderators\' review queue', () => {
     const row = queueRows(page, 'Store report')
     await expect(row.getByRole('link', {name: OTHER.name})).toHaveAttribute('href', `/stores/${OTHER.id}`)
     await row.getByRole('button', {name: 'Confirm'}).click()
-    await expect(row.getByRole('radio', {name: 'Duplicate of another store'})).toBeChecked()
-    await row.getByRole('button', {name: 'Confirm and take offline'}).click()
+    await expect(row.getByRole('radio', {name: 'Take the store offline: duplicate of another store'})).toBeChecked()
+    await row.getByRole('button', {name: 'Confirm report'}).click()
     await expect(queueRows(page, 'Store report')).toHaveCount(0)
 
     await switchPersonaInApp(page, 'user', `/stores/${MINE.id}`)
@@ -841,7 +839,9 @@ test.describe('the moderators\' review queue', () => {
     await signInAsPersona(page, 'moderator')
     await gotoInApp(page, ADMIN_PAGE)
 
-    await queueRows(page, 'Store report').filter({hasText: MINE.name}).getByRole('button', {name: 'Confirm'}).click()
+    const closedRow = queueRows(page, 'Store report').filter({hasText: MINE.name})
+    await closedRow.getByRole('button', {name: 'Confirm'}).click()
+    await closedRow.getByRole('button', {name: 'Confirm report'}).click()
 
     await expect(queueRows(page, 'Store report')).toHaveCount(1)
     expect((await liveStore(page, MINE.id)).closedAt).toBeTruthy()

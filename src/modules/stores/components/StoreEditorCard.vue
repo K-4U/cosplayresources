@@ -16,7 +16,7 @@ import StoreOverviewCard from '@/modules/stores/components/StoreOverviewCard.vue
 import StoreOptionChipGroup from '@/modules/stores/components/StoreOptionChipGroup.vue'
 import {PHYSICAL_PAYMENT_VALUES, useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
 import type {StoreFormValues} from '@/modules/stores/composables/useStoreForm'
-import type {LocationRecord, NewLocation} from '@/modules/stores/composables/useStoreLocations'
+import {openLocations, type LocationRecord, type NewLocation} from '@/modules/stores/composables/useStoreLocations'
 
 const props = defineProps<{
   cardTitle: string
@@ -67,9 +67,12 @@ const paymentMethods = defineModel<string[]>('paymentMethods', {required: true})
 const customerServiceLanguages = defineModel<string[]>('customerServiceLanguages', {required: true})
 const description = defineModel<string>('description', {required: true})
 
+/** The shops a visitor can still go to: a closed one does not make the store a physical one. */
+const openShops = computed(() => openLocations(props.locations).length)
+
 /** Paying in a shop (card, cash) is only offered to a store that has one, or that already answered it. */
 const visiblePaymentOptions = computed(() => paymentMethodOptions.value.filter(option =>
-  !PHYSICAL_PAYMENT_VALUES.includes(option.value) || props.locations.length > 0 || paymentMethods.value.includes(option.value)))
+  !PHYSICAL_PAYMENT_VALUES.includes(option.value) || openShops.value > 0 || paymentMethods.value.includes(option.value)))
 
 const {usage} = useTagUsage('Store')
 const {createTag} = useCreateTag('StoreTag', tags, tagIds)
@@ -179,7 +182,7 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
           <StoreOverviewCard
               :tags="tags"
               :has-url="hasUrl"
-              :locations="locations.length"
+              :locations="openShops"
               :values="{name, tagIds, priceRange, shippingTime, shipFrom, paymentMethods, customerServiceLanguages}"
           />
 

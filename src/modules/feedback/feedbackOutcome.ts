@@ -6,7 +6,7 @@
 /** What the Lambda answers when it refuses something the person can fix, plus `FAILED` (no answer). */
 export type FeedbackError =
     | 'INVALID_INPUT' | 'TARGET_NOT_FOUND' | 'NOT_FOUND' | 'NO_CHANGE' | 'RATE_LIMITED' | 'TOO_MANY_OPEN'
-    | 'ALREADY_DECIDED' | 'NOT_ALLOWED' | 'FAILED'
+    | 'ALREADY_DECIDED' | 'ALREADY_REPORTED' | 'NOT_ALLOWED' | 'ALREADY_EXISTS' | 'UNVERIFIABLE' | 'UNAVAILABLE' | 'FAILED'
 
 export type FeedbackOutcome = {ok: true; id?: string} | {ok: false; error: FeedbackError; retryAfter?: number}
 

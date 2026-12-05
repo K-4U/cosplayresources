@@ -10,9 +10,6 @@ import type {NotificationTypeDeclaration} from '../notifications/declarations'
  * - `reportDecided` / `suggestionDecided`: the answer to what you filed. Moderation outcomes are always on.
  *
  * Params hold codes and ids only, never user-written text: the name of the thing is looked up from the target id.
- * A module that already has types of the same names for another flow (the stores' shop branches use `reportFiled`,
- * `suggestionFiled` and `suggestionDecided`) shares them: the params of the other flow stay valid (everything it
- * does not send is optional) and its texts are variants (`<type>.<targetKind>`, or the decision) of the same type.
  */
 export function feedbackNotificationTypes(options: {
     /** Where the thing lives: the link of the notifications about it. */

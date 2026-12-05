@@ -65,20 +65,6 @@ async function runFeedback(entry: QueueEntry, action: () => Promise<FeedbackOutc
   }
 }
 
-/** A module's own source (the stores' shop rows) carries its decision out itself and names its own words. */
-async function runSource(entry: Extract<QueueEntry, {type: 'source'}>, action: string, args: unknown[]) {
-  busyKey.value = entry.key
-  try {
-    const result = await queue.decideSource(entry.source, entry.id, action, args)
-    if (result.ok) {
-      toast.success(t(result.successKey))
-      await focusList()
-    } else toast.error(t(result.errorKey))
-  } finally {
-    busyKey.value = null
-  }
-}
-
 onMounted(queue.load)
 </script>
 
@@ -127,32 +113,24 @@ onMounted(queue.load)
             <FeedbackQueueReport
                 v-if="entry.type === 'report'"
                 :busy="busyKey === entry.key"
+                :context="queue.contextOf(entry.module)"
                 :entities="queue.entitiesOf(entry.module)"
                 :item="entry.item"
                 :kind-icon="kindOf(entry)?.icon ?? ''"
                 :kind-label="kindOf(entry)?.label ?? ''"
                 :module="entry.module"
-                @decide="(decision, note, unpublishReason) => runFeedback(entry, () => queue.decideReport(entry.module, entry.id, decision, note, unpublishReason), t(`feedback.review.report.${decision}`))"
+                @decide="input => runFeedback(entry, () => queue.decideReport(entry.module, entry.id, input), t(`feedback.review.report.${input.decision}`))"
             />
             <FeedbackQueueSuggestion
-                v-else-if="entry.type === 'suggestion'"
+                v-else
                 :busy="busyKey === entry.key"
-                :context="queue.contextOf(entry)"
+                :context="queue.contextOf(entry.module)"
                 :entities="queue.entitiesOf(entry.module)"
                 :item="entry.item"
                 :kind-icon="kindOf(entry)?.icon ?? ''"
                 :kind-label="kindOf(entry)?.label ?? ''"
                 :module="entry.module"
                 @decide="(decision, declineReason) => runFeedback(entry, () => queue.decideSuggestion(entry.module, entry.id, decision, declineReason), t(`feedback.review.suggestion.${decision}`))"
-            />
-            <component
-                :is="entry.source.Row"
-                v-else-if="entry.type === 'source'"
-                :busy="busyKey === entry.key"
-                :context="queue.contextOf(entry)"
-                :entities="queue.entitiesOf(entry.module)"
-                :item="entry.item"
-                @decide="(action: string, ...args: unknown[]) => runSource(entry, action, args)"
             />
           </li>
         </ul>
@@ -171,7 +149,7 @@ onMounted(queue.load)
         <h2 class="m-0 mb-3 text-lg font-heading font-bold">{{ t('feedback.handled.heading', {count: handledReports.length}) }}</h2>
         <ul class="m-0 flex list-none flex-col gap-3 p-0">
           <li v-for="report in handledReports" :key="report.id">
-            <FeedbackHandledReport :entities="queue.entitiesOf(report.targetModule)" :item="report" :module="report.targetModule"/>
+            <FeedbackHandledReport :context="queue.contextOf(report.targetModule)" :entities="queue.entitiesOf(report.targetModule)" :item="report" :module="report.targetModule"/>
           </li>
         </ul>
       </template>

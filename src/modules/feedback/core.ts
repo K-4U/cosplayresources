@@ -17,6 +17,8 @@ export const SUGGESTION_STATUSES = ['open', 'accepted', 'declined'] as const
 export type SuggestionStatus = typeof SUGGESTION_STATUSES[number]
 
 export const MAX_NOTE_LENGTH = 300
+/** The text a decider hands to a confirm action (a comment's replacement): the engine's cap, a module may cap lower. */
+export const MAX_ACTION_TEXT_LENGTH = 2000
 /** A person may have this many open reports + suggestions at once (owners and moderators acting on a target are exempt). */
 export const MAX_OPEN_ITEMS = 30
 /** ... and send this many per hour. */

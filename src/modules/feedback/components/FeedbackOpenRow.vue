@@ -2,8 +2,9 @@
 import {computed} from 'vue'
 import {useFeedbackText} from '../composables/useFeedbackText'
 import {getFeedbackTarget} from '../registry'
-import type {FeedbackItem} from '../types'
+import type {FeedbackItem, ReportDecision} from '../types'
 import FeedbackDecision from './FeedbackDecision.vue'
+import FeedbackSubTargetLine from './FeedbackSubTargetLine.vue'
 
 /** One open report or suggested edit as the owner or a moderator reads it (never who sent it), with the buttons that decide it. */
 const props = defineProps<{
@@ -19,7 +20,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  report: [decision: 'confirm' | 'dismiss', note: string | undefined, unpublishReason: string | undefined]
+  report: [decision: ReportDecision]
   suggestion: [decision: 'accept' | 'decline', declineReason: string | undefined]
 }>()
 
@@ -38,6 +39,7 @@ const title = computed(() => isReport.value
       <p class="m-0 text-sm font-bold">{{ title }}</p>
       <v-chip v-if="item.outdated" prepend-icon="mdi:history" size="x-small" variant="tonal">{{ ft('status.outdated') }}</v-chip>
     </div>
+    <FeedbackSubTargetLine :context="context" :module="module" :sub-target-id="item.subTargetId" class="mt-1 text-sm"/>
     <p v-if="item.note" class="m-0 mt-1 text-sm break-words whitespace-pre-wrap">{{ item.note }}</p>
     <router-link v-if="item.relatedTargetId" :to="target.routeOf(item.relatedTargetId)" class="mt-1 inline-flex items-center gap-1 text-sm font-medium text-primary underline underline-offset-2">
       {{ ft('related.view') }}
@@ -48,10 +50,12 @@ const title = computed(() => isReport.value
         :busy="busy"
         :kind="isReport ? 'report' : 'suggestion'"
         :module="module"
+        :prefill="target.confirm.prefillOf?.(entity) ?? item.targetText ?? undefined"
         :reason="item.reason"
+        :removed="item.removed ?? false"
         :staff="staff"
         class="mt-3"
-        @report="(...args) => emit('report', ...args)"
+        @report="decision => emit('report', decision)"
         @suggestion="(...args) => emit('suggestion', ...args)"
     />
   </li>

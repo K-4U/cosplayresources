@@ -46,11 +46,11 @@ def scan_table(client: Any, table_name: str) -> Iterator[dict]:
 def load_index(scan: Scan, tables: Mapping[str, str]) -> SearchIndex:
     tip_tags = {row['id']: row['name'] for row in scan(tables['tipTag']) if row.get('id') and row.get('name')}
     store_tags = {row['id']: row['name'] for row in scan(tables['storeTag']) if row.get('id') and row.get('name')}
-    # Branch cities per store: a search for "Utrecht" finds a store that has a shop there. Soft-deleted branches are
-    # skipped; pending / rejected suggestions live in another table and are never read.
+    # Branch cities per store: a search for "Utrecht" finds a store that has a shop there. Soft-deleted and closed
+    # branches are skipped: a closed shop is not a shop to visit.
     cities: dict[str, set[str]] = {}
     for row in scan(tables['location']):
-        if row.get('storeId') and row.get('city') and not row.get('deletedAt'):
+        if row.get('storeId') and row.get('city') and not row.get('deletedAt') and not row.get('closedAt'):
             cities.setdefault(row['storeId'], set()).add(row['city'])
     profiles = [row for row in scan(tables['profile']) if row.get('userId')]
     authors = {row['userId']: name for row in profiles if (name := author_name(row))}

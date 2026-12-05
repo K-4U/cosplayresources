@@ -18,6 +18,8 @@ import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {wasEdited} from '@/utils/dateFormat'
+import {useFeedbackAccess} from '@/modules/feedback/composables/useFeedbackAccess'
+import {COMMENTS_MODULE_KEY} from '..'
 import {usePageActions} from '@/composables/usePageActions'
 
 const {t} = useI18n()
@@ -53,6 +55,11 @@ const activeReplyContent = inject<ReturnType<typeof ref<string>>>('activeReplyCo
 const submittingReply = inject<ReturnType<typeof ref<boolean>>>('submittingReply')!
 /** The comment a `#comment-<id>` link pointed at, shown with a ring for a moment. */
 const highlightedCommentId = inject<Ref<string | null>>('highlightedCommentId', ref(null))
+
+// Reporting: offered to everyone but the author on a comment that is still there (guests are asked to sign in). The
+// section owns the dialog; staff decide in the moderators' queue.
+const reportComment = inject<((comment: CommentWithMeta) => void) | undefined>('reportComment', undefined)
+const {canReport} = useFeedbackAccess(COMMENTS_MODULE_KEY, () => props.comment)
 
 // What the author voted on this tip (tips only; empty elsewhere): +1 worked, -1 didn't work
 const voteByOwner = inject<Ref<Map<string, number>>>('voteByOwner', ref(new Map()))
@@ -188,6 +195,16 @@ usePageActions(() => [
     permitted: () => canDeleteComment(props.comment),
     run: () => deleteAction.value?.open(),
   },
+  {
+    id: `comment.report.${props.comment.id}`,
+    metricId: 'comment.report',
+    labelKey: 'actions.reportCommentBy',
+    labelParams: actionAuthor,
+    icon: 'mdi:flag-outline',
+    searchOnly: true,
+    permitted: () => canReport.value && !!reportComment,
+    run: () => reportComment?.(props.comment),
+  },
 ])
 </script>
 
@@ -233,7 +250,9 @@ usePageActions(() => [
         </template>
         <span class="text-xs text-medium-emphasis" style="margin-left: auto; white-space: nowrap">
           <RelativeDate :date="comment.createdAt"/>
-          <span v-if="commentWasEdited(comment)">&nbsp;{{ t('common.edited') }}</span>
+          <!-- A moderator's replacement says so (the Lambda sets the mark); any other edit is the plain "edited". -->
+          <span v-if="comment.editedByModeratorAt" data-testid="edited-by-moderator">&nbsp;· {{ t('comments.feedback.editedByModerator') }}</span>
+          <span v-else-if="commentWasEdited(comment)">&nbsp;{{ t('common.edited') }}</span>
         </span>
       </div>
 
@@ -301,6 +320,20 @@ usePageActions(() => [
             </v-btn>
             <CommentDeleteAction v-if="canDeleteComment(comment)" ref="deleteAction" :comment="comment" @deleted="handleDeleted"/>
           </template>
+
+          <!-- Report — everyone but the author, on a comment that is still there; a guest is asked to sign in -->
+          <v-btn
+              v-if="canReport && reportComment"
+              :aria-label="t('comments.feedback.actions.reportBy', {author: authorLabel})"
+              class="ml-auto"
+              density="compact"
+              prepend-icon="mdi:flag-outline"
+              size="x-small"
+              variant="text"
+              @click="reportComment(comment)"
+          >
+            {{ t('comments.feedback.actions.report') }}
+          </v-btn>
         </div>
       </template>
     </div>

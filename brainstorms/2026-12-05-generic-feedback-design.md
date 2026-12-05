@@ -18,7 +18,7 @@ Follows the shape of `src/drafts/` (generic engine + per-module registration).
 | `reportStore` / `suggestStoreEdit` | `reportTarget(targetModule, targetId, reason, relatedTargetId, note)` / `suggestEdit(targetModule, targetId, field, value, note)` |
 | `storeFeedback(storeId)` | `targetFeedback(targetModule, targetId)` |
 | `reviewQueue()` | `reviewQueue(targetModule)`: open items of ONE module (a cross-module queue is a later decision) |
-| `decideReport`, `decideSuggestion`, `dismissFeedback` | unchanged names and args |
+| `decideReport`, `decideSuggestion`, `dismissFeedback` | unchanged names; `decideReport`'s `unpublishReason` became `action` (module-defined) plus `text` (2026-12-05, for tips and comments) |
 | `reopenStore`, `unpublishStore` | stay store-specific operations, but live in the store adapter file and are dispatched by the same Lambda |
 
 Auth on both models is unchanged (owner read, Moderator read, Admin all, raw writes disabled). The Moderator group
@@ -67,8 +67,8 @@ New module `src/modules/feedback/` (generic engine; an `AppModule` like Notifica
   UI that stays store (`StoreClosedPill`, `StoreStatusBanner`, `StoreUnpublishedDetails`, `StoreDraftConflictNotice`,
   `StoreDraft` conflict logic).
 - The review queue page is `/admin/feedback` (`src/modules/feedback/admin/index.vue`, `review` on `Feedback`): reports and suggestions of every
-  registered module via `useReviewFeed(module)`, plus each module's own queue sources (`FeedbackTarget.queue`; the stores' suggested shops
-  and shop reports). `report` is a CASL action per module (`User: [..., 'report']` on the Store module); `review` is granted on Feedback.
+  registered module via `useReviewFeed(module)`, and NOTHING else: every row, button and the decision dialog are the generic ones, a module has no queue sources of its own
+  (`FeedbackTarget.queue` is only `{load()}`). `report` is a CASL action per module (`User: [..., 'report']` on the Store module); `review` is granted on Feedback.
 
 Texts: generic UI in `feedback.*` (dialog titles, buttons, errors `feedback.errors.*`, statuses, handled tab); module
 specifics stay in the module (`stores.feedback.reasons.*`, `stores.feedback.fields.*`, ...). en and nl stay in parity.
@@ -90,3 +90,18 @@ the renames (the spec file may keep its name: it still tests stores). Docs: `.gi
 ## Out of scope
 
 Tips and comments reporting (own brainstorm next), a cross-module review queue, bans, any data migration.
+
+## Parts of a target (branches): ONE system, no exceptions
+
+Decided 2026-12-05: the store's shops (branches) are NOT a parallel system. `LocationFlag`, `LocationSuggestion` and their operations
+(`flagLocation`, `resolveFlag`, `reviewLocation`, `removeSuggestion`) are gone; the engine got a few optional hooks instead.
+- **Branch report** = a `Report` on the Store with a generic optional `subTargetId` (the `Location` id). Adapter: `subTargetReasons`
+  (`branch_closed | branch_wrong_address | branch_not_a_shop`), `loadSubTarget`, `reportChangesNothing(reason, live, subTarget)`,
+  `confirmActionsFor(reason)`. Confirm actions: `close_branch` (the branch stays, `Location.closedAt`; the store closes with it when that was the
+  last open branch and it has no `url`) and `delete_branch`, or nothing; dismiss is Afwijzen. One open report per person per branch.
+  Frontend: `FeedbackTarget.subTargetReasons` + slots `SubTargetPicker` (report dialog) and `SubTarget` (rows).
+- **Suggested branch** = a `Suggestion` on the field `locations`. Adapter: async `prepareSuggestion` (PDOK lookup, duplicate check; keeps the
+  verified address in `prepared`), accept = `applySuggestion` puts the `Location`. New errors `ALREADY_EXISTS | UNVERIFIABLE | UNAVAILABLE`.
+- Owners and staff still add branches directly (`addLocation`, `store-locations` Lambda).
+- EVERY confirm (any module, any action, "nothing" included) can carry a moderator note, stored as the report's decision note.
+- Not built: reopening a closed branch (stores have `reopenStore`).

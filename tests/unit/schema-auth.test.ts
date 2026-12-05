@@ -55,11 +55,9 @@ const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, stri
   // `allow.resource`, IAM only), so no signed-in caller can create one; the owner reads, marks read and deletes their own.
   Notification: {guest: SEALED, user: SEALED, owner: ['read', 'update', 'delete'], moderator: SEALED, admin: SEALED},
   AuditLog: {guest: SEALED, user: SEALED, owner: SEALED, moderator: ['read'], admin: FULL},
-  // Shop addresses of a store. Raw writes are disabled on all three: only the store-locations Lambda writes them.
-  // Location (approved branches) is public; a suggestion is private to its suggester and the moderators; a flag too.
+  // Shop addresses (branches) of a store, closed ones too: public. Raw writes are disabled: only the store-locations Lambda (the owner's
+  // and the moderators' direct add) and the feedback Lambda (a confirmed report, an accepted suggested shop) write them.
   Location: {guest: ['read'], user: ['read'], owner: ['read'], moderator: ['read'], admin: ['read']},
-  LocationSuggestion: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
-  LocationFlag: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
   // Reports and suggested edits on a target of any module. Raw writes are disabled on both: only the feedback Lambda writes them.
   // Private to the author and the moderators; the target's owner reads through the `targetFeedback` query.
   Report: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
@@ -88,10 +86,8 @@ const OPERATIONS: Record<string, Audience> = {
   linkAdditionalProvider: 'signed-in',
   softDeleteComment: 'signed-in', // the Lambda itself only lets the author, a moderator or an admin through
   lookupAddress: 'signed-in', // read only: shows the street and city of a postcode + house number while typing
-  addLocation: 'signed-in', // the Lambda decides: the store's owner, a Moderator or an Admin is approved at once, anyone else only suggests
+  addLocation: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin through (anyone else suggests via suggestEdit)
   removeLocation: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin through
-  removeSuggestion: 'signed-in', // the Lambda only lets the suggester (or a moderator) delete it
-  flagLocation: 'signed-in',
   removeStoreLocations: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin through
   reportTarget: 'signed-in',
   suggestEdit: 'signed-in',
@@ -102,8 +98,6 @@ const OPERATIONS: Record<string, Audience> = {
   dismissFeedback: 'signed-in', // the Lambda only lets the author clear their own report or suggestion
   targetFeedback: 'signed-in', // the Lambda only lets the target's owner, a Moderator or an Admin read it
   reviewQueue: 'moderator+',
-  reviewLocation: 'moderator+',
-  resolveFlag: 'moderator+',
   retakeStoreScreenshot: 'moderator+',
   removeFeaturedCosplay: 'moderator+',
   setUserGroup: 'admin',
@@ -181,8 +175,8 @@ describe('backend authorization (amplify/data/resource.ts + amplify/modules/<mod
     const source = readSchemaSource()
     const commentModel = source.slice(source.indexOf('Comment: a.model('), source.indexOf('}).disableOperations([\'delete\'])', source.indexOf('Comment: a.model(')))
 
-    it('`deleted` and `owner` are read-only fields: only the softDeleteComment Lambda can write them', () => {
-      for (const field of ['deleted: a.boolean()', 'owner: a.string()']) {
+    it('`deleted`, `owner` and `editedByModeratorAt` are read-only fields: only the Lambdas can write them', () => {
+      for (const field of ['deleted: a.boolean()', 'owner: a.string()', 'editedByModeratorAt: a.datetime()']) {
         const start = commentModel.indexOf(field)
         expect(start, `${field} not found on Comment`).toBeGreaterThan(-1)
         const block = commentModel.slice(start, commentModel.indexOf(']),', start))

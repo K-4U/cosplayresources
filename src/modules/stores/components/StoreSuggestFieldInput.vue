@@ -7,11 +7,13 @@ import {useStoreFieldOptions, type StoreFieldOption} from '../composables/useSto
 import type {SuggestionValue} from '@/modules/feedback/core'
 import {FIELD_SPECS, type SuggestibleField} from '../storeOptions'
 import {storeUrlProblem} from '../utils/storeUrl'
+import StoreBranchAddressInput from './StoreBranchAddressInput.vue'
 import StoreOptionChipGroup from './StoreOptionChipGroup.vue'
 
 /**
  * The input for the new value of ONE field, the same controls the editor uses: chips for the fixed answers, the tag picker
- * (pick only, a suggestion cannot create a tag), a text field for the name and the address, the markdown editor for the description.
+ * (pick only, a suggestion cannot create a tag), a text field for the name and the address, the markdown editor for the description,
+ * the address fields for a shop that is missing from the store's page.
  */
 const props = defineProps<{
   field: SuggestibleField
@@ -73,6 +75,7 @@ const chips = computed(() => chipGroups.value[props.field])
       variant="outlined"
   />
   <MarkdownEditor v-else-if="field === 'description'" v-model="text" :aria-label="label"/>
+  <StoreBranchAddressInput v-else-if="field === 'locations'" v-model="text"/>
   <TagPicker v-else-if="field === 'tags'" v-model="list" :creatable="false" :label="label" :options="tagOptions"/>
   <StoreOptionChipGroup
       v-else-if="chips?.multiple"

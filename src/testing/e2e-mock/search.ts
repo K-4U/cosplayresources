@@ -87,7 +87,7 @@ function docsOf(records: MockSearchInput['records']): Doc[] {
     })),
     ...records('Store').map((row): Doc => {
       // The cities of the store's approved shops are searchable; a store with no website shows its first city as byline.
-      const cities = [...new Set(records('Location').filter((loc) => loc.storeId === row.id && !loc.deletedAt).map((loc) => String(loc.city ?? '')).filter(Boolean))].sort()
+      const cities = [...new Set(records('Location').filter((loc) => loc.storeId === row.id && !loc.deletedAt && !loc.closedAt).map((loc) => String(loc.city ?? '')).filter(Boolean))].sort()
       return {
         type: 'store', id: String(row.id), status: statusOf(row), title: String(row.name ?? ''), subtitle: row.url ? null : cities[0] ?? null,
         excerpt: excerpt(row.description), imageKey: (row.faviconUrl as string | null) ?? null,

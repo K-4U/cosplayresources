@@ -74,8 +74,7 @@ Lambdas reach DynamoDB through `amplify/modules/generic/shared/dynamo.ts` (the s
 ## Data Schema Models
 
 Current models: `Profile`, `ModuleSettings`, `Store`, `Tip`, `NewsItem`, `Draft`, `Comment`, `Vote`, `TipFavourite`,
-`StoreFavourite`, `AuditLog`, `StoreTag`, `TipTag`, `MaterialMapping`, `FeaturedCosplay`, `Location`, `LocationSuggestion`,
-`LocationFlag`, `Report`, `Suggestion`.
+`StoreFavourite`, `AuditLog`, `StoreTag`, `TipTag`, `MaterialMapping`, `FeaturedCosplay`, `Location`, `Report`, `Suggestion`.
 
 `Draft` is the ONE generic working-copy model (`entityType` + `entityId` identifier, JSON `payload`, `assetKeys`, `isNew`,
 `owner`) behind every draftable entity (tips, stores, news). It has **no public read**: an item that was never published
@@ -94,62 +93,106 @@ author in `targetUserId`, full original text in `oldValue`, deleter in `actorId`
 comment lived in `entityPath`) and anonymises the comment (`content` blanked, `owner` and `commentType` removed,
 `deleted: true`), so a delete can never skip its audit. The comment stays in the thread as `[deleted]`. Never write
 `deleted` or `owner` from the client.
+The steps (audit insert + guarded update) live in `amplify/modules/comments/comment-moderation.ts` (`softDeleteSteps`,
+`moderatorEditSteps`, `originalTextOf`): the soft-delete Lambda and the feedback Lambda's comment adapter share them, so a delete
+through a report is the same delete. `Comment.editedByModeratorAt` is a Lambda-only field (read-only for clients): a moderator's
+replacement of the text through a report sets it, with an `AuditLog` row `moderator_edit` (`oldValue` the original, `newValue` the new text).
 
-`Location` (an approved shop address / branch of a store, public read), `LocationSuggestion` (pending or rejected, readable by
-the suggester and staff) and `LocationFlag` (readable by the flagger and staff) have raw create/update/delete disabled:
-every write goes through the `store-locations` Lambda (`amplify/modules/stores/functions/store-locations/`), behind seven custom mutations
-(and the read-only query `lookupAddress`, the address preview while typing: signed-in, 240 per hour; `addLocation`, `reviewLocation`, `removeLocation`, `removeSuggestion`, `flagLocation`, `resolveFlag`, `removeStoreLocations`).
-Spec: `brainstorms/2026-12-04-store-locations-spec.md`.
+`Location` (a shop address / branch of a store, public read) has raw create/update/delete disabled: every write goes through
+the `store-locations` Lambda (`amplify/modules/stores/functions/store-locations/`), behind four custom mutations and one query
+(`lookupAddress`, the address preview while typing: signed-in, 240 per hour; `addLocation`, `removeLocation`, `removeStoreLocations`).
+There is NO parallel review system for shops: a reported branch is a `Report` with a `subTargetId`, a suggested branch is a
+`Suggestion` on the field `locations` (see "Branches" under the Feedback module below). Spec of the data: `brainstorms/2026-12-04-store-locations-spec.md`
+(superseded for the review flow by `brainstorms/2026-12-05-generic-feedback-design.md`).
 
 - **Layout**: `locations.ts` is the pure core (DynamoDB, the `Geocoder`, the clock and the table names are injected),
   `pdok.ts` the ONLY file that knows PDOK (query, response parsing; `centroide_ll` is longitude first), `handler.ts` only
   wires and dispatches on `event.fieldName` (Amplify hands a custom mutation's Lambda `{typeName, fieldName, arguments, identity}`, NOT the AppSync event: there is no `event.info`), `resource.ts` the IAM grants, env vars and the `StoreLocationsRateLimit`
-  counter table. Tests: `locations.test.ts` (`node:test` with an in-memory fake DynamoDB: `npm run test:lambda -- store-locations`).
+  counter table. The pure address rules (`amplify/modules/stores/address.ts`: postcode, addition, same-address key, `describeAddress`) are shared with the Store feedback adapter. Tests: `locations.test.ts` (`node:test` with an in-memory fake DynamoDB: `npm run test:lambda -- store-locations`).
 - **Ownership is decided server-side**: the caller owns a store when the live `Store.owner` or the `Draft` row (`entityType`
-  `Store`) `owner` equals their Cognito `sub`; Moderator/Admin come from the identity's groups. Owner/Moderator/Admin writes
-  a `Location` directly; anyone else a `LocationSuggestion` (`pending`). Approve is ONE transaction (put Location, delete
-  suggestion, audit); reject needs a reason (`duplicate | not_a_shop | wrong_address | other`) and keeps the row.
-  `removeLocation` soft-deletes (`deletedAt`) and resolves the open flags; a flag row's id is `<locationId>_<sub>`, which is
-  what makes it one open flag per user per location.
+  `Store`) `owner` equals their Cognito `sub`; Moderator/Admin come from the identity's groups. Only owners and Moderators/Admins
+  call `addLocation` (a `Location` at once); anybody else suggests a branch through the feedback Lambda. `removeLocation`
+  soft-deletes (`deletedAt`, with an audit row); open reports on that branch stay in the queue (the part is gone: dismiss or confirm without an action).
 - **Expected refusals are data**: `LocationResult.error` is `INVALID_POSTCODE | INVALID_HOUSE_NUMBER | INVALID_ADDITION |
   INVALID_INPUT | STORE_NOT_FOUND | DUPLICATE | ADDRESS_NOT_FOUND | LOCATION_NOT_FOUND | RATE_LIMITED (+ retryAfter) |
-  LOOKUP_FAILED` (PDOK down: `reportError`, never thrown). Limits: 20 pending suggestions per user, 30 `addLocation` calls
-  per user per hour. Refused callers throw `ForbiddenError`.
-- **Audit**: `AuditLog` rows with `entityType: 'Store'`, `entityId` = the store, `field: 'location'`, `newValue` "street number, city".
-- **Indexes**: queries by `storeId` use the Amplify-generated GSI names `locationsByStoreId` / `locationSuggestionsByStoreId`
-  (constants in `locations.ts`). `LocationFlag` and the per-user pending count have no index and use a filtered scan (tiny
-  tables); add an index in the schema and switch the helper if they ever grow.
+  LOOKUP_FAILED` (PDOK down: `reportError`, never thrown). Limit: 30 `addLocation` calls per user per hour. Refused callers throw `ForbiddenError`.
+- **Closed branches**: `Location.closedAt` is written ONLY by the feedback Lambda (a confirmed `branch_closed` report with action
+  `close_branch`); the branch stays (a closed branch still counts as a listed address, so it cannot be suggested again) and is
+  shown with a closed pill. Closed branches never count as open shops (near me, the editor's "needs a shop" count, the search city index).
+- **Audit**: `AuditLog` rows with `entityType: 'Store'`, `entityId` = the store, `field: 'location'`, `newValue` "street number, city" (`closed: ...` for a closed branch).
+- **Indexes**: queries by `storeId` use the Amplify-generated GSI name `locationsByStoreId` (constant in `address.ts`).
 
 ## Reports and suggested edits (the Feedback module)
 
-`Report` (a report on a target: for stores `closed | duplicate | scam | website_dead | other`) and `Suggestion` (a suggested new
+`Report` (a report on a target: for stores `closed | duplicate | scam | website_dead | branch_closed | branch_wrong_address | branch_not_a_shop | other`) and `Suggestion` (a suggested new
 value for ONE field of the target) are module-agnostic: every row names its `targetModule` (`Store`) and `targetId`. Raw
 create/update/delete are disabled and the rows are readable by their author, Moderators and Admins: every write goes through the
-`feedback` Lambda (`amplify/modules/feedback/functions/feedback/`), behind nine operations (`reportTarget`, `suggestEdit`, `decideReport`,
+`feedback` Lambda (`amplify/modules/feedback/functions/feedback/`), behind nine operations (`reportTarget(..., subTargetId)`, `suggestEdit`, `decideReport(id, decision, note, action, text)`,
 `decideSuggestion`, `reopenStore`, `unpublishStore`, `dismissFeedback` and the queries `targetFeedback(targetModule, targetId)`,
 `reviewQueue(targetModule)`). Design: `brainstorms/2026-12-05-generic-feedback-design.md`; original spec for stores:
 `brainstorms/2026-12-04-store-reports-and-suggestions-spec.md`.
 
 - **Layout**: `core.ts` is the module-agnostic core (`createFeedback(deps)`: DynamoDB, notifier, clock and table names injected; it
-  knows no store), `targets/adapter.ts` is the `FeedbackTargetAdapter` interface, `targets/store.ts` is the Store adapter (closing,
-  unpublishing with a reason, the owner's draft, favicon and screenshot refresh, URL rules, `reopenStore` / `unpublishStore`),
+  knows no store), `targets/adapter.ts` is the `FeedbackTargetAdapter` interface, `amplify/modules/stores/feedback-target.ts` is the Store adapter
+  (closing, unpublishing with a reason, the owner's draft, favicon and screenshot refresh, URL rules, `reopenStore` / `unpublishStore`),
   `dispatch.ts` maps `event.fieldName` to a function, `handler.ts` wires AWS and lists the adapters, `resource.ts` grants/env and
   the rate-limit table. Tests: `reports.test.ts` (`npm run test:lambda -- feedback`). The pure shared code is Vue-free on purpose:
   generic limits, statuses and value rules in `src/modules/feedback/core.ts`; the store's reasons and `FIELD_SPECS` in
   `src/modules/stores/storeOptions.ts` (+ `utils/storeUrl.ts`); the Lambda, the frontend and the e2e mock
   (`src/testing/e2e-mock/feedback.ts`, `feedbackStore.ts`) all import them: never copy them.
-- **Adding a module**: write an adapter in `targets/<module>.ts` (load the target, owner, reasons, suggestible fields, what a
-  confirmed report and an accepted suggestion do) and add its factory to `handler.ts`; an unknown `targetModule` is refused
-  (`INVALID_INPUT`) and a module with no suggestible fields refuses every suggestion. Then register the frontend side (see the
-  frontend instructions) and the same adapter in the e2e mock.
-- **Who decides**: the target's owner (adapter `ownerOf`; for a store the live `Store.owner` or `Draft.owner`) or any
-  Moderator/Admin; the FIRST decision wins (conditional write on `status = open`, else `ALREADY_DECIDED`). `AWSJSON` values
+- **Adding a module**: write an adapter in the module's own folder (`amplify/modules/<module>/feedback-target.ts`: load the
+  target, owner, reasons, suggestible fields, what a confirmed report and an accepted suggestion do) and add its factory to
+  `handler.ts`; an unknown `targetModule` is refused (`INVALID_INPUT`) and a module with no suggestible fields refuses every
+  suggestion. Then register the frontend side (see the frontend instructions) and the same adapter in the e2e mock. Beyond the
+  basics an adapter declares how its module differs from a store:
+  - `staffOnly`: only Moderator/Admin decide its reports and read `targetFeedback` (the owner is refused, and is not told about
+    a report: the staff alert `reportFiled` is the whole message). Tips and comments are like this (the tip adapter is
+    `amplify/modules/tips/feedback-target.ts`: reports only, reasons from `src/modules/tips/tipFeedbackOptions.ts`, confirming records the
+    decision or unpublishes with a reason: `Tip.published` false, `unpublishedReason`, `unpublishedAt`, an audit row, the author told).
+    The comment adapter is `amplify/modules/comments/feedback-target.ts` (reasons `spam | harassment | inappropriate | personal_info |
+    other` and the actions `delete | edit` from `src/modules/comments/commentFeedbackOptions.ts`): confirming with `delete` is the soft
+    delete, with `edit` (+ `text`) replaces `content` and sets `editedByModeratorAt`, both in one transaction with their audit row;
+    the author is told only what was done (`removedByModerator`, `editedByModerator`: the parent page + `commentId`), never that it was
+    reported. Never the author's own comment; a deleted one cannot be reported; one the author deleted AFTER the report stays in the
+    queue, `removed`, with the original (the `soft_delete` audit row) as `targetText`. The Lambda gets `dynamodb:Query` on the AuditLog table for that.
+  - `onePerPerson`: one OPEN report per person per target, else `ALREADY_REPORTED` (checked before the hourly counter, so a
+    repeat costs no budget). Off for the store: several reports on one store are normal.
+  - `textActions`: the `confirmActions` that cannot be taken without a `text` (a comment's `edit`): INVALID_INPUT without one.
+  - `subTargetReasons` + `loadSubTarget(targetId, subTargetId)`: reasons that point at a PART of the target (`Report.subTargetId`, the
+    store's branch). Refused as INVALID_INPUT without a part that still exists; one open report per person per part
+    (`ALREADY_REPORTED`); `reportChangesNothing(reason, live, subTarget)` also sees the part (a closed branch cannot be reported closed
+    again). `confirmActionsFor(reason)` narrows the actions per reason. `onReportConfirmed` gets `subTarget`.
+  - `prepareSuggestion({field, value, targetId, live, caller})` (async, optional): the ONE step between a cleaned value and the
+    stored row, for a value that needs the outside world (a branch address against PDOK). Returns the value to KEEP plus
+    `prepared` (stored on the `Suggestion`, handed back to `applySuggestion`), or `{error}` (`ALREADY_EXISTS | UNVERIFIABLE |
+    UNAVAILABLE`). A prepared suggestion is applied from the stored value as it is. `onReportConfirmed` / `applySuggestion` may be async.
+  - `confirmActions` + `confirmsWithoutTarget`: what `decideReport` accepts as `action` (a string of the module's own, anything
+    else is `INVALID_INPUT`; none = "confirmed, nothing to do in the system") and `text` (the replacement text of an action that
+    asks for one, at most `MAX_ACTION_TEXT_LENGTH`). The adapter's `onReportConfirmed({action, text, ...})` carries it out in the
+    same transaction. The store's actions are its unpublish reasons.
+  - `removed(live)` and the optional `inspectTarget(targetId, live)`: a report on a target that is gone for readers (no row, or a
+    row that says so: a soft-deleted comment, a tip its author unpublished) stays in the queue and stays decidable (dismiss, or
+    confirm WITHOUT action when `confirmsWithoutTarget`; an action on a removed target is `TARGET_NOT_FOUND`). Defining
+    `inspectTarget` makes `reviewQueue` / `targetFeedback` load the live row of every reported target and add `removed` and the
+    staff-only `targetText` (a comment's original, read from the audit log) to the `FeedbackItem`s; without it nothing is loaded
+    and the items stay as they were (the store). `targetText` never goes into a notification.
+  - `mayFile(live, {staff, owned})`: false for owners keeps an author from reporting their own content.
+- **Who decides**: the target's owner (adapter `ownerOf`; for a store the live `Store.owner` or `Draft.owner`) unless the adapter
+  is `staffOnly`, or any Moderator/Admin; the FIRST decision wins (conditional write on `status = open`, else `ALREADY_DECIDED`). `AWSJSON` values
   (`proposedValue`, `baseValue`) travel as JSON strings.
 - **What deciding does (store adapter)**: accepted suggestion = live `Store` field changes at once (a new `url` clears
   `websiteDownAt` and refreshes favicon + screenshot); the owner's `Draft` is patched only if its value for that field is
   untouched, else `Draft.conflictFields` is set and the draft wins on the next Publish. Confirmed `closed` sets `closedAt` (store
   stays published); `duplicate`/`scam` unpublish with `unpublishedReason/Note/At` (+ `duplicateOfStoreId`); `website_dead` sets
   `websiteDownAt`.
+- **Branches** (the store adapter): a branch report is a `Report` with a `subTargetId` (the `Location` id) and a reason
+  `branch_closed | branch_wrong_address | branch_not_a_shop`. Confirming offers `close_branch` (only for `branch_closed`: the branch stays,
+  `Location.closedAt` is set; when it was the LAST open branch and the store has no `url`, the store closes through the same closed-store
+  steps, one transaction, `storeClosed` told) and `delete_branch` (soft delete, audit row), or nothing (confirmed, no system action).
+  A suggested branch is a `Suggestion` on the field `locations`: the value text is what was typed ("1012JS 12 a"), `prepareSuggestion`
+  looks it up (PDOK) and keeps the verified "Street 12a, City" with the address in `prepared`; accepting puts the `Location`
+  (`suggestedBy`, `approvedBy`). There is no reopen of a closed branch (a wrongly closed branch is deleted and re-added by staff).
+  EVERY confirm (any module, any action, "nothing" included) can carry a moderator `note`: the engine stores it as the report's `decisionNote`.
 - **Status fields on `Store`**: `closedAt`, `websiteDownAt`, `unpublishedReason`, `unpublishedNote`, `unpublishedAt`, `duplicateOfStoreId` are
   plain fields, set by the Lambda. They have NO field-level auth on purpose: a store is created with an explicit `id` (the
   draft's), and once any field has its own rule the generated create resolver only allows the named fields, so a plain owner
@@ -158,7 +201,7 @@ create/update/delete are disabled and the rows are readable by their author, Mod
 - **Limits**: 30 open items per person (owners and moderators acting on a target exempt), 30 sends per hour. `mayContribute(sub)`
   is the seam for the future ban system (always true today).
 - **Expected refusals are data** (`INVALID_INPUT | TARGET_NOT_FOUND | NOT_FOUND | NO_CHANGE | RATE_LIMITED | TOO_MANY_OPEN |
-  ALREADY_DECIDED | NOT_ALLOWED`); refused callers throw `ForbiddenError`.
+  ALREADY_DECIDED | ALREADY_REPORTED | NOT_ALLOWED | ALREADY_EXISTS | UNVERIFIABLE | UNAVAILABLE`); refused callers throw `ForbiddenError`.
 - **Notifications**: `notify()` with the types `reportFiled`, `suggestionFiled` (staff), `reportReceived`, `suggestionReceived`
   (the owner) and `reportDecided`, `suggestionDecided` (the author), declared per module through `feedbackNotificationTypes()`
   (`src/modules/feedback/notificationTypes.ts`), plus the store-only `unpublished`, `storeClosed`, `storeReopened`

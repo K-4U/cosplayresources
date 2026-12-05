@@ -1,8 +1,8 @@
-import type {Address, AddressQuery, Geocoder} from './locations';
+import type {Address, AddressQuery, Geocoder} from '../../../address';
 
 /**
  * The ONLY file that knows PDOK (the Dutch government geocoder, "Locatieserver"). Everything else talks to the
- * `Geocoder` interface from locations.ts, so replacing PDOK (its successor, "Location API", is a parallel service)
+ * `Geocoder` interface from `amplify/modules/stores/address.ts`, so replacing PDOK (its successor, "Location API", is a parallel service)
  * is a change to this one file. No API key, no auth header. The BAG data behind it is CC0.
  */
 export const PDOK_URL = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1/free';

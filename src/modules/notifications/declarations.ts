@@ -18,7 +18,7 @@ export type NotificationParamKind = 'string' | 'string?' | 'number' | 'number?' 
 
 /** The thing a notification is about: its link, and what a staff "handled" stamp matches on. */
 export interface NotificationTarget {
-  /** Small fixed word, e.g. `store`, `locationSuggestion`. */
+  /** Small fixed word, e.g. `store`, `report`. */
   readonly kind: string
   readonly id: string
 }
@@ -29,11 +29,6 @@ export interface NotificationTypeDeclaration {
   /** `false`: always on, the person cannot switch it off (moderation outcomes). */
   readonly mutable: boolean
   readonly params?: Readonly<Record<string, NotificationParamKind>>
-  /**
-   * Target kinds that have a sentence of their own (`<type>.<kind>`): two flows can share one type, and the default
-   * `text` is the sentence of the main one (the stores' branch reports and store reports are both `reportFiled`).
-   */
-  readonly targetKinds?: readonly string[]
   /** Router path the notification opens. Runs in the browser; keep it a pure function of the target and the params. */
   readonly link: (target: NotificationTarget, params: Readonly<Record<string, string | number | boolean>>) => string
 }

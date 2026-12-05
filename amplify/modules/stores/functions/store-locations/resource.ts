@@ -7,30 +7,23 @@ import {storeLocationsFn} from './fn';
 export {storeLocationsFn};
 
 /**
- * Backs the seven shop-address mutations (addLocation, reviewLocation, removeLocation, removeSuggestion, flagLocation,
- * resolveFlag, removeStoreLocations): the only write path to Location, LocationSuggestion and LocationFlag.
+ * Backs the shop-address operations an owner or a moderator does directly (lookupAddress, addLocation, removeLocation,
+ * removeStoreLocations): the write path to Location besides the feedback Lambda (a suggested branch and a report on one).
  */
 export const storeLocations = defineModule({
     name: 'storeLocations',
     resource: storeLocationsFn,
-    notifies: true,
     postInit(backend) {
         const lambda = backend.storeLocations.resources.lambda;
         const tables = backend.data.resources.tables;
 
-        // Reads and writes the three location tables, including their secondary indexes (query by storeId).
-        for (const [model, envName] of [
-            ['Location', 'LOCATION_TABLE'],
-            ['LocationSuggestion', 'LOCATION_SUGGESTION_TABLE'],
-            ['LocationFlag', 'LOCATION_FLAG_TABLE'],
-        ] as const) {
-            tables[model].grantReadWriteData(lambda);
-            lambda.addToRolePolicy(new PolicyStatement({
-                actions: ['dynamodb:Query'],
-                resources: [`${tables[model].tableArn}/index/*`],
-            }));
-            lambda.addEnvironment(envName, tables[model].tableName);
-        }
+        // Reads and writes the location table, including its secondary index (query by storeId).
+        tables['Location'].grantReadWriteData(lambda);
+        lambda.addToRolePolicy(new PolicyStatement({
+            actions: ['dynamodb:Query'],
+            resources: [`${tables['Location'].tableArn}/index/*`],
+        }));
+        lambda.addEnvironment('LOCATION_TABLE', tables['Location'].tableName);
 
         // Who owns a store: read only. The audit table only gets new rows.
         tables['Store'].grantReadData(lambda);

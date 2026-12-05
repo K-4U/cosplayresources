@@ -434,7 +434,9 @@ test.describe('edit and delete a tip', () => {
         await page.goto(`/tips/${tip.id}`)
 
         await expect(tipHeading(page, tip.title as string)).toBeVisible()
-        await expect(page.getByRole('button', {name: 'More options'})).toHaveCount(0)
+        // The menu only offers to report the tip (see mock-tip-feedback.spec.ts), never Edit or Delete.
+        await page.getByRole('button', {name: 'More options'}).click()
+        await expect(page.getByText('Report this tip', {exact: true})).toBeVisible()
         await expect(tipMenuEdit(page)).toHaveCount(0)
         await expect(tipMenuDelete(page)).toHaveCount(0)
       })
@@ -501,7 +503,12 @@ test.describe('edit and delete a tip', () => {
 
     await switchPersonaInApp(page, 'user2', tipPath)
     await expect(tipHeading(page, NEW_TIP.title)).toBeVisible()
-    await expect(page.getByRole('button', {name: 'More options'})).toHaveCount(0)
+    // Another member may only report it: no Edit or Delete in the menu.
+    await page.getByRole('button', {name: 'More options'}).click()
+    await expect(page.getByText('Report this tip', {exact: true})).toBeVisible()
+    await expect(tipMenuEdit(page)).toHaveCount(0)
+    await expect(tipMenuDelete(page)).toHaveCount(0)
+    await page.keyboard.press('Escape')
 
     await switchPersonaInApp(page, 'moderator', tipPath)
     await expect(tipHeading(page, NEW_TIP.title)).toBeVisible()

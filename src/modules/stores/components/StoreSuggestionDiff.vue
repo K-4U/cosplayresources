@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
 import FeedbackSuggestionDiff from '@/modules/feedback/components/FeedbackSuggestionDiff.vue'
 import {isOneOf, parseFeedbackValue, readSuggestionValue, type SuggestionValue} from '@/modules/feedback/core'
 import {useStoreFieldOptions, type StoreFieldOption} from '../composables/useStoreFieldOptions'
@@ -18,6 +19,7 @@ const props = defineProps<{
   context?: { tags?: readonly { id: string; name?: string | null }[] }
 }>()
 
+const {t} = useI18n()
 const options = useStoreFieldOptions()
 const optionsOf: Partial<Record<SuggestibleField, StoreFieldOption[]>> = {
   priceRange: options.priceRangeOptions.value,
@@ -43,5 +45,10 @@ function labelOf(value: string): string {
 </script>
 
 <template>
-  <FeedbackSuggestionDiff v-if="kind" :current="current" :kind="kind" :label-of="labelOf" :proposed="proposed" :words="field === 'description'"/>
+  <!-- A shop to add is not a new value of something the store has: it is one address, already verified when it was suggested. -->
+  <p v-if="field === 'locations'" class="m-0 flex flex-wrap items-center gap-x-2 text-sm">
+    <span class="text-medium-emphasis">{{ t('stores.feedback.locations.adds') }}</span>
+    <span class="font-semibold">{{ proposed }}</span>
+  </p>
+  <FeedbackSuggestionDiff v-else-if="kind" :current="current" :kind="kind" :label-of="labelOf" :proposed="proposed" :words="field === 'description'"/>
 </template>

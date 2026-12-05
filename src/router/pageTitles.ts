@@ -30,6 +30,7 @@ export const PAGE_TITLE_KEYS: Record<keyof RouteNamedMap, string | null> = {
   '/admin/tips/tip-tags': 'admin.tipTags.title',
   '/admin/users/': 'admin.users.title',
   '/admin/users/audit-log': 'admin.audit.title',
+  '/comments/[id]': 'pageTitles.comment',
   '/cookies': 'footer.cookies',
   '/drafts': 'drafts.my.title',
   '/news/': 'news.title',

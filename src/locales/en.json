@@ -257,6 +257,9 @@
         "duplicate": "This store is a duplicate of another store",
         "scam": "This is a scam or harmful",
         "website_dead": "The website no longer works",
+        "branch_closed": "A shop of this store has closed",
+        "branch_wrong_address": "The address of a shop is wrong",
+        "branch_not_a_shop": "A listed address is not a shop",
         "other": "Something else"
       },
       "unpublishReasons": {
@@ -280,15 +283,19 @@
         "shipFrom": "Ships from",
         "paymentMethods": "Payment methods",
         "languages": "Customer service languages",
-        "tags": "Materials"
+        "tags": "Materials",
+        "locations": "A shop that is missing"
       },
       "decision": {
-        "unpublishReason": "Why does the store go offline?",
-        "ownerOffline": "Confirming takes your store offline."
+        "actionHeading": "What should happen?",
+        "ownerAction": "Confirming takes your store offline."
       },
       "errors": {
         "TARGET_NOT_FOUND": "This store is no longer available.",
-        "NO_CHANGE": "That is already how the store is."
+        "NO_CHANGE": "That is already how the store is.",
+        "ALREADY_EXISTS": "This shop is already listed.",
+        "UNVERIFIABLE": "We could not find this address. Check the postcode and house number.",
+        "UNAVAILABLE": "The address lookup is not available right now. Try again in a moment."
       },
       "actions": {
         "report": "Report this store",
@@ -336,16 +343,31 @@
         "module": "Stores",
         "kinds": {
           "report": "Store report",
-          "suggestion": "Suggested edit",
-          "shopSuggestion": "Suggested shop",
-          "shopFlag": "Shop report"
+          "suggestion": "Suggested edit"
         },
         "kindsPlural": {
           "report": "Store reports",
-          "suggestion": "Suggested edits",
-          "shopSuggestion": "Suggested shops",
-          "shopFlag": "Shop reports"
+          "suggestion": "Suggested edits"
         }
+      },
+      "confirmActions": {
+        "duplicate": "Take the store offline: duplicate of another store",
+        "scam": "Take the store offline: scam or harmful",
+        "not_a_store": "Take the store offline: not a real store",
+        "other": "Take the store offline: another reason",
+        "close_branch": "Mark the shop as closed (it stays listed, as closed)",
+        "delete_branch": "Remove the shop from the store page"
+      },
+      "branch": {
+        "label": "Shop:",
+        "gone": "This shop was removed.",
+        "pick": "Which shop?",
+        "none": "This store has no shops to report.",
+        "loadFailed": "The shops could not be loaded."
+      },
+      "locations": {
+        "hint": "Enter the address of a shop that is missing. We look it up, and a moderator checks it before it is listed.",
+        "adds": "New shop:"
       }
     },
     "locations": {
@@ -377,29 +399,7 @@
       "addShop": "Add a shop",
       "suggestShop": "Suggest a shop",
       "addHintManage": "Enter the address. It is listed right away.",
-      "suggestHint": "Enter the address of a shop. A moderator checks it before it is listed.",
-      "suggestButton": "Send suggestion",
       "addedApproved": "Shop added",
-      "addedPending": "Thanks! A moderator will check this shop.",
-      "pending": "Waiting for a moderator.",
-      "rejected": "Not added: {reason}.",
-      "dismissSuggestion": "Dismiss this suggestion",
-      "reportTitle": "Report this shop",
-      "reportNote": "Anything we should know? (optional)",
-      "reportSend": "Send report",
-      "reportThanks": "Thanks, a moderator will have a look.",
-      "flagReasons": {
-        "closed": "This shop has closed",
-        "wrong_address": "The address is wrong",
-        "not_a_shop": "This is not a shop",
-        "other": "Something else"
-      },
-      "rejectReasons": {
-        "duplicate": "already listed",
-        "not_a_shop": "not a shop",
-        "wrong_address": "wrong address",
-        "other": "other reason"
-      },
       "errors": {
         "ADDRESS_NOT_FOUND": "We could not find this address. Check the postcode and house number.",
         "DUPLICATE": "This shop is already listed.",
@@ -413,7 +413,8 @@
         "STORE_NOT_FOUND": "This store is not available for shops yet.",
         "LOCATION_NOT_FOUND": "This shop no longer exists."
       },
-      "lookingUp": "Looking up the address..."
+      "lookingUp": "Looking up the address...",
+      "closedPill": "Closed"
     },
     "closed": {
       "pill": "Closed",
@@ -442,19 +443,6 @@
         "unknown": "We do not know that postcode."
       },
       "sortNearest": "Nearest"
-    },
-    "admin": {
-      "approve": "Approve",
-      "reject": "Reject",
-      "rejectReason": "Reason",
-      "rejectNote": "Note for the person (optional)",
-      "confirmReject": "Reject",
-      "dismiss": "Dismiss",
-      "removeShop": "Remove shop",
-      "approved": "Shop approved",
-      "rejected": "Suggestion rejected",
-      "flagDismissed": "Report dismissed",
-      "flagRemoved": "Shop removed"
     }
   },
   "tips": {
@@ -633,7 +621,53 @@
         "leave": "Leave without saving"
       }
     },
-    "loadFailed": "Failed to load tips."
+    "loadFailed": "Failed to load tips.",
+    "feedback": {
+      "reasons": {
+        "spam": "Spam or advertising",
+        "wrong": "Wrong or misleading",
+        "dangerous": "Dangerous advice",
+        "copyright": "Copied or stolen",
+        "other": "Something else"
+      },
+      "unpublishReasons": {
+        "spam": "Spam or advertising",
+        "wrong": "Wrong or misleading",
+        "dangerous": "Dangerous advice",
+        "copyright": "Copied or stolen",
+        "other": "Another reason"
+      },
+      "decision": {
+        "actionHeading": "Why does the tip go offline?"
+      },
+      "errors": {
+        "TARGET_NOT_FOUND": "This tip is no longer available.",
+        "NO_CHANGE": "This tip is already offline."
+      },
+      "actions": {
+        "report": "Report this tip"
+      },
+      "banner": {
+        "title": "This tip is offline",
+        "text": "A moderator took it offline after a report. Visitors cannot see it. Fix it and publish it again.",
+        "reasonLabel": "Reason"
+      },
+      "report": {
+        "title": "Report this tip"
+      },
+      "signIn": {
+        "text": "Only people with an account can report a tip. That keeps the reports honest."
+      },
+      "review": {
+        "module": "Tips",
+        "kinds": {
+          "report": "Tip report"
+        },
+        "kindsPlural": {
+          "report": "Tip reports"
+        }
+      }
+    }
   },
   "news": {
     "title": "News",
@@ -1537,6 +1571,48 @@
       "noText": "(no text)",
       "profileTitle": "Deleted comments (moderators only)",
       "profileEmpty": "No deleted comments for this member."
+    },
+    "feedback": {
+      "reasons": {
+        "spam": "Spam or advertising",
+        "harassment": "Harassment or hate",
+        "inappropriate": "Inappropriate or offensive",
+        "personal_info": "Shares personal information",
+        "other": "Something else"
+      },
+      "confirmActions": {
+        "delete": "Remove the comment",
+        "edit": "Replace the text"
+      },
+      "decision": {
+        "actionHeading": "What happens to the comment?"
+      },
+      "errors": {
+        "TARGET_NOT_FOUND": "This comment is no longer available.",
+        "NO_CHANGE": "This comment was already removed."
+      },
+      "actions": {
+        "report": "Report",
+        "reportBy": "Report comment by {author}"
+      },
+      "report": {
+        "title": "Report this comment"
+      },
+      "signIn": {
+        "text": "Only people with an account can report a comment. That keeps the reports honest."
+      },
+      "review": {
+        "module": "Comments",
+        "kinds": {
+          "report": "Comment report"
+        },
+        "kindsPlural": {
+          "report": "Comment reports"
+        }
+      },
+      "removedLabel": "Removed comment",
+      "emptyLabel": "Empty comment",
+      "editedByModerator": "edited by a moderator"
     }
   },
   "language": {
@@ -1653,6 +1729,7 @@
     "replyTo": "Reply to {author}",
     "editCommentBy": "Edit comment by {author}",
     "deleteCommentBy": "Delete comment by {author}",
+    "reportCommentBy": "Report comment by {author}",
     "writeComment": "Write a comment",
     "goFavouriteTips": "My favourite tips",
     "goMyTips": "My tips",
@@ -1811,7 +1888,10 @@
       "decline": "Decline",
       "note": "Note (optional)",
       "declineReason": "Why not?",
-      "confirmOffline": "Confirm and take offline",
+      "confirmAction": "Confirm report",
+      "actionHeading": "What should happen?",
+      "noAction": "Nothing in the system",
+      "actionText": "New text",
       "confirmDismiss": "Dismiss report",
       "confirmDecline": "Decline suggestion"
     },
@@ -1821,6 +1901,7 @@
       "RATE_LIMITED": "That is a lot in a short time. Try again in {seconds} seconds.",
       "TOO_MANY_OPEN": "You have a lot of reports and suggestions waiting. Wait for an answer first.",
       "ALREADY_DECIDED": "Somebody else already decided this.",
+      "ALREADY_REPORTED": "You already reported this. Wait for a moderator to decide first.",
       "NOT_ALLOWED": "You cannot do this.",
       "FAILED": "Something went wrong. Try again."
     },
@@ -1870,7 +1951,7 @@
     "review": {
       "title": "Feedback review",
       "pending": "{count} waiting",
-      "cardDescription": "Reports, suggested edits and suggested shops waiting for a decision",
+      "cardDescription": "Reports and suggested edits waiting for a decision",
       "filterLabel": "Filter by kind",
       "moduleFilterLabel": "Filter by module",
       "all": "All",
@@ -1885,7 +1966,10 @@
       },
       "listHeading": "Waiting for a decision ({count})",
       "empty": "Nothing is waiting",
-      "emptyText": "Suggested shops, reports and suggested edits show up here.",
+      "emptyText": "Reports and suggested edits show up here.",
+      "removed": "Already removed",
+      "removedText": "Text before it was removed",
+      "targetText": "Text",
       "emptyFiltered": "Nothing of this kind is waiting",
       "showAll": "Show everything",
       "loadFailed": "The review queue could not be loaded.",
@@ -1929,16 +2013,24 @@
     "unknownType": "Something changed. Open the list for details.",
     "reasons": {
       "duplicate": "it is already listed",
-      "not_a_shop": "it is not a shop",
-      "wrong_address": "the address is wrong",
       "other": "other reason",
       "closed": "closed",
+      "branch_closed": "the shop has closed",
+      "branch_wrong_address": "the address of the shop is wrong",
+      "branch_not_a_shop": "the address is not a shop",
       "scam": "it is a scam or harmful",
       "website_dead": "its website no longer works",
       "not_a_store": "it is not a real store",
       "incorrect": "it is not correct",
       "not_needed": "the store is fine as it is",
-      "not_appropriate": "it is not appropriate"
+      "not_appropriate": "it is not appropriate",
+      "spam": "it is spam or advertising",
+      "wrong": "it is wrong or misleading",
+      "dangerous": "it gives dangerous advice",
+      "copyright": "it is copied or stolen",
+      "harassment": "it is harassment or hate",
+      "inappropriate": "it is inappropriate or offensive",
+      "personal_info": "it shares personal information"
     },
     "fields": {
       "name": "name",
@@ -1949,7 +2041,8 @@
       "shipFrom": "ships-from countries",
       "paymentMethods": "payment methods",
       "languages": "customer service languages",
-      "tags": "materials"
+      "tags": "materials",
+      "locations": "the shops"
     },
     "types": {
       "Comment": {
@@ -1975,6 +2068,21 @@
           "newsQuoted": "{name} replied to your comment “{replyTo}” on the news item “{title}”: “{excerpt}”",
           "newsTitled": "{name} replied to your comment on the news item “{title}”: “{excerpt}”",
           "setting": "Someone replies to a comment of mine"
+        },
+        "reportFiled": {
+          "text": "A comment was reported: {reason}.",
+          "setting": "A comment is reported"
+        },
+        "reportDecided": {
+          "text": "Your report on a comment was handled.",
+          "confirmed": "Thanks for your report: a moderator confirmed it.",
+          "dismissed": "A moderator looked at your report and left the comment as it is."
+        },
+        "removedByModerator": {
+          "text": "A moderator removed your comment."
+        },
+        "editedByModerator": {
+          "text": "A moderator changed the text of your comment."
         }
       },
       "Tip": {
@@ -1987,6 +2095,18 @@
           "text": "Your tip was saved as a favourite {count} times.",
           "first": "Your tip was saved as a favourite for the first time.",
           "setting": "A tip of mine reaches a favourites milestone"
+        },
+        "unpublished": {
+          "text": "A moderator took your tip offline: {reason}."
+        },
+        "reportDecided": {
+          "text": "Your report on a tip was handled.",
+          "confirmed": "Thanks for your report: a moderator confirmed it.",
+          "dismissed": "A moderator looked at your report and left the tip as it is."
+        },
+        "reportFiled": {
+          "text": "A tip was reported: {reason}.",
+          "setting": "A tip is reported"
         }
       },
       "Featured": {
@@ -2025,8 +2145,6 @@
         },
         "suggestionDecided": {
           "text": "Your suggested change to a store was reviewed.",
-          "approved": "Your suggested branch was approved and is now on the store page.",
-          "rejected": "Your suggested branch was not accepted: {reason}.",
           "accepted": "Your suggested change to the {field} was accepted and is now live.",
           "declined": "Your suggested change to the {field} was not accepted: {reason}."
         },
@@ -2040,18 +2158,11 @@
         },
         "reportFiled": {
           "text": "A store was reported: {reason}.",
-          "locationFlag": "A branch was reported: {reason}.",
           "setting": "A store or branch is reported"
         },
         "suggestionFiled": {
           "text": "A change to a store was suggested and is waiting for review.",
-          "locationSuggestion": "A new branch suggestion is waiting for review.",
           "setting": "A change to a store or a branch is suggested"
-        },
-        "reportHandled": {
-          "text": "A moderator handled your report.",
-          "dismissed": "A moderator looked at your report and left the branch as it is.",
-          "removed": "Thanks for your report: the branch was removed."
         }
       }
     },
@@ -2095,6 +2206,7 @@
     "tipEdit": "Edit tip",
     "tipAdd": "Add tip",
     "newsItem": "News",
-    "adminFeedback": "Feedback review"
+    "adminFeedback": "Feedback review",
+    "comment": "Comment"
   }
 }

@@ -1,17 +1,24 @@
-import {ID_EXISTS, patchStep, updateStep} from '../generic/shared/dynamo';
+import {ID_EXISTS, insertStep, patchStep, updateStep} from '../generic/shared/dynamo';
 import type {TransactStep} from '../generic/shared/dynamo';
 import {ForbiddenError} from '../generic/shared/forbidden';
 import {reportError} from '../generic/shared/sentry';
 import {cleanSuggestionValue, isOneOf, MAX_NOTE_LENGTH, readSuggestionValue, sameSuggestionValue} from '../../../src/modules/feedback/core';
 import type {SuggestionValue} from '../../../src/modules/feedback/core';
 import {
+    BRANCH_ACTIONS,
+    BRANCH_ACTIONS_FOR,
+    BRANCH_REPORT_REASONS,
     FIELD_SPECS,
+    isBranchReason,
     REPORT_REASONS,
     STORE_UNPUBLISH_REASONS,
     SUGGESTIBLE_FIELDS,
 } from '../../../src/modules/stores/storeOptions';
 import type {SuggestibleField, UnpublishReason} from '../../../src/modules/stores/storeOptions';
+import {parseBranchAddress} from '../../../src/modules/stores/utils/branchAddress';
 import {normalizeStoreUrl, storeUrlProblem} from '../../../src/modules/stores/utils/storeUrl';
+import {addressKey, describeAddress, LOCATION_STORE_INDEX, parseAddressInput} from './address';
+import type {Address, Geocoder} from './address';
 import {cleanText, isId, isStaff, parseJson, requireUser} from '../feedback/functions/feedback/src/helpers';
 import type {
     AdapterEnv, AdapterFactory, Effects, FeedbackResult, FeedbackTargetAdapter, Item, ReportConfirmation, SuggestionApplication, TargetContext,
@@ -22,6 +29,8 @@ import type {
 export interface StoreTables {
     store: string;
     draft: string;
+    /** The branches (`Location`): a report can close or delete one, an accepted suggestion adds one. */
+    location: string;
 }
 
 /** What happens to a store's website after its address changed: pictures are fetched again. Both are best effort. */
@@ -35,6 +44,8 @@ export interface WebsiteRefresh {
 export interface StoreTargetConfig {
     tables: StoreTables;
     website?: WebsiteRefresh;
+    /** Verifies a suggested branch address (PDOK). Without one a suggested branch cannot be verified (`UNAVAILABLE`). */
+    geocoder?: Geocoder;
 }
 
 export const STORE_MODULE = 'Store';
@@ -76,6 +87,7 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
         function cleanValue(field: string, raw: unknown): SuggestionValue | undefined {
             if (!isOneOf(SUGGESTIBLE_FIELDS, field)) return undefined;
             const cleaned = cleanSuggestionValue(FIELD_SPECS[field], parseJson(raw));
+            if (field === 'locations') return typeof cleaned === 'string' && parseBranchAddress(cleaned) ? cleaned : undefined;
             if (field !== 'url' || typeof cleaned !== 'string') return cleaned;
             return storeUrlProblem(cleaned) ? undefined : normalizeStoreUrl(cleaned);
         }
@@ -145,7 +157,65 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
             }
         }
 
-        function applySuggestion({live, context: ctx, field, value, before, timestamp}: SuggestionApplication): Effects {
+        // -- branches ---------------------------------------------------------------------------------------------
+
+        /** The branches of a store that were not deleted (closed ones included: they are still branches). */
+        async function liveBranches(storeId: string): Promise<Item[]> {
+            const rows = await dynamo.query(tables.location, {index: LOCATION_STORE_INDEX, key: {storeId}});
+            return rows.filter(row => !row.deletedAt);
+        }
+
+        /** The part of a store a branch report is about: undefined when it was deleted or is another store's. */
+        async function loadSubTarget(storeId: string, locationId: string): Promise<Item | undefined> {
+            const row = await dynamo.get(tables.location, {id: locationId});
+            return row && row.storeId === storeId && !row.deletedAt ? row : undefined;
+        }
+
+        /**
+         * A suggested branch: what was typed is checked like the direct add checks it (PDOK finds exactly this address, no
+         * live branch has it yet) and what is KEPT is the verified "Street 12a, City", with the address itself (street, city,
+         * coordinates) as `prepared` for the moment a moderator accepts.
+         */
+        async function prepareSuggestion({field, value, targetId}: { field: string; value: SuggestionValue; targetId: string }) {
+            if (field !== 'locations') return undefined;
+            const input = parseBranchAddress(value);
+            const query = input && parseAddressInput(input);
+            if (!query) return {error: 'INVALID_INPUT' as const};
+            if (!config.geocoder) return {error: 'UNAVAILABLE' as const};
+
+            const taken = new Set((await liveBranches(targetId)).map(addressKey));
+            if (taken.has(addressKey(query))) return {error: 'ALREADY_EXISTS' as const};
+            let address: Address;
+            try {
+                const result = await config.geocoder.lookup(query);
+                if (!result.found) return {error: 'UNVERIFIABLE' as const};
+                address = result.address;
+            } catch (error) {
+                reportError(error, {handler: 'feedback', stage: 'geocode'});
+                return {error: 'UNAVAILABLE' as const};
+            }
+            // The address PDOK resolved can differ from what was typed (`12 a` -> letter A): the same check on the real one.
+            if (taken.has(addressKey(address))) return {error: 'ALREADY_EXISTS' as const};
+            return {value: describeAddress(address), prepared: address};
+        }
+
+        /** An accepted branch becomes a `Location` (the suggester in `suggestedBy`, the decider in `approvedBy`). */
+        async function addBranch({live, suggestion, caller, prepared, timestamp}: SuggestionApplication): Promise<Effects> {
+            const address = prepared as Address;
+            // A live branch with this address appeared meanwhile: accepted, nothing to add (like a value that is already there).
+            if ((await liveBranches(live.id)).some(row => addressKey(row) === addressKey(address))) return {steps: []};
+            const location = {
+                id: env.newId(), storeId: live.id, postcode: address.postcode, houseNumber: address.houseNumber,
+                houseLetter: address.houseLetter, houseNumberAddition: address.houseNumberAddition, street: address.street, city: address.city,
+                lat: address.lat, lng: address.lng, suggestedBy: suggestion.owner, approvedBy: caller.sub,
+                createdAt: timestamp, updatedAt: timestamp, __typename: 'Location',
+            };
+            return {steps: [insertStep(tables.location, location)]};
+        }
+
+        function applySuggestion(application: SuggestionApplication): Effects | Promise<Effects> {
+            if (application.field === 'locations') return addBranch(application);
+            const {live, context: ctx, field, value, before, timestamp} = application;
             const attribute = FIELD_SPECS[field as SuggestibleField].attribute;
             const clears = value === null;
             const set: Item = {updatedAt: timestamp, ...(clears ? {} : {[attribute]: value})};
@@ -177,19 +247,53 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
             return {set, remove};
         }
 
-        function onReportConfirmed({report, caller, live, context: ctx, note, unpublishReason: pickedArg, timestamp}: ReportConfirmation): Effects {
+        /** The store is closed (it stays published): the state, its audit row. Telling the owner follows the commit. */
+        function closeStoreSteps(caller: ReportConfirmation['caller'], live: Item, timestamp: string): TransactStep[] {
+            return [
+                patchStep(tables.store, live.id, {closedAt: timestamp, updatedAt: timestamp}),
+                auditRow(caller, live.id, {field: 'closedAt', oldValue: null, newValue: timestamp, targetUserId: live.owner}),
+            ];
+        }
+
+        /**
+         * Confirming a branch report: `close_branch` keeps the branch and marks it closed (and closes the store when that was its
+         * last open branch and it has no website: nothing left to buy from), `delete_branch` removes it (soft delete), no action
+         * only records the decision. Everything in the one transaction of the decision.
+         */
+        async function onBranchReportConfirmed({report, caller, live, subTarget, action, timestamp}: ReportConfirmation): Promise<Effects> {
+            if (!subTarget || !isOneOf(BRANCH_ACTIONS, action)) return {steps: []};
+            const where = describeAddress(subTarget);
+            const reason = `report: ${report.reason}`;
+            if (action === 'delete_branch') {
+                return {steps: [
+                    patchStep(tables.location, subTarget.id, {deletedAt: timestamp, updatedAt: timestamp}),
+                    auditRow(caller, live.id, {field: 'location', action: 'delete', newValue: where, reason}),
+                ]};
+            }
+            const steps: TransactStep[] = [
+                patchStep(tables.location, subTarget.id, {closedAt: timestamp, updatedAt: timestamp}),
+                auditRow(caller, live.id, {field: 'location', newValue: `closed: ${where}`, reason}),
+            ];
+            const others = (await liveBranches(live.id)).filter(row => row.id !== subTarget.id && !row.closedAt);
+            const closesStore = !others.length && !live.url && !live.closedAt;
+            if (closesStore) steps.push(...closeStoreSteps(caller, live, timestamp));
+            return {steps, afterCommit: closesStore ? () => tellOwner(live, caller, {type: 'storeClosed', target: {kind: 'store', id: live.id}}) : undefined};
+        }
+
+        function onReportConfirmed(confirmation: ReportConfirmation): Effects | Promise<Effects> {
+            if (isBranchReason(confirmation.report.reason)) return onBranchReportConfirmed(confirmation);
+            const {report, caller, live, context: ctx, note, action, timestamp} = confirmation;
             const reason = report.reason as string;
             const steps: TransactStep[] = [];
             let unpublishReason: UnpublishReason | undefined;
             if (reason === 'closed') {
-                steps.push(patchStep(tables.store, live.id, {closedAt: timestamp, updatedAt: timestamp}));
-                steps.push(auditRow(caller, live.id, {field: 'closedAt', oldValue: null, newValue: timestamp, targetUserId: live.owner}));
+                steps.push(...closeStoreSteps(caller, live, timestamp));
             } else if (reason === 'website_dead') {
                 steps.push(patchStep(tables.store, live.id, {websiteDownAt: timestamp, updatedAt: timestamp}));
                 steps.push(auditRow(caller, live.id, {field: 'websiteDownAt', oldValue: null, newValue: timestamp, targetUserId: live.owner}));
             } else if (reason === 'duplicate' || reason === 'scam') {
                 // The moderator may pick another reason than the report's; an owner confirming a report on their own store gives none.
-                const picked: UnpublishReason = isOneOf(STORE_UNPUBLISH_REASONS, pickedArg) ? pickedArg : reason;
+                const picked: UnpublishReason = isOneOf(STORE_UNPUBLISH_REASONS, action) ? action : reason;
                 unpublishReason = isStaff(caller) && !ctx.owned ? picked : undefined;
                 const {set, remove} = unpublishFields(unpublishReason, note, picked === 'duplicate' ? report.relatedTargetId : undefined);
                 steps.push(patchStep(tables.store, live.id, set, remove));
@@ -259,15 +363,29 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
             targetKind: 'store',
             reasons: REPORT_REASONS,
             relatedReasons: ['duplicate'],
+            subTargetReasons: BRANCH_REPORT_REASONS,
             suggestible: FIELD_SPECS,
+            // The owner decides too, several reports on one store are normal (one per field that is wrong), and a confirmation
+            // needs the store's row: without it there is nothing to close or unpublish.
+            staffOnly: false,
+            onePerPerson: false,
+            // A duplicate or a scam can be taken offline for a reason; a branch report closes or deletes the branch.
+            confirmActions: [...STORE_UNPUBLISH_REASONS, ...BRANCH_ACTIONS],
+            confirmActionsFor: reason => isBranchReason(reason) ? BRANCH_ACTIONS_FOR[reason] : STORE_UNPUBLISH_REASONS,
+            confirmsWithoutTarget: false,
             loadLive,
+            removed: live => !live,
             context,
             ownerOf: live => live.owner,
             // Anyone may report or suggest, but only for a store that is public; staff and the owner also see an offline one.
             mayFile: (live, {staff, owned}) => live.published === true || staff || owned,
             relatedExists: async storeId => Boolean(await loadLive(storeId)),
-            reportChangesNothing: (reason, live) => (reason === 'closed' && Boolean(live.closedAt)) || (reason === 'website_dead' && (Boolean(live.websiteDownAt) || !live.url)),
+            loadSubTarget,
+            reportChangesNothing: (reason, live, subTarget) => (reason === 'closed' && Boolean(live.closedAt))
+                || (reason === 'website_dead' && (Boolean(live.websiteDownAt) || !live.url))
+                || (reason === 'branch_closed' && Boolean(subTarget?.closedAt)),
             cleanValue,
+            prepareSuggestion,
             readValue: (field, live) => readSuggestionValue(FIELD_SPECS[field as SuggestibleField], live),
             onReportConfirmed,
             applySuggestion,

@@ -199,6 +199,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/comments/[id]': RouteRecordInfo<
+      '/comments/[id]',
+      '/comments/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
     '/cookies': RouteRecordInfo<
       '/cookies',
       '/cookies',
@@ -543,6 +550,14 @@ declare module 'vue-router/auto-routes' {
         | never
       pathParamNames:
         | never
+    }
+    'src/modules/comments/views/[id].vue': {
+      routes:
+        | '/comments/[id]'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
     }
     'src/views/cookies.vue': {
       routes:

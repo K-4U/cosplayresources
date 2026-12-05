@@ -7,21 +7,24 @@ import {
   CHAIN,
   LOCAL,
   MINE,
+  branchReport,
+  branchSuggestion,
+  closedShop,
   expectShopsLoaded,
   fillAddress,
-  flag,
   mockRows,
   seedShops,
   shop,
   shopRow,
   shopsList,
-  suggestion,
 } from './helpers/storeLocations'
 
 /**
  * Shops (branches) of a store, end to end: the editor section, the Shops card on the store page, suggesting and
- * reporting a shop, and the moderators' page. Who may do what (the spec's section 4 and
- * `tests/unit/ability.test.ts`): everybody reads; any signed-in member reports and suggests; the store's owner, a
+ * reporting a shop, and the moderators' page. There is NO shop-specific review system: a suggested shop is a generic
+ * `Suggestion` on the field `locations`, a reported shop a generic `Report` with a `subTargetId`, and both sit in the same
+ * Feedback queue with the same buttons as every other report and suggested edit. Who may do what
+ * (`tests/unit/ability.test.ts`): everybody reads; any signed-in member reports and suggests; the store's owner, a
  * moderator and an admin add a shop that is live at once and take one off.
  *
  * A full page load wipes the in-memory mock, so every flow stays inside one page session after its first sign-in
@@ -31,8 +34,12 @@ import {
 const ADMIN_PAGE = '/admin/feedback'
 /** Who reviews shop suggestions and reports: moderators and admins (CASL subject `Location`). */
 const REVIEWERS = ['admin', 'moderator'] as const
-/** The rows of the review queue (one list item each), narrowed to one kind by the label on the row. */
-const queueRows = (page: Page, kind: 'Suggested shop' | 'Shop report') => page.locator('main').getByRole('listitem').filter({hasText: kind})
+/** The rows of the review queue (one list item each), narrowed to one kind by the label on the row: a suggested shop is a "Suggested edit". */
+const queueRows = (page: Page, kind: 'Suggested edit' | 'Store report') => page.locator('main').getByRole('listitem').filter({hasText: kind})
+/** The signed-in person's own reports and suggestions on the store page. */
+const myCard = (page: Page) => page.getByRole('region', {name: 'Your reports and suggestions', exact: true})
+/** The owner's and moderators' card with what waits for them on the store page. */
+const waitingCard = (page: Page) => page.getByRole('region', {name: 'Reports and suggestions', exact: true})
 const suggestButton = (page: Page) => page.getByRole('button', {name: 'Suggest a shop'})
 const addButton = (page: Page) => page.getByRole('button', {name: 'Add a shop'})
 const reportButtons = (page: Page) => page.getByRole('button', {name: /^Report (?!this store)/})
@@ -150,114 +157,123 @@ test.describe('suggesting a shop', () => {
 
     await sendAddress(page, 'Suggest a shop', {postcode: '4811 dd', number: '31'}, 'Send suggestion')
 
-    await expect(page.getByText('Thanks! A moderator will check this shop.')).toBeVisible()
-    await expect(page.getByText('Waiting for a moderator.')).toBeVisible()
-    await expect(page.getByText('Ginnekenstraat 31')).toBeVisible()
+    await expect(page.getByText('Thanks, your suggestion was sent.')).toBeVisible()
+    await expect(myCard(page)).toContainText('Waiting for an answer')
+    await expect(myCard(page)).toContainText('Ginnekenstraat 31, Breda')
     // Nothing went live: the public list keeps its six shops.
     await expect(page.getByText('6 shops', {exact: true})).toBeVisible()
     await expect(shopRow(page, 'Breda')).toHaveCount(0)
     expect(await mockRows(page, 'Location')).toHaveLength(7)
-    expect(await mockRows(page, 'LocationSuggestion')).toHaveLength(1)
+    expect(await mockRows(page, 'Suggestion')).toMatchObject([{targetModule: 'Store', targetId: CHAIN.id, field: 'locations', status: 'open', owner: OWNER.user2}])
   })
 
   test('the person can take back their own suggestion', async ({page}) => {
     await openStoreAs(page, 'user2', CHAIN)
     await sendAddress(page, 'Suggest a shop', {postcode: '4811 DD', number: '31'}, 'Send suggestion')
-    await expect(page.getByText('Waiting for a moderator.')).toBeVisible()
+    await expect(myCard(page)).toContainText('Waiting for an answer')
 
-    await page.getByRole('button', {name: 'Dismiss this suggestion'}).click()
+    await myCard(page).getByRole('button', {name: 'Withdraw'}).click()
 
-    await expect(page.getByText('Waiting for a moderator.')).toHaveCount(0)
-    expect(await mockRows(page, 'LocationSuggestion')).toHaveLength(0)
+    await expect(myCard(page)).toHaveCount(0)
+    expect(await mockRows(page, 'Suggestion')).toHaveLength(0)
   })
 
   for (const reviewer of REVIEWERS) {
-  test(`${reviewer} approves it: the shop goes live and the suggester no longer waits`, async ({page}) => {
+  test(`${reviewer} accepts it: the shop goes live and the suggester no longer waits`, async ({page}) => {
     await openStoreAs(page, 'user2', CHAIN)
     await sendAddress(page, 'Suggest a shop', {postcode: '4811 DD', number: '31', addition: 'a'}, 'Send suggestion')
-    await expect(page.getByText('Waiting for a moderator.')).toBeVisible()
+    await expect(myCard(page)).toContainText('Waiting for an answer')
 
     await switchPersonaInApp(page, reviewer, ADMIN_PAGE)
-    const suggestions = queueRows(page, 'Suggested shop')
+    const suggestions = queueRows(page, 'Suggested edit')
     await expect(suggestions).toContainText('Stoffenparadijs')
-    await expect(suggestions).toContainText('Ginnekenstraat 31A, 4811 DD Breda')
-    await suggestions.getByRole('button', {name: 'Approve'}).click()
-    await expect(page.getByText('Shop approved')).toBeVisible()
+    await expect(suggestions).toContainText('A shop that is missing')
+    await expect(suggestions).toContainText('Ginnekenstraat 31A, Breda')
+    await suggestions.getByRole('button', {name: 'Accept'}).click()
+    await expect(page.getByText('Suggestion accepted')).toBeVisible()
     await expect(suggestions).toHaveCount(0)
 
     await switchPersonaInApp(page, 'user2', `/stores/${CHAIN.id}`)
     await expectShopsLoaded(page, CHAIN.name)
     await expect(page.getByText('7 shops', {exact: true})).toBeVisible()
     await expect(shopRow(page, 'Breda')).toContainText('Ginnekenstraat 31A')
-    await expect(page.getByText('Waiting for a moderator.')).toHaveCount(0)
+    await expect(page.getByText('Waiting for an answer')).toHaveCount(0)
   })
   }
 
   for (const reviewer of REVIEWERS) {
-  test(`${reviewer} rejects it with a reason: the shop stays off and the suggester reads why`, async ({page}) => {
+  test(`${reviewer} declines it with a reason: the shop stays off and the suggester reads why`, async ({page}) => {
     await openStoreAs(page, 'user2', CHAIN)
     await sendAddress(page, 'Suggest a shop', {postcode: '4811 DD', number: '31'}, 'Send suggestion')
-    await expect(page.getByText('Waiting for a moderator.')).toBeVisible()
+    await expect(myCard(page)).toContainText('Waiting for an answer')
 
     await switchPersonaInApp(page, reviewer, ADMIN_PAGE)
-    const suggestions = queueRows(page, 'Suggested shop')
-    await suggestions.getByRole('button', {name: 'Reject'}).click()
-    await suggestions.getByText('wrong address', {exact: true}).click()
-    await expect(suggestions.getByRole('radio', {name: 'wrong address'})).toBeChecked()
-    await suggestions.getByRole('textbox', {name: 'Note for the person (optional)'}).fill('Check the house number')
-    await suggestions.getByRole('button', {name: 'Reject', exact: true}).click()
-    await expect(page.getByText('Suggestion rejected')).toBeVisible()
+    const suggestions = queueRows(page, 'Suggested edit')
+    await suggestions.getByRole('button', {name: 'Decline'}).click()
+    await suggestions.getByText('This is not correct', {exact: true}).click()
+    await expect(suggestions.getByRole('radio', {name: 'This is not correct'})).toBeChecked()
+    await suggestions.getByRole('button', {name: 'Decline suggestion'}).click()
+    await expect(page.getByText('Suggestion declined')).toBeVisible()
     await expect(suggestions).toHaveCount(0)
 
     await switchPersonaInApp(page, 'user2', `/stores/${CHAIN.id}`)
     await expectShopsLoaded(page, CHAIN.name)
-    await expect(page.getByText(/Not added: wrong address\./)).toBeVisible()
-    await expect(page.getByText('Check the house number')).toBeVisible()
+    await expect(myCard(page)).toContainText('Declined: This is not correct')
     await expect(page.getByText('6 shops', {exact: true})).toBeVisible()
     await expect(shopRow(page, 'Breda')).toHaveCount(0)
   })
   }
 
-  test('a rejected address can be suggested again and is then waiting again', async ({page}) => {
+  test('a declined address can be suggested again and is then waiting again', async ({page}) => {
     await seedShops(page, {
-      LocationSuggestion: [suggestion('sug-rejected', CHAIN.id, OWNER.user2, 'amersfoort', 5, {status: 'rejected', rejectReason: 'duplicate'})],
+      Suggestion: [branchSuggestion('sug-declined', CHAIN.id, OWNER.user2, 'amersfoort', 5, {status: 'declined', declineReason: 'incorrect'})],
     })
     await openStoreAs(page, 'user2', CHAIN)
-    await expect(page.getByText(/Not added: already listed\./)).toBeVisible()
+    await expect(myCard(page)).toContainText('Declined: This is not correct')
 
     await sendAddress(page, 'Suggest a shop', {postcode: '3811 AB', number: '5'}, 'Send suggestion')
 
-    await expect(page.getByText('Waiting for a moderator.')).toBeVisible()
-    await expect(page.getByText(/Not added: already listed\./)).toHaveCount(0)
+    await expect(myCard(page)).toContainText('Waiting for an answer')
   })
 
-  // Another person's suggestions are none of your business: only the suggester sees the answer on the store page.
-  const SEES_ANSWER: {persona: Persona; sees: boolean}[] = [
-    {persona: 'user2', sees: true},
-    {persona: 'user', sees: false},
-    {persona: 'admin', sees: false},
-    {persona: 'guest', sees: false},
+  test('a person has one open suggested shop per store: a second one replaces the first', async ({page}) => {
+    await openStoreAs(page, 'user2', CHAIN)
+    await sendAddress(page, 'Suggest a shop', {postcode: '4811 DD', number: '31'}, 'Send suggestion')
+    await expect(myCard(page)).toContainText('Ginnekenstraat 31, Breda')
+
+    await sendAddress(page, 'Suggest a shop', {postcode: '3811 AB', number: '5'}, 'Send suggestion')
+
+    await expect(myCard(page)).toContainText('Langestraat 5, Amersfoort')
+    await expect(myCard(page)).not.toContainText('Ginnekenstraat')
+    expect(await mockRows(page, 'Suggestion')).toHaveLength(1)
+  })
+
+  // The suggester's own answer is theirs: the "Your reports and suggestions" card is for them alone. The owner of a store and
+  // moderators see what waits in the other card, everybody else sees neither.
+  const SEES_ANSWER: {persona: Persona; own: boolean; waits: boolean}[] = [
+    {persona: 'user2', own: true, waits: false},
+    {persona: 'user', own: false, waits: false},
+    {persona: 'admin', own: false, waits: true},
+    {persona: 'guest', own: false, waits: false},
   ]
-  for (const {persona, sees} of SEES_ANSWER) {
-    test(`${persona} ${sees ? 'sees' : 'does not see'} the suggestion of maker2 on the store page`, async ({page}) => {
+  for (const {persona, own, waits} of SEES_ANSWER) {
+    test(`${persona} ${own ? 'sees' : 'does not see'} the suggestion of maker2 in their own card${waits ? ' and sees it waiting for a decision' : ''}`, async ({page}) => {
       await seedShops(page, {
-        LocationSuggestion: [
-          suggestion('sug-wait', CHAIN.id, OWNER.user2, 'amersfoort', 5),
-          suggestion('sug-no', CHAIN.id, OWNER.user2, 'zwolle', 7, {status: 'rejected', rejectReason: 'not_a_shop', rejectNote: 'That is an office'}),
+        Suggestion: [
+          branchSuggestion('sug-wait', CHAIN.id, OWNER.user2, 'amersfoort', 5),
+          branchSuggestion('sug-no', CHAIN.id, OWNER.user2, 'zwolle', 7, {status: 'declined', declineReason: 'not_appropriate'}),
         ],
       })
       await openStoreAs(page, persona, CHAIN)
 
-      const waiting = page.getByText('Waiting for a moderator.')
-      const rejected = page.getByText('That is an office')
-      if (sees) {
-        await expect(waiting).toBeVisible()
-        await expect(rejected).toBeVisible()
+      if (own) {
+        await expect(myCard(page)).toContainText('Waiting for an answer')
+        await expect(myCard(page)).toContainText('Declined: This is not appropriate')
       } else {
         await expect(page.getByText('6 shops', {exact: true})).toBeVisible()
-        await expect(waiting).toHaveCount(0)
-        await expect(rejected).toHaveCount(0)
+        await expect(myCard(page)).toHaveCount(0)
       }
+      await expect(waitingCard(page)).toHaveCount(waits ? 1 : 0)
     })
   }
 
@@ -273,6 +289,20 @@ test.describe('suggesting a shop', () => {
     await dialog.getByRole('button', {name: 'Add shop'}).click()
     await expect(dialog.getByText('Use a Dutch postcode, like 1234 AB')).toBeVisible()
     expect(await mockRows(page, 'Location')).toHaveLength(7)
+  })
+
+  test('a suggested address the server cannot find or already has is refused in the dialog and nothing is saved', async ({page}) => {
+    await openStoreAs(page, 'user2', CHAIN)
+
+    const unknown = await sendAddress(page, 'Suggest a shop', {postcode: '9999 ZZ', number: '1'}, 'Send suggestion')
+    await expect(unknown.getByRole('alert').first()).toContainText('We could not find this address. Check the postcode and house number.')
+
+    // Utrecht Oudegracht 12 is listed already (a closed shop counts as listed too).
+    await unknown.getByRole('textbox', {name: 'Postcode'}).fill('3511 AB')
+    await unknown.getByRole('textbox', {name: 'House number'}).fill('12')
+    await unknown.getByRole('button', {name: 'Send suggestion'}).click()
+    await expect(unknown.getByRole('alert').first()).toContainText('This shop is already listed.')
+    expect(await mockRows(page, 'Suggestion')).toHaveLength(0)
   })
 })
 
@@ -293,7 +323,7 @@ test.describe('adding a shop as owner, moderator or admin', () => {
       await expect(shopRow(page, 'Amsterdam')).toContainText('Nieuwmarkt 5')
       await expect(page.getByText(shops === 1 ? '1 shop' : `${shops} shops`, {exact: true})).toBeVisible()
       await expect(page.getByText('Waiting for a moderator.')).toHaveCount(0)
-      expect(await mockRows(page, 'LocationSuggestion')).toHaveLength(0)
+      expect(await mockRows(page, 'Suggestion')).toHaveLength(0)
     })
   }
 
@@ -333,29 +363,43 @@ test.describe('adding a shop as owner, moderator or admin', () => {
 })
 
 test.describe('reporting a shop', () => {
+  /** The report dialog opened from a shop's flag: the shop is named and only the reasons about a shop are offered. */
+  async function reportShop(page: Page, name: string, reason: string, note?: string) {
+    await page.getByRole('button', {name: `Report ${name}`}).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByTestId('report-branch')).toBeVisible()
+    await expect(dialog.getByRole('radio')).toHaveCount(3)
+    await dialog.getByText(reason, {exact: true}).click()
+    await expect(dialog.getByRole('radio', {name: reason})).toBeChecked()
+    if (note) await dialog.getByRole('textbox', {name: 'Note (optional)'}).fill(note)
+    await dialog.getByRole('button', {name: 'Send report'}).click()
+    return dialog
+  }
+
   for (const reviewer of REVIEWERS) {
   test(`a member reports a shop and ${reviewer} removes it`, async ({page}) => {
     await seedShops(page)
     await openStoreAs(page, 'user', CHAIN)
 
-    await page.getByRole('button', {name: 'Report Amsterdam Centrum'}).click()
-    const dialog = page.getByRole('dialog')
-    await dialog.getByText('The address is wrong', {exact: true}).click()
-    await expect(dialog.getByRole('radio', {name: 'The address is wrong'})).toBeChecked()
-    await dialog.getByRole('textbox', {name: 'Anything we should know? (optional)'}).fill('It is on the other side of the square')
-    await dialog.getByRole('button', {name: 'Send report'}).click()
-    await expect(page.getByText('Thanks, a moderator will have a look.')).toBeVisible()
+    await reportShop(page, 'Amsterdam Centrum', 'The address of a shop is wrong', 'It is on the other side of the square')
+    await expect(page.getByText('Thanks, your report was sent.')).toBeVisible()
     // Reporting does not take the shop off by itself.
     await expect(shopRow(page, 'Amsterdam Centrum')).toBeVisible()
+    expect(await mockRows(page, 'Report')).toMatchObject([{targetModule: 'Store', targetId: CHAIN.id, subTargetId: 'loc-amsterdam', reason: 'branch_wrong_address', status: 'open'}])
 
     await switchPersonaInApp(page, reviewer, ADMIN_PAGE)
-    const reports = queueRows(page, 'Shop report')
+    const reports = queueRows(page, 'Store report')
     await expect(reports).toContainText('Stoffenparadijs')
     await expect(reports).toContainText('Nieuwmarkt 40, 1011 PA Amsterdam')
-    await expect(reports).toContainText('The address is wrong')
+    await expect(reports).toContainText('The address of a shop is wrong')
     await expect(reports).toContainText('It is on the other side of the square')
-    await reports.getByRole('button', {name: 'Remove shop'}).click()
-    await expect(page.getByText('Shop removed')).toBeVisible()
+    // The same Confirm / Dismiss buttons as every other report; confirming asks what should happen to the shop.
+    await reports.getByRole('button', {name: 'Confirm'}).click()
+    await expect(reports.getByRole('radio', {name: 'Remove the shop from the store page'})).toBeChecked()
+    await expect(reports.getByRole('radio', {name: 'Nothing in the system'})).toBeVisible()
+    await expect(reports.getByRole('radio', {name: /^Mark the shop as closed/})).toHaveCount(0)
+    await reports.getByRole('button', {name: 'Confirm report'}).click()
+    await expect(page.getByText('Report confirmed')).toBeVisible()
     await expect(reports).toHaveCount(0)
 
     await switchPersonaInApp(page, 'user', `/stores/${CHAIN.id}`)
@@ -366,14 +410,117 @@ test.describe('reporting a shop', () => {
   }
 
   for (const reviewer of REVIEWERS) {
+  test(`${reviewer} confirms a "has closed" report by marking the shop closed: it stays listed, shown as closed, and no longer counts as open`, async ({page}) => {
+    await seedShops(page, {Report: [branchReport('r-closed', 'loc-amsterdam', CHAIN.id, OWNER.user2, 'branch_closed', {note: 'Shut since March'})]})
+    await signInAsPersona(page, reviewer)
+    await gotoInApp(page, ADMIN_PAGE)
+
+    const reports = queueRows(page, 'Store report')
+    await expect(reports).toContainText('A shop of this store has closed')
+    await reports.getByRole('button', {name: 'Confirm'}).click()
+    // A closed report offers all three outcomes: close it (first), remove it, or nothing.
+    await expect(reports.getByRole('radio', {name: /^Mark the shop as closed/})).toBeChecked()
+    await expect(reports.getByRole('radio', {name: 'Remove the shop from the store page'})).toBeVisible()
+    await expect(reports.getByRole('radio', {name: 'Nothing in the system'})).toBeVisible()
+    await reports.getByRole('button', {name: 'Confirm report'}).click()
+    await expect(reports).toHaveCount(0)
+
+    expect((await mockRows(page, 'Location')).find(row => row.id === 'loc-amsterdam')).toMatchObject({closedAt: expect.any(String)})
+    expect((await mockRows(page, 'Location')).find(row => row.id === 'loc-amsterdam')).not.toHaveProperty('deletedAt')
+
+    await gotoInApp(page, `/stores/${CHAIN.id}`)
+    await expectShopsLoaded(page, CHAIN.name)
+    // Five open shops; the closed one is still listed, last, with a pill, and cannot be reported again.
+    await expect(page.getByText('5 shops', {exact: true})).toBeVisible()
+    await page.getByRole('button', {name: 'Show all 6 shops'}).click()
+    await expect(shopsList(page).getByRole('listitem')).toHaveCount(6)
+    await expect(shopsList(page).getByRole('listitem').last()).toContainText('Amsterdam Centrum')
+    await expect(shopRow(page, 'Amsterdam Centrum')).toContainText('Closed')
+    await expect(page.getByRole('button', {name: 'Report Amsterdam Centrum'})).toHaveCount(0)
+  })
+  }
+
+  test('confirming with "nothing in the system" and a note changes no shop, and the Handled tab shows the note', async ({page}) => {
+    await seedShops(page, {Report: [branchReport('r-closed', 'loc-amsterdam', CHAIN.id, OWNER.user2, 'branch_closed')]})
+    await signInAsPersona(page, 'moderator')
+    await gotoInApp(page, ADMIN_PAGE)
+
+    const reports = queueRows(page, 'Store report')
+    await reports.getByRole('button', {name: 'Confirm'}).click()
+    await reports.getByText('Nothing in the system', {exact: true}).click()
+    await reports.getByRole('textbox', {name: 'Note (optional)'}).fill('Called them: open until June')
+    await reports.getByRole('button', {name: 'Confirm report'}).click()
+    await expect(reports).toHaveCount(0)
+
+    const [amsterdam] = (await mockRows(page, 'Location')).filter(row => row.id === 'loc-amsterdam')
+    expect(amsterdam).not.toHaveProperty('closedAt')
+    expect(amsterdam).not.toHaveProperty('deletedAt')
+    expect(await mockRows(page, 'Report')).toMatchObject([{id: 'r-closed', status: 'confirmed', decisionNote: 'Called them: open until June'}])
+
+    await page.getByRole('tab', {name: 'Handled reports'}).click()
+    await expect(page.getByText('Called them: open until June')).toBeVisible()
+  })
+
+  test('closing the last open shop of a store WITHOUT a website closes the store itself', async ({page}) => {
+    await seedShops(page, {Report: [branchReport('r-local', 'loc-local', LOCAL.id, OWNER.user2, 'branch_closed')]})
+    await signInAsPersona(page, 'moderator')
+    await gotoInApp(page, ADMIN_PAGE)
+
+    const reports = queueRows(page, 'Store report')
+    await reports.getByRole('button', {name: 'Confirm'}).click()
+    await reports.getByRole('button', {name: 'Confirm report'}).click()
+    await expect(reports).toHaveCount(0)
+
+    expect((await mockRows(page, 'Store')).find(row => row.id === LOCAL.id)).toMatchObject({closedAt: expect.any(String)})
+    await gotoInApp(page, `/stores/${LOCAL.id}`)
+    await expect(page.getByRole('status').filter({hasText: 'This store has closed'})).toBeVisible()
+    await expect(shopRow(page, 'Maastricht')).toContainText('Closed')
+  })
+
+  test('closing the last open shop of a store WITH a website leaves the store open', async ({page}) => {
+    await seedShops(page, {
+      Location: [shop('loc-mine', MINE.id, 'utrecht', 1)],
+      Report: [branchReport('r-mine', 'loc-mine', MINE.id, OWNER.user2, 'branch_closed')],
+    })
+    await signInAsPersona(page, 'moderator')
+    await gotoInApp(page, ADMIN_PAGE)
+
+    const reports = queueRows(page, 'Store report')
+    await reports.getByRole('button', {name: 'Confirm'}).click()
+    await reports.getByRole('button', {name: 'Confirm report'}).click()
+    await expect(reports).toHaveCount(0)
+
+    expect((await mockRows(page, 'Location')).find(row => row.id === 'loc-mine')).toMatchObject({closedAt: expect.any(String)})
+    expect((await mockRows(page, 'Store')).find(row => row.id === MINE.id)).not.toHaveProperty('closedAt')
+  })
+
+  test('the owner of the store decides a shop report on their own store: the same buttons, the shop actions, no store-offline options', async ({page}) => {
+    await seedShops(page, {
+      Location: [shop('loc-mine', MINE.id, 'utrecht', 1), shop('loc-mine-2', MINE.id, 'amsterdam', 2)],
+      Report: [branchReport('r-mine', 'loc-mine', MINE.id, OWNER.user2, 'branch_closed')],
+    })
+    await openStoreAs(page, 'user', MINE)
+
+    const row = waitingCard(page).getByRole('listitem').filter({hasText: 'A shop of this store has closed'})
+    await row.getByRole('button', {name: 'Confirm'}).click()
+    await expect(row.getByRole('radio', {name: /^Take the store offline/})).toHaveCount(0)
+    await expect(row.getByRole('radio', {name: /^Mark the shop as closed/})).toBeChecked()
+    await row.getByRole('button', {name: 'Confirm report'}).click()
+
+    await expect(waitingCard(page)).toHaveCount(0)
+    expect((await mockRows(page, 'Location')).find(item => item.id === 'loc-mine')).toMatchObject({closedAt: expect.any(String)})
+  })
+
+  for (const reviewer of REVIEWERS) {
   test(`${reviewer} dismisses a report: the shop stays`, async ({page}) => {
-    await seedShops(page, {LocationFlag: [flag('flag-1', 'loc-amsterdam', CHAIN.id, OWNER.user2, 'closed', 'Shut since March')]})
+    await seedShops(page, {Report: [branchReport('flag-1', 'loc-amsterdam', CHAIN.id, OWNER.user2, 'branch_closed', {note: 'Shut since March'})]})
     await openStoreAs(page, reviewer, CHAIN)
     await gotoInApp(page, ADMIN_PAGE)
 
-    const reports = queueRows(page, 'Shop report')
+    const reports = queueRows(page, 'Store report')
     await expect(reports).toContainText('Shut since March')
     await reports.getByRole('button', {name: 'Dismiss'}).click()
+    await reports.getByRole('button', {name: 'Dismiss report'}).click()
     await expect(page.getByText('Report dismissed')).toBeVisible()
     await expect(reports).toHaveCount(0)
 
@@ -385,15 +532,13 @@ test.describe('reporting a shop', () => {
   }
 
   test('the same person cannot report the same shop twice', async ({page}) => {
-    await seedShops(page, {LocationFlag: [flag('flag-1', 'loc-amsterdam', CHAIN.id, OWNER.user, 'closed')]})
+    await seedShops(page, {Report: [branchReport('flag-1', 'loc-amsterdam', CHAIN.id, OWNER.user, 'branch_closed')]})
     await openStoreAs(page, 'user', CHAIN)
 
-    await page.getByRole('button', {name: 'Report Amsterdam Centrum'}).click()
-    const dialog = page.getByRole('dialog')
-    await dialog.getByRole('button', {name: 'Send report'}).click()
+    const dialog = await reportShop(page, 'Amsterdam Centrum', 'A shop of this store has closed')
 
-    await expect(dialog.getByRole('alert')).toBeVisible()
-    expect(await mockRows(page, 'LocationFlag')).toHaveLength(1)
+    await expect(dialog.getByRole('alert')).toContainText('You already reported this')
+    expect(await mockRows(page, 'Report')).toHaveLength(1)
   })
 
   test('the report dialog can be cancelled without sending anything', async ({page}) => {
@@ -404,30 +549,33 @@ test.describe('reporting a shop', () => {
     await page.getByRole('dialog').getByRole('button', {name: 'Cancel'}).click()
 
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    expect(await mockRows(page, 'LocationFlag')).toHaveLength(0)
+    expect(await mockRows(page, 'Report')).toHaveLength(0)
   })
 })
 
 test.describe('the store review page: shop addresses', () => {
   const queue = () => ({
-    LocationSuggestion: [suggestion('sug-1', CHAIN.id, OWNER.user2, 'amersfoort', 5, {label: 'Amersfoort'})],
-    LocationFlag: [flag('flag-1', 'loc-amsterdam', CHAIN.id, OWNER.user, 'not_a_shop')],
+    Suggestion: [branchSuggestion('sug-1', CHAIN.id, OWNER.user2, 'amersfoort', 5)],
+    Report: [branchReport('flag-1', 'loc-amsterdam', CHAIN.id, OWNER.user, 'branch_not_a_shop')],
   })
 
   for (const reviewer of REVIEWERS) {
-  test(`${reviewer} sees what is waiting and what is reported`, async ({page}) => {
+  test(`${reviewer} sees what is waiting and what is reported, in the same rows as every other item`, async ({page}) => {
     await seedShops(page, queue())
     await signInAsPersona(page, reviewer)
     await gotoInApp(page, ADMIN_PAGE)
 
     await expect(page.getByRole('heading', {level: 1, name: 'Feedback review'})).toBeVisible()
-    await expect(page.getByText('2 waiting')).toBeVisible()
-    const suggestions = queueRows(page, 'Suggested shop')
-    await expect(suggestions).toContainText('Langestraat 5, 3811 AB Amersfoort')
-    await expect(suggestions.getByRole('button', {name: 'Approve'})).toBeVisible()
+    await expect(page.getByRole('heading', {level: 2, name: 'Waiting for a decision (2)'})).toBeVisible()
+    const suggestions = queueRows(page, 'Suggested edit')
+    await expect(suggestions).toContainText('Langestraat 5, Amersfoort')
+    await expect(suggestions.getByRole('button', {name: 'Accept'})).toBeVisible()
+    await expect(suggestions.getByRole('button', {name: 'Decline'})).toBeVisible()
     await expect(suggestions.getByRole('link', {name: 'Stoffenparadijs'})).toHaveAttribute('href', `/stores/${CHAIN.id}`)
-    const reports = queueRows(page, 'Shop report')
-    await expect(reports).toContainText('This is not a shop')
+    const reports = queueRows(page, 'Store report')
+    await expect(reports).toContainText('A listed address is not a shop')
+    await expect(reports).toContainText('Nieuwmarkt 40, 1011 PA Amsterdam')
+    await expect(reports.getByRole('button', {name: 'Confirm'})).toBeVisible()
     await expect(reports.getByRole('button', {name: 'Dismiss'})).toBeVisible()
   })
 
@@ -454,17 +602,17 @@ test.describe('the store review page: shop addresses', () => {
     await expect(page.getByRole('link', {name: /Feedback review/})).toHaveCount(0)
   })
 
-  test('rejecting can be cancelled and then nothing changes', async ({page}) => {
+  test('declining can be cancelled and then nothing changes', async ({page}) => {
     await seedShops(page, queue())
     await signInAsPersona(page, 'admin')
     await gotoInApp(page, ADMIN_PAGE)
-    const suggestions = queueRows(page, 'Suggested shop')
+    const suggestions = queueRows(page, 'Suggested edit')
 
-    await suggestions.getByRole('button', {name: 'Reject'}).click()
+    await suggestions.getByRole('button', {name: 'Decline'}).click()
     await suggestions.getByRole('button', {name: 'Cancel'}).click()
 
-    await expect(suggestions.getByRole('button', {name: 'Approve'})).toBeVisible()
-    expect((await mockRows(page, 'LocationSuggestion'))[0]).toMatchObject({status: 'pending'})
+    await expect(suggestions.getByRole('button', {name: 'Accept'})).toBeVisible()
+    expect((await mockRows(page, 'Suggestion'))[0]).toMatchObject({status: 'open'})
   })
 
   // Who may open the page: moderators and admins; guests sign in first, plain members get /403.
@@ -484,7 +632,7 @@ test.describe('the store review page: shop addresses', () => {
 
       await expect(page).toHaveURL('/403')
       await expect(page.getByRole('heading', {name: /You shall not pass!/i})).toBeVisible()
-      await expect(page.getByRole('button', {name: 'Approve'})).toHaveCount(0)
+      await expect(page.getByRole('button', {name: 'Accept'})).toHaveCount(0)
     })
   }
 
@@ -645,6 +793,13 @@ test.describe('shops on the stores list', () => {
     await expect(storeCard(page, /Knutselhoek Maastricht/)).toContainText('Maastricht')
     await expect(storeCard(page, /Cosplayer Fabrics/)).toBeVisible()
     await expect(storeCard(page, /Cosplayer Fabrics/)).not.toContainText('shop')
+  })
+
+  test('a closed shop does not count as a shop of the store', async ({page}) => {
+    await seedShops(page, {Location: [...[shop('loc-a', CHAIN.id, 'utrecht', 1), shop('loc-b', CHAIN.id, 'amsterdam', 2)], closedShop('loc-c', CHAIN.id, 'rotterdam', 3)]})
+    await page.goto('/stores')
+
+    await expect(storeCard(page, /Stoffenparadijs/)).toContainText('2 shops')
   })
 
   test('the list is reachable from the app menu and still shows the pill', async ({page}) => {

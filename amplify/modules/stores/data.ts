@@ -73,9 +73,10 @@ export const storesData = {
     allow.group('Admin'),
   ]),
 
-  // An APPROVED shop address of a store (a branch). Public read; NO raw writes: every write goes through the
-  // store-locations Lambda (addLocation / reviewLocation / removeLocation ...), which decides who may add one and
-  // whether it is approved at once (the store's owner, a Moderator, an Admin) or waits for a moderator.
+  // A shop address of a store (a branch). Public read; NO raw writes: an owner's or a moderator's direct add and remove go
+  // through the store-locations Lambda (addLocation / removeLocation ...), a suggested branch (a `Suggestion` on the field
+  // `locations`) and a report on one (a `Report` with a `subTargetId`) through the feedback Lambda.
+  // `closedAt` marks a branch that is closed but stays on the list (a confirmed `branch_closed` report); `deletedAt` removes it.
   // Only the postcode and house number are typed; street, city and coordinates come from PDOK (the Lambda).
   // `storeId` is the Store id, also for a store that only exists as a Draft (the live row gets the same id).
   Location: a.model({
@@ -91,52 +92,12 @@ export const storesData = {
     lng: a.float().required(),
     suggestedBy: a.string(),
     approvedBy: a.string(),
+    closedAt: a.string(),
     deletedAt: a.string(),
   }).secondaryIndexes(index => [
     index('storeId'),
   ]).disableOperations(['create', 'update', 'delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
-    allow.group('Moderator').to(['read']),
-    allow.group('Admin'),
-  ]),
-
-  // A branch somebody else suggested (pending) or a moderator turned down (rejected, with the reason the suggester
-  // can read). Never public: only the suggester, moderators and admins can read it. Written by the Lambda only.
-  LocationSuggestion: a.model({
-    storeId: a.id().required(),
-    postcode: a.string().required(),
-    houseNumber: a.integer().required(),
-    houseLetter: a.string(),
-    houseNumberAddition: a.string(),
-    street: a.string().required(),
-    city: a.string().required(),
-    label: a.string(),
-    lat: a.float().required(),
-    lng: a.float().required(),
-    status: a.string().required(),
-    rejectReason: a.string(),
-    rejectNote: a.string(),
-    reviewedBy: a.string(),
-    owner: a.string(),
-  }).secondaryIndexes(index => [
-    index('storeId'),
-  ]).disableOperations(['create', 'update', 'delete']).authorization(allow => [
-    allow.owner().identityClaim('sub').to(['read']),
-    allow.group('Moderator').to(['read']),
-    allow.group('Admin'),
-  ]),
-
-  // "This shop is closed / the address is wrong": anyone signed in can report an approved branch, moderators decide.
-  LocationFlag: a.model({
-    locationId: a.id().required(),
-    storeId: a.id().required(),
-    reason: a.string().required(),
-    note: a.string(),
-    status: a.string().required(),
-    resolvedBy: a.string(),
-    owner: a.string(),
-  }).disableOperations(['create', 'update', 'delete']).authorization(allow => [
-    allow.owner().identityClaim('sub').to(['read']),
     allow.group('Moderator').to(['read']),
     allow.group('Admin'),
   ]),
@@ -169,12 +130,10 @@ export const storesData = {
       .handler(a.handler.function(fetchUrlMetadataFn))
       .authorization(allow => [allow.authenticated()]),
 
-  // Shop addresses (branches) of a store. One Lambda backs all of these; each one re-checks who the caller is.
-  // Expected refusals (address not found, duplicate, rate limited) come back in `error` (+ `retryAfter`), not as a
-  // GraphQL error. See brainstorms/2026-12-04-store-locations-spec.md.
+  // Shop addresses (branches) of a store, added or removed directly by its owner or a moderator. One Lambda backs these;
+  // each one re-checks who the caller is. Expected refusals (address not found, duplicate, rate limited) come back in
+  // `error` (+ `retryAfter`), not as a GraphQL error.
   LocationResult: a.customType({
-    // `approved` (live at once), `pending` (waits for a moderator), `flagged`.
-    kind: a.string(),
     id: a.string(),
     error: a.string(),
     retryAfter: a.integer(),
@@ -210,35 +169,11 @@ export const storesData = {
       .handler(a.handler.function(storeLocationsFn))
       .authorization(allow => [allow.authenticated()]),
 
-  reviewLocation: a.mutation()
-      .arguments({id: a.id().required(), decision: a.string().required(), reason: a.string(), note: a.string()})
-      .returns(a.boolean())
-      .handler(a.handler.function(storeLocationsFn))
-      .authorization(allow => [allow.group('Admin'), allow.group('Moderator')]),
-
   removeLocation: a.mutation()
       .arguments({id: a.id().required(), reason: a.string()})
       .returns(a.boolean())
       .handler(a.handler.function(storeLocationsFn))
       .authorization(allow => [allow.authenticated()]),
-
-  removeSuggestion: a.mutation()
-      .arguments({id: a.id().required()})
-      .returns(a.boolean())
-      .handler(a.handler.function(storeLocationsFn))
-      .authorization(allow => [allow.authenticated()]),
-
-  flagLocation: a.mutation()
-      .arguments({locationId: a.id().required(), reason: a.string().required(), note: a.string()})
-      .returns(a.ref('LocationResult'))
-      .handler(a.handler.function(storeLocationsFn))
-      .authorization(allow => [allow.authenticated()]),
-
-  resolveFlag: a.mutation()
-      .arguments({id: a.id().required(), outcome: a.string().required()})
-      .returns(a.boolean())
-      .handler(a.handler.function(storeLocationsFn))
-      .authorization(allow => [allow.group('Admin'), allow.group('Moderator')]),
 
   removeStoreLocations: a.mutation()
       .arguments({storeId: a.id().required()})

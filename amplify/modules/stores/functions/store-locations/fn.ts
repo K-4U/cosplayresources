@@ -1,6 +1,6 @@
 import {defineFunction} from '@aws-amplify/backend';
 
-/** One Lambda behind all the shop-address mutations (addLocation, reviewLocation, ...): see handler.ts. */
+/** One Lambda behind the direct shop-address operations (lookupAddress, addLocation, removeLocation, removeStoreLocations): see handler.ts. */
 export const storeLocationsFn = defineFunction({
     name: 'store-locations',
     entry: './src/handler.ts',

@@ -7,6 +7,7 @@ import TipsLayoutSettings from './components/settings/TipsLayoutSettings.vue'
 import TipsSortSettings from './components/settings/TipsSortSettings.vue'
 import TipWizardSettings from './components/settings/TipWizardSettings.vue'
 import {TIP_DRAFT_TYPE} from './drafts/tipDraftType'
+import {TIP_FEEDBACK_TARGET} from './feedback'
 import tipNotifications from './notifications'
 
 /** Tips module settings. Stored via `useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)`. */
@@ -40,7 +41,7 @@ export const TipModule = {
   ],
   groupActions: {
     Unauthenticated: ['read'],
-    User: ['create', 'update:own', 'delete:own'],
+    User: ['create', 'update:own', 'delete:own', 'report'],
     Moderator: ['create', 'update', 'delete'],
   },
   enabled: () => true,
@@ -48,6 +49,7 @@ export const TipModule = {
   guestFrontPageComponent: TipsGuestCard,
   profileComponent: TipsProfileSection,
   draftType: TIP_DRAFT_TYPE,
+  feedbackTarget: TIP_FEEDBACK_TARGET,
   settingsComponents: [
     {component: TipsLayoutSettings},
     {component: TipsSortSettings},

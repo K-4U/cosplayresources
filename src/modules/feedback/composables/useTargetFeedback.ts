@@ -6,7 +6,7 @@ import {useAuth} from '@/modules/users/composables/useAuth'
 import {parseFeedbackValue, type SuggestionValue} from '../core'
 import {FEEDBACK_AUTH, feedbackOutcomeOf, type FeedbackError, type FeedbackOutcome} from '../feedbackOutcome'
 import {getFeedbackTarget} from '../registry'
-import type {FeedbackItem, ReportRecord, SuggestionRecord} from '../types'
+import type {FeedbackItem, ReportDecision, ReportRecord, SuggestionRecord} from '../types'
 
 export type {FeedbackItem, ReportRecord, SuggestionRecord}
 export {feedbackOutcomeOf, parseFeedbackValue, type FeedbackError, type FeedbackOutcome}
@@ -87,12 +87,12 @@ export function useTargetFeedback(module: string, targetId: MaybeRefOrGetter<str
     const label = (outcome: FeedbackOutcome) => outcome.ok ? 'sent' : outcome.error.toLowerCase()
     const failed = () => Promise.resolve<FeedbackOutcome>({ok: false, error: 'FAILED'})
 
-    /** Report the target: one of the module's reasons (a reason that points at another target names which) and a note. */
-    function report(reason: string, note?: string, relatedTargetId?: string) {
+    /** Report the target: one of the module's reasons (a reason that points at another target or a part of this one names which) and a note. */
+    function report(reason: string, note?: string, relatedTargetId?: string, subTargetId?: string) {
         const id = toValue(targetId)
         if (!id) return failed()
         return mutate(
-            () => client.mutations.reportTarget({targetModule: module, targetId: id, reason, note: note?.trim() || undefined, relatedTargetId}, AUTH),
+            () => client.mutations.reportTarget({targetModule: module, targetId: id, reason, note: note?.trim() || undefined, relatedTargetId, subTargetId}, AUTH),
             outcome => trackEvent(`${target.eventPrefix}_reported`, {reason, outcome: label(outcome)}),
         )
     }
@@ -107,10 +107,10 @@ export function useTargetFeedback(module: string, targetId: MaybeRefOrGetter<str
         )
     }
 
-    /** Confirm or dismiss a report. A confirmed one the module takes offline for goes offline with `unpublishReason`. */
-    function decideReport(id: string, decision: 'confirm' | 'dismiss', note?: string, unpublishReason?: string, kind?: string) {
+    /** Confirm or dismiss a report. A confirmation carries the module's `action` (and its `text`) when it asks for one. */
+    function decideReport(id: string, {decision, note, action, text}: ReportDecision, kind?: string) {
         return mutate(
-            () => client.mutations.decideReport({id, decision, note: note?.trim() || undefined, unpublishReason}, AUTH),
+            () => client.mutations.decideReport({id, decision, note: note?.trim() || undefined, action, text}, AUTH),
             outcome => trackEvent(`${target.eventPrefix}_feedback_decided`, {kind: 'report', reason: kind ?? 'unknown', decision, outcome: label(outcome)}),
             decision === 'confirm',
         )

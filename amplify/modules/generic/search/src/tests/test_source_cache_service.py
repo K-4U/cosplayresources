@@ -195,6 +195,7 @@ BRANCHES = {
         {'id': 'l4', 'storeId': 'local', 'city': 'Zwolle'},
         {'id': 'l5', 'storeId': 'local', 'city': 'Arnhem'},
         {'id': 'l6', 'storeId': 'local', 'city': 'Delft', 'deletedAt': '2026-12-01T00:00:00.000Z'},
+        {'id': 'l8', 'storeId': 'local', 'city': 'Breda', 'closedAt': '2026-12-02T00:00:00.000Z'},
     ],
 }
 
@@ -212,6 +213,10 @@ def test_a_store_without_a_website_has_its_first_city_alphabetically_as_byline()
     [hit] = _store_hits(BRANCHES, 'corner')
     assert hit['title'] == 'Corner Costumes' and hit['subtitle'] == 'Arnhem'
     assert _store_hits({**ROWS}, 'foam')[0]['subtitle'] is None  # no website, no branch: no byline
+
+
+def test_a_closed_branch_is_not_a_shop_to_find():
+    assert _store_hits(BRANCHES, 'breda') == []
 
 
 def test_a_soft_deleted_branch_is_not_searchable():

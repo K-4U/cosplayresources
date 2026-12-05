@@ -17,7 +17,7 @@ import {useDraftPageActions} from '@/drafts/useDraftPageActions'
 import StoreDraftConflictNotice from '@/modules/stores/components/StoreDraftConflictNotice.vue'
 import StoreEditorCard from '@/modules/stores/components/StoreEditorCard.vue'
 import StoreStatusBanner from '@/modules/stores/components/StoreStatusBanner.vue'
-import {STORE_FEEDBACK_TARGET} from '@/modules/stores/feedback'
+import {STORE_UNPUBLISH_REASONS} from '@/modules/stores/storeOptions'
 import {useStoreEditor} from '@/modules/stores/composables/useStoreEditor'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {captureHandledError} from '@/plugins/sentry'
@@ -142,7 +142,7 @@ onMounted(loadPage)
           :location-error="locationError"
           :locations="shops.locations.value"
           :session="session"
-          :unpublish-reasons="needsUnpublishReason ? STORE_FEEDBACK_TARGET.unpublishReasons : undefined"
+          :unpublish-reasons="needsUnpublishReason ? STORE_UNPUBLISH_REASONS : undefined"
           @add-location="addLocation"
           @discard="discardChanges"
           @submit="publish(afterPublish)"

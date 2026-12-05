@@ -6,6 +6,7 @@ import {formatDate} from '@/utils/dateFormat'
 import {useFeedbackText} from '../composables/useFeedbackText'
 import {getFeedbackTarget} from '../registry'
 import type {ReportRecord} from '../types'
+import FeedbackSubTargetLine from './FeedbackSubTargetLine.vue'
 
 /** A report that was already decided: the reason, what came of it, who handled it and the moderator's note. */
 const props = defineProps<{
@@ -13,6 +14,8 @@ const props = defineProps<{
   item: ReportRecord
   /** The module's raw entities by id, for the names (an unknown id shows as the id). */
   entities: Map<string, any>
+  /** Whatever the queue loaded for the module's own widgets (the stores: their branches). */
+  context?: Record<string, unknown>
 }>()
 
 const {t} = useI18n()
@@ -40,6 +43,7 @@ const reporterName = computed(() => personName(reporter.value, reporterGone.valu
       <router-link :to="target.routeOf(item.targetId)" class="text-sm font-bold text-primary">{{ nameOf(item.targetId) }}</router-link>
     </div>
 
+    <FeedbackSubTargetLine :context="context" :module="module" :sub-target-id="item.subTargetId" class="mt-2 text-sm"/>
     <p v-if="item.relatedTargetId" class="m-0 mt-2 text-sm">
       {{ ft('related.label') }}
       <router-link :to="target.routeOf(item.relatedTargetId)" class="text-primary">{{ nameOf(item.relatedTargetId) }}</router-link>

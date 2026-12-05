@@ -285,8 +285,6 @@ const createInitialState = (): MockRuntimeState => {
         ],
         Draft: [],
         Location: [],
-        LocationSuggestion: [],
-        LocationFlag: [],
         Report: [],
         Suggestion: [],
         Notification: [],

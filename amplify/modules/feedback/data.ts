@@ -9,14 +9,16 @@ import {feedbackFn} from './functions/feedback/fn';
 export const feedbackData = {
   // "This target is closed / a duplicate / a scam / its website is dead": anyone signed in can report a target of a module
   // that takes reports (`targetModule`: the AppModule key, `Store` for now), its owner or a moderator decides (first one
-  // wins). Never public: only the reporter, moderators and admins read the rows (the owner reads through the
+  // wins; a module can make it staff only). Never public: only the reporter, moderators and admins read the rows (the owner reads through the
   // `targetFeedback` query). Raw writes are disabled: the feedback Lambda writes them. `relatedTargetId` is the other
-  // target a reason points at (a duplicate of ...). Design: brainstorms/2026-12-05-generic-feedback-design.md.
+  // target a reason points at (a duplicate of ...); `subTargetId` is the part of the target a reason points at (a store's
+  // branch: the Location id). Design: brainstorms/2026-12-05-generic-feedback-design.md.
   Report: a.model({
     targetModule: a.string().required(),
     targetId: a.id().required(),
     reason: a.string().required(),
     relatedTargetId: a.id(),
+    subTargetId: a.id(),
     note: a.string(),
     status: a.string().required(),
     decidedBy: a.string(),
@@ -33,13 +35,15 @@ export const feedbackData = {
 
   // "The new value of ONE field of this target": anyone signed in can suggest it, the target's owner or a moderator accepts
   // (it goes live at once) or declines it. `baseValue` is the live value when it was made: a suggestion is "outdated" when
-  // the live value has changed since. Same privacy and write rules as Report.
+  // the live value has changed since. `prepared` is what the module's adapter verified when it was made and needs again when
+  // it is accepted (a branch address with its street, city and coordinates from PDOK). Same privacy and write rules as Report.
   Suggestion: a.model({
     targetModule: a.string().required(),
     targetId: a.id().required(),
     field: a.string().required(),
     proposedValue: a.json().required(),
     baseValue: a.json(),
+    prepared: a.json(),
     note: a.string(),
     status: a.string().required(),
     declineReason: a.string(),
@@ -72,16 +76,21 @@ export const feedbackData = {
     targetId: a.string().required(),
     reason: a.string(),
     relatedTargetId: a.string(),
+    subTargetId: a.string(),
     field: a.string(),
     proposedValue: a.json(),
     baseValue: a.json(),
     note: a.string(),
     outdated: a.boolean(),
+    // The target (or the part of it a report is about) is gone and the report stays decidable; `targetText` only for modules
+    // whose adapter inspects its targets: what staff should read about it. Staff only (`reviewQueue`, and `targetFeedback` for modules where only staff decide).
+    removed: a.boolean(),
+    targetText: a.string(),
     createdAt: a.string(),
   }),
 
   reportTarget: a.mutation()
-      .arguments({targetModule: a.string().required(), targetId: a.id().required(), reason: a.string().required(), relatedTargetId: a.id(), note: a.string()})
+      .arguments({targetModule: a.string().required(), targetId: a.id().required(), reason: a.string().required(), relatedTargetId: a.id(), subTargetId: a.id(), note: a.string()})
       .returns(a.ref('FeedbackResult'))
       .handler(a.handler.function(feedbackFn))
       .authorization(allow => [allow.authenticated()]),
@@ -93,7 +102,7 @@ export const feedbackData = {
       .authorization(allow => [allow.authenticated()]),
 
   decideReport: a.mutation()
-      .arguments({id: a.id().required(), decision: a.string().required(), note: a.string(), unpublishReason: a.string()})
+      .arguments({id: a.id().required(), decision: a.string().required(), note: a.string(), action: a.string(), text: a.string()})
       .returns(a.ref('FeedbackResult'))
       .handler(a.handler.function(feedbackFn))
       .authorization(allow => [allow.authenticated()]),

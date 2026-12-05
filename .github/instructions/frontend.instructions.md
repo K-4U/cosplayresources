@@ -290,12 +290,18 @@ Design and decisions: `brainstorms/2026-12-04-footer-and-cookie-notice.md`. No c
 
 ## Store shops (physical branches)
 
-A store has a name, an optional website and 0..n shops (`Location` rows). It needs a website OR at least one approved shop
+A store has a name, an optional website and 0..n shops/branches (`Location` rows). It needs a website OR at least one open (not closed) shop
 to be published (`StoreDraft.publishSchema`, fed by `StoreDraft.approvedLocationCount`). Spec: `brainstorms/2026-12-04-store-locations-spec.md`.
 
-- **Writes** only through the `store-locations` Lambda mutations (`useStoreLocations`: `add`, `remove`, `flag`, `dismissSuggestion`;
-  moderation in the Feedback queue, `stores/composables/storeQueue.ts`). Owner/moderator/admin adds are approved at once; other signed-in users create a
-  `LocationSuggestion` that a moderator approves or rejects with a reason (the Feedback queue at `/admin/feedback`, ONE pending count on the admin card). Shops are part of the Stores module (no module or CASL subject of their own): the queue is gated by the `review` action on `Feedback` (`Moderator: ['review']` in `FeedbackModule.groupActions`), so Moderators review without getting the `admin` pages (All Stores, Tags). Admin hub cards filter on each route's own `action` (default `admin`).
+- **Writes**: owners and moderators add and remove branches directly through the `store-locations` Lambda mutations
+  (`useStoreLocations`: `add`, `remove`). EVERYTHING else is the generic Feedback engine, no shop-specific review code:
+  a branch report is a `Report` with a `subTargetId` (reasons `branch_closed | branch_wrong_address | branch_not_a_shop`, picked on the branch row,
+  `StoreBranchPicker` fills the generic `FeedbackTarget.components.SubTargetPicker` slot), a suggested branch is a `Suggestion` on the field
+  `locations` (`StoreSuggestFieldInput` / `StoreSuggestionDiff`; the address is looked up server-side). Queue rows, buttons and the decision dialog are the generic ones:
+  confirming a branch report offers close branch / delete branch / nothing (`FeedbackTarget.confirm.optionsFor`), every confirm can carry a note. Shops are part of the Stores module (no module or CASL subject of their own): the queue is gated by the `review` action on `Feedback` (`Moderator: ['review']` in `FeedbackModule.groupActions`), so Moderators review without getting the `admin` pages (All Stores, Tags). Admin hub cards filter on each route's own `action` (default `admin`).
+- **Closed branches** (`Location.closedAt`, Lambda-only): kept and shown with `StoreBranchClosedPill`, sorted after the open ones, and
+  never counted as open shops (`openLocations` in `utils/location.ts`: near me, shop counts, the editor's "needs a shop" count, search cities).
+  There is no reopen for a branch (unlike `reopenStore`).
 - **A shop of a never-published store** is written at once against the draft's id (the first shop saves the draft). `DraftEntity.onNeverPublishedGone`
   / `onRemoved` call `removeStoreLocations`, so a discarded draft takes its shops with it.
 - **No website** hides shipping time and ships-from (editor, overview, saved values) and shows a store-icon tile on cards. A store with a
@@ -314,10 +320,34 @@ and the generic engine; a module opts in by registering a target and grants its 
 backend rules in the backend instructions.
 
 - **Registering a module**: set `feedbackTarget` on the module's `AppModule` to a `FeedbackTarget` (`satisfies FeedbackTarget`, like
-  `src/modules/stores/feedback.ts`): reasons, suggestible `FIELD_SPECS`, `unpublishReasons`, `labelOf`, `routeOf`, and the
-  `components` it brings (`FieldInput`, `Diff`, optional `RelatedPicker`). `getFeedbackTarget(module)` reads `MODULES`. Spread
+  `src/modules/stores/feedback.ts`): reasons, suggestible `FIELD_SPECS`, `confirm` (what confirming a report can do), `labelOf`,
+  `routeOf`, and the `components` it brings (`FieldInput`, `Diff`, optional `RelatedPicker`). Mirror the Lambda adapter's switches:
+  `staffOnly` (only staff decide: the owner never loads or sees the open items), and optionally `ownerOf` (default
+  `entity.owner`) and `canReport(entity, {isOwner, isStaff})` (tips and comments: not for their author).
+  `useFeedbackAccess(module, entity)` turns those into `isStaff`, `isOwner`, `canDecide` and `canReport` for a page: use it, do not
+  re-derive them (a `staffOnly` module's page must not call `targetFeedback` for the owner: the Lambda refuses).
+  `confirm: {options, optionsFor?, allowNone?, defaultFor?, labelGroup?, prefillOf?}` describes the confirm step of a report: staff pick
+  one of the offered options (sent as `action`; an option with `input: 'text'` also asks for a text, sent as `text`, prefilled from
+  `prefillOf(entity)` or the staff text of the item); `optionsFor(reason)` narrows the options per report reason (default: all of `options`);
+  `allowNone` (boolean or `(reason) => boolean`) offers "nothing in the system"; an option with `forOwner: true` is one a store owner may pick
+  too (the others stay staff-only); the option labels are `<textKey>.feedback.<labelGroup>.<value>`. EVERY confirm has a step with an
+  optional moderator note (sent as `note`, shown in the Handled tab), "nothing" included. The decision handed up is one `ReportDecision` object
+  (`{decision, note?, action?, text?}`). A target whose reasons point at a part of it sets `subTargetReasons` and brings the slots
+  `components.SubTargetPicker` (the report dialog) and `components.SubTarget` (every row that shows the part): the store's branch.
+  A report whose target is gone arrives with `removed` (and the staff-only `targetText`): the queue row shows a badge and that text,
+  and the confirm step skips the actions. `getFeedbackTarget(module)` reads `MODULES`. Spread
   `feedbackNotificationTypes()` into the module's `notifications.ts`. Generic texts are `feedback.*`; a module's own are
   `<textKey>.feedback.*` (reasons, fields).
+  A module that takes reports ONLY (tips, comments) spreads `REPORTS_ONLY` (`src/modules/feedback/reportsOnly.ts`: no fields, no
+  suggest dialog) into its target and its Lambda adapter has `suggestible: {}`. Tips are the first: `src/modules/tips/feedback.ts`,
+  the report button in the tip page's actions (`useTipReport`, shown for every published tip but its author's; a guest is asked to sign in),
+  CASL `report` for `User` on `Tip`, and `TipUnpublishedNotice` (the author reads why a moderator took the tip offline).
+  Comments are the second: `src/modules/comments/feedback.ts` (`confirm` options `delete` and `edit` with a text prefilled with the
+  current one, `allowNone`; `canReport` hides it for the author and a deleted comment; `routeOf` is `/comments/<id>`, a redirect view
+  that finds the page the comment sits on), CASL `report` for `User` on `Comment`, ONE `FeedbackReportDialog` /
+  `FeedbackSignInDialog` for the whole thread in `CommentSection` (a comment's Report button in `CommentThread` hands its comment up
+  through `provide('reportComment')`; nothing is loaded per comment), and the "edited by a moderator" label next to the date
+  (`Comment.editedByModeratorAt`). Words: `comments.feedback.*`.
 - **Data**: only `useTargetFeedback(module, targetId, {canDecide, onChanged})`, `useReviewFeed(module)`, `useFeedbackQueue()`, `useHandledReports(module)`
   and `useFeedbackSubmit` (`src/modules/feedback/composables/`); the pure limits and value rules come from
   `src/modules/feedback/core.ts`, the store's reasons/fields from `src/modules/stores/storeOptions.ts`. Refusals come back as
@@ -330,10 +360,10 @@ backend rules in the backend instructions.
   unpublished with reason), `StoreClosedPill`, `StoreDraftConflictNotice`. The review page `feedback/admin/index.vue`
   (`/admin/feedback`, `action: 'review'`, subject `Feedback`) is ONE mixed queue over every registered module, with a Waiting and a Handled
   reports tab and filter chips per kind (and per module once there is more than one): `useFeedbackQueue` merges the rows from
-  `useReviewFeed(module)` with the module's own **queue sources**. A module adds a source through `FeedbackTarget.queue`
-  (`{load(), sources?: FeedbackQueueSource[]}`, see `src/modules/feedback/types.ts`): `kind`, `labelKey` / `pluralKey`, `icon`, `load(shared)`,
-  a `Row` component (props `item`, `entities`, `context`, `busy`; emits `decide(action, ...args)`) and `decide(id, action, args)`. The stores add
-  suggested shops and shop reports that way (`stores/composables/storeQueue.ts`). Words: `feedback.review.*` generic, the module's own in
+  `useReviewFeed(module)`; every row is the same `FeedbackQueueRow` shell (via `FeedbackQueueReport` / `FeedbackQueueSuggestion`) with the same
+  buttons and the same `FeedbackDecision` dialog. A module adds NOTHING to the queue itself: `FeedbackTarget.queue` is only `{load()}`
+  (the module's entities for the rows, `stores/composables/storeQueue.ts`), and a module-specific look comes from the target's component
+  slots (`SubTargetPicker`, `SubTarget`) and `confirm` options. Words: `feedback.review.*` generic, the module's own in
   `<textKey>.feedback.review.*` (`module`, `kinds.report`, `kindsPlural.report`, `kinds.suggestion`, ...).
 - **Closed stores** (`closedAt`): hidden from the list and site search unless "show closed" (`?closed=1`) is on; always shown in My stores,
   own favourites and by direct link; voting is disabled with a reason; Near me and shop pills ignore them; `StoreClosedPill` marks them.

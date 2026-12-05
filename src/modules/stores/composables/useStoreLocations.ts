@@ -4,12 +4,9 @@ import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
 import {captureHandledError, trackEvent} from '@/plugins/sentry'
 import {listAll} from '@/utils/listAll'
-import {useAuth} from '@/modules/users/composables/useAuth'
 import {byCity} from '../utils/location'
 
 export type LocationRecord = Schema['Location']['type']
-export type LocationSuggestionRecord = Schema['LocationSuggestion']['type']
-export type LocationFlagRecord = Schema['LocationFlag']['type']
 
 /** What the Lambda answers when it refuses something the person can fix. */
 export type LocationError =
@@ -17,7 +14,7 @@ export type LocationError =
     | 'INVALID_POSTCODE' | 'INVALID_HOUSE_NUMBER' | 'INVALID_ADDITION' | 'INVALID_INPUT' | 'STORE_NOT_FOUND' | 'LOCATION_NOT_FOUND'
 
 export type LocationOutcome =
-    | {ok: true; kind: 'approved' | 'pending' | 'flagged'}
+    | {ok: true}
     | {ok: false; error: LocationError; retryAfter?: number}
 
 export interface NewLocation {
@@ -56,32 +53,31 @@ export function useAddressLookup() {
     }
 }
 
-/** The approved branches (not soft-deleted) among a list of rows. */
+/** The branches that are not soft-deleted among a list of rows (a closed one stays on the page). */
 export const liveLocations = (rows: readonly LocationRecord[]) => rows.filter(row => !row.deletedAt)
 
+/** The branches a visitor can still go to: not deleted, not closed. The only ones that count as a shop in a list, a filter or a sort. */
+export const openLocations = (rows: readonly LocationRecord[]) => rows.filter(row => !row.deletedAt && !row.closedAt)
+
 /**
- * The shops of ONE store: the approved ones (everyone), the signed-in person's own suggestions with their answer,
- * and the actions on them. Every write is a mutation of the `store-locations` Lambda, which decides what the caller
- * may do (the store's owner and moderators are approved at once, anyone else only suggests).
+ * The shops of ONE store and the owner's and the moderators' direct actions on them (`store-locations` Lambda, which decides
+ * what the caller may do). A visitor reports a shop or suggests a missing one through the generic feedback engine, not here.
+ * A closed shop stays in `locations` (shown as closed); `open` counts only the shops a visitor can still go to.
  */
 export function useStoreLocations(storeId: MaybeRefOrGetter<string | null | undefined>) {
     const client = useData()
-    const {user} = useAuth()
 
     const locations = ref<LocationRecord[]>([])
-    const suggestions = ref<LocationSuggestionRecord[]>([])
     const loading = ref(false)
     const loadFailed = ref(false)
 
     const sorted = computed(() => byCity(locations.value))
-    /** Suggestions that are still waiting or were turned down, of the person looking at the page. */
-    const mySuggestions = computed(() => suggestions.value.filter(row => row.owner === user.value?.userId))
+    const open = computed(() => openLocations(locations.value))
 
     async function load() {
         const id = toValue(storeId)
         if (!id) {
             locations.value = []
-            suggestions.value = []
             return
         }
         loading.value = true
@@ -90,14 +86,6 @@ export function useStoreLocations(storeId: MaybeRefOrGetter<string | null | unde
                 (client.models.Location as any).listLocationByStoreId({storeId: id}, {nextToken: nextToken ?? undefined}))
             loadFailed.value = errors.length > 0
             locations.value = liveLocations(items)
-
-            if (user.value) {
-                const own = await listAll<LocationSuggestionRecord>(nextToken =>
-                    (client.models.LocationSuggestion as any).listLocationSuggestionByStoreId({storeId: id}, {nextToken: nextToken ?? undefined, ...AUTH}))
-                suggestions.value = own.items
-            } else {
-                suggestions.value = []
-            }
         } catch (error) {
             loadFailed.value = true
             captureHandledError(error, {context: 'useStoreLocations.load'})
@@ -107,13 +95,14 @@ export function useStoreLocations(storeId: MaybeRefOrGetter<string | null | unde
     }
 
     /** Turns a Lambda answer into an outcome. A GraphQL error is already reported by the data gateway. */
-    function outcomeOf(result: {data?: {kind?: string | null; error?: string | null; retryAfter?: number | null} | null; errors?: readonly unknown[]}): LocationOutcome {
+    function outcomeOf(result: {data?: {error?: string | null; retryAfter?: number | null} | null; errors?: readonly unknown[]}): LocationOutcome {
         const data = result.data
         if (result.errors?.length || !data) return {ok: false, error: 'FAILED'}
         if (data.error) return {ok: false, error: data.error as LocationError, ...(data.retryAfter ? {retryAfter: data.retryAfter} : {})}
-        return {ok: true, kind: (data.kind ?? 'approved') as 'approved' | 'pending' | 'flagged'}
+        return {ok: true}
     }
 
+    /** Adds a shop at once (the store's owner, a moderator). */
     async function add(input: NewLocation): Promise<LocationOutcome> {
         const id = toValue(storeId)
         if (!id) return {ok: false, error: 'FAILED'}
@@ -124,12 +113,12 @@ export function useStoreLocations(storeId: MaybeRefOrGetter<string | null | unde
             addition: input.addition?.trim() || undefined,
             label: input.label?.trim() || undefined,
         }, AUTH))
-        trackEvent('location_added', {outcome: outcome.ok ? outcome.kind : outcome.error.toLowerCase()})
+        trackEvent('location_added', {outcome: outcome.ok ? 'added' : outcome.error.toLowerCase()})
         if (outcome.ok) await load()
         return outcome
     }
 
-    /** Soft-deletes an approved shop (the store's owner, a moderator). */
+    /** Soft-deletes a shop (the store's owner, a moderator). */
     async function remove(locationId: string): Promise<boolean> {
         const result = await client.mutations.removeLocation({id: locationId}, AUTH)
         const ok = !result.errors?.length && result.data === true
@@ -137,23 +126,13 @@ export function useStoreLocations(storeId: MaybeRefOrGetter<string | null | unde
         return ok
     }
 
-    async function flag(locationId: string, reason: string, note?: string): Promise<LocationOutcome> {
-        const outcome = outcomeOf(await client.mutations.flagLocation({locationId, reason, note: note?.trim() || undefined}, AUTH))
-        trackEvent('location_flagged', {reason, outcome: outcome.ok ? 'sent' : outcome.error.toLowerCase()})
-        return outcome
-    }
-
-    async function dismissSuggestion(suggestionId: string): Promise<boolean> {
-        const result = await client.mutations.removeSuggestion({id: suggestionId}, AUTH)
-        const ok = !result.errors?.length && result.data !== false
-        if (ok) await load()
-        return ok
-    }
-
-    return {locations, sorted, suggestions, mySuggestions, loading, loadFailed, load, add, remove, flag, dismissSuggestion}
+    return {locations, sorted, open, loading, loadFailed, load, add, remove}
 }
 
-/** Every approved shop of every store, grouped by store: the cards and "near me" need them for the whole list. */
+/** What `useStoreLocations` hands out: the store page owns one, the shops card and the feedback context read from it. */
+export type StoreLocations = ReturnType<typeof useStoreLocations>
+
+/** Every shop a visitor can still go to, grouped by store (closed ones left out): the cards and "near me" need them for the whole list. */
 export function useAllStoreLocations() {
     const client = useData()
     const byStore = ref(new Map<string, LocationRecord[]>())
@@ -163,7 +142,7 @@ export function useAllStoreLocations() {
         try {
             const {items} = await listAll<LocationRecord>(nextToken => client.models.Location.list({nextToken: nextToken ?? undefined, limit: 1000}) as any)
             const grouped = new Map<string, LocationRecord[]>()
-            for (const row of liveLocations(items)) grouped.set(row.storeId, [...(grouped.get(row.storeId) ?? []), row])
+            for (const row of openLocations(items)) grouped.set(row.storeId, [...(grouped.get(row.storeId) ?? []), row])
             byStore.value = grouped
         } catch (error) {
             captureHandledError(error, {context: 'useAllStoreLocations.load'})

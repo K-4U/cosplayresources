@@ -2,7 +2,7 @@ import {ref} from 'vue'
 import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
 import {FEEDBACK_AUTH, feedbackOutcomeOf, type FeedbackOutcome} from '../feedbackOutcome'
-import type {FeedbackItem} from '../types'
+import type {FeedbackItem, ReportDecision} from '../types'
 
 const AUTH = FEEDBACK_AUTH
 
@@ -47,8 +47,8 @@ export function useReviewFeed(module: string, options: ReviewFeedOptions = {}) {
         return outcome
     }
 
-    async function decideReport(id: string, decision: 'confirm' | 'dismiss', note?: string, unpublishReason?: string) {
-        return afterDecision(feedbackOutcomeOf(await client.mutations.decideReport({id, decision, note: note?.trim() || undefined, unpublishReason}, AUTH)))
+    async function decideReport(id: string, {decision, note, action, text}: ReportDecision) {
+        return afterDecision(feedbackOutcomeOf(await client.mutations.decideReport({id, decision, note: note?.trim() || undefined, action, text}, AUTH)))
     }
 
     async function decideSuggestion(id: string, decision: 'accept' | 'decline', declineReason?: string) {

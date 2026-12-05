@@ -24,10 +24,15 @@ const thingAdapter: MockFeedbackAdapterFactory = (kit) => ({
         reasons: ['spam', 'other'],
         relatedReasons: [],
         suggestible: {},
+        staffOnly: false,
+        onePerPerson: false,
+        confirmActions: [],
+        confirmsWithoutTarget: false,
         context: (id, sub) => {
             const row = kit.find('Thing', id)
             return {row, live: row, owned: Boolean(sub) && row?.owner === sub}
         },
+        removed: (context) => !context.live,
         isPublic: () => true,
         exists: (id) => Boolean(kit.find('Thing', id)),
         labelOf: (row) => String(row.title ?? row.id),
@@ -39,14 +44,54 @@ const thingAdapter: MockFeedbackAdapterFactory = (kit) => ({
     },
 })
 
-function setup(who: keyof typeof USERS = 'member') {
+/**
+ * What tips and comments will register: only staff decide, one open report per person, its own actions, a removed row stays
+ * decidable, staff read the original, and the author reports nothing of their own. Rows live in the `Strict` model.
+ */
+const strictAdapter = (log: string[]): MockFeedbackAdapterFactory => (kit) => {
+    const base = thingAdapter(kit).adapter
+    return {
+        adapter: {
+            ...base,
+            module: 'Strict',
+            targetKind: 'strict',
+            staffOnly: true,
+            onePerPerson: true,
+            confirmActions: ['delete', 'edit'],
+            confirmsWithoutTarget: true,
+            context: (id, sub) => {
+                const row = kit.find('Strict', id)
+                return {row, live: row, owned: Boolean(sub) && row?.owner === sub}
+            },
+            removed: (context) => !context.live || context.live.deleted === true,
+            mayFile: (_live, {owned}) => !owned,
+            inspectTarget: (id, context) => ({text: context.live && !context.live.deleted ? context.live.text : kit.find('Strict', id)?.original}),
+            onReportConfirmed: ({action, text}) => { log.push(`${action ?? 'none'}:${text ?? ''}`); return {} },
+        },
+    }
+}
+
+function setup(who: keyof typeof USERS = 'member', log: string[] = []) {
     let current: keyof typeof USERS = who
+    let lookupDown = false
     const models: Record<string, Row[]> = {
         Store: [
             {id: 's1', name: 'Foam Depot', url: 'https://example.com/foam', description: 'Old text.', tagIds: ['t1'], paymentMethods: ['ideal'], owner: 'u-owner', published: true},
             {id: 's2', name: 'Other', url: 'https://example.com/other', owner: 'u-owner', published: true},
+            // No website: its shops are the only thing to visit.
+            {id: 's3', name: 'Walk-in Only', owner: 'u-owner', published: true},
+        ],
+        Location: [
+            {id: 'l1', storeId: 's1', postcode: '1011AB', houseNumber: 1, street: 'Nieuwmarkt', city: 'Amsterdam'},
+            {id: 'l2', storeId: 's1', postcode: '3511AB', houseNumber: 12, street: 'Oudegracht', city: 'Utrecht'},
+            {id: 'l3', storeId: 's3', postcode: '6211AB', houseNumber: 9, street: 'Maastrichter Smedenstraat', city: 'Maastricht'},
+            {id: 'l4', storeId: 's2', postcode: '3511AB', houseNumber: 3, street: 'Oudegracht', city: 'Utrecht'},
         ],
         Thing: [{id: 't1', title: 'A thing', owner: 'u-owner'}],
+        Strict: [
+            {id: 'k1', owner: 'u-owner', text: 'Live text'},
+            {id: 'k2', owner: 'u-owner', text: '', deleted: true, original: 'Before it was deleted'},
+        ],
         Draft: [], Report: [], Suggestion: [], AuditLog: [],
     }
     const notified: Row[] = []
@@ -62,8 +107,9 @@ function setup(who: keyof typeof USERS = 'member') {
         now: () => new Date('2026-12-04T10:00:00Z'),
         sends: {},
         forceRateLimit: () => false,
-    }, {adapters: [thingAdapter]})
-    return {feedback, models, notified, handled, as: (user: keyof typeof USERS) => { current = user }}
+        forceAddressLookupFailure: () => lookupDown,
+    }, {adapters: [thingAdapter, strictAdapter(log)]})
+    return {feedback, models, notified, handled, as: (user: keyof typeof USERS) => { current = user }, lookupDown: (down: boolean) => { lookupDown = down }}
 }
 
 describe('mock feedback', () => {
@@ -228,5 +274,232 @@ describe('mock feedback', () => {
         as('mod')
         expect(feedback.reviewQueue({targetModule: 'Store'}).map((item) => item.id).sort()).toEqual([shop.id, edit.id].sort())
         expect(feedback.reviewQueue({targetModule: 'Thing'})).toMatchObject([{id: thing.id, kind: 'report', targetModule: 'Thing'}])
+    })
+
+    describe('a module like the tips and comments will be', () => {
+        const spam = {targetModule: 'Strict', targetId: 'k1', reason: 'spam'}
+
+        it('only tells staff about a report, and only staff decide it or read the target feedback', () => {
+            const {feedback, notified, as} = setup()
+            const {id} = feedback.reportTarget(spam)
+            expect(notified.map((request) => request.type)).toEqual(['reportFiled'])
+            as('owner')
+            expect(() => feedback.decideReport({id, decision: 'dismiss'})).toThrow(MockRefusal)
+            expect(() => feedback.targetFeedback({targetModule: 'Strict', targetId: 'k1'})).toThrow(MockRefusal)
+            as('mod')
+            expect(feedback.targetFeedback({targetModule: 'Strict', targetId: 'k1'})).toHaveLength(1)
+            expect(feedback.decideReport({id, decision: 'dismiss'})).toEqual({id})
+        })
+
+        it('does not let the author report their own content', () => {
+            const {feedback, as} = setup()
+            as('owner')
+            expect(feedback.reportTarget(spam)).toEqual({error: 'TARGET_NOT_FOUND'})
+        })
+
+        it('refuses a second open report of the same person on the same target, but not the store', () => {
+            const {feedback, models} = setup()
+            expect(feedback.reportTarget(spam)).toEqual({id: 'report-1'})
+            expect(feedback.reportTarget({...spam, reason: 'other'})).toEqual({error: 'ALREADY_REPORTED'})
+            expect(models.Report).toHaveLength(1)
+            expect(feedback.reportTarget({targetModule: 'Store', targetId: 's1', reason: 'closed'})).toEqual({id: 'report-2'})
+            expect(feedback.reportTarget({targetModule: 'Store', targetId: 's1', reason: 'website_dead'})).toEqual({id: 'report-3'})
+        })
+
+        it('hands the action and text to the adapter, and refuses an action it does not know', () => {
+            const log: string[] = []
+            const {feedback, as} = setup('member', log)
+            const {id} = feedback.reportTarget(spam)
+            as('mod')
+            expect(feedback.decideReport({id, decision: 'confirm', action: 'ban'})).toEqual({error: 'INVALID_INPUT'})
+            expect(feedback.decideReport({id, decision: 'confirm', action: 'edit', text: ' Reworded '})).toEqual({id})
+            expect(log).toEqual(['edit:Reworded'])
+        })
+
+        it('keeps a report on a removed target decidable, marked removed with the original text', () => {
+            const log: string[] = []
+            const {feedback, models, as} = setup('member', log)
+            // The report was filed while the row was live; the author deleted it since.
+            models.Report.push({id: 'r-gone', targetModule: 'Strict', targetId: 'k2', reason: 'spam', status: 'open', owner: 'u-member', createdAt: '2026-12-04T10:00:00.000Z'})
+            as('mod')
+            expect(feedback.reviewQueue({targetModule: 'Strict'}).map((item) => [item.removed, item.targetText])).toEqual([[true, 'Before it was deleted']])
+            expect(feedback.decideReport({id: 'r-gone', decision: 'confirm', action: 'delete'})).toEqual({error: 'TARGET_NOT_FOUND'})
+            expect(feedback.decideReport({id: 'r-gone', decision: 'confirm'})).toEqual({id: 'r-gone'})
+            expect(log).toEqual([])
+        })
+
+        it('never adds removed or text to the items of the store', () => {
+            const {feedback, as} = setup()
+            feedback.reportTarget({targetModule: 'Store', targetId: 's1', reason: 'closed'})
+            as('mod')
+            const [item] = feedback.reviewQueue({targetModule: 'Store'})
+            expect(item).toBeDefined()
+            expect('removed' in item!).toBe(false)
+            expect('targetText' in item!).toBe(false)
+        })
+    })
+})
+
+describe('mock feedback: a branch of a store', () => {
+    const report = (feedback: ReturnType<typeof setup>['feedback'], extra: Row = {}) =>
+        feedback.reportTarget({targetModule: 'Store', targetId: 's1', reason: 'branch_closed', subTargetId: 'l1', ...extra})
+
+    it('needs a branch of this very store, and keeps it on the report and in the queue', () => {
+        const {feedback, models, as} = setup()
+        expect(feedback.reportTarget({targetModule: 'Store', targetId: 's1', reason: 'branch_closed'})).toEqual({error: 'INVALID_INPUT'})
+        expect(report(feedback, {subTargetId: 'nope'})).toEqual({error: 'INVALID_INPUT'})
+        expect(report(feedback, {subTargetId: 'l4'})).toEqual({error: 'INVALID_INPUT'})
+        const {id} = report(feedback)
+        expect(models.Report[0]).toMatchObject({id, reason: 'branch_closed', subTargetId: 'l1'})
+        as('mod')
+        expect(feedback.reviewQueue({targetModule: 'Store'})[0]).toMatchObject({id, subTargetId: 'l1'})
+    })
+
+    it('lets a person report each branch once, but different branches next to each other', () => {
+        const {feedback} = setup()
+        expect(report(feedback).id).toBeTruthy()
+        expect(report(feedback)).toEqual({error: 'ALREADY_REPORTED'})
+        expect(report(feedback, {subTargetId: 'l2', reason: 'branch_wrong_address'}).id).toBeTruthy()
+    })
+
+    it('refuses "closed" for a branch that is closed already', () => {
+        const {feedback, models} = setup()
+        models.Location[0]!.closedAt = '2026-12-01T00:00:00.000Z'
+        expect(report(feedback)).toEqual({error: 'NO_CHANGE'})
+    })
+
+    it('closes the branch on confirm, keeps it listed and leaves the store open when it has a website', () => {
+        const {feedback, models, notified, as} = setup()
+        const {id} = report(feedback)
+        as('mod')
+        expect(feedback.decideReport({id, decision: 'confirm', action: 'close_branch', note: 'phoned them'})).toEqual({id})
+        expect(models.Location[0]).toMatchObject({id: 'l1', closedAt: '2026-12-04T10:00:00.000Z'})
+        expect(models.Location[0]!.deletedAt).toBeUndefined()
+        expect(models.Report[0]).toMatchObject({status: 'confirmed', decisionNote: 'phoned them'})
+        expect(models.Store[0]!.closedAt).toBeUndefined()
+        expect(models.AuditLog.map((row) => `${row.field}:${row.newValue}`)).toEqual(['location:closed: Nieuwmarkt 1, Amsterdam'])
+        expect(notified.map((request) => request.type)).not.toContain('storeClosed')
+    })
+
+    it('closes the store with its last open branch when it has no website, in the same decision', () => {
+        const {feedback, models, notified, as} = setup()
+        const {id} = feedback.reportTarget({targetModule: 'Store', targetId: 's3', reason: 'branch_closed', subTargetId: 'l3'})
+        as('mod')
+        expect(feedback.decideReport({id, decision: 'confirm', action: 'close_branch'})).toEqual({id})
+        expect(models.Store[2]).toMatchObject({closedAt: '2026-12-04T10:00:00.000Z'})
+        expect(models.AuditLog.map((row) => row.field)).toEqual(['location', 'closedAt'])
+        expect(notified.map((request) => request.type)).toContain('storeClosed')
+    })
+
+    it('does not close the store while another branch is open', () => {
+        const {feedback, models, as} = setup()
+        const {id} = report(feedback)
+        models.Store[0]!.url = undefined
+        as('mod')
+        feedback.decideReport({id, decision: 'confirm', action: 'close_branch'})
+        expect(models.Store[0]!.closedAt).toBeUndefined()
+    })
+
+    it('deletes the branch on confirm (soft delete with an audit row) and leaves the store alone', () => {
+        const {feedback, models, as} = setup()
+        const {id} = feedback.reportTarget({targetModule: 'Store', targetId: 's3', reason: 'branch_wrong_address', subTargetId: 'l3'})
+        as('mod')
+        expect(feedback.decideReport({id, decision: 'confirm', action: 'delete_branch'})).toEqual({id})
+        expect(models.Location[2]).toMatchObject({id: 'l3', deletedAt: '2026-12-04T10:00:00.000Z'})
+        expect(models.Store[2]!.closedAt).toBeUndefined()
+        expect(models.AuditLog[0]).toMatchObject({field: 'location', action: 'delete', reason: 'report: branch_wrong_address'})
+    })
+
+    it('confirms with no action: recorded and told, nothing changes; a dismissal keeps the branch', () => {
+        const {feedback, models, notified, as} = setup()
+        const first = report(feedback).id!
+        const second = report(feedback, {subTargetId: 'l2'}).id!
+        as('mod')
+        expect(feedback.decideReport({id: first, decision: 'confirm', note: 'seen'})).toEqual({id: first})
+        expect(feedback.decideReport({id: second, decision: 'dismiss'})).toEqual({id: second})
+        expect(models.Location.slice(0, 2).every((row) => !row.closedAt && !row.deletedAt)).toBe(true)
+        expect(models.Report[0]).toMatchObject({status: 'confirmed', decisionNote: 'seen'})
+        expect(notified.filter((request) => request.type === 'reportDecided')).toHaveLength(2)
+    })
+
+    it('only offers the actions of the reason', () => {
+        const {feedback, as} = setup()
+        const {id} = report(feedback, {reason: 'branch_wrong_address'})
+        as('mod')
+        expect(feedback.decideReport({id, decision: 'confirm', action: 'close_branch'})).toEqual({error: 'INVALID_INPUT'})
+        expect(feedback.decideReport({id, decision: 'confirm', action: 'scam'})).toEqual({error: 'INVALID_INPUT'})
+    })
+
+    it('lets the owner close or delete their own branch, and refuses a stranger', () => {
+        const {feedback, models, as} = setup()
+        const {id} = report(feedback)
+        as('member')
+        expect(() => feedback.decideReport({id, decision: 'confirm', action: 'close_branch'})).toThrow(MockRefusal)
+        as('owner')
+        expect(feedback.decideReport({id, decision: 'confirm', action: 'close_branch'})).toEqual({id})
+        expect(models.Location[0]!.closedAt).toBeTruthy()
+    })
+
+    it('marks a report on a branch that is gone as removed, accepts a plain confirmation, refuses an action', () => {
+        const {feedback, models, as} = setup()
+        const {id} = report(feedback)
+        models.Location[0]!.deletedAt = '2026-12-03T00:00:00.000Z'
+        as('mod')
+        expect(feedback.reviewQueue({targetModule: 'Store'})[0]).toMatchObject({id, removed: true})
+        expect(feedback.decideReport({id, decision: 'confirm', action: 'delete_branch'})).toEqual({error: 'TARGET_NOT_FOUND'})
+        expect(feedback.decideReport({id, decision: 'confirm'})).toEqual({id})
+    })
+})
+
+describe('mock feedback: a suggested branch', () => {
+    const suggest = (feedback: ReturnType<typeof setup>['feedback'], value: string, targetId = 's1') =>
+        feedback.suggestEdit({targetModule: 'Store', targetId, field: 'locations', proposedValue: JSON.stringify(value)})
+
+    it('verifies the address and keeps the verified words with the address next to them', () => {
+        const {feedback, models} = setup()
+        const {id} = suggest(feedback, '4811DD 31')
+        expect(models.Suggestion[0]).toMatchObject({id, field: 'locations', proposedValue: JSON.stringify('Ginnekenstraat 31, Breda'), status: 'open'})
+        expect(JSON.parse(models.Suggestion[0]!.prepared)).toMatchObject({postcode: '4811DD', houseNumber: 31, city: 'Breda'})
+    })
+
+    it('refuses what is not an address, one that cannot be found, one that is listed already and a lookup that is down', () => {
+        const {feedback, models, lookupDown} = setup()
+        expect(suggest(feedback, 'somewhere')).toEqual({error: 'INVALID_INPUT'})
+        expect(suggest(feedback, '0000AA 1')).toEqual({error: 'INVALID_INPUT'})
+        expect(suggest(feedback, '9999ZZ 1')).toEqual({error: 'UNVERIFIABLE'})
+        expect(suggest(feedback, '3511AB 12')).toEqual({error: 'ALREADY_EXISTS'})
+        lookupDown(true)
+        expect(suggest(feedback, '4811DD 31')).toEqual({error: 'UNAVAILABLE'})
+        expect(models.Suggestion).toHaveLength(0)
+    })
+
+    it('lets a person have one open suggested shop per store: a new one replaces the old one', () => {
+        const {feedback, models} = setup()
+        suggest(feedback, '4811DD 31')
+        const second = suggest(feedback, '3811CC 5').id
+        expect(models.Suggestion.map((row) => row.id)).toEqual([second])
+    })
+
+    it('counts a closed branch as listed, a deleted one as free', () => {
+        const {feedback, models} = setup()
+        models.Location[1]!.closedAt = '2026-12-01T00:00:00.000Z'
+        expect(suggest(feedback, '3511AB 12')).toEqual({error: 'ALREADY_EXISTS'})
+        models.Location[1]!.deletedAt = '2026-12-02T00:00:00.000Z'
+        expect(suggest(feedback, '3511AB 12').id).toBeTruthy()
+    })
+
+    it('adds the branch on accept, from what was kept (no new lookup), with an audit row; a decline adds nothing', () => {
+        const {feedback, models, notified, lookupDown, as} = setup()
+        const {id} = suggest(feedback, '4811DD 31')
+        const declined = suggest(feedback, '3811CC 5', 's2').id!
+        lookupDown(true)
+        as('mod')
+        expect(feedback.decideSuggestion({id, decision: 'accept'})).toEqual({id})
+        expect(models.Location.at(-1)).toMatchObject({storeId: 's1', postcode: '4811DD', houseNumber: 31, city: 'Breda', suggestedBy: 'u-member', approvedBy: 'u-mod'})
+        expect(models.AuditLog[0]).toMatchObject({field: 'location', newValue: 'Ginnekenstraat 31, Breda', targetUserId: 'u-member'})
+        expect(feedback.decideSuggestion({id: declined, decision: 'decline', declineReason: 'incorrect'})).toEqual({id: declined})
+        expect(models.Location.filter((row) => row.storeId === 's1')).toHaveLength(3)
+        expect(models.Location.filter((row) => row.storeId === 's2')).toHaveLength(1)
+        expect(notified.filter((request) => request.type === 'suggestionDecided').map((request) => request.params!.decision)).toEqual(['accepted', 'declined'])
     })
 })

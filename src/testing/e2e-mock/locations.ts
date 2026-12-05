@@ -68,7 +68,19 @@ export function geocodeMock(postcode: string, houseNumber: number, addition: str
   }
 }
 
-/** The same address, in the record shape of Location / LocationSuggestion. */
+/** "Dam 1a-2, Amsterdam": what an audit row and a suggested branch show (the mirror of the Lambda's `describeAddress`). */
+export function describeAddress(item: JsonRecord | MockAddress): string {
+  const {street, houseNumber, houseLetter, houseNumberAddition, city} = item as JsonRecord
+  return `${street} ${houseNumber}${houseLetter ?? ''}${houseNumberAddition ? `-${houseNumberAddition}` : ''}, ${city}`
+}
+
+/** Same store + postcode + number + letter + addition is the same branch (the mirror of the Lambda's `addressKey`). */
+export function addressKey(item: JsonRecord | MockAddress): string {
+  const {postcode, houseNumber, houseLetter, houseNumberAddition} = item as JsonRecord
+  return [String(postcode ?? '').toUpperCase(), houseNumber, String(houseLetter ?? '').toUpperCase(), String(houseNumberAddition ?? '').toLowerCase()].join('|')
+}
+
+/** The same address, in the record shape of a Location. */
 export function addressRecord(address: MockAddress, label: string | null | undefined): JsonRecord {
   return {
     postcode: address.postcode, houseNumber: address.houseNumber,
@@ -81,7 +93,8 @@ export function addressRecord(address: MockAddress, label: string | null | undef
 
 /**
  * Richer data for looking at the feature in a browser (`VITE_E2E_MOCK_DEMO=true`, see `.claude/launch.json`): a chain
- * with six shops, a webshop with two shops, a shop with no website, and a pending suggestion, a rejected one and a report.
+ * with six shops, a webshop with two shops and a shop with no website. The suggested shop and the report on a shop of the demo are
+ * generic feedback rows: see `feedbackDemo.ts`.
  * Never seeded in the test runs: the e2e specs depend on `Foam Depot` being the only store.
  */
 export function demoRecords(ids: {admin: string; moderator: string; cosplayer: string; maker: string}, stamp: string): Record<string, JsonRecord[]> {
@@ -123,20 +136,6 @@ export function demoRecords(ids: {admin: string; moderator: string; cosplayer: s
       branch('loc-wigs-zwolle', 'store-wigs', '8011CJ', 5, 'Zwolle'),
       branch('loc-wigs-arnhem', 'store-wigs', '6811CG', 17, 'Arnhem Korenmarkt', 'a'),
       branch('loc-local-maastricht', 'store-local', '6211CK', 9),
-    ],
-    LocationSuggestion: [
-      {
-        id: 'sug-pending', storeId: 'store-chain', ...addressRecord(geocodeMock('4811DD', 31, null)!, 'Breda'),
-        status: 'pending', owner: ids.cosplayer, ...base,
-      },
-      {
-        id: 'sug-rejected', storeId: 'store-wigs', ...addressRecord(geocodeMock('2011VB', 4, null)!, null),
-        status: 'rejected', rejectReason: 'not_a_shop', rejectNote: 'That address is an office, not a shop.', reviewedBy: ids.moderator,
-        owner: ids.cosplayer, ...base,
-      },
-    ],
-    LocationFlag: [
-      {id: 'flag-open', locationId: 'loc-chain-groningen', storeId: 'store-chain', reason: 'closed', note: 'The shop on the Herestraat has closed.', status: 'open', owner: ids.maker, ...base},
     ],
   }
 }

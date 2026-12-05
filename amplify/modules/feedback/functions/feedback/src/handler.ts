@@ -8,6 +8,9 @@ import type {AmplifyFieldEvent} from './dispatch';
 import {createFeedback} from './core';
 import {createStoreTarget} from '../../../../stores/feedback-target';
 import type {WebsiteRefresh} from '../../../../stores/feedback-target';
+import {createPdokGeocoder} from '../../../../stores/functions/store-locations/src/pdok';
+import {createTipTarget} from '../../../../tips/feedback-target';
+import {createCommentTarget} from '../../../../comments/feedback-target';
 
 const lambda = new LambdaClient({});
 
@@ -42,7 +45,13 @@ const feedback = createFeedback({
     },
     // One adapter per module that takes reports or suggested edits: a new module adds its own here.
     adapters: [
-        createStoreTarget({tables: {store: process.env.STORE_TABLE!, draft: process.env.DRAFT_TABLE!}, website}),
+        createStoreTarget({
+            tables: {store: process.env.STORE_TABLE!, draft: process.env.DRAFT_TABLE!, location: process.env.LOCATION_TABLE!},
+            website,
+            geocoder: createPdokGeocoder(),
+        }),
+        createTipTarget({tables: {tip: process.env.TIP_TABLE!}}),
+        createCommentTarget({tables: {comment: process.env.COMMENT_TABLE!, audit: process.env.AUDIT_TABLE!}}),
     ],
 });
 

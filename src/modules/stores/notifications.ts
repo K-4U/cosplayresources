@@ -2,7 +2,7 @@ import {feedbackNotificationTypes} from '../feedback/notificationTypes'
 import {defineNotifications} from '../notifications/declarations'
 
 /**
- * What the Stores module notifies about (producers: the store-locations and feedback Lambdas). PURE TypeScript, see
+ * What the Stores module notifies about (producer: the feedback Lambda, with the engagement streams). PURE TypeScript, see
  * `src/modules/notifications/declarations.ts`. The module key is `STORES_MODULE_KEY` ('Store'); a unit test keeps them equal.
  */
 const feedbackTypes = feedbackNotificationTypes({targetLink: (id) => `/stores/${id}`, reviewLink: '/admin/feedback'})
@@ -10,21 +10,10 @@ const feedbackTypes = feedbackNotificationTypes({targetLink: (id) => `/stores/${
 export default defineNotifications({
   module: 'Store',
   types: {
-    // Reports and suggested edits on a store (shared with every module that takes them, see `src/modules/feedback/notificationTypes.ts`).
-    // The shop branches reuse `reportFiled`, `suggestionFiled` and `suggestionDecided`: their params stay valid and their
-    // sentences are the variants `locationFlag` / `locationSuggestion` (the target kind) and `approved` / `rejected`.
+    // Reports (on the store or on one of its branches) and suggested edits (a field, or a new branch): shared with every
+    // module that takes them, see `src/modules/feedback/notificationTypes.ts`.
     ...feedbackTypes,
-    reportFiled: {...feedbackTypes.reportFiled, targetKinds: ['locationFlag']},
-    suggestionFiled: {...feedbackTypes.suggestionFiled, targetKinds: ['locationSuggestion']},
 
-    // A moderator handled a branch report you filed.
-    reportHandled: {
-      category: 'outcome',
-      audience: 'user',
-      mutable: false,
-      params: {outcome: 'string'},
-      link: (target) => `/stores/${target.id}`,
-    },
     // Milestones of upvotes / favourites on a store you own (ladders: `src/modules/notifications/milestones.ts`).
     upvoteMilestone: {
       category: 'engagement',

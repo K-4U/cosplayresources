@@ -1,9 +1,9 @@
 import type {Schema} from '@amplify/data/resource'
 import {formatPostcode} from './postcode'
 
-/** What every list of shops reads: an approved branch, or a suggestion that has the same address fields. */
+/** What every list of shops reads: a branch (closed ones carry `closedAt`). */
 export type AddressLike = Pick<Schema['Location']['type'], 'postcode' | 'houseNumber' | 'street' | 'city'>
-    & {houseLetter?: string | null; houseNumberAddition?: string | null; label?: string | null}
+    & {houseLetter?: string | null; houseNumberAddition?: string | null; label?: string | null; closedAt?: string | null}
 
 /** "Oudegracht 12A-2" */
 export function streetLine(location: AddressLike): string {
@@ -26,6 +26,9 @@ export function mapsUrl(location: AddressLike): string {
     const query = `${streetLine(location)}, ${formatPostcode(location.postcode)} ${location.city}`
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
 }
+
+/** A closed branch stays on the list, but is not a shop to go to. */
+export const isClosedBranch = (location: {closedAt?: string | null}): boolean => !!location.closedAt
 
 /** By city, then street: the order of a list when nobody asked for "nearest". */
 export function byCity<T extends AddressLike>(locations: readonly T[]): T[] {

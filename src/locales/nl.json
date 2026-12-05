@@ -257,6 +257,9 @@
         "duplicate": "Deze winkel is een dubbele van een andere winkel",
         "scam": "Dit is oplichting of schadelijk",
         "website_dead": "De website werkt niet meer",
+        "branch_closed": "Een vestiging van deze winkel is gesloten",
+        "branch_wrong_address": "Het adres van een vestiging klopt niet",
+        "branch_not_a_shop": "Een vermeld adres is geen winkel",
         "other": "Iets anders"
       },
       "unpublishReasons": {
@@ -280,15 +283,19 @@
         "shipFrom": "Verzonden vanuit",
         "paymentMethods": "Betaalmethoden",
         "languages": "Talen van de klantenservice",
-        "tags": "Materialen"
+        "tags": "Materialen",
+        "locations": "Een vestiging die ontbreekt"
       },
       "decision": {
-        "unpublishReason": "Waarom gaat de winkel offline?",
-        "ownerOffline": "Bevestigen zet je winkel offline."
+        "actionHeading": "Wat moet er gebeuren?",
+        "ownerAction": "Bevestigen zet je winkel offline."
       },
       "errors": {
         "TARGET_NOT_FOUND": "Deze winkel is niet meer beschikbaar.",
-        "NO_CHANGE": "Zo staat de winkel er al in."
+        "NO_CHANGE": "Zo staat de winkel er al in.",
+        "ALREADY_EXISTS": "Deze vestiging staat er al in.",
+        "UNVERIFIABLE": "We konden dit adres niet vinden. Controleer postcode en huisnummer.",
+        "UNAVAILABLE": "Het opzoeken van adressen is nu niet beschikbaar. Probeer het zo opnieuw."
       },
       "actions": {
         "report": "Deze winkel melden",
@@ -336,16 +343,31 @@
         "module": "Winkels",
         "kinds": {
           "report": "Melding over winkel",
-          "suggestion": "Voorgestelde wijziging",
-          "shopSuggestion": "Voorgestelde vestiging",
-          "shopFlag": "Melding over vestiging"
+          "suggestion": "Voorgestelde wijziging"
         },
         "kindsPlural": {
           "report": "Meldingen over winkels",
-          "suggestion": "Voorgestelde wijzigingen",
-          "shopSuggestion": "Voorgestelde vestigingen",
-          "shopFlag": "Meldingen over vestigingen"
+          "suggestion": "Voorgestelde wijzigingen"
         }
+      },
+      "confirmActions": {
+        "duplicate": "Zet de winkel offline: dubbele van een andere winkel",
+        "scam": "Zet de winkel offline: oplichting of schadelijk",
+        "not_a_store": "Zet de winkel offline: geen echte winkel",
+        "other": "Zet de winkel offline: een andere reden",
+        "close_branch": "Markeer de vestiging als gesloten (ze blijft staan, als gesloten)",
+        "delete_branch": "Haal de vestiging van de winkelpagina"
+      },
+      "branch": {
+        "label": "Vestiging:",
+        "gone": "Deze vestiging is verwijderd.",
+        "pick": "Welke vestiging?",
+        "none": "Deze winkel heeft geen vestigingen om te melden.",
+        "loadFailed": "De vestigingen konden niet worden geladen."
+      },
+      "locations": {
+        "hint": "Vul het adres in van een vestiging die ontbreekt. We zoeken het op en een moderator controleert het voordat het getoond wordt.",
+        "adds": "Nieuwe vestiging:"
       }
     },
     "locations": {
@@ -377,29 +399,7 @@
       "addShop": "Winkel toevoegen",
       "suggestShop": "Winkel voorstellen",
       "addHintManage": "Vul het adres in. Het wordt direct getoond.",
-      "suggestHint": "Vul het adres van een winkel in. Een moderator controleert het voordat het getoond wordt.",
-      "suggestButton": "Voorstel versturen",
       "addedApproved": "Winkel toegevoegd",
-      "addedPending": "Bedankt! Een moderator controleert deze winkel.",
-      "pending": "Wacht op een moderator.",
-      "rejected": "Niet toegevoegd: {reason}.",
-      "dismissSuggestion": "Verberg dit voorstel",
-      "reportTitle": "Deze winkel melden",
-      "reportNote": "Iets wat we moeten weten? (optioneel)",
-      "reportSend": "Melding versturen",
-      "reportThanks": "Bedankt, een moderator kijkt ernaar.",
-      "flagReasons": {
-        "closed": "Deze winkel is gesloten",
-        "wrong_address": "Het adres klopt niet",
-        "not_a_shop": "Dit is geen winkel",
-        "other": "Iets anders"
-      },
-      "rejectReasons": {
-        "duplicate": "staat er al in",
-        "not_a_shop": "geen winkel",
-        "wrong_address": "verkeerd adres",
-        "other": "andere reden"
-      },
       "errors": {
         "ADDRESS_NOT_FOUND": "We konden dit adres niet vinden. Controleer postcode en huisnummer.",
         "DUPLICATE": "Deze winkel staat er al in.",
@@ -413,7 +413,8 @@
         "STORE_NOT_FOUND": "Voor deze winkel kunnen nog geen filialen worden toegevoegd.",
         "LOCATION_NOT_FOUND": "Dit filiaal bestaat niet meer."
       },
-      "lookingUp": "Adres opzoeken..."
+      "lookingUp": "Adres opzoeken...",
+      "closedPill": "Gesloten"
     },
     "closed": {
       "pill": "Gesloten",
@@ -442,19 +443,6 @@
         "unknown": "Die postcode kennen we niet."
       },
       "sortNearest": "Dichtstbij"
-    },
-    "admin": {
-      "approve": "Goedkeuren",
-      "reject": "Afwijzen",
-      "rejectReason": "Reden",
-      "rejectNote": "Opmerking voor de indiener (optioneel)",
-      "confirmReject": "Afwijzen",
-      "dismiss": "Negeren",
-      "removeShop": "Winkel verwijderen",
-      "approved": "Winkel goedgekeurd",
-      "rejected": "Voorstel afgewezen",
-      "flagDismissed": "Melding genegeerd",
-      "flagRemoved": "Winkel verwijderd"
     }
   },
   "tips": {
@@ -633,7 +621,53 @@
         "leave": "Weggaan zonder bewaren"
       }
     },
-    "loadFailed": "Tips laden mislukt."
+    "loadFailed": "Tips laden mislukt.",
+    "feedback": {
+      "reasons": {
+        "spam": "Spam of reclame",
+        "wrong": "Onjuist of misleidend",
+        "dangerous": "Gevaarlijk advies",
+        "copyright": "Gekopieerd of gestolen",
+        "other": "Iets anders"
+      },
+      "unpublishReasons": {
+        "spam": "Spam of reclame",
+        "wrong": "Onjuist of misleidend",
+        "dangerous": "Gevaarlijk advies",
+        "copyright": "Gekopieerd of gestolen",
+        "other": "Een andere reden"
+      },
+      "decision": {
+        "actionHeading": "Waarom gaat de tip offline?"
+      },
+      "errors": {
+        "TARGET_NOT_FOUND": "Deze tip is niet meer beschikbaar.",
+        "NO_CHANGE": "Deze tip staat al offline."
+      },
+      "actions": {
+        "report": "Deze tip melden"
+      },
+      "banner": {
+        "title": "Deze tip staat offline",
+        "text": "Een moderator heeft de tip na een melding offline gehaald. Bezoekers kunnen hem niet zien. Pas hem aan en publiceer hem opnieuw.",
+        "reasonLabel": "Reden"
+      },
+      "report": {
+        "title": "Deze tip melden"
+      },
+      "signIn": {
+        "text": "Alleen mensen met een account kunnen een tip melden. Zo blijven de meldingen betrouwbaar."
+      },
+      "review": {
+        "module": "Tips",
+        "kinds": {
+          "report": "Melding over tip"
+        },
+        "kindsPlural": {
+          "report": "Meldingen over tips"
+        }
+      }
+    }
   },
   "news": {
     "title": "Nieuws",
@@ -1537,7 +1571,49 @@
     "updateSuccess": "Reactie bijgewerkt",
     "updateFailed": "Bijwerken mislukt",
     "deleteSuccess": "Reactie verwijderd",
-    "deleteFailed": "Verwijderen mislukt"
+    "deleteFailed": "Verwijderen mislukt",
+    "feedback": {
+      "reasons": {
+        "spam": "Spam of reclame",
+        "harassment": "Pesten of haat",
+        "inappropriate": "Ongepast of beledigend",
+        "personal_info": "Deelt persoonlijke gegevens",
+        "other": "Iets anders"
+      },
+      "confirmActions": {
+        "delete": "De reactie verwijderen",
+        "edit": "De tekst vervangen"
+      },
+      "decision": {
+        "actionHeading": "Wat gebeurt er met de reactie?"
+      },
+      "errors": {
+        "TARGET_NOT_FOUND": "Deze reactie is niet meer beschikbaar.",
+        "NO_CHANGE": "Deze reactie is al verwijderd."
+      },
+      "actions": {
+        "report": "Melden",
+        "reportBy": "Reactie van {author} melden"
+      },
+      "report": {
+        "title": "Deze reactie melden"
+      },
+      "signIn": {
+        "text": "Alleen mensen met een account kunnen een reactie melden. Zo blijven de meldingen betrouwbaar."
+      },
+      "review": {
+        "module": "Reacties",
+        "kinds": {
+          "report": "Melding over reactie"
+        },
+        "kindsPlural": {
+          "report": "Meldingen over reacties"
+        }
+      },
+      "removedLabel": "Verwijderde reactie",
+      "emptyLabel": "Lege reactie",
+      "editedByModerator": "bewerkt door een moderator"
+    }
   },
   "language": {
     "selectLabel": "Taal",
@@ -1653,6 +1729,7 @@
     "replyTo": "Reageren op {author}",
     "editCommentBy": "Reactie van {author} bewerken",
     "deleteCommentBy": "Reactie van {author} verwijderen",
+    "reportCommentBy": "Reactie van {author} melden",
     "writeComment": "Een reactie schrijven",
     "goFavouriteTips": "Mijn favoriete tips",
     "goMyTips": "Mijn tips",
@@ -1811,7 +1888,10 @@
       "decline": "Weigeren",
       "note": "Opmerking (optioneel)",
       "declineReason": "Waarom niet?",
-      "confirmOffline": "Bevestig en zet offline",
+      "confirmAction": "Melding bevestigen",
+      "actionHeading": "Wat moet er gebeuren?",
+      "noAction": "Niets in het systeem",
+      "actionText": "Nieuwe tekst",
       "confirmDismiss": "Melding afwijzen",
       "confirmDecline": "Voorstel weigeren"
     },
@@ -1821,6 +1901,7 @@
       "RATE_LIMITED": "Dat is veel in korte tijd. Probeer het over {seconds} seconden opnieuw.",
       "TOO_MANY_OPEN": "Er wachten al veel meldingen en voorstellen van jou. Wacht eerst op een antwoord.",
       "ALREADY_DECIDED": "Iemand anders heeft hierover al besloten.",
+      "ALREADY_REPORTED": "Je hebt dit al gemeld. Wacht eerst tot een moderator beslist.",
       "NOT_ALLOWED": "Dit mag je niet doen.",
       "FAILED": "Er ging iets mis. Probeer het opnieuw."
     },
@@ -1870,7 +1951,7 @@
     "review": {
       "title": "Feedback beoordelen",
       "pending": "{count} wachten",
-      "cardDescription": "Meldingen, voorgestelde wijzigingen en voorgestelde winkels die op een besluit wachten",
+      "cardDescription": "Meldingen en voorgestelde wijzigingen die op een besluit wachten",
       "filterLabel": "Filter op soort",
       "moduleFilterLabel": "Filter op onderdeel",
       "all": "Alles",
@@ -1885,7 +1966,10 @@
       },
       "listHeading": "Wacht op een besluit ({count})",
       "empty": "Er wacht niets",
-      "emptyText": "Voorgestelde vestigingen, meldingen en voorgestelde wijzigingen verschijnen hier.",
+      "emptyText": "Meldingen en voorgestelde wijzigingen verschijnen hier.",
+      "removed": "Al verwijderd",
+      "removedText": "Tekst voordat het verwijderd werd",
+      "targetText": "Tekst",
       "emptyFiltered": "Er wacht niets van deze soort",
       "showAll": "Toon alles",
       "loadFailed": "De wachtrij kon niet worden geladen.",
@@ -1929,16 +2013,24 @@
     "unknownType": "Er is iets veranderd. Open de lijst voor details.",
     "reasons": {
       "duplicate": "de winkel staat er al in",
-      "not_a_shop": "het is geen winkel",
-      "wrong_address": "het adres klopt niet",
       "other": "een andere reden",
       "closed": "gesloten",
+      "branch_closed": "de vestiging is gesloten",
+      "branch_wrong_address": "het adres van de vestiging klopt niet",
+      "branch_not_a_shop": "het adres is geen winkel",
       "scam": "het is oplichting of schadelijk",
       "website_dead": "de website werkt niet meer",
       "not_a_store": "het is geen echte winkel",
       "incorrect": "het klopt niet",
       "not_needed": "de winkel is goed zoals hij is",
-      "not_appropriate": "het is niet gepast"
+      "not_appropriate": "het is niet gepast",
+      "spam": "het is spam of reclame",
+      "wrong": "het is onjuist of misleidend",
+      "dangerous": "het geeft gevaarlijk advies",
+      "copyright": "het is gekopieerd of gestolen",
+      "harassment": "het is pesten of haat",
+      "inappropriate": "het is ongepast of beledigend",
+      "personal_info": "het deelt persoonlijke gegevens"
     },
     "fields": {
       "name": "de naam",
@@ -1949,7 +2041,8 @@
       "shipFrom": "de verzendlanden",
       "paymentMethods": "de betaalmethoden",
       "languages": "de talen van de klantenservice",
-      "tags": "de materialen"
+      "tags": "de materialen",
+      "locations": "de vestigingen"
     },
     "types": {
       "Comment": {
@@ -1975,6 +2068,21 @@
           "newsQuoted": "{name} heeft op je reactie “{replyTo}” bij het nieuwsbericht “{title}” gereageerd: “{excerpt}”",
           "newsTitled": "{name} heeft op je reactie bij het nieuwsbericht “{title}” gereageerd: “{excerpt}”",
           "setting": "Iemand reageert op een reactie van mij"
+        },
+        "reportFiled": {
+          "text": "Een reactie is gemeld: {reason}.",
+          "setting": "Een reactie wordt gemeld"
+        },
+        "reportDecided": {
+          "text": "Je melding over een reactie is afgehandeld.",
+          "confirmed": "Bedankt voor je melding: een moderator heeft die bevestigd.",
+          "dismissed": "Een moderator heeft je melding bekeken en de reactie gelaten zoals ze is."
+        },
+        "removedByModerator": {
+          "text": "Een moderator heeft je reactie verwijderd."
+        },
+        "editedByModerator": {
+          "text": "Een moderator heeft de tekst van je reactie aangepast."
         }
       },
       "Tip": {
@@ -1987,6 +2095,18 @@
           "text": "Je tip is {count} keer als favoriet bewaard.",
           "first": "Je tip is voor het eerst als favoriet bewaard.",
           "setting": "Een tip van mij bereikt een favorieten-mijlpaal"
+        },
+        "unpublished": {
+          "text": "Een moderator heeft je tip offline gehaald: {reason}."
+        },
+        "reportDecided": {
+          "text": "Je melding over een tip is afgehandeld.",
+          "confirmed": "Bedankt voor je melding: een moderator heeft die bevestigd.",
+          "dismissed": "Een moderator heeft je melding bekeken en de tip gelaten zoals hij is."
+        },
+        "reportFiled": {
+          "text": "Een tip is gemeld: {reason}.",
+          "setting": "Een tip wordt gemeld"
         }
       },
       "Featured": {
@@ -2025,8 +2145,6 @@
         },
         "suggestionDecided": {
           "text": "Je voorgestelde wijziging aan een winkel is beoordeeld.",
-          "approved": "Je voorgestelde vestiging is goedgekeurd en staat nu op de winkelpagina.",
-          "rejected": "Je voorgestelde vestiging is niet geaccepteerd: {reason}.",
           "accepted": "Je voorgestelde wijziging aan {field} is geaccepteerd en staat nu online.",
           "declined": "Je voorgestelde wijziging aan {field} is niet geaccepteerd: {reason}."
         },
@@ -2040,18 +2158,11 @@
         },
         "reportFiled": {
           "text": "Een winkel is gemeld: {reason}.",
-          "locationFlag": "Een vestiging is gemeld: {reason}.",
           "setting": "Een winkel of vestiging wordt gemeld"
         },
         "suggestionFiled": {
           "text": "Een wijziging aan een winkel is voorgesteld en wacht op beoordeling.",
-          "locationSuggestion": "Een nieuwe vestiging wacht op beoordeling.",
           "setting": "Een wijziging aan een winkel of vestiging wordt voorgesteld"
-        },
-        "reportHandled": {
-          "text": "Een moderator heeft je melding afgehandeld.",
-          "dismissed": "Een moderator heeft je melding bekeken en de vestiging gelaten zoals ze is.",
-          "removed": "Bedankt voor je melding: de vestiging is verwijderd."
         }
       }
     },
@@ -2095,6 +2206,7 @@
     "tipEdit": "Tip bewerken",
     "tipAdd": "Tip toevoegen",
     "newsItem": "Nieuws",
-    "adminFeedback": "Feedback beoordelen"
+    "adminFeedback": "Feedback beoordelen",
+    "comment": "Reactie"
   }
 }

@@ -42,6 +42,9 @@ export const tipsData = {
     requiredMaterials: a.string().array(),
     safetyWarnings: a.string().array(),
     published: a.boolean(),
+    // Why a moderator took the tip offline after a report (written by the feedback Lambda); only counts while `published` is false.
+    unpublishedReason: a.string(),
+    unpublishedAt: a.string(),
     deletedAt: a.string(),
     owner: a.string(),
     comments: a.hasMany('Comment', 'tipId'),

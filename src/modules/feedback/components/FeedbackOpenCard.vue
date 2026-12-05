@@ -3,7 +3,7 @@ import {useId} from 'vue'
 import {useFeedbackSubmit} from '../composables/useFeedbackSubmit'
 import {useFeedbackText} from '../composables/useFeedbackText'
 import type {TargetFeedback} from '../composables/useTargetFeedback'
-import type {FeedbackItem} from '../types'
+import type {FeedbackItem, ReportDecision} from '../types'
 import FeedbackOpenRow from './FeedbackOpenRow.vue'
 
 /**
@@ -25,8 +25,8 @@ const {ft} = useFeedbackText(() => target)
 const {busy, error, run} = useFeedbackSubmit(() => target)
 const headingId = useId()
 
-function decideReport(item: FeedbackItem, decision: 'confirm' | 'dismiss', note?: string, unpublishReason?: string) {
-  return run(() => props.feedback.decideReport(item.id, decision, note, unpublishReason, item.reason ?? undefined), ft(`card.done.${decision}`))
+function decideReport(item: FeedbackItem, decision: ReportDecision) {
+  return run(() => props.feedback.decideReport(item.id, decision, item.reason ?? undefined), ft(`card.done.${decision.decision}`))
 }
 
 function decideSuggestion(item: FeedbackItem, decision: 'accept' | 'decline', declineReason?: string) {
@@ -56,7 +56,7 @@ function decideSuggestion(item: FeedbackItem, decision: 'accept' | 'decline', de
           :item="item"
           :module="feedback.module"
           :staff="staff"
-          @report="(decision, note, reason) => decideReport(item, decision, note, reason)"
+          @report="decision => decideReport(item, decision)"
           @suggestion="(decision, reason) => decideSuggestion(item, decision, reason)"
       />
     </ul>

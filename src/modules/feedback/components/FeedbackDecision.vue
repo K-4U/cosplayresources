@@ -1,58 +1,73 @@
 <script lang="ts" setup>
 import {computed, ref} from 'vue'
+import {allowsNoAction, confirmHasHiddenAction, confirmNeedsText, confirmOptionsFor, confirmPayload, defaultConfirmAction} from '../confirmAction'
+import {MAX_ACTION_TEXT_LENGTH} from '../core'
 import {useFeedbackText} from '../composables/useFeedbackText'
 import {getFeedbackTarget} from '../registry'
+import type {ReportDecision} from '../types'
 
 /**
  * The buttons that decide ONE open report or suggested edit, the same on the store page (its owner) and in the
- * moderators' queue. It only asks for what the decision needs (a reason to decline, why a store goes offline) and hands
- * the answer up: the parent calls the Lambda.
+ * moderators' queue. Confirming always asks for the optional note, and for what confirming does to the target when the
+ * reason has actions (the module's `confirm` options, "nothing" among them where the module allows it); a decline asks why.
+ * It hands the answer up: the parent calls the Lambda.
  */
 const props = defineProps<{
   /** The module key of what is decided: its reasons and its words. */
   module: string
   kind: 'report' | 'suggestion'
-  /** The report's reason (`closed`, `duplicate`, ...): a confirmation of one the module takes offline for asks why. */
+  /** The report's reason (`closed`, `duplicate`, ...): a confirmation of one the module has actions for asks which. */
   reason?: string | null
-  /** A moderator or admin: they pick the reason something goes offline with. The owner's own item gets none. */
+  /** A moderator or admin: they pick the action. The owner's own item gets none (they only see what confirming does). */
   staff: boolean
+  /** The target is gone: there is nothing to act on, confirming only records the decision. */
+  removed?: boolean
+  /** What an option with a text input starts with (the target's current text, or what staff were shown). */
+  prefill?: string
   busy?: boolean
 }>()
 
 const emit = defineEmits<{
-  report: [decision: 'confirm' | 'dismiss', note: string | undefined, unpublishReason: string | undefined]
+  report: [decision: ReportDecision]
   suggestion: [decision: 'accept' | 'decline', declineReason: string | undefined]
 }>()
 
 const target = getFeedbackTarget(props.module)
 const {ft} = useFeedbackText(() => target)
-const UNPUBLISH_REASONS = target.unpublishReasons
+const CONFIRM = target.confirm
+const LABEL_GROUP = CONFIRM.labelGroup ?? 'confirmActions'
 const DECLINE_REASONS = target.declineReasons
 
 type Mode = 'confirm' | 'dismiss' | 'decline' | null
 const mode = ref<Mode>(null)
 const note = ref('')
-const unpublishReason = ref('other')
+/** The picked action; '' is "no action in the system". */
+const action = ref('')
+const text = ref('')
 const declineReason = ref('incorrect')
 
-/** Confirming some reasons takes the target offline (a duplicate, a scam): that needs one more step. */
-const takesOffline = computed(() => !!props.reason && target.takesOfflineReasons.includes(props.reason))
+/** What confirming can do to the target for this reason and this decider; none when there is nothing to do (or the target is gone). */
+const offered = computed(() => confirmOptionsFor(CONFIRM, props.reason, props.removed ?? false, props.staff))
+/** Whatever the decider picks, the reason has an action of its own (an owner confirming a scam takes the store offline). */
+const ownerAction = computed(() => confirmHasHiddenAction(CONFIRM, props.reason, props.removed ?? false, props.staff))
+const noneAllowed = computed(() => allowsNoAction(CONFIRM, props.reason))
+const picked = computed(() => offered.value.find(option => option.value === action.value))
+/** An option that asks for a text needs one before it can be sent. */
+const missingText = computed(() => mode.value === 'confirm' && !!picked.value && confirmNeedsText(CONFIRM, action.value, text.value))
 
 function start(next: Exclude<Mode, null>) {
   mode.value = next
   note.value = ''
-  unpublishReason.value = props.reason && target.takesOfflineReasons.includes(props.reason) && UNPUBLISH_REASONS.includes(props.reason) ? props.reason : 'other'
+  action.value = defaultConfirmAction(CONFIRM, props.reason, offered.value)
+  text.value = props.prefill ?? ''
   declineReason.value = 'incorrect'
 }
 
-function confirmReport() {
-  if (takesOffline.value) start('confirm')
-  else emit('report', 'confirm', undefined, undefined)
-}
-
 function send() {
-  if (mode.value === 'confirm') emit('report', 'confirm', note.value.trim() || undefined, props.staff ? unpublishReason.value : undefined)
-  else if (mode.value === 'dismiss') emit('report', 'dismiss', note.value.trim() || undefined, undefined)
+  if (mode.value === 'confirm') {
+    emit('report', {decision: 'confirm', note: note.value.trim() || undefined, ...confirmPayload(CONFIRM, props.reason, action.value, text.value, props.staff)})
+  }
+  else if (mode.value === 'dismiss') emit('report', {decision: 'dismiss', note: note.value.trim() || undefined})
   else if (mode.value === 'decline') emit('suggestion', 'decline', declineReason.value)
   mode.value = null
 }
@@ -64,7 +79,7 @@ defineExpose({cancel: () => { mode.value = null }})
   <div>
     <div v-if="!mode" class="flex flex-wrap gap-2">
       <template v-if="kind === 'report'">
-        <v-btn :disabled="busy" color="success" prepend-icon="mdi:check" size="small" @click="confirmReport">{{ ft('decision.confirm') }}</v-btn>
+        <v-btn :disabled="busy" color="success" prepend-icon="mdi:check" size="small" @click="start('confirm')">{{ ft('decision.confirm') }}</v-btn>
         <v-btn :disabled="busy" prepend-icon="mdi:close" size="small" @click="start('dismiss')">{{ ft('decision.dismiss') }}</v-btn>
       </template>
       <template v-else>
@@ -75,14 +90,27 @@ defineExpose({cancel: () => { mode.value = null }})
 
     <div v-else class="border-t border-line pt-3">
       <template v-if="mode === 'confirm'">
-        <p v-if="!staff" class="m-0 mb-2 text-sm">{{ ft('decision.ownerOffline') }}</p>
-        <template v-else>
-          <p class="m-0 mb-1 text-sm font-bold">{{ ft('decision.unpublishReason') }}</p>
-          <v-radio-group v-model="unpublishReason" :aria-label="ft('decision.unpublishReason')" density="compact" hide-details>
-            <v-radio v-for="item in UNPUBLISH_REASONS" :key="item" :label="ft(`unpublishReasons.${item}`)" :value="item"/>
+        <p v-if="ownerAction" class="m-0 mb-2 text-sm">{{ ft('decision.ownerAction') }}</p>
+        <template v-if="offered.length">
+          <p class="m-0 mb-1 text-sm font-bold">{{ ft('decision.actionHeading') }}</p>
+          <v-radio-group v-model="action" :aria-label="ft('decision.actionHeading')" density="compact" hide-details>
+            <v-radio v-for="option in offered" :key="option.value" :label="ft(`${LABEL_GROUP}.${option.value}`)" :value="option.value"/>
+            <v-radio v-if="noneAllowed" :label="ft('decision.noAction')" value=""/>
           </v-radio-group>
-          <v-text-field v-model="note" :label="ft('decision.note')" class="mt-2" density="compact" hide-details maxlength="300" variant="outlined"/>
+          <v-textarea
+              v-if="picked?.input === 'text'"
+              v-model="text"
+              :counter="MAX_ACTION_TEXT_LENGTH"
+              :label="ft('decision.actionText')"
+              :maxlength="MAX_ACTION_TEXT_LENGTH"
+              auto-grow
+              class="mt-2"
+              density="compact"
+              rows="3"
+              variant="outlined"
+          />
         </template>
+        <v-text-field v-model="note" :label="ft('decision.note')" class="mt-2" density="compact" hide-details maxlength="300" variant="outlined"/>
       </template>
 
       <template v-else-if="mode === 'dismiss'">
@@ -98,8 +126,8 @@ defineExpose({cancel: () => { mode.value = null }})
 
       <div class="mt-3 flex justify-end gap-2">
         <v-btn size="small" @click="mode = null">{{ $t('common.cancel') }}</v-btn>
-        <v-btn :color="mode === 'dismiss' ? undefined : 'error'" :loading="busy" size="small" @click="send">
-          {{ ft(`decision.${mode === 'confirm' ? 'confirmOffline' : mode === 'dismiss' ? 'confirmDismiss' : 'confirmDecline'}`) }}
+        <v-btn :color="mode === 'dismiss' ? undefined : 'error'" :disabled="missingText" :loading="busy" size="small" @click="send">
+          {{ ft(`decision.${mode === 'confirm' ? 'confirmAction' : mode === 'dismiss' ? 'confirmDismiss' : 'confirmDecline'}`) }}
         </v-btn>
       </div>
     </div>

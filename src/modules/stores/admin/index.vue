@@ -27,7 +27,7 @@ import {captureHandledError} from '@/plugins/sentry'
 import {formatDate} from '@/utils/dateFormat'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import DraftUnpublishDialog from '@/drafts/components/DraftUnpublishDialog.vue'
-import {STORE_FEEDBACK_TARGET} from '@/modules/stores/feedback'
+import {STORE_UNPUBLISH_REASONS} from '@/modules/stores/storeOptions'
 import type {UnpublishOptions} from '@/drafts/DraftEntity'
 
 const {t} = useI18n()
@@ -260,7 +260,7 @@ onMounted(loadData)
                 v-if="!item.draftOnly && needsReason(item)"
                 :item="t(STORE_DRAFT_TYPE.itemKey).toLowerCase()"
                 :reason-key="unpublishReasonKey"
-                :reasons="STORE_FEEDBACK_TARGET.unpublishReasons"
+                :reasons="STORE_UNPUBLISH_REASONS"
                 @confirm="togglePublished(item, $event)"
             >
               <template #activator="{props: dp}">

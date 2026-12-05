@@ -27,6 +27,11 @@ export const commentsData = {
       allow.publicApiKey().to(['read']),
       allow.authenticated().to(['read']),
     ]),
+    // When a moderator replaced the text after a report (the `feedback` Lambda writes it with the audit row, never a client).
+    editedByModeratorAt: a.datetime().authorization(allow => [
+      allow.publicApiKey().to(['read']),
+      allow.authenticated().to(['read']),
+    ]),
   }).disableOperations(['delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.owner().identityClaim('sub').to(['create', 'read', 'update']),

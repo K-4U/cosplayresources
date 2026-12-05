@@ -6,8 +6,8 @@ describe('notifier', () => {
     it('puts the typed request on the bus as one event', async () => {
         const sent: any[] = [];
         const {notify, markHandled} = createNotifier({busName: 'bus', client: {send: async (command: any) => { sent.push(command.input); return {FailedEntryCount: 0}; }} as any});
-        await notify({module: 'Store', type: 'suggestionDecided', to: 'u1', target: {kind: 'store', id: 's'}, params: {decision: 'approved'}});
-        await markHandled({module: 'Store', target: {kind: 'locationSuggestion', id: 'x'}, by: {id: 'm', name: 'Mo'}});
+        await notify({module: 'Store', type: 'suggestionDecided', to: 'u1', target: {kind: 'store', id: 's'}, params: {decision: 'accepted'}});
+        await markHandled({module: 'Store', target: {kind: 'suggestion', id: 'x'}, by: {id: 'm', name: 'Mo'}});
         assert.equal(sent.length, 2);
         assert.equal(sent[0].Entries[0].EventBusName, 'bus');
         assert.equal(sent[0].Entries[0].Source, NOTIFICATION_EVENT_SOURCE);
@@ -18,8 +18,8 @@ describe('notifier', () => {
 
     it('never throws: a failed hand-over must not fail the moderation action', async () => {
         const {notify} = createNotifier({busName: 'bus', client: {send: async () => { throw new Error('boom'); }} as any});
-        await notify({module: 'Store', type: 'suggestionFiled', target: {kind: 'locationSuggestion', id: 'x'}, params: {}});
+        await notify({module: 'Store', type: 'suggestionFiled', target: {kind: 'suggestion', id: 'x'}, params: {}});
         const failing = createNotifier({busName: 'bus', client: {send: async () => ({FailedEntryCount: 1, Entries: [{ErrorMessage: 'nope'}]})} as any});
-        await failing.notify({module: 'Store', type: 'suggestionFiled', target: {kind: 'locationSuggestion', id: 'x'}, params: {}});
+        await failing.notify({module: 'Store', type: 'suggestionFiled', target: {kind: 'suggestion', id: 'x'}, params: {}});
     });
 });

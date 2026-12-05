@@ -84,16 +84,13 @@ export function describeNotification(
   }
   const base = `notifications.types.${notification.module}.${notification.type}`
   // The most specific sentence that exists: one that quotes the answered comment, one that names the page, then the
-  // plain per-kind, per-role, per-decision ones, then the type's `text`.
+  // plain per-role, per-decision ones, then the type's `text`.
   const where = typeof params.where === 'string' ? params.where : undefined
   const candidates = [
     where && params.title && params.excerpt && params.replyTo ? `${where}Quoted` : undefined,
     where && params.title && params.excerpt ? `${where}Titled` : undefined,
     params.decision, params.outcome, where, params.role,
     params.count === 1 ? 'first' : undefined,
-    // Two flows may share one type (the stores' branch reports and store reports are both `reportFiled`): a kind the
-    // type lists in `targetKinds` picks the sentence of the flow that is not the default.
-    declaration.targetKinds?.includes(notification.targetKind) ? notification.targetKind : undefined,
   ].filter((value): value is string => typeof value === 'string')
   const variant = candidates.find((candidate) => i18n.te(`${base}.${candidate}`))
   const target: NotificationTarget = {kind: notification.targetKind, id: notification.targetId}
