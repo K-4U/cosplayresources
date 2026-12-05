@@ -81,13 +81,11 @@ export interface FeedbackQueue {
 /**
  * What one module declares to take reports and suggested edits on its items: registered through
  * `AppModule.feedbackTarget`, read by every component and composable of `src/modules/feedback/`. The Lambda has the matching
- * adapter (`amplify/functions/feedback/targets/`); the lists of reasons and fields come from one pure file the two share.
+ * adapter (`amplify/modules/stores/feedback-target.ts`); the lists of reasons and fields come from one pure file the two share.
  * Words: the engine looks a text up at `<textKey>.feedback.<key>` first and at `feedback.<key>` second, so a module only
  * writes the words that name its own thing (reasons, fields, "this store is no longer available").
  */
 export interface FeedbackTarget<TEntity = any> {
-    /** The `AppModule.key` and the `targetModule` the backend stores, e.g. `Store`. */
-    readonly module: string
     /** The i18n namespace holding the module's own words, e.g. `stores` (`stores.feedback.reasons.scam`). */
     readonly textKey: string
     /** The analytics event prefix (`store`: `store_reported`, `store_edit_suggested`, ...). */
@@ -133,3 +131,9 @@ export interface FeedbackTarget<TEntity = any> {
         readonly RelatedPicker?: Component
     }
 }
+
+/**
+ * A target as the engine hands it out: the module's declaration plus the key of the `AppModule` that registered it, which is
+ * also the `targetModule` the backend stores (`Store`). A module never writes its own key here: the registry adds it.
+ */
+export type RegisteredFeedbackTarget<TEntity = any> = FeedbackTarget<TEntity> & {readonly module: string}

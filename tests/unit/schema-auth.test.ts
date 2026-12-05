@@ -1,10 +1,11 @@
 import {readFileSync} from 'node:fs'
-import {resolve} from 'node:path'
+import {basename, dirname} from 'node:path'
 import {describe, expect, it} from 'vitest'
-import {allows, ALL_OPS, readSchemaAuth, type Caller, type Op} from './helpers/schemaAuth'
+import {allows, ALL_OPS, readSchemaAuth, readSchemaSource, SCHEMA_COMPOSER, schemaFragmentFiles, type Caller, type Op} from './helpers/schemaAuth'
 
 /**
- * The BACKEND authorization policy, asserted from amplify/data/resource.ts (read statically, nothing is deployed).
+ * The BACKEND authorization policy, asserted from the data schema (read statically, nothing is deployed): the composer amplify/data/resource.ts and the
+ * per-module fragments amplify/modules/<module>/data.ts.
  * This is the twin of tests/unit/ability.test.ts: that one proves what the UI offers, this one proves what the API
  * enforces. The mock e2e suite can only prove the former.
  *
@@ -117,8 +118,28 @@ const WHO_MAY: Record<Audience, Caller['kind'][]> = {
 const schema = readSchemaAuth()
 const CALLERS: (keyof Access)[] = ['guest', 'user', 'owner', 'moderator', 'admin']
 
-describe('backend authorization (amplify/data/resource.ts)', () => {
+describe('backend authorization (amplify/data/resource.ts + amplify/modules/<module>/data.ts)', () => {
   describe('coverage guards: nothing slips in unreviewed', () => {
+    it('every module data fragment is spread into the composer (a fragment left out would never be deployed)', () => {
+      const composer = readFileSync(SCHEMA_COMPOSER, 'utf8')
+      for (const file of schemaFragmentFiles()) {
+        const exported = [...readFileSync(file, 'utf8').matchAll(/^export const (\w+) = \{/gm)].map((m) => m[1])
+        expect(exported.length, `${file} must export its fragment as \`export const xData = {\``).toBe(1)
+        expect(composer, `${basename(dirname(file))}: ...${exported[0]} missing in amplify/data/resource.ts`).toContain(`...${exported[0]},`)
+      }
+    })
+
+    it('a model or operation is defined in ONE fragment only', () => {
+      const seen = new Map<string, string>()
+      for (const file of schemaFragmentFiles()) {
+        const names = [...readFileSync(file, 'utf8').matchAll(/^ {2}(\w+): a\./gm)].map((m) => m[1]!)
+        for (const name of names) {
+          expect(seen.get(name), `${name} is defined in both ${seen.get(name)} and ${basename(dirname(file))}`).toBeUndefined()
+          seen.set(name, basename(dirname(file)))
+        }
+      }
+    })
+
     it('every model in the schema has an entry in the policy table above', () => {
       const models = [...schema.values()].filter((e) => e.kind === 'model').map((e) => e.name).sort()
       expect(models, 'new model: add it to MODELS in this file so its access is reviewed').toEqual(Object.keys(MODELS).sort())
@@ -157,7 +178,7 @@ describe('backend authorization (amplify/data/resource.ts)', () => {
 
   describe('comment deletion cannot be faked or skipped', () => {
     // The parser above reads model-level rules only, so the field-level ones are checked on the source text.
-    const source = readFileSync(resolve(import.meta.dirname, '../../amplify/data/resource.ts'), 'utf8')
+    const source = readSchemaSource()
     const commentModel = source.slice(source.indexOf('Comment: a.model('), source.indexOf('}).disableOperations([\'delete\'])', source.indexOf('Comment: a.model(')))
 
     it('`deleted` and `owner` are read-only fields: only the softDeleteComment Lambda can write them', () => {
@@ -180,7 +201,7 @@ describe('backend authorization (amplify/data/resource.ts)', () => {
   })
 
   describe('a store can be created with an explicit id by its owner', () => {
-    const source = readFileSync(resolve(import.meta.dirname, '../../amplify/data/resource.ts'), 'utf8')
+    const source = readSchemaSource()
     const storeModel = source.slice(source.indexOf('Store: a.model('), source.indexOf('}).authorization(', source.indexOf('Store: a.model(')))
 
     // Publishing a new store creates the live row with the DRAFT's id. Once any field of a model has its own
@@ -225,7 +246,7 @@ describe('backend authorization (amplify/data/resource.ts)', () => {
     const draft = schema.get('Draft')
 
     it('the Draft model exists', () => {
-      expect(draft, 'Draft model missing from amplify/data/resource.ts').toBeDefined()
+      expect(draft, 'Draft model missing from the data schema (amplify/modules/generic/data.ts)').toBeDefined()
     })
 
     for (const op of ALL_OPS) {

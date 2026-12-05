@@ -4,7 +4,7 @@ import {describe, expect, it} from 'vitest'
 // @ts-expect-error plain .mjs shared with scripts/generate-notification-sounds.mjs, no type declarations
 import {GENERATED_FILE, renderGeneratedModule, soundFiles} from '../../scripts/notification-sounds.mjs'
 import {DEFAULT_SOUND_ID, findSound, NOTIFICATION_SOUNDS, readableSoundName, soundsFrom} from '@/modules/notifications/sounds'
-import {NOTIFICATION_SETTINGS} from '@/modules/notifications/settings'
+import {NOTIFICATION_SETTINGS} from '@/modules/notifications'
 
 describe('notification sounds', () => {
   it('is not stale: run `npm run generate:notification-sounds` after adding or removing a file in public/sounds', () => {

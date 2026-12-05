@@ -5,7 +5,7 @@ import {trackEvent} from '@/plugins/sentry'
 import {limitsFor, type SearchResult} from '@/utils/search'
 
 /**
- * The site-wide search (`search` query, amplify/functions/search). Guests call it with the API key, signed-in people
+ * The site-wide search (`search` query, amplify/modules/generic/search). Guests call it with the API key, signed-in people
  * with their user pool token (bigger limits, and the Lambda knows their groups).
  *
  * Expected refusals (too short, too long, rate limited) come back INSIDE the result (`result.error`, `result.retryAfter`)

@@ -5,7 +5,6 @@ import StoreSuggestionDiff from './components/StoreSuggestionDiff.vue'
 import {cleanSuggestionValue, DECLINE_REASONS, isOneOf, readSuggestionValue} from '../feedback/core'
 import {FIELD_SPECS, REPORT_REASONS, STORE_UNPUBLISH_REASONS, SUGGESTIBLE_FIELDS} from './storeOptions'
 import {STORE_QUEUE} from './composables/storeQueue'
-import {STORES_MODULE_KEY} from './settings'
 import {isClosedStore} from './utils/storeClosed'
 import {normalizeStoreUrl, storeUrlProblem} from './utils/storeUrl'
 
@@ -29,7 +28,6 @@ const FIELD_ICONS = {
  * the same file the `feedback` Lambda's store adapter reads. Its words live under `stores.feedback.*`.
  */
 export const STORE_FEEDBACK_TARGET = {
-    module: STORES_MODULE_KEY,
     textKey: 'stores',
     eventPrefix: 'store',
     reasons: REPORT_REASONS,

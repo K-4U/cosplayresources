@@ -7,10 +7,10 @@ import {describe, expect, it} from 'vitest'
 import {GENERATED_FILE, modulesWithNotifications, renderGeneratedModule} from '../../scripts/notifications.mjs'
 import {MODULES} from '@/modules'
 import {cleanParams, defineNotifications} from '@/modules/notifications/declarations'
-import {allDeclaredTypes, findDeclaration, typeSettingKey} from '@/modules/notifications/registry'
-import {isTypeEnabled, NOTIFICATION_SETTINGS} from '@/modules/notifications/settings'
+import {allDeclaredTypes, findDeclaration, isTypeEnabled, typeSettingKey} from '@/modules/notifications/registry'
+import {NOTIFICATION_SETTINGS} from '@/modules/notifications'
 import {NOTIFICATION_DECLARATIONS} from '@/modules/notifications/registry.generated'
-import {STORES_MODULE_KEY} from '@/modules/stores/settings'
+import {STORES_MODULE_KEY} from '@/modules/stores'
 
 describe('notification registry', () => {
   it('is not stale: run `npm run generate:notifications`', () => {

@@ -1,12 +1,12 @@
 import {cleanParams} from '../../modules/notifications/declarations'
 import {findDeclaration} from '../../modules/notifications/registry'
-import {isTypeEnabled} from '../../modules/notifications/settings'
+import {isTypeEnabled} from '../../modules/notifications/registry'
 import type {NotificationRequest} from '../../modules/notifications/registry'
 import {getMockState, nextMockId} from './state'
 import type {JsonRecord} from './state'
 
 /**
- * The mock's stand-in for `notify()` + the notifications Lambda (`amplify/functions/notifications`): the same rules, in
+ * The mock's stand-in for `notify()` + the notifications Lambda (`amplify/modules/notifications/functions/notifications`): the same rules, in
  * memory and at once (no bus, no queue). Same declarations, same validation, same switches, same fan-out, same "handled"
  * stamp. `create` / `update` go through the model API so the browser's subscriptions fire like AppSync's do.
  */

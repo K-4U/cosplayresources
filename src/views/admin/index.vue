@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePage({meta: {requiresAuth: true}})
-import {computed, onMounted} from 'vue'
+import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import {useAbility} from '@casl/vue'
@@ -8,24 +8,20 @@ import type {Action, AppAbility, Subject} from '@/plugins/ability'
 import type {AppModule} from '@/modules'
 import {MODULES} from '@/modules'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
-import {useFeedbackQueue} from '@/modules/feedback/composables/useFeedbackQueue'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const router = useRouter()
-
-// Everything waiting for a moderator (reports, suggested edits, suggested shops): one number, on the card that leads to the queue.
-const feedbackQueue = useFeedbackQueue()
-const badges = computed<Record<string, number>>(() => ({'/admin/feedback': feedbackQueue.pendingCount.value}))
-onMounted(() => {
-  if (can('review', 'Feedback')) void feedbackQueue.load()
-})
 
 const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},
   {title: t('admin.breadcrumb'), disabled: true}
 ])
 
+/**
+ * One section per module, in module order: the static cards of its admin pages (`adminCard` page meta) and the custom cards
+ * it lists in `adminComponents`, each only for people who pass its ability. The hub knows no module.
+ */
 const sections = computed(() => {
   const permitted = router.getRoutes()
       .filter(r => r.path.startsWith('/admin/') && r.meta.adminCard && r.meta.subject)
@@ -39,19 +35,21 @@ const sections = computed(() => {
   }
 
   return (MODULES as readonly AppModule[])
-      .filter(mod => grouped.has(mod.key))
       .map(mod => ({
         key: mod.slug,
         icon: mod.icon ?? 'mdi:cog',
         label: mod.i18nKey ? t(mod.i18nKey) : mod.slug,
-        items: grouped.get(mod.key)!.map(r => ({
+        items: (grouped.get(mod.key) ?? []).map(r => ({
           icon: r.meta.adminCard!.icon,
           title: r.meta.adminCard!.title,
           description: r.meta.adminCard!.description,
           to: r.path,
-          badge: badges.value[r.path] ?? 0,
         })),
+        components: (mod.adminComponents ?? [])
+            .filter(entry => can((entry.ability?.action ?? 'admin') as Action, (entry.ability?.subject ?? mod.key) as Subject))
+            .map(entry => entry.component),
       }))
+      .filter(section => section.items.length || section.components.length)
 })
 </script>
 
@@ -74,11 +72,11 @@ const sections = computed(() => {
               :to="item.to"
               class="h-full"
           >
-            <template v-if="item.badge" #append>
-              <v-chip color="warning" size="small" variant="tonal">{{ t('feedback.review.pending', {count: item.badge}) }}</v-chip>
-            </template>
             <v-card-text>{{ item.description }}</v-card-text>
           </v-card>
+        </v-col>
+        <v-col v-for="(card, index) in section.components" :key="`component-${index}`" cols="12" md="4">
+          <component :is="card"/>
         </v-col>
       </v-row>
     </template>

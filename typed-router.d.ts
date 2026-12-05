@@ -122,6 +122,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/admin/feedback/': RouteRecordInfo<
+      '/admin/feedback/',
+      '/admin/feedback',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/admin/news/': RouteRecordInfo<
       '/admin/news/',
       '/admin/news',
@@ -146,13 +153,6 @@ declare module 'vue-router/auto-routes' {
     '/admin/stores/': RouteRecordInfo<
       '/admin/stores/',
       '/admin/stores',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/admin/stores/review': RouteRecordInfo<
-      '/admin/stores/review',
-      '/admin/stores/review',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -456,6 +456,14 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/modules/feedback/admin/index.vue': {
+      routes:
+        | '/admin/feedback/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/modules/news/admin/index.vue': {
       routes:
         | '/admin/news/'
@@ -483,14 +491,6 @@ declare module 'vue-router/auto-routes' {
     'src/modules/stores/admin/index.vue': {
       routes:
         | '/admin/stores/'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/modules/stores/admin/review.vue': {
-      routes:
-        | '/admin/stores/review'
       views:
         | never
       pathParamNames:

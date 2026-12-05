@@ -4,8 +4,8 @@ import {useI18n} from 'vue-i18n'
 import SettingsGroup from '@/components/settings/SettingsGroup.vue'
 import SelectableOptionCard from '@/components/ui/SelectableOptionCard.vue'
 import {useSettings} from '@/composables/useSettings'
-import type {DefaultPage} from '@/modules/users/settings'
-import {USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users/settings'
+import type {DefaultPage} from '@/modules/users'
+import {USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users'
 
 const {t} = useI18n()
 const settings = useSettings(USERS_MODULE_KEY, USERS_SETTINGS)

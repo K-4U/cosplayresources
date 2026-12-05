@@ -1870,6 +1870,7 @@
     "review": {
       "title": "Feedback beoordelen",
       "pending": "{count} wachten",
+      "cardDescription": "Meldingen, voorgestelde wijzigingen en voorgestelde winkels die op een besluit wachten",
       "filterLabel": "Filter op soort",
       "moduleFilterLabel": "Filter op onderdeel",
       "all": "Alles",

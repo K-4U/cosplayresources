@@ -19,12 +19,11 @@ import {useData} from '@/composables/useData';
 import {useSettings} from '@/composables/useSettings';
 import {useModuleSettingsStore} from '@/stores/moduleSettings';
 import {
-    DEFAULT_APP_LANGUAGE,
     FIRST_LOGIN_PREFERENCES_BANNER_TRIGGER_KEY,
     USERS_MODULE_KEY,
     USERS_SETTINGS,
-} from '@/modules/users/settings';
-import type {AppLanguage} from '@/modules/users/settings';
+} from '@/modules/users';
+import {type AppLanguage, DEFAULT_APP_LANGUAGE} from '@/plugins/i18n';
 import {authErrorMessage} from '@/modules/users/utils/authErrors';
 import {useToastStore} from '@/stores/toast';
 import {usePendingVerificationStore} from '@/stores/pendingVerification';

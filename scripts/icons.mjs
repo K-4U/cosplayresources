@@ -13,7 +13,7 @@ export const ICON_SETS = ['mdi', 'circle-flags', 'simple-icons', 'logos', 'cib']
 
 export const GENERATED_FILE = 'src/plugins/icons.generated.ts'
 
-const SCAN_DIRS = ['src', 'amplify/shared']
+const SCAN_DIRS = ['src', 'amplify']
 const SCAN_EXTENSIONS = ['.vue', '.ts']
 const SKIP = new Set(['node_modules', 'icons.generated.ts'])
 

@@ -1,5 +1,5 @@
 import type {Component} from 'vue'
-import type {CognitoGroup} from '@amplify/auth/groups'
+import type {CognitoGroup} from '@amplify/modules/users/auth/groups'
 import type {DraftType} from '@/drafts/types'
 import type {FeedbackTarget} from '@/modules/feedback/types'
 import type {ModuleNotifications} from './notifications/declarations'
@@ -21,6 +21,18 @@ export interface ModuleSettingsEntry {
   /** Binds to the module's values through `useSettings()`. No props; it renders its own controls. */
   readonly component: Component
   /** CASL check the user must pass to see this entry. Defaults to `read` on the module's own `key`. */
+  readonly ability?: {
+    readonly action: Action
+    /** Defaults to the module's `key`. */
+    readonly subject?: string
+  }
+}
+
+/** One card a module contributes to the /admin hub (see `AppModule.adminComponents`). */
+export interface ModuleAdminEntry {
+  /** One `<v-card>` (no wrapper, no props): the hub puts it in its grid. It loads whatever it shows (a number, a status) itself. */
+  readonly component: Component
+  /** CASL check the user must pass to see this card. Defaults to `admin` on the module's own `key`, like the static `adminCard` cards. */
   readonly ability?: {
     readonly action: Action
     /** Defaults to the module's `key`. */
@@ -99,6 +111,12 @@ export interface AppModule {
    * `enabled() === false` produces and lists nothing.
    */
   readonly notifications?: ModuleNotifications
+  /**
+   * Custom cards in the /admin hub, under this module's heading: for a card that is more than a title and a link (a live
+   * count, a status). A plain admin page needs none of this: its `adminCard` page meta makes the card. Each entry is
+   * filtered by its own `ability` (default `admin` on the module's `key`).
+   */
+  readonly adminComponents?: readonly ModuleAdminEntry[]
   /** i18n key for the settings card title. Defaults to `i18nKey`. */
   readonly settingsTitleKey?: string
   /** Sort position of the settings card (lower first, default 100). */

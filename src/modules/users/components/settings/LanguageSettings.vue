@@ -3,7 +3,7 @@ import {useI18n} from 'vue-i18n'
 import LanguageSelect from '@/components/ui/LanguageSelect.vue'
 import SettingsGroup from '@/components/settings/SettingsGroup.vue'
 import {useSettings} from '@/composables/useSettings'
-import {USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users/settings'
+import {USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users'
 
 const {t} = useI18n()
 const settings = useSettings(USERS_MODULE_KEY, USERS_SETTINGS)

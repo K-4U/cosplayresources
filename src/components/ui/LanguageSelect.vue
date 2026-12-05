@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
-import type {AppLanguage} from '@/modules/users/settings'
+import type {AppLanguage} from '@/plugins/i18n'
 import BottomSheetSelect from './BottomSheetSelect.vue'
 
 withDefaults(defineProps<{

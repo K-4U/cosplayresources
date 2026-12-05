@@ -7,7 +7,7 @@ import {useSettings} from '@/composables/useSettings'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {allDeclaredTypes, typeSettingKey} from '../../registry'
 import {previewNotificationSound} from '../../composables/useNotificationSound'
-import {NOTIFICATION_SETTINGS, NOTIFICATIONS_MODULE_KEY} from '../../settings'
+import {NOTIFICATION_SETTINGS, NOTIFICATIONS_MODULE_KEY} from '@/modules/notifications'
 import {findSound, NOTIFICATION_SOUNDS, readableSoundName} from '../../sounds'
 
 const {t, te} = useI18n()

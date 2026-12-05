@@ -31,6 +31,7 @@ export const TipModule = {
     guestFrontPageComponent: ...,  // landing card (unauthenticated)
     profileComponent: ...,         // shown on user profile page
     settingsComponents: [...],     // cards on the Preferences page, see Module settings
+    adminComponents: [...],        // custom cards on the /admin hub (only when `adminCard` page meta is not enough)
 } satisfies AppModule
 ```
 
@@ -41,6 +42,17 @@ Admin pages auto-appear on `/admin` by adding `adminCard` to `definePage` meta:
 ```ts
 definePage({meta: {requiresAuth: true, subject: 'Tip', adminCard: {icon, title, description}}})
 ```
+
+The hub (`src/views/admin/index.vue`) knows no module: it lists, per module, the static `adminCard` cards and the module's
+`adminComponents`. Use `adminComponents` when a card is more than a title and a link (a live count, a status):
+
+```ts
+adminComponents: [{component: FeedbackAdminCard, ability: {action: 'review'}}],  // ability defaults to `admin` on the module's key
+```
+
+The component renders ONE `<v-card class="h-full">` (no column wrapper, no props) and loads what it shows itself; the hub
+puts it in the same grid column as a plain card. The route of the page it links to keeps its own `action`/`subject` meta
+(without `adminCard`), so access is still enforced there. `ModuleAdminEntry` lives in `src/modules/types.ts`.
 
 ## CASL Permissions
 
@@ -203,7 +215,7 @@ they show 3 item columns beside it at every width (`ResourceItemsGrid`: `md`/`lg
 ## Site search
 
 One search over tips, stores, profiles and news (never comments, never drafts): `search` query -> Python + tantivy Lambda
-(`amplify/functions/search`, see the backend instructions). Decisions and numbers: `brainstorms/2026-12-03-global-search.md`.
+(`amplify/modules/generic/search`, see the backend instructions). Decisions and numbers: `brainstorms/2026-12-03-global-search.md`.
 
 - **Gateway**: `useSearch()` (`src/composables/useSearch.ts`) is the only caller. Guests use `authMode: 'apiKey'`, signed-in
   people `'userPool'` (bigger limits; the Lambda reads their groups). It ignores an older answer that lands late and counts
@@ -339,9 +351,15 @@ Every per-user preference belongs to a module and lives in `ModuleSettings` (one
   object. Assigning (`settings.viewMode = 'list'`, or `v-model`) persists on its own: localStorage cache immediately,
   the module's row after a 500 ms debounce. It is the only read/write path, so quick toggles elsewhere (theme switch in
   the nav) stay in sync with the Preferences cards. Never keep a transient copy of a setting.
-- **Declare**: `src/modules/<feature>/settings.ts` exports `<X>_MODULE_KEY` (`as const`, also used as the module's
-  `key`), the settings interface and `<X>_SETTINGS` defaults. Stored JSON is merged over the defaults, so new
-  settings need no migration.
+- **Declare**: the module's `index.ts` exports `<X>_MODULE_KEY` (`as const`, also used as the module's `key`), the
+  settings interface and `<X>_SETTINGS` defaults (components import them from `@/modules/<feature>`, a circular
+  import that is fine because they are read at call time). Stored JSON is merged over the defaults, so new settings need
+  no migration. There is no per-module `settings.ts`. Two things stay out of `index.ts` because something reads them at
+  module evaluation or without Vue: the app language (`AppLanguage`, `DEFAULT_APP_LANGUAGE`, `normalizeLanguage`) lives in
+  `src/plugins/i18n.ts`, since it is app configuration that creates the i18n instance, and the notifications key
+  (`NOTIFICATIONS_MODULE_KEY`) plus `isTypeEnabled` live in the pure `src/modules/notifications/registry.ts`, because the
+  notifications Lambda imports them (it must never pull in Vue). A module's feedback target does not carry the key: the
+  registry derives it from the `AppModule.key` that registers the target.
 - **UI**: one component per group in `src/modules/<feature>/components/settings/`, wrapped in `SettingsGroup`, bound
   directly to `useSettings` (no props, no own toasts; the page toasts once per change burst). Use Kraft controls
   (`SelectableOptionCard`, `BottomSheetSelect`, `ViewPreferenceRow`), no inline styles.
@@ -366,7 +384,7 @@ Every per-user preference belongs to a module and lives in `ModuleSettings` (one
 - Import cycle: modules are imported by `plugins/ability.ts`, so a settings component that imports `useAuth` (or
   anything reaching CASL) must be a `defineAsyncComponent` in the module's `index.ts` (see `UsersModule`).
 
-Schema changes to `amplify/data/resource.ts` require the user to run `npx ampx sandbox` manually to deploy — never
+Schema changes (`amplify/modules/<module>/data.ts`, composed in `amplify/data/resource.ts`) require the user to run `npx ampx sandbox` manually to deploy — never
 run this yourself.
 
 ## Drafts (working copies)

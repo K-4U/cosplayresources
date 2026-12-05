@@ -31,10 +31,10 @@ name lives in one place: `REST_BRANCH` in `.claude/hooks/rest-sync.mjs`.
    For a modify/delete conflict on a file the branch removed, find what replaced it on the branch and apply main's
    change there, then `git rm` the old path. Never resurrect a deleted `src/...` or root-level frontend file.
    Then, for each `P` commit (`git show <sha>`), port its behaviour:
-    - `amplify/data/resource.ts` models, fields, indexes, auth rules → Quarkus entities/resources + DynamoDB tables in
+    - `amplify/data/resource.ts` and `amplify/modules/<module>/data.ts` models, fields, indexes, auth rules → Quarkus entities/resources + DynamoDB tables in
       the data construct, with authorization enforced in code exactly as the Amplify rule did.
-    - Custom queries/mutations and `amplify/functions/**` → REST routes on the lambdalith, or named handlers.
-    - `amplify/auth/**` triggers and settings → named handlers + the auth construct.
+    - Custom queries/mutations and `amplify/modules/*/functions/**` → REST routes on the lambdalith, or named handlers.
+    - `amplify/auth/**`, `amplify/modules/users/auth/**` and the Cognito triggers under `amplify/modules/users/functions/**`, settings → named handlers + the auth construct.
     - Storage, schedules, CDN, env vars and IAM grants in `postInit` → the matching L3 construct.
     - Frontend `client.models.*` / `client.queries.*` / `client.mutations.*` / `aws-amplify/data|storage` calls →
       the branch's typed REST client.

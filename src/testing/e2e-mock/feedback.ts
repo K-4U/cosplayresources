@@ -10,7 +10,7 @@ import {
 import {createStoreAdapter, type MockStoreOperations} from './feedbackStore'
 
 /**
- * The mock's stand-in for the `feedback` Lambda (`amplify/functions/feedback/reports.ts`, the pure core): the same checks,
+ * The mock's stand-in for the `feedback` Lambda (`amplify/modules/feedback/functions/feedback/src/core.ts`, the pure core): the same checks,
  * error codes, audit rows, notifications and limits, in memory and at once. The core knows nothing about stores: what a
  * module can be reported for, which fields take suggestions and what a confirmed report does is a `MockFeedbackAdapter`
  * (the stores' is `feedbackStore.ts`), exactly like the Lambda's `FeedbackTargetAdapter`. Everything that touches the mock

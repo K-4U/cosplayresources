@@ -22,8 +22,8 @@ check-amplify:
 # Search Lambda (Python + tantivy): venv in node_modules/.cache, then pytest
 test-search:
     test -x node_modules/.cache/search-venv/bin/python || python3 -m venv node_modules/.cache/search-venv
-    node_modules/.cache/search-venv/bin/pip install --quiet -r amplify/functions/search/requirements-dev.txt
-    node_modules/.cache/search-venv/bin/python -m pytest amplify/functions/search -q
+    node_modules/.cache/search-venv/bin/pip install --quiet -r amplify/modules/generic/search/requirements-dev.txt
+    node_modules/.cache/search-venv/bin/python -m pytest amplify/modules/generic/search -q
 
 # Type-check the Vue frontend application
 check-frontend:

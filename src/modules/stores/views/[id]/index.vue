@@ -48,7 +48,7 @@ import {applyDraftPreview, DRAFT_PREVIEW_QUERY, loadDraftPreview} from '@/drafts
 import {STORE_DRAFT_TYPE} from '@/modules/stores/drafts/storeDraftType'
 import {isPublished} from '@/drafts/published'
 import {useStoreReopen} from '@/modules/stores/composables/storeOffline'
-import {STORES_MODULE_KEY} from '@/modules/stores/settings'
+import {STORES_MODULE_KEY} from '@/modules/stores'
 import type {SuggestibleField} from '@/modules/stores/storeOptions'
 import {isClosedStore} from '@/modules/stores/utils/storeClosed'
 

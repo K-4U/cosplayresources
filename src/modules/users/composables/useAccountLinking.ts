@@ -15,7 +15,7 @@ const MAX_ATTEMPTS = 3
 export interface LinkCandidate {
   maskedUsername?: string | null
   hasPassword: boolean
-  // Registry keys (see amplify/shared/auth-providers.ts) of providers already linked to that account.
+  // Registry keys (see amplify/modules/users/auth/auth-providers.ts) of providers already linked to that account.
   linkedProviders: string[]
 }
 

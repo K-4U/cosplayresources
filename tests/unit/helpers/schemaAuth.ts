@@ -1,12 +1,37 @@
-import {readFileSync} from 'node:fs'
+import {existsSync, readdirSync, readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import ts from 'typescript'
 
 /**
- * Reads the authorization rules out of amplify/data/resource.ts WITHOUT importing it (importing would pull in the
- * whole Amplify/CDK function machinery) and without touching the file. The schema is a literal `a.schema({...})`
- * whose entries end in `.authorization(allow => [allow.group('Admin'), ...])`; this walks that syntax tree.
+ * Reads the authorization rules out of the data schema WITHOUT importing it (importing would pull in the whole
+ * Amplify/CDK function machinery) and without touching the files. The schema is composed in amplify/data/resource.ts
+ * (`a.schema({...fragments})`) from one plain object per module, `amplify/modules/<module>/data.ts` (`export const x = {...}`).
+ * The entries of both end in `.authorization(allow => [allow.group('Admin'), ...])`; this walks that syntax tree.
  */
+
+const AMPLIFY_DIR = resolve(import.meta.dirname, '../../../amplify')
+const MODULES_DIR = resolve(AMPLIFY_DIR, 'modules')
+
+/** The composer, `amplify/data/resource.ts`. */
+export const SCHEMA_COMPOSER = resolve(AMPLIFY_DIR, 'data/resource.ts')
+
+/** Every module's data fragment, `amplify/modules/<module>/data.ts`, sorted by module. */
+export function schemaFragmentFiles(): string[] {
+  return readdirSync(MODULES_DIR, {withFileTypes: true})
+    .filter((d) => d.isDirectory() && existsSync(resolve(MODULES_DIR, d.name, 'data.ts')))
+    .map((d) => resolve(MODULES_DIR, d.name, 'data.ts'))
+    .sort()
+}
+
+/** The composer plus every fragment: the whole schema, as the files that define it. */
+export function schemaSourceFiles(): string[] {
+  return [SCHEMA_COMPOSER, ...schemaFragmentFiles()]
+}
+
+/** All schema source files as one text (for the few guards that read field-level rules as text). */
+export function readSchemaSource(): string {
+  return schemaSourceFiles().map((f) => readFileSync(f, 'utf8')).join('\n')
+}
 
 export type Op = 'create' | 'read' | 'update' | 'delete'
 export const ALL_OPS: readonly Op[] = ['create', 'read', 'update', 'delete']
@@ -121,31 +146,46 @@ function analyseChain(expr: ts.Expression): Omit<SchemaEntry, 'name'> {
   return entry
 }
 
-export function readSchemaAuth(file = resolve(import.meta.dirname, '../../../amplify/data/resource.ts')): Map<string, SchemaEntry> {
-  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.ES2022, true)
+export function readSchemaAuth(files: string | string[] = schemaSourceFiles()): Map<string, SchemaEntry> {
   const entries = new Map<string, SchemaEntry>()
 
-  const visit = (node: ts.Node) => {
-    // a.schema({ ...entries })
-    if (
-      ts.isCallExpression(node) &&
-      ts.isPropertyAccessExpression(node.expression) &&
-      node.expression.name.text === 'schema' &&
-      ts.isIdentifier(node.expression.expression) &&
-      node.expression.expression.text === 'a'
-    ) {
-      const [objectArg] = node.arguments
-      if (objectArg && ts.isObjectLiteralExpression(objectArg)) {
-        for (const prop of objectArg.properties) {
-          if (!ts.isPropertyAssignment(prop)) continue
-          const name = prop.name.getText(source).replace(/^['"]|['"]$/g, '')
-          entries.set(name, {name, ...analyseChain(prop.initializer)})
-        }
+  for (const file of [files].flat()) {
+    const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.ES2022, true)
+
+    const addEntries = (objectArg: ts.ObjectLiteralExpression) => {
+      for (const prop of objectArg.properties) {
+        if (!ts.isPropertyAssignment(prop)) continue // `...fragment` spreads: the fragment files are read themselves
+        const name = prop.name.getText(source).replace(/^['"]|['"]$/g, '')
+        entries.set(name, {name, ...analyseChain(prop.initializer)})
       }
     }
-    ts.forEachChild(node, visit)
+
+    const visit = (node: ts.Node) => {
+      // a.schema({ ...entries })
+      if (
+        ts.isCallExpression(node) &&
+        ts.isPropertyAccessExpression(node.expression) &&
+        node.expression.name.text === 'schema' &&
+        ts.isIdentifier(node.expression.expression) &&
+        node.expression.expression.text === 'a'
+      ) {
+        const [objectArg] = node.arguments
+        if (objectArg && ts.isObjectLiteralExpression(objectArg)) addEntries(objectArg)
+      }
+      // export const xData = { ...entries }  (a module's fragment)
+      if (
+        ts.isVariableStatement(node) &&
+        node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) &&
+        resolve(file).endsWith('/data.ts')
+      ) {
+        for (const decl of node.declarationList.declarations) {
+          if (decl.initializer && ts.isObjectLiteralExpression(decl.initializer)) addEntries(decl.initializer)
+        }
+      }
+      ts.forEachChild(node, visit)
+    }
+    visit(source)
   }
-  visit(source)
   return entries
 }
 

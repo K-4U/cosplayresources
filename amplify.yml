@@ -6,7 +6,7 @@ backend:
         # Node 20 is end-of-life: build on 22 (same as CI and the Lambda runtimes)
         - nvm install 22 && nvm use 22
         - npm ci
-        # The search Lambda is Python: `ampx pipeline-deploy` bundles it with `python3 -m pip` (amplify/functions/search/fn.ts,
+        # The search Lambda is Python: `ampx pipeline-deploy` bundles it with `python3 -m pip` (amplify/modules/generic/search/fn.ts,
         # no Docker on the build image). Fail here, early and readable, instead of deep inside the CDK synth; a recent
         # pip is needed to pick the Linux arm64 wheels (`--platform manylinux2014_aarch64`).
         - python3 --version

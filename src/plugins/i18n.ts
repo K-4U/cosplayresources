@@ -4,7 +4,16 @@ import en from '../locales/en.json'
 import nl from '../locales/nl.json'
 import legalEn from '../locales/legal.en.json'
 import legalNl from '../locales/legal.nl.json'
-import {DEFAULT_APP_LANGUAGE} from '../modules/users/settings'
+
+export type AppLanguage = 'en' | 'nl'
+
+/** Dutch first: the app is made for Dutch cosplayers. A stored preference (or the browser language at sign-up) still wins. */
+export const DEFAULT_APP_LANGUAGE: AppLanguage = 'nl'
+
+/** Stored values are user-editable JSON; anything unexpected falls back to the default. */
+export function normalizeLanguage(value: unknown): AppLanguage {
+    return value === 'en' ? 'en' : DEFAULT_APP_LANGUAGE
+}
 
 export default createI18n({
   legacy: false,

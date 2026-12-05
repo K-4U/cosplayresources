@@ -1,13 +1,13 @@
 import {getAssetUrl} from '@/utils/assetUrl'
 import {FEATURED_VARIANT_WIDTHS} from '@/modules/featured/config'
 import type {Schema} from '@amplify/data/resource'
-import {originalKey, variantKey} from '@amplify/shared/featured-keys'
+import {originalKey, variantKey} from '@amplify/modules/featured/featured-keys'
 import type {FeaturedCreditRecord} from '@/modules/featured/types'
 import {parseSocialLinks} from '@/utils/socialLinks'
 
 export type FeaturedVariantWidth = (typeof FEATURED_VARIANT_WIDTHS)[number]
 
-/** S3 key of the full-size original (Admin/Moderator only; never served by the CDN). Layout lives in amplify/shared/featured-keys.ts. */
+/** S3 key of the full-size original (Admin/Moderator only; never served by the CDN). Layout lives in amplify/modules/featured/featured-keys.ts. */
 export const featuredOriginalKey = originalKey
 
 /** S3 key of a resized WebP variant (guest readable, immutable per `version`). */

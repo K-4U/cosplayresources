@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest'
-import {avatarKey, memberOwnedStoragePath, MEMBER_OWNED_PREFIXES, tipImageKey} from '@amplify/shared/member-keys'
+import {avatarKey, memberOwnedStoragePath, MEMBER_OWNED_PREFIXES, tipImageKey} from '@amplify/modules/generic/shared/member-keys'
 import {
     imageExtension,
     IMAGE_REENCODE_QUALITY,

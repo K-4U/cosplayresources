@@ -8,7 +8,7 @@ import {useAuth} from '@/modules/users/composables/useAuth'
 import {hasPendingLinkVerification} from '@/modules/users/composables/linkPendingState'
 import {useRouterLoadingStore} from '@/stores/routerLoading'
 import {captureHandledError} from '@/plugins/sentry'
-import {USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users/settings'
+import {USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users'
 import {readCachedSettings} from '@/utils/moduleSettings'
 
 declare module 'vue-router' {

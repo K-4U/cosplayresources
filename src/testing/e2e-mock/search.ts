@@ -116,7 +116,7 @@ function docsOf(records: MockSearchInput['records']): Doc[] {
 }
 
 /**
- * The `search` query of the mock. NOT the real engine (that is tantivy, tested in amplify/functions/search): every word
+ * The `search` query of the mock. NOT the real engine (that is tantivy, tested in amplify/modules/generic/search): every word
  * has to appear somewhere in the title, tags or body (so prefix and middle of a word work), title ranks above tags above
  * body, and there is no typo tolerance. The guards, the visibility rule (live for everyone, the rest for Admin and
  * Moderator) and the response shape follow the Lambda.

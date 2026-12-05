@@ -13,7 +13,7 @@ test.describe('mock-mode shell and auth routes', () => {
     await page.goto('/login')
     await expect(page).toHaveURL('/login')
     await expect(page.getByRole('button', {name: 'Continue with Google'})).toBeVisible()
-    // Facebook sign-in is disabled (see amplify/shared/auth-providers.ts)
+    // Facebook sign-in is disabled (see amplify/modules/users/auth/auth-providers.ts)
     await expect(page.getByRole('button', {name: 'Continue with Facebook'})).toHaveCount(0)
 
     await page.goto('/signup')

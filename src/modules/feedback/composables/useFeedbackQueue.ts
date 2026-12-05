@@ -3,7 +3,7 @@ import {useI18n} from 'vue-i18n'
 import {captureHandledError} from '@/plugins/sentry'
 import type {FeedbackOutcome} from '../feedbackOutcome'
 import {getFeedbackTargets} from '../registry'
-import type {FeedbackItem, FeedbackQueueData, FeedbackQueueResult, FeedbackQueueSource, FeedbackTarget} from '../types'
+import type {FeedbackItem, FeedbackQueueData, FeedbackQueueResult, FeedbackQueueSource, RegisteredFeedbackTarget} from '../types'
 import {useReviewFeed} from './useReviewFeed'
 
 /** The icons of the two kinds every target has (full literals, so the icon generator finds them). */
@@ -30,7 +30,7 @@ export type QueueEntry =
  * extra sources those modules add (`FeedbackTarget.queue`), oldest first, narrowed by module and by kind.
  * Reads and decisions go through `useReviewFeed` (the `feedback` Lambda) and the sources' own `decide`.
  */
-export function useFeedbackQueue(targets: readonly FeedbackTarget[] = getFeedbackTargets()) {
+export function useFeedbackQueue(targets: readonly RegisteredFeedbackTarget[] = getFeedbackTargets()) {
     const {t, te} = useI18n()
     const data = ref(new Map<string, FeedbackQueueData>())
     /** What each source loaded, by `<module>/<kind>`. */
@@ -45,7 +45,7 @@ export function useFeedbackQueue(targets: readonly FeedbackTarget[] = getFeedbac
     const feeds = new Map(targets.map(target => [target.module, useReviewFeed(target.module, {reload: () => load()})]))
 
     const targetOf = (module: string) => targets.find(target => target.module === module)!
-    const wordOf = (target: FeedbackTarget, key: string) => {
+    const wordOf = (target: RegisteredFeedbackTarget, key: string) => {
         const own = `${target.textKey}.feedback.${key}`
         return t(te(own) ? own : `feedback.${key}`)
     }

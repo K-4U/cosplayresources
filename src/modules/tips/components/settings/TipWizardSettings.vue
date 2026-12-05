@@ -2,7 +2,7 @@
 import {useI18n} from 'vue-i18n'
 import SettingsGroup from '@/components/settings/SettingsGroup.vue'
 import {useSettings} from '@/composables/useSettings'
-import {TIPS_MODULE_KEY, TIPS_SETTINGS} from '@/modules/tips/settings'
+import {TIPS_MODULE_KEY, TIPS_SETTINGS} from '@/modules/tips'
 
 const {t} = useI18n()
 const settings = useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)

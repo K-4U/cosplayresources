@@ -3,11 +3,6 @@ definePage({
   meta: {
     action: 'review',
     subject: 'Feedback',
-    adminCard: {
-      icon: 'mdi:clipboard-check-outline',
-      title: 'Feedback review',
-      description: 'Reports, suggested edits and suggested shops waiting for a decision',
-    },
   },
 })
 import {computed, nextTick, onMounted, ref, useTemplateRef, watch} from 'vue'

@@ -1,3 +1,4 @@
+import type {ViewMode} from '@/types/viewMode'
 import type {AppModule} from '../types'
 import StoresDashboardCard from './components/StoresDashboardCard.vue'
 import StoresGuestCard from './components/StoresGuestCard.vue'
@@ -7,7 +8,22 @@ import StoresSortSettings from './components/settings/StoresSortSettings.vue'
 import {STORE_FEEDBACK_TARGET} from './feedback'
 import storeNotifications from './notifications'
 import {STORE_DRAFT_TYPE} from './drafts/storeDraftType'
-import {STORES_MODULE_KEY} from './settings'
+
+/** Stores module settings. Stored via `useSettings(STORES_MODULE_KEY, STORES_SETTINGS)`. */
+export const STORES_MODULE_KEY = 'Store' as const
+
+export type StoresSortKey = 'default' | 'name-asc' | 'name-desc' | 'votes-desc' | 'votes-asc'
+
+export interface StoresSettings {
+    [key: string]: unknown
+    viewMode: ViewMode
+    sortBy: StoresSortKey
+}
+
+export const STORES_SETTINGS: StoresSettings = {
+    viewMode: 'grid',
+    sortBy: 'default',
+}
 
 export const StoreModule = {
   key: STORES_MODULE_KEY,

@@ -1,7 +1,7 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 import {ref} from 'vue'
 import {useFeedbackQueue} from '@/modules/feedback/composables/useFeedbackQueue'
-import {STORE_FEEDBACK_TARGET} from '@/modules/stores/feedback'
+import {getFeedbackTargets} from '@/modules/feedback/registry'
 
 const page = (data: unknown[]) => Promise.resolve({data, nextToken: null})
 const models = {
@@ -35,7 +35,7 @@ function seed() {
   })
 }
 
-const queueOf = () => useFeedbackQueue([STORE_FEEDBACK_TARGET])
+const queueOf = () => useFeedbackQueue(getFeedbackTargets().filter(target => target.module === 'Store'))
 
 describe('useFeedbackQueue', () => {
   beforeEach(() => {

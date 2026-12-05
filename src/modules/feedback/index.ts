@@ -1,4 +1,5 @@
 import type {AppModule} from '../types'
+import FeedbackAdminCard from './components/FeedbackAdminCard.vue'
 
 /**
  * The generic reports and suggested edits engine (`./registry.ts`, `./types.ts`, the dialogs and cards in `./components/`)
@@ -15,8 +16,9 @@ export const FeedbackModule = {
   i18nKey: 'feedback.title',
   icon: 'mdi:message-alert',
   groupActions: {
-    Moderator: ['read', 'review'],
-    Admin: ['read', 'review'],
+    Moderator: ['review'],
   },
+  // The queue's card carries a live "N waiting" number, so it is a component and not an `adminCard` page meta.
+  adminComponents: [{component: FeedbackAdminCard, ability: {action: 'review'}}],
   enabled: () => true,
 } satisfies AppModule

@@ -1870,6 +1870,7 @@
     "review": {
       "title": "Feedback review",
       "pending": "{count} waiting",
+      "cardDescription": "Reports, suggested edits and suggested shops waiting for a decision",
       "filterLabel": "Filter by kind",
       "moduleFilterLabel": "Filter by module",
       "all": "All",

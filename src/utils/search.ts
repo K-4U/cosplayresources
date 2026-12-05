@@ -1,6 +1,6 @@
 import type {Schema} from '@amplify/data/resource'
 
-/** What the `search` query returns (amplify/data/resource.ts). */
+/** What the `search` query returns (amplify/modules/generic/data.ts). */
 export type SearchResult = NonNullable<Schema['search']['returnType']>
 export type SearchGroup = SearchResult['groups'][number]
 export type SearchHit = SearchGroup['hits'][number]
@@ -8,7 +8,7 @@ export type SearchHit = SearchGroup['hits'][number]
 export const SEARCH_TYPES = ['tip', 'store', 'profile', 'news'] as const
 export type SearchType = (typeof SEARCH_TYPES)[number]
 
-/** Mirrors `LIMITS` of the Lambda (amplify/functions/search/search_core/limits.py), which stays the authority; this only saves a call. */
+/** Mirrors `LIMITS` of the Lambda (amplify/modules/generic/search/src/search_core/limits.py), which stays the authority; this only saves a call. */
 export const SEARCH_LIMITS = {
   guest: {minChars: 3, maxChars: 60},
   member: {minChars: 2, maxChars: 100},

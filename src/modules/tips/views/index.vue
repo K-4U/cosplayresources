@@ -10,7 +10,7 @@ import {combineFacetChips, facetConfigsToDefinitions, type ActiveFilterChip} fro
 import {useData} from '@/composables/useData'
 import {useFilterUrlSync} from '@/composables/useFilterUrlSync'
 import {useSettings} from '@/composables/useSettings'
-import {TIPS_MODULE_KEY, TIPS_SETTINGS, type TipsSortKey} from '@/modules/tips/settings'
+import {TIPS_MODULE_KEY, TIPS_SETTINGS, type TipsSortKey} from '@/modules/tips'
 import type {ViewMode} from '@/types/viewMode'
 import TipGridItem from '@/modules/tips/components/TipGridItem.vue'
 import TipListItem from '@/modules/tips/components/TipListItem.vue'
