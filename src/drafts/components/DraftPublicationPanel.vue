@@ -2,17 +2,26 @@
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import type {UnpublishOptions} from '../DraftEntity'
 import {openDraftPreview} from '../loadDraftPreview'
 import type {DraftSession} from '../useDraftSession'
+import DraftUnpublishDialog from './DraftUnpublishDialog.vue'
 
 const props = defineProps<{
   session: DraftSession
   /** Offer "delete draft" for an item that was never published (editors without a delete button of their own). */
   allowDeleteDraft?: boolean
+  /**
+   * Taking the item offline needs a reason (a moderator unpublishing somebody else's store): Unpublish then opens a
+   * dialog with these reasons and an optional note, instead of the plain question, and hands both on.
+   */
+  unpublishReasons?: readonly string[]
+  /** i18n key of the label of one reason; needed with `unpublishReasons`. */
+  unpublishReasonKey?: (reason: string) => string
 }>()
 
 const emit = defineEmits<{
-  unpublish: []
+  unpublish: [options?: UnpublishOptions]
   discard: []
 }>()
 
@@ -77,8 +86,21 @@ const showDraft = () => openDraftPreview(entity)
         </template>
       </ConfirmDialog>
 
+      <DraftUnpublishDialog
+          v-if="entity.isPublished.value && unpublishReasons?.length && unpublishReasonKey"
+          :item="item"
+          :loading="entity.busy.value === 'unpublish'"
+          :reason-key="unpublishReasonKey"
+          :reasons="unpublishReasons"
+          @confirm="emit('unpublish', $event)"
+      >
+        <template #activator="{props: activator}">
+          <v-btn prepend-icon="mdi:eye-off-outline" size="small" v-bind="activator">{{ t('drafts.unpublish', {item}) }}</v-btn>
+        </template>
+      </DraftUnpublishDialog>
+
       <ConfirmDialog
-          v-if="entity.isPublished.value"
+          v-else-if="entity.isPublished.value"
           :confirm-label="t('drafts.unpublishConfirmLabel')"
           :loading="entity.busy.value === 'unpublish'"
           :message="t('drafts.unpublishConfirm', {item})"

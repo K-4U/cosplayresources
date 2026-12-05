@@ -16,6 +16,12 @@ import type {
 
 const AUTH = {authMode: 'userPool'} as const
 
+/** Why somebody takes a published item offline. Only moderators acting on somebody else's store give a reason. */
+export interface UnpublishOptions {
+    reason?: string
+    note?: string
+}
+
 /** Amplify reports failures in `errors`, not by throwing: turn them into an exception. */
 function assertOk<T extends { data?: unknown; errors?: ReadonlyArray<{ message?: string }> }>(result: T, what: string): T {
     if (result?.errors?.length) throw new Error(`${what}: ${result.errors[0]?.message ?? 'unknown error'}`)
@@ -50,6 +56,15 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
     readonly saveError = ref<Error | null>(null)
     readonly lastSavedAt = ref<Date | null>(null)
     readonly busy = ref<DraftBusy>(null)
+    /**
+     * Payload keys of fields that somebody else changed on the LIVE row while this draft already held its own value for them
+     * (a suggested edit that was accepted; written to the row by the backend). The editor says "your draft overrides it".
+     *
+     * When it goes away: the row is deleted (Publish, Discard), or the owner presses "Save draft" (`saveDraft({explicit: true})`),
+     * which writes `conflictFields: null`. Autosave NEVER sends the field, so a row keeps it while the owner merely types:
+     * the notice cannot disappear before the owner has had the chance to read it.
+     */
+    readonly conflictFields = ref<string[]>([])
     private readonly draftOwner = ref<string | null>(null)
     private readonly persisted = ref('')
     private chain: Promise<unknown> = Promise.resolve()
@@ -95,6 +110,23 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         const result = this.publishSchema()?.safeParse(payload)
         if (!result || result.success) return {}
         return Object.fromEntries(result.error.issues.map(issue => [String(issue.path[0]), issue.message]))
+    }
+
+    /**
+     * Writes `published = false` and returns the live row as it is afterwards. A subclass may send it through its own backend
+     * operation instead (a store goes through a Lambda that also records WHY); it must throw when that refuses.
+     */
+    protected async takeOffline(_options?: UnpublishOptions): Promise<TLive> {
+        const result = assertOk(
+            await this.model.update({id: this.entityId.value, published: false}, AUTH),
+            `${this.type.entityType}.unpublish`,
+        )
+        return (result.data as TLive | null) ?? {...this.live.value!, published: false}
+    }
+
+    /** True when `takeOffline` already wrote the audit row (the backend operation does), so the entity must not write a second one. */
+    protected get auditsOwnUnpublish(): boolean {
+        return false
     }
 
     protected async onPublished(_live: TLive, _info: { created: boolean }): Promise<void> {}
@@ -151,6 +183,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             this.live.value = null
             this.hasDraftRow.value = false
             this.draftOwner.value = null
+            this.conflictFields.value = []
             this.assetKeys.value = []
             this.payload.value = this.emptyPayload()
             return this.settle('ready')
@@ -168,6 +201,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         this.live.value = live
         this.hasDraftRow.value = !!row
         this.draftOwner.value = row?.owner ?? null
+        this.conflictFields.value = (row?.conflictFields ?? []).filter((k): k is string => !!k)
         this.assetKeys.value = (row?.assetKeys ?? []).filter((k): k is string => !!k)
         this.payload.value = row ? this.parsePayload(row.payload, live) : this.fromLive(live as TLive)
         return this.settle('ready')
@@ -202,10 +236,14 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         if (!this.assetKeys.value.includes(key)) this.assetKeys.value = [...this.assetKeys.value, key]
     }
 
-    /** Autosave and the explicit "save draft": writes the Draft row when something changed. Returns success. */
-    saveDraft(): Promise<boolean> {
+    /**
+     * Autosave and the explicit "save draft": writes the Draft row when something changed. Returns success.
+     * `explicit` (the Save draft button, Ctrl/Cmd+S) also marks the conflict notice as seen: see `conflictFields`.
+     */
+    saveDraft(options?: { explicit?: boolean }): Promise<boolean> {
         return this.enqueue(async () => {
-            if (this.phase.value !== 'ready' || !this.isDirty.value) return true
+            const acknowledging = !!options?.explicit && this.hasDraftRow.value && this.conflictFields.value.length > 0
+            if (this.phase.value !== 'ready' || (!this.isDirty.value && !acknowledging)) return true
 
             const snapshot = this.snapshot.value
             if (this.isBlank(this.payload.value) && !this.hasDraftRow.value) {
@@ -215,7 +253,8 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
 
             this.saveState.value = 'saving'
             try {
-                await this.writeDraftRow()
+                await this.writeDraftRow(acknowledging)
+                if (acknowledging) this.conflictFields.value = []
                 this.persisted.value = snapshot
                 this.lastSavedAt.value = new Date()
                 this.saveError.value = null
@@ -232,7 +271,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         })
     }
 
-    private async writeDraftRow() {
+    private async writeDraftRow(clearConflicts = false) {
         const owner = this.ownerId.value
         const input = {
             entityType: this.type.entityType,
@@ -242,7 +281,8 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             isNew: !this.live.value,
         }
         if (this.hasDraftRow.value) {
-            assertOk(await this.draftModel.update(input, AUTH), 'Draft.update')
+            // `conflictFields` is only ever sent to clear it; left out, the row keeps what the backend wrote there.
+            assertOk(await this.draftModel.update(clearConflicts ? {...input, conflictFields: null} : input, AUTH), 'Draft.update')
             return
         }
         const created = await this.draftModel.create({...input, ...(owner ? {owner} : {})}, AUTH)
@@ -316,17 +356,16 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         })
     }
 
-    /** Takes a live item offline; its comments, votes and favourites stay. The draft is untouched. */
-    unpublish(): Promise<void> {
+    /**
+     * Takes a live item offline; its comments, votes and favourites stay. The draft is untouched.
+     * `options` carry the reason a moderator gives (see `takeOffline`); an owner passes none.
+     */
+    unpublish(options?: UnpublishOptions): Promise<void> {
         return this.exclusive('unpublish', async () => {
             if (!this.live.value) return
-            const result = assertOk(
-                await this.model.update({id: this.entityId.value, published: false}, AUTH),
-                `${this.type.entityType}.unpublish`,
-            )
-            this.live.value = (result.data as TLive | null) ?? {...this.live.value, published: false}
+            this.live.value = await this.takeOffline(options)
             trackEvent('draft_unpublished', {entity: this.type.entityType})
-            await this.audit('unpublish', this.live.value, {field: 'published', old: true, new: false})
+            if (!this.auditsOwnUnpublish) await this.audit('unpublish', this.live.value, {field: 'published', old: true, new: false})
         })
     }
 
@@ -427,6 +466,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
                 'Draft.delete',
             )
             this.hasDraftRow.value = false
+            this.conflictFields.value = []
         } catch (error) {
             captureHandledError(error, {context: `DraftEntity.deleteRow.${this.type.entityType}`})
         }

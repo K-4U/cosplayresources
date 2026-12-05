@@ -1,4 +1,6 @@
-import {onMounted, ref, toValue, watch, type MaybeRefOrGetter} from 'vue'
+import {computed, onMounted, ref, toValue, watch, type MaybeRefOrGetter} from 'vue'
+import {useAbility} from '@casl/vue'
+import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
 import type {DraftRow, DraftType} from './types'
@@ -67,14 +69,21 @@ function parseLive(live: Record<string, any>, type: DraftType<any>): DraftListIt
 /** Loads Draft rows (private, so only the author, moderators and admins ever get any) for the given entity types. */
 export function useDraftRows(options: UseDraftRowsOptions) {
     const client = useData()
+    const {can} = useAbility<AppAbility>()
     const rows = ref<DraftListItem[]>([])
     const loading = ref(false)
     const loadError = ref(false)
 
+    /**
+     * Only the types this user may author. Never query one they may not (a plain user has no business listing
+     * news: the API rejects it), neither the drafts nor the live rows behind them.
+     */
+    const permittedTypes = computed(() => options.types.filter(type => can('create', type.subject) || can('update', type.subject)))
+
     /** The owner's taken-offline items that have no draft of their own (those already show as a draft). */
     async function loadOffline(owner: string, drafts: DraftListItem[]): Promise<DraftListItem[]> {
         const found: DraftListItem[] = []
-        for (const type of options.types) {
+        for (const type of permittedTypes.value.filter(candidate => can('update', candidate.subject))) {
             let nextToken: string | null | undefined
             do {
                 const result: { data?: Record<string, any>[]; nextToken?: string | null } = await (client.models as any)[type.entityType].list({
@@ -95,15 +104,16 @@ export function useDraftRows(options: UseDraftRowsOptions) {
     async function reload() {
         const owner = toValue(options.ownerId)
         const enabled = toValue(options.enabled) ?? true
-        if (!enabled || (options.ownerId !== undefined && !owner) || !options.types.length) {
+        const types = permittedTypes.value
+        if (!enabled || (options.ownerId !== undefined && !owner) || !types.length) {
             rows.value = []
             return
         }
 
         const clauses: Record<string, unknown>[] = [
-            options.types.length === 1
-                ? {entityType: {eq: options.types[0]!.entityType}}
-                : {or: options.types.map(type => ({entityType: {eq: type.entityType}}))},
+            types.length === 1
+                ? {entityType: {eq: types[0]!.entityType}}
+                : {or: types.map(type => ({entityType: {eq: type.entityType}}))},
         ]
         if (owner) clauses.push({owner: {eq: owner}})
         if (options.onlyNew) clauses.push({isNew: {eq: true}})
@@ -120,7 +130,7 @@ export function useDraftRows(options: UseDraftRowsOptions) {
                     authMode: 'userPool',
                 })
                 for (const row of result.data ?? []) {
-                    const type = options.types.find(candidate => candidate.entityType === row.entityType)
+                    const type = types.find(candidate => candidate.entityType === row.entityType)
                     if (type) found.push(parse(row, type))
                 }
                 nextToken = result.nextToken
@@ -137,7 +147,8 @@ export function useDraftRows(options: UseDraftRowsOptions) {
     }
 
     onMounted(reload)
-    watch(() => [toValue(options.ownerId), toValue(options.enabled)], reload)
+    // Permissions arrive after sign-in, so a change in what the user may author reloads too.
+    watch(() => [toValue(options.ownerId), toValue(options.enabled), permittedTypes.value.map(type => type.entityType).join()], reload)
 
     return {rows, loading, loadError, reload}
 }

@@ -12,7 +12,7 @@ export interface NotificationSound {
 }
 
 /** The sound everybody starts with; also the fallback when a saved choice no longer exists. */
-export const DEFAULT_SOUND_ID = 'ding'
+export const DEFAULT_SOUND_ID = 'message-ringtone-magic'
 
 function idOf(file: string): string {
   const dot = file.lastIndexOf('.')

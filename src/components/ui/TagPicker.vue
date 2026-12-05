@@ -12,7 +12,9 @@ const props = withDefaults(defineProps<{
   error?: string
   /** Chips shown while the search is empty: the most used options, plus whatever is already selected. */
   maxShown?: number
-}>(), {usage: () => ({}), maxShown: 12})
+  /** Typing a name nobody has used offers to add it. Off for somebody who may only pick (a suggested edit). */
+  creatable?: boolean
+}>(), {usage: () => ({}), maxShown: 12, creatable: true})
 
 const emit = defineEmits<{ create: [name: string] }>()
 
@@ -27,7 +29,7 @@ const shown = computed(() => search.value
     ? ranked.value.filter(option => option.name.toLowerCase().includes(search.value))
     : ranked.value.filter((option, index) => index < props.maxShown || selected.value.includes(option.id)))
 const exact = computed(() => props.options.find(option => option.name.toLowerCase() === search.value))
-const canAdd = computed(() => search.value !== '' && !exact.value)
+const canAdd = computed(() => props.creatable && search.value !== '' && !exact.value)
 
 function create() {
   emit('create', query.value.trim())
@@ -43,7 +45,7 @@ function toggle(id: string) {
 function onEnter() {
   const match = exact.value ?? (shown.value.length === 1 ? shown.value[0] : undefined)
   if (match) return toggle(match.id)
-  if (shown.value.length === 0) create()
+  if (shown.value.length === 0 && props.creatable) create()
 }
 </script>
 
