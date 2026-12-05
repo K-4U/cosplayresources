@@ -50,7 +50,7 @@ elsewhere in `amplify/`.
 
 Current models: `Profile`, `ModuleSettings`, `Store`, `Tip`, `NewsItem`, `Draft`, `Comment`, `Vote`, `TipFavourite`,
 `StoreFavourite`, `AuditLog`, `StoreTag`, `TipTag`, `MaterialMapping`, `FeaturedCosplay`, `Location`, `LocationSuggestion`,
-`LocationFlag`.
+`LocationFlag`, `StoreReport`, `StoreSuggestion`.
 
 `Draft` is the ONE generic working-copy model (`entityType` + `entityId` identifier, JSON `payload`, `assetKeys`, `isNew`,
 `owner`) behind every draftable entity (tips, stores, news). It has **no public read**: an item that was never published
@@ -94,6 +94,37 @@ Spec: `brainstorms/2026-12-04-store-locations-spec.md`.
 - **Indexes**: queries by `storeId` use the Amplify-generated GSI names `locationsByStoreId` / `locationSuggestionsByStoreId`
   (constants in `locations.ts`). `LocationFlag` and the per-user pending count have no index and use a filtered scan (tiny
   tables); add an index in the schema and switch the helper if they ever grow.
+
+`StoreReport` (a report on a store: `closed | duplicate | scam | website_dead | other`) and `StoreSuggestion` (a suggested new
+value for ONE store field) have raw create/update/delete disabled and are readable by their author, Moderators and Admins:
+every write goes through the `store-reports` Lambda (`amplify/functions/store-reports/`), behind nine operations
+(`reportStore`, `suggestStoreEdit`, `decideReport`, `decideSuggestion`, `reopenStore`, `unpublishStore`, `dismissFeedback`
+and the queries `storeFeedback`, `reviewQueue`). Spec: `brainstorms/2026-12-04-store-reports-and-suggestions-spec.md`.
+
+- **Layout**: `reports.ts` is the pure core (`createStoreReports(deps)`: DynamoDB, Lambda invoker, notifier, clock and table
+  names injected), `dispatch.ts` maps `event.fieldName` to a function, `handler.ts` wires AWS, `resource.ts` grants/env and the
+  `StoreReportsRateLimit` table. Tests: `reports.test.ts` (`npm run test:lambda -- store-reports`). The pure field and reason
+  lists live in `src/modules/stores/storeFeedback.ts` (+ `storeOptions.ts`, `utils/storeUrl.ts`), shared with the frontend
+  and the e2e mock (`src/testing/e2e-mock/storeFeedback.ts`): never copy them.
+- **Who decides**: the store's owner (live `Store.owner` or `Draft.owner`) or any Moderator/Admin; the FIRST decision wins
+  (conditional write on `status = open`, else `ALREADY_DECIDED`). `AWSJSON` values (`proposedValue`, `baseValue`) travel as JSON strings.
+- **What deciding does**: accepted suggestion = live `Store` field changes at once (a new `url` clears `websiteDownAt` and
+  refreshes favicon + screenshot); the owner's `Draft` is patched only if its value for that field is untouched, else
+  `Draft.conflictFields` is set and the draft wins on the next Publish. Confirmed `closed` sets `closedAt` (store stays
+  published); `duplicate`/`scam` unpublish with `unpublishedReason/Note/At` (+ `duplicateOfStoreId`); `website_dead` sets `websiteDownAt`.
+- **Status fields on `Store`**: `closedAt`, `websiteDownAt`, `unpublishedReason`, `unpublishedNote`, `unpublishedAt`, `duplicateOfStoreId` are
+  plain fields, set by the Lambda. They have NO field-level auth on purpose: a store is created with an explicit `id` (the
+  draft's), and once any field has its own rule the generated create resolver only allows the named fields, so a plain owner
+  gets "Unauthorized on [id]" (`tests/unit/schema-auth.test.ts` guards this). ALL store unpublishes go through `unpublishStore`
+  (a moderator needs a reason, an owner gives none); the banner counts only while `published === false`.
+- **Limits**: 30 open items per person (owners and moderators acting on a store exempt), 30 sends per hour. `mayContribute(sub)`
+  is the seam for the future ban system (always true today).
+- **Expected refusals are data** (`INVALID_INPUT | STORE_NOT_FOUND | NOT_FOUND | NO_CHANGE | RATE_LIMITED | TOO_MANY_OPEN |
+  ALREADY_DECIDED | NOT_ALLOWED`); refused callers throw `ForbiddenError`.
+- **Notifications**: `notify()` with the types in `src/modules/stores/notifications.ts` (`storeReportFiled/Received/Decided`,
+  `storeSuggestionFiled/Received/Decided`, `unpublished`, `storeClosed`, `storeReopened`); decided items `markHandled()`.
+- **Search**: `search(query, includeClosed)` leaves closed stores out unless asked; hits of closed stores carry `closed: true`.
+- **Indexes**: `storeReportsByStoreId`, `storeSuggestionsByStoreId` (constants in `reports.ts`).
 
 Default auth mode: `apiKey` (public reads). Writes require authenticated users. Admin group has full access.
 

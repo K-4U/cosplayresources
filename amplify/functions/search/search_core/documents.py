@@ -30,6 +30,7 @@ class SearchDoc:
     # Raw facts for the row (store: priceRange, shippingTime, shipFrom; tip: skillLevel, timeRequired, budgetImpact).
     # The Lambda never formats them: the frontend labels them the way the list cards do.
     facts: Mapping[str, Any] = field(default_factory=dict)
+    closed: bool = False  # a store a confirmed report marked as closed: hidden unless the search asks for closed stores
 
     def to_hit(self, score: float, words: Sequence[str] = ()) -> dict[str, Any]:
         """`words` are the normalised query words: the excerpt then becomes the passage that holds them, falling back
@@ -44,6 +45,7 @@ class SearchDoc:
             'status': self.status,
             'score': score,
             **({'author': self.author} if self.author else {}),
+            **({'closed': True} if self.closed else {}),
             **self.facts,
         }
 
@@ -99,6 +101,7 @@ def store_doc(item: Mapping, tag_names: TagNames, cities: Sequence[str] = ()) ->
         match_body=' '.join([host or '', *cities, plain_text(item.get('description'))]),
         snippet_text=plain_text(item.get('description')),
         facts=_facts(item, 'priceRange', 'shippingTime', 'shipFrom'),
+        closed=bool(item.get('closedAt')),
     )
 
 

@@ -20,5 +20,6 @@ def handle_search(event: Mapping[str, Any], get_index: Callable[[], SearchIndex]
         limiter.check(caller, limiter_key(caller, headers))
     except SearchError as refusal:
         return {'query': raw[:ECHO_MAX], 'groups': [], 'error': refusal.code, 'retryAfter': refusal.retry_after}
-    result = get_index().search(query, caller, limits_for(caller).per_type_limit)
+    include_closed = bool((event.get('arguments') or {}).get('includeClosed'))
+    result = get_index().search(query, caller, limits_for(caller).per_type_limit, include_closed)
     return {**result, 'error': None, 'retryAfter': None}

@@ -23,6 +23,7 @@ def _build_schema() -> tantivy.Schema:
         builder.add_text_field(field, stored=False)
     builder.add_text_field('type', stored=False, tokenizer_name='raw')
     builder.add_text_field('status', stored=False, tokenizer_name='raw')
+    builder.add_text_field('closed', stored=False, tokenizer_name='raw')
     builder.add_text_field('key', stored=True, tokenizer_name='raw')  # "type:id", maps a hit back to its document
     return builder.build()
 
@@ -36,7 +37,7 @@ class SearchIndex:
         for key, doc in self._docs.items():
             writer.add_document(tantivy.Document(
                 match_title=normalize(doc.match_title), match_tags=normalize(doc.match_tags),
-                match_body=normalize(doc.match_body), type=doc.type, status=doc.status, key=key,
+                match_body=normalize(doc.match_body), type=doc.type, status=doc.status, closed='yes' if doc.closed else 'no', key=key,
             ))
         writer.commit()
         index.reload()
@@ -67,16 +68,19 @@ class SearchIndex:
         return tantivy.Query.boolean_query(
             [(tantivy.Occur.Should, self._field_query(field, word)) for field in FIELD_WEIGHTS])
 
-    def _type_query(self, words: list[str], search_type: str, staff: bool) -> tantivy.Query:
+    def _type_query(self, words: list[str], search_type: str, staff: bool, include_closed: bool) -> tantivy.Query:
         must = [(tantivy.Occur.Must, self._word_query(word)) for word in words]
         must.append((tantivy.Occur.Must, tantivy.Query.term_query(self._schema, 'type', search_type)))
         if not staff:
             must.append((tantivy.Occur.Must, tantivy.Query.term_query(self._schema, 'status', 'live')))
+        if not include_closed:
+            # A closed store stays public (by link, in My stores) but is left out of results unless they ask for it.
+            must.append((tantivy.Occur.MustNot, tantivy.Query.term_query(self._schema, 'closed', 'yes')))
         return tantivy.Query.boolean_query(must)
 
     # -- search -----------------------------------------------------------------------------------------------------
 
-    def search(self, raw_query: str, caller: Caller, per_type_limit: int) -> dict[str, Any]:
+    def search(self, raw_query: str, caller: Caller, per_type_limit: int, include_closed: bool = False) -> dict[str, Any]:
         """Query + caller -> one group per type the caller may search, ranked per type (scores are not comparable
         across types) and capped at `per_type_limit`. `total` still counts every match so the UI can show "20+"."""
         query = raw_query.strip()
@@ -91,7 +95,7 @@ class SearchIndex:
             total = 0
             if words and per_type_limit > 0:
                 result = self._searcher.search(
-                    self._type_query(words, search_type, staff), limit=per_type_limit, count=True)
+                    self._type_query(words, search_type, staff, include_closed), limit=per_type_limit, count=True)
                 total = result.count
                 for score, address in result.hits:
                     doc = self._docs[self._searcher.doc(address)['key'][0]]

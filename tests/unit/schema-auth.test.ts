@@ -59,6 +59,10 @@ const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, stri
   Location: {guest: ['read'], user: ['read'], owner: ['read'], moderator: ['read'], admin: ['read']},
   LocationSuggestion: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
   LocationFlag: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
+  // Reports and suggested edits on a store. Raw writes are disabled on both: only the store-reports Lambda writes them.
+  // Private to the author and the moderators; the store's owner reads through the `storeFeedback` query.
+  StoreReport: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
+  StoreSuggestion: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
   // Working copies of tips, stores and news (never-published items live ONLY here). Private: no public read.
   // The author, moderators and admins can read and write; everyone else can only create their own.
   Draft: {guest: SEALED, user: ['create'], owner: FULL, moderator: FULL, admin: FULL},
@@ -88,6 +92,15 @@ const OPERATIONS: Record<string, Audience> = {
   removeSuggestion: 'signed-in', // the Lambda only lets the suggester (or a moderator) delete it
   flagLocation: 'signed-in',
   removeStoreLocations: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin through
+  reportStore: 'signed-in',
+  suggestStoreEdit: 'signed-in',
+  decideReport: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin through
+  decideSuggestion: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin through
+  reopenStore: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin through
+  unpublishStore: 'signed-in', // the Lambda: the owner (no reason) or a Moderator / Admin (a reason is required)
+  dismissFeedback: 'signed-in', // the Lambda only lets the author clear their own report or suggestion
+  storeFeedback: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin read it
+  reviewQueue: 'moderator+',
   reviewLocation: 'moderator+',
   resolveFlag: 'moderator+',
   retakeStoreScreenshot: 'moderator+',
@@ -163,6 +176,19 @@ describe('backend authorization (amplify/data/resource.ts)', () => {
       for (const caller of ['guest', 'user', 'moderator'] as const) {
         expect(allows(audit.rules, caller, 'create'), `${caller} can write AuditLog rows directly`).toBe(false)
       }
+    })
+  })
+
+  describe('a store can be created with an explicit id by its owner', () => {
+    const source = readFileSync(resolve(import.meta.dirname, '../../amplify/data/resource.ts'), 'utf8')
+    const storeModel = source.slice(source.indexOf('Store: a.model('), source.indexOf('}).authorization(', source.indexOf('Store: a.model(')))
+
+    // Publishing a new store creates the live row with the DRAFT's id. Once any field of a model has its own
+    // `.authorization(...)`, the generated create resolver only allows the named fields: `id` is not one of them, so a
+    // plain owner gets "Unauthorized on [id]" (moderators and admins pass). Keep every Store field on the model's rules.
+    it('no Store field has field-level authorization', () => {
+      expect(storeModel).toContain('name: a.string()')
+      expect(storeModel).not.toContain('.authorization(')
     })
   })
 

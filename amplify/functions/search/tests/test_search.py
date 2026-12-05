@@ -150,3 +150,21 @@ def test_a_hit_shows_the_passage_with_the_match_and_the_facts_of_the_row():
     hit = group(docs.search('cement', GUEST, 20), 'tip')['hits'][0]
     assert 'contact cement' in hit['excerpt'] and hit['excerpt'].startswith('…')
     assert (hit['skillLevel'], hit['timeRequired'], hit['readingMinutes']) == (3, 'long', 2) and 'budgetImpact' not in hit
+
+
+def test_a_closed_store_is_left_out_unless_the_search_asks_for_closed_stores():
+    index = SearchIndex([
+        store_doc({'id': 'open', 'name': 'Foam Depot', 'published': True}, TAGS),
+        store_doc({'id': 'shut', 'name': 'Foam Corner', 'published': True, 'closedAt': '2026-12-04T10:00:00.000Z'}, TAGS),
+    ])
+
+    def store_ids(caller, include_closed):
+        result = index.search('foam', caller, 50, include_closed)
+        return sorted(hit['id'] for hit in next(g for g in result['groups'] if g['type'] == 'store')['hits'])
+
+    for caller in (GUEST, MEMBER, MODERATOR, ADMIN):  # staff leave closed stores out too, unless they ask
+        assert store_ids(caller, False) == ['open']
+        assert store_ids(caller, True) == ['open', 'shut']
+    assert store_ids(GUEST, False) == ['open']  # the default of the argument is "without"
+    hits = next(g for g in index.search('foam', GUEST, 50, True)['groups'] if g['type'] == 'store')['hits']
+    assert {hit['id']: hit.get('closed') for hit in hits} == {'open': None, 'shut': True}
