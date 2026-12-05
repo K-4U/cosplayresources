@@ -8,11 +8,11 @@ import {notificationsFn} from '../functions/notifications/fn';
 import {notifyPasswordChanged} from '../functions/notify-password-changed/resource';
 import {setInitialPassword} from '../functions/set-initial-password/resource';
 import {setUserGroup} from '../functions/set-user-group/resource';
+import {feedbackFn} from '../functions/feedback/fn';
 import {featuredCleanupFn} from '../functions/featured-cleanup/fn';
 import {searchFn} from '../functions/search/fn';
 import {softDeleteCommentFn} from '../functions/soft-delete-comment/fn';
 import {storeLocationsFn} from '../functions/store-locations/fn';
-import {storeReportsFn} from '../functions/store-reports/fn';
 import {storeScreenshotFn} from '../functions/store-screenshot/fn';
 
 const schema = a.schema({
@@ -108,7 +108,7 @@ const schema = a.schema({
     // is always (or was once) public. Same rule as tips and news: only an explicit `true` is visible.
     published: a.boolean(),
     deletedAt: a.string(),
-    // Set by the store-reports Lambda (a confirmed report, a moderator unpublishing, reopening). NOT protected by field-level
+    // Set by the feedback Lambda (a confirmed report, a moderator unpublishing, reopening). NOT protected by field-level
     // auth: a Store is created with an explicit `id` (the draft's), and as soon as ONE field has its own rule the generated
     // create resolver only allows the named fields, which refuses `id` for a plain owner ("Unauthorized on [id]").
     // `unpublished*` say WHY a moderator took the store offline (the owner's banner); they only count while `published` is
@@ -198,13 +198,16 @@ const schema = a.schema({
     allow.group('Admin'),
   ]),
 
-  // "This store has closed / is a duplicate / is a scam / its website is dead": anyone signed in can report a store, its
-  // owner or a moderator decides (first one wins). Never public: only the reporter, moderators and admins read the rows
-  // (the owner reads through the `storeFeedback` query). Raw writes are disabled: the store-reports Lambda writes them.
-  StoreReport: a.model({
-    storeId: a.id().required(),
+  // "This target is closed / a duplicate / a scam / its website is dead": anyone signed in can report a target of a module
+  // that takes reports (`targetModule`: the AppModule key, `Store` for now), its owner or a moderator decides (first one
+  // wins). Never public: only the reporter, moderators and admins read the rows (the owner reads through the
+  // `targetFeedback` query). Raw writes are disabled: the feedback Lambda writes them. `relatedTargetId` is the other
+  // target a reason points at (a duplicate of ...). Design: brainstorms/2026-12-05-generic-feedback-design.md.
+  Report: a.model({
+    targetModule: a.string().required(),
+    targetId: a.id().required(),
     reason: a.string().required(),
-    duplicateOfStoreId: a.id(),
+    relatedTargetId: a.id(),
     note: a.string(),
     status: a.string().required(),
     decidedBy: a.string(),
@@ -212,18 +215,19 @@ const schema = a.schema({
     decisionNote: a.string(),
     owner: a.string(),
   }).secondaryIndexes(index => [
-    index('storeId'),
+    index('targetId'),
   ]).disableOperations(['create', 'update', 'delete']).authorization(allow => [
     allow.owner().identityClaim('sub').to(['read']),
     allow.group('Moderator').to(['read']),
     allow.group('Admin'),
   ]),
 
-  // "The new value of ONE field of this store": anyone signed in can suggest it, the store's owner or a moderator accepts
+  // "The new value of ONE field of this target": anyone signed in can suggest it, the target's owner or a moderator accepts
   // (it goes live at once) or declines it. `baseValue` is the live value when it was made: a suggestion is "outdated" when
-  // the live value has changed since. Same privacy and write rules as StoreReport.
-  StoreSuggestion: a.model({
-    storeId: a.id().required(),
+  // the live value has changed since. Same privacy and write rules as Report.
+  Suggestion: a.model({
+    targetModule: a.string().required(),
+    targetId: a.id().required(),
     field: a.string().required(),
     proposedValue: a.json().required(),
     baseValue: a.json(),
@@ -234,7 +238,7 @@ const schema = a.schema({
     decidedAt: a.string(),
     owner: a.string(),
   }).secondaryIndexes(index => [
-    index('storeId'),
+    index('targetId'),
   ]).disableOperations(['create', 'update', 'delete']).authorization(allow => [
     allow.owner().identityClaim('sub').to(['read']),
     allow.group('Moderator').to(['read']),
@@ -321,7 +325,7 @@ const schema = a.schema({
     assetKeys: a.string().array(),
     // True while the item has no live row yet (never published): lists can tell "new" from "changes" in one query.
     isNew: a.boolean(),
-    // Payload keys of fields the store-reports Lambda changed on the LIVE row while the draft already held its own value
+    // Payload keys of fields the feedback Lambda changed on the LIVE row while the draft already held its own value
     // for them: the editor says "changed by a suggestion, your draft overrides it". Gone with the row on Publish / Discard.
     conflictFields: a.string().array(),
     owner: a.string(),
@@ -635,22 +639,24 @@ const schema = a.schema({
       .handler(a.handler.function(storeLocationsFn))
       .authorization(allow => [allow.authenticated()]),
 
-  // Reports and suggested edits on a store, and moderator unpublish with a reason. One Lambda (store-reports) backs all of
-  // these; each one re-checks who the caller is. Expected refusals come back in `error` (+ `retryAfter`), not as a GraphQL
-  // error. Spec: brainstorms/2026-12-04-store-reports-and-suggestions-spec.md.
-  StoreFeedbackResult: a.customType({
+  // Reports and suggested edits on a target of any module that registers an adapter in the feedback Lambda, and moderator
+  // unpublish of a store with a reason. One Lambda (feedback) backs all of these; each one re-checks who the caller is.
+  // Expected refusals come back in `error` (+ `retryAfter`), not as a GraphQL error.
+  // Design: brainstorms/2026-12-05-generic-feedback-design.md.
+  FeedbackResult: a.customType({
     id: a.string(),
     error: a.string(),
     retryAfter: a.integer(),
   }),
 
-  // One open report or suggestion, as the store's owner and the moderators see it (`outdated`: the live value changed since).
-  StoreFeedbackItem: a.customType({
+  // One open report or suggestion, as the target's owner and the moderators see it (`outdated`: the live value changed since).
+  FeedbackItem: a.customType({
     id: a.string().required(),
     kind: a.string().required(),
-    storeId: a.string().required(),
+    targetModule: a.string().required(),
+    targetId: a.string().required(),
     reason: a.string(),
-    duplicateOfStoreId: a.string(),
+    relatedTargetId: a.string(),
     field: a.string(),
     proposedValue: a.json(),
     baseValue: a.json(),
@@ -659,57 +665,58 @@ const schema = a.schema({
     createdAt: a.string(),
   }),
 
-  reportStore: a.mutation()
-      .arguments({storeId: a.id().required(), reason: a.string().required(), duplicateOfStoreId: a.id(), note: a.string()})
-      .returns(a.ref('StoreFeedbackResult'))
-      .handler(a.handler.function(storeReportsFn))
+  reportTarget: a.mutation()
+      .arguments({targetModule: a.string().required(), targetId: a.id().required(), reason: a.string().required(), relatedTargetId: a.id(), note: a.string()})
+      .returns(a.ref('FeedbackResult'))
+      .handler(a.handler.function(feedbackFn))
       .authorization(allow => [allow.authenticated()]),
 
-  suggestStoreEdit: a.mutation()
-      .arguments({storeId: a.id().required(), field: a.string().required(), proposedValue: a.json().required(), note: a.string()})
-      .returns(a.ref('StoreFeedbackResult'))
-      .handler(a.handler.function(storeReportsFn))
+  suggestEdit: a.mutation()
+      .arguments({targetModule: a.string().required(), targetId: a.id().required(), field: a.string().required(), proposedValue: a.json().required(), note: a.string()})
+      .returns(a.ref('FeedbackResult'))
+      .handler(a.handler.function(feedbackFn))
       .authorization(allow => [allow.authenticated()]),
 
   decideReport: a.mutation()
       .arguments({id: a.id().required(), decision: a.string().required(), note: a.string(), unpublishReason: a.string()})
-      .returns(a.ref('StoreFeedbackResult'))
-      .handler(a.handler.function(storeReportsFn))
+      .returns(a.ref('FeedbackResult'))
+      .handler(a.handler.function(feedbackFn))
       .authorization(allow => [allow.authenticated()]),
 
   decideSuggestion: a.mutation()
       .arguments({id: a.id().required(), decision: a.string().required(), declineReason: a.string()})
-      .returns(a.ref('StoreFeedbackResult'))
-      .handler(a.handler.function(storeReportsFn))
+      .returns(a.ref('FeedbackResult'))
+      .handler(a.handler.function(feedbackFn))
       .authorization(allow => [allow.authenticated()]),
 
   reopenStore: a.mutation()
       .arguments({storeId: a.id().required()})
-      .returns(a.ref('StoreFeedbackResult'))
-      .handler(a.handler.function(storeReportsFn))
+      .returns(a.ref('FeedbackResult'))
+      .handler(a.handler.function(feedbackFn))
       .authorization(allow => [allow.authenticated()]),
 
   unpublishStore: a.mutation()
       .arguments({storeId: a.id().required(), reason: a.string(), note: a.string()})
-      .returns(a.ref('StoreFeedbackResult'))
-      .handler(a.handler.function(storeReportsFn))
+      .returns(a.ref('FeedbackResult'))
+      .handler(a.handler.function(feedbackFn))
       .authorization(allow => [allow.authenticated()]),
 
   dismissFeedback: a.mutation()
       .arguments({id: a.id().required(), kind: a.string().required()})
       .returns(a.boolean())
-      .handler(a.handler.function(storeReportsFn))
+      .handler(a.handler.function(feedbackFn))
       .authorization(allow => [allow.authenticated()]),
 
-  storeFeedback: a.query()
-      .arguments({storeId: a.id().required()})
-      .returns(a.ref('StoreFeedbackItem').array())
-      .handler(a.handler.function(storeReportsFn))
+  targetFeedback: a.query()
+      .arguments({targetModule: a.string().required(), targetId: a.id().required()})
+      .returns(a.ref('FeedbackItem').array())
+      .handler(a.handler.function(feedbackFn))
       .authorization(allow => [allow.authenticated()]),
 
   reviewQueue: a.query()
-      .returns(a.ref('StoreFeedbackItem').array())
-      .handler(a.handler.function(storeReportsFn))
+      .arguments({targetModule: a.string().required()})
+      .returns(a.ref('FeedbackItem').array())
+      .handler(a.handler.function(feedbackFn))
       .authorization(allow => [allow.group('Admin'), allow.group('Moderator')]),
 
   retakeStoreScreenshot: a.mutation()

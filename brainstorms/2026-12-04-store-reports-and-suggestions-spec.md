@@ -1,5 +1,7 @@
 # Spec: reports and suggested edits on stores
 
+> **Superseded in naming (2026-12-05):** reports and suggested edits were made module-agnostic afterwards (`Report` and `Suggestion` keyed by `targetModule` + `targetId`, the `feedback` Lambda, the `Feedback` module). Where this spec says `StoreReport`, `StoreSuggestion`, `store-reports`, `reportStore` or `suggestStoreEdit`, read the generic names in `brainstorms/2026-12-05-generic-feedback-design.md`. The behaviour described here is unchanged.
+
 Date: 2026-12-04 · Status: draft for review · Source: `brainstorms/2026-12-04-store-reports-and-suggested-edits.md` (Q-numbers below refer to it)
 
 Not live yet: no backfill, no legacy handling, no migration (CLAUDE.md). Nothing here is committed or deployed by Claude: the user commits, runs `npx ampx sandbox` after the schema change, then the `rest-sync` agent.

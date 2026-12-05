@@ -1,4 +1,4 @@
-/** A store a confirmed report marked as closed (`closedAt` is written only by the store-reports Lambda). */
+/** A store a confirmed report marked as closed (`closedAt` is written only by the feedback Lambda). */
 export const isClosedStore = (store: { closedAt?: string | null }): boolean => !!store.closedAt
 
 /** The one value of the "Show closed stores" facet: `?closed=1`. */

@@ -1,5 +1,5 @@
 /**
- * The values of the store fields with a fixed set of answers. PURE TypeScript (no Vue, no i18n): the `store-reports` Lambda
+ * The values of the store fields with a fixed set of answers. PURE TypeScript (no Vue, no i18n): the `feedback` Lambda
  * checks suggested values against them, and `useStoreFieldOptions` adds the labels and icons.
  */
 

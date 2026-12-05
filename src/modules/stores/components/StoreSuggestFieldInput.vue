@@ -4,7 +4,8 @@ import {useI18n} from 'vue-i18n'
 import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 import TagPicker from '@/components/ui/TagPicker.vue'
 import {useStoreFieldOptions, type StoreFieldOption} from '../composables/useStoreFieldOptions'
-import {FIELD_SPECS, type SuggestibleField, type SuggestionValue} from '../storeFeedback'
+import type {SuggestionValue} from '@/modules/feedback/core'
+import {FIELD_SPECS, type SuggestibleField} from '../storeFeedback'
 import {storeUrlProblem} from '../utils/storeUrl'
 import StoreOptionChipGroup from './StoreOptionChipGroup.vue'
 
@@ -14,8 +15,10 @@ import StoreOptionChipGroup from './StoreOptionChipGroup.vue'
  */
 const props = defineProps<{
   field: SuggestibleField
-  /** Every store tag, to pick from. */
-  tags: readonly { id: string; name?: string | null }[]
+  /** The store it is about (the engine hands every field input the raw entity). */
+  entity?: unknown
+  /** What the page loaded for the inputs: `tags`, every store tag, to pick from. */
+  context?: { tags?: readonly { id: string; name?: string | null }[] }
 }>()
 
 const value = defineModel<SuggestionValue>({required: true})
@@ -37,7 +40,7 @@ const choice = computed({
 })
 
 const label = computed(() => t(`stores.feedback.fields.${props.field}`))
-const tagOptions = computed(() => props.tags.map(tag => ({id: tag.id, name: tag.name ?? tag.id})))
+const tagOptions = computed(() => (props.context?.tags ?? []).map(tag => ({id: tag.id, name: tag.name ?? tag.id})))
 
 /** The editor's own words for an address that cannot be used; nothing while the field is empty. */
 const urlError = computed(() => {

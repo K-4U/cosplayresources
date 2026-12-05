@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {listDiff, wordDiff} from '@/modules/stores/utils/suggestionDiff'
+import {listDiff, wordDiff} from '@/modules/feedback/suggestionDiff'
 
 describe('wordDiff', () => {
     it('marks only the words that changed and keeps the rest as it was', () => {

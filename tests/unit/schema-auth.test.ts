@@ -59,10 +59,10 @@ const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, stri
   Location: {guest: ['read'], user: ['read'], owner: ['read'], moderator: ['read'], admin: ['read']},
   LocationSuggestion: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
   LocationFlag: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
-  // Reports and suggested edits on a store. Raw writes are disabled on both: only the store-reports Lambda writes them.
-  // Private to the author and the moderators; the store's owner reads through the `storeFeedback` query.
-  StoreReport: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
-  StoreSuggestion: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
+  // Reports and suggested edits on a target of any module. Raw writes are disabled on both: only the feedback Lambda writes them.
+  // Private to the author and the moderators; the target's owner reads through the `targetFeedback` query.
+  Report: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
+  Suggestion: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
   // Working copies of tips, stores and news (never-published items live ONLY here). Private: no public read.
   // The author, moderators and admins can read and write; everyone else can only create their own.
   Draft: {guest: SEALED, user: ['create'], owner: FULL, moderator: FULL, admin: FULL},
@@ -92,14 +92,14 @@ const OPERATIONS: Record<string, Audience> = {
   removeSuggestion: 'signed-in', // the Lambda only lets the suggester (or a moderator) delete it
   flagLocation: 'signed-in',
   removeStoreLocations: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin through
-  reportStore: 'signed-in',
-  suggestStoreEdit: 'signed-in',
+  reportTarget: 'signed-in',
+  suggestEdit: 'signed-in',
   decideReport: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin through
   decideSuggestion: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin through
   reopenStore: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin through
   unpublishStore: 'signed-in', // the Lambda: the owner (no reason) or a Moderator / Admin (a reason is required)
   dismissFeedback: 'signed-in', // the Lambda only lets the author clear their own report or suggestion
-  storeFeedback: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin read it
+  targetFeedback: 'signed-in', // the Lambda only lets the target's owner, a Moderator or an Admin read it
   reviewQueue: 'moderator+',
   reviewLocation: 'moderator+',
   resolveFlag: 'moderator+',

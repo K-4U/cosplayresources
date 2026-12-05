@@ -1,5 +1,5 @@
 /**
- * The rules for a store's website address, shared by the editor, the `store-reports` Lambda (a suggested website goes
+ * The rules for a store's website address, shared by the editor, the `feedback` Lambda (a suggested website goes
  * through the same checks) and the e2e mock. PURE TypeScript: the Lambda imports it by relative path.
  */
 

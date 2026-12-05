@@ -293,23 +293,35 @@ to be published (`StoreDraft.publishSchema`, fed by `StoreDraft.approvedLocation
   (`npm run generate:pc4`, PDOK CBS postcode4, CC BY 4.0), and distances are computed in the browser (`utils/geo.ts`).
 - **No third parties from the browser**: address lookup (PDOK) happens in the Lambda; Google is only an outbound "Open in Google Maps" link.
 
-## Store reports and suggested edits
+## Reports and suggested edits (the Feedback module)
 
-Signed-in people report a store (closed, duplicate, scam, website down, other) or suggest ONE field change; the store's owner
-or a Moderator/Admin decides. Spec: `brainstorms/2026-12-04-store-reports-and-suggestions-spec.md`; backend rules in the backend instructions.
+Signed-in people report a target (for stores: closed, duplicate, scam, website down, other) or suggest ONE field change; the
+target's owner or a Moderator/Admin decides. `Feedback` is an `AppModule` (`src/modules/feedback/`, key `Feedback`, `User: ['create']`)
+and the generic engine; a module opts in by registering a target. Design: `brainstorms/2026-12-05-generic-feedback-design.md`;
+backend rules in the backend instructions.
 
-- **Data**: only `useStoreFeedback(storeId, {canDecide, onChanged})` and `useReviewQueue()` (`src/modules/stores/composables/`); the pure
-  reasons/fields/limits come from `src/modules/stores/storeFeedback.ts`. Refusals come back as outcomes (`useFeedbackErrorText`).
-- **Components** (`src/modules/stores/components/`): `StoreReportDialog`, `StoreSuggestEditDialog`, `StoreSuggestionDiff` (description uses
-  `diff` `diffWords`; marks are underline/strikethrough plus hidden text, never colour alone), `StoreFeedbackCard` (owner/staff "N waiting"),
-  `StoreMyFeedbackCard` (own submissions + status), `StoreFeedbackDecision` (shared accept/decline/confirm/dismiss buttons), `StoreStatusBanner`
-  (closed / website may be down / unpublished with reason). The review page `admin/review.vue` (`action: 'review'`, subject `Store`) is ONE mixed
-  queue with a `ReviewRow` shell and one body component per kind (shop suggestion, shop flag, store report, store suggestion).
+- **Registering a module**: set `feedbackTarget` on the module's `AppModule` to a `FeedbackTarget` (`satisfies FeedbackTarget`, like
+  `src/modules/stores/feedback.ts`): reasons, suggestible `FIELD_SPECS`, `unpublishReasons`, `labelOf`, `routeOf`, and the
+  `components` it brings (`FieldInput`, `Diff`, optional `RelatedPicker`). `getFeedbackTarget(module)` reads `MODULES`. Spread
+  `feedbackNotificationTypes()` into the module's `notifications.ts`. Generic texts are `feedback.*`; a module's own are
+  `<textKey>.feedback.*` (reasons, fields).
+- **Data**: only `useTargetFeedback(module, targetId, {canDecide, onChanged})`, `useReviewFeed(module)`, `useHandledReports(module)`
+  and `useFeedbackSubmit` (`src/modules/feedback/composables/`); the pure limits and value rules come from
+  `src/modules/feedback/core.ts`, the store's reasons/fields from `src/modules/stores/storeFeedback.ts`. Refusals come back as
+  outcomes (`useFeedbackText`).
+- **Components** (`src/modules/feedback/components/`, they take the module key plus the raw entity and read the rest from the
+  target): `FeedbackReportDialog`, `FeedbackSuggestEditDialog`, `FeedbackSuggestionDiff` (description uses `diff` `diffWords`; marks
+  are underline/strikethrough plus hidden text, never colour alone), `FeedbackOpenCard` (owner/staff "N waiting"), `FeedbackMyCard`
+  (own submissions + status), `FeedbackDecision` (shared accept/decline/confirm/dismiss buttons), `FeedbackHandledReport` and the
+  queue rows. Store-only UI stays in `src/modules/stores/components/`: `StoreStatusBanner` (closed / website may be down /
+  unpublished with reason), `StoreClosedPill`, `StoreDraftConflictNotice`. The review page `stores/admin/review.vue`
+  (`action: 'review'`, subject `Store`) is ONE mixed queue with a Waiting and a Handled reports tab: shop suggestions and flags next to
+  the feedback rows from `useReviewFeed('Store')`.
 - **Closed stores** (`closedAt`): hidden from the list and site search unless "show closed" (`?closed=1`) is on; always shown in My stores,
   own favourites and by direct link; voting is disabled with a reason; Near me and shop pills ignore them; `StoreClosedPill` marks them.
 - **Unpublish with a reason**: `DraftEntity.unpublish(options?)` has an overridable hook; `StoreDraft` calls `unpublishStoreWithReason`.
   A moderator who is not the owner picks a reason (`DraftPublicationPanel` `unpublishReasons` prop); the owner gives none.
-- **Mock**: `src/testing/e2e-mock/storeFeedback.ts` mirrors the Lambda; demo seeds in `storeFeedbackDemo.ts`; flag `forceStoreFeedbackRateLimit`.
+- **Mock**: `src/testing/e2e-mock/feedback.ts` (generic core) and `feedbackStore.ts` (the Store adapter) mirror the Lambda; demo seeds in `feedbackDemo.ts`; flag `forceFeedbackRateLimit`.
 
 ## Module settings (per-user preferences)
 

@@ -5,7 +5,7 @@ import {addressRecord, geocodeMock, normalisePostcode} from './locations'
 import {featuredRequests, milestoneRequest} from '../../modules/notifications/engagement'
 import {COMMENT_PARENTS, commentNotificationRequests, type CommentParentField} from '../../modules/comments/notificationRequests'
 import {mockMarkHandled, mockNotify, type MockNotifier} from './notifications'
-import {createMockStoreFeedback, MockRefusal} from './storeFeedback'
+import {createMockFeedback, MockRefusal} from './feedback'
 
 type GraphQLError = {message: string}
 
@@ -36,10 +36,10 @@ const matchesIdentifier = (record: RecordValue, identifier: RecordValue | undefi
   fields.every((field) => record[field] === identifier?.[field])
 
 /**
- * Models the `store-reports` Lambda writes: raw create / update / delete are disabled, and a row is readable by its author
+ * Models the `feedback` Lambda writes: raw create / update / delete are disabled, and a row is readable by its author
  * and by staff only (the schema's auth rules). Everything else here goes through the mutation mocks.
  */
-const FEEDBACK_MODELS = ['StoreReport', 'StoreSuggestion']
+const FEEDBACK_MODELS = ['Report', 'Suggestion']
 const readableRecords = (modelName: string, records: RecordValue[]): RecordValue[] => {
   if (!FEEDBACK_MODELS.includes(modelName)) return records
   const user = requireCurrentUser()
@@ -446,9 +446,9 @@ function notifyEngagement(model: string, record: RecordValue, before: RecordValu
 const handledBy = (module: string, target: {kind: string; id: string}, user: {userId: string; username: string}) =>
   mockMarkHandled(notifier, {module, target, by: {name: user.username}})
 
-// --- store reports and suggested edits (the `store-reports` Lambda) ---------------------------------------------------------
-// `createMockStoreFeedback` (storeFeedback.ts) is the mirror of the Lambda's pure core; this is the wiring to the mock.
-const storeFeedback = createMockStoreFeedback({
+// --- reports and suggested edits (the `feedback` Lambda) -------------------------------------------------------------------
+// `createMockFeedback` (feedback.ts) is the mirror of the Lambda's pure core; this is the wiring to the mock.
+const feedback = createMockFeedback({
   caller: () => {
     const user = requireCurrentUser()
     return user ? {userId: user.userId, username: user.username, groups: user.groups} : null
@@ -458,14 +458,14 @@ const storeFeedback = createMockStoreFeedback({
     notifyModelObservers(model)
     notifyRecordObservers(model, event, record)
   },
-  notify: notifyStore,
-  markHandled: (target, by) => handledBy('Store', target, by),
+  notify: (request) => notifyStore(request as unknown as Parameters<typeof notifyStore>[0]),
+  markHandled: (module, target, by) => handledBy(module, target, by),
   newId: nextMockId,
   now: () => new Date(),
   get sends() {
-    return getMockState().storeFeedbackSends
+    return getMockState().feedbackSends
   },
-  forceRateLimit: () => getMockState().flags.forceStoreFeedbackRateLimit,
+  forceRateLimit: () => getMockState().flags.forceFeedbackRateLimit,
 })
 /** A refused caller (the Lambda's `ForbiddenError`, a bad id) is a GraphQL error; everything else answers in `data`. */
 function answerFeedback<T>(run: () => T): GraphQLResult<T | null> {
@@ -478,11 +478,11 @@ function answerFeedback<T>(run: () => T): GraphQLResult<T | null> {
 }
 
 const defaultQueries = {
-  async storeFeedback(input: {storeId: string}): Promise<GraphQLResult<RecordValue[] | null>> {
-    return answerFeedback(() => clone(storeFeedback.storeFeedback(input)) as RecordValue[])
+  async targetFeedback(input: {targetModule: string; targetId: string}): Promise<GraphQLResult<RecordValue[] | null>> {
+    return answerFeedback(() => clone(feedback.targetFeedback(input)) as RecordValue[])
   },
-  async reviewQueue(): Promise<GraphQLResult<RecordValue[] | null>> {
-    return answerFeedback(() => clone(storeFeedback.reviewQueue()) as RecordValue[])
+  async reviewQueue(input: {targetModule: string}): Promise<GraphQLResult<RecordValue[] | null>> {
+    return answerFeedback(() => clone(feedback.reviewQueue(input)) as RecordValue[])
   },
   // The address behind a postcode + house number: the preview in the shop form (the Lambda reads PDOK, writes nothing).
   async lookupAddress(input: {postcode: string; houseNumber: number; addition?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
@@ -807,28 +807,28 @@ const defaultMutations = {
     for (const model of ['Location', 'LocationSuggestion', 'LocationFlag']) removeRecords(model, (record) => record.storeId === input.storeId)
     return {data: true}
   },
-  // Reports and suggested edits: see storeFeedback.ts (same arguments, results, errors and effects as the Lambda).
+  // Reports and suggested edits: see feedback.ts (same arguments, results, errors and effects as the Lambda).
   // `proposedValue` arrives as a JSON string (AWSJSON) and rows / items hand it back as one.
-  async reportStore(input: {storeId: string; reason: string; duplicateOfStoreId?: string | null; note?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
-    return answerFeedback(() => ({...storeFeedback.reportStore(input)}))
+  async reportTarget(input: {targetModule: string; targetId: string; reason: string; relatedTargetId?: string | null; note?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
+    return answerFeedback(() => ({...feedback.reportTarget(input)}))
   },
-  async suggestStoreEdit(input: {storeId: string; field: string; proposedValue: unknown; note?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
-    return answerFeedback(() => ({...storeFeedback.suggestStoreEdit(input)}))
+  async suggestEdit(input: {targetModule: string; targetId: string; field: string; proposedValue: unknown; note?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
+    return answerFeedback(() => ({...feedback.suggestEdit(input)}))
   },
   async decideReport(input: {id: string; decision: string; note?: string | null; unpublishReason?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
-    return answerFeedback(() => ({...storeFeedback.decideReport(input)}))
+    return answerFeedback(() => ({...feedback.decideReport(input)}))
   },
   async decideSuggestion(input: {id: string; decision: string; declineReason?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
-    return answerFeedback(() => ({...storeFeedback.decideSuggestion(input)}))
+    return answerFeedback(() => ({...feedback.decideSuggestion(input)}))
   },
   async reopenStore(input: {storeId: string}): Promise<GraphQLResult<RecordValue | null>> {
-    return answerFeedback(() => ({...storeFeedback.reopenStore(input)}))
+    return answerFeedback(() => ({...feedback.reopenStore(input)}))
   },
   async unpublishStore(input: {storeId: string; reason?: string | null; note?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
-    return answerFeedback(() => ({...storeFeedback.unpublishStore(input)}))
+    return answerFeedback(() => ({...feedback.unpublishStore(input)}))
   },
   async dismissFeedback(input: {id: string; kind: string}): Promise<GraphQLResult<boolean | null>> {
-    return answerFeedback(() => storeFeedback.dismissFeedback(input))
+    return answerFeedback(() => feedback.dismissFeedback(input))
   },
   // Stands in for the cleanup Lambda: removes the row (the real one also deletes S3 objects and CDN copies).
   async removeFeaturedCosplay(input: {id: string}): Promise<GraphQLResult<boolean>> {

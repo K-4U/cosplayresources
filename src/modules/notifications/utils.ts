@@ -55,7 +55,7 @@ export function parseNotificationParams(value: unknown): Record<string, string |
 /**
  * What to show for a row. The text is rendered from the type + params in the reader's language (no snapshot is stored);
  * a type this build does not know (a newer deploy, a removed type) falls back to generic wording and no link.
- * The sentence of a type lives at `notifications.types.<module>.<type>.text`; with a `decision`/`outcome`/`where`/`role` param (or `first` for a count of 1) the
+ * The sentence of a type lives at `notifications.types.<module>.<type>.text`; with a `decision`/`outcome`/`where`/`role` param (or `first` for a count of 1, or a target kind the type lists) the
  * more specific `<type>.<value>` key is used when present. A `reason` code is replaced by its words
  * (`notifications.reasons.<code>`), a `field` code by `notifications.fields.<code>`. `details` are words the app fetched for the row (see `NotificationDetails`).
  */
@@ -91,6 +91,9 @@ export function describeNotification(
     where && params.title && params.excerpt ? `${where}Titled` : undefined,
     params.decision, params.outcome, where, params.role,
     params.count === 1 ? 'first' : undefined,
+    // Two flows may share one type (the stores' branch reports and store reports are both `reportFiled`): a kind the
+    // type lists in `targetKinds` picks the sentence of the flow that is not the default.
+    declaration.targetKinds?.includes(notification.targetKind) ? notification.targetKind : undefined,
   ].filter((value): value is string => typeof value === 'string')
   const variant = candidates.find((candidate) => i18n.te(`${base}.${candidate}`))
   const target: NotificationTarget = {kind: notification.targetKind, id: notification.targetId}

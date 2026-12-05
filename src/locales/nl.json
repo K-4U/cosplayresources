@@ -251,6 +251,7 @@
     "addWebsite": "Website toevoegen",
     "noWebsiteLink": "Geen website? Voeg een winkeladres toe",
     "feedback": {
+    "title": "Feedback",
       "reasons": {
         "closed": "Deze winkel is voorgoed gesloten",
         "duplicate": "Deze winkel is een dubbele van een andere winkel",
@@ -281,37 +282,13 @@
         "languages": "Talen van de klantenservice",
         "tags": "Materialen"
       },
-      "status": {
-        "open": "Wacht",
-        "confirmed": "Bevestigd",
-        "dismissed": "Afgewezen",
-        "accepted": "Overgenomen",
-        "declined": "Geweigerd",
-        "outdated": "Verouderd"
-      },
       "decision": {
-        "confirm": "Bevestigen",
-        "dismiss": "Afwijzen",
-        "accept": "Overnemen",
-        "decline": "Weigeren",
-        "note": "Opmerking (optioneel)",
         "unpublishReason": "Waarom gaat de winkel offline?",
-        "declineReason": "Waarom niet?",
-        "ownerOffline": "Bevestigen zet je winkel offline.",
-        "confirmOffline": "Bevestig en zet offline",
-        "confirmDismiss": "Melding afwijzen",
-        "confirmDecline": "Voorstel weigeren"
+        "ownerOffline": "Bevestigen zet je winkel offline."
       },
       "errors": {
-        "INVALID_INPUT": "Dat zag er niet goed uit. Controleer wat je hebt ingevuld.",
-        "STORE_NOT_FOUND": "Deze winkel is niet meer beschikbaar.",
-        "NOT_FOUND": "Dit is niet meer te vinden.",
-        "NO_CHANGE": "Zo staat de winkel er al in.",
-        "RATE_LIMITED": "Dat is veel in korte tijd. Probeer het over {seconds} seconden opnieuw.",
-        "TOO_MANY_OPEN": "Er wachten al veel meldingen en voorstellen van jou. Wacht eerst op een antwoord.",
-        "ALREADY_DECIDED": "Iemand anders heeft hierover al besloten.",
-        "NOT_ALLOWED": "Dit mag je niet doen.",
-        "FAILED": "Er ging iets mis. Probeer het opnieuw."
+        "TARGET_NOT_FOUND": "Deze winkel is niet meer beschikbaar.",
+        "NO_CHANGE": "Zo staat de winkel er al in."
       },
       "actions": {
         "report": "Deze winkel melden",
@@ -340,49 +317,15 @@
       "closedVoting": "Stemmen kan niet meer omdat de winkel gesloten is.",
       "report": {
         "title": "Deze winkel melden",
-        "note": "Opmerking (optioneel)",
-        "send": "Melding versturen",
-        "thanks": "Bedankt, je melding is verstuurd.",
         "duplicateOf": "Van welke winkel is dit een dubbele?",
         "duplicateNone": "Geen andere winkel gevonden.",
         "duplicateLoadFailed": "De lijst met winkels kon niet worden geladen."
       },
-      "suggest": {
-        "title": "Wijziging voorstellen",
-        "pickField": "Wat wil je aanpassen?",
-        "note": "Opmerking (optioneel)",
-        "send": "Voorstel versturen",
-        "thanks": "Bedankt, je voorstel is verstuurd."
-      },
-      "card": {
-        "title": "Meldingen en voorstellen",
-        "waiting": "{count} in afwachting",
-        "suggestsField": "Voorgestelde wijziging: {field}",
-        "viewOther": "Bekijk de andere winkel",
-        "done": {
-          "confirm": "Melding bevestigd.",
-          "dismiss": "Melding afgewezen.",
-          "accept": "Voorstel overgenomen. De wijziging staat live.",
-          "decline": "Voorstel geweigerd."
-        }
-      },
-      "mine": {
-        "title": "Jouw meldingen en voorstellen",
-        "waiting": "Wacht op een antwoord",
-        "declinedBecause": "{status}: {reason}",
-        "withNote": "{status}: {note}",
-        "withdraw": "Intrekken",
-        "clear": "Wissen"
-      },
-      "diff": {
-        "now": "Nu",
-        "suggested": "Voorgesteld",
-        "none": "Geen",
-        "added": "toegevoegd",
-        "removed": "verwijderd"
+      "related": {
+        "label": "Dubbel van",
+        "view": "Bekijk de andere winkel"
       },
       "signIn": {
-        "title": "Log in om verder te gaan",
         "text": "Alleen mensen met een account kunnen een winkel melden of een wijziging voorstellen. Zo blijven de meldingen betrouwbaar."
       },
       "conflict": {
@@ -508,7 +451,6 @@
       "showAll": "Toon alles",
       "loadFailed": "De wachtrij kon niet worden geladen.",
       "retry": "Probeer opnieuw",
-      "duplicateOf": "Dubbel van",
       "report": {
         "confirm": "Melding bevestigd",
         "dismiss": "Melding afgewezen"
@@ -525,14 +467,7 @@
         "heading": "Afgehandelde meldingen ({count})",
         "empty": "Nog geen meldingen afgehandeld",
         "emptyText": "Meldingen die een moderator heeft bevestigd of afgewezen staan hier, met wie ze afhandelde en de notitie.",
-        "loadFailed": "De afgehandelde meldingen konden niet worden geladen.",
-        "status": {
-          "confirmed": "Bevestigd",
-          "dismissed": "Afgewezen"
-        },
-        "reportedBy": "Gemeld door {name} op {date}",
-        "handledBy": "Afgehandeld door {name} op {date}",
-        "moderatorNote": "Notitie van de moderator:"
+        "loadFailed": "De afgehandelde meldingen konden niet worden geladen."
       }
     },
     "admin": {
@@ -1881,6 +1816,82 @@
       "loadNamed": "Afbeelding laden van {host}: {alt}"
     }
   },
+  "feedback": {
+    "status": {
+      "open": "Wacht",
+      "confirmed": "Bevestigd",
+      "dismissed": "Afgewezen",
+      "accepted": "Overgenomen",
+      "declined": "Geweigerd",
+      "outdated": "Verouderd"
+    },
+    "diff": {
+      "now": "Nu",
+      "suggested": "Voorgesteld",
+      "none": "Geen",
+      "added": "toegevoegd",
+      "removed": "verwijderd"
+    },
+    "decision": {
+      "confirm": "Bevestigen",
+      "dismiss": "Afwijzen",
+      "accept": "Overnemen",
+      "decline": "Weigeren",
+      "note": "Opmerking (optioneel)",
+      "declineReason": "Waarom niet?",
+      "confirmOffline": "Bevestig en zet offline",
+      "confirmDismiss": "Melding afwijzen",
+      "confirmDecline": "Voorstel weigeren"
+    },
+    "errors": {
+      "INVALID_INPUT": "Dat zag er niet goed uit. Controleer wat je hebt ingevuld.",
+      "NOT_FOUND": "Dit is niet meer te vinden.",
+      "RATE_LIMITED": "Dat is veel in korte tijd. Probeer het over {seconds} seconden opnieuw.",
+      "TOO_MANY_OPEN": "Er wachten al veel meldingen en voorstellen van jou. Wacht eerst op een antwoord.",
+      "ALREADY_DECIDED": "Iemand anders heeft hierover al besloten.",
+      "NOT_ALLOWED": "Dit mag je niet doen.",
+      "FAILED": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "report": {
+      "note": "Opmerking (optioneel)",
+      "send": "Melding versturen",
+      "thanks": "Bedankt, je melding is verstuurd."
+    },
+    "suggest": {
+      "title": "Wijziging voorstellen",
+      "pickField": "Wat wil je aanpassen?",
+      "note": "Opmerking (optioneel)",
+      "send": "Voorstel versturen",
+      "thanks": "Bedankt, je voorstel is verstuurd."
+    },
+    "card": {
+      "title": "Meldingen en voorstellen",
+      "waiting": "{count} in afwachting",
+      "suggestsField": "Voorgestelde wijziging: {field}",
+      "done": {
+        "confirm": "Melding bevestigd.",
+        "dismiss": "Melding afgewezen.",
+        "accept": "Voorstel overgenomen. De wijziging staat live.",
+        "decline": "Voorstel geweigerd."
+      }
+    },
+    "mine": {
+      "title": "Jouw meldingen en voorstellen",
+      "waiting": "Wacht op een antwoord",
+      "declinedBecause": "{status}: {reason}",
+      "withNote": "{status}: {note}",
+      "withdraw": "Intrekken",
+      "clear": "Wissen"
+    },
+    "signIn": {
+      "title": "Log in om verder te gaan"
+    },
+    "handled": {
+      "reportedBy": "Gemeld door {name} op {date}",
+      "handledBy": "Afgehandeld door {name} op {date}",
+      "moderatorNote": "Notitie van de moderator:"
+    }
+  },
   "notifications": {
     "title": "Meldingen",
     "pageTitle": "Jouw meldingen",
@@ -1986,24 +1997,6 @@
           "first": "Je winkel is voor het eerst als favoriet bewaard.",
           "setting": "Een winkel van mij bereikt een favorieten-mijlpaal"
         },
-        "suggestionDecided": {
-          "text": "Een moderator heeft je voorgestelde vestiging beoordeeld.",
-          "approved": "Je voorgestelde vestiging is goedgekeurd en staat nu op de winkelpagina.",
-          "rejected": "Je voorgestelde vestiging is niet geaccepteerd: {reason}."
-        },
-        "reportHandled": {
-          "text": "Een moderator heeft je melding afgehandeld.",
-          "dismissed": "Een moderator heeft je melding bekeken en de vestiging gelaten zoals ze is.",
-          "removed": "Bedankt voor je melding: de vestiging is verwijderd."
-        },
-        "suggestionFiled": {
-          "text": "Een nieuwe vestiging wacht op beoordeling.",
-          "setting": "Een vestiging wacht op beoordeling"
-        },
-        "reportFiled": {
-          "text": "Een vestiging is gemeld: {reason}.",
-          "setting": "Een vestiging wordt gemeld"
-        },
         "unpublished": {
           "text": "Een moderator heeft je winkel offline gehaald: {reason}."
         },
@@ -2013,31 +2006,40 @@
         "storeReopened": {
           "text": "Een moderator heeft je winkel heropend."
         },
-        "storeReportDecided": {
+        "reportDecided": {
           "text": "Je melding over een winkel is afgehandeld.",
           "confirmed": "Bedankt voor je melding: een moderator heeft die bevestigd.",
           "dismissed": "Een moderator heeft je melding bekeken en de winkel gelaten zoals hij is."
         },
-        "storeSuggestionDecided": {
+        "suggestionDecided": {
           "text": "Je voorgestelde wijziging aan een winkel is beoordeeld.",
+          "approved": "Je voorgestelde vestiging is goedgekeurd en staat nu op de winkelpagina.",
+          "rejected": "Je voorgestelde vestiging is niet geaccepteerd: {reason}.",
           "accepted": "Je voorgestelde wijziging aan {field} is geaccepteerd en staat nu online.",
           "declined": "Je voorgestelde wijziging aan {field} is niet geaccepteerd: {reason}."
         },
-        "storeReportReceived": {
+        "reportReceived": {
           "text": "Iemand heeft je winkel gemeld: {reason}.",
           "setting": "Iemand meldt een winkel van mij"
         },
-        "storeSuggestionReceived": {
+        "suggestionReceived": {
           "text": "Iemand stelde een wijziging voor aan {field} van je winkel.",
           "setting": "Iemand stelt een wijziging voor aan een winkel van mij"
         },
-        "storeReportFiled": {
+        "reportFiled": {
           "text": "Een winkel is gemeld: {reason}.",
-          "setting": "Een winkel wordt gemeld"
+          "locationFlag": "Een vestiging is gemeld: {reason}.",
+          "setting": "Een winkel of vestiging wordt gemeld"
         },
-        "storeSuggestionFiled": {
+        "suggestionFiled": {
           "text": "Een wijziging aan een winkel is voorgesteld en wacht op beoordeling.",
-          "setting": "Een wijziging aan een winkel wordt voorgesteld"
+          "locationSuggestion": "Een nieuwe vestiging wacht op beoordeling.",
+          "setting": "Een wijziging aan een winkel of vestiging wordt voorgesteld"
+        },
+        "reportHandled": {
+          "text": "Een moderator heeft je melding afgehandeld.",
+          "dismissed": "Een moderator heeft je melding bekeken en de vestiging gelaten zoals ze is.",
+          "removed": "Bedankt voor je melding: de vestiging is verwijderd."
         }
       }
     },

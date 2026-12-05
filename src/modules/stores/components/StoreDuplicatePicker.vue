@@ -8,7 +8,7 @@ import {listAll} from '@/utils/listAll'
 
 const props = defineProps<{
   /** The store being reported: it cannot be a duplicate of itself. */
-  storeId: string
+  targetId: string
 }>()
 
 /** The id of the store this one duplicates. */
@@ -27,7 +27,7 @@ onMounted(async () => {
         (client.models.Store as any).list({filter: PUBLISHED_FILTER, selectionSet: ['id', 'name', 'deletedAt'], limit: 1000, nextToken: token ?? undefined}))
     failed.value = errors.length > 0
     options.value = items
-        .filter(store => store.id !== props.storeId && !store.deletedAt && store.name)
+        .filter(store => store.id !== props.targetId && !store.deletedAt && store.name)
         .map(store => ({id: store.id, name: store.name as string}))
         .sort((a, b) => a.name.localeCompare(b.name))
   } catch (error) {

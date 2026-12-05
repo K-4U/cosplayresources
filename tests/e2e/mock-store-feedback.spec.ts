@@ -43,17 +43,17 @@ const store = (place: Place, extra: Rec = {}): Rec => ({
 })
 
 const report = (id: string, storeId: string, owner: string, reason: string, extra: Rec = {}): Rec =>
-  ({id, storeId, reason, status: 'open', owner, createdAt: STAMP, updatedAt: STAMP, ...extra})
+  ({id, targetModule: 'Store', targetId: storeId, reason, status: 'open', owner, createdAt: STAMP, updatedAt: STAMP, ...extra})
 
 const edit = (id: string, storeId: string, owner: string, field: string, base: unknown, proposed: unknown, extra: Rec = {}): Rec => ({
-  id, storeId, field, baseValue: JSON.stringify(base), proposedValue: JSON.stringify(proposed), status: 'open', owner, createdAt: STAMP, updatedAt: STAMP, ...extra,
+  id, targetModule: 'Store', targetId: storeId, field, baseValue: JSON.stringify(base), proposedValue: JSON.stringify(proposed), status: 'open', owner, createdAt: STAMP, updatedAt: STAMP, ...extra,
 })
 
 /** The models this spec owns, replaced whole before the first page load. */
 async function seedFeedback(page: Page, extra: Record<string, Rec[]> = {}) {
   await seed(page, {
     Store: [store(SHOP), store(MINE), store(OTHER), store(THIRD)],
-    StoreReport: [], StoreSuggestion: [], Draft: [], Vote: [], Location: [], LocationSuggestion: [], LocationFlag: [],
+    Report: [], Suggestion: [], Draft: [], Vote: [], Location: [], LocationSuggestion: [], LocationFlag: [],
     ...extra,
   })
 }
@@ -150,8 +150,8 @@ test.describe('a guest and the report / suggest buttons', () => {
       await expect(dialog).toContainText('Only people with an account can report a store or suggest a change.')
       await expect(reportDialog(page)).toHaveCount(0)
       await expect(suggestDialog(page)).toHaveCount(0)
-      expect(await mockRows(page, 'StoreReport')).toHaveLength(0)
-      expect(await mockRows(page, 'StoreSuggestion')).toHaveLength(0)
+      expect(await mockRows(page, 'Report')).toHaveLength(0)
+      expect(await mockRows(page, 'Suggestion')).toHaveLength(0)
 
       await dialog.getByRole('link', {name: 'Sign In'}).click()
       await expect(page).toHaveURL(new RegExp(`/login\\?redirect=(%2F|/)stores(%2F|/)${SHOP.id}`))
@@ -170,11 +170,11 @@ test.describe('a guest and the report / suggest buttons', () => {
       await dialog.getByRole('button', {name: 'Cancel'}).click()
       await expect(dialog).toHaveCount(0)
     }
-    expect(await mockRows(page, 'StoreReport')).toHaveLength(0)
+    expect(await mockRows(page, 'Report')).toHaveLength(0)
   })
 
   test('a guest sees neither the waiting card nor the list of own submissions', async ({page}) => {
-    await seedFeedback(page, {StoreReport: [report('r1', MINE.id, OWNER.user2, 'other', {note: 'Opening hours are wrong'})]})
+    await seedFeedback(page, {Report: [report('r1', MINE.id, OWNER.user2, 'other', {note: 'Opening hours are wrong'})]})
     await openStoreAs(page, 'guest', MINE)
 
     await expect(reportButton(page)).toBeVisible()
@@ -195,8 +195,8 @@ test.describe('reporting a store', () => {
     await expect(reportDialog(page)).toHaveCount(0)
     const row = rowWith(myCard(page), 'This store has closed for good')
     await expect(row).toContainText('Waiting for an answer')
-    const [saved] = await mockRows(page, 'StoreReport')
-    expect(saved).toMatchObject({storeId: SHOP.id, reason: 'closed', note: 'The shop window is papered over', status: 'open', owner: OWNER.user2})
+    const [saved] = await mockRows(page, 'Report')
+    expect(saved).toMatchObject({targetId: SHOP.id, reason: 'closed', note: 'The shop window is papered over', status: 'open', owner: OWNER.user2})
     // A report does not close anything by itself.
     await expect(banner(page, 'This store has closed')).toHaveCount(0)
     expect((await liveStore(page, SHOP.id)).closedAt).toBeUndefined()
@@ -211,7 +211,7 @@ test.describe('reporting a store', () => {
     await myCard(page).getByRole('button', {name: 'Withdraw'}).click()
 
     await expect(myCard(page)).toHaveCount(0)
-    expect(await mockRows(page, 'StoreReport')).toHaveLength(0)
+    expect(await mockRows(page, 'Report')).toHaveLength(0)
   })
 
   test('a duplicate needs the other store to be picked, and it is saved with it', async ({page}) => {
@@ -233,7 +233,7 @@ test.describe('reporting a store', () => {
 
     await expect(dialog).toHaveCount(0)
     await expect(rowWith(myCard(page), 'This store is a duplicate of another store')).toContainText('Waiting for an answer')
-    expect(await mockRows(page, 'StoreReport')).toMatchObject([{reason: 'duplicate', duplicateOfStoreId: OTHER.id, storeId: SHOP.id}])
+    expect(await mockRows(page, 'Report')).toMatchObject([{reason: 'duplicate', relatedTargetId: OTHER.id, targetId: SHOP.id}])
   })
 
   test('cancelling the dialog sends nothing', async ({page}) => {
@@ -246,7 +246,7 @@ test.describe('reporting a store', () => {
 
     await expect(reportDialog(page)).toHaveCount(0)
     await expect(myCard(page)).toHaveCount(0)
-    expect(await mockRows(page, 'StoreReport')).toHaveLength(0)
+    expect(await mockRows(page, 'Report')).toHaveLength(0)
   })
 
   // What is already known about a store is not offered as a reason.
@@ -280,8 +280,8 @@ test.describe('reporting a store', () => {
 test.describe('the answer to a person\'s own report or suggestion', () => {
   test('a decided one shows the answer in words, with the reason, and can be cleared', async ({page}) => {
     await seedFeedback(page, {
-      StoreReport: [report('r-dismissed', MINE.id, OWNER.user2, 'closed', {status: 'dismissed', decisionNote: 'It is open: I was there yesterday', decidedBy: OWNER.user, decidedAt: STAMP})],
-      StoreSuggestion: [edit('s-declined', MINE.id, OWNER.user2, 'name', MINE.name, 'Cosplayer Fabrics BV', {status: 'declined', declineReason: 'not_needed', decidedBy: OWNER.user, decidedAt: STAMP})],
+      Report: [report('r-dismissed', MINE.id, OWNER.user2, 'closed', {status: 'dismissed', decisionNote: 'It is open: I was there yesterday', decidedBy: OWNER.user, decidedAt: STAMP})],
+      Suggestion: [edit('s-declined', MINE.id, OWNER.user2, 'name', MINE.name, 'Cosplayer Fabrics BV', {status: 'declined', declineReason: 'not_needed', decidedBy: OWNER.user, decidedAt: STAMP})],
     })
     await openStoreAs(page, 'user2', MINE)
 
@@ -293,12 +293,12 @@ test.describe('the answer to a person\'s own report or suggestion', () => {
     await dismissed.getByRole('button', {name: 'Clear'}).click()
     await expect(dismissed).toHaveCount(0)
     await expect(declined).toBeVisible()
-    expect(await mockRows(page, 'StoreReport')).toHaveLength(0)
-    expect(await mockRows(page, 'StoreSuggestion')).toHaveLength(1)
+    expect(await mockRows(page, 'Report')).toHaveLength(0)
+    expect(await mockRows(page, 'Suggestion')).toHaveLength(1)
   })
 
   test('what somebody else sent is nobody else\'s list', async ({page}) => {
-    await seedFeedback(page, {StoreReport: [report('r1', MINE.id, OWNER.user2, 'other', {status: 'dismissed', decisionNote: 'Checked, fine'})]})
+    await seedFeedback(page, {Report: [report('r1', MINE.id, OWNER.user2, 'other', {status: 'dismissed', decisionNote: 'Checked, fine'})]})
     await openStoreAs(page, 'user', MINE)
 
     await expect(myCard(page)).toHaveCount(0)
@@ -325,7 +325,7 @@ test.describe('suggesting a change', () => {
     await expect(send).toBeDisabled()
     await name.fill('')
     await expect(send).toBeDisabled()
-    expect(await mockRows(page, 'StoreSuggestion')).toHaveLength(0)
+    expect(await mockRows(page, 'Suggestion')).toHaveLength(0)
   })
 
   test('a suggestion waits in the member\'s list with what changes, and nothing goes live', async ({page}) => {
@@ -341,7 +341,7 @@ test.describe('suggesting a change', () => {
     await expect(row).toContainText('Suggested')
     await expect(row).toContainText('Cosplayer Fabrics Utrecht')
     await expect(heading(page, MINE.name)).toBeVisible()
-    expect(await mockRows(page, 'StoreSuggestion')).toMatchObject([{field: 'name', status: 'open', owner: OWNER.user2}])
+    expect(await mockRows(page, 'Suggestion')).toMatchObject([{field: 'name', status: 'open', owner: OWNER.user2}])
   })
 
   test('a second suggestion for the same field replaces the first one', async ({page}) => {
@@ -354,7 +354,7 @@ test.describe('suggesting a change', () => {
     await expect(rowWith(myCard(page), 'Suggested change: Name')).toHaveCount(1)
     await expect(myCard(page)).toContainText('Cosplayer Fabrics Zwolle')
     await expect(myCard(page)).not.toContainText('Cosplayer Fabrics Utrecht')
-    expect(await mockRows(page, 'StoreSuggestion')).toHaveLength(1)
+    expect(await mockRows(page, 'Suggestion')).toHaveLength(1)
   })
 
   test('the owner sees what is waiting and accepts: the live name changes and the author reads "Accepted"', async ({page}) => {
@@ -381,7 +381,7 @@ test.describe('suggesting a change', () => {
   })
 
   test('the owner declines with a reason and the author reads it', async ({page}) => {
-    await seedFeedback(page, {StoreSuggestion: [edit('s1', MINE.id, OWNER.user2, 'name', MINE.name, 'Fabrics Cosplayer')]})
+    await seedFeedback(page, {Suggestion: [edit('s1', MINE.id, OWNER.user2, 'name', MINE.name, 'Fabrics Cosplayer')]})
     await openStoreAs(page, 'user', MINE)
 
     const row = rowWith(waitingCard(page), 'Suggested change: Name')
@@ -391,7 +391,7 @@ test.describe('suggesting a change', () => {
 
     await expect(waitingCard(page)).toHaveCount(0)
     await expect(heading(page, MINE.name)).toBeVisible()
-    expect(await mockRows(page, 'StoreSuggestion')).toMatchObject([{status: 'declined', declineReason: 'not_needed'}])
+    expect(await mockRows(page, 'Suggestion')).toMatchObject([{status: 'declined', declineReason: 'not_needed'}])
 
     await switchPersonaInApp(page, 'user2', `/stores/${MINE.id}`)
     await expect(rowWith(myCard(page), 'Suggested change: Name')).toContainText('Declined: The store is fine as it is')
@@ -422,7 +422,7 @@ test.describe('suggesting a change', () => {
   })
 
   test('a suggestion made against an old value is marked outdated for the owner', async ({page}) => {
-    await seedFeedback(page, {StoreSuggestion: [edit('s1', MINE.id, OWNER.user2, 'name', 'Cosplay Fabrics', 'Cosplay Fabrics BV')]})
+    await seedFeedback(page, {Suggestion: [edit('s1', MINE.id, OWNER.user2, 'name', 'Cosplay Fabrics', 'Cosplay Fabrics BV')]})
     await openStoreAs(page, 'user', MINE)
 
     await expect(rowWith(waitingCard(page), 'Suggested change: Name')).toContainText('Outdated')
@@ -442,7 +442,7 @@ test.describe('suggesting a change', () => {
     await address.fill('new-address.example.org')
     await dialog.getByRole('button', {name: 'Send suggestion'}).click()
     await expect(dialog).toHaveCount(0)
-    expect(await mockRows(page, 'StoreSuggestion')).toMatchObject([{field: 'url', proposedValue: JSON.stringify('https://new-address.example.org')}])
+    expect(await mockRows(page, 'Suggestion')).toMatchObject([{field: 'url', proposedValue: JSON.stringify('https://new-address.example.org')}])
 
     await switchPersonaInApp(page, 'user', `/stores/${MINE.id}`)
     await rowWith(waitingCard(page), 'Suggested change: Website address').getByRole('button', {name: 'Accept'}).click()
@@ -464,8 +464,8 @@ test.describe('suggesting a change', () => {
 
 test.describe('who decides what is waiting on a store', () => {
   const WAITING = () => ({
-    StoreReport: [report('r1', MINE.id, OWNER.user2, 'other', {note: 'Opening hours are wrong'})],
-    StoreSuggestion: [edit('s1', MINE.id, OWNER.user2, 'name', MINE.name, 'Cosplayer Fabrics Utrecht')],
+    Report: [report('r1', MINE.id, OWNER.user2, 'other', {note: 'Opening hours are wrong'})],
+    Suggestion: [edit('s1', MINE.id, OWNER.user2, 'name', MINE.name, 'Cosplayer Fabrics Utrecht')],
   })
   // `author`: maker2 sent both. The owner of MINE is `cosplayer` (user).
   const PEOPLE: {persona: Persona; decides: boolean; sees: string}[] = [
@@ -494,7 +494,7 @@ test.describe('who decides what is waiting on a store', () => {
   }
 
   test('a member who does not own the store does not see its waiting items either', async ({page}) => {
-    await seedFeedback(page, {StoreReport: [report('r1', SHOP.id, OWNER.user2, 'other', {note: 'Opening hours are wrong'})]})
+    await seedFeedback(page, {Report: [report('r1', SHOP.id, OWNER.user2, 'other', {note: 'Opening hours are wrong'})]})
     await openStoreAs(page, 'user', SHOP)
 
     await expect(reportButton(page)).toBeVisible()
@@ -503,7 +503,7 @@ test.describe('who decides what is waiting on a store', () => {
   })
 
   test('an owner confirming a scam report on their own store is told it goes offline, and is not asked for a reason', async ({page}) => {
-    await seedFeedback(page, {StoreReport: [report('r1', MINE.id, OWNER.user2, 'scam', {note: 'Never delivered'})]})
+    await seedFeedback(page, {Report: [report('r1', MINE.id, OWNER.user2, 'scam', {note: 'Never delivered'})]})
     await openStoreAs(page, 'user', MINE)
 
     const row = rowWith(waitingCard(page), 'This is a scam or harmful')
@@ -521,7 +521,7 @@ test.describe('who decides what is waiting on a store', () => {
   })
 
   test('dismissing a report with a note: the author reads the note', async ({page}) => {
-    await seedFeedback(page, {StoreReport: [report('r1', MINE.id, OWNER.user2, 'closed')]})
+    await seedFeedback(page, {Report: [report('r1', MINE.id, OWNER.user2, 'closed')]})
     await openStoreAs(page, 'user', MINE)
 
     const row = rowWith(waitingCard(page), 'This store has closed for good')
@@ -547,7 +547,7 @@ test.describe('a closed store', () => {
     seedFeedback(page, {Store: [store(SHOP), store(MINE), store(OTHER), closedStore()], ...extra})
 
   test('the owner confirms a "closed" report: banner, voting locked with the reason, then Reopen brings it all back', async ({page}) => {
-    await seedFeedback(page, {StoreReport: [report('r1', MINE.id, OWNER.user2, 'closed')]})
+    await seedFeedback(page, {Report: [report('r1', MINE.id, OWNER.user2, 'closed')]})
     await openStoreAs(page, 'user', MINE)
     await expect(votes(page).first()).toBeEnabled()
     await expect(banner(page, 'This store has closed')).toHaveCount(0)
@@ -669,7 +669,7 @@ test.describe('a closed store', () => {
   })
 
   test('the owner confirming a "website no longer works" report puts the warning on the page', async ({page}) => {
-    await seedFeedback(page, {StoreReport: [report('r1', MINE.id, OWNER.user2, 'website_dead')]})
+    await seedFeedback(page, {Report: [report('r1', MINE.id, OWNER.user2, 'website_dead')]})
     await openStoreAs(page, 'user', MINE)
     await expect(banner(page, 'The website may be down')).toHaveCount(0)
 
@@ -725,11 +725,11 @@ test.describe('a store a moderator took offline', () => {
 test.describe('the moderators\' review queue', () => {
   const REVIEWERS = ['moderator', 'admin'] as const
   const queue = (): Record<string, Rec[]> => ({
-    StoreReport: [
+    Report: [
       report('r-scam', THIRD.id, OWNER.user, 'scam', {note: 'Never delivered my order', createdAt: '2026-03-01T10:01:00.000Z'}),
       report('r-closed', MINE.id, OWNER.user2, 'closed', {createdAt: '2026-03-01T10:02:00.000Z'}),
     ],
-    StoreSuggestion: [edit('s-name', MINE.id, OWNER.user2, 'name', MINE.name, 'Cosplayer Fabrics Utrecht', {note: 'That is on their invoices', createdAt: '2026-03-01T10:03:00.000Z'})],
+    Suggestion: [edit('s-name', MINE.id, OWNER.user2, 'name', MINE.name, 'Cosplayer Fabrics Utrecht', {note: 'That is on their invoices', createdAt: '2026-03-01T10:03:00.000Z'})],
     Location: [shopRow('loc-1', SHOP.id, 'utrecht', 12)],
     LocationSuggestion: [shopSuggestion('l-sug', SHOP.id, OWNER.user2, 'amersfoort', 5)],
     LocationFlag: [shopFlag('l-flag', 'loc-1', SHOP.id, OWNER.user2, 'closed')],
@@ -819,7 +819,7 @@ test.describe('the moderators\' review queue', () => {
   }
 
   test('a confirmed duplicate report takes the store offline as a duplicate and the owner is pointed to the other store', async ({page}) => {
-    await seedFeedback(page, {StoreReport: [report('r-dup', MINE.id, OWNER.user2, 'duplicate', {duplicateOfStoreId: OTHER.id, note: 'Same owner, same address'})]})
+    await seedFeedback(page, {Report: [report('r-dup', MINE.id, OWNER.user2, 'duplicate', {relatedTargetId: OTHER.id, note: 'Same owner, same address'})]})
     await signInAsPersona(page, 'moderator')
     await gotoInApp(page, ADMIN_PAGE)
 
@@ -860,13 +860,13 @@ test.describe('the moderators\' review queue', () => {
 
     await expect(queueRows(page, 'Store report')).toHaveCount(1)
     expect((await liveStore(page, THIRD.id)).published).toBe(true)
-    expect(await mockRows(page, 'StoreReport')).toContainEqual(expect.objectContaining({id: 'r-scam', status: 'dismissed'}))
+    expect(await mockRows(page, 'Report')).toContainEqual(expect.objectContaining({id: 'r-scam', status: 'dismissed'}))
   })
 
   for (const reviewer of REVIEWERS) {
     test(`${reviewer} reads the handled reports: who handled each one, when, and the note they left`, async ({page}) => {
       await seedFeedback(page, {
-        StoreReport: [
+        Report: [
           report('r-old', MINE.id, OWNER.user2, 'closed', {
             note: 'I think this shop closed', status: 'dismissed', decidedBy: OWNER.admin, decidedAt: '2026-03-02T09:00:00.000Z',
             decisionNote: 'It is open: I was there yesterday',
@@ -1107,7 +1107,7 @@ test.describe('the editor and an accepted suggestion', () => {
   const suggested = () => edit('s1', MINE.id, OWNER.user2, 'description', DESCRIPTION[MINE.id], NEW_DESCRIPTION)
 
   test('the owner has a draft with its own description: accepting says the draft overrides the suggestion', async ({page}) => {
-    await seedFeedback(page, {Draft: [draftOf('Our own words about satin.')], StoreSuggestion: [suggested()]})
+    await seedFeedback(page, {Draft: [draftOf('Our own words about satin.')], Suggestion: [suggested()]})
     await openStoreAs(page, 'user', MINE)
     await rowWith(waitingCard(page), 'Suggested change: Description').getByRole('button', {name: 'Accept'}).click()
     await expect(waitingCard(page)).toHaveCount(0)
@@ -1121,7 +1121,7 @@ test.describe('the editor and an accepted suggestion', () => {
   })
 
   test('the draft did not touch that field: it takes the suggestion and no notice appears', async ({page}) => {
-    await seedFeedback(page, {Draft: [draftOf(DESCRIPTION[MINE.id])], StoreSuggestion: [suggested()]})
+    await seedFeedback(page, {Draft: [draftOf(DESCRIPTION[MINE.id])], Suggestion: [suggested()]})
     await openStoreAs(page, 'user', MINE)
     await rowWith(waitingCard(page), 'Suggested change: Description').getByRole('button', {name: 'Accept'}).click()
     await expect(waitingCard(page)).toHaveCount(0)
@@ -1155,26 +1155,26 @@ test.describe('too many reports in a short time', () => {
   test('the report dialog says to wait, stays open and saves nothing', async ({page}) => {
     await seedFeedback(page)
     await openStoreAs(page, 'user2', SHOP)
-    await page.evaluate(() => window.__E2E_MOCK__?.setFlags({forceStoreFeedbackRateLimit: true}))
+    await page.evaluate(() => window.__E2E_MOCK__?.setFlags({forceFeedbackRateLimit: true}))
 
     const dialog = await sendReport(page, 'Something else', 'Again')
 
     await expect(dialog.getByRole('alert')).toHaveText('That is a lot in a short time. Try again in 30 seconds.')
     await expect(dialog).toBeVisible()
     await expect(myCard(page)).toHaveCount(0)
-    expect(await mockRows(page, 'StoreReport')).toHaveLength(0)
+    expect(await mockRows(page, 'Report')).toHaveLength(0)
   })
 
   test('the suggestion dialog says to wait, stays open and saves nothing', async ({page}) => {
     await seedFeedback(page)
     await openStoreAs(page, 'user2', SHOP)
-    await page.evaluate(() => window.__E2E_MOCK__?.setFlags({forceStoreFeedbackRateLimit: true}))
+    await page.evaluate(() => window.__E2E_MOCK__?.setFlags({forceFeedbackRateLimit: true}))
 
     const dialog = await startSuggestion(page, 'Name', 'Verfhuis Zuid')
     await dialog.getByRole('button', {name: 'Send suggestion'}).click()
 
     await expect(dialog.getByRole('alert')).toHaveText('That is a lot in a short time. Try again in 30 seconds.')
     await expect(dialog).toBeVisible()
-    expect(await mockRows(page, 'StoreSuggestion')).toHaveLength(0)
+    expect(await mockRows(page, 'Suggestion')).toHaveLength(0)
   })
 })

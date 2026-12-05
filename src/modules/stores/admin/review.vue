@@ -14,23 +14,27 @@ import {computed, nextTick, onMounted, ref, useTemplateRef, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import CenteredSpinner from '@/components/CenteredSpinner.vue'
-import ReviewHandledReport from '@/modules/stores/components/review/ReviewHandledReport.vue'
+import FeedbackHandledReport from '@/modules/feedback/components/FeedbackHandledReport.vue'
+import FeedbackQueueReport from '@/modules/feedback/components/FeedbackQueueReport.vue'
+import FeedbackQueueSuggestion from '@/modules/feedback/components/FeedbackQueueSuggestion.vue'
+import {useFeedbackErrorText} from '@/modules/feedback/composables/useFeedbackText'
+import {useHandledReports} from '@/modules/feedback/composables/useHandledReports'
+import type {FeedbackOutcome} from '@/modules/feedback/feedbackOutcome'
+import {getFeedbackTarget} from '@/modules/feedback/registry'
 import ReviewKindFilter from '@/modules/stores/components/review/ReviewKindFilter.vue'
 import ReviewShopFlagBody from '@/modules/stores/components/review/ReviewShopFlagBody.vue'
 import ReviewShopSuggestionBody from '@/modules/stores/components/review/ReviewShopSuggestionBody.vue'
-import ReviewStoreReportBody from '@/modules/stores/components/review/ReviewStoreReportBody.vue'
-import ReviewStoreSuggestionBody from '@/modules/stores/components/review/ReviewStoreSuggestionBody.vue'
-import {useHandledReports} from '@/modules/stores/composables/useHandledReports'
 import {useReviewQueue} from '@/modules/stores/composables/useReviewQueue'
-import {useFeedbackErrorText, type FeedbackOutcome} from '@/modules/stores/composables/useStoreFeedback'
+import {STORES_MODULE_KEY} from '@/modules/stores/settings'
+import {REVIEW_KIND_ICON} from '@/modules/stores/utils/reviewKinds'
 import {useToastStore} from '@/stores/toast'
 
 const {t} = useI18n()
 const toast = useToastStore()
 const queue = useReviewQueue()
 const {entries, visible, kinds, locations, stores, tags, loading, failed, pendingCount} = queue
-const errorText = useFeedbackErrorText()
-const handled = useHandledReports()
+const errorText = useFeedbackErrorText(() => getFeedbackTarget(STORES_MODULE_KEY))
+const handled = useHandledReports(STORES_MODULE_KEY)
 
 /** Waiting for a decision, or the reports that were already decided (with who handled them). */
 const tab = ref<'waiting' | 'handled'>('waiting')
@@ -131,22 +135,28 @@ onMounted(queue.load)
                 @dismiss="runShop(entry.id, () => queue.resolveFlag(entry.id, 'dismissed'), t('stores.admin.flagDismissed'))"
                 @remove="runShop(entry.id, () => queue.resolveFlag(entry.id, 'removed'), t('stores.admin.flagRemoved'))"
             />
-            <ReviewStoreReportBody
-                v-else-if="entry.kind === 'storeReport'"
-                :busy="busyId === entry.id"
-                :item="entry.item"
-                :stores="stores"
-                @decide="(decision, note, unpublishReason) => runFeedback(entry.id, () => queue.decideReport(entry.id, decision, note, unpublishReason), t(`stores.review.report.${decision}`))"
-            />
-            <ReviewStoreSuggestionBody
-                v-else
-                :busy="busyId === entry.id"
-                :item="entry.item"
-                :stores="stores"
-                :tags="tags"
-                @decide="(decision, declineReason) => runFeedback(entry.id, () => queue.decideSuggestion(entry.id, decision, declineReason), t(`stores.review.suggestion.${decision}`))"
-            />
-          </li>
+            <FeedbackQueueReport
+              v-else-if="entry.kind === 'storeReport'"
+              :busy="busyId === entry.id"
+              :entities="stores"
+              :item="entry.item"
+              :kind-icon="REVIEW_KIND_ICON.storeReport"
+              :kind-label="t('stores.review.kinds.storeReport')"
+              :module="STORES_MODULE_KEY"
+              @decide="(decision, note, unpublishReason) => runFeedback(entry.id, () => queue.decideReport(entry.id, decision, note, unpublishReason), t(`stores.review.report.${decision}`))"
+          />
+          <FeedbackQueueSuggestion
+              v-else
+              :busy="busyId === entry.id"
+              :context="{tags}"
+              :entities="stores"
+              :item="entry.item"
+              :kind-icon="REVIEW_KIND_ICON.storeSuggestion"
+              :kind-label="t('stores.review.kinds.storeSuggestion')"
+              :module="STORES_MODULE_KEY"
+              @decide="(decision, declineReason) => runFeedback(entry.id, () => queue.decideSuggestion(entry.id, decision, declineReason), t(`stores.review.suggestion.${decision}`))"
+          />
+        </li>
         </ul>
       </template>
     </div>
@@ -163,7 +173,7 @@ onMounted(queue.load)
         <h2 class="m-0 mb-3 text-lg font-heading font-bold">{{ t('stores.review.handled.heading', {count: handled.reports.value.length}) }}</h2>
         <ul class="m-0 flex list-none flex-col gap-3 p-0">
           <li v-for="report in handled.reports.value" :key="report.id">
-            <ReviewHandledReport :item="report" :stores="stores"/>
+            <FeedbackHandledReport :entities="stores" :item="report" :module="STORES_MODULE_KEY"/>
           </li>
         </ul>
       </template>

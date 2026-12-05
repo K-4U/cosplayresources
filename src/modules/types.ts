@@ -1,6 +1,7 @@
 import type {Component} from 'vue'
 import type {CognitoGroup} from '@amplify/auth/groups'
 import type {DraftType} from '@/drafts/types'
+import type {FeedbackTarget} from '@/modules/feedback/types'
 import type {ModuleNotifications} from './notifications/declarations'
 
 export type Action = 'create' | 'read' | 'update' | 'delete' | 'admin' | 'review'
@@ -76,6 +77,12 @@ export interface AppModule {
    * page all pick the module up from here. The class behind it extends `DraftEntity` (see `src/drafts/`).
    */
   readonly draftType?: DraftType<any>
+
+  /**
+   * Makes this module's items reportable and open to suggested edits: the report and suggest dialogs, the owner's
+   * and the moderators' decide cards and the handled history all pick the module up from here (see `src/modules/feedback/`).
+   */
+  readonly feedbackTarget?: FeedbackTarget<any>
 
   /**
    * Settings components shown in this module's card on the Preferences page (rendered in order). Each entry is

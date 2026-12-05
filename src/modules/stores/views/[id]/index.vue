@@ -14,17 +14,19 @@ import {useI18n} from 'vue-i18n'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {storeDomain} from '@/modules/stores/utils/storeDomain'
 import StoreAlternativesCard from '@/modules/stores/components/StoreAlternativesCard.vue'
-import StoreFeedbackCard from '@/modules/stores/components/StoreFeedbackCard.vue'
+import FeedbackMyCard from '@/modules/feedback/components/FeedbackMyCard.vue'
+import FeedbackOpenCard from '@/modules/feedback/components/FeedbackOpenCard.vue'
+import FeedbackReportDialog from '@/modules/feedback/components/FeedbackReportDialog.vue'
+import FeedbackSignInDialog from '@/modules/feedback/components/FeedbackSignInDialog.vue'
+import FeedbackSuggestEditDialog from '@/modules/feedback/components/FeedbackSuggestEditDialog.vue'
+import {useFeedbackSubmit} from '@/modules/feedback/composables/useFeedbackSubmit'
+import {useTargetFeedback} from '@/modules/feedback/composables/useTargetFeedback'
 import StoreLocationsCard from '@/modules/stores/components/StoreLocationsCard.vue'
 import StoreMaterialChips from '@/modules/stores/components/StoreMaterialChips.vue'
-import StoreMyFeedbackCard from '@/modules/stores/components/StoreMyFeedbackCard.vue'
 import StorePassportCard from '@/modules/stores/components/StorePassportCard.vue'
 import StoreRecommendButtons from '@/modules/stores/components/StoreRecommendButtons.vue'
 import StoreRelatedTipsCard from '@/modules/stores/components/StoreRelatedTipsCard.vue'
-import StoreReportDialog from '@/modules/stores/components/StoreReportDialog.vue'
-import StoreSignInDialog from '@/modules/stores/components/StoreSignInDialog.vue'
 import StoreStatusBanner from '@/modules/stores/components/StoreStatusBanner.vue'
-import StoreSuggestEditDialog from '@/modules/stores/components/StoreSuggestEditDialog.vue'
 import StoreWebsitePreview from '@/modules/stores/components/StoreWebsitePreview.vue'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
@@ -45,8 +47,8 @@ import {formatDate} from '@/utils/dateFormat'
 import {applyDraftPreview, DRAFT_PREVIEW_QUERY, loadDraftPreview} from '@/drafts/loadDraftPreview'
 import {STORE_DRAFT_TYPE} from '@/modules/stores/drafts/storeDraftType'
 import {isPublished} from '@/drafts/published'
-import {useFeedbackSubmit} from '@/modules/stores/composables/useFeedbackSubmit'
-import {useStoreFeedback} from '@/modules/stores/composables/useStoreFeedback'
+import {useStoreReopen} from '@/modules/stores/composables/useStoreReopen'
+import {STORES_MODULE_KEY} from '@/modules/stores/settings'
 import type {SuggestibleField} from '@/modules/stores/storeFeedback'
 import {isClosedStore} from '@/modules/stores/utils/storeClosed'
 
@@ -159,7 +161,9 @@ const canDecide = computed(() => isOwner.value || isStaff.value)
 const isClosed = computed(() => !!store.value && isClosedStore(store.value))
 const isLive = computed(() => !!store.value && isPublished(store.value))
 
-const feedback = useStoreFeedback(storeId, {canDecide: () => canDecide.value, onChanged: () => fetchData({afterChange: true})})
+const feedback = useTargetFeedback(STORES_MODULE_KEY, storeId, {canDecide: () => canDecide.value, onChanged: () => fetchData({afterChange: true})})
+/** What the page loaded for the store's own suggestion inputs and diffs. */
+const feedbackContext = computed(() => ({tags: allTags.value}))
 
 const reportOpen = ref(false)
 const suggestOpen = ref(false)
@@ -182,10 +186,11 @@ function openSuggest(field: SuggestibleField | null = null) {
   suggestOpen.value = true
 }
 
-const reopenRequest = useFeedbackSubmit()
+const reopenStore = useStoreReopen(feedback)
+const reopenRequest = useFeedbackSubmit(() => feedback.target)
 
 async function reopen() {
-  if (!(await reopenRequest.run(() => feedback.reopen(), t('stores.feedback.banner.reopened')))) toast.error(reopenRequest.error.value)
+  if (!(await reopenRequest.run(() => reopenStore(storeId), t('stores.feedback.banner.reopened')))) toast.error(reopenRequest.error.value)
 }
 
 const canRetakeScreenshot = computed(() =>
@@ -439,10 +444,10 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
 
       <!-- Sidebar -->
       <aside class="wired-stack flex flex-col gap-6 [--wire-gap:1.5rem] md:col-span-4">
-        <StoreFeedbackCard v-if="canDecide && feedback.waitingCount.value > 0" :feedback="feedback" :staff="isStaff && !isOwner" :store="store" :tags="allTags"/>
+        <FeedbackOpenCard v-if="canDecide && feedback.waitingCount.value > 0" :context="feedbackContext" :entity="store" :feedback="feedback" :staff="isStaff && !isOwner"/>
         <StorePassportCard :feedback-actions="isLive" :store="store" @report="openReport" @suggest="openSuggest()"/>
         <StoreLocationsCard :can-manage="canEdit" :store="store"/>
-        <StoreMyFeedbackCard v-if="user" :feedback="feedback" :store="store" :tags="allTags"/>
+        <FeedbackMyCard v-if="user" :context="feedbackContext" :entity="store" :feedback="feedback"/>
 
         <ContributorCard v-if="storeOwnerProfile" :profile="storeOwnerProfile"/>
         <v-card v-else-if="store.owner">
@@ -461,9 +466,9 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
     <NotFoundPage v-else/>
 
     <template v-if="store">
-      <StoreReportDialog v-model="reportOpen" :feedback="feedback" :store="store"/>
-      <StoreSuggestEditDialog v-model="suggestOpen" :feedback="feedback" :field="suggestField" :store="store" :tags="allTags"/>
-      <StoreSignInDialog v-model="signInOpen"/>
+      <FeedbackReportDialog v-model="reportOpen" :entity="store" :feedback="feedback"/>
+      <FeedbackSuggestEditDialog v-model="suggestOpen" :context="feedbackContext" :entity="store" :feedback="feedback" :field="suggestField"/>
+      <FeedbackSignInDialog v-model="signInOpen" :module="STORES_MODULE_KEY"/>
     </template>
   </v-container>
 </template>

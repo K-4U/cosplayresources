@@ -12,7 +12,7 @@ import {allows, readSchemaAuth, type Caller, type Op} from './helpers/schemaAuth
 const schema = readSchemaAuth()
 
 // Module key (CASL subject) -> data model name, where they differ.
-const MODEL_OF: Record<string, string> = {Featured: 'FeaturedCosplay', News: 'NewsItem', User: 'Profile'}
+const MODEL_OF: Record<string, string> = {Featured: 'FeaturedCosplay', News: 'NewsItem', User: 'Profile', Feedback: 'Report'}
 
 const CALLER_OF: Record<string, Caller['kind']> = {Unauthenticated: 'guest', User: 'user', Moderator: 'moderator'}
 
@@ -25,6 +25,7 @@ const VIA_MUTATION: Record<string, string> = {
   'Featured/Moderator/delete': 'removeFeaturedCosplay', // raw delete is disabled on the model
   'Comment/User/delete': 'softDeleteComment', // raw delete is disabled on the model
   'Comment/Moderator/delete': 'softDeleteComment',
+  'Feedback/User/create': 'reportTarget', // the Report and Suggestion rows are written by the feedback Lambda only; `suggestEdit` has the same rule
 }
 /** KNOWN DEVIATIONS from the intended policy; `it.fails` turns red once fixed so the marker is removed. */
 const KNOWN_GAP: Record<string, string> = {}

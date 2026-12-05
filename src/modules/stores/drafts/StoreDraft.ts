@@ -3,8 +3,9 @@ import {z} from 'zod'
 import {DraftEntity, type UnpublishOptions} from '@/drafts/DraftEntity'
 import {captureHandledError} from '@/plugins/sentry'
 import type {DraftDeps, LiveRecord} from '@/drafts/types'
-import {unpublishStoreWithReason} from '../feedbackOutcome'
-import {isUnpublishReason} from '../storeFeedback'
+import {unpublishStoreWithReason} from '../storeUnpublish'
+import {isOneOf} from '../../feedback/core'
+import {STORE_UNPUBLISH_REASONS} from '../storeFeedback'
 import {STORE_DRAFT_TYPE, type StorePayload} from './storeDraftType'
 
 export interface StoreLive extends LiveRecord {
@@ -18,7 +19,7 @@ export interface StoreLive extends LiveRecord {
     shipFrom?: (string | null)[] | null
     paymentMethods?: (string | null)[] | null
     customerServiceLanguages?: (string | null)[] | null
-    // Written by the `store-reports` Lambda only (the banners on the store page and in the editor).
+    // Written by the `feedback` Lambda only (the banners on the store page and in the editor).
     closedAt?: string | null
     websiteDownAt?: string | null
     unpublishedReason?: string | null
@@ -110,13 +111,13 @@ export class StoreDraft extends DraftEntity<StorePayload, StoreLive> {
     }
 
     /**
-     * EVERY store unpublish goes through the `store-reports` Lambda, so the banner fields (why it went offline) can never be
+     * EVERY store unpublish goes through the `feedback` Lambda, so the banner fields (why it went offline) can never be
      * stale: a moderator gives a reason and a note, an owner none (and the Lambda clears an earlier banner). It also writes the
      * audit row, so the base class does not. A refusal throws: the editor shows its "could not unpublish" toast.
      */
     protected override async takeOffline(options?: UnpublishOptions): Promise<StoreLive> {
         const id = this.entityId.value
-        const reason = isUnpublishReason(options?.reason) ? options.reason : undefined
+        const reason = isOneOf(STORE_UNPUBLISH_REASONS, options?.reason) ? options.reason : undefined
         const outcome = await unpublishStoreWithReason(this.deps.client, id, reason, options?.note)
         if (!outcome.ok) throw new Error(`Store.unpublish: ${outcome.error}`)
         // The Lambda wrote the banner fields: read the row again so the page shows them.

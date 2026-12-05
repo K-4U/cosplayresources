@@ -251,6 +251,7 @@
     "addWebsite": "Add a website",
     "noWebsiteLink": "No website? Add a shop address instead",
     "feedback": {
+    "title": "Feedback",
       "reasons": {
         "closed": "This store has closed for good",
         "duplicate": "This store is a duplicate of another store",
@@ -281,37 +282,13 @@
         "languages": "Customer service languages",
         "tags": "Materials"
       },
-      "status": {
-        "open": "Waiting",
-        "confirmed": "Confirmed",
-        "dismissed": "Dismissed",
-        "accepted": "Accepted",
-        "declined": "Declined",
-        "outdated": "Outdated"
-      },
       "decision": {
-        "confirm": "Confirm",
-        "dismiss": "Dismiss",
-        "accept": "Accept",
-        "decline": "Decline",
-        "note": "Note (optional)",
         "unpublishReason": "Why does the store go offline?",
-        "declineReason": "Why not?",
-        "ownerOffline": "Confirming takes your store offline.",
-        "confirmOffline": "Confirm and take offline",
-        "confirmDismiss": "Dismiss report",
-        "confirmDecline": "Decline suggestion"
+        "ownerOffline": "Confirming takes your store offline."
       },
       "errors": {
-        "INVALID_INPUT": "That did not look right. Check what you filled in.",
-        "STORE_NOT_FOUND": "This store is no longer available.",
-        "NOT_FOUND": "This could not be found any more.",
-        "NO_CHANGE": "That is already how the store is.",
-        "RATE_LIMITED": "That is a lot in a short time. Try again in {seconds} seconds.",
-        "TOO_MANY_OPEN": "You have a lot of reports and suggestions waiting. Wait for an answer first.",
-        "ALREADY_DECIDED": "Somebody else already decided this.",
-        "NOT_ALLOWED": "You cannot do this.",
-        "FAILED": "Something went wrong. Try again."
+        "TARGET_NOT_FOUND": "This store is no longer available.",
+        "NO_CHANGE": "That is already how the store is."
       },
       "actions": {
         "report": "Report this store",
@@ -340,49 +317,15 @@
       "closedVoting": "Voting is closed because the store has closed.",
       "report": {
         "title": "Report this store",
-        "note": "Note (optional)",
-        "send": "Send report",
-        "thanks": "Thanks, your report was sent.",
         "duplicateOf": "Which store is it a duplicate of?",
         "duplicateNone": "No other store found.",
         "duplicateLoadFailed": "The list of stores could not be loaded."
       },
-      "suggest": {
-        "title": "Suggest a change",
-        "pickField": "What do you want to change?",
-        "note": "Note (optional)",
-        "send": "Send suggestion",
-        "thanks": "Thanks, your suggestion was sent."
-      },
-      "card": {
-        "title": "Reports and suggestions",
-        "waiting": "{count} waiting",
-        "suggestsField": "Suggested change: {field}",
-        "viewOther": "View the other store",
-        "done": {
-          "confirm": "Report confirmed.",
-          "dismiss": "Report dismissed.",
-          "accept": "Suggestion accepted. The change is live.",
-          "decline": "Suggestion declined."
-        }
-      },
-      "mine": {
-        "title": "Your reports and suggestions",
-        "waiting": "Waiting for an answer",
-        "declinedBecause": "{status}: {reason}",
-        "withNote": "{status}: {note}",
-        "withdraw": "Withdraw",
-        "clear": "Clear"
-      },
-      "diff": {
-        "now": "Now",
-        "suggested": "Suggested",
-        "none": "None",
-        "added": "added",
-        "removed": "removed"
+      "related": {
+        "label": "Duplicate of",
+        "view": "View the other store"
       },
       "signIn": {
-        "title": "Sign in to continue",
         "text": "Only people with an account can report a store or suggest a change. That keeps the reports honest."
       },
       "conflict": {
@@ -508,7 +451,6 @@
       "showAll": "Show everything",
       "loadFailed": "The review queue could not be loaded.",
       "retry": "Try again",
-      "duplicateOf": "Duplicate of",
       "report": {
         "confirm": "Report confirmed",
         "dismiss": "Report dismissed"
@@ -525,14 +467,7 @@
         "heading": "Handled reports ({count})",
         "empty": "No reports handled yet",
         "emptyText": "Reports that a moderator confirmed or dismissed show up here, with who handled them and their note.",
-        "loadFailed": "The handled reports could not be loaded.",
-        "status": {
-          "confirmed": "Confirmed",
-          "dismissed": "Dismissed"
-        },
-        "reportedBy": "Reported by {name} on {date}",
-        "handledBy": "Handled by {name} on {date}",
-        "moderatorNote": "Moderator's note:"
+        "loadFailed": "The handled reports could not be loaded."
       }
     },
     "admin": {
@@ -1881,6 +1816,82 @@
       "loadNamed": "Load image from {host}: {alt}"
     }
   },
+  "feedback": {
+    "status": {
+      "open": "Waiting",
+      "confirmed": "Confirmed",
+      "dismissed": "Dismissed",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "outdated": "Outdated"
+    },
+    "diff": {
+      "now": "Now",
+      "suggested": "Suggested",
+      "none": "None",
+      "added": "added",
+      "removed": "removed"
+    },
+    "decision": {
+      "confirm": "Confirm",
+      "dismiss": "Dismiss",
+      "accept": "Accept",
+      "decline": "Decline",
+      "note": "Note (optional)",
+      "declineReason": "Why not?",
+      "confirmOffline": "Confirm and take offline",
+      "confirmDismiss": "Dismiss report",
+      "confirmDecline": "Decline suggestion"
+    },
+    "errors": {
+      "INVALID_INPUT": "That did not look right. Check what you filled in.",
+      "NOT_FOUND": "This could not be found any more.",
+      "RATE_LIMITED": "That is a lot in a short time. Try again in {seconds} seconds.",
+      "TOO_MANY_OPEN": "You have a lot of reports and suggestions waiting. Wait for an answer first.",
+      "ALREADY_DECIDED": "Somebody else already decided this.",
+      "NOT_ALLOWED": "You cannot do this.",
+      "FAILED": "Something went wrong. Try again."
+    },
+    "report": {
+      "note": "Note (optional)",
+      "send": "Send report",
+      "thanks": "Thanks, your report was sent."
+    },
+    "suggest": {
+      "title": "Suggest a change",
+      "pickField": "What do you want to change?",
+      "note": "Note (optional)",
+      "send": "Send suggestion",
+      "thanks": "Thanks, your suggestion was sent."
+    },
+    "card": {
+      "title": "Reports and suggestions",
+      "waiting": "{count} waiting",
+      "suggestsField": "Suggested change: {field}",
+      "done": {
+        "confirm": "Report confirmed.",
+        "dismiss": "Report dismissed.",
+        "accept": "Suggestion accepted. The change is live.",
+        "decline": "Suggestion declined."
+      }
+    },
+    "mine": {
+      "title": "Your reports and suggestions",
+      "waiting": "Waiting for an answer",
+      "declinedBecause": "{status}: {reason}",
+      "withNote": "{status}: {note}",
+      "withdraw": "Withdraw",
+      "clear": "Clear"
+    },
+    "signIn": {
+      "title": "Sign in to continue"
+    },
+    "handled": {
+      "reportedBy": "Reported by {name} on {date}",
+      "handledBy": "Handled by {name} on {date}",
+      "moderatorNote": "Moderator's note:"
+    }
+  },
   "notifications": {
     "title": "Notifications",
     "pageTitle": "Your notifications",
@@ -1986,24 +1997,6 @@
           "first": "Your store was saved as a favourite for the first time.",
           "setting": "A store of mine reaches a favourites milestone"
         },
-        "suggestionDecided": {
-          "text": "A moderator reviewed your suggested branch.",
-          "approved": "Your suggested branch was approved and is now on the store page.",
-          "rejected": "Your suggested branch was not accepted: {reason}."
-        },
-        "reportHandled": {
-          "text": "A moderator handled your report.",
-          "dismissed": "A moderator looked at your report and left the branch as it is.",
-          "removed": "Thanks for your report: the branch was removed."
-        },
-        "suggestionFiled": {
-          "text": "A new branch suggestion is waiting for review.",
-          "setting": "A branch suggestion is waiting for review"
-        },
-        "reportFiled": {
-          "text": "A branch was reported: {reason}.",
-          "setting": "A branch is reported"
-        },
         "unpublished": {
           "text": "A moderator took your store offline: {reason}."
         },
@@ -2013,31 +2006,40 @@
         "storeReopened": {
           "text": "A moderator reopened your store."
         },
-        "storeReportDecided": {
+        "reportDecided": {
           "text": "Your report on a store was handled.",
           "confirmed": "Thanks for your report: a moderator confirmed it.",
           "dismissed": "A moderator looked at your report and left the store as it is."
         },
-        "storeSuggestionDecided": {
+        "suggestionDecided": {
           "text": "Your suggested change to a store was reviewed.",
+          "approved": "Your suggested branch was approved and is now on the store page.",
+          "rejected": "Your suggested branch was not accepted: {reason}.",
           "accepted": "Your suggested change to the {field} was accepted and is now live.",
           "declined": "Your suggested change to the {field} was not accepted: {reason}."
         },
-        "storeReportReceived": {
+        "reportReceived": {
           "text": "Somebody reported your store: {reason}.",
           "setting": "Somebody reports a store of mine"
         },
-        "storeSuggestionReceived": {
+        "suggestionReceived": {
           "text": "Somebody suggested a change to the {field} of your store.",
           "setting": "Somebody suggests a change to a store of mine"
         },
-        "storeReportFiled": {
+        "reportFiled": {
           "text": "A store was reported: {reason}.",
-          "setting": "A store is reported"
+          "locationFlag": "A branch was reported: {reason}.",
+          "setting": "A store or branch is reported"
         },
-        "storeSuggestionFiled": {
+        "suggestionFiled": {
           "text": "A change to a store was suggested and is waiting for review.",
-          "setting": "A change to a store is suggested"
+          "locationSuggestion": "A new branch suggestion is waiting for review.",
+          "setting": "A change to a store or a branch is suggested"
+        },
+        "reportHandled": {
+          "text": "A moderator handled your report.",
+          "dismissed": "A moderator looked at your report and left the branch as it is.",
+          "removed": "Thanks for your report: the branch was removed."
         }
       }
     },
