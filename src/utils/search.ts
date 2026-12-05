@@ -20,13 +20,6 @@ export type SearchRefusal = 'QUERY_TOO_SHORT' | 'QUERY_TOO_LONG' | 'RATE_LIMITED
 /** Hits shown per type on the overview before "Show all". */
 export const OVERVIEW_HITS = 5
 
-export const SEARCH_TYPE_ICONS: Record<SearchType, string> = {
-  tip: 'mdi:lightbulb-on',
-  store: 'mdi:store',
-  profile: 'mdi:account',
-  news: 'mdi:newspaper-variant-outline',
-}
-
 export function limitsFor(signedIn: boolean) {
   return signedIn ? SEARCH_LIMITS.member : SEARCH_LIMITS.guest
 }
@@ -60,24 +53,6 @@ export function searchQueryOf(parts: {q: string; type?: SearchType | null; close
 export function searchTextFromQuery(value: unknown): string {
   const first = Array.isArray(value) ? value[0] : value
   return typeof first === 'string' ? first.trim() : ''
-}
-
-/**
- * Where a hit opens. A profile hit's `id` is the user id, but the profile route takes the username: the Lambda sets the
- * title to the nickname or the username and the subtitle to the username whenever the two differ, so the username is
- * `subtitle ?? title`.
- */
-export function hitRoute(hit: Pick<SearchHit, 'type' | 'id' | 'title' | 'subtitle'>): string | null {
-  switch (hit.type) {
-    case 'tip': return `/tips/${encodeURIComponent(hit.id)}`
-    case 'store': return `/stores/${encodeURIComponent(hit.id)}`
-    case 'news': return `/news/${encodeURIComponent(hit.id)}`
-    case 'profile': {
-      const username = (hit.subtitle || hit.title || '').trim()
-      return username ? `/profile/${encodeURIComponent(username)}` : null
-    }
-    default: return null
-  }
 }
 
 /**

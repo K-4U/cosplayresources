@@ -109,6 +109,7 @@ async function publishViaEditor(page: Page, overrides: Partial<typeof NEW_TIP> =
   await page.getByRole('button', {name: /Go straight to editor/}).click()
   await fillEditor(page, overrides)
   await page.getByRole('button', {name: /^Publish/}).click()
+  await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
   await expectTipDetail(page, overrides.title ?? NEW_TIP.title)
 }
 
@@ -139,6 +140,7 @@ test.describe('add a tip', () => {
         await expect(page.getByRole('textbox', {name: 'What problem are you solving?'})).toHaveValue(NEW_TIP.title)
         await page.getByRole('textbox', {name: 'Content'}).fill(NEW_TIP.content)
         await page.getByRole('button', {name: /^Publish/}).click()
+        await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
         await expectTipDetail(page, NEW_TIP.title)
         await expectNewTipDetails(page)
@@ -155,6 +157,7 @@ test.describe('add a tip', () => {
 
         await fillEditor(page)
         await page.getByRole('button', {name: /^Publish/}).click()
+        await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
         await expectTipDetail(page, NEW_TIP.title)
         await expectNewTipDetails(page)
@@ -245,6 +248,7 @@ test.describe('add a tip', () => {
     test('the editor will not publish an empty tip and creates nothing', async ({page}) => {
       await page.getByRole('button', {name: /Go straight to editor/}).click()
       await page.getByRole('button', {name: /^Publish/}).first().click()
+      await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
       await expect(page.getByText('A title, content and skill level are needed to publish.')).toBeVisible()
       await expect(page.getByText('Give your tip a title of at least 3 characters.')).toBeVisible()
@@ -258,6 +262,7 @@ test.describe('add a tip', () => {
       await page.getByRole('button', {name: /Go straight to editor/}).click()
       await page.getByRole('textbox', {name: 'What problem are you solving?'}).fill('Only a title')
       await page.getByRole('button', {name: /^Publish/}).first().click()
+      await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
       await expect(page.getByText('Write the content of your tip.')).toBeVisible()
       await expect(page.getByText('Choose a difficulty level to continue.')).toBeVisible()
@@ -272,6 +277,7 @@ test.describe('add a tip', () => {
       await page.getByRole('radio', {name: 'Beginner'}).check({force: true})
       await page.getByRole('switch', {name: 'Other'}).click()
       await page.getByRole('button', {name: /^Publish/}).first().click()
+      await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
       await expect(page.getByText("Describe the risk or switch 'Other' off").first()).toBeVisible()
       await expect(page).toHaveURL(/\/tips\/add$/)
@@ -369,6 +375,7 @@ test.describe('edit and delete a tip', () => {
         await page.getByRole('textbox', {name: 'What problem are you solving?'}).fill(newTitle)
         await page.getByRole('textbox', {name: 'Content'}).fill(newContent)
         await page.getByRole('button', {name: /^Publish/}).first().click()
+        await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
         await expectTipDetail(page, newTitle)
         await expect(page.getByText(newContent)).toBeVisible()

@@ -421,7 +421,7 @@ export function createMockFeedback(env: MockFeedbackEnv, options: {adapters?: Mo
     }))
     for (const row of replaced) remove('Suggestion', row.id)
     env.notify({module: adapter.module, type: FEEDBACK_NOTIFICATIONS.suggestionFiled, actor: caller.userId, target: {kind: 'suggestion', id}, params: {field}})
-    tellOwner(adapter.module, live.owner, caller, {type: FEEDBACK_NOTIFICATIONS.suggestionReceived, target: {kind: adapter.targetKind, id: targetId}, params: {field}})
+    if (!adapter.staffOnly) tellOwner(adapter.module, live.owner, caller, {type: FEEDBACK_NOTIFICATIONS.suggestionReceived, target: {kind: adapter.targetKind, id: targetId}, params: {field}})
     return {id}
   }
 

@@ -8,6 +8,8 @@ import StoresSortSettings from './components/settings/StoresSortSettings.vue'
 import {STORE_FEEDBACK_TARGET} from './feedback'
 import storeNotifications from './notifications'
 import {STORE_DRAFT_TYPE} from './drafts/storeDraftType'
+import {defineAsyncComponent} from 'vue'
+import StoreClosedPill from './components/StoreClosedPill.vue'
 
 /** Stores module settings. Stored via `useSettings(STORES_MODULE_KEY, STORES_SETTINGS)`. */
 export const STORES_MODULE_KEY = 'Store' as const
@@ -30,6 +32,15 @@ export const StoreModule = {
   slug: 'stores',
     i18nKey: 'common.stores',
     icon: 'mdi:store',
+    search: {
+        type: 'store',
+        icon: 'mdi:store',
+        route: hit => `/stores/${encodeURIComponent(hit.id)}`,
+        facts: defineAsyncComponent(() => import('./components/StoreSearchFacts.vue')),
+        badge: {component: StoreClosedPill, show: hit => !!hit.closed},
+        imageFit: 'contain',
+        browseTo: '/stores',
+    },
     menuItem: {to: '/stores'},
     goTo: [
         {id: 'favourites', labelKey: 'actions.goFavouriteStores', icon: 'mdi:heart', to: '/stores?quick=favourites', signedIn: true, inset: true},

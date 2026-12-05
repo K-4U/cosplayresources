@@ -65,12 +65,14 @@ test.describe('embeds in a tip', () => {
     const requests = trackProviderRequests(page)
     await page.goto('/tips/tip-embed')
 
+    const request = page.waitForRequest(url => url.url().startsWith(YOUTUBE_FRAME))
     await placeholderButton(page).click()
     const frame = page.locator('iframe')
     await expect(frame).toHaveAttribute('src', YOUTUBE_FRAME)
     await expect(frame).toHaveAccessibleName('Wig styling walkthrough')
     await expect(frame).toBeFocused()
     await expect(tipBody(page).getByRole('status')).toHaveText('YouTube content loaded.')
+    await request
     expect(requests.some(url => url.startsWith(YOUTUBE_FRAME))).toBe(true)
 
     // One click is not a standing choice.

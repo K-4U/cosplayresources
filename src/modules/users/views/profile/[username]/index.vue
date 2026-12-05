@@ -9,7 +9,7 @@ import {defineAbilityFor, type AppAbility, type Subject} from '@/plugins/ability
 import {useData} from '@/composables/useData'
 import {useGroupCache} from '@/composables/useGroupCache'
 import type {AppModule} from '@/modules'
-import {MODULES} from '@/modules'
+import {getEnabledModules} from '@/modules'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ProfileInfoCard from '@/modules/users/components/profile/ProfileInfoCard.vue'
@@ -62,7 +62,7 @@ const memberAbility = computed(() => {
 
 const profileModules = computed(
     () =>
-        (MODULES as readonly AppModule[]).filter(
+        getEnabledModules().filter(
             module => Boolean(module.profileComponent)
                 && can('read', module.key as Subject)
                 && memberAbility.value.can('create', module.key as Subject)

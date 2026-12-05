@@ -11,6 +11,7 @@ import {uploadTipImage} from '@/utils/tipImageUpload'
 import {validateOnceFlagged} from '@/utils/formValidation'
 import {TipDraft} from '../drafts/TipDraft'
 import type {TipPayload} from '../drafts/tipDraftType'
+import {budgetImpactEditorOptions, timeRequiredEditorOptions} from '../utils/options'
 
 export type SaveAction = 'draft' | 'publish' | null
 
@@ -60,18 +61,8 @@ export function useTipEditor() {
 
     const session = useDraftSession(entity, {autosave: readyForAutoSave})
 
-    const timeRequiredOptions = computed(() => [
-        {title: t('tips.timeShort'), value: 'short', iconCount: 1},
-        {title: t('tips.timeMedium'), value: 'medium', iconCount: 2},
-        {title: t('tips.timeLong'), value: 'long', iconCount: 3},
-    ])
-
-    const budgetImpactOptions = computed(() => [
-        {title: t('tips.budgetSavesMoney'), value: 'saves_money', iconText: '€', color: 'success'},
-        {title: t('tips.budgetCheap'), value: 'cheap', iconText: '€'},
-        {title: t('tips.budgetAverage'), value: 'average', iconText: '€€'},
-        {title: t('tips.budgetInvestment'), value: 'investment', iconText: '€€€'},
-    ])
+    const timeRequiredOptions = computed(() => timeRequiredEditorOptions(t))
+    const budgetImpactOptions = computed(() => budgetImpactEditorOptions(t))
 
     // --- form <-> draft ----------------------------------------------------------------------------------------
     let applying = false

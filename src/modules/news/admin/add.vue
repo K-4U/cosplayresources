@@ -12,7 +12,7 @@ import {useNewsForm} from '@/modules/news/composables/useNewsForm'
 const {t} = useI18n()
 const router = useRouter()
 
-const {entity, session, title, summary, content, validationError, open, publish, saveDraft, unpublish, discardChanges} = useNewsForm()
+const {session, title, summary, content, validationError, open, publish, saveDraft, unpublish, discardChanges} = useNewsForm()
 
 // A new item starts as an empty draft; it is only written to the backend once there is something to keep.
 void open(null)
@@ -29,7 +29,7 @@ const breadcrumbs = [
 
 const toList = () => router.push('/admin/news')
 
-useDraftPageActions({session, saveDraft: () => saveDraft(), publish: () => publish(toList), unpublish, discard: discardChanges, back: toList})
+const {requestPublish, canPublish, publishing} = useDraftPageActions({session, saveDraft: () => saveDraft(), publish: () => publish(toList), unpublish, discard: discardChanges, back: toList})
 </script>
 
 <template>
@@ -45,12 +45,13 @@ useDraftPageActions({session, saveDraft: () => saveDraft(), publish: () => publi
                 v-model:content="content"
                 v-model:summary="summary"
                 v-model:title="title"
-                :loading="entity.busy.value === 'publish'"
+                :loading="publishing"
+                :can-publish="canPublish"
                 :session="session"
                 :validation-error="validationError"
                 @cancel="toList"
                 @discard="discardChanges"
-                @publish="publish(toList)"
+                @publish="requestPublish"
                 @save-draft="saveDraft"
                 @unpublish="unpublish"
             />

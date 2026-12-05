@@ -3,10 +3,15 @@ import {allowsNoAction, asksConfirmAction, confirmHasHiddenAction, confirmNeedsT
 import type {FeedbackConfirm} from '@/modules/feedback/types'
 import {STORE_FEEDBACK_TARGET} from '@/modules/stores/feedback'
 
-/** The store's real declaration: unpublish options for two reasons, branch actions (the owner picks them too) for the branch reasons. */
+/** The store's real declaration: staff-only unpublish and branch actions. */
 const store: FeedbackConfirm = STORE_FEEDBACK_TARGET.confirm
 /** What a comment will be: every reason, "none" is a choice, one option asks for a text. */
 const comment: FeedbackConfirm = {options: [{value: 'delete'}, {value: 'edit', input: 'text'}], allowNone: true}
+/** A generic target may let owners choose one action while reserving another for staff. */
+const ownerTarget: FeedbackConfirm = {
+    options: [{value: 'owner_action', forOwner: true}, {value: 'staff_action'}],
+    optionsFor: reason => reason === 'staff_only' ? ['staff_action'] : ['owner_action', 'staff_action'],
+}
 
 const values = (options: readonly {value: string}[]) => options.map(option => option.value)
 
@@ -20,9 +25,12 @@ describe('confirmOptionsFor', () => {
         expect(values(confirmOptionsFor(comment, 'spam', false, true))).toEqual(['delete', 'edit'])
     })
 
-    it('offers the owner only what the owner may pick', () => {
+    it('reserves Store options for staff while supporting owner options on other targets', () => {
+        expect(STORE_FEEDBACK_TARGET.staffOnly).toBe(true)
         expect(confirmOptionsFor(store, 'duplicate', false, false)).toEqual([])
-        expect(values(confirmOptionsFor(store, 'branch_closed', false, false))).toEqual(['close_branch', 'delete_branch'])
+        expect(confirmOptionsFor(store, 'branch_closed', false, false)).toEqual([])
+        expect(values(confirmOptionsFor(ownerTarget, 'mixed', false, false))).toEqual(['owner_action'])
+        expect(values(confirmOptionsFor(ownerTarget, 'mixed', false, true))).toEqual(['owner_action', 'staff_action'])
     })
 
     it('offers nothing when the target is gone', () => {
@@ -39,11 +47,11 @@ describe('asksConfirmAction and confirmHasHiddenAction', () => {
         expect(asksConfirmAction(store, 'scam', false, false)).toBe(false)
     })
 
-    it('says an owner confirming a scam still sets something in motion that they do not pick', () => {
-        expect(confirmHasHiddenAction(store, 'scam', false, false)).toBe(true)
-        expect(confirmHasHiddenAction(store, 'scam', false, true)).toBe(false)
-        expect(confirmHasHiddenAction(store, 'branch_closed', false, false)).toBe(false)
-        expect(confirmHasHiddenAction(store, 'closed', false, false)).toBe(false)
+    it('identifies actions hidden from an owner on a generic target', () => {
+        expect(confirmHasHiddenAction(ownerTarget, 'staff_only', false, false)).toBe(true)
+        expect(confirmHasHiddenAction(ownerTarget, 'staff_only', false, true)).toBe(false)
+        expect(confirmHasHiddenAction(ownerTarget, 'mixed', false, false)).toBe(false)
+        expect(confirmHasHiddenAction(ownerTarget, 'staff_only', true, false)).toBe(false)
     })
 })
 
@@ -69,12 +77,14 @@ describe('defaultConfirmAction', () => {
 })
 
 describe('confirmPayload', () => {
-    it('sends nothing for the owner on an action the owner does not pick', () => {
+    it('sends nothing for a non-staff decider on a Store action', () => {
         expect(confirmPayload(store, 'scam', 'scam', '', false)).toEqual({})
+        expect(confirmPayload(store, 'branch_closed', 'close_branch', '', false)).toEqual({})
     })
 
-    it('lets the owner close or delete their own branch', () => {
-        expect(confirmPayload(store, 'branch_closed', 'close_branch', '', false)).toEqual({action: 'close_branch', text: undefined})
+    it('sends owner actions for a generic target, but not staff-only actions', () => {
+        expect(confirmPayload(ownerTarget, 'mixed', 'owner_action', '', false)).toEqual({action: 'owner_action', text: undefined})
+        expect(confirmPayload(ownerTarget, 'mixed', 'staff_action', '', false)).toEqual({})
     })
 
     it('sends the action, and the text only for an option that asks for one', () => {

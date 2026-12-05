@@ -308,7 +308,7 @@ export function createFeedback(deps: FeedbackDeps) {
         ]);
         await Promise.all([
             notify({module: adapter.module, type: 'suggestionFiled', actor: caller.sub, target: {kind: 'suggestion', id}, params: {field}}),
-            tellOwnerOf(adapter)(live, caller, {type: 'suggestionReceived', target: {kind: adapter.targetKind, id: targetId}, params: {field}}),
+            adapter.staffOnly ? Promise.resolve() : tellOwnerOf(adapter)(live, caller, {type: 'suggestionReceived', target: {kind: adapter.targetKind, id: targetId}, params: {field}}),
         ]);
         return {id};
     }

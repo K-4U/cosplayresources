@@ -2,7 +2,8 @@
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import SearchHitRow from '@/components/search/SearchHitRow.vue'
-import {groupCountLabel, isSearchType, OVERVIEW_HITS, SEARCH_TYPE_ICONS, type SearchGroup} from '@/utils/search'
+import {searchPresentation} from '@/modules'
+import {groupCountLabel, OVERVIEW_HITS, type SearchGroup} from '@/utils/search'
 
 /** The results of one type: a heading with its count, the first few rows (all of them when `expanded`), and "Show all". */
 const props = defineProps<{
@@ -23,7 +24,7 @@ const headingId = computed(() => `search-group-${props.group.type}`)
 const countLabel = computed(() => groupCountLabel(props.group))
 const visible = computed(() => (props.expanded ? props.group.hits : props.group.hits.slice(0, OVERVIEW_HITS)))
 const hasMore = computed(() => !props.expanded && props.group.hits.length > OVERVIEW_HITS)
-const icon = computed(() => (isSearchType(props.group.type) ? SEARCH_TYPE_ICONS[props.group.type] : 'mdi:magnify'))
+const icon = computed(() => searchPresentation(props.group.type)?.icon ?? 'mdi:magnify')
 </script>
 
 <template>

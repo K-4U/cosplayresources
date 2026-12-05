@@ -1,4 +1,5 @@
 import type {AppModule, ModuleSettingsEntry} from './types'
+import {enabledModules} from './registry'
 
 const DEFAULT_SETTINGS_ORDER = 100
 
@@ -18,8 +19,7 @@ export function visibleSettingsEntries(module: AppModule, can: CanFn): ModuleSet
 
 /** Cards for the Preferences page: enabled modules with at least one visible entry, ordered by `settingsOrder`. */
 export function settingsCardsFor(modules: readonly AppModule[], can: CanFn): ModuleSettingsCardData[] {
-  return modules
-    .filter(module => module.enabled())
+  return enabledModules(modules)
     .map(module => ({module, entries: visibleSettingsEntries(module, can)}))
     .filter(card => card.entries.length > 0)
     .sort((a, b) => (a.module.settingsOrder ?? DEFAULT_SETTINGS_ORDER) - (b.module.settingsOrder ?? DEFAULT_SETTINGS_ORDER))

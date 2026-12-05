@@ -5,8 +5,7 @@ import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import {useAbility} from '@casl/vue'
 import type {Action, AppAbility, Subject} from '@/plugins/ability'
-import type {AppModule} from '@/modules'
-import {MODULES} from '@/modules'
+import {getEnabledModules} from '@/modules'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 
 const {t} = useI18n()
@@ -34,7 +33,7 @@ const sections = computed(() => {
     grouped.get(key)!.push(route)
   }
 
-  return (MODULES as readonly AppModule[])
+  return getEnabledModules()
       .map(mod => ({
         key: mod.slug,
         icon: mod.icon ?? 'mdi:cog',

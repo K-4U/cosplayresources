@@ -4,7 +4,7 @@ import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
 import type {AppAbility, Subject} from '@/plugins/ability'
 import type {AppModule} from '@/modules'
-import {MODULES} from '@/modules'
+import {getEnabledModules} from '@/modules'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import DashboardIntro from '@/components/home/DashboardIntro.vue'
 import HomeHero from '@/components/home/HomeHero.vue'
@@ -14,15 +14,15 @@ const {user} = useAuth()
 const {can} = useAbility<AppAbility>()
 
 const dashboardModules = computed(() =>
-    MODULES.filter(
-        (m): m is typeof MODULES[number] & { frontPageComponent: NonNullable<AppModule['frontPageComponent']> } =>
+    getEnabledModules().filter(
+        (m): m is AppModule & { frontPageComponent: NonNullable<AppModule['frontPageComponent']> } =>
             'frontPageComponent' in m && !!m.frontPageComponent && can('read', m.key as Subject),
     ),
 )
 
 const guestModules = computed(() =>
-    MODULES.filter(
-        (m): m is typeof MODULES[number] & {
+    getEnabledModules().filter(
+        (m): m is AppModule & {
           guestFrontPageComponent: NonNullable<AppModule['guestFrontPageComponent']>
         } =>
             'guestFrontPageComponent' in m && !!m.guestFrontPageComponent,

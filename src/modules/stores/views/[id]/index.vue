@@ -20,6 +20,7 @@ import FeedbackReportDialog from '@/modules/feedback/components/FeedbackReportDi
 import FeedbackSignInDialog from '@/modules/feedback/components/FeedbackSignInDialog.vue'
 import FeedbackSuggestEditDialog from '@/modules/feedback/components/FeedbackSuggestEditDialog.vue'
 import {useFeedbackAccess} from '@/modules/feedback/composables/useFeedbackAccess'
+import {useFeedbackDialog} from '@/modules/feedback/composables/useFeedbackDialog'
 import {useFeedbackSubmit} from '@/modules/feedback/composables/useFeedbackSubmit'
 import {useTargetFeedback} from '@/modules/feedback/composables/useTargetFeedback'
 import StoreLocationsCard from '@/modules/stores/components/StoreLocationsCard.vue'
@@ -36,6 +37,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
 import WashiTape from '@/components/ui/WashiTape.vue'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
+import {changeOwnVote, loadAllVotes} from '@/modules/comments/votes'
 import {useActionConfirm} from '@/composables/useActionConfirm'
 import {usePageActions} from '@/composables/usePageActions'
 import {usePageTitle} from '@/composables/usePageTitle'
@@ -73,7 +75,9 @@ const storeTags = ref<Schema['StoreTag']['type'][]>([])
 /** Every store tag: a suggested tag change picks from them and a diff names them. */
 const allTags = ref<Schema['StoreTag']['type'][]>([])
 const votes = ref<Schema['Vote']['type'][]>([])
-const myVote = ref<Schema['Vote']['type'] | null>(null)
+const myVote = computed(() => votes.value.find(vote => vote.owner === user.value?.userId) ?? null)
+const voteVersion = ref(0)
+const voting = ref(false)
 const loading = ref(true)
 
 const breadcrumbs = ref([
@@ -85,6 +89,15 @@ const breadcrumbs = ref([
 const storeSubject = (value: NonNullable<typeof store.value>) => subject('Store', value) as any
 const domain = computed(() => storeDomain(store.value?.url))
 
+let voteRequest = 0
+async function loadStoreVotes() {
+  const request = ++voteRequest
+  const all = await loadAllVotes(nextToken => client.models.Vote.list({
+    filter: {storeId: {eq: storeId}}, nextToken, authMode: 'apiKey',
+  }))
+  if (request === voteRequest) votes.value = all
+  return all
+}
 
 /** `afterChange`: a decision or a reopen changed the store; read it again without the spinner (the cards and dialogs stay put). */
 async function fetchData({afterChange = false}: { afterChange?: boolean } = {}) {
@@ -119,16 +132,7 @@ async function fetchData({afterChange = false}: { afterChange?: boolean } = {}) 
     }
     storeTags.value = allTags.value.filter((tag: Schema['StoreTag']['type']) => store.value?.tagIds?.includes(tag.id))
 
-    const {data: vts} = await client.models.Vote.list({filter: {storeId: {eq: storeId}}})
-    votes.value = vts
-
-    if (user.value) {
-      const {data: myVotes} = await client.models.Vote.list({
-        filter: {storeId: {eq: storeId}},
-        authMode: 'userPool'
-      })
-      myVote.value = myVotes[0] ?? null
-    }
+    await loadStoreVotes()
 
   } catch (err) {
     captureHandledError(err, { context: 'StoreView.fetchData' })
@@ -158,9 +162,10 @@ async function deleteStore() {
 
 const canEdit = computed(() => !!store.value && can('update', storeSubject(store.value)))
 const canDelete = computed(() => !!store.value && can('delete', storeSubject(store.value)))
-/** Who owns the store, who works the queue, who decides its reports (the owner and the moderators) and who may report it. */
+/** Only staff review feedback; owners retain store-management actions. */
 const access = useFeedbackAccess(STORES_MODULE_KEY, store)
 const {isOwner, isStaff, canDecide} = access
+const canManageStore = computed(() => isOwner.value || isStaff.value)
 const isClosed = computed(() => !!store.value && isClosedStore(store.value))
 const isLive = computed(() => !!store.value && isPublished(store.value))
 /** Report and suggest are offered to people who may (`report`), and to guests, who are asked to sign in first. */
@@ -172,31 +177,19 @@ const shops = useStoreLocations(() => storeId)
 /** What the page loaded for the store's own suggestion inputs, diffs and branch names. */
 const feedbackContext = computed(() => ({tags: allTags.value, locations: new Map(shops.locations.value.map(location => [location.id, location]))}))
 
-const reportOpen = ref(false)
+const {reportOpen, suggestOpen, signInOpen, openReport: openReportDialog, openSuggest: openSuggestDialog} = useFeedbackDialog()
 /** The branch the report dialog starts on (a shop's flag); none: the store itself. */
 const reportBranch = ref<string | undefined>(undefined)
-const suggestOpen = ref(false)
-const signInOpen = ref(false)
 /** The field the suggest dialog opens on (the banner asks for a new address); none: the person picks one. */
 const suggestField = ref<SuggestibleField | null>(null)
 
 /** Guests are asked to sign in first: only people with an account can report or suggest. */
 function openReport(branchId?: string) {
-  if (!user.value) {
-    signInOpen.value = true
-    return
-  }
-  reportBranch.value = branchId
-  reportOpen.value = true
+  openReportDialog(() => { reportBranch.value = branchId })
 }
 
 function openSuggest(field: SuggestibleField | null = null) {
-  if (!user.value) {
-    signInOpen.value = true
-    return
-  }
-  suggestField.value = field
-  suggestOpen.value = true
+  openSuggestDialog(() => { suggestField.value = field })
 }
 
 const reopenStore = useStoreReopen(feedback)
@@ -236,30 +229,34 @@ function retakeScreenshot() {
   )
 }
 
-async function vote(value: number) {
-  if (!user.value) { toast.error(t('auth.loginRequired')); return }
-  if (isClosed.value) return
+async function vote(value: 1 | -1) {
+  const userId = user.value?.userId
+  if (!userId) { toast.error(t('auth.loginRequired')); return }
+  if (isClosed.value || voting.value) return
+  voting.value = true
+  let attempted = false
   try {
-    const {data: myVotes} = await client.models.Vote.list({
-      filter: {storeId: {eq: storeId}},
-      authMode: 'userPool'
+    const currentVotes = await loadStoreVotes()
+    attempted = true
+    await changeOwnVote(currentVotes, userId, value, {
+      remove: id => client.models.Vote.delete({id}, {authMode: 'userPool'}),
+      update: (id, value) => client.models.Vote.update({id, value}, {authMode: 'userPool'}),
+      create: value => client.models.Vote.create({value, storeId}, {authMode: 'userPool'}),
     })
-    const hadSameVote = myVotes.some((v: Schema['Vote']['type']) => v.value === value)
-    await Promise.all(myVotes.map((v: Schema['Vote']['type']) => client.models.Vote.delete({id: v.id}, {authMode: 'userPool'})))
-
-    if (hadSameVote) {
-      myVote.value = null
-    } else {
-      const {data: newVote} = await client.models.Vote.create({value, storeId}, {authMode: 'userPool'})
-      myVote.value = newVote
-    }
-
-    const {data: freshVotes} = await client.models.Vote.list({filter: {storeId: {eq: storeId}}})
-    votes.value = freshVotes
   } catch (err: any) {
     captureHandledError(err, { context: 'StoreView.vote' })
     console.error(err)
     toast.error(t('stores.voteFailed') + ': ' + (err.message || ''))
+  } finally {
+    if (attempted) {
+      voteVersion.value++
+      try {
+        await loadStoreVotes()
+      } catch (err) {
+        captureHandledError(err, {context: 'StoreView.loadVotes'})
+      }
+    }
+    voting.value = false
   }
 }
 
@@ -302,7 +299,7 @@ usePageActions(() => [
     id: 'item.reopen',
     labelKey: 'stores.feedback.banner.reopen',
     icon: 'mdi:lock-open-outline',
-    permitted: () => canDecide.value && isClosed.value,
+    permitted: () => canManageStore.value && isClosed.value,
     run: reopen,
   },
   {
@@ -343,7 +340,8 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
     <StoreStatusBanner
         v-if="store && !loading"
         :busy="reopenRequest.busy.value"
-        :can-manage="canDecide"
+        :can-manage="canManageStore"
+        :can-suggest="canReport"
         :store="store"
         @reopen="reopen"
         @suggest-url="openSuggest('url')"
@@ -438,6 +436,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
               <StoreRecommendButtons
                   :disabled="isClosed"
                   :disabled-reason="t('stores.feedback.closedVoting')"
+                  :loading="voting"
                   :my-vote="myVote"
                   :votes="votes"
                   @vote="vote"
@@ -450,17 +449,17 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
             :parent-id="storeId"
             :parent-label="store?.name ?? undefined"
             :title="t('comments.storeTitle')"
-            enable-audit
+            :vote-version="voteVersion"
             parent-field="storeId"
         />
       </div>
 
       <!-- Sidebar -->
       <aside class="wired-stack flex flex-col gap-6 [--wire-gap:1.5rem] md:col-span-4">
-        <FeedbackOpenCard v-if="canDecide && feedback.waitingCount.value > 0" :context="feedbackContext" :entity="store" :feedback="feedback" :staff="isStaff && !isOwner"/>
+        <FeedbackOpenCard v-if="canDecide && feedback.waitingCount.value > 0" :context="feedbackContext" :entity="store" :feedback="feedback" :staff="isStaff"/>
         <StorePassportCard :feedback-actions="canReport" :store="store" @report="openReport()" @suggest="openSuggest()"/>
         <StoreLocationsCard :can-manage="canEdit" :can-report="canReport" :shops="shops" :store="store" @report="openReport" @suggest="openSuggest('locations')"/>
-        <FeedbackMyCard v-if="user" :context="feedbackContext" :entity="store" :feedback="feedback"/>
+        <FeedbackMyCard v-if="user && (!isOwner || isStaff)" :context="feedbackContext" :entity="store" :feedback="feedback"/>
 
         <ContributorCard v-if="storeOwnerProfile" :profile="storeOwnerProfile"/>
         <v-card v-else-if="store.owner">

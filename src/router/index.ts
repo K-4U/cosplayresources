@@ -10,6 +10,8 @@ import {useRouterLoadingStore} from '@/stores/routerLoading'
 import {captureHandledError} from '@/plugins/sentry'
 import {USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users'
 import {readCachedSettings} from '@/utils/moduleSettings'
+import {isModuleEnabled, MODULES} from '@/modules'
+import {enabledModuleRoutes} from './moduleRoutes'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -27,11 +29,9 @@ declare module 'vue-router' {
   }
 }
 
-const guestAbility = defineAbilityFor([], '')
-
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes,
+  routes: enabledModuleRoutes(routes, MODULES),
 })
 
 function resolveRedirectTarget(value: unknown) {
@@ -48,10 +48,10 @@ router.beforeEach(async (to) => {
     try {
       // Sync cache read: this guard runs before the app (and Pinia) is up.
       const {defaultPage} = readCachedSettings(USERS_MODULE_KEY, USERS_SETTINGS)
-      if (defaultPage === 'stores') {
+      if (defaultPage === 'stores' && isModuleEnabled('Store')) {
         return '/stores'
       }
-      if (defaultPage === 'tips') {
+      if (defaultPage === 'tips' && isModuleEnabled('Tip')) {
         return '/tips'
       }
     } catch (err) {
@@ -148,7 +148,7 @@ router.beforeEach(async (to) => {
   // action+subject: permission check
   if (to.meta.action && to.meta.subject) {
     if (!isAuthenticated) {
-      if (!guestAbility.can(to.meta.action, to.meta.subject)) {
+      if (!defineAbilityFor([], '').can(to.meta.action, to.meta.subject)) {
         return {path: '/login', query: {redirect: to.fullPath}}
       }
       // permission granted to guest → allow through
@@ -161,7 +161,7 @@ router.beforeEach(async (to) => {
   // The /admin hub opens for anyone with admin access to at least one module (e.g. Moderators);
   // it only lists the cards they can use. Any other route stays Admin-only unless its own
   // action+subject meta says otherwise.
-  if (to.path.startsWith('/admin') && !to.meta.action) {
+  if (to.path.startsWith('/admin') && to.name !== '/[...path]' && !to.meta.action) {
     const allowed = to.path.replace(/\/+$/, '') === '/admin' ? canAccessAdminArea(ability) : ability.can('admin', 'all')
     if (!allowed) return '/403'
   }

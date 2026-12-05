@@ -41,6 +41,15 @@ export const UsersModule = {
   slug: 'users',
   i18nKey: 'common.users',
   icon: 'mdi:shield-account',
+  search: {
+    type: 'profile',
+    icon: 'mdi:account',
+    route: hit => {
+      const username = (hit.subtitle || hit.title || '').trim()
+      return username ? `/profile/${encodeURIComponent(username)}` : null
+    },
+    imageShape: 'circle',
+  },
   groupActions: {
     Unauthenticated: ['read', 'create'],
     User: ['update:own', 'delete:own'],

@@ -20,13 +20,13 @@ const linkToComment = (
   params: Readonly<Record<string, string | number | boolean>>,
 ) => `/${target.kind}/${target.id}${typeof params.commentId === 'string' ? `#comment-${params.commentId}` : ''}`
 
-const {reportFiled, reportDecided} = feedbackNotificationTypes({targetLink: (id) => `/comments/${id}`, reviewLink: '/admin/feedback'})
+const {reportReceived, suggestionReceived, suggestionFiled, suggestionDecided, ...feedbackTypes} =
+  feedbackNotificationTypes({targetLink: (id) => `/comments/${id}`, reviewLink: '/admin/feedback'})
 
 export default defineNotifications({
   module: 'Comment',
   types: {
-    reportFiled,
-    reportDecided,
+    ...feedbackTypes,
     // A moderator removed your comment / replaced its text after a report. Always on.
     removedByModerator: {
       category: 'outcome',

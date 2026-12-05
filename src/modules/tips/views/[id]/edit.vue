@@ -49,7 +49,7 @@ const breadcrumbs = computed(() => [
 const afterPublish = (id: string, created: boolean) => created ? router.push(`/tips/${id}`) : cancelEdit()
 
 // Ctrl/Cmd+S saves and stays; `P` publishes (after a question); the same as the buttons, in the actions dialog too.
-useDraftPageActions({session, saveDraft: () => saveDraft(), publish: () => publish(afterPublish), unpublish, discard: discardChanges, back: cancelEdit})
+const {requestPublish, canPublish, publishing} = useDraftPageActions({session, saveDraft: () => saveDraft(), publish: () => publish(afterPublish), unpublish, discard: discardChanges, back: cancelEdit})
 
 onMounted(async () => {
   pageLoading.value = true
@@ -114,9 +114,11 @@ onMounted(async () => {
       >
         <template #actions>
           <DraftActions
+              :can-publish="canPublish"
+              :publishing="publishing"
               :saving-draft="actionLoading === 'draft'"
               :session="session"
-              @publish="publish(afterPublish)"
+              @publish="requestPublish"
               @save-draft="saveDraft({navigate: cancelEdit})"
           />
         </template>

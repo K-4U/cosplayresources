@@ -3,6 +3,20 @@ import type {CognitoGroup} from '@amplify/modules/users/auth/groups'
 import type {DraftType} from '@/drafts/types'
 import type {FeedbackTarget} from '@/modules/feedback/types'
 import type {ModuleNotifications} from './notifications/declarations'
+import type {SearchHit, SearchType} from '@/utils/search'
+
+export interface ModuleSearchPresentation {
+  readonly type: SearchType
+  readonly icon: string
+  readonly route: (hit: Pick<SearchHit, 'type' | 'id' | 'title' | 'subtitle'>) => string | null
+  readonly facts?: Component<{hit: SearchHit}>
+  readonly badge?: {readonly component: Component; readonly show: (hit: SearchHit) => boolean}
+  readonly byline?: (hit: SearchHit, translate: (key: string, values: Record<string, string>) => string) =>
+    {text: string; highlight: boolean} | null
+  readonly imageShape?: 'circle'
+  readonly imageFit?: 'contain'
+  readonly browseTo?: string
+}
 
 /**
  * `report`: file a report or suggested edit about an item of THIS module (granted per target module, see `feedbackTarget`).
@@ -111,6 +125,8 @@ export interface AppModule {
    * `enabled() === false` produces and lists nothing.
    */
   readonly notifications?: ModuleNotifications
+  /** Presentation of this module's site-search results, when searchable. */
+  readonly search?: ModuleSearchPresentation
   /**
    * Custom cards in the /admin hub, under this module's heading: for a card that is more than a title and a link (a live
    * count, a status). A plain admin page needs none of this: its `adminCard` page meta makes the card. Each entry is

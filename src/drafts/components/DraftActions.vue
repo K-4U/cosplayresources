@@ -6,6 +6,8 @@ defineProps<{
   session: DraftSession
   /** The explicit "save draft" button is busy (autosave has its own status line). */
   savingDraft?: boolean
+  canPublish: boolean
+  publishing: boolean
 }>()
 
 const emit = defineEmits<{
@@ -28,8 +30,8 @@ const {t} = useI18n()
     {{ t('drafts.saveDraft') }}
   </v-btn>
   <v-btn
-      :disabled="!session.entity.canPublish.value || session.entity.saveState.value === 'error'"
-      :loading="session.entity.busy.value === 'publish'"
+      :disabled="!canPublish"
+      :loading="publishing"
       color="primary"
       prepend-icon="mdi:publish"
       @click="emit('publish')"

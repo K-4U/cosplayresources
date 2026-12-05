@@ -28,7 +28,7 @@ const confirmed = computed(() => props.item.status === 'confirmed')
 const {profile: handler, missing: handlerGone} = useProfileCache(() => props.item.decidedBy)
 const {profile: reporter, missing: reporterGone} = useProfileCache(() => props.item.owner)
 const personName = (profile: typeof handler.value, gone: boolean) =>
-  profile?.nickname || profile?.username || (gone ? t('comments.deletedUser') : t('comments.anonymous'))
+  profile?.nickname || profile?.username || (gone ? t('feedback.handled.deletedUser') : t('feedback.handled.anonymous'))
 const handlerName = computed(() => personName(handler.value, handlerGone.value))
 const reporterName = computed(() => personName(reporter.value, reporterGone.value))
 </script>

@@ -8,6 +8,7 @@ import {useAuth} from '@/modules/users/composables/useAuth'
 import {allDeclaredTypes, typeSettingKey} from '../../registry'
 import {previewNotificationSound} from '../../composables/useNotificationSound'
 import {NOTIFICATION_SETTINGS, NOTIFICATIONS_MODULE_KEY} from '@/modules/notifications'
+import {isModuleEnabled} from '@/modules'
 import {findSound, NOTIFICATION_SOUNDS, readableSoundName} from '../../sounds'
 
 const {t, te} = useI18n()
@@ -16,7 +17,7 @@ const {isAdmin, isModerator} = useAuth()
 
 // Generated from the modules' declarations: only mutable types get a switch, staff alerts only for staff.
 const switches = computed(() => allDeclaredTypes()
-  .filter(({declaration}) => declaration.mutable && (declaration.category !== 'staff' || isAdmin.value || isModerator.value))
+  .filter(({module, declaration}) => isModuleEnabled(module) && declaration.mutable && (declaration.category !== 'staff' || isAdmin.value || isModerator.value))
   .map(({module, type, declaration}) => ({
     key: typeSettingKey(module, type),
     label: t(`notifications.types.${module}.${type}.setting`),

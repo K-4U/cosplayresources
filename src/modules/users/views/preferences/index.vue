@@ -6,9 +6,8 @@ import {useRouter} from 'vue-router'
 import {useAbility} from '@casl/vue'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ModuleSettingsCard from '@/components/settings/ModuleSettingsCard.vue'
-import {MODULES} from '@/modules'
+import {getEnabledModules} from '@/modules'
 import {settingsCardsFor, splitIntoColumns} from '@/modules/settingsEntries'
-import type {AppModule} from '@/modules/types'
 import {useModuleSettingsStore} from '@/stores/moduleSettings'
 import {useToastStore} from '@/stores/toast'
 import {usePageActions} from '@/composables/usePageActions'
@@ -25,7 +24,7 @@ const breadcrumbs = computed(() => [
 ])
 
 // One card per module that contributes settings the user may see. Adding a module needs no change here.
-const cards = computed(() => settingsCardsFor(MODULES as readonly AppModule[], can))
+const cards = computed(() => settingsCardsFor(getEnabledModules(), can))
 // Two columns, balanced by height. Below md they stack: first column, then second.
 const columns = computed(() => splitIntoColumns(cards.value).filter(column => column.length > 0))
 

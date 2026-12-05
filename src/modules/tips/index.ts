@@ -9,6 +9,7 @@ import TipWizardSettings from './components/settings/TipWizardSettings.vue'
 import {TIP_DRAFT_TYPE} from './drafts/tipDraftType'
 import {TIP_FEEDBACK_TARGET} from './feedback'
 import tipNotifications from './notifications'
+import {defineAsyncComponent} from 'vue'
 
 /** Tips module settings. Stored via `useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)`. */
 export const TIPS_MODULE_KEY = 'Tip' as const
@@ -34,6 +35,14 @@ export const TipModule = {
   slug: 'tips',
   i18nKey: 'common.tips',
   icon: 'mdi:lightbulb-on',
+  search: {
+    type: 'tip',
+    icon: 'mdi:lightbulb-on',
+    route: hit => `/tips/${encodeURIComponent(hit.id)}`,
+    facts: defineAsyncComponent(() => import('./components/TipSearchFacts.vue')),
+    byline: (hit, t) => hit.author ? {text: t('search.by', {name: hit.author}), highlight: false} : null,
+    browseTo: '/tips',
+  },
   menuItem: {to: '/tips'},
   goTo: [
     {id: 'favourites', labelKey: 'actions.goFavouriteTips', icon: 'mdi:heart', to: '/tips?quick=favourites', signedIn: true, inset: true},

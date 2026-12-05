@@ -3,7 +3,7 @@ import {computed, ref} from 'vue'
 import {useData} from '@/composables/useData'
 import {fetchProfile} from '@/composables/useProfileCache'
 import {useSettings} from '@/composables/useSettings'
-import {MODULES} from '@/modules'
+import {MODULES, isModuleEnabled} from '@/modules'
 import {EXCERPT_MAX, excerptOf, REPLIED_TO_MAX, shorten, TITLE_MAX} from '@/modules/comments/excerpt'
 import {playNotificationSound} from '@/modules/notifications/composables/useNotificationSound'
 import {NOTIFICATION_SETTINGS, NOTIFICATIONS_MODULE_KEY} from '@/modules/notifications'
@@ -48,7 +48,10 @@ export const useNotificationStore = defineStore('notifications', () => {
   const visible = computed(() => items.value
     .filter((item) => {
       const module = MODULES.find(candidate => candidate.key === item.module)
-      return !module || module.enabled()
+      const targetKind = item.targetKind.toLowerCase()
+      const target = MODULES.find(candidate => candidate.slug === targetKind || candidate.key.toLowerCase() === targetKind
+        || (candidate.key === 'User' && targetKind === 'profile'))
+      return (!module || isModuleEnabled(module.key)) && (!target || isModuleEnabled(target.key))
     })
     .sort(bySentAtDescending))
   const unread = computed(() => unreadCount(visible.value))

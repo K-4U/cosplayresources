@@ -19,6 +19,7 @@ const props = defineProps<{
   }
   /** The owner or a moderator: they may reopen a closed store and are told why it went offline. */
   canManage: boolean
+  canSuggest?: boolean
   /** The reopen request is running. */
   busy?: boolean
 }>()
@@ -59,7 +60,7 @@ const LOOKS: Record<Variant, { icon: string; tone: string }> = {
     <v-btn v-if="variant === 'closed' && canManage" :loading="busy" prepend-icon="mdi:lock-open-outline" size="small" @click="emit('reopen')">
       {{ t('stores.feedback.banner.reopen') }}
     </v-btn>
-    <v-btn v-else-if="variant === 'websiteDown'" prepend-icon="mdi:pencil-outline" size="small" @click="emit('suggestUrl')">
+    <v-btn v-else-if="variant === 'websiteDown' && canSuggest" prepend-icon="mdi:pencil-outline" size="small" @click="emit('suggestUrl')">
       {{ t('stores.feedback.banner.suggestUrl') }}
     </v-btn>
   </div>

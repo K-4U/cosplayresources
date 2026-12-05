@@ -332,8 +332,10 @@ test.describe('the moderators\' queue for comments', () => {
     await expect(row).toContainText('Already removed')
     await expect(row).toContainText(GONE.original)
     await expect(row).toContainText('Harassment or hate')
-    // Nothing is left to act on: confirming asks no question and only records the decision (as for a tip that went offline).
+    // Nothing is left to act on, but confirmation still offers the optional decision note.
     await row.getByRole('button', {name: 'Confirm'}).click()
+    await expect(row.getByRole('textbox', {name: 'Note (optional)'})).toBeVisible()
+    await row.getByRole('button', {name: 'Confirm report'}).click()
 
     await expect(queueRows(page)).toHaveCount(0)
     expect((await mockRows(page, 'Report'))[0]).toMatchObject({status: 'confirmed'})

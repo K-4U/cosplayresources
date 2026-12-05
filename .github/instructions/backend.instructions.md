@@ -177,8 +177,8 @@ create/update/delete are disabled and the rows are readable by their author, Mod
     staff-only `targetText` (a comment's original, read from the audit log) to the `FeedbackItem`s; without it nothing is loaded
     and the items stay as they were (the store). `targetText` never goes into a notification.
   - `mayFile(live, {staff, owned})`: false for owners keeps an author from reporting their own content.
-- **Who decides**: the target's owner (adapter `ownerOf`; for a store the live `Store.owner` or `Draft.owner`) unless the adapter
-  is `staffOnly`, or any Moderator/Admin; the FIRST decision wins (conditional write on `status = open`, else `ALREADY_DECIDED`). `AWSJSON` values
+- **Who decides**: staff decide store reports and suggestions (`staffOnly`); store owners cannot file or read their store's feedback.
+  The FIRST decision wins (conditional write on `status = open`, else `ALREADY_DECIDED`). `AWSJSON` values
   (`proposedValue`, `baseValue`) travel as JSON strings.
 - **What deciding does (store adapter)**: accepted suggestion = live `Store` field changes at once (a new `url` clears
   `websiteDownAt` and refreshes favicon + screenshot); the owner's `Draft` is patched only if its value for that field is
@@ -191,7 +191,7 @@ create/update/delete are disabled and the rows are readable by their author, Mod
   steps, one transaction, `storeClosed` told) and `delete_branch` (soft delete, audit row), or nothing (confirmed, no system action).
   A suggested branch is a `Suggestion` on the field `locations`: the value text is what was typed ("1012JS 12 a"), `prepareSuggestion`
   looks it up (PDOK) and keeps the verified "Street 12a, City" with the address in `prepared`; accepting puts the `Location`
-  (`suggestedBy`, `approvedBy`). There is no reopen of a closed branch (a wrongly closed branch is deleted and re-added by staff).
+  (both public `suggestedBy` and `approvedBy` record the staff member; the staff-only audit retains the suggester). There is no reopen of a closed branch (a wrongly closed branch is deleted and re-added by staff).
   EVERY confirm (any module, any action, "nothing" included) can carry a moderator `note`: the engine stores it as the report's `decisionNote`.
 - **Status fields on `Store`**: `closedAt`, `websiteDownAt`, `unpublishedReason`, `unpublishedNote`, `unpublishedAt`, `duplicateOfStoreId` are
   plain fields, set by the Lambda. They have NO field-level auth on purpose: a store is created with an explicit `id` (the
@@ -202,8 +202,8 @@ create/update/delete are disabled and the rows are readable by their author, Mod
   is the seam for the future ban system (always true today).
 - **Expected refusals are data** (`INVALID_INPUT | TARGET_NOT_FOUND | NOT_FOUND | NO_CHANGE | RATE_LIMITED | TOO_MANY_OPEN |
   ALREADY_DECIDED | ALREADY_REPORTED | NOT_ALLOWED | ALREADY_EXISTS | UNVERIFIABLE | UNAVAILABLE`); refused callers throw `ForbiddenError`.
-- **Notifications**: `notify()` with the types `reportFiled`, `suggestionFiled` (staff), `reportReceived`, `suggestionReceived`
-  (the owner) and `reportDecided`, `suggestionDecided` (the author), declared per module through `feedbackNotificationTypes()`
+- **Notifications**: `notify()` with the types `reportFiled`, `suggestionFiled` (staff) and
+  `reportDecided`, `suggestionDecided` (the author); store owners receive no feedback alerts. Types are declared per module through `feedbackNotificationTypes()`
   (`src/modules/feedback/notificationTypes.ts`), plus the store-only `unpublished`, `storeClosed`, `storeReopened`
   (`src/modules/stores/notifications.ts`). Params are codes and ids only (the client resolves names from the target id); decided
   items `markHandled()`.

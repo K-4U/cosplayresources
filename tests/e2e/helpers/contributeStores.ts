@@ -171,6 +171,7 @@ export async function addStoreViaUi(page: Page, input: StoreInput) {
   await lookUpUrl(page, input.url)
   await fillEditor(page, input)
   await saveButton(page).click()
+  await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
   await expectOnDetail(page, input.name ?? 'Mock title', /\/stores\/[\w-]+$/)
   return new URL(page.url()).pathname
 }

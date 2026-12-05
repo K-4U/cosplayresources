@@ -26,8 +26,7 @@ import i18n from './plugins/i18n'
 import {useRouterLoadingStore} from './stores/routerLoading'
 import {useGlobalActions} from './composables/useGlobalActions'
 import {useActionShortcuts} from './composables/useActionShortcuts'
-import type {AppModule} from './modules'
-import {MODULES} from './modules'
+import {getEnabledModules, isModuleEnabled} from './modules'
 
 const isMaintenance = import.meta.env.VITE_MAINTENANCE_MODE === 'true'
 
@@ -74,7 +73,7 @@ const appTitleParts = computed(() => {
 })
 
 const navItems = computed(() =>
-    (MODULES as readonly AppModule[])
+    getEnabledModules()
         .filter(m => m.menuItem && m.icon && m.i18nKey)
         .map(m => ({icon: m.icon!, i18nKey: m.i18nKey!, to: m.menuItem!.to}))
 )
@@ -137,11 +136,17 @@ watch(() => user.value?.userId, (userId) => {
   if (!authInitialized) return
   if (userId) {
     void moduleSettings.hydrateFromCloud(userId)
-    void notifications.start(userId)
+    if (isModuleEnabled('Notification')) void notifications.start(userId)
     return
   }
   moduleSettings.clearCloudUser()
   notifications.stop()
+})
+
+watch(() => isModuleEnabled('Notification'), enabled => {
+  if (!authInitialized) return
+  if (enabled && user.value) void notifications.start(user.value.userId)
+  else notifications.stop()
 })
 
 watch(signupResume, (step) => {
@@ -157,7 +162,7 @@ onMounted(async () => {
   authInitialized = true
   if (user.value) {
     void moduleSettings.hydrateFromCloud(user.value.userId)
-    void notifications.start(user.value.userId)
+    if (isModuleEnabled('Notification')) void notifications.start(user.value.userId)
   }
   seedCategories()
 })
@@ -304,7 +309,7 @@ onMounted(async () => {
               <ThemeToggle :dark="isDark" class="mr-3" @toggle="toggleTheme()"/>
 
               <!-- Signed in: the notification bell, then the user menu. -->
-              <NotificationBell v-if="user"/>
+              <NotificationBell v-if="user && isModuleEnabled('Notification')"/>
               <UserMenu v-if="user"/>
 
               <!-- Sign in button for guests -->

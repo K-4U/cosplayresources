@@ -12,6 +12,7 @@ defineProps<{
   /** One message for the whole form, shown while the title or the content is missing. */
   validationError?: string
   loading?: boolean
+  canPublish: boolean
 }>()
 
 const emit = defineEmits<{
@@ -73,7 +74,7 @@ const {t} = useI18n()
       >
         {{ t('common.cancel') }}
       </v-btn>
-      <DraftActions :session="session" @publish="emit('publish')" @save-draft="emit('saveDraft')"/>
+      <DraftActions :session="session" :can-publish="canPublish" :publishing="!!loading" @publish="emit('publish')" @save-draft="emit('saveDraft')"/>
     </div>
   </div>
 </template>

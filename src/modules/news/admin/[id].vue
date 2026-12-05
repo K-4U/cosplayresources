@@ -16,7 +16,7 @@ const route = useRoute()
 const router = useRouter()
 const newsId = (route.params as { id: string }).id
 
-const {entity, session, title, summary, content, validationError, open, publish, saveDraft, unpublish, discardChanges} = useNewsForm()
+const {session, title, summary, content, validationError, open, publish, saveDraft, unpublish, discardChanges} = useNewsForm()
 
 const loading = ref(true)
 const found = ref(false)
@@ -30,7 +30,7 @@ const breadcrumbs = [
 
 const toList = () => router.push('/admin/news')
 
-useDraftPageActions({
+const {requestPublish, canPublish, publishing} = useDraftPageActions({
   session,
   saveDraft: () => saveDraft(),
   publish: () => publish(toList),
@@ -74,12 +74,13 @@ onMounted(async () => {
                 v-model:content="content"
                 v-model:summary="summary"
                 v-model:title="title"
-                :loading="entity.busy.value === 'publish'"
+                :loading="publishing"
+                :can-publish="canPublish"
                 :session="session"
                 :validation-error="validationError"
                 @cancel="toList"
                 @discard="discardChanges"
-                @publish="publish(toList)"
+                @publish="requestPublish"
                 @save-draft="saveDraft"
                 @unpublish="unpublish"
             />

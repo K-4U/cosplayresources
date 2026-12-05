@@ -55,7 +55,7 @@ const {leaveDialogOpen, stay: stayInWizard, leave: leaveWizard} = useUnsavedChan
 const afterPublish = (id: string) => router.push(`/tips/${id}`)
 
 // The editor's actions; none while the wizard still has the page (nothing is in the draft yet).
-useDraftPageActions({
+const {requestPublish, canPublish, publishing} = useDraftPageActions({
   session,
   saveDraft: () => saveDraft(),
   publish: () => publish(afterPublish),
@@ -178,9 +178,11 @@ onMounted(async () => {
 
         <template #actions>
           <DraftActions
+              :can-publish="canPublish"
+              :publishing="publishing"
               :saving-draft="actionLoading === 'draft'"
               :session="session"
-              @publish="publish(afterPublish)"
+              @publish="requestPublish"
               @save-draft="saveDraft()"
           />
         </template>
