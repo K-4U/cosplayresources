@@ -1,4 +1,4 @@
-import {computed} from 'vue'
+import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {usePageActions} from '@/composables/usePageActions'
 import {useActionConfirm} from '@/composables/useActionConfirm'
@@ -34,8 +34,29 @@ export function useDraftPageActions({session, saveDraft, publish, unpublish, dis
   const entity = session.entity
   const item = computed(() => t(entity.type.itemKey))
 
-  const idle = () => entity.phase.value === 'ready' && entity.busy.value === null
-  const canPublishNow = () => idle() && entity.canPublish.value && entity.saveState.value !== 'error'
+  const publishing = ref(false)
+  const idle = () => entity.phase.value === 'ready' && entity.busy.value === null && !publishing.value
+  const canPublish = computed(() => available() && idle() && entity.canPublish.value && entity.saveState.value !== 'error')
+
+  function requestPublish() {
+    if (!canPublish.value) return
+    confirm.ask({
+      message: entity.isPublished.value ? t('actions.publishChangesConfirm') : t('actions.publishConfirm', {item: item.value}),
+      confirmLabel: entity.isPublished.value ? t('drafts.publishChanges') : t('drafts.publish'),
+      confirmIcon: 'mdi:publish',
+      color: 'primary',
+      focusConfirm: true,
+      async onConfirm() {
+        if (!canPublish.value) return
+        publishing.value = true
+        try {
+          await publish()
+        } finally {
+          publishing.value = false
+        }
+      },
+    })
+  }
 
   usePageActions(() => [
     {
@@ -65,19 +86,12 @@ export function useDraftPageActions({session, saveDraft, publish, unpublish, dis
       icon: 'mdi:publish',
       key: 'p',
       permitted: available,
-      enabled: canPublishNow,
+      enabled: () => canPublish.value,
       disabledReasonKey: () => {
         if (entity.saveState.value === 'error') return 'actions.reasons.saveFailed'
         return entity.canPublish.value ? 'actions.reasons.busy' : 'actions.reasons.noChanges'
       },
-      run: () => confirm.ask({
-        message: entity.isPublished.value ? t('actions.publishChangesConfirm') : t('actions.publishConfirm', {item: item.value}),
-        confirmLabel: entity.isPublished.value ? t('drafts.publishChanges') : t('drafts.publish'),
-        confirmIcon: 'mdi:publish',
-        color: 'primary',
-        focusConfirm: true,
-        onConfirm: publish,
-      }),
+      run: requestPublish,
     },
     {
       id: 'draft.unpublish',
@@ -123,4 +137,6 @@ export function useDraftPageActions({session, saveDraft, publish, unpublish, dis
     },
     {id: 'draft.back', labelKey: 'common.back', icon: 'mdi:arrow-left', run: back},
   ])
+
+  return {requestPublish, canPublish, publishing}
 }

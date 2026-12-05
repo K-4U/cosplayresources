@@ -99,6 +99,7 @@ test.describe('add a store: the URL step', () => {
     await lookUpUrl(page, 'cosplay-fabrics.example.org')
     await fillEditor(page, {name: 'Edited by hand', description: 'My own words about this shop', tags: ['Fabric'], payments: ['iDEAL']})
     await saveButton(page).click()
+    await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
     await expectOnDetail(page, 'Edited by hand', /\/stores\/[\w-]+$/)
     await expect(mainArea(page).getByText('My own words about this shop')).toBeVisible()
@@ -221,6 +222,7 @@ test.describe('add a store: the editor', () => {
       await lookUpUrl(page, 'cosplay-fabrics.example.org')
       await prepare(page)
       await saveButton(page).click()
+      await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
       await expect(page.getByText(message)).toBeVisible()
       await expect(page).toHaveURL('/stores/add')
@@ -233,6 +235,7 @@ test.describe('add a store: the editor', () => {
     await lookUpUrl(page, 'cosplay-fabrics.example.org')
     await fillEditor(page, {payments: ['iDEAL']})
     await saveButton(page).click()
+    await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
     await expect(page.getByText('Please select at least one tag.')).toBeVisible()
 
     await fillEditor(page, {tags: ['Fabric']})
@@ -245,6 +248,7 @@ test.describe('add a store: the editor', () => {
     await fillEditor(page, {newTags: ['Cosplay Armor'], payments: ['iDEAL']})
     await expect(page.getByText('1 selected')).toBeVisible()
     await saveButton(page).click()
+    await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
     await expect(page).toHaveURL(/\/stores\/[\w-]+$/)
     await expect(page.getByRole('listitem').filter({hasText: /^Cosplay Armor$/})).toBeVisible()
@@ -297,6 +301,7 @@ test.describe('a member adds a store', () => {
     await page.getByRole('option', {name: 'Fabric', exact: true}).click()
     await page.getByRole('option', {name: 'iDEAL', exact: true}).click()
     await saveButton(page).click()
+    await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
     await expect(page.getByText('Published', {exact: true}).first()).toBeVisible()
     await expect(page.getByRole('heading', {level: 1, name: 'Smoke Test Fabrics'})).toBeVisible()
@@ -526,6 +531,7 @@ test.describe('edit a store', () => {
         newTags: ['Worbla'],
       })
       await saveButton(page).click()
+      await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
       await expect(page.getByText('Published', {exact: true}).first()).toBeVisible()
       await expectOnDetail(page, 'Cosplayer Fabrics & Foam', `/stores/${OWN_STORE.id}`)
@@ -551,6 +557,7 @@ test.describe('edit a store', () => {
       await expect(nameField(page)).toHaveValue(OWN_STORE.name)
       await fillEditor(page, {name: 'Renamed Only'})
       await saveButton(page).click()
+      await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
       await expectOnDetail(page, 'Renamed Only', `/stores/${OWN_STORE.id}`)
       await expect(mainArea(page).getByText(OWN_STORE.description)).toBeVisible()
@@ -586,6 +593,7 @@ test.describe('edit a store', () => {
     await expect(nameField(page)).toHaveValue(OWN_STORE.name)
     await urlField(page).fill('https://moved-shop.example.org')
     await saveButton(page).click()
+    await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
     await expect(page.getByRole('link', {name: 'moved-shop.example.org', exact: true})).toHaveAttribute('href', 'https://moved-shop.example.org')
     await expect(page.getByRole('link', {name: OWN_STORE.domain})).toHaveCount(0)
@@ -603,6 +611,7 @@ test.describe('edit a store', () => {
       await expect(eu).toHaveAttribute('aria-selected', 'false', {timeout: 1500})
     }).toPass({timeout: 10_000})
     await saveButton(page).click()
+    await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
     await expect(page.getByRole('heading', {level: 1, name: OWN_STORE.name})).toBeVisible()
     await expectNoFact(page, 'Ships From')
@@ -629,6 +638,7 @@ test.describe('edit a store', () => {
       await expect(nameField(page)).toHaveValue(OWN_STORE.name)
       await change(page)
       await saveButton(page).click()
+      await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
       await expect(page.getByText(message)).toBeVisible()
       await expect(page).toHaveURL(`/stores/${OWN_STORE.id}/edit`)
@@ -762,6 +772,7 @@ test.describe('who can edit a store', () => {
       await expect(nameField(page)).toHaveValue(OWN_STORE.name)
       await fillEditor(page, {name: `Fixed by ${persona}`})
       await saveButton(page).click()
+      await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
       await expect(page.getByRole('heading', {level: 1, name: `Fixed by ${persona}`})).toBeVisible()
       // The store still belongs to its author.
@@ -775,6 +786,7 @@ test.describe('who can edit a store', () => {
     await expect(nameField(page)).toHaveValue(OWN_STORE.name)
     await fillEditor(page, {name: 'Moderated'})
     await saveButton(page).click()
+    await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
     await page.getByRole('link', {name: 'See all tips & stores by Cosplayer'}).click()
     await page.getByRole('tab', {name: /^Stores/}).click()
 

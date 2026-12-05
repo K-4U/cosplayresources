@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {computed, nextTick, onMounted, provide, ref, useTemplateRef} from 'vue'
+import {computed, nextTick, provide, ref, useTemplateRef, watch} from 'vue'
 import {useRoute} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {Can, useAbility} from '@casl/vue'
@@ -14,24 +14,23 @@ import {usePageActions} from '@/composables/usePageActions'
 import FeedbackReportDialog from '@/modules/feedback/components/FeedbackReportDialog.vue'
 import FeedbackSignInDialog from '@/modules/feedback/components/FeedbackSignInDialog.vue'
 import {useTargetFeedback} from '@/modules/feedback/composables/useTargetFeedback'
-import {COMMENTS_MODULE_KEY} from '..'
+import {useFeedbackDialog} from '@/modules/feedback/composables/useFeedbackDialog'
+import {COMMENTS_MODULE_KEY, CommentModule} from '..'
 import CommentEditor from './CommentEditor.vue'
 import CommentThread, {type CommentWithMeta} from './CommentThread.vue'
+import {loadAllVotes} from '../votes'
 
 type ParentField = 'storeId' | 'tipId' | 'newsItemId'
 
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   parentId: string
   parentField: ParentField
   // Used as the entityLabel in audit log entries — pass the human-readable parent title
   parentLabel?: string
   // Heading text; falls back to the generic "Comments"
   title?: string
-  // When true, comment creates are written to the audit log
-  enableAudit?: boolean
-}>(), {
-  enableAudit: false,
-})
+  voteVersion?: number
+}>()
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
@@ -54,9 +53,10 @@ async function focusEditor() {
   box.querySelector<HTMLElement>('[contenteditable="true"], textarea')?.focus()
 }
 usePageActions(() => [
-  {id: 'comment.write', labelKey: 'actions.writeComment', icon: 'mdi:comment-plus-outline', key: 'c', permitted: () => !!user.value && permitted.value, run: focusEditor},
+  {id: 'comment.write', labelKey: 'actions.writeComment', icon: 'mdi:comment-plus-outline', key: 'c', permitted: () => !!user.value && active.value, run: focusEditor},
 ])
 const permitted = computed(() => can(permission.action, permission.subject))
+const active = computed(() => CommentModule.enabled() && permitted.value)
 
 const commentRoots = ref<CommentWithMeta[]>([])
 const totalComments = ref(0)
@@ -77,22 +77,15 @@ provide('highlightedCommentId', highlightedCommentId)
 // Reporting a comment: ONE dialog for the whole thread (a comment's own button hands its comment up). Only staff decide a
 // report, in the moderators' queue, so nothing is loaded for the comments here (`canDecide` is false).
 const reportedComment = ref<CommentWithMeta | null>(null)
-const reportOpen = ref(false)
-const signInOpen = ref(false)
+const {reportOpen, signInOpen, openReport} = useFeedbackDialog()
 const reportFeedback = useTargetFeedback(COMMENTS_MODULE_KEY, () => reportedComment.value?.id, {canDecide: () => false})
 /** Guests are asked to sign in first: only people with an account can report. */
-provide('reportComment', (comment: CommentWithMeta) => {
-  if (!user.value) {
-    signInOpen.value = true
-    return
-  }
-  reportedComment.value = comment
-  reportOpen.value = true
-})
+provide('reportComment', (comment: CommentWithMeta) => openReport(() => { reportedComment.value = comment }))
 
-// Tips only: what each person voted ("worked" +1 / "didn't work" -1), so their comment can show it.
 const voteByOwner = ref(new Map<string, number>())
+let voteRequest = 0
 provide('voteByOwner', voteByOwner)
+provide('voteParentField', computed(() => props.parentField))
 // A deleted comment stays in the thread as [deleted] but no longer counts.
 provide('onCommentDeleted', () => {
   totalComments.value = Math.max(0, totalComments.value - 1)
@@ -166,21 +159,23 @@ async function loadComments() {
 }
 
 async function loadVotes() {
-  if (props.parentField !== 'tipId') return
+  const request = ++voteRequest
+  const field = props.parentField
+  const parentId = props.parentId
+  if (field === 'newsItemId') {
+    voteByOwner.value = new Map()
+    return
+  }
 
   try {
     const votes = new Map<string, number>()
-    let token: string | null | undefined = undefined
-    do {
-      const page: {data?: {owner?: string | null; value?: number | null}[]; nextToken?: string | null} =
-        await (client.models.Vote as any).list({filter: {tipId: {eq: props.parentId}}, nextToken: token})
-      for (const vote of page.data ?? []) {
-        if (vote.owner && vote.value) votes.set(vote.owner, vote.value)
-      }
-      token = page.nextToken
-    } while (token)
-
-    voteByOwner.value = votes
+    const all = await loadAllVotes(nextToken => client.models.Vote.list({
+      filter: {[field]: {eq: parentId}}, nextToken, authMode: 'apiKey',
+    }))
+    for (const vote of all) {
+      if (vote.owner && vote.value) votes.set(vote.owner, vote.value)
+    }
+    if (request === voteRequest) voteByOwner.value = votes
   } catch (err) {
     captureHandledError(err, {context: 'CommentSection.loadVotes'})
   }
@@ -212,15 +207,13 @@ async function addTopComment(content: string, commentType?: string | null) {
     if (data) {
       commentRoots.value.unshift(newThreadNode(data, payload))
       totalComments.value += 1
-      if (props.enableAudit) {
-        await audit.log({
-          entityType: 'Comment',
-          entityId: data.id,
-          entityLabel: props.parentLabel,
-          action: 'create',
-          newValue: content.slice(0, 500),
-        })
-      }
+      await audit.log({
+        entityType: 'Comment',
+        entityId: data.id,
+        entityLabel: props.parentLabel,
+        action: 'create',
+        newValue: content.slice(0, 500),
+      })
     }
     toast.success(t('comments.postSuccess'))
   } catch (err: any) {
@@ -247,15 +240,13 @@ async function submitReply(parentId: string, content: string) {
       totalComments.value += 1
       activeReplyId.value = null
       activeReplyContent.value = ''
-      if (props.enableAudit) {
-        await audit.log({
-          entityType: 'Comment',
-          entityId: data.id,
-          entityLabel: props.parentLabel,
-          action: 'create',
-          newValue: content.slice(0, 500),
-        })
-      }
+      await audit.log({
+        entityType: 'Comment',
+        entityId: data.id,
+        entityLabel: props.parentLabel,
+        action: 'create',
+        newValue: content.slice(0, 500),
+      })
     }
     toast.success(t('comments.postSuccess'))
   } catch (err: any) {
@@ -267,15 +258,18 @@ async function submitReply(parentId: string, content: string) {
   }
 }
 
-onMounted(() => {
-  if (!permitted.value) return
-  loadComments()
-  loadVotes()
+watch(() => [active.value, props.parentId, props.parentField] as const, ([enabled]) => {
+  if (!enabled) return
+  void loadComments()
+  void loadVotes()
+}, {immediate: true})
+watch(() => props.voteVersion, () => {
+  if (active.value) void loadVotes()
 })
 </script>
 
 <template>
-  <Can :I="permission.action" :a="permission.subject">
+  <Can v-if="active" :I="permission.action" :a="permission.subject">
   <v-card>
     <header class="mx-6 mt-6 mb-5 flex items-center gap-3 border-b border-line pb-4">
       <v-icon color="primary" size="28">mdi:comment-text-multiple-outline</v-icon>

@@ -312,7 +312,7 @@
         },
         "websiteDown": {
           "title": "The website may be down",
-          "text": "Visitors told us the website no longer works. Do you know the new address?"
+          "text": "The website may no longer work. Do you know the new address?"
         },
         "reopen": "Reopen the store",
         "reopened": "The store is open again.",
@@ -336,8 +336,8 @@
         "text": "Only people with an account can report a store or suggest a change. That keeps the reports honest."
       },
       "conflict": {
-        "title": "Changed by a suggestion: {fields}",
-        "text": "Your draft had its own version of this, so your draft overrides the suggestion when you publish. Saving the draft hides this notice."
+        "title": "Changed on the saved store: {fields}",
+        "text": "Your draft has its own version of these fields, which will replace the saved store's changes when you publish. Saving the draft hides this notice."
       },
       "review": {
         "module": "Stores",
@@ -1940,6 +1940,8 @@
       "title": "Sign in to continue"
     },
     "handled": {
+      "anonymous": "Anonymous",
+      "deletedUser": "[deleted user]",
       "reportedBy": "Reported by {name} on {date}",
       "handledBy": "Handled by {name} on {date}",
       "moderatorNote": "Moderator's note:",

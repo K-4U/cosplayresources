@@ -3,6 +3,7 @@ import {useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {getFeedbackTarget} from '../registry'
+import {isModuleEnabled} from '@/modules'
 
 /**
  * Who may do what with the reports of ONE entity, from what its module registered: the same rules a page needs to show the
@@ -26,10 +27,11 @@ export function useFeedbackAccess(module: string, entity: MaybeRefOrGetter<any |
         if (!user.value || !current) return false
         return (target.ownerOf ? target.ownerOf(current) : current.owner) === user.value.userId
     })
-    const canDecide = computed(() => isStaff.value || (!target.staffOnly && isOwner.value))
+    const enabled = computed(() => isModuleEnabled('Feedback') && isModuleEnabled(module))
+    const canDecide = computed(() => enabled.value && (isStaff.value || (!target.staffOnly && isOwner.value)))
     const canReport = computed(() => {
         const current = toValue(entity)
-        if (!current) return false
+        if (!enabled.value || !current) return false
         if (user.value && !can('report', module as never)) return false
         return target.canReport?.(current, {isOwner: isOwner.value, isStaff: isStaff.value}) ?? true
     })

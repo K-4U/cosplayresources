@@ -9,6 +9,12 @@ export const NewsModule = {
   slug: 'news',
   i18nKey: 'common.news',
   icon: 'mdi:newspaper-variant',
+  search: {
+    type: 'news',
+    icon: 'mdi:newspaper-variant-outline',
+    route: hit => `/news/${encodeURIComponent(hit.id)}`,
+    browseTo: '/news',
+  },
   menuItem: {to: '/news'},
   groupActions: {
     Unauthenticated: ['read'],

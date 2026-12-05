@@ -1,35 +1,21 @@
 <script lang="ts" setup>
 import FactPills from '@/components/ui/FactPills.vue'
-import StorePriceRangeFact from '@/modules/stores/components/StorePriceRangeFact.vue'
-import StoreShipFromFact from '@/modules/stores/components/StoreShipFromFact.vue'
-import StoreShippingTimeFact from '@/modules/stores/components/StoreShippingTimeFact.vue'
-import SkillLevelDisplay from '@/modules/tips/components/SkillLevelDisplay.vue'
-import TipBudgetFact from '@/modules/tips/components/TipBudgetFact.vue'
-import TipReadingTimeFact from '@/modules/tips/components/TipReadingTimeFact.vue'
-import TipTimeFact from '@/modules/tips/components/TipTimeFact.vue'
+import {searchPresentation} from '@/modules'
 import type {SearchHit} from '@/utils/search'
+import {computed} from 'vue'
 
 /**
- * The fact pills of a result, the same ones the list cards show (price, shipping and origin for a store; skill level,
- * time, budget and reading time for a tip), three to a row. The Lambda sends raw values, the shared components label them. Profiles and news have none.
+ * The module renders its own facts from the raw hit, using the same pills as its list cards.
  */
-defineProps<{
+const props = defineProps<{
   hit: SearchHit
 }>()
+
+const facts = computed(() => searchPresentation(props.hit.type)?.facts)
 </script>
 
 <template>
-  <FactPills v-if="hit.type === 'store' || hit.type === 'tip'">
-    <template v-if="hit.type === 'store'">
-      <StorePriceRangeFact :store="hit"/>
-      <StoreShippingTimeFact :store="hit"/>
-      <StoreShipFromFact :store="hit"/>
-    </template>
-    <template v-else>
-      <SkillLevelDisplay :level="hit.skillLevel"/>
-      <TipTimeFact :tip="hit"/>
-      <TipBudgetFact :tip="hit"/>
-      <TipReadingTimeFact :tip="hit"/>
-    </template>
+  <FactPills v-if="facts">
+    <component :is="facts" :hit="hit"/>
   </FactPills>
 </template>

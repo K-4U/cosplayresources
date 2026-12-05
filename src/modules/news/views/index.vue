@@ -9,6 +9,7 @@ import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import PageTitle from '@/components/layout/PageTitle.vue'
 import {useData} from '@/composables/useData'
+import {countComments} from '@/modules/comments/commentCounts'
 import {useResourceList} from '@/composables/useResourceList'
 import {captureHandledError} from '@/plugins/sentry'
 import NewsListItem from '@/modules/news/components/NewsListItem.vue'
@@ -72,25 +73,9 @@ const displayedItems = computed(() => [...items.value].sort((left, right) => {
 
 async function loadCommentCounts() {
   try {
-    const counts: Record<string, number> = {}
-    let nextToken: string | null | undefined = undefined
-
-    do {
-      const result: { data?: Schema['Comment']['type'][]; nextToken?: string | null } = await (client.models.Comment as any).list({
-        limit: 200,
-        nextToken,
-      })
-
-      for (const comment of result.data ?? []) {
-        if (comment.newsItemId && !comment.deleted) {
-          counts[comment.newsItemId] = (counts[comment.newsItemId] ?? 0) + 1
-        }
-      }
-
-      nextToken = result.nextToken
-    } while (nextToken)
-
-    commentCounts.value = counts
+    commentCounts.value = await countComments(
+      nextToken => client.models.Comment.list({limit: 200, nextToken, authMode: 'apiKey'}), 'newsItemId',
+    )
   } catch (error) {
     captureHandledError(error, { context: 'NewsIndex.loadCommentCounts' })
     console.error('Failed to load news comment counts:', error)

@@ -342,8 +342,10 @@ test.describe('the moderators\' queue', () => {
 
     const row = queueRows(page).filter({hasText: OFFLINE.title})
     await expect(row).toContainText('Already removed')
-    // There is nothing left to act on: confirming asks nothing and only records the decision.
+    // There is nothing left to act on, but confirmation still offers the optional decision note.
     await row.getByRole('button', {name: 'Confirm'}).click()
+    await expect(row.getByRole('textbox', {name: 'Note (optional)'})).toBeVisible()
+    await row.getByRole('button', {name: 'Confirm report'}).click()
 
     await expect(queueRows(page)).toHaveCount(0)
     expect((await mockRows(page, 'Report'))[0]).toMatchObject({status: 'confirmed'})

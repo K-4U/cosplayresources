@@ -84,6 +84,7 @@ const {user, checkStatus} = useAuth()
 const tipId = (route.params as { id: string }).id
 
 const tip = ref<Tip | null>(null)
+const voteVersion = ref(0)
 usePageTitle(() => tip.value?.title)
 const {profile: authorProfile} = useProfileCache(() => tip.value?.owner ?? null)
 const tipTags = ref<TipTag[]>([])
@@ -314,7 +315,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
             <MarkdownRenderer :content="tip.content ?? ''" :heading-offset="1" class="text-base"/>
 
             <div class="mt-8 border-t border-line pt-6">
-              <TipVoteButtons :tip-id="tip.id"/>
+              <TipVoteButtons :tip-id="tip.id" @changed="voteVersion++"/>
             </div>
 
             <TipDisclaimer class="mt-6 border-t border-line pt-4"/>
@@ -324,7 +325,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
         <!-- Below the article on small screens, where the sidebar would otherwise end up after the comments. -->
         <TipDetailsCard v-if="!mdAndUp" :tip="tip"/>
 
-        <CommentSection :parent-id="tipId" :parent-label="tip?.title ?? undefined" parent-field="tipId">
+        <CommentSection :parent-id="tipId" :parent-label="tip?.title ?? undefined" :vote-version="voteVersion" parent-field="tipId">
           <template #editor="{ loading: submitting, submit }">
             <TipCommentEditor :loading="submitting" class="mb-6" @submit="submit"/>
           </template>

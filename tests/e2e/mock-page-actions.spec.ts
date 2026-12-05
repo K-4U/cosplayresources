@@ -167,6 +167,26 @@ test.describe('the editor of a published tip', () => {
     expect((await mockRecords(page, 'Tip')).find((row) => row.id === OWN_TIP.id)?.title).toBe(OWN_TIP.title)
   })
 
+  test('the Publish button asks the same question and cancelling keeps the live tip unchanged', async ({page}) => {
+    await titleField(page).fill('Not yet published')
+    await page.getByRole('button', {name: 'Publish changes'}).click()
+    const confirm = page.getByRole('dialog', {name: /Publish your changes/})
+    await expect(confirm.getByRole('button', {name: 'Publish changes'})).toBeFocused()
+    await confirm.getByRole('button', {name: 'Cancel'}).click()
+    await expect(page).toHaveURL(/\/edit$/)
+    expect((await mockRecords(page, 'Tip')).find((row) => row.id === OWN_TIP.id)?.title).toBe(OWN_TIP.title)
+  })
+
+  test('Publish from the dialog validates the form after confirmation', async ({page}) => {
+    await titleField(page).fill('')
+    await runFromDialog(page, 'publish')
+    const confirm = page.getByRole('dialog', {name: /Publish your changes/})
+    await confirm.getByRole('button', {name: 'Publish changes'}).click()
+    await expect(page.getByText('Give your tip a title of at least 3 characters.')).toBeVisible()
+    await expect(page).toHaveURL(/\/edit$/)
+    expect((await mockRecords(page, 'Tip')).find((row) => row.id === OWN_TIP.id)?.title).toBe(OWN_TIP.title)
+  })
+
   test('Publish from the dialog, then Enter on the question, publishes the tip', async ({page}) => {
     await titleField(page).fill('Published with the keyboard')
     await runFromDialog(page, 'publish')

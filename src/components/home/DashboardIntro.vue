@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {isModuleEnabled} from '@/modules'
 import {useFeaturedSlides} from '@/modules/featured/composables/useFeaturedSlides'
 import FeaturedShowcaseSkeleton from '@/modules/featured/components/FeaturedShowcaseSkeleton.vue'
 import FeaturedShowcase from '@/modules/featured/components/FeaturedShowcase.vue'
@@ -9,7 +10,7 @@ const {t} = useI18n()
 const {slides, loading, startIndex, markFailed} = useFeaturedSlides()
 
 // The two-column grid stays in place while the entries load; it collapses only once the fetch resolved with nothing to show.
-const showColumn = computed(() => loading.value || slides.value.length > 0)
+const showColumn = computed(() => isModuleEnabled('Featured') && (loading.value || slides.value.length > 0))
 </script>
 
 <template>

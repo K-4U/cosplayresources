@@ -1,11 +1,11 @@
 import type {ComposerTranslation} from 'vue-i18n'
 import {z} from 'zod'
+import {OTHER_WARNING_PREFIX} from './safetyWarnings'
 
 const TITLE_MIN_LENGTH = 3
-const OTHER_PREFIX = 'other:'
 
 /** "Other" with no text is not a warning: it blocks validation and is dropped from what gets saved. */
-export const isEmptyOtherWarning = (warning: string) => warning.startsWith(OTHER_PREFIX) && !warning.slice(OTHER_PREFIX.length).trim()
+export const isEmptyOtherWarning = (warning: string) => warning.startsWith(OTHER_WARNING_PREFIX) && !warning.slice(OTHER_WARNING_PREFIX.length).trim()
 
 /** The rules the tip wizard and the tip editor have in common, one zod type per field. */
 export function createTipFieldSchemas(t: ComposerTranslation) {

@@ -6,8 +6,10 @@ import {useData} from '@/composables/useData'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
+import {changeOwnVote, loadAllVotes} from '@/modules/comments/votes'
 
 const props = defineProps<{ tipId: string }>()
+const emit = defineEmits<{changed: []}>()
 
 const {t} = useI18n()
 const client = useData()
@@ -31,19 +33,9 @@ const myVote = computed(() => votes.value.find(v => v.owner === user.value?.user
 async function loadVotes() {
   loading.value = true
   try {
-    const allVotes: VoteRecord[] = []
-    let nextToken: string | null | undefined = undefined
-
-    do {
-      const response: { data?: VoteRecord[]; nextToken?: string | null } = await (client.models.Vote as any).list({
-        filter: {tipId: {eq: props.tipId}},
-        nextToken,
-      })
-      allVotes.push(...(response.data ?? []))
-      nextToken = response.nextToken
-    } while (nextToken)
-
-    votes.value = allVotes
+    votes.value = await loadAllVotes(nextToken => client.models.Vote.list({
+      filter: {tipId: {eq: props.tipId}}, nextToken, authMode: 'apiKey',
+    }))
   } catch (error) {
     captureHandledError(error, {context: 'TipVoteButtons.load'})
     console.error('Failed to load tip votes:', error)
@@ -57,14 +49,15 @@ async function vote(value: 1 | -1) {
 
   submitting.value = true
   try {
-    if (myVote.value?.value === value) {
-      await client.models.Vote.delete({id: myVote.value.id}, {authMode: 'userPool'})
-    } else if (myVote.value) {
-      await client.models.Vote.update({id: myVote.value.id, value}, {authMode: 'userPool'})
-    } else {
-      await (client.models.Vote as any).create({value, tipId: props.tipId}, {authMode: 'userPool'})
-    }
-
+    const currentVotes = await loadAllVotes(nextToken => client.models.Vote.list({
+      filter: {tipId: {eq: props.tipId}}, nextToken, authMode: 'apiKey',
+    }))
+    await changeOwnVote(currentVotes, user.value.userId, value, {
+      remove: id => client.models.Vote.delete({id}, {authMode: 'userPool'}),
+      update: (id, value) => client.models.Vote.update({id, value}, {authMode: 'userPool'}),
+      create: value => client.models.Vote.create({value, tipId: props.tipId}, {authMode: 'userPool'}),
+    })
+    emit('changed')
     await loadVotes()
   } catch (error: any) {
     captureHandledError(error, {context: 'TipVoteButtons.submit'})

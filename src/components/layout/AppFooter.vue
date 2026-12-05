@@ -9,6 +9,7 @@ import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {BUG_REPORT_URL, CONTACT_EMAIL, FEATURE_REQUEST_URL, INSTAGRAM_URL} from '@/config/legal'
 import {usePrivacySettings} from '@/composables/usePrivacySettings'
+import {isModuleEnabled} from '@/modules'
 import FooterLink from './FooterLink.vue'
 import FooterLinkGroup from './FooterLinkGroup.vue'
 
@@ -53,10 +54,10 @@ const seamClass = 'relative z-1 border-t-2 border-dashed border-line-strong bg-s
         </div>
 
         <FooterLinkGroup :heading="t('footer.contribute')">
-          <li>
+          <li v-if="isModuleEnabled('Store')">
             <FooterLink :label="t('footer.addStore')" to="/stores/add"/>
           </li>
-          <li>
+          <li v-if="isModuleEnabled('Tip')">
             <FooterLink :label="t('footer.writeTip')" to="/tips/add"/>
           </li>
           <li>

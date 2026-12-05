@@ -61,8 +61,8 @@ const highlightedCommentId = inject<Ref<string | null>>('highlightedCommentId', 
 const reportComment = inject<((comment: CommentWithMeta) => void) | undefined>('reportComment', undefined)
 const {canReport} = useFeedbackAccess(COMMENTS_MODULE_KEY, () => props.comment)
 
-// What the author voted on this tip (tips only; empty elsewhere): +1 worked, -1 didn't work
 const voteByOwner = inject<Ref<Map<string, number>>>('voteByOwner', ref(new Map()))
+const voteParentField = inject<Ref<string>>('voteParentField', ref('newsItemId'))
 const authorVote = computed(() => voteByOwner.value.get(props.comment.owner ?? ''))
 
 // Self-fetching author profile — used for display name and link only
@@ -245,7 +245,9 @@ usePageActions(() => [
               class="inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] leading-4 font-semibold whitespace-nowrap"
           >
             <v-icon size="13">{{ authorVote > 0 ? 'mdi:check-circle' : 'mdi:close-circle' }}</v-icon>
-            {{ authorVote > 0 ? t('tips.workedForMe') : t('tips.didNotWork') }}
+            {{ voteParentField === 'storeId'
+              ? t(authorVote > 0 ? 'stores.recommended' : 'stores.notRecommended')
+              : t(authorVote > 0 ? 'tips.workedForMe' : 'tips.didNotWork') }}
           </span>
         </template>
         <span class="text-xs text-medium-emphasis" style="margin-left: auto; white-space: nowrap">

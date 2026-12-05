@@ -3,9 +3,9 @@ import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import SearchHitFacts from '@/components/search/SearchHitFacts.vue'
 import SearchMarked from '@/components/search/SearchMarked.vue'
-import StoreClosedPill from '@/modules/stores/components/StoreClosedPill.vue'
+import {searchPresentation} from '@/modules'
 import {getAssetUrl} from '@/utils/assetUrl'
-import {hitImageSrc, hitRoute, SEARCH_TYPE_ICONS, type SearchHit} from '@/utils/search'
+import {hitImageSrc, type SearchHit} from '@/utils/search'
 
 /**
  * One search result: a thumbnail (or the type's icon), title, subtitle, fact pills, the passage around the words that
@@ -19,14 +19,16 @@ const props = defineProps<{
 
 const {t} = useI18n()
 
-const to = computed(() => hitRoute(props.hit))
+const presentation = computed(() => searchPresentation(props.hit.type))
+const to = computed(() => presentation.value?.route(props.hit) ?? null)
 const src = computed(() => hitImageSrc(props.hit.imageKey, getAssetUrl))
-const isProfile = computed(() => props.hit.type === 'profile')
-// A store's image is its favicon: small and often square with transparent edges, so it is shown whole, not cropped.
-const isFavicon = computed(() => props.hit.type === 'store')
-// Under the title: a tip's author, else the subtitle (a store's host, a profile's username).
-const byline = computed(() => (props.hit.author ? t('search.by', {name: props.hit.author}) : props.hit.subtitle))
-const icon = computed(() => SEARCH_TYPE_ICONS[props.hit.type as keyof typeof SEARCH_TYPE_ICONS] ?? 'mdi:magnify')
+const byline = computed(() => presentation.value?.byline?.(props.hit, t)
+  ?? (props.hit.subtitle ? {text: props.hit.subtitle, highlight: true} : null))
+const icon = computed(() => presentation.value?.icon ?? 'mdi:magnify')
+const badge = computed(() => {
+  const badge = presentation.value?.badge
+  return badge?.show(props.hit) ? badge.component : null
+})
 // Only `unpublished` and `deleted` ever reach someone who is not staff's eyes as a badge: the Lambda sends `live` rows to everyone.
 const status = computed(() => (props.hit.status === 'unpublished' || props.hit.status === 'deleted' ? props.hit.status : null))
 </script>
@@ -43,10 +45,10 @@ const status = computed(() => (props.hit.status === 'unpublished' || props.hit.s
   >
     <div class="flex items-start gap-4 p-4">
       <div
-          :class="isProfile ? 'rounded-full' : 'rounded-lg'"
+          :class="presentation?.imageShape === 'circle' ? 'rounded-full' : 'rounded-lg'"
           class="flex size-14 shrink-0 items-center justify-center overflow-hidden border border-line bg-on-surface/2"
       >
-        <img v-if="src" :src="src" :class="isFavicon ? 'size-full object-contain p-3' : 'size-full object-cover'" alt="" loading="lazy">
+        <img v-if="src" :src="src" :class="presentation?.imageFit === 'contain' ? 'size-full object-contain p-3' : 'size-full object-cover'" alt="" loading="lazy">
         <v-icon v-else aria-hidden="true" class="text-primary" size="26">{{ icon }}</v-icon>
       </div>
 
@@ -56,11 +58,11 @@ const status = computed(() => (props.hit.status === 'unpublished' || props.hit.s
           <v-chip v-if="status" :color="status === 'deleted' ? 'error' : 'warning'" size="x-small" variant="tonal">
             {{ t(`search.status.${status}`) }}
           </v-chip>
-          <StoreClosedPill v-if="hit.closed"/>
+          <component :is="badge" v-if="badge"/>
         </div>
         <p v-if="byline" class="m-0 text-xs text-medium-emphasis">
-          <template v-if="hit.author">{{ byline }}</template>
-          <SearchMarked v-else :query="query" :text="byline"/>
+          <SearchMarked v-if="byline.highlight" :query="query" :text="byline.text"/>
+          <template v-else>{{ byline.text }}</template>
         </p>
         <SearchHitFacts :hit="hit" class="mt-2"/>
         <p v-if="hit.excerpt" class="m-0 mt-2 line-clamp-2 text-sm text-medium-emphasis"><SearchMarked :query="query" :text="hit.excerpt"/></p>

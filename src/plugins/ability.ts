@@ -1,7 +1,7 @@
 import type {MongoAbility} from '@casl/ability'
 import {AbilityBuilder, createMongoAbility} from '@casl/ability'
 import type {Action, AppGroup, ScopedAction, Subject} from '@/modules'
-import {MODULES} from '@/modules'
+import {getEnabledModules, isModuleEnabled, MODULES} from '@/modules'
 
 export type {Action, Subject, AppModule, AppGroup, ScopedAction} from '../modules'
 export {MODULES} from '../modules'
@@ -18,7 +18,7 @@ export function parseGroupsClaim(groupsClaim: unknown): string[] {
 }
 
 export function defineAbilityFor(groups: string[], userId: string): AppAbility {
-  const {can, build} = new AbilityBuilder<AppAbility>(createMongoAbility)
+  const {can, cannot, build} = new AbilityBuilder<AppAbility>(createMongoAbility)
 
     if (import.meta.env.DEV) {
         console.log('[Permissions] defineAbilityFor', {groups, userId})
@@ -26,11 +26,15 @@ export function defineAbilityFor(groups: string[], userId: string): AppAbility {
 
     if (groups.includes('Admin')) {
         can('manage' as Action, 'all')
+        for (const mod of MODULES.filter(module => !module.enabled())) {
+            cannot('manage' as Action, mod.key as Subject)
+        }
+        if (!isModuleEnabled('Feedback')) cannot('report', 'all')
         return build()
     }
 
     for (const group of ['Unauthenticated', ...groups] as AppGroup[]) {
-        for (const mod of MODULES) {
+        for (const mod of getEnabledModules()) {
             const groupActionsMap = mod.groupActions as Partial<Record<AppGroup, ScopedAction[]>> | undefined
             const actions = groupActionsMap?.[group] ?? []
             for (const scopedAction of actions) {
@@ -50,6 +54,7 @@ export function defineAbilityFor(groups: string[], userId: string): AppAbility {
     }
   }
 
+  if (!isModuleEnabled('Feedback')) cannot('report', 'all')
   return build()
 }
 
@@ -59,5 +64,5 @@ export function defineAbilityFor(groups: string[], userId: string): AppAbility {
  * lists the cards each user can access; every admin page still enforces its own `action`/`subject`.
  */
 export function canAccessAdminArea(abilityToCheck: Pick<AppAbility, 'can'>): boolean {
-  return abilityToCheck.can('admin', 'all') || MODULES.some(mod => abilityToCheck.can('admin', mod.key as Subject) || abilityToCheck.can('review', mod.key as Subject))
+  return abilityToCheck.can('admin', 'all') || getEnabledModules().some(mod => abilityToCheck.can('admin', mod.key as Subject) || abilityToCheck.can('review', mod.key as Subject))
 }

@@ -121,7 +121,7 @@ function continueWithoutMetadata() {
 const afterPublish = (id: string) => router.push(`/stores/${id}`)
 
 // The editor's actions; none on the address step (nothing is in the draft yet).
-useDraftPageActions({
+const {requestPublish, canPublish, publishing: publishPending} = useDraftPageActions({
   session,
   saveDraft: () => saveDraft(),
   publish: () => publish(afterPublish),
@@ -213,9 +213,11 @@ onMounted(fetchTags)
 
       <template #actions>
         <DraftActions
+            :can-publish="canPublish"
+            :publishing="publishPending"
             :saving-draft="savingDraft"
             :session="session"
-            @publish="publish(afterPublish)"
+            @publish="requestPublish"
             @save-draft="saveDraft()"
         />
       </template>

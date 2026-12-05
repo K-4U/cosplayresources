@@ -1,6 +1,8 @@
 import {computed, toValue, type ComputedRef, type MaybeRefOrGetter, type Ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {skillLevelIcon} from '@/modules/tips/utils/skillLevel'
+import {SAFETY_WARNING_PRESETS} from '@/modules/tips/utils/safetyWarnings'
+import {BUDGET_IMPACT_OPTIONS, TIME_REQUIRED_OPTIONS} from '@/modules/tips/utils/options'
 import type {FilterFacetConfig} from '@/composables/filterFacets'
 import {
     buildFavouritesIdGroup,
@@ -32,17 +34,6 @@ export interface UseTipFiltersOptions {
     /** Current signed-in user's id — powers the "My Tips" quick filter. */
     currentUserId?: MaybeRefOrGetter<string | null | undefined>
 }
-
-const TIME_REQUIRED_OPTIONS = ['short', 'medium', 'long'] as const
-const BUDGET_IMPACT_OPTIONS = ['saves_money', 'cheap', 'average', 'investment'] as const
-const SAFETY_WARNING_OPTIONS = [
-    'respirator_required',
-    'well_ventilated',
-    'skin_irritant',
-    'fire_hazard',
-    'eye_skin_protection',
-    'sharp_tools',
-] as const
 
 /**
  * Tip list filter state for the public tips index.
@@ -185,9 +176,9 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 domId: 'time',
                 heading: t('tips.filterTimeRequiredHeading'),
                 headingIcon: 'mdi:clock-outline',
-                options: TIME_REQUIRED_OPTIONS.map(value => ({
-                    value,
-                    label: timeLabel(value),
+                options: TIME_REQUIRED_OPTIONS.map(option => ({
+                    value: option.value,
+                    label: t(option.labelKey),
                 })),
                 selected: timeRequiredEngine.selected,
                 onToggle: timeRequiredEngine.toggle,
@@ -198,10 +189,10 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 domId: 'budget',
                 heading: t('tips.filterBudgetImpactHeading'),
                 headingIcon: 'mdi:wallet-outline',
-                options: BUDGET_IMPACT_OPTIONS.map(value => ({
-                    value,
-                    label: budgetLabel(value),
-                    icon: budgetIcon(value),
+                options: BUDGET_IMPACT_OPTIONS.map(option => ({
+                    value: option.value,
+                    label: t(option.labelKey),
+                    icon: option.icon,
                 })),
                 selected: budgetImpactEngine.selected,
                 onToggle: budgetImpactEngine.toggle,
@@ -214,10 +205,10 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 headingIcon: 'mdi:alert-outline',
                 presentation: 'list',
                 excludeFromChips: true,
-                options: SAFETY_WARNING_OPTIONS.map(value => ({
-                    value,
-                    label: safetyWarningLabel(value),
-                    icon: safetyWarningIcon(value),
+                options: SAFETY_WARNING_PRESETS.map(preset => ({
+                    value: preset.value,
+                    label: t(preset.labelKey),
+                    icon: preset.icon,
                 })),
                 selected: safetyWarningsEngine.selected,
                 onToggle: safetyWarningsEngine.toggle,
@@ -233,59 +224,6 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
 
     function skillLevelLabel(value: number) {
         return t('tips.filterSkillLevelUpTo', {level: t(`tips.skillLevel${value}`)})
-    }
-
-    function timeLabel(value: string) {
-        const map: Record<string, string> = {
-            short: t('tips.timeShort'),
-            medium: t('tips.timeMedium'),
-            long: t('tips.timeLong'),
-        }
-        return map[value] ?? value
-    }
-
-    function budgetLabel(value: string) {
-        const map: Record<string, string> = {
-            saves_money: t('tips.budgetSavesMoney'),
-            cheap: t('tips.budgetCheap'),
-            average: t('tips.budgetAverage'),
-            investment: t('tips.budgetInvestment'),
-        }
-        return map[value] ?? value
-    }
-
-    function budgetIcon(value: string) {
-        const map: Record<string, string> = {
-            saves_money: 'mdi:cash-plus',
-            cheap: 'mdi:currency-eur-off',
-            average: 'mdi:currency-eur',
-            investment: 'mdi:trending-up',
-        }
-        return map[value] ?? 'mdi:currency-eur'
-    }
-
-    function safetyWarningIcon(value: string) {
-        const map: Record<string, string> = {
-            respirator_required: 'mdi:face-mask',
-            well_ventilated: 'mdi:weather-windy',
-            skin_irritant: 'mdi:alert-decagram-outline',
-            fire_hazard: 'mdi:fire',
-            eye_skin_protection: 'mdi:glasses',
-            sharp_tools: 'mdi:content-cut',
-        }
-        return map[value] ?? 'mdi:alert-outline'
-    }
-
-    function safetyWarningLabel(value: string) {
-        const map: Record<string, string> = {
-            respirator_required: t('tips.safetyRespirator'),
-            well_ventilated: t('tips.safetyVentilated'),
-            skin_irritant: t('tips.safetySkinIrritant'),
-            fire_hazard: t('tips.safetyFireHazard'),
-            eye_skin_protection: t('tips.safetyEyeSkin'),
-            sharp_tools: t('tips.safetySharpTools'),
-        }
-        return map[value] ?? value
     }
 
     return {

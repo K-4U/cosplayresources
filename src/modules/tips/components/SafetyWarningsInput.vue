@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {computed, nextTick, ref, useId, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {OTHER_WARNING_PREFIX, SAFETY_WARNING_PRESETS} from '../utils/safetyWarnings'
 
 const props = defineProps<{ modelValue: string[]; errorMessage?: string }>()
 const emit = defineEmits<{
@@ -14,16 +15,9 @@ const ROW = 'flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border p
 const ROW_ON = 'border-warning/60 bg-warning/10'
 const ROW_OFF = 'border-line-strong bg-card hover:bg-line-strong/25'
 
-const otherPrefix = 'other:'
+const otherPrefix = OTHER_WARNING_PREFIX
 
-const presets = computed(() => [
-  {value: 'respirator_required', label: t('tips.safetyRespirator'), icon: 'mdi:face-mask'},
-  {value: 'well_ventilated', label: t('tips.safetyVentilated'), icon: 'mdi:weather-windy'},
-  {value: 'skin_irritant', label: t('tips.safetySkinIrritant'), icon: 'mdi:alert-decagram-outline'},
-  {value: 'fire_hazard', label: t('tips.safetyFireHazard'), icon: 'mdi:fire'},
-  {value: 'eye_skin_protection', label: t('tips.safetyEyeSkin'), icon: 'mdi:glasses'},
-  {value: 'sharp_tools', label: t('tips.safetySharpTools'), icon: 'mdi:content-cut'},
-])
+const presets = computed(() => SAFETY_WARNING_PRESETS.map(preset => ({...preset, label: t(preset.labelKey)})))
 
 const otherEntry = computed(() => props.modelValue.find(value => value.startsWith(otherPrefix)) ?? '')
 const otherChecked = computed(() => otherEntry.value.length > 0)

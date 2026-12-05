@@ -14,6 +14,7 @@ const props = defineProps<{
   disabled?: boolean
   /** Why voting is closed, in words: shown while `disabled`. */
   disabledReason?: string
+  loading?: boolean
 }>()
 
 defineEmits<{
@@ -32,7 +33,7 @@ const notRecommendedCount = computed(() => props.votes.filter(vote => vote.value
     <v-btn
         :aria-describedby="disabled && disabledReason ? reasonId : undefined"
         :aria-pressed="myVote?.value === 1"
-        :disabled="disabled"
+        :disabled="disabled || loading"
         :variant="myVote?.value === 1 ? 'flat' : 'tonal'"
         class="grow basis-48"
         color="success"
@@ -44,7 +45,7 @@ const notRecommendedCount = computed(() => props.votes.filter(vote => vote.value
     <v-btn
         :aria-describedby="disabled && disabledReason ? reasonId : undefined"
         :aria-pressed="myVote?.value === -1"
-        :disabled="disabled"
+        :disabled="disabled || loading"
         :variant="myVote?.value === -1 ? 'flat' : 'tonal'"
         class="grow basis-48"
         color="error"

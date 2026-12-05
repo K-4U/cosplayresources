@@ -113,11 +113,12 @@ function setup(who: keyof typeof USERS = 'member', log: string[] = []) {
 }
 
 describe('mock feedback', () => {
-    it('files a report, tells staff and the owner, and refuses a closed report on a closed store', () => {
+    it('files a report, tells only staff, and refuses a closed report on a closed store', () => {
         const {feedback, models, notified, as} = setup()
         const {id} = feedback.reportTarget({targetModule: 'Store', targetId: 's1', reason: 'closed', note: ' gone '})
         expect(models.Report[0]).toMatchObject({id, targetModule: 'Store', targetId: 's1', reason: 'closed', note: 'gone', status: 'open', owner: 'u-member'})
-        expect(notified.map((request) => request.type)).toEqual(['reportFiled', 'reportReceived'])
+        expect(notified.map((request) => request.type)).toEqual(['reportFiled'])
+        expect(findDeclaration('Store', 'reportReceived')).toBeUndefined()
         // every request is valid against the module's declarations
         for (const request of notified) expect(cleanParams(findDeclaration(request.module, request.type)!, request.params)).not.toBeNull()
 
@@ -134,6 +135,22 @@ describe('mock feedback', () => {
         expect(feedback.reportTarget({targetModule: 'Store', targetId: 's1', reason: 'duplicate', relatedTargetId: 's1'})).toEqual({error: 'INVALID_INPUT'})
         expect(feedback.reportTarget({targetModule: 'Store', targetId: 'missing', reason: 'other'})).toEqual({error: 'TARGET_NOT_FOUND'})
         expect(feedback.reportTarget({targetModule: 'Store', targetId: 's1', reason: 'duplicate', relatedTargetId: 's2'}).id).toBeTruthy()
+    })
+
+    it('hides suggestions from the owner while staff can review their own store', () => {
+        const {feedback, models, notified, as} = setup()
+        const input = {targetModule: 'Store', targetId: 's1', field: 'name', proposedValue: JSON.stringify('New name')}
+        const {id} = feedback.suggestEdit(input)
+        expect(notified.map(request => request.type)).toEqual(['suggestionFiled'])
+        expect(findDeclaration('Store', 'suggestionReceived')).toBeUndefined()
+        as('owner')
+        expect(feedback.suggestEdit(input)).toEqual({error: 'TARGET_NOT_FOUND'})
+        expect(() => feedback.targetFeedback({targetModule: 'Store', targetId: 's1'})).toThrow(MockRefusal)
+        expect(() => feedback.decideSuggestion({id, decision: 'accept'})).toThrow(MockRefusal)
+        models.Store[0]!.owner = 'u-mod'
+        as('mod')
+        expect(feedback.targetFeedback({targetModule: 'Store', targetId: 's1'})).toHaveLength(1)
+        expect(feedback.decideSuggestion({id, decision: 'accept'})).toEqual({id})
     })
 
     it('rate limits after the hourly budget', () => {
@@ -161,14 +178,14 @@ describe('mock feedback', () => {
             payload: JSON.stringify({url: 'https://example.com/foam', description: 'Draft text.', faviconUrl: ''}),
         })
         const {id} = feedback.suggestEdit({targetModule: 'Store', targetId: 's1', field: 'url', proposedValue: JSON.stringify('foam.example.org/shop')})
-        as('owner')
+        as('mod')
         expect(feedback.decideSuggestion({id, decision: 'accept'})).toEqual({id})
         expect(models.Store[0]).toMatchObject({url: 'https://foam.example.org/shop', faviconUrl: 'https://foam.example.org/favicon.ico'})
         expect(models.Store[0]!.websiteDownAt).toBeUndefined()
         expect(JSON.parse(models.Draft[0]!.payload)).toMatchObject({url: 'https://foam.example.org/shop', faviconUrl: 'https://foam.example.org/favicon.ico'})
-        expect(models.AuditLog[0]).toMatchObject({field: 'url', actorId: 'u-owner', targetUserId: 'u-member'})
+        expect(models.AuditLog[0]).toMatchObject({field: 'url', actorId: 'u-mod', targetUserId: 'u-member'})
         expect(notified.at(-1)).toMatchObject({type: 'suggestionDecided', to: 'u-member', params: {decision: 'accepted', field: 'url'}})
-        expect(handled).toEqual([{module: 'Store', target: {kind: 'suggestion', id}, by: 'owner'}])
+        expect(handled).toEqual([{module: 'Store', target: {kind: 'suggestion', id}, by: 'mod'}])
         expect(feedback.decideSuggestion({id, decision: 'accept'})).toEqual({error: 'ALREADY_DECIDED'})
     })
 
@@ -202,7 +219,8 @@ describe('mock feedback', () => {
         expect(() => feedback.targetFeedback({targetModule: 'Store', targetId: 's1'})).toThrow(MockRefusal)
         expect(() => feedback.decideReport({id, decision: 'dismiss'})).toThrow(MockRefusal)
         as('owner')
-        expect(feedback.targetFeedback({targetModule: 'Store', targetId: 's1'})).toMatchObject([{id, kind: 'report', reason: 'scam'}])
+        expect(() => feedback.targetFeedback({targetModule: 'Store', targetId: 's1'})).toThrow(MockRefusal)
+        expect(() => feedback.decideReport({id, decision: 'dismiss'})).toThrow(MockRefusal)
         as('mod')
         // a moderator confirming a scam unpublishes with the reason the report had
         feedback.decideReport({id, decision: 'confirm', note: 'Checked it.'})
@@ -430,12 +448,14 @@ describe('mock feedback: a branch of a store', () => {
         expect(feedback.decideReport({id, decision: 'confirm', action: 'scam'})).toEqual({error: 'INVALID_INPUT'})
     })
 
-    it('lets the owner close or delete their own branch, and refuses a stranger', () => {
+    it('only lets staff decide branch reports', () => {
         const {feedback, models, as} = setup()
         const {id} = report(feedback)
         as('member')
         expect(() => feedback.decideReport({id, decision: 'confirm', action: 'close_branch'})).toThrow(MockRefusal)
         as('owner')
+        expect(() => feedback.decideReport({id, decision: 'confirm', action: 'close_branch'})).toThrow(MockRefusal)
+        as('mod')
         expect(feedback.decideReport({id, decision: 'confirm', action: 'close_branch'})).toEqual({id})
         expect(models.Location[0]!.closedAt).toBeTruthy()
     })
@@ -495,7 +515,7 @@ describe('mock feedback: a suggested branch', () => {
         lookupDown(true)
         as('mod')
         expect(feedback.decideSuggestion({id, decision: 'accept'})).toEqual({id})
-        expect(models.Location.at(-1)).toMatchObject({storeId: 's1', postcode: '4811DD', houseNumber: 31, city: 'Breda', suggestedBy: 'u-member', approvedBy: 'u-mod'})
+        expect(models.Location.at(-1)).toMatchObject({storeId: 's1', postcode: '4811DD', houseNumber: 31, city: 'Breda', suggestedBy: 'u-mod', approvedBy: 'u-mod'})
         expect(models.AuditLog[0]).toMatchObject({field: 'location', newValue: 'Ginnekenstraat 31, Breda', targetUserId: 'u-member'})
         expect(feedback.decideSuggestion({id: declined, decision: 'decline', declineReason: 'incorrect'})).toEqual({id: declined})
         expect(models.Location.filter((row) => row.storeId === 's1')).toHaveLength(3)

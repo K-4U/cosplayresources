@@ -175,7 +175,7 @@ export function createStoreAdapter(kit: FeedbackToolkit): {adapter: MockFeedback
     return {value: describeAddress(address), prepared: address}
   }
 
-  /** An accepted branch becomes a `Location` (the suggester in `suggestedBy`, the decider in `approvedBy`). */
+  /** The public Location records the staff member; the audit keeps the suggester. */
   function addBranch({caller, live, suggestion, value, before, prepared, stamp}: SuggestionApplication): {after?: () => void} {
     const address = prepared as MockAddress
     // A live branch with this address appeared meanwhile: accepted, nothing to add (like a value that is already there).
@@ -184,7 +184,7 @@ export function createStoreAdapter(kit: FeedbackToolkit): {adapter: MockFeedback
       id: kit.env.newId('location'), storeId: live.id, postcode: address.postcode, houseNumber: address.houseNumber,
       ...(address.houseLetter ? {houseLetter: address.houseLetter} : {}), ...(address.houseNumberAddition ? {houseNumberAddition: address.houseNumberAddition} : {}),
       street: address.street, city: address.city, lat: address.lat, lng: address.lng,
-      suggestedBy: suggestion.owner, approvedBy: caller.userId, createdAt: stamp, updatedAt: stamp,
+      suggestedBy: caller.userId, approvedBy: caller.userId, createdAt: stamp, updatedAt: stamp,
     }
     rows(LOCATION).push(row)
     kit.env.changed(LOCATION, 'create', row)
@@ -266,8 +266,8 @@ export function createStoreAdapter(kit: FeedbackToolkit): {adapter: MockFeedback
     relatedReasons: ['duplicate'],
     subTargetReasons: BRANCH_REPORT_REASONS,
     suggestible: FIELD_SPECS,
-    // As the Lambda's store adapter: the owner decides too, several reports on a store are normal, and a confirmation needs the row.
-    staffOnly: false,
+    // Staff decide; several reports on a store are normal, and a confirmation needs the row.
+    staffOnly: true,
     onePerPerson: false,
     // A duplicate or a scam can be taken offline for a reason; a branch report closes or deletes the branch.
     confirmActions: [...STORE_UNPUBLISH_REASONS, ...BRANCH_ACTIONS],
@@ -275,7 +275,7 @@ export function createStoreAdapter(kit: FeedbackToolkit): {adapter: MockFeedback
     confirmsWithoutTarget: false,
     context,
     removed: (ctx) => !ctx.live,
-    // Anyone may report or suggest on a store that is public; staff and the owner also see an offline one.
+    mayFile: (live, {staff, owned}) => (staff || !owned) && (live.published === true || staff),
     isPublic: (live) => live.published === true,
     exists: (storeId) => {
       const other = find(STORE, storeId)

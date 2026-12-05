@@ -78,6 +78,7 @@ test.describe('editing a published tip', () => {
     await titleField(page).fill('Published edit')
     await expect(page.getByText(/Draft changes saved at/)).toBeVisible({timeout: 10_000})
     await page.getByRole('button', {name: 'Publish changes'}).click()
+    await page.getByRole('dialog', {name: /Publish your changes/}).getByRole('button', {name: 'Publish changes'}).click()
 
     await expect(tipHeading(page, 'Published edit')).toBeVisible()
     expect((await mockRecords(page, 'Tip')).find((row) => row.id === OWN_TIP.id)).toMatchObject({title: 'Published edit', published: true})
@@ -475,6 +476,7 @@ test.describe('a news item', () => {
     expect(await draftsOf(page, 'NewsItem')).toHaveLength(1)
 
     await page.getByRole('button', {name: 'Publish', exact: true}).click()
+    await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: 'Publish', exact: true}).click()
     await expect(page).toHaveURL(/\/admin\/news$/)
     expect((await mockRecords(page, 'NewsItem')).find((n) => n.title === 'Draft announcement')).toMatchObject({published: true})
     expect(await draftsOf(page, 'NewsItem')).toHaveLength(0)

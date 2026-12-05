@@ -34,14 +34,14 @@ const FIELD_ICONS = {
 export const STORE_FEEDBACK_TARGET = {
     textKey: 'stores',
     eventPrefix: 'store',
+    staffOnly: true,
+    canReport: (_store, {isOwner, isStaff}) => !isOwner || isStaff,
     reasons: REPORT_REASONS,
     relatedReason: 'duplicate',
     subTargetReasons: BRANCH_REPORT_REASONS,
-    // Confirming a duplicate or a scam takes the store offline (the moderator says why; the owner confirming their own gives none).
-    // Confirming a branch report closes the branch (it stays, shown as closed) or deletes it, or does nothing; the owner picks too.
-    // Every confirmation takes the optional note.
+    // Staff may close or delete a branch, or confirm without changing it.
     confirm: {
-        options: [...STORE_UNPUBLISH_REASONS.map(value => ({value})), ...BRANCH_ACTIONS.map(value => ({value, forOwner: true}))],
+        options: [...STORE_UNPUBLISH_REASONS.map(value => ({value})), ...BRANCH_ACTIONS.map(value => ({value}))],
         optionsFor: reason => isBranchReason(reason) ? BRANCH_ACTIONS_FOR[reason] : reason === 'duplicate' || reason === 'scam' ? STORE_UNPUBLISH_REASONS : [],
         allowNone: reason => isBranchReason(reason),
         defaultFor: reason => isBranchReason(reason) ? BRANCH_ACTIONS_FOR[reason][0] : isOneOf(STORE_UNPUBLISH_REASONS, reason) ? reason : 'other',

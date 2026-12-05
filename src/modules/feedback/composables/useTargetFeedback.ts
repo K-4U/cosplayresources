@@ -1,4 +1,4 @@
-import {computed, ref, toValue, type MaybeRefOrGetter} from 'vue'
+import {computed, ref, toValue, watch, type MaybeRefOrGetter} from 'vue'
 import {useData} from '@/composables/useData'
 import {captureHandledError, trackEvent} from '@/plugins/sentry'
 import {listAll} from '@/utils/listAll'
@@ -6,6 +6,7 @@ import {useAuth} from '@/modules/users/composables/useAuth'
 import {parseFeedbackValue, type SuggestionValue} from '../core'
 import {FEEDBACK_AUTH, feedbackOutcomeOf, type FeedbackError, type FeedbackOutcome} from '../feedbackOutcome'
 import {getFeedbackTarget} from '../registry'
+import {isModuleEnabled} from '@/modules'
 import type {FeedbackItem, ReportDecision, ReportRecord, SuggestionRecord} from '../types'
 
 export type {FeedbackItem, ReportRecord, SuggestionRecord}
@@ -36,15 +37,18 @@ export function useTargetFeedback(module: string, targetId: MaybeRefOrGetter<str
     const open = ref<FeedbackItem[]>([])
     const loading = ref(false)
     const loadFailed = ref(false)
+    let loadRevision = 0
 
     /** Only the person's own rows: a moderator's raw list holds everybody's. */
-    const myReports = computed(() => reports.value.filter(row => row.owner === user.value?.userId))
-    const mySuggestions = computed(() => suggestions.value.filter(row => row.owner === user.value?.userId))
-    const waitingCount = computed(() => open.value.length)
+    const enabled = computed(() => isModuleEnabled('Feedback') && isModuleEnabled(module))
+    const myReports = computed(() => enabled.value ? reports.value.filter(row => row.owner === user.value?.userId) : [])
+    const mySuggestions = computed(() => enabled.value ? suggestions.value.filter(row => row.owner === user.value?.userId) : [])
+    const waitingCount = computed(() => enabled.value ? open.value.length : 0)
 
     async function load() {
+        const revision = ++loadRevision
         const id = toValue(targetId)
-        if (!id || !user.value) {
+        if (!enabled.value || !id || !user.value) {
             reports.value = []
             suggestions.value = []
             open.value = []
@@ -58,17 +62,29 @@ export function useTargetFeedback(module: string, targetId: MaybeRefOrGetter<str
                 listAll<SuggestionRecord>(token => (client.models.Suggestion as any).listSuggestionByTargetId({targetId: id}, {...only, nextToken: token ?? undefined, ...AUTH})),
                 toValue(options.canDecide) ? client.queries.targetFeedback({targetModule: module, targetId: id}, AUTH) : Promise.resolve(null),
             ])
+            if (revision !== loadRevision || !enabled.value) return
             reports.value = own.items
             suggestions.value = own2.items
             open.value = (items?.data ?? []) as FeedbackItem[]
             loadFailed.value = own.errors.length > 0 || own2.errors.length > 0 || Boolean(items?.errors?.length)
         } catch (error) {
-            loadFailed.value = true
+            if (revision === loadRevision) loadFailed.value = true
             captureHandledError(error, {context: 'useTargetFeedback.load'})
         } finally {
-            loading.value = false
+            if (revision === loadRevision) loading.value = false
         }
     }
+
+    watch(enabled, active => {
+        if (active) void load()
+        else {
+            loadRevision++
+            reports.value = []
+            suggestions.value = []
+            open.value = []
+            loading.value = false
+        }
+    })
 
     /**
      * Runs one mutation of the Lambda and turns its answer into an outcome. An accepted one (or a late "somebody else

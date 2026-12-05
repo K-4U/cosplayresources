@@ -35,7 +35,12 @@ export const TipModule = {
 } satisfies AppModule
 ```
 
-All modules registered in `src/modules/index.ts` as `MODULES`.
+All known modules are registered in `src/modules/index.ts` as `MODULES`; use `getEnabledModules()` for feature
+projections and `isModuleEnabled(key)` for individual feature gates. `enabled()` defaults to true. Reactive values read
+by `enabled()` can affect projections, but route registration is fixed when the app starts. Disabled modules' generated
+routes are excluded from the router matcher, including nested and admin routes; their ownership follows the route-folder
+rules in `src/router/moduleRoutes.ts` (update it when adding route aliases). Reload after changing enablement.
+`/logout` remains available for session recovery. Enablement is a frontend feature switch, not backend authorization.
 
 Admin pages auto-appear on `/admin` by adding `adminCard` to `definePage` meta:
 
@@ -225,6 +230,8 @@ One search over tips, stores, profiles and news (never comments, never drafts): 
   by the gateway (toast, Sentry) and the page offers a retry.
 - **Pure helpers** in `src/utils/search.ts`: hit routes (a profile hit opens by username: `subtitle ?? title`), `groupCountLabel`
   ("20+" when the Lambda cut the list), limits per tier (a mirror of the Lambda's `LIMITS`, which stays the authority).
+- **Search presentation**: modules declare their result route, icon and optional feature-specific presentation in
+  their `search` entry. Shared search components render these declarations; disabled modules have no presentation.
 - **Where it shows**: `/search?q=&type=` (`src/views/search.vue`, URL is the state; searches on Enter only, never while typing:
   every search counts against a per-minute limit), the one hand-off row of the actions dialog ("Search
   everywhere for ..."), `/` on pages without a filter of their own (`openSiteSearch`, opens `/search`), and the link in the empty state of a
@@ -246,6 +253,10 @@ One search over tips, stores, profiles and news (never comments, never drafts): 
 - **Reading time**: `readingMinutes(markdown)` (`src/modules/tips/utils/readingTime.ts`, the `reading-time` package, imported from
   `reading-time/lib/reading-time`: its main entry needs Node `stream`) is computed ONCE at publish in `TipDraft.toLiveInput` and
   stored as `Tip.readingMinutes`. Cards, detail page and search read the stored number.
+- **Tip safety presets**: `src/modules/tips/utils/safetyWarnings.ts` is the shared source of preset values, labels and
+  icons for input, display and filters. Unknown warning text and `other:` custom text remain displayable.
+- **Tip time and budget options**: `src/modules/tips/utils/options.ts` defines the values, labels and presentation
+  metadata shared by editors, filters and display.
 - **Staff** (Admin, Moderator) also get unpublished and deleted rows, with a status badge; nothing to do in the UI beyond the badge.
 
 ## Notification sounds
@@ -313,8 +324,8 @@ to be published (`StoreDraft.publishSchema`, fed by `StoreDraft.approvedLocation
 
 ## Reports and suggested edits (the Feedback module)
 
-Signed-in people report a target (for stores: closed, duplicate, scam, website down, other) or suggest ONE field change; the
-target's owner or a Moderator/Admin decides. `Feedback` is an `AppModule` (`src/modules/feedback/`, key `Feedback`, `Moderator: ['review']`)
+Signed-in people report a target (for stores: closed, duplicate, scam, website down, other) or suggest ONE field change;
+Moderator/Admin decide reports and suggestions; store owners neither file nor see feedback on their own store. `Feedback` is an `AppModule` (`src/modules/feedback/`, key `Feedback`, `Moderator: ['review']`)
 and the generic engine; a module opts in by registering a target and grants its own users `report` (`StoreModule.groupActions`: `User: [..., 'report']`).
 `review` (work the queue at `/admin/feedback`) is the one action Feedback itself grants; the Lambda stays the authority. Design: `brainstorms/2026-12-05-generic-feedback-design.md`;
 backend rules in the backend instructions.
@@ -326,11 +337,11 @@ backend rules in the backend instructions.
   `entity.owner`) and `canReport(entity, {isOwner, isStaff})` (tips and comments: not for their author).
   `useFeedbackAccess(module, entity)` turns those into `isStaff`, `isOwner`, `canDecide` and `canReport` for a page: use it, do not
   re-derive them (a `staffOnly` module's page must not call `targetFeedback` for the owner: the Lambda refuses).
+  `useFeedbackDialog()` shares the report/suggestion open and guest sign-in lifecycle across detail pages and comments.
   `confirm: {options, optionsFor?, allowNone?, defaultFor?, labelGroup?, prefillOf?}` describes the confirm step of a report: staff pick
   one of the offered options (sent as `action`; an option with `input: 'text'` also asks for a text, sent as `text`, prefilled from
   `prefillOf(entity)` or the staff text of the item); `optionsFor(reason)` narrows the options per report reason (default: all of `options`);
-  `allowNone` (boolean or `(reason) => boolean`) offers "nothing in the system"; an option with `forOwner: true` is one a store owner may pick
-  too (the others stay staff-only); the option labels are `<textKey>.feedback.<labelGroup>.<value>`. EVERY confirm has a step with an
+  `allowNone` (boolean or `(reason) => boolean`) offers "nothing in the system"; the option labels are `<textKey>.feedback.<labelGroup>.<value>`. EVERY confirm has a step with an
   optional moderator note (sent as `note`, shown in the Handled tab), "nothing" included. The decision handed up is one `ReportDecision` object
   (`{decision, note?, action?, text?}`). A target whose reasons point at a part of it sets `subTargetReasons` and brings the slots
   `components.SubTargetPicker` (the report dialog) and `components.SubTarget` (every row that shows the part): the store's branch.
@@ -473,7 +484,8 @@ and the global actions (`useGlobalActions`: where to go, theme, sign out) are mo
 - **Confirm first** for anything destructive or hard to undo (publish, unpublish, discard, delete): `useActionConfirm().ask(...)`
   from `run`, so the key and the dialog share one question. Never a bare key that acts without one.
 - **Draft editors** call `useDraftPageActions` (`src/drafts/`): Save draft (Ctrl/Cmd+S, stays on the page), Publish (`P`,
-  confirm), Unpublish, Discard, Show draft, Back; the same rules as `DraftActions` / `DraftPublicationPanel`. List pages get Search
+  confirm), Unpublish, Discard, Show draft, Back. The Publish button uses its returned `requestPublish`, `canPublish` and
+  `publishing`, sharing confirmation, validation and busy handling with keyboard and global actions. List pages get Search
   (`/`), view and clear-filters from `FilterableResourceLayout`; a list with quick filters (tips, stores) also calls
   `useQuickFilterActions` (`F` favourites, `M` mine), and its module lists the matching links in `goTo` (see below). A new view with something to do gets its actions here, not a key
   listener.

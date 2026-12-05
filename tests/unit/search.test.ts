@@ -7,7 +7,6 @@ import {
   groupsWithHits,
   highlightParts,
   hitImageSrc,
-  hitRoute,
   limitsFor,
   searchClosedFromQuery,
   searchQueryOf,
@@ -19,6 +18,7 @@ import {
 import {searchLocation} from '@/composables/useSiteSearch'
 import {useSearch} from '@/composables/useSearch'
 import {trackEvent} from '@/plugins/sentry'
+import {searchPresentation} from '@/modules'
 
 const queries = {search: vi.fn()}
 const user = ref<{userId: string} | null>(null)
@@ -37,6 +37,8 @@ const group = (type: string, hits: number, extra: Partial<SearchGroup> = {}): Se
 
 describe('search helpers', () => {
   it('opens each hit on its own route; a profile hit by username, not user id', () => {
+    const hitRoute = (hit: {type: string; id: string; title: string; subtitle: string | null}) =>
+      searchPresentation(hit.type)?.route(hit) ?? null
     expect(hitRoute({type: 'tip', id: 'a b', title: 't', subtitle: null})).toBe('/tips/a%20b')
     expect(hitRoute({type: 'store', id: 's1', title: 't', subtitle: null})).toBe('/stores/s1')
     expect(hitRoute({type: 'news', id: 'n1', title: 't', subtitle: null})).toBe('/news/n1')

@@ -312,7 +312,7 @@
         },
         "websiteDown": {
           "title": "De website ligt mogelijk plat",
-          "text": "Bezoekers meldden dat de website niet meer werkt. Ken je het nieuwe adres?"
+          "text": "De website werkt mogelijk niet meer. Ken je het nieuwe adres?"
         },
         "reopen": "Winkel heropenen",
         "reopened": "De winkel is weer open.",
@@ -336,8 +336,8 @@
         "text": "Alleen mensen met een account kunnen een winkel melden of een wijziging voorstellen. Zo blijven de meldingen betrouwbaar."
       },
       "conflict": {
-        "title": "Aangepast door een voorstel: {fields}",
-        "text": "Je concept had hier een eigen versie van, dus je concept wint van het voorstel zodra je publiceert. Sla het concept op om deze melding te verbergen."
+        "title": "Aangepast in de opgeslagen winkel: {fields}",
+        "text": "Je concept heeft een eigen versie van deze velden. Als je publiceert, vervangt die de wijzigingen in de opgeslagen winkel. Sla het concept op om deze melding te verbergen."
       },
       "review": {
         "module": "Winkels",
@@ -1940,6 +1940,8 @@
       "title": "Log in om verder te gaan"
     },
     "handled": {
+      "anonymous": "Anoniem",
+      "deletedUser": "[verwijderde gebruiker]",
       "reportedBy": "Gemeld door {name} op {date}",
       "handledBy": "Afgehandeld door {name} op {date}",
       "moderatorNote": "Notitie van de moderator:",

@@ -1,7 +1,8 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest'
-import {ref} from 'vue'
+import {effectScope, nextTick, ref} from 'vue'
 import {useFeedbackQueue} from '@/modules/feedback/composables/useFeedbackQueue'
 import {getFeedbackTargets} from '@/modules/feedback/registry'
+import {StoreModule} from '@/modules/stores'
 
 const page = (data: unknown[]) => Promise.resolve({data, nextToken: null})
 const models = {
@@ -41,9 +42,44 @@ describe('useFeedbackQueue', () => {
     seed()
   })
 
+  it('removes a disabled target and restores its queue when re-enabled', async () => {
+    const enabled = ref(true)
+    const spy = vi.spyOn(StoreModule, 'enabled').mockImplementation(() => enabled.value)
+    const scope = effectScope()
+    try {
+      const queue = scope.run(queueOf)!
+      await queue.load()
+      expect(queue.pendingCount.value).toBe(4)
+      enabled.value = false
+      await nextTick()
+      expect(queue.pendingCount.value).toBe(0)
+      expect(queue.kindList.value).toEqual([])
+      enabled.value = true
+      await nextTick()
+      await vi.waitFor(() => expect(queue.pendingCount.value).toBe(4))
+    } finally {
+      scope.stop()
+      spy.mockRestore()
+    }
+  })
+
   it('asks the backend for the open items of each registered module', async () => {
     await queueOf().load()
     expect(queries.reviewQueue).toHaveBeenCalledWith({targetModule: 'Store'}, {authMode: 'userPool'})
+  })
+
+  it('updates a queue rendered before its first load and subsequent submissions', async () => {
+    const queue = queueOf()
+    expect(queue.entries.value).toEqual([])
+    expect(queue.pendingCount.value).toBe(0)
+    await queue.load()
+    expect(queue.pendingCount.value).toBe(4)
+    queries.reviewQueue.mockResolvedValue({
+      data: [{id: 'new', kind: 'report', targetModule: 'Store', targetId: 'a', reason: 'closed'}],
+    })
+    await queue.load()
+    expect(queue.entries.value.map(entry => entry.id)).toEqual(['new'])
+    expect(queue.pendingCount.value).toBe(1)
   })
 
   it('merges every report and suggested edit of a module, oldest first: a report on a shop and a suggested shop are rows like the others', async () => {

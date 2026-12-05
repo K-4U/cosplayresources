@@ -199,7 +199,7 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
             return {value: describeAddress(address), prepared: address};
         }
 
-        /** An accepted branch becomes a `Location` (the suggester in `suggestedBy`, the decider in `approvedBy`). */
+        /** The public Location records the staff member; the audit keeps the suggester. */
         async function addBranch({live, suggestion, caller, prepared, timestamp}: SuggestionApplication): Promise<Effects> {
             const address = prepared as Address;
             // A live branch with this address appeared meanwhile: accepted, nothing to add (like a value that is already there).
@@ -207,7 +207,7 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
             const location = {
                 id: env.newId(), storeId: live.id, postcode: address.postcode, houseNumber: address.houseNumber,
                 houseLetter: address.houseLetter, houseNumberAddition: address.houseNumberAddition, street: address.street, city: address.city,
-                lat: address.lat, lng: address.lng, suggestedBy: suggestion.owner, approvedBy: caller.sub,
+                lat: address.lat, lng: address.lng, suggestedBy: caller.sub, approvedBy: caller.sub,
                 createdAt: timestamp, updatedAt: timestamp, __typename: 'Location',
             };
             return {steps: [insertStep(tables.location, location)]};
@@ -367,7 +367,7 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
             suggestible: FIELD_SPECS,
             // The owner decides too, several reports on one store are normal (one per field that is wrong), and a confirmation
             // needs the store's row: without it there is nothing to close or unpublish.
-            staffOnly: false,
+            staffOnly: true,
             onePerPerson: false,
             // A duplicate or a scam can be taken offline for a reason; a branch report closes or deletes the branch.
             confirmActions: [...STORE_UNPUBLISH_REASONS, ...BRANCH_ACTIONS],
@@ -377,8 +377,7 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
             removed: live => !live,
             context,
             ownerOf: live => live.owner,
-            // Anyone may report or suggest, but only for a store that is public; staff and the owner also see an offline one.
-            mayFile: (live, {staff, owned}) => live.published === true || staff || owned,
+            mayFile: (live, {staff, owned}) => (staff || !owned) && (live.published === true || staff),
             relatedExists: async storeId => Boolean(await loadLive(storeId)),
             loadSubTarget,
             reportChangesNothing: (reason, live, subTarget) => (reason === 'closed' && Boolean(live.closedAt))

@@ -4,8 +4,8 @@ import {useI18n} from 'vue-i18n'
 import {FIELD_SPECS, SUGGESTIBLE_FIELDS} from '../storeOptions'
 
 /**
- * The editor's heads-up: an accepted suggestion changed the live store while this draft already had its own value for the
- * same fields, so the draft overrides them when it is published. Shown until the owner saves the draft.
+ * The editor's heads-up: the saved store changed while this draft had its own value for the same fields, so the draft
+ * overrides them when it is published. Shown until the owner saves the draft.
  */
 const props = defineProps<{
   /** The draft's payload keys (`DraftEntity.conflictFields`), e.g. `tagIds`, `name`. */

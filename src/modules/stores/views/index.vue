@@ -8,6 +8,8 @@ import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import FilterableResourceLayout from '@/components/filters/FilterableResourceLayout.vue'
 import {combineFacetChips, facetConfigsToDefinitions, type ActiveFilterChip} from '@/composables/filterFacets'
 import {useData} from '@/composables/useData'
+import {countComments} from '@/modules/comments/commentCounts'
+import {loadAllVotes} from '@/modules/comments/votes'
 import {useFilterUrlSync} from '@/composables/useFilterUrlSync'
 import StoreGridItem from '@/modules/stores/components/StoreGridItem.vue'
 import StoreNearMeFacet from '@/modules/stores/components/StoreNearMeFacet.vue'
@@ -233,7 +235,7 @@ function sortStores(items: StoreListRecord[]) {
 
 async function loadVotes() {
   try {
-    const {data} = await client.models.Vote.list()
+    const data = await loadAllVotes(nextToken => client.models.Vote.list({nextToken, authMode: 'apiKey'}))
     const counts: Record<string, number> = {}
     for (const v of data) {
       if (v.storeId) counts[v.storeId] = (counts[v.storeId] ?? 0) + (v.value ?? 0)
@@ -247,12 +249,9 @@ async function loadVotes() {
 
 async function loadCommentCounts() {
   try {
-    const {data} = await client.models.Comment.list()
-    const counts: Record<string, number> = {}
-    for (const c of data) {
-      if (c.storeId && !c.deleted) counts[c.storeId] = (counts[c.storeId] ?? 0) + 1
-    }
-    commentCounts.value = counts
+    commentCounts.value = await countComments(
+      nextToken => client.models.Comment.list({nextToken, authMode: 'apiKey'}), 'storeId',
+    )
   } catch (error) {
     captureHandledError(error, { context: 'StoresIndex.loadCounts' })
     console.error('Failed to load comment counts:', error)

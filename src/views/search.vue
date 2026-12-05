@@ -9,10 +9,10 @@ import SearchTypeChips from '@/components/search/SearchTypeChips.vue'
 import {useSearch} from '@/composables/useSearch'
 import {useSearchFieldAction} from '@/composables/useSearchFieldAction'
 import {useAuth} from '@/modules/users/composables/useAuth'
+import {isModuleEnabled, searchPresentation} from '@/modules'
 import {
   groupsWithHits,
   limitsFor,
-  SEARCH_TYPE_ICONS,
   searchClosedFromQuery,
   searchQueryOf,
   searchTextFromQuery,
@@ -52,8 +52,9 @@ const clientRefusal = computed<RefusalCode | null>(() => {
 const refusal = computed<RefusalCode | null>(() => clientRefusal.value ?? (result.value?.error as RefusalCode | null | undefined) ?? null)
 
 const hasQuery = computed(() => query.value.length > 0)
-const shownGroups = computed(() => (activeType.value ? groupsWithHits(result.value).filter((group) => group.type === activeType.value) : groupsWithHits(result.value)))
-const totalHits = computed(() => groupsWithHits(result.value).reduce((count, group) => count + group.hits.length, 0))
+const enabledGroups = computed(() => groupsWithHits(result.value).filter(group => searchPresentation(group.type)))
+const shownGroups = computed(() => activeType.value ? enabledGroups.value.filter(group => group.type === activeType.value) : enabledGroups.value)
+const totalHits = computed(() => enabledGroups.value.reduce((count, group) => count + group.hits.length, 0))
 const hasResults = computed(() => !refusal.value && totalHits.value > 0)
 const noHitsForType = computed(() => hasResults.value && !!activeType.value && shownGroups.value.length === 0)
 const noHitsAtAll = computed(() => !!result.value && !refusal.value && !loading.value && totalHits.value === 0)
@@ -84,11 +85,11 @@ const summary = computed(() => {
 })
 // The field holds words that were not searched yet: the results below still belong to the previous words.
 const unsearched = computed(() => hasResults.value && text.value.trim() !== query.value && text.value.trim().length > 0)
-const BROWSE: {to: string; type: Exclude<SearchType, 'profile'>}[] = [
-  {to: '/stores', type: 'store'},
-  {to: '/tips', type: 'tip'},
-  {to: '/news', type: 'news'},
-]
+const browse = computed(() => (['store', 'tip', 'news'] as const)
+  .flatMap(type => {
+    const item = searchPresentation(type)
+    return item?.browseTo ? [item] : []
+  }))
 </script>
 
 <template>
@@ -114,6 +115,7 @@ const BROWSE: {to: string; type: Exclude<SearchType, 'profile'>}[] = [
       </form>
       <p class="m-0 text-sm text-medium-emphasis">{{ t('search.hint', {count: limits.minChars}) }}</p>
       <v-switch
+          v-if="isModuleEnabled('Store')"
           :label="t('stores.closed.includeClosed')"
           :model-value="includeClosed"
           class="self-start"
@@ -161,7 +163,7 @@ const BROWSE: {to: string; type: Exclude<SearchType, 'profile'>}[] = [
         icon="mdi:text-search-variant"
     >
       <template #actions>
-        <v-btn v-for="item in BROWSE" :key="item.type" :prepend-icon="SEARCH_TYPE_ICONS[item.type]" :to="item.to">
+        <v-btn v-for="item in browse" :key="item.type" :prepend-icon="item.icon" :to="item.browseTo">
           {{ t('search.browse', {type: t(`search.types.${item.type}`)}) }}
         </v-btn>
       </template>
@@ -172,7 +174,7 @@ const BROWSE: {to: string; type: Exclude<SearchType, 'profile'>}[] = [
         {{ unsearched ? t('search.pending', {text: text.trim()}) : summary }}
       </p>
 
-      <SearchTypeChips :active="activeType" :groups="result.groups" @select="pickType"/>
+      <SearchTypeChips :active="activeType" :groups="enabledGroups" @select="pickType"/>
 
       <v-empty-state v-if="noHitsForType" :title="t('search.emptyTypeTitle', {type: t(`search.types.${activeType}`)})" icon="mdi:text-search-variant">
         <template #actions>

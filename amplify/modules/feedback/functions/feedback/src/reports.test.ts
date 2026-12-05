@@ -233,7 +233,7 @@ describe('feedback: reportTarget', () => {
         ]) assert.deepEqual(await core.reportTarget(STRANGER, args), {error: 'INVALID_INPUT'});
     });
 
-    it('stores the report, alerts staff and tells the owner', async () => {
+    it('stores the report and alerts staff without telling the owner', async () => {
         const {core, db, notes} = setup();
         const result = await core.reportTarget(STRANGER, report({note: ' It closed '}));
         assert.deepEqual(result, {id: 'id-1'});
@@ -241,16 +241,21 @@ describe('feedback: reportTarget', () => {
         assert.equal(row.status, 'open');
         assert.equal(row.owner, STRANGER.sub);
         assert.equal(row.note, 'It closed');
-        assert.deepEqual(types(notes).sort(), ['reportFiled', 'reportReceived']);
-        const received = notes.find(note => note.type === 'reportReceived');
-        assert.equal(received.to, OWNER.sub);
-        assert.deepEqual(received.params, {reason: 'closed'});
+        assert.deepEqual(types(notes), ['reportFiled']);
     });
 
-    it('does not tell the owner about their own report', async () => {
+    it('refuses reports by the store owner', async () => {
         const {core, notes} = setup();
-        await core.reportTarget(OWNER, report());
-        assert.deepEqual(types(notes), ['reportFiled']);
+        assert.deepEqual(await core.reportTarget(OWNER, report()), {error: 'TARGET_NOT_FOUND'});
+        assert.deepEqual(types(notes), []);
+    });
+
+    it('refuses suggestions by the store owner and only alerts staff about other suggestions', async () => {
+        const {core, notes} = setup();
+        assert.deepEqual(await core.suggestEdit(OWNER, suggest('name', 'Updated')), {error: 'TARGET_NOT_FOUND'});
+        assert.deepEqual(types(notes), []);
+        assert.ok((await core.suggestEdit(STRANGER, suggest('name', 'Updated'))).id);
+        assert.deepEqual(types(notes), ['suggestionFiled']);
     });
 
     it('keeps a duplicate report pointing at the other store', async () => {
@@ -283,20 +288,20 @@ describe('feedback: reportTarget', () => {
         assert.deepEqual(await core.reportTarget(STRANGER, report({reason: 'scam'})), {id: 'id-2'});
     });
 
-    it('caps open items per person, except for the owner and staff acting on a store', async () => {
+    it('caps open items per person, except for staff', async () => {
         const {core, db} = setup();
         for (let i = 0; i < MAX_OPEN_ITEMS; i++) db.put('Report', reportRow(`old-${i}`, OTHER_STORE, STRANGER.sub));
         assert.deepEqual(await core.reportTarget(STRANGER, report()), {error: 'TOO_MANY_OPEN'});
-        for (let i = 0; i < MAX_OPEN_ITEMS; i++) db.put('Report', reportRow(`own-${i}`, OTHER_STORE, OWNER.sub));
-        assert.deepEqual(await core.reportTarget(OWNER, report()), {id: 'id-1'});
+        for (let i = 0; i < MAX_OPEN_ITEMS; i++) db.put('Report', reportRow(`staff-${i}`, OTHER_STORE, MOD.sub));
+        assert.deepEqual(await core.reportTarget(MOD, report()), {id: 'id-1'});
     });
 
     it('limits sends per hour and starts over the next hour', async () => {
         const {core, setClock} = setup();
-        for (let i = 0; i < MAX_SENDS_PER_HOUR; i++) assert.ok((await core.reportTarget(OWNER, report())).id);
-        assert.deepEqual(await core.reportTarget(OWNER, report()), {error: 'RATE_LIMITED', retryAfter: 3600});
+        for (let i = 0; i < MAX_SENDS_PER_HOUR; i++) assert.ok((await core.reportTarget(MOD, report())).id);
+        assert.deepEqual(await core.reportTarget(MOD, report()), {error: 'RATE_LIMITED', retryAfter: 3600});
         setClock('2026-12-04T11:00:01.000Z');
-        assert.ok((await core.reportTarget(OWNER, report())).id);
+        assert.ok((await core.reportTarget(MOD, report())).id);
     });
 });
 
@@ -310,14 +315,14 @@ describe('feedback: suggestEdit', () => {
         ]) assert.deepEqual(await core.suggestEdit(STRANGER, args), {error: 'INVALID_INPUT'}, JSON.stringify(args));
     });
 
-    it('stores the proposal with the live value as its base, and alerts staff and the owner', async () => {
+    it('stores the proposal and alerts staff only', async () => {
         const {core, db, notes} = setup();
         assert.deepEqual(await core.suggestEdit(STRANGER, suggest('name', ' New name ')), {id: 'id-1'});
         const row = db.get('Suggestion', 'id-1')!;
         assert.equal(JSON.parse(row.proposedValue), 'New name');
         assert.equal(JSON.parse(row.baseValue), 'Shop');
         assert.equal(row.status, 'open');
-        assert.deepEqual(types(notes).sort(), ['suggestionFiled', 'suggestionReceived']);
+        assert.deepEqual(types(notes), ['suggestionFiled']);
     });
 
     it('normalises a website like the editor does, and refuses an unusable one', async () => {
@@ -344,10 +349,10 @@ describe('feedback: suggestEdit', () => {
         const {core, db} = setup();
         await core.suggestEdit(STRANGER, suggest('name', 'First'));
         await core.suggestEdit(STRANGER, suggest('description', 'Other field'));
-        await core.suggestEdit(OWNER, suggest('name', 'Owner name'));
+        await core.suggestEdit(MOD, suggest('name', 'Staff name'));
         await core.suggestEdit(STRANGER, suggest('name', 'Second'));
         const names = db.rows('Suggestion').filter(row => row.field === 'name').map(row => JSON.parse(row.proposedValue)).sort();
-        assert.deepEqual(names, ['Owner name', 'Second']);
+        assert.deepEqual(names, ['Second', 'Staff name']);
         assert.equal(db.rows('Suggestion').length, 3);
     });
 });
@@ -360,15 +365,22 @@ describe('feedback: decideReport', () => {
         return {...ctx, id: id!};
     }
 
-    it('only the store\'s owner or staff may decide', async () => {
+    it('only staff may decide', async () => {
         const {core, id} = await filed('closed');
         await assert.rejects(core.decideReport(STRANGER, {id, decision: 'confirm'}), ForbiddenError);
+        await assert.rejects(core.decideReport(OWNER, {id, decision: 'confirm'}), ForbiddenError);
         await assert.rejects(core.decideReport(undefined, {id, decision: 'confirm'}), ForbiddenError);
     });
 
-    it('a Draft-only owner counts as owner too', async () => {
+    it('a Draft-only owner cannot decide reports either', async () => {
         const {core, id} = await filed('closed', {}, {store: {...LIVE_STORE, owner: 'someone'}, draft: {entityType: 'Store', entityId: STORE, owner: OWNER.sub, payload: '{}'}});
-        assert.deepEqual(await core.decideReport(OWNER, {id, decision: 'dismiss'}), {id});
+        await assert.rejects(core.decideReport(OWNER, {id, decision: 'dismiss'}), ForbiddenError);
+    });
+
+    it('staff may review reports even when they own the store', async () => {
+        const {core, id} = await filed('other', {}, {store: {...LIVE_STORE, owner: MOD.sub}});
+        assert.deepEqual((await core.targetFeedback(MOD, {targetModule: 'Store', targetId: STORE})).map(item => item.id), [id]);
+        assert.deepEqual(await core.decideReport(MOD, {id, decision: 'dismiss'}), {id});
     });
 
     it('confirming "closed" marks the store closed (and keeps it published), audits it and tells the author and the owner', async () => {
@@ -387,7 +399,7 @@ describe('feedback: decideReport', () => {
 
     it('confirming "website_dead" sets the marker and hides nothing', async () => {
         const {core, db, id} = await filed('website_dead');
-        await core.decideReport(OWNER, {id, decision: 'confirm'});
+        await core.decideReport(MOD, {id, decision: 'confirm'});
         assert.equal(db.get('Store', STORE)!.websiteDownAt, '2026-12-04T10:00:00.000Z');
         assert.equal(db.get('Store', STORE)!.published, true);
     });
@@ -419,19 +431,19 @@ describe('feedback: decideReport', () => {
         assert.equal(db.get('Store', STORE)!.unpublishedReason, 'not_a_store');
     });
 
-    it('an owner confirming a scam report on their own store goes offline without a reason or a banner', async () => {
+    it('an owner cannot confirm a scam report on their own store', async () => {
         const {core, db, id, notes} = await filed('scam', {}, {store: {...LIVE_STORE, unpublishedReason: 'duplicate', unpublishedNote: 'stale'}});
-        await core.decideReport(OWNER, {id, decision: 'confirm'});
+        await assert.rejects(core.decideReport(OWNER, {id, decision: 'confirm'}), ForbiddenError);
         const store = db.get('Store', STORE)!;
-        assert.equal(store.published, false);
-        assert.equal(store.unpublishedReason, undefined);
-        assert.equal(store.unpublishedNote, undefined);
+        assert.equal(store.published, true);
+        assert.equal(store.unpublishedReason, 'duplicate');
+        assert.equal(store.unpublishedNote, 'stale');
         assert.ok(!types(notes).includes('unpublished'));
     });
 
     it('dismissing changes nothing on the store and tells the author', async () => {
         const {core, db, id, notes} = await filed('closed');
-        await core.decideReport(OWNER, {id, decision: 'dismiss', note: 'We are open'});
+        await core.decideReport(MOD, {id, decision: 'dismiss', note: 'We are open'});
         assert.equal(db.get('Store', STORE)!.closedAt, undefined);
         assert.equal(db.get('Report', id)!.status, 'dismissed');
         assert.deepEqual(notes.map(note => [note.type, note.params]), [['reportDecided', {outcome: 'dismissed'}]]);
@@ -439,7 +451,7 @@ describe('feedback: decideReport', () => {
 
     it('the first decision wins', async () => {
         const {core, id} = await filed('closed');
-        assert.deepEqual(await core.decideReport(OWNER, {id, decision: 'dismiss'}), {id});
+        assert.deepEqual(await core.decideReport(ADMIN, {id, decision: 'dismiss'}), {id});
         assert.deepEqual(await core.decideReport(MOD, {id, decision: 'confirm'}), {error: 'ALREADY_DECIDED'});
     });
 
@@ -470,14 +482,15 @@ describe('feedback: decideSuggestion', () => {
         return {...ctx, id: id!};
     }
 
-    it('only the store\'s owner or staff may decide', async () => {
+    it('only staff may decide', async () => {
         const {core, id} = await suggested('name', 'New');
         await assert.rejects(core.decideSuggestion(STRANGER, {id, decision: 'accept'}), ForbiddenError);
+        await assert.rejects(core.decideSuggestion(OWNER, {id, decision: 'accept'}), ForbiddenError);
     });
 
     it('accepting writes the live field at once, audits old and new, and tells the author', async () => {
         const {core, db, id, notes, handled} = await suggested('name', 'New name');
-        assert.deepEqual(await core.decideSuggestion(OWNER, {id, decision: 'accept'}), {id});
+        assert.deepEqual(await core.decideSuggestion(MOD, {id, decision: 'accept'}), {id});
         assert.equal(db.get('Store', STORE)!.name, 'New name');
         assert.equal(db.get('Suggestion', id)!.status, 'accepted');
         const [audit] = db.rows('AuditLog');
@@ -500,14 +513,14 @@ describe('feedback: decideSuggestion', () => {
 
     it('patches an untouched draft field so the next Publish does not undo it', async () => {
         const {core, db, id} = await suggested('description', 'Better text', {draft: DRAFT({name: 'Shop', description: 'Old text'})});
-        await core.decideSuggestion(OWNER, {id, decision: 'accept'});
+        await core.decideSuggestion(MOD, {id, decision: 'accept'});
         assert.equal(JSON.parse(db.draft(STORE)!.payload).description, 'Better text');
         assert.equal(db.draft(STORE)!.conflictFields, undefined);
     });
 
     it('keeps the draft\'s own value when the owner changed that field, and marks the conflict', async () => {
         const {core, db, id} = await suggested('description', 'Better text', {draft: DRAFT({name: 'Shop', description: 'My own rewrite'})});
-        await core.decideSuggestion(OWNER, {id, decision: 'accept'});
+        await core.decideSuggestion(MOD, {id, decision: 'accept'});
         assert.equal(db.get('Store', STORE)!.description, 'Better text');
         assert.equal(JSON.parse(db.draft(STORE)!.payload).description, 'My own rewrite');
         assert.deepEqual(db.draft(STORE)!.conflictFields, ['description']);
@@ -537,16 +550,16 @@ describe('feedback: decideSuggestion', () => {
     it('accepting a suggestion that the live value already matches resolves it without writing', async () => {
         const {core, db, id} = await suggested('name', 'New name');
         db.put('Store', {...LIVE_STORE, name: 'New name'});
-        assert.deepEqual(await core.decideSuggestion(OWNER, {id, decision: 'accept'}), {id});
+        assert.deepEqual(await core.decideSuggestion(MOD, {id, decision: 'accept'}), {id});
         assert.equal(db.get('Suggestion', id)!.status, 'accepted');
         assert.equal(db.rows('AuditLog').length, 0);
     });
 
     it('declining needs a reason, keeps the store as it is and tells the author why', async () => {
         const {core, db, id, notes} = await suggested('name', 'New name');
-        assert.deepEqual(await core.decideSuggestion(OWNER, {id, decision: 'decline'}), {error: 'INVALID_INPUT'});
-        assert.deepEqual(await core.decideSuggestion(OWNER, {id, decision: 'decline', declineReason: 'bogus'}), {error: 'INVALID_INPUT'});
-        assert.deepEqual(await core.decideSuggestion(OWNER, {id, decision: 'decline', declineReason: 'incorrect'}), {id});
+        assert.deepEqual(await core.decideSuggestion(MOD, {id, decision: 'decline'}), {error: 'INVALID_INPUT'});
+        assert.deepEqual(await core.decideSuggestion(MOD, {id, decision: 'decline', declineReason: 'bogus'}), {error: 'INVALID_INPUT'});
+        assert.deepEqual(await core.decideSuggestion(MOD, {id, decision: 'decline', declineReason: 'incorrect'}), {id});
         assert.equal(db.get('Store', STORE)!.name, 'Shop');
         assert.deepEqual([db.get('Suggestion', id)!.status, db.get('Suggestion', id)!.declineReason], ['declined', 'incorrect']);
         assert.deepEqual(notes[0].params, {decision: 'declined', field: 'name', reason: 'incorrect'});
@@ -555,10 +568,10 @@ describe('feedback: decideSuggestion', () => {
     it('the first decision wins; accepting one suggestion leaves the others open (they turn outdated)', async () => {
         const {core, db, id} = await suggested('name', 'First');
         const second = (await core.suggestEdit({sub: 'third', groups: ['User']}, suggest('name', 'Second'))).id!;
-        await core.decideSuggestion(OWNER, {id, decision: 'accept'});
+        await core.decideSuggestion(MOD, {id, decision: 'accept'});
         assert.deepEqual(await core.decideSuggestion(MOD, {id, decision: 'accept'}), {error: 'ALREADY_DECIDED'});
         assert.equal(db.get('Suggestion', second)!.status, 'open');
-        const open = await core.targetFeedback(OWNER, {targetModule: 'Store', targetId: STORE});
+        const open = await core.targetFeedback(MOD, {targetModule: 'Store', targetId: STORE});
         assert.deepEqual(open.map(item => [item.id, item.outdated]), [[second, true]]);
     });
 });
@@ -619,19 +632,22 @@ describe('feedback: dismissFeedback, targetFeedback and reviewQueue', () => {
         await assert.rejects(core.dismissFeedback(STRANGER, {id: reportId, kind: 'nope'}));
     });
 
-    it('targetFeedback shows the owner (and staff) the open items of that store only, never to a stranger', async () => {
+    it('targetFeedback hides all feedback from owners while staff can decide suggestions', async () => {
         const {core} = setup();
         const reportId = (await core.reportTarget(STRANGER, report())).id!;
         const decided = (await core.reportTarget(STRANGER, report({reason: 'other'}))).id!;
-        await core.decideReport(OWNER, {id: decided, decision: 'dismiss'});
+        await core.decideReport(MOD, {id: decided, decision: 'dismiss'});
         const suggestionId = (await core.suggestEdit(STRANGER, suggest('tags', ['t1', 't9']))).id!;
-        const items = await core.targetFeedback(OWNER, {targetModule: 'Store', targetId: STORE});
-        assert.deepEqual(items.map(item => [item.id, item.kind]), [[reportId, 'report'], [suggestionId, 'suggestion']]);
-        const suggestionItem = items[1];
+        await assert.rejects(core.targetFeedback(OWNER, {targetModule: 'Store', targetId: STORE}), ForbiddenError);
+        const items = await core.targetFeedback(MOD, {targetModule: 'Store', targetId: STORE});
+        const suggestionItem = items.find(item => item.id === suggestionId)!;
         assert.deepEqual(JSON.parse(suggestionItem.proposedValue!), ['t1', 't9']);
         assert.deepEqual(JSON.parse(suggestionItem.baseValue!), ['t1']);
         assert.equal(suggestionItem.outdated, false);
         assert.equal((await core.targetFeedback(MOD, {targetModule: 'Store', targetId: STORE})).length, 2);
+        assert.ok((await core.targetFeedback(MOD, {targetModule: 'Store', targetId: STORE})).some(item => item.id === reportId));
+        await assert.rejects(core.decideSuggestion(OWNER, {id: suggestionId, decision: 'accept'}), ForbiddenError);
+        assert.deepEqual(await core.decideSuggestion(MOD, {id: suggestionId, decision: 'accept'}), {id: suggestionId});
         await assert.rejects(core.targetFeedback(STRANGER, {targetModule: 'Store', targetId: STORE}), ForbiddenError);
     });
 
@@ -765,10 +781,10 @@ describe('feedback: more than one module', () => {
         assert.deepEqual((await core.reviewQueue(MOD, {targetModule: NOTE_MODULE})).map(item => [item.id, item.targetModule, item.targetId]), [[noteReport, NOTE_MODULE, 'note-1']]);
         // The same id in two modules stays apart: an index query returns both rows, the module filter splits them.
         db.put('Report', {id: 'clash', targetModule: NOTE_MODULE, targetId: STORE, reason: 'spam', status: 'open', owner: STRANGER.sub, createdAt: '2026-12-04T10:00:00.000Z'});
-        assert.deepEqual((await core.targetFeedback(OWNER, {targetModule: 'Store', targetId: STORE})).map(item => item.id).sort(), [storeReport, storeEdit].sort());
+        assert.deepEqual((await core.targetFeedback(MOD, {targetModule: 'Store', targetId: STORE})).map(item => item.id).sort(), [storeReport, storeEdit].sort());
         assert.ok(!(await core.reviewQueue(MOD, {targetModule: 'Store'})).some(item => item.id === 'clash'));
         // Items carry the module and the target (the frontend needs both).
-        const [first] = await core.targetFeedback(OWNER, {targetModule: 'Store', targetId: STORE});
+        const [first] = await core.targetFeedback(MOD, {targetModule: 'Store', targetId: STORE});
         assert.deepEqual([first!.targetModule, first!.targetId], ['Store', STORE]);
     });
 
@@ -832,10 +848,10 @@ describe('feedback: a module where only staff decide', () => {
         assert.deepEqual(await core.decideReport(ADMIN, {id, decision: 'dismiss'}), {id});
     });
 
-    it('the owner of the store still decides (the store is not staff only)', async () => {
-        const {core} = setup();
+    it('a staff member can decide feedback on their own store', async () => {
+        const {core} = setup({store: {...LIVE_STORE, owner: MOD.sub}});
         const {id} = await core.reportTarget(STRANGER, report());
-        assert.deepEqual(await core.decideReport(OWNER, {id: id!, decision: 'dismiss'}), {id});
+        assert.deepEqual(await core.decideReport(MOD, {id: id!, decision: 'dismiss'}), {id});
     });
 
     it('does not let the author report their own content', async () => {
@@ -1301,14 +1317,14 @@ describe('feedback: a report on a branch', () => {
         assert.equal(db.rows('Report').length, 0);
     });
 
-    it('stores the branch with the report, tells the staff and the owner, and keeps a stray subTargetId off other reasons', async () => {
+    it('stores the branch with the report, tells staff, and keeps a stray subTargetId off other reasons', async () => {
         const {core, db, notes} = branchSetup();
         const {id} = await core.reportTarget(STRANGER, branchReport('branch_wrong_address', 'loc-1', {note: 'Moved'}));
         assert.deepEqual(db.get('Report', id!), {
             id, targetModule: 'Store', targetId: STORE, reason: 'branch_wrong_address', subTargetId: 'loc-1', note: 'Moved', status: 'open',
             owner: STRANGER.sub, createdAt: '2026-12-04T10:00:00.000Z', updatedAt: '2026-12-04T10:00:00.000Z', __typename: 'Report',
         });
-        assert.deepEqual(types(notes).sort(), ['reportFiled', 'reportReceived']);
+        assert.deepEqual(types(notes), ['reportFiled']);
 
         const plain = await core.reportTarget(STRANGER, report({reason: 'scam', subTargetId: 'loc-1'}));
         assert.equal(db.get('Report', plain.id!)!.subTargetId, undefined);
@@ -1319,7 +1335,7 @@ describe('feedback: a report on a branch', () => {
         assert.ok((await core.reportTarget(STRANGER, branchReport('branch_closed', 'loc-1'))).id);
         assert.deepEqual(await core.reportTarget(STRANGER, branchReport('branch_wrong_address', 'loc-1')), {error: 'ALREADY_REPORTED'});
         assert.ok((await core.reportTarget(STRANGER, branchReport('branch_closed', 'loc-2'))).id);
-        assert.ok((await core.reportTarget(OWNER, branchReport('branch_closed', 'loc-1'))).id);
+        assert.ok((await core.reportTarget(MOD, branchReport('branch_closed', 'loc-1'))).id);
         // A store-level report is not blocked by it: several reports on one store stay normal.
         assert.ok((await core.reportTarget(STRANGER, report({reason: 'scam'}))).id);
         assert.ok((await core.reportTarget(STRANGER, report({reason: 'scam'}))).id);
@@ -1331,10 +1347,11 @@ describe('feedback: a report on a branch', () => {
         assert.ok((await core.reportTarget(STRANGER, branchReport('branch_wrong_address', 'loc-1'))).id, 'a closed branch can still have a wrong address');
     });
 
-    it('is shown to the owner and the moderators with the branch it is about', async () => {
+    it('is shown only to moderators with the branch it is about', async () => {
         const {core} = branchSetup();
         await core.reportTarget(STRANGER, branchReport('branch_closed', 'loc-2'));
-        const [item] = await core.targetFeedback(OWNER, {targetModule: 'Store', targetId: STORE});
+        await assert.rejects(core.targetFeedback(OWNER, {targetModule: 'Store', targetId: STORE}), ForbiddenError);
+        const [item] = await core.targetFeedback(MOD, {targetModule: 'Store', targetId: STORE});
         assert.deepEqual([item!.reason, item!.subTargetId, item!.removed], ['branch_closed', 'loc-2', undefined]);
         const [queued] = await core.reviewQueue(MOD, {targetModule: 'Store'});
         assert.equal(queued!.subTargetId, 'loc-2');
@@ -1407,11 +1424,12 @@ describe('feedback: deciding a report on a branch', () => {
 
     it('delete_branch removes the branch (a soft delete) with its audit row, and tells the reporter', async () => {
         const {core, db, id, notes} = await filed('branch_not_a_shop');
-        await core.decideReport(OWNER, {id, decision: 'confirm', action: 'delete_branch'});
+        await assert.rejects(core.decideReport(OWNER, {id, decision: 'confirm', action: 'delete_branch'}), ForbiddenError);
+        await core.decideReport(MOD, {id, decision: 'confirm', action: 'delete_branch'});
         const branch = db.get('Location', 'loc-1')!;
         assert.deepEqual([branch.deletedAt, branch.closedAt], ['2026-12-04T10:00:00.000Z', undefined]);
         const audit = db.rows('AuditLog').find(row => row.field === 'location')!;
-        assert.deepEqual([audit.action, audit.newValue, audit.reason, audit.actorId], ['delete', 'Dam 1, Amsterdam', 'report: branch_not_a_shop', OWNER.sub]);
+        assert.deepEqual([audit.action, audit.newValue, audit.reason, audit.actorId], ['delete', 'Dam 1, Amsterdam', 'report: branch_not_a_shop', MOD.sub]);
         assert.deepEqual(types(notes), ['reportDecided']);
     });
 
@@ -1434,7 +1452,7 @@ describe('feedback: deciding a report on a branch', () => {
 
     it('a report on a branch that is gone stays in the queue as removed: dismiss or confirm without an action, never an action', async () => {
         const {core, db, id} = await filed();
-        const sibling = (await core.reportTarget(OWNER, branchReport('branch_wrong_address', 'loc-1'))).id!;
+        const sibling = (await core.reportTarget(MOD, branchReport('branch_wrong_address', 'loc-1'))).id!;
         await core.decideReport(MOD, {id, decision: 'confirm', action: 'delete_branch'});
 
         const queue = await core.reviewQueue(MOD, {targetModule: 'Store'});
@@ -1457,7 +1475,7 @@ describe('feedback: a suggested branch', () => {
         assert.equal(JSON.parse(row.proposedValue), 'Markt 9A, Utrecht');
         assert.deepEqual(JSON.parse(row.prepared), MARKT);
         assert.deepEqual([row.field, row.status, row.owner, row.note], ['locations', 'open', STRANGER.sub, 'Their second shop']);
-        assert.deepEqual(types(notes).sort(), ['suggestionFiled', 'suggestionReceived']);
+        assert.deepEqual(types(notes), ['suggestionFiled']);
     });
 
     it('refuses what is not an address, what PDOK does not know and what it cannot check, as data, and writes nothing', async () => {
@@ -1494,20 +1512,20 @@ describe('feedback: a suggested branch', () => {
         assert.deepEqual(JSON.parse(db.get('Suggestion', id!)!.prepared), MARKT);
     });
 
-    it('accepting creates the Location (suggester in suggestedBy, decider in approvedBy), audits it and tells the suggester', async () => {
+    it('accepting creates the Location without exposing the suggester, audits it and tells the suggester', async () => {
         const {core, db, notes, handled} = branchSetup({}, [BRANCH]);
         const {id} = await core.suggestEdit(STRANGER, suggestBranch('3511LX 9 a'));
         notes.length = 0;
-        assert.deepEqual(await core.decideSuggestion(OWNER, {id, decision: 'accept'}), {id});
+        assert.deepEqual(await core.decideSuggestion(MOD, {id, decision: 'accept'}), {id});
 
         const created = db.rows('Location').find(row => row.id !== BRANCH.id && row.storeId === STORE)!;
         assert.deepEqual(
             [created.postcode, created.houseNumber, created.houseLetter, created.street, created.city, created.lat, created.lng, created.suggestedBy, created.approvedBy, created.closedAt],
-            ['3511LX', 9, 'A', 'Markt', 'Utrecht', 52.09, 5.12, STRANGER.sub, OWNER.sub, undefined],
+            ['3511LX', 9, 'A', 'Markt', 'Utrecht', 52.09, 5.12, MOD.sub, MOD.sub, undefined],
         );
         assert.equal(db.get('Suggestion', id!)!.status, 'accepted');
         const audit = db.rows('AuditLog').find(row => row.field === 'location')!;
-        assert.deepEqual([audit.entityType, audit.entityId, audit.newValue, audit.targetUserId, audit.actorId], ['Store', STORE, 'Markt 9A, Utrecht', STRANGER.sub, OWNER.sub]);
+        assert.deepEqual([audit.entityType, audit.entityId, audit.newValue, audit.targetUserId, audit.actorId], ['Store', STORE, 'Markt 9A, Utrecht', STRANGER.sub, MOD.sub]);
         assert.deepEqual(notes.map(note => [note.type, note.to, note.params]), [['suggestionDecided', STRANGER.sub, {decision: 'accepted', field: 'locations'}]]);
         assert.equal(handled.length, 1);
     });

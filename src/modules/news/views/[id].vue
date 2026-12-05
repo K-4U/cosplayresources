@@ -192,7 +192,6 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
       <CommentSection
           :parent-id="newsId"
           :parent-label="newsItem?.title ?? undefined"
-          enable-audit
           parent-field="newsItemId"
       />
     </template>

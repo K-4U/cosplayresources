@@ -1,7 +1,7 @@
 import {computed, onBeforeUnmount} from 'vue'
 import {useRouter} from 'vue-router'
 import {useAbility} from '@casl/vue'
-import {MODULES, type AppModule} from '@/modules'
+import {getEnabledModules, type AppModule} from '@/modules'
 import type {AppAbility} from '@/plugins/ability'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useUserPreferences} from '@/modules/users/composables/useUserPreferences'
@@ -58,7 +58,7 @@ export function useGlobalActions() {
 
     {id: 'go.home', group: 'go', labelKey: 'common.home', icon: 'mdi:home', run: goTo('/')},
     // What each module says about itself: its own list, and right under it (inset) its other ways in.
-    ...(MODULES as readonly AppModule[]).flatMap(moduleGoTos),
+    ...getEnabledModules().flatMap(moduleGoTos),
     {id: 'go.drafts', group: 'go', labelKey: 'drafts.my.menu', keywordsKey: 'actions.keywords.drafts', icon: 'mdi:file-document-edit-outline', permitted: () => !!user.value, run: goTo('/drafts')},
     {id: 'go.admin', group: 'go', labelKey: 'common.admin', icon: 'mdi:shield-account', permitted: () => canAccessAdmin.value, run: goTo('/admin')},
 
