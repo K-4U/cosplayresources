@@ -35,6 +35,8 @@ just check         # Type-check frontend + backend
 - **Production does not exist yet** — the site is not live and ALL data (sandbox, dev) is volatile. No backfills, data
   migrations, legacy/"existing rows" handling or compatibility clauses, and no todo for them. The user says when they go
   live and when to start thinking about prod data; until then nothing needs preserving.
+- **Never assume, always ask** — ambiguous request, unrequested side effect (files, DNS, infra), or request that
+  conflicts with a constraint: stop, explain, offer options. Assume only when the user says to assume.
 - **NEVER commit** — user commits manually. No `git add`, no `git commit`, no `git push`. Ever. Only exception: the
   `rest-sync` agent commits (never pushes) on the Quarkus/CDK rewrite branch, inside its worktree.
 - **Keep the rewrite branch in sync** — `main` still runs on Amplify; a Quarkus + Java CDK rewrite lives on a separate

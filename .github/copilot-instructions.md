@@ -31,6 +31,8 @@ just check         # Type-check frontend + backend
 - **Production does not exist yet** — the site is not live and ALL data (sandbox, dev) is volatile. No backfills, data
   migrations, legacy/"existing rows" handling or compatibility clauses, and no todo for them. The user says when they go
   live and when to start thinking about prod data; until then nothing needs preserving.
+- **Never assume, always ask** — ambiguous request, unrequested side effect (files, DNS, infra), or request that
+  conflicts with a constraint: stop, explain, offer options via `ask_user`. Assume only when the user says to assume.
 - **NEVER commit** — user commits manually. No exceptions. No `git add`, no `git commit`, no `git push`. Ever.
 - **Always use `git mv`** when moving or renaming files — never delete + recreate
 - **E2E speed** — run `just e2e` (targeted) while developing, `just e2e-all` once at the end in the background; never
