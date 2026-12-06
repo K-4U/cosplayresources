@@ -25,6 +25,7 @@ export default defineConfig({
             'default',
             ['github-actions', {onWritePath: (path: string) => relative(import.meta.dirname, path), jobSummary: {enabled: false}}],
             'json',
+            ['vitest-sonar-reporter', {outputFile: 'vitest-report/sonar.xml'}],
           ],
           outputFile: {json: 'vitest-report/results.json'},
         }

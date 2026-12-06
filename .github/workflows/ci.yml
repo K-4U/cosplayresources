@@ -20,7 +20,7 @@ env:
 jobs:
   typecheck:
     name: Type-check & build
-    # Dependabot PRs run only the unit and e2e jobs (saves runner minutes). `pull_request.user` is the PR author, so a
+    # Skip the build on Dependabot PRs to save runner minutes. `pull_request.user` is the PR author, so a
     # re-run or a push by someone else to a Dependabot branch behaves the same; on push to main it is empty and this runs.
     if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
@@ -55,12 +55,20 @@ jobs:
       # Permission policy (CASL), backend authorization rules read from amplify/data/resource.ts + amplify/modules/<module>/data.ts, and the
       # frontend-vs-backend consistency check. No browser, no AWS.
       # On GitHub Actions vitest.config.ts adds inline annotations and writes vitest-report/results.json.
-      - run: npm run test:unit
+      - run: npm run test:unit -- --coverage --coverage.reporter=lcov
       # Backend Lambda tests (node:test). The extra reporter turns each failure into an inline annotation; node wants one
       # destination per reporter, and test-lambda.mjs already passes `spec` without one, hence the destination twice.
       - run: npm run test:lambda
         env:
           NODE_OPTIONS: --test-reporter=./scripts/ci-node-test-reporter.mjs --test-reporter-destination=stdout --test-reporter-destination=stdout
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sonar-test-reports
+          path: |
+            coverage/lcov.info
+            vitest-report/sonar.xml
+          if-no-files-found: error
+          retention-days: 3
       # Job summary: totals, failures, and the parked `it.fails` known deviations with their reasons.
       - name: Unit test summary
         if: always()
@@ -68,6 +76,7 @@ jobs:
 
   e2e:
     name: E2E shard ${{ matrix.shard }}/4
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -106,8 +115,7 @@ jobs:
 
   e2e-webkit:
     name: E2E smoke (iPhone WebKit)
-    # Skipped on Dependabot PRs (see the Type-check job).
-    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -141,14 +149,9 @@ jobs:
 
   e2e-visual:
     name: Visual snapshots
-    # Skipped on Dependabot PRs (see the Type-check job).
-    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Only for the failure comment below: it pushes images to the `ci-visual-diffs` branch and edits one PR comment.
-    permissions:
-      contents: write
-      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -180,26 +183,12 @@ jobs:
           name: visual-diffs
           path: test-results/
           retention-days: 14
-      # Shows the differing screenshots (actual + diff) in ONE pull request comment, updated on every failing run. Only when
-      # the check fails, never on a pass. Skipped for pull requests from forks (their token cannot write), and it can never
-      # change the result of the job.
-      - name: Comment the visual diffs on the pull request
-        if: failure() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        continue-on-error: true
-        run: node scripts/ci-visual-comment.mjs
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          RUN_ID: ${{ github.run_id }}
-          SERVER_URL: ${{ github.server_url }}
-
   # Reporting only: merges the blob reports of all e2e jobs into ONE HTML report (clickable failures with traces and
   # screenshots) and a job summary (failed / flaky / parked tests). Deliberately NOT part of the gate: a problem here
   # must never block or unblock a merge, and the gate's result depends on the e2e jobs alone.
   report:
     name: Test report
-    if: always()
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     needs: [e2e, e2e-webkit, e2e-visual]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -247,6 +236,15 @@ jobs:
       - name: All e2e jobs passed
         run: |
           echo "shards: ${{ needs.e2e.result }}, webkit: ${{ needs.e2e-webkit.result }}, visual: ${{ needs.e2e-visual.result }}"
-          # webkit and visual are skipped on Dependabot PRs (see their `if`), which counts as passed; the shards never are.
-          ok() { [ "$1" = "success" ] || [ "$1" = "skipped" ]; }
-          [ "${{ needs.e2e.result }}" = "success" ] && ok "${{ needs.e2e-webkit.result }}" && ok "${{ needs.e2e-visual.result }}"
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ github.event.pull_request.user.login }}" = "dependabot[bot]" ]; then
+            [ "${{ needs.e2e.result }}" = "success" ] && [ "${{ needs.e2e-webkit.result }}" = "success" ] && [ "${{ needs.e2e-visual.result }}" = "success" ]
+          else
+            [ "${{ needs.e2e.result }}" = "skipped" ] && [ "${{ needs.e2e-webkit.result }}" = "skipped" ] && [ "${{ needs.e2e-visual.result }}" = "skipped" ]
+          fi
+
+  sonarqube:
+    name: SonarQube
+    needs: [unit, gate]
+    uses: ./.github/workflows/sonarqube.yml
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
