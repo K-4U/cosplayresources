@@ -41,6 +41,7 @@ blob-report
 all-blob-reports
 merged-report
 vitest-report
+coverage/
 
 # Python (search Lambda)
 __pycache__/

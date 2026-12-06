@@ -79,7 +79,7 @@ Replace whole models per test with `window.__E2E_MOCK_SEED__` through `page.addI
 
 ## Reading the CI results
 
-Every PR run shows failures in four places, no log digging needed:
+E2E jobs run only on Dependabot PRs. Their failures appear in these places:
 
 - **Inline annotations** (Files changed tab and the check's Annotations): a red marker on the failing spec line.
   Playwright's `github` reporter, Vitest's `github-actions` reporter and `scripts/ci-node-test-reporter.mjs` (Lambda
@@ -92,9 +92,6 @@ Every PR run shows failures in four places, no log digging needed:
 - **Artifact `playwright-report`** (bottom of the run page): ONE merged HTML report of all e2e jobs, with traces and
   screenshots. Unzip it and run `npx playwright show-report <folder>`.
 - **Artifact `visual-diffs`**: expected / actual / diff images of a failed screenshot comparison (also in the HTML report).
-- **PR comment `Visual changes`** (only when the visual check fails): the actual and diff image of every differing screenshot, shown
-  inline, updated on each failing run (`scripts/ci-visual-comment.mjs`). The images live on the orphan branch `ci-visual-diffs`
-  (one commit, current run per PR only). Not posted for pull requests from forks.
 
 Conventions the summary relies on:
 
@@ -104,6 +101,11 @@ Conventions the summary relies on:
 
 The `Test report` job is reporting only: it is not part of `E2E gate`. Locally nothing changes (list reporter, no
 files); the extra reporters switch on with `GITHUB_ACTIONS=true`.
+
+SonarQube runs after the CI unit tests and E2E gate pass. It imports Vitest LCOV coverage and, on main, Vitest execution
+results. SonarQube Cloud does not support execution reports on PRs. Lambda and E2E results gate analysis but are not
+imported as coverage; the separately triggered search Lambda workflow is not part of that gate.
+Dependabot PR analysis requires `SONAR_TOKEN` as a Dependabot secret; fork PRs do not receive repository secrets.
 
 ## Files
 
