@@ -16,5 +16,11 @@ export const RUM_DOMAINS = ['cosplayresources.nl', 'www.cosplayresources.nl']
 /** Where production is served (the apex 302s here): absolute URLs in link previews. */
 export const SITE_ORIGIN = 'https://www.cosplayresources.nl'
 
+/**
+ * Whether Amplify Hosting proxies detail pages through the link-preview Lambda. Off while the site sits behind Amplify
+ * basic auth: crawlers get a 401 anyway and the Lambda cannot fetch index.html (it answered 502). Turn on at go-live.
+ */
+export const LINK_PREVIEWS_ENABLED = false
+
 /** The CDN's custom domain (production images); the CloudFront distribution in hosting/cdn.ts answers on it. */
 export const CDN_CUSTOM_DOMAIN = 'cdn.cosplayresources.nl'

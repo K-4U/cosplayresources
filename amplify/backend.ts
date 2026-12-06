@@ -6,6 +6,7 @@ import {LogRetention, RetentionDays} from 'aws-cdk-lib/aws-logs';
 import type {IConstruct} from 'constructs';
 import {type AmplifyModule, getModule, registerModules} from './modules/generic/AmplifyModule';
 import {CustomCdn, CustomRum, genericModules, HostingRewrites, linkPreviewRewrites, RUM_DOMAINS} from './modules/generic';
+import {LINK_PREVIEWS_ENABLED} from './modules/generic/shared/config';
 import {usersModules} from './modules/users';
 import {storesModules} from './modules/stores';
 import {commentsModules} from './modules/comments';
@@ -90,11 +91,11 @@ for (const mod of featuredModules) {
 
 // The hosting app's rewrite rules live in code too. Hosted `main` only: a sandbox has no hosting app, and the rules are
 // app-wide, so another branch would replace production's link-preview proxy with its own. Lives in the link-preview
-// Lambda's stack: the rules point at its Function URL.
+// Lambda's stack: the rules point at its Function URL. The link-preview rules wait for LINK_PREVIEWS_ENABLED.
 if (process.env.AWS_APP_ID && process.env.AWS_BRANCH === 'main') {
     new HostingRewrites(Stack.of(backend.linkPreview.resources.lambda), 'HostingRewrites', {
         appId: process.env.AWS_APP_ID,
-        extraRules: linkPreviewRewrites(backend),
+        extraRules: LINK_PREVIEWS_ENABLED ? linkPreviewRewrites(backend) : [],
     });
 }
 
