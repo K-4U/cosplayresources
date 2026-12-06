@@ -1210,6 +1210,7 @@
     }
   },
   "admin": {
+    "overview": "Overview",
     "title": "Admin Dashboard",
     "breadcrumb": "Admin",
     "users": {
@@ -1864,6 +1865,7 @@
     }
   },
   "feedback": {
+    "title": "Feedback",
     "status": {
       "open": "Waiting",
       "confirmed": "Confirmed",
@@ -2180,6 +2182,94 @@
       "engagement": "Activity",
       "engagementHint": "Replies, votes and other activity on your contributions.",
       "alwaysOn": "Decisions about your own contributions are always sent."
+    }
+  },
+  "metrics": {
+    "tileMembers": "Members",
+    "tileViews": "Views, last 30 days",
+    "tileBacklog": "Open feedback",
+    "tileStorage": "Storage used",
+    "tileStale": "{count} stale",
+    "tileSignups": "{count} new in 30 days",
+    "tileEmpty": "All clear",
+    "title": "Site metrics",
+    "failed": "Could not load the metrics.",
+    "retry": "Retry",
+    "noComparison": "No earlier data",
+    "previous": "Before: {count}",
+    "window": "Last 30 days compared with the 30 before. Counted on {date}.",
+    "status": {"published": "Published", "unpublished": "Unpublished", "deleted": "Deleted"},
+    "community": {
+      "title": "Community",
+      "totalMembers": "Members",
+      "signups": "New members",
+      "active": "Active contributors",
+      "returning": "Returning contributors",
+      "tips": "Tips published",
+      "stores": "Stores published",
+      "news": "News published",
+      "members": "Members",
+      "joins": "Joined (30 days)",
+      "leaves": "Left (30 days)",
+      "signupsChart": "New members per day",
+      "groupsChart": "Group opt-ins",
+      "activeNote": "Active contributors published, commented or favourited. Group opt-ins are anonymous and not counted."
+    },
+    "engagement": {
+      "title": "Engagement",
+      "views": "Views",
+      "favouriteAdds": "Favourites added",
+      "favouriteRemoves": "Favourites removed",
+      "comments": "Comments",
+      "viewsChart": "Views per day",
+      "favouritesChart": "Favourites added and removed per day"
+    },
+    "items": {
+      "types": {"Tip": "Tip", "Store": "Store", "NewsItem": "News item"},
+      "heading": "Tips, stores and news",
+      "search": "Search",
+      "title": "Title",
+      "type": "Type",
+      "views": "Views",
+      "favourites": "Favourites",
+      "favouriteChange": "Favourites (net, 30 days)",
+      "comments": "Comments"
+    },
+    "moderation": {
+      "title": "Moderation",
+      "open": "Open reports and suggestions",
+      "split": "{reports} reports, {suggestions} suggestions",
+      "stale": "Waiting over 7 days",
+      "oldest": "Oldest open since",
+      "decided": "Decided (30 days)",
+      "latest": "Latest decisions",
+      "none": "No decisions yet.",
+      "kind": {"report": "Report", "suggestion": "Suggestion"}
+    },
+    "storage": {
+      "title": "Storage usage",
+      "notYet": "No storage figures yet. They are counted once a day.",
+      "counted": "Counted on {date}.",
+      "total": "Total",
+      "objects": "Files",
+      "unlinked": "Unlinked tip images",
+      "unlinkedFiles": "{count} files no tip refers to",
+      "historyChart": "Storage over time",
+      "categoryChart": "Storage by type",
+      "category": {"profile": "Profile pictures", "tipImages": "Tip images", "featured": "Featured", "other": "Other"},
+      "perOwner": "Per member",
+      "topOwnersChart": "Biggest members",
+      "owner": "Member",
+      "unknownOwner": "Unknown member",
+      "profile": "Profile",
+      "tipImages": "Tip images",
+      "perTip": "Per tip",
+      "topTipsChart": "Heaviest tips",
+      "status": "Status",
+      "tipStatus": {"published": "Published", "draft": "Draft", "unpublished": "Unpublished", "deleted": "Deleted"},
+      "largest": "Largest files",
+      "file": "File",
+      "omitted": "{count} smaller rows are not listed."
     }
   },
   "pageTitles": {

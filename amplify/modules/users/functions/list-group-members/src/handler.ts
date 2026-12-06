@@ -1,5 +1,5 @@
-import {withSentry} from '../../../../generic/shared/sentry';
-import {listMemberIds} from '../../../auth/cognitoGroups';
+import {withSentry} from '#shared/sentry';
+import {listMemberIds} from '#modules/users/auth/cognitoGroups';
 
 interface AppSyncEvent {
     arguments: { groupName: string };

@@ -1,8 +1,8 @@
 import type {AttributeValue} from '@aws-sdk/client-dynamodb';
 import type {DynamoDBBatchResponse, DynamoDBStreamEvent} from 'aws-lambda';
-import {createDocumentClient} from '../../../../generic/shared/dynamo';
-import {notifier} from '../../../../generic/shared/notify';
-import {reportError, withSentry} from '../../../../generic/shared/sentry';
+import {createDocumentClient} from '#shared/dynamo';
+import {notifier} from '#shared/notify';
+import {reportError, withSentry} from '#shared/sentry';
 import {createCommentNotifier} from './commentNotifier';
 
 const handleNewComment = createCommentNotifier({

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type {SnackbarMessage} from '../../stores/toast'
+import type {SnackbarMessage} from '@/stores/toast'
 
 defineProps<{
   item: SnackbarMessage

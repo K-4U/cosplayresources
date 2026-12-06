@@ -5,11 +5,11 @@ import SettingsGroup from '@/components/settings/SettingsGroup.vue'
 import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 import {useSettings} from '@/composables/useSettings'
 import {useAuth} from '@/modules/users/composables/useAuth'
-import {allDeclaredTypes, typeSettingKey} from '../../registry'
-import {previewNotificationSound} from '../../composables/useNotificationSound'
+import {allDeclaredTypes, typeSettingKey} from '@/modules/notifications/registry'
+import {previewNotificationSound} from '@/modules/notifications/composables/useNotificationSound'
 import {NOTIFICATION_SETTINGS, NOTIFICATIONS_MODULE_KEY} from '@/modules/notifications'
 import {isModuleEnabled} from '@/modules'
-import {findSound, NOTIFICATION_SOUNDS, readableSoundName} from '../../sounds'
+import {findSound, NOTIFICATION_SOUNDS, readableSoundName} from '@/modules/notifications/sounds'
 
 const {t, te} = useI18n()
 const settings = useSettings(NOTIFICATIONS_MODULE_KEY, NOTIFICATION_SETTINGS)

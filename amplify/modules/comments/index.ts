@@ -1,4 +1,4 @@
-import type {AmplifyModule} from '../generic/AmplifyModule';
+import type {AmplifyModule} from '#modules/generic/AmplifyModule';
 import {softDeleteComment} from './functions/soft-delete-comment/resource';
 import {commentNotifier} from './functions/comment-notifier/resource';
 

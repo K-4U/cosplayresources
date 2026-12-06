@@ -15,6 +15,8 @@ import {enabledModuleRoutes} from './moduleRoutes'
 
 declare module 'vue-router' {
   interface RouteMeta {
+    /** i18n key of the page's tab title (`null`: the site name alone, the home page). Every page sets it; a unit test enforces that. */
+    titleKey?: string | null
     requiresAuth?: boolean
     redirectIfAuthenticated?: boolean
     hideAppChrome?: boolean

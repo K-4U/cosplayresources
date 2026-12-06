@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'read', subject: 'Tip'}})
+definePage({meta: {titleKey: 'pageTitles.tip', action: 'read', subject: 'Tip'}})
 import {subject} from '@casl/ability'
 import {computed, onMounted, ref, useId, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
@@ -25,6 +25,7 @@ import {useActionConfirm} from '@/composables/useActionConfirm'
 import {usePageActions} from '@/composables/usePageActions'
 import {usePageTitle} from '@/composables/usePageTitle'
 import {useData} from '@/composables/useData'
+import {useRecordItemView} from '@/modules/metrics/composables/useRecordItemView'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
@@ -75,6 +76,8 @@ const {mdAndUp} = useDisplay()
 const warningsLabelId = useId()
 const {can} = useAbility<AppAbility>()
 const client = useData()
+const recordItemView = useRecordItemView()
+let viewRecorded = false
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
@@ -146,6 +149,10 @@ async function fetchData() {
     }
 
     tip.value = loadedTip
+    if (!viewRecorded && !(DRAFT_PREVIEW_QUERY in route.query) && isPublished(loadedTip)) {
+      viewRecorded = true
+      recordItemView('Tip', loadedTip.id)
+    }
     trackEvent('item_viewed', {entity: 'Tip', preview: DRAFT_PREVIEW_QUERY in route.query, published: isPublished(loadedTip)})
     breadcrumbs.value[2].title = loadedTip.title ?? '...'
 

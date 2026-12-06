@@ -2,7 +2,7 @@
 import {computed, onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useMaterialNames} from '../composables/useMaterialNames'
-import TagPicker from '../../../components/ui/TagPicker.vue'
+import TagPicker from '@/components/ui/TagPicker.vue'
 
 const materials = defineModel<string[]>({default: () => []})
 const {t} = useI18n()

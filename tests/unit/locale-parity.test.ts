@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest'
-import en from '../../src/locales/en.json'
-import nl from '../../src/locales/nl.json'
+import en from '@/locales/en.json'
+import nl from '@/locales/nl.json'
 
 /**
  * vue-i18n falls back to the other language for a key that is missing in one, so a gap never fails: people just see text

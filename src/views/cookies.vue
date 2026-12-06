@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+definePage({meta: {titleKey: 'footer.cookies'}})
+
 import {useI18n} from 'vue-i18n'
 import LegalPage from '@/components/legal/LegalPage.vue'
 import {usePrivacySettings} from '@/composables/usePrivacySettings'

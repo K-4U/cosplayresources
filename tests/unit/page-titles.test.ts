@@ -2,7 +2,6 @@ import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {effectScope, nextTick, ref} from 'vue'
 import {describe, expect, it} from 'vitest'
-import {PAGE_TITLE_KEYS} from '@/router/pageTitles'
 import {pageTitleOverride, usePageTitle} from '@/composables/usePageTitle'
 import {documentTitle} from '@/utils/documentTitle'
 
@@ -30,16 +29,30 @@ describe('documentTitle', () => {
   })
 })
 
-describe('PAGE_TITLE_KEYS', () => {
-  const keys = Object.values(PAGE_TITLE_KEYS).filter((key): key is string => key !== null)
+const pages = import.meta.glob<string>(
+  ['/src/views/**/*.vue', '/src/modules/*/views/**/*.vue', '/src/modules/*/admin/**/*.vue'],
+  {query: '?raw', import: 'default', eager: true},
+)
+
+/** `titleKey` of each page's `definePage` (`undefined`: the page sets none). */
+const titleKeys = Object.entries(pages).map(([file, source]) => {
+  const match = source.match(/definePage\([\s\S]*?titleKey:\s*(null|'([^']+)')/)
+  return {file, key: match ? (match[2] ?? null) : undefined}
+})
+
+describe('page titleKey', () => {
+  it('is set by every page', () => {
+    expect(titleKeys.filter(({key}) => key === undefined).map(({file}) => file)).toEqual([])
+  })
 
   it.each(['en', 'nl'] as const)('has every title key in the %s locale', (code) => {
     const messages = locale(code)
-    expect(keys.filter(key => !has(messages, key))).toEqual([])
+    const missing = titleKeys.filter(({key}) => typeof key === 'string' && !has(messages, key))
+    expect(missing).toEqual([])
   })
 
   it('gives only the home page no title of its own', () => {
-    expect(Object.entries(PAGE_TITLE_KEYS).filter(([, key]) => key === null).map(([name]) => name)).toEqual(['/'])
+    expect(titleKeys.filter(({key}) => key === null).map(({file}) => file)).toEqual(['/src/views/index.vue'])
   })
 })
 

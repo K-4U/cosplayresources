@@ -1,5 +1,5 @@
 import type {CreateAuthChallengeTriggerHandler} from 'aws-lambda';
-import {withSentry} from '../../../../generic/shared/sentry';
+import {withSentry} from '#shared/sentry';
 
 // No secret is ever placed in the challenge parameters -- the frontend already holds the
 // one-time link token (it was returned directly from link-federated-account's

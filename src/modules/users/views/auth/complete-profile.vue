@@ -2,6 +2,7 @@
 // @level L0-Page
 definePage({
   meta: {
+    titleKey: 'pageTitles.completeProfile',
     requiresAuth: true,
     hideAppChrome: true,
   },

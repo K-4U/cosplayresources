@@ -17,7 +17,7 @@ frontend *args="":
 # Type-check the amplify/ backend directory (vue-tsc/npm run build does NOT cover this,
 # since tsconfig.node.json only includes vite.config.ts)
 check-amplify:
-    npx tsc --noEmit --skipLibCheck --esModuleInterop --module esnext --moduleResolution bundler --target es2022 --resolveJsonModule $(find amplify -name '*.ts' -not -path '*/node_modules/*')
+    npx tsc -p amplify/tsconfig.json
 
 # Search Lambda (Python + tantivy): venv in node_modules/.cache, then pytest
 test-search:

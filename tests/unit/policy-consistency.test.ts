@@ -14,6 +14,9 @@ const schema = readSchemaAuth()
 // Module key (CASL subject) -> data model name, where they differ.
 const MODEL_OF: Record<string, string> = {Featured: 'FeaturedCosplay', News: 'NewsItem', User: 'Profile', Feedback: 'Report'}
 
+/** Modules without a data model of their own: custom queries only (the Lambda checks the group). */
+const NO_MODEL = new Set(['Metrics'])
+
 const CALLER_OF: Record<string, Caller['kind']> = {Unauthenticated: 'guest', User: 'user', Moderator: 'moderator'}
 
 /** Offered by the UI but deliberately not an AppSync data operation. */
@@ -59,7 +62,7 @@ describe('frontend groupActions are backed by backend authorization rules', () =
   }
 
   it('every module key maps to a model that exists in the schema', () => {
-    for (const mod of MODULES) {
+    for (const mod of MODULES.filter(m => !NO_MODEL.has(m.key))) {
       const model = MODEL_OF[mod.key] ?? mod.key
       expect(schema.get(model)?.kind, `${mod.key} -> ${model}`).toBe('model')
     }

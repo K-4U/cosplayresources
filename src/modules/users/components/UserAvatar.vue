@@ -3,7 +3,7 @@ import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {useGroupCache} from '@/composables/useGroupCache'
-import {getAssetUrl} from '../../../utils/assetUrl'
+import {getAssetUrl} from '@/utils/assetUrl'
 
 const props = defineProps<{
   /** Cognito sub UUID — avatar fetches profile and role itself */

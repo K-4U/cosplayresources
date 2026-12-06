@@ -1,7 +1,7 @@
 import {randomUUID} from 'crypto';
-import {MAX_AUDIT_VALUE_LENGTH} from '../../../../generic/shared/audit';
-import {createDocumentClient, createDynamo} from '../../../../generic/shared/dynamo';
-import {withSentry} from '../../../../generic/shared/sentry';
+import {MAX_AUDIT_VALUE_LENGTH} from '#shared/audit';
+import {createDocumentClient, createDynamo} from '#shared/dynamo';
+import {withSentry} from '#shared/sentry';
 
 const dynamo = createDynamo(createDocumentClient());
 const AUDIT_TABLE = process.env.AUDIT_TABLE!;

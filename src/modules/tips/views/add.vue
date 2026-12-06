@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePage({meta: {action: 'create', subject: 'Tip'}})
+definePage({meta: {titleKey: 'pageTitles.tipAdd', action: 'create', subject: 'Tip'}})
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'

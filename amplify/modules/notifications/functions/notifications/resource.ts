@@ -6,8 +6,8 @@ import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
 import type {Function as LambdaFunction} from 'aws-cdk-lib/aws-lambda';
 import {SqsEventSource} from 'aws-cdk-lib/aws-lambda-event-sources';
 import {Queue} from 'aws-cdk-lib/aws-sqs';
-import {defineModule} from '../../../generic/AmplifyModule';
-import {NOTIFICATION_EVENT_SOURCE} from '../../../generic/shared/notify';
+import {defineModule} from '#modules/generic/AmplifyModule';
+import {NOTIFICATION_EVENT_SOURCE} from '#shared/notify';
 import {notificationsFn} from './fn';
 import {NOTIFICATION_TARGET_INDEX} from './src/ports';
 

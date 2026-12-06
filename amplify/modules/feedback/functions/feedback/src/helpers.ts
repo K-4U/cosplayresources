@@ -1,8 +1,8 @@
-import {callerOf} from '../../../../generic/shared/caller';
-import type {Caller} from '../../../../generic/shared/caller';
-import {updateStep} from '../../../../generic/shared/dynamo';
-import type {Item, TransactStep} from '../../../../generic/shared/dynamo';
-import {ForbiddenError} from '../../../../generic/shared/forbidden';
+import {callerOf} from '#shared/caller';
+import type {Caller} from '#shared/caller';
+import {updateStep} from '#shared/dynamo';
+import type {Item, TransactStep} from '#shared/dynamo';
+import {ForbiddenError} from '#shared/forbidden';
 
 /** Pure helpers shared by the core and the module adapters: input checks and who is calling. */
 

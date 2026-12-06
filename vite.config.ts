@@ -109,6 +109,9 @@ export default defineConfig(({mode}) => {
         alias: {
             '@': resolve(__dirname, 'src'),
             '@amplify': resolve(__dirname, 'amplify'),
+    '#shared': resolve(__dirname, 'amplify/modules/generic/shared'),
+    '#modules': resolve(__dirname, 'amplify/modules'),
+    '#frontend': resolve(__dirname, 'src'),
             ...(useE2EMock
                 ? {
                     'aws-amplify/auth': resolve(__dirname, 'src/testing/e2e-mock/auth.ts'),

@@ -160,13 +160,14 @@ test.describe('mock-mode admin routes', () => {
       })
     }
 
-    test('moderator can open the /admin hub, which lists only the Featured and Feedback review cards', async ({page}) => {
+    test('moderator can open the /admin hub, which lists only the Featured, Feedback and Metrics review cards', async ({page}) => {
       await page.goto('/admin')
 
       await expect(page).toHaveURL('/admin')
       await expect(page.getByRole('heading', {name: /Admin Dashboard/i})).toBeVisible()
-      const cards = page.locator('main a[href^="/admin/"]')
-      await expect(cards).toHaveCount(2)
+      const cards = page.locator('main a[href^="/admin/"]:not([href^="/admin/metrics"]), main a[href="/admin/metrics"]:has-text("Site metrics")')
+      await expect(cards).toHaveCount(3)
+      await expect(page.getByRole('link', {name: /Site metrics/})).toBeVisible()
       await expect(page.locator('main a[href="/admin/featured"]')).toContainText('Featured Cosplay')
       await expect(page.locator('main a[href="/admin/featured"]')).toContainText('Choose which cosplay photos appear on the home page.')
       await expect(page.locator('main a[href="/admin/feedback"]')).toContainText('Feedback review')

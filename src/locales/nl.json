@@ -1210,6 +1210,7 @@
     }
   },
   "admin": {
+    "overview": "Overzicht",
     "title": "Admin Dashboard",
     "breadcrumb": "Admin",
     "users": {
@@ -1864,6 +1865,7 @@
     }
   },
   "feedback": {
+    "title": "Feedback",
     "status": {
       "open": "Wacht",
       "confirmed": "Bevestigd",
@@ -2180,6 +2182,94 @@
       "engagement": "Activiteit",
       "engagementHint": "Reacties, stemmen en andere activiteit op je bijdragen.",
       "alwaysOn": "Beslissingen over je eigen bijdragen worden altijd verstuurd."
+    }
+  },
+  "metrics": {
+    "tileMembers": "Leden",
+    "tileViews": "Weergaven, laatste 30 dagen",
+    "tileBacklog": "Open feedback",
+    "tileStorage": "Opslag in gebruik",
+    "tileStale": "{count} verouderd",
+    "tileSignups": "{count} nieuw in 30 dagen",
+    "tileEmpty": "Alles afgehandeld",
+    "title": "Sitestatistieken",
+    "failed": "De statistieken konden niet geladen worden.",
+    "retry": "Opnieuw proberen",
+    "noComparison": "Geen eerdere gegevens",
+    "previous": "Daarvoor: {count}",
+    "window": "Laatste 30 dagen vergeleken met de 30 daarvoor. Geteld op {date}.",
+    "status": {"published": "Gepubliceerd", "unpublished": "Offline", "deleted": "Verwijderd"},
+    "community": {
+      "title": "Community",
+      "totalMembers": "Leden",
+      "signups": "Nieuwe leden",
+      "active": "Actieve bijdragers",
+      "returning": "Terugkerende bijdragers",
+      "tips": "Tips gepubliceerd",
+      "stores": "Winkels gepubliceerd",
+      "news": "Nieuws gepubliceerd",
+      "members": "Leden",
+      "joins": "Erbij (30 dagen)",
+      "leaves": "Eraf (30 dagen)",
+      "signupsChart": "Nieuwe leden per dag",
+      "groupsChart": "Groepsaanmeldingen",
+      "activeNote": "Actieve bijdragers publiceerden, reageerden of favoriseerden. Groepsaanmeldingen zijn anoniem en tellen niet mee."
+    },
+    "engagement": {
+      "title": "Betrokkenheid",
+      "views": "Weergaven",
+      "favouriteAdds": "Favorieten toegevoegd",
+      "favouriteRemoves": "Favorieten verwijderd",
+      "comments": "Reacties",
+      "viewsChart": "Weergaven per dag",
+      "favouritesChart": "Favorieten toegevoegd en verwijderd per dag"
+    },
+    "items": {
+      "types": {"Tip": "Tip", "Store": "Winkel", "NewsItem": "Nieuwsbericht"},
+      "heading": "Tips, winkels en nieuws",
+      "search": "Zoeken",
+      "title": "Titel",
+      "type": "Soort",
+      "views": "Weergaven",
+      "favourites": "Favorieten",
+      "favouriteChange": "Favorieten (netto, 30 dagen)",
+      "comments": "Reacties"
+    },
+    "moderation": {
+      "title": "Moderatie",
+      "open": "Openstaande meldingen en suggesties",
+      "split": "{reports} meldingen, {suggestions} suggesties",
+      "stale": "Wacht langer dan 7 dagen",
+      "oldest": "Oudste open sinds",
+      "decided": "Beoordeeld (30 dagen)",
+      "latest": "Laatste beslissingen",
+      "none": "Nog geen beslissingen.",
+      "kind": {"report": "Melding", "suggestion": "Suggestie"}
+    },
+    "storage": {
+      "title": "Opslaggebruik",
+      "notYet": "Nog geen opslagcijfers. Ze worden één keer per dag geteld.",
+      "counted": "Geteld op {date}.",
+      "total": "Totaal",
+      "objects": "Bestanden",
+      "unlinked": "Losse tipafbeeldingen",
+      "unlinkedFiles": "{count} bestanden waar geen tip naar verwijst",
+      "historyChart": "Opslag in de tijd",
+      "categoryChart": "Opslag per soort",
+      "category": {"profile": "Profielfoto's", "tipImages": "Tipafbeeldingen", "featured": "Uitgelicht", "other": "Overig"},
+      "perOwner": "Per lid",
+      "topOwnersChart": "Grootste leden",
+      "owner": "Lid",
+      "unknownOwner": "Onbekend lid",
+      "profile": "Profiel",
+      "tipImages": "Tipafbeeldingen",
+      "perTip": "Per tip",
+      "topTipsChart": "Zwaarste tips",
+      "status": "Status",
+      "tipStatus": {"published": "Gepubliceerd", "draft": "Concept", "unpublished": "Offline", "deleted": "Verwijderd"},
+      "largest": "Grootste bestanden",
+      "file": "Bestand",
+      "omitted": "{count} kleinere rijen staan niet in de lijst."
     }
   },
   "pageTitles": {

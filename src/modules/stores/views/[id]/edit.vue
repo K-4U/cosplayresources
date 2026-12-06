@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'update', subject: 'Store'}})
+definePage({meta: {titleKey: 'pageTitles.storeEdit', action: 'update', subject: 'Store'}})
 import {subject} from '@casl/ability'
 import {computed, onMounted, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'

@@ -1,10 +1,10 @@
 import type {AttributeValue} from '@aws-sdk/client-dynamodb';
 import {unmarshall} from '@aws-sdk/util-dynamodb';
-import {createDynamo} from '../../../../generic/shared/dynamo';
-import type {DocumentSender} from '../../../../generic/shared/dynamo';
-import {COMMENT_PARENTS, commentNotificationRequests} from '../../../../../../src/modules/comments/notificationRequests';
-import type {CommentParentField} from '../../../../../../src/modules/comments/notificationRequests';
-import type {NotificationRequest} from '../../../../../../src/modules/notifications/registry';
+import {createDynamo} from '#shared/dynamo';
+import type {DocumentSender} from '#shared/dynamo';
+import {COMMENT_PARENTS, commentNotificationRequests} from '#frontend/modules/comments/notificationRequests';
+import type {CommentParentField} from '#frontend/modules/comments/notificationRequests';
+import type {NotificationRequest} from '#frontend/modules/notifications/registry';
 
 /**
  * Pure core of the comment-notifier Lambda: one NEW Comment row (from the table's DynamoDB stream) in, zero to two

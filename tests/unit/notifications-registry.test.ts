@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
-import en from '../../src/locales/en.json'
-import nl from '../../src/locales/nl.json'
+import en from '@/locales/en.json'
+import nl from '@/locales/nl.json'
 import {describe, expect, it} from 'vitest'
 // @ts-expect-error plain .mjs shared with scripts/generate-notifications.mjs, no type declarations
 import {GENERATED_FILE, modulesWithNotifications, renderGeneratedModule} from '../../scripts/notifications.mjs'

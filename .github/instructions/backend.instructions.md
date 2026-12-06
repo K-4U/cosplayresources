@@ -71,6 +71,12 @@ Lambdas reach DynamoDB through `amplify/modules/generic/shared/dynamo.ts` (the s
 `update`, `delete`, `query`, `count`, `scan`, `transactWrite` with the step builders, `isConditionFailed`,
 `isTransactionCancelled`), never with raw `@aws-sdk/client-dynamodb` commands.
 
+## Import aliases
+
+- `#shared/x` = `amplify/modules/generic/shared/x`, `#modules/x` = `amplify/modules/x`, `#frontend/x` = `src/x` (frontend code shared with Lambdas).
+- Defined as `paths` in root `tsconfig.json` (read by `ampx`/tsx and by `amplify/tsconfig.json`, which extends it and is what esbuild + IDE use), mirrored in `tsconfig.app.json`, `vite.config.ts`, `vitest.config.ts`. Not `package.json` `imports`: tsx/ampx does not resolve those.
+- Use them instead of `../../../`; near relatives stay relative. `store-screenshot` keeps relative imports.
+
 ## Data Schema Models
 
 Current models: `Profile`, `ModuleSettings`, `Store`, `Tip`, `NewsItem`, `Draft`, `Comment`, `Vote`, `TipFavourite`,
@@ -264,6 +270,16 @@ and groups, a reason code, the targeted id) and rethrows, so the client still ge
 drops `ForbiddenError`: a correct refusal is not a bug. Never put names, emails, request bodies or user text in the
 details. Find them with the Logs Insights filter `@message like /authorization_denied/`. Refusals made by Amplify's own
 rules inside AppSync (owner/group/field rules) never reach a Lambda and are not logged.
+
+## Site metrics (the Metrics module)
+
+`amplify/modules/metrics/`: admin-only dashboard figures and storage usage. Spec: `brainstorms/2026-12-06-site-metrics.md`.
+
+- `metrics` Lambda (`recordItemView` public, `adminMetrics` Admin + Moderator, `storageMetrics` Admin) answers JSON strings (`a.json()`).
+- Counters live in the singleton `MetricsTable` (plain CDK, pk/sk, helpers in `generic/shared/metric-counters.ts`): `DAY#<d>` / `ITEM#<Entity>#<id>` (views, favouriteAdds, favouriteRemoves), `DAY#<d>` / `GROUP#<g>` (joins, leaves), `STORAGE#DAY`, `STORAGE#CURRENT`. Aggregates only, no member ids.
+- `metrics-collector`: DynamoDB stream on TipFavourite / StoreFavourite. `set-own-group` bumps group joins and leaves. `storage-metrics`: daily schedule, lists the bucket, reads each file's `uploader` S3 metadata (HeadObject) and maps tip images to tips. Every upload sets `metadata.uploader` = user pool sub (`uploaderMetadata()` on the client, `Metadata` in Lambdas); the resize Lambda copies it to the variants. Client-set, so forgeable inside the own folder: fine for stats. Files without it show as unknown member.
+- `recordItemView` skips staff and unpublished or deleted items. Group opt-ins do not count as "active contributors" (no member ids, Cognito has no join dates).
+- Response shapes are shared with the frontend in `src/modules/metrics/types.ts`. A new counter goes through `bumpItem` / `bumpGroup`.
 
 ## Search Lambda (Python)
 

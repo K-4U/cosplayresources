@@ -1,6 +1,7 @@
 <script setup lang="ts">
 definePage({
   meta: {
+    titleKey: 'pageTitles.login',
     redirectIfAuthenticated: true,
     hideAppChrome: true,
   },

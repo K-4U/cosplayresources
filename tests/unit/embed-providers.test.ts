@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {EMBED_PROVIDERS, embedUrlFor, normalizeEmbedProviderIds, providerForUrl} from '../../src/utils/embedProviders'
+import {EMBED_PROVIDERS, embedUrlFor, normalizeEmbedProviderIds, providerForUrl} from '@/utils/embedProviders'
 
 describe('providerForUrl', () => {
   it('knows the providers by host and sub-domain', () => {

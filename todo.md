@@ -42,7 +42,7 @@
 - The emails still load Google Fonts (`amplify/modules/users/email-builder.ts`): switch to fonts that need no request.
 
 ### Admin:
-  - Dashboard with some nice metrics about the site
+  - ~~Dashboard with some nice metrics about the site~~ built (`/admin/metrics`, storage at `/admin/metrics/storage`); storage quota/alerts and AWS spend deferred
   - Decide whether existing moderator unpublish and store reporting cover temporarily hiding stores pending moderation.
 
 ## User info:

@@ -1,4 +1,4 @@
-import type {AmplifyModule} from '../generic/AmplifyModule';
+import type {AmplifyModule} from '#modules/generic/AmplifyModule';
 import {storeLocations} from './functions/store-locations/resource';
 import {storeScreenshot} from './functions/store-screenshot/resource';
 import {fetchUrlMetadata} from './functions/fetch-url-metadata/resource';

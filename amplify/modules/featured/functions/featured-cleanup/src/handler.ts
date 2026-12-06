@@ -1,9 +1,9 @@
 import {CloudFrontClient} from '@aws-sdk/client-cloudfront';
 import {S3Client} from '@aws-sdk/client-s3';
 import type {AppSyncResolverEvent} from 'aws-lambda';
-import {createDocumentClient} from '../../../../generic/shared/dynamo';
-import {withForbiddenLogging} from '../../../../generic/shared/forbidden';
-import {withSentry} from '../../../../generic/shared/sentry';
+import {createDocumentClient} from '#shared/dynamo';
+import {withForbiddenLogging} from '#shared/forbidden';
+import {withSentry} from '#shared/sentry';
 import {createCleanup} from './cleanup';
 
 const removeFeaturedCosplay = createCleanup({

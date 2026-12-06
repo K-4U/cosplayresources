@@ -1,4 +1,4 @@
-import {cleanSuggestionValue, isOneOf, readSuggestionValue, sameSuggestionValue, type SuggestionValue} from '../../modules/feedback/core'
+import {cleanSuggestionValue, isOneOf, readSuggestionValue, sameSuggestionValue, type SuggestionValue} from '@/modules/feedback/core'
 import {
   BRANCH_ACTIONS,
   BRANCH_ACTIONS_FOR,
@@ -11,9 +11,9 @@ import {
   STORE_UNPUBLISH_REASONS,
   SUGGESTIBLE_FIELDS,
   type UnpublishReason,
-} from '../../modules/stores/storeOptions'
-import {parseBranchAddress} from '../../modules/stores/utils/branchAddress'
-import {normalizeStoreUrl, storeUrlProblem} from '../../modules/stores/utils/storeUrl'
+} from '@/modules/stores/storeOptions'
+import {parseBranchAddress} from '@/modules/stores/utils/branchAddress'
+import {normalizeStoreUrl, storeUrlProblem} from '@/modules/stores/utils/storeUrl'
 import {addressKey, describeAddress, geocodeMock, normalisePostcode, type MockAddress} from './locations'
 import {
   cleanText,
@@ -29,7 +29,7 @@ import {
   type SuggestionApplication,
   type TargetContext,
 } from './feedback'
-import {MAX_NOTE_LENGTH} from '../../modules/feedback/core'
+import {MAX_NOTE_LENGTH} from '@/modules/feedback/core'
 
 /**
  * The stores' adapter of the mock feedback core (the mirror of the Lambda's `targets/store.ts`): the live `Store` row and

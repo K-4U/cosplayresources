@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'update', subject: 'Tip'}})
+definePage({meta: {titleKey: 'pageTitles.tipEdit', action: 'update', subject: 'Tip'}})
 import {subject} from '@casl/ability'
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'

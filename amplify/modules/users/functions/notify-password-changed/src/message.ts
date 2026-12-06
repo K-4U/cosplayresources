@@ -1,4 +1,4 @@
-import {buildEmail, emailLanguage} from '../../../email-builder';
+import {buildEmail, emailLanguage} from '#modules/users/email-builder';
 
 export function passwordChangedMessage(context: string, requestedLanguage: string | undefined, baseUrl: string, supportEmail: string) {
     const language = emailLanguage(requestedLanguage);

@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest'
-import {settingsCardsFor, splitIntoColumns, visibleSettingsEntries} from '../../src/modules/settingsEntries'
-import type {AppModule} from '../../src/modules/types'
+import {settingsCardsFor, splitIntoColumns, visibleSettingsEntries} from '@/modules/settingsEntries'
+import type {AppModule} from '@/modules/types'
 
 const A = {name: 'A'}
 const B = {name: 'B'}

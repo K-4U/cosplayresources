@@ -1,5 +1,5 @@
-import {isOneOf} from '../../modules/feedback/core'
-import {COMMENT_CONFIRM_ACTIONS, COMMENT_REPORT_REASONS, COMMENT_TEXT_ACTIONS, commentParentOf} from '../../modules/comments/commentFeedbackOptions'
+import {isOneOf} from '@/modules/feedback/core'
+import {COMMENT_CONFIRM_ACTIONS, COMMENT_REPORT_REASONS, COMMENT_TEXT_ACTIONS, commentParentOf} from '@/modules/comments/commentFeedbackOptions'
 import {moderatorEdit, originalTextOf, softDelete} from './commentModeration'
 import type {FeedbackToolkit, MockFeedbackAdapter, ReportConfirmation, Row, TargetContext} from './feedback'
 

@@ -6,6 +6,7 @@ import {UsersModule} from './users'
 import {FeaturedModule} from './featured'
 import {NotificationsModule} from './notifications'
 import {FeedbackModule} from './feedback'
+import {MetricsModule} from './metrics'
 import {enabledModules} from './registry'
 
 export type {AppModule, Action, AppGroup, ScopedAction} from './types'
@@ -19,6 +20,7 @@ export const MODULES = [
   FeaturedModule,
   NotificationsModule,
   FeedbackModule,
+  MetricsModule,
 ] as const
 
 export type Subject = (typeof MODULES)[number]['key'] | 'all'

@@ -2,6 +2,7 @@
 import {ref} from 'vue'
 import {fetchAuthSession} from 'aws-amplify/auth'
 import {useStorage} from '@/composables/useStorage'
+import {uploaderMetadata} from '@/utils/uploaderMetadata'
 import {useI18n} from 'vue-i18n'
 import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
@@ -35,7 +36,7 @@ async function upload(avatar: File) {
     if (!identityId) throw new Error('Missing identityId for upload path')
 
     const path = `profile-pics/${identityId}/${Date.now()}-${avatar.name}`
-    await useStorage().upload({path, data: avatar, options: {contentType: avatar.type}})
+    await useStorage().upload({path, data: avatar, options: {contentType: avatar.type, metadata: await uploaderMetadata()}})
 
     profilePic.value = path
     toast.success(t('profile.avatarSuccess'))

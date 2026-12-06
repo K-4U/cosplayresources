@@ -1,6 +1,7 @@
 import {fetchAuthSession} from 'aws-amplify/auth'
 import {tipImageKey} from '@amplify/modules/generic/shared/member-keys'
 import {useStorage} from '@/composables/useStorage'
+import {uploaderMetadata} from './uploaderMetadata'
 import {getAssetUrl} from './assetUrl'
 import {imageExtension, stripImageMetadata} from './stripImageMetadata'
 
@@ -23,6 +24,7 @@ export async function uploadTipImage(
         data: file,
         options: {
             contentType: file.type,
+            metadata: await uploaderMetadata(),
             onProgress: ({transferredBytes, totalBytes}) => {
                 if (!totalBytes || !onProgress) return
                 onProgress(Math.round((transferredBytes / totalBytes) * 100))

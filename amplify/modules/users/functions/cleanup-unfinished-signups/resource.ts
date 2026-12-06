@@ -1,6 +1,6 @@
 import {defineFunction} from '@aws-amplify/backend';
 import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
-import {defineModule} from '../../../generic/AmplifyModule';
+import {defineModule} from '#modules/generic/AmplifyModule';
 
 export const cleanupUnfinishedSignups = defineModule({
     name: 'cleanupUnfinishedSignups',

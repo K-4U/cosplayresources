@@ -133,6 +133,12 @@ export interface AppModule {
    * filtered by its own `ability` (default `admin` on the module's `key`).
    */
   readonly adminComponents?: readonly ModuleAdminEntry[]
+  /**
+   * Live tiles at the top of the /admin hub ("Overview"): a fragment of `<v-col cols="6" md="3">` tiles (no wrapper, no
+   * props), each a `<v-card>` linking to its page. Rendered only for people passing `ability` (default `admin` on the
+   * module's `key`).
+   */
+  readonly adminTiles?: ModuleAdminEntry
   /** i18n key for the settings card title. Defaults to `i18nKey`. */
   readonly settingsTitleKey?: string
   /** Sort position of the settings card (lower first, default 100). */

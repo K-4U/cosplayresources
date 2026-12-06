@@ -1,4 +1,4 @@
-import {buildEmail, emailLanguage} from '../../../email-builder';
+import {buildEmail, emailLanguage} from '#modules/users/email-builder';
 import type {DynamoDBBatchResponse, DynamoDBStreamEvent} from 'aws-lambda';
 
 function escapeHtml(value: string) {

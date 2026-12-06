@@ -1,4 +1,4 @@
-import {buildEmail, emailLanguage, renderCode} from '../../../email-builder';
+import {buildEmail, emailLanguage, renderCode} from '#modules/users/email-builder';
 
 export function signupConfirmationEmail(code: string, requestedLanguage: string | undefined) {
     const language = emailLanguage(requestedLanguage);

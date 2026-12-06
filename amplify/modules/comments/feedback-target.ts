@@ -1,11 +1,11 @@
-import type {Dynamo} from '../generic/shared/dynamo';
-import {isOneOf} from '../../../src/modules/feedback/core';
+import type {Dynamo} from '#shared/dynamo';
+import {isOneOf} from '#frontend/modules/feedback/core';
 import {
     COMMENT_CONFIRM_ACTIONS, COMMENT_REPORT_REASONS, COMMENT_TEXT_ACTIONS, commentParentOf,
-} from '../../../src/modules/comments/commentFeedbackOptions';
+} from '#frontend/modules/comments/commentFeedbackOptions';
 import type {
     AdapterEnv, AdapterFactory, Effects, FeedbackTargetAdapter, Item, ReportConfirmation, TargetContext,
-} from '../feedback/functions/feedback/src/targets/adapter';
+} from '#modules/feedback/functions/feedback/src/targets/adapter';
 import {moderatorEditSteps, originalTextOf, softDeleteSteps} from './comment-moderation';
 import type {ModerationContext} from './comment-moderation';
 

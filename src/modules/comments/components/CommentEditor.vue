@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
-import MarkdownEditor from '../../../components/ui/MarkdownEditor.vue'
+import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 
 const props = defineProps<{
   initialContent?: string

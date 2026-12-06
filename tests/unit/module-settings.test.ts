@@ -5,7 +5,7 @@ import {
   readCachedSettings,
   readSettingsCache,
   writeSettingsCache,
-} from '../../src/utils/moduleSettings'
+} from '@/utils/moduleSettings'
 
 function fakeStorage(initial?: string) {
   const data = new Map<string, string>()

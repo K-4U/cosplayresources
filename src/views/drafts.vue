@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {requiresAuth: true}})
+definePage({meta: {titleKey: 'drafts.my.title', requiresAuth: true}})
 import {computed} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'

@@ -9,7 +9,7 @@ import {defineAuthChallenge} from '../functions/define-auth-challenge/resource';
 import {createAuthChallenge} from '../functions/create-auth-challenge/resource';
 import {verifyAuthChallengeResponse} from '../functions/verify-auth-challenge-response/resource';
 import {customMessage} from '../functions/custom-message/resource';
-import {AUTH_CUSTOM_DOMAIN, OAUTH_CALLBACK_URLS, OAUTH_LOGOUT_URLS} from '../../generic/shared/config';
+import {AUTH_CUSTOM_DOMAIN, OAUTH_CALLBACK_URLS, OAUTH_LOGOUT_URLS} from '#shared/config';
 
 export {allGroups};
 

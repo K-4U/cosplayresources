@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePage({meta: {action: 'read', subject: 'Store'}})
+definePage({meta: {titleKey: 'pageTitles.store', action: 'read', subject: 'Store'}})
 import {subject} from '@casl/ability'
 import {computed, onMounted, ref, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
@@ -10,6 +10,7 @@ import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
 import {useBackNavigation} from '@/composables/useBackNavigation'
 import {useData} from '@/composables/useData'
+import {useRecordItemView} from '@/modules/metrics/composables/useRecordItemView'
 import {useI18n} from 'vue-i18n'
 import {useProfileCache} from '@/composables/useProfileCache'
 import {storeDomain} from '@/modules/stores/utils/storeDomain'
@@ -59,6 +60,8 @@ import {isClosedStore} from '@/modules/stores/utils/storeClosed'
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const client = useData()
+const recordItemView = useRecordItemView()
+let viewRecorded = false
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
@@ -122,6 +125,10 @@ async function fetchData({afterChange = false}: { afterChange?: boolean } = {}) 
       return
     }
 
+    if (store.value && !viewRecorded && !(DRAFT_PREVIEW_QUERY in route.query) && isPublished(store.value)) {
+      viewRecorded = true
+      recordItemView('Store', store.value.id)
+    }
     if (store.value) trackEvent('item_viewed', {entity: 'Store', preview: DRAFT_PREVIEW_QUERY in route.query, published: isPublished(store.value)})
     if (store.value?.name) breadcrumbs.value[2].title = store.value.name
 

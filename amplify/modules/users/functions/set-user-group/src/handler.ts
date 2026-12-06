@@ -1,6 +1,6 @@
-import {ForbiddenError, withForbiddenLogging} from '../../../../generic/shared/forbidden';
-import {withSentry} from '../../../../generic/shared/sentry';
-import {applyMembership} from '../../../auth/cognitoGroups';
+import {ForbiddenError, withForbiddenLogging} from '#shared/forbidden';
+import {withSentry} from '#shared/sentry';
+import {applyMembership} from '#modules/users/auth/cognitoGroups';
 
 interface AppSyncEvent {
     arguments: { groupName: string; userId: string; inGroup: boolean };

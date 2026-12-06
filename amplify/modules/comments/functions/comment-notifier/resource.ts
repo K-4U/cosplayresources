@@ -2,7 +2,7 @@ import {Duration} from 'aws-cdk-lib';
 import {StartingPosition} from 'aws-cdk-lib/aws-lambda';
 import {FilterCriteria, FilterRule} from 'aws-cdk-lib/aws-lambda';
 import {DynamoEventSource} from 'aws-cdk-lib/aws-lambda-event-sources';
-import {defineModule} from '../../../generic/AmplifyModule';
+import {defineModule} from '#modules/generic/AmplifyModule';
 import {commentNotifierFn} from './fn';
 
 export {commentNotifierFn};

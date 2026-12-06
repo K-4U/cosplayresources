@@ -1,6 +1,6 @@
-import {createDocumentClient} from '../../../../generic/shared/dynamo';
-import {withForbiddenLogging} from '../../../../generic/shared/forbidden';
-import {withSentry} from '../../../../generic/shared/sentry';
+import {createDocumentClient} from '#shared/dynamo';
+import {withForbiddenLogging} from '#shared/forbidden';
+import {withSentry} from '#shared/sentry';
 import {createStoreLocations} from './locations';
 import type {AddressResult, LocationResult} from './locations';
 import {createPdokGeocoder} from './pdok';

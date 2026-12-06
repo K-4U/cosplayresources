@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'admin', subject: 'Featured'}})
+definePage({meta: {titleKey: 'pageTitles.adminFeaturedAdd', action: 'admin', subject: 'Featured'}})
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {usePageActions} from '@/composables/usePageActions'

@@ -1,4 +1,4 @@
-import type {AmplifyModule} from '../generic/AmplifyModule';
+import type {AmplifyModule} from '#modules/generic/AmplifyModule';
 import {auth} from '../../auth/resource';
 import {postAuthentication} from './functions/post-authentication/resource';
 import {postConfirmation} from './functions/post-confirmation/resource';

@@ -14,8 +14,9 @@ import {
 } from '@aws-sdk/client-cognito-identity-provider';
 import {PutObjectCommand, S3Client} from '@aws-sdk/client-s3';
 import {randomBytes} from 'crypto';
-import {isNativeUsername, parseFederatedUsername, parseLinkedProviders} from '../../../auth/federated-provider';
-import {reportError, withSentry} from '../../../../generic/shared/sentry';
+import {isNativeUsername, parseFederatedUsername, parseLinkedProviders} from '#modules/users/auth/federated-provider';
+import {UPLOADER_METADATA_KEY} from '#shared/member-keys';
+import {reportError, withSentry} from '#shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 const s3 = new S3Client({});
@@ -672,6 +673,7 @@ async function handleImportProviderAvatar(event: AppSyncEvent): Promise<ImportAv
             Key: profilePicPath,
             Body: body,
             ContentType: contentType,
+            Metadata: {[UPLOADER_METADATA_KEY]: sub},
         }));
 
         return {success: true, profilePicPath};

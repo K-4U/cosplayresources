@@ -7,7 +7,7 @@ import {
   sameSuggestionValue,
   type FieldSpec,
   type SuggestionValue,
-} from '../../modules/feedback/core'
+} from '@/modules/feedback/core'
 import {createStoreAdapter, type MockStoreOperations} from './feedbackStore'
 
 /**

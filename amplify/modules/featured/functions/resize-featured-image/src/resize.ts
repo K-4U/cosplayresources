@@ -1,5 +1,5 @@
 import type sharp from 'sharp';
-import {VARIANT_WIDTHS} from '../../../featured-keys';
+import {VARIANT_WIDTHS} from '#modules/featured/featured-keys';
 
 /**
  * Pure resize logic for featured photos. Deliberately free of AWS SDK calls and of any runtime import of sharp:

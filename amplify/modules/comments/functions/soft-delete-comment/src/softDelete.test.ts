@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
-import {MAX_AUDIT_VALUE_LENGTH} from '../../../../generic/shared/audit';
+import {MAX_AUDIT_VALUE_LENGTH} from '#shared/audit';
 import {createSoftDelete, MAX_REASON_LENGTH} from './softDelete';
 
 const ID = 'c0ffee00-1111-4222-8333-444455556666';

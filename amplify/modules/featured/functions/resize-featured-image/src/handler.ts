@@ -1,8 +1,8 @@
 import {CloudFrontClient} from '@aws-sdk/client-cloudfront';
 import {S3Client} from '@aws-sdk/client-s3';
 import type {EventBridgeEvent} from 'aws-lambda';
-import {createDocumentClient} from '../../../../generic/shared/dynamo';
-import {reportError, withSentry} from '../../../../generic/shared/sentry';
+import {createDocumentClient} from '#shared/dynamo';
+import {reportError, withSentry} from '#shared/sentry';
 import {createProcessor} from './processor';
 import type {Sharp} from './resize';
 

@@ -1,4 +1,4 @@
-import type {Address, AddressQuery, Geocoder} from '../../../address';
+import type {Address, AddressQuery, Geocoder} from '#modules/stores/address';
 
 /**
  * The ONLY file that knows PDOK (the Dutch government geocoder, "Locatieserver"). Everything else talks to the

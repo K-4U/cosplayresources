@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'admin', subject: 'Featured'}})
+definePage({meta: {titleKey: 'pageTitles.adminFeaturedEdit', action: 'admin', subject: 'Featured'}})
 import {nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'

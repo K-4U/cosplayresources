@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 definePage({
   meta: {
+    titleKey: 'admin.audit.title',
     action: 'admin',
     subject: 'User',
     adminCard: {icon: 'mdi:history', title: 'Audit Log', description: 'Review all admin actions and recorded changes'}

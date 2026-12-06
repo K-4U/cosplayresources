@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {useToastStore} from '../../stores/toast'
+import {useToastStore} from '@/stores/toast'
 import AppToast from './AppToast.vue'
 
 const toast = useToastStore()

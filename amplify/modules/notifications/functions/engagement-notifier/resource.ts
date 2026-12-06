@@ -2,7 +2,7 @@ import {Duration} from 'aws-cdk-lib';
 import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
 import {FilterCriteria, FilterRule, StartingPosition} from 'aws-cdk-lib/aws-lambda';
 import {DynamoEventSource} from 'aws-cdk-lib/aws-lambda-event-sources';
-import {defineModule} from '../../../generic/AmplifyModule';
+import {defineModule} from '#modules/generic/AmplifyModule';
 import {engagementNotifierFn} from './fn';
 
 export {engagementNotifierFn};

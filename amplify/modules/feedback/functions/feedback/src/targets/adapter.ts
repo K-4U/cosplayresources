@@ -1,6 +1,6 @@
-import type {Caller} from '../../../../../generic/shared/caller';
-import type {FieldSpec, SuggestionValue} from '../../../../../../../src/modules/feedback/core';
-import type {Dynamo, TransactStep} from '../../../../../generic/shared/dynamo';
+import type {Caller} from '#shared/caller';
+import type {FieldSpec, SuggestionValue} from '#frontend/modules/feedback/core';
+import type {Dynamo, TransactStep} from '#shared/dynamo';
 
 /**
  * What the module-agnostic feedback core needs to know about ONE module that takes reports and suggested edits

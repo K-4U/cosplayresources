@@ -1,8 +1,8 @@
 import {CognitoIdentityProviderClient} from '@aws-sdk/client-cognito-identity-provider';
 import type {SQSBatchItemFailure, SQSBatchResponse, SQSEvent} from 'aws-lambda';
-import {appSyncClientFromEnv} from '../../../appsync';
-import {createDocumentClient} from '../../../../generic/shared/dynamo';
-import {reportError, withSentry} from '../../../../generic/shared/sentry';
+import {appSyncClientFromEnv} from '#modules/notifications/appsync';
+import {createDocumentClient} from '#shared/dynamo';
+import {reportError, withSentry} from '#shared/sentry';
 import {createAwsPorts, createRecordHandler} from './ports';
 
 let handleRecord: ReturnType<typeof createRecordHandler> | undefined;

@@ -24,12 +24,15 @@ interface Item {
 interface PutRecord {
     ContentType?: string;
     CacheControl?: string;
+    Metadata?: Record<string, string>;
 }
 
 /** In-memory S3 + DynamoDB item + CloudFront that interpret the commands the processor sends. */
 class FakeAws {
     objects = new Map<string, Buffer>();
     puts = new Map<string, PutRecord>();
+    /** User metadata of the stored originals (what S3 returns on GetObject). */
+    metadata = new Map<string, Record<string, string>>();
     item: Item | undefined;
     invalidations: string[][] = [];
     /** Runs right before the conditional promote: simulates a race. */
@@ -47,11 +50,11 @@ class FakeAws {
                     if (this.getObjectError) throw this.getObjectError;
                     const body = this.objects.get(input.Key);
                     if (!body) throw new Error(`NoSuchKey ${input.Key}`);
-                    return {Body: {transformToByteArray: async () => new Uint8Array(body)}};
+                    return {Body: {transformToByteArray: async () => new Uint8Array(body)}, Metadata: this.metadata.get(input.Key)};
                 }
                 case 'PutObjectCommand':
                     this.objects.set(input.Key, Buffer.from(input.Body));
-                    this.puts.set(input.Key, {ContentType: input.ContentType, CacheControl: input.CacheControl});
+                    this.puts.set(input.Key, {ContentType: input.ContentType, CacheControl: input.CacheControl, ...(input.Metadata && {Metadata: input.Metadata})});
                     return {};
                 case 'ListObjectsV2Command': {
                     const all = [...this.objects.keys()].filter(k => k.startsWith(input.Prefix)).sort();
@@ -159,6 +162,16 @@ describe('resize processor', () => {
         assert.equal(aws.item.pendingUpload, undefined);
         assert.ok(aws.item.updatedAt);
         assert.deepEqual(aws.invalidations, []);
+    });
+
+    it('copies the uploader metadata of the original onto every variant', async () => {
+        aws.item = {pendingUpload: {version: 'v1', state: 'processing'}};
+        aws.objects.set(original('v1'), img);
+        aws.metadata.set(original('v1'), {uploader: 'user-1'});
+
+        await aws.processor().processOriginal(original('v1'));
+
+        for (const key of variants('v1')) assert.deepEqual(aws.puts.get(key)?.Metadata, {uploader: 'user-1'});
     });
 
     it('replace: promotes the new version, deletes older originals + variants and invalidates their CDN paths', async () => {

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 definePage({
   meta: {
+    titleKey: 'admin.allTips.title',
     action: 'admin',
     subject: 'Tip',
     adminCard: {icon: 'mdi:lightbulb-on-outline', title: 'All Tips', description: 'Review and moderate community tips'}

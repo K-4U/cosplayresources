@@ -1,12 +1,12 @@
 import {randomUUID} from 'crypto';
-import {createDynamo, insertStep, patchStep, removeStep} from '../../../../generic/shared/dynamo';
-import type {DocumentSender, TransactStep} from '../../../../generic/shared/dynamo';
-import {callerOf} from '../../../../generic/shared/caller';
-import type {Caller} from '../../../../generic/shared/caller';
-import {ForbiddenError} from '../../../../generic/shared/forbidden';
-import {reportError} from '../../../../generic/shared/sentry';
-import {addressKey, describeAddress, LOCATION_STORE_INDEX, parseAddition, parseHouseNumber, normalisePostcode} from '../../../address';
-import type {Address, AddressQuery, GeocodeResult, Geocoder} from '../../../address';
+import {createDynamo, insertStep, patchStep, removeStep} from '#shared/dynamo';
+import type {DocumentSender, TransactStep} from '#shared/dynamo';
+import {callerOf} from '#shared/caller';
+import type {Caller} from '#shared/caller';
+import {ForbiddenError} from '#shared/forbidden';
+import {reportError} from '#shared/sentry';
+import {addressKey, describeAddress, LOCATION_STORE_INDEX, parseAddition, parseHouseNumber, normalisePostcode} from '#modules/stores/address';
+import type {Address, AddressQuery, GeocodeResult, Geocoder} from '#modules/stores/address';
 
 /**
  * Pure core of the store-locations Lambda (spec: brainstorms/2026-12-04-store-locations-spec.md, superseded: suggested

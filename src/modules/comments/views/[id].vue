@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePage({meta: {titleKey: 'pageTitles.comment'}})
+
 import {onMounted, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useData} from '@/composables/useData'

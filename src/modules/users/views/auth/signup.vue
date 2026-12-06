@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 definePage({
   meta: {
+    titleKey: 'pageTitles.signup',
     hideAppChrome: true,
   },
 })

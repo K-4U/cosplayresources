@@ -1,11 +1,11 @@
 import {randomUUID} from 'crypto';
-import {createDynamo, insertStep, isTransactionCancelled, removeStep} from '../../../../generic/shared/dynamo';
-import type {DocumentSender, TransactStep} from '../../../../generic/shared/dynamo';
-import type {Caller} from '../../../../generic/shared/caller';
-import {ForbiddenError} from '../../../../generic/shared/forbidden';
-import type {HandledRequest} from '../../../../generic/shared/notify';
-import {reportError} from '../../../../generic/shared/sentry';
-import type {NotificationRequest} from '../../../../../../src/modules/notifications/registry';
+import {createDynamo, insertStep, isTransactionCancelled, removeStep} from '#shared/dynamo';
+import type {DocumentSender, TransactStep} from '#shared/dynamo';
+import type {Caller} from '#shared/caller';
+import {ForbiddenError} from '#shared/forbidden';
+import type {HandledRequest} from '#shared/notify';
+import {reportError} from '#shared/sentry';
+import type {NotificationRequest} from '#frontend/modules/notifications/registry';
 import {
     DECLINE_REASONS,
     isDeclineReason,
@@ -14,8 +14,8 @@ import {
     MAX_OPEN_ITEMS,
     MAX_SENDS_PER_HOUR,
     sameSuggestionValue,
-} from '../../../../../../src/modules/feedback/core';
-import type {SuggestionValue} from '../../../../../../src/modules/feedback/core';
+} from '#frontend/modules/feedback/core';
+import type {SuggestionValue} from '#frontend/modules/feedback/core';
 import {cleanText, decideStep, isId, isStaff, MODERATOR_GROUPS, parseJson, requireStaff, requireUser, shorten} from './helpers';
 import type {AdapterEnv, AdapterFactory, Effects, FeedbackResult, FeedbackTargetAdapter, Item, Operation} from './targets/adapter';
 

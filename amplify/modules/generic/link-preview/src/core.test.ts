@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
-import type {Item} from '../../shared/dynamo';
+import type {Item} from '#shared/dynamo';
 import {createLinkPreview, END_MARKER, injectTags, parseRoute, START_MARKER} from './core';
 import type {Lookup} from './core';
 

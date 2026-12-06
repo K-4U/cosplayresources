@@ -1,5 +1,5 @@
-import {isOneOf} from '../../modules/feedback/core'
-import {TIP_REPORT_REASONS, TIP_UNPUBLISH_REASONS} from '../../modules/tips/tipFeedbackOptions'
+import {isOneOf} from '@/modules/feedback/core'
+import {TIP_REPORT_REASONS, TIP_UNPUBLISH_REASONS} from '@/modules/tips/tipFeedbackOptions'
 import type {FeedbackToolkit, MockFeedbackAdapter, ReportConfirmation, Row, TargetContext} from './feedback'
 
 /**

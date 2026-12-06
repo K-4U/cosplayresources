@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePage({meta: {action: 'read', subject: 'Store'}})
+definePage({meta: {titleKey: 'stores.title', action: 'read', subject: 'Store'}})
 import {computed, onMounted, ref, watch} from 'vue'
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'

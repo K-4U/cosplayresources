@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePage({meta: {action: 'create', subject: 'Store'}})
+definePage({meta: {titleKey: 'pageTitles.storeAdd', action: 'create', subject: 'Store'}})
 import {nextTick, onMounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'

@@ -2,11 +2,12 @@ import {__mockInternals, fetchAuthSession} from './auth'
 import {getMockState, nextMockId} from './state'
 import {runMockSearch} from './search'
 import {addressRecord, describeAddress, geocodeMock, normalisePostcode} from './locations'
-import {featuredRequests, milestoneRequest} from '../../modules/notifications/engagement'
-import {COMMENT_PARENTS, commentNotificationRequests, type CommentParentField} from '../../modules/comments/notificationRequests'
+import {featuredRequests, milestoneRequest} from '@/modules/notifications/engagement'
+import {COMMENT_PARENTS, commentNotificationRequests, type CommentParentField} from '@/modules/comments/notificationRequests'
 import {mockMarkHandled, mockNotify, type MockNotifier} from './notifications'
 import {createMockFeedback, MockRefusal} from './feedback'
 import {createCommentAdapter} from './feedbackComment'
+import {mockDashboard, mockStorage} from './metrics'
 import {softDelete as softDeleteRows} from './commentModeration'
 import {createTipAdapter} from './feedbackTip'
 import {isSelfAssignable} from '@amplify/modules/users/auth/groups'
@@ -483,6 +484,16 @@ function answerFeedback<T>(run: () => T): GraphQLResult<T | null> {
 }
 
 const defaultQueries = {
+  // Site metrics (the `metrics` Lambda): fixed figures, JSON strings like `a.json()`. Staff only; the storage page is Admin only.
+  async adminMetrics(): Promise<GraphQLResult<string | null>> {
+    const groups = requireCurrentUser()?.groups ?? []
+    if (!groups.includes('Admin') && !groups.includes('Moderator')) return {data: null, errors: [{message: 'Unauthorized'}]}
+    return {data: JSON.stringify(mockDashboard())}
+  },
+  async storageMetrics(): Promise<GraphQLResult<string | null>> {
+    if (!requireCurrentUser()?.groups.includes('Admin')) return {data: null, errors: [{message: 'Unauthorized'}]}
+    return {data: JSON.stringify(mockStorage())}
+  },
   async targetFeedback(input: {targetModule: string; targetId: string}): Promise<GraphQLResult<RecordValue[] | null>> {
     return answerFeedback(() => clone(feedback.targetFeedback(input)) as RecordValue[])
   },

@@ -10,6 +10,9 @@ export default defineConfig({
     alias: {
       '@': resolve(import.meta.dirname, 'src'),
       '@amplify': resolve(import.meta.dirname, 'amplify'),
+    '#shared': resolve(import.meta.dirname, 'amplify/modules/generic/shared'),
+    '#modules': resolve(import.meta.dirname, 'amplify/modules'),
+    '#frontend': resolve(import.meta.dirname, 'src'),
     },
   },
   test: {

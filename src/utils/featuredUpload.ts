@@ -1,4 +1,5 @@
 import {useStorage} from '@/composables/useStorage'
+import {uploaderMetadata} from '@/utils/uploaderMetadata'
 import {
     FEATURED_ACCEPTED_MIME_TYPES,
     FEATURED_MAX_FILE_BYTES,
@@ -82,6 +83,7 @@ export async function uploadFeaturedOriginal(
         data: file,
         options: {
             contentType: file.type,
+            metadata: await uploaderMetadata(),
             onProgress: ({transferredBytes, totalBytes}) => {
                 if (!totalBytes || !onProgress) return
                 onProgress(Math.round((transferredBytes / totalBytes) * 100))

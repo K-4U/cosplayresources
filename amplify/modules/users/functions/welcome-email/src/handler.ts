@@ -1,8 +1,8 @@
 import {AdminGetUserCommand, CognitoIdentityProviderClient} from '@aws-sdk/client-cognito-identity-provider';
 import {SESv2Client, SendEmailCommand} from '@aws-sdk/client-sesv2';
 import type {DynamoDBStreamEvent} from 'aws-lambda';
-import {createDocumentClient, createDynamo} from '../../../../generic/shared/dynamo';
-import {reportError, withSentry} from '../../../../generic/shared/sentry';
+import {createDocumentClient, createDynamo} from '#shared/dynamo';
+import {reportError, withSentry} from '#shared/sentry';
 import {createWelcomeSender, processWelcomeRecords} from './welcome';
 
 const cognito = new CognitoIdentityProviderClient({});

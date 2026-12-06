@@ -1,10 +1,10 @@
 import {CognitoIdentityProviderClient, ListUsersInGroupCommand} from '@aws-sdk/client-cognito-identity-provider';
-import {NOTIFICATIONS_MODULE_KEY} from '../../../../../../src/modules/notifications/registry';
-import type {GraphqlRequest} from '../../../appsync';
-import {createDynamo} from '../../../../generic/shared/dynamo';
-import type {DocumentSender} from '../../../../generic/shared/dynamo';
-import {HANDLED_DETAIL_TYPE, NOTIFY_DETAIL_TYPE} from '../../../../generic/shared/notify';
-import {reportError} from '../../../../generic/shared/sentry';
+import {NOTIFICATIONS_MODULE_KEY} from '#frontend/modules/notifications/registry';
+import type {GraphqlRequest} from '#modules/notifications/appsync';
+import {createDynamo} from '#shared/dynamo';
+import type {DocumentSender} from '#shared/dynamo';
+import {HANDLED_DETAIL_TYPE, NOTIFY_DETAIL_TYPE} from '#shared/notify';
+import {reportError} from '#shared/sentry';
 import {createNotifications} from './notifications';
 import type {NotificationRow} from './notifications';
 

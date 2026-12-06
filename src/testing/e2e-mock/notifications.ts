@@ -1,7 +1,7 @@
-import {cleanParams} from '../../modules/notifications/declarations'
-import {findDeclaration} from '../../modules/notifications/registry'
-import {isTypeEnabled} from '../../modules/notifications/registry'
-import type {NotificationRequest} from '../../modules/notifications/registry'
+import {cleanParams} from '@/modules/notifications/declarations'
+import {findDeclaration} from '@/modules/notifications/registry'
+import {isTypeEnabled} from '@/modules/notifications/registry'
+import type {NotificationRequest} from '@/modules/notifications/registry'
 import {getMockState, nextMockId} from './state'
 import type {JsonRecord} from './state'
 

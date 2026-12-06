@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePage({meta: {requiresAuth: true}})
+definePage({meta: {titleKey: 'pageTitles.preferencesPassword', requiresAuth: true}})
 
 import {computed, nextTick, onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'

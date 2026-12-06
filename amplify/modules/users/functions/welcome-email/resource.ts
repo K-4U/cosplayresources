@@ -4,7 +4,7 @@ import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
 import {FilterCriteria, FilterRule, StartingPosition} from 'aws-cdk-lib/aws-lambda';
 import {DynamoEventSource, SqsDlq} from 'aws-cdk-lib/aws-lambda-event-sources';
 import {Queue} from 'aws-cdk-lib/aws-sqs';
-import {defineModule} from '../../../generic/AmplifyModule';
+import {defineModule} from '#modules/generic/AmplifyModule';
 
 export const welcomeEmail = defineModule({
     name: 'welcomeEmail',

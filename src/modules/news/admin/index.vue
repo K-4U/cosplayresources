@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 definePage({
   meta: {
+    titleKey: 'admin.news.title',
     action: 'admin',
     subject: 'News',
     adminCard: {

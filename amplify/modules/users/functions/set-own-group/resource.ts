@@ -1,6 +1,7 @@
 import {defineFunction} from '@aws-amplify/backend';
 import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
-import {defineModule} from '../../../generic/AmplifyModule';
+import {defineModule} from '#modules/generic/AmplifyModule';
+import {metricsTable} from '#modules/metrics/metrics-table';
 
 export const setOwnGroup = defineModule({
     name: 'setOwnGroup',
@@ -9,6 +10,11 @@ export const setOwnGroup = defineModule({
         const lambda = backend.setOwnGroup.resources.lambda;
 
         lambda.addEnvironment('USER_POOL_ID', backend.auth.resources.userPool.userPoolId);
+
+        // Counts a join or leave per group per day (an aggregate, never who).
+        const counters = metricsTable(lambda);
+        counters.grant(lambda, 'dynamodb:UpdateItem');
+        lambda.addEnvironment('METRICS_TABLE', counters.tableName);
 
         lambda.addToRolePolicy(
             new PolicyStatement({

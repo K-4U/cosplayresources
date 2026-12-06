@@ -1,7 +1,7 @@
-import {insertStep, updateStep} from '../generic/shared/dynamo';
-import type {Dynamo, Item, TransactStep} from '../generic/shared/dynamo';
-import {MAX_AUDIT_VALUE_LENGTH} from '../generic/shared/audit';
-import {commentPath} from '../../../src/modules/comments/commentFeedbackOptions';
+import {insertStep, updateStep} from '#shared/dynamo';
+import type {Dynamo, Item, TransactStep} from '#shared/dynamo';
+import {MAX_AUDIT_VALUE_LENGTH} from '#shared/audit';
+import {commentPath} from '#frontend/modules/comments/commentFeedbackOptions';
 
 /**
  * What a moderator (or the author) does to a comment, as DynamoDB transaction steps: the ONE place that knows how a comment

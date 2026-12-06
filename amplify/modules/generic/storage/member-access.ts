@@ -2,7 +2,7 @@ import {Effect, Policy, PolicyStatement} from 'aws-cdk-lib/aws-iam';
 import type {IRole} from 'aws-cdk-lib/aws-iam';
 import {Stack} from 'aws-cdk-lib';
 import type {IBucket} from 'aws-cdk-lib/aws-s3';
-import {MEMBER_OWNED_PREFIXES} from '../shared/member-keys';
+import {MEMBER_OWNED_PREFIXES} from '#shared/member-keys';
 
 /** IAM policy variable Cognito fills with the caller's identity pool id (what Amplify's `{entity_id}` becomes). */
 export const IDENTITY_ID_VARIABLE = '${cognito-identity.amazonaws.com:sub}';

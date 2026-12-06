@@ -1,7 +1,7 @@
 import {RemovalPolicy, Stack} from 'aws-cdk-lib';
 import {AttributeType, BillingMode, Table} from 'aws-cdk-lib/aws-dynamodb';
 import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
-import {defineModule} from '../../../generic/AmplifyModule';
+import {defineModule} from '#modules/generic/AmplifyModule';
 import {feedbackFn} from './fn';
 
 export {feedbackFn};

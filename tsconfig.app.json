@@ -14,6 +14,15 @@
       ],
       "@amplify/*": [
         "./amplify/*"
+      ],
+      "#shared/*": [
+        "./amplify/modules/generic/shared/*"
+      ],
+      "#modules/*": [
+        "./amplify/modules/*"
+      ],
+      "#frontend/*": [
+        "./src/*"
       ]
     },
 

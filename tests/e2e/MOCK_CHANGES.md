@@ -5,6 +5,7 @@ Quarkus rewrite branch. Specs themselves should run unchanged there: they only u
 
 | Date | File | Change | Why |
 |------|------|--------|-----|
+| 2026-12-07 | `src/testing/e2e-mock/metrics.ts` (new), `data.ts` | Queries `adminMetrics` (Admin + Moderator) and `storageMetrics` (Admin) answer fixed figures as JSON strings (`a.json()`); others get `Unauthorized`. `recordItemView` uses the default mutation answer and counts nothing | Site metrics dashboard and storage page (`brainstorms/2026-12-06-site-metrics.md`); the Lambda is tested in `amplify/modules/metrics/functions/*/src/*.test.ts` |
 | 2026-12-06 | `src/testing/e2e-mock/data.ts` | New mutation mock `setOwnGroup({groupName, inGroup})` (signed-in only; refuses groups not flagged `selfAssignable` in `amplify/modules/users/auth/groups.ts`; updates the user's `groups`). | Members opt in to Cosplayer / Photographer in the signup and complete-profile wizards and on the profile edit page; badges read the public groups |
 | 2026-12-06 | `src/testing/e2e-mock/auth.ts`, `state.ts` | Store the Cognito `locale` attribute on signup and support updating it for signed-in users. | Signup emails use the selected language, including after social profile setup. |
 | 2026-12-05 | `src/testing/e2e-mock/feedback.ts`, `feedbackStore.ts` | Store reports and suggestions are staff-only: owners cannot file, see, decide or receive notifications about them. Branch suggestions record staff identity on public Location rows; the audit retains the suggester. | Mirrors feedback Lambda authorization and notification behavior. |

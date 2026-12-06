@@ -1,4 +1,4 @@
-import {defineModule} from '../../../generic/AmplifyModule';
+import {defineModule} from '#modules/generic/AmplifyModule';
 import {softDeleteCommentFn} from './fn';
 
 export {softDeleteCommentFn};

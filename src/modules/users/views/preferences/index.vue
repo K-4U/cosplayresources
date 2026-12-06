@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {requiresAuth: true}})
+definePage({meta: {titleKey: 'preferences.title', requiresAuth: true}})
 import {computed, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'

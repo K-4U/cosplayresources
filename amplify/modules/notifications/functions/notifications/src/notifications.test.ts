@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
-import {defineNotifications} from '../../../../../../src/modules/notifications/declarations';
+import {defineNotifications} from '#frontend/modules/notifications/declarations';
 import {createNotifications, EXPIRY_DAYS, rowIdOf, targetKeyOf} from './notifications';
 import type {NotificationRow} from './notifications';
 import {createAwsPorts, createRecordHandler, NOTIFICATION_FIELDS} from './ports';

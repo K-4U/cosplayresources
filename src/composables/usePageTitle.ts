@@ -10,7 +10,7 @@ export function pageTitleOverride(): string | null {
 
 /**
  * For a page that shows one item: puts the item's name in the tab title (`Cosplay armour basics · Cosplay Resources`).
- * Until the name is known (empty or undefined) the page's generic title from `src/router/pageTitles.ts` shows.
+ * Until the name is known (empty or undefined) the page's generic title (`titleKey` in its `definePage`) shows.
  */
 export function usePageTitle(title: MaybeRefOrGetter<string | null | undefined>) {
   const owner = Symbol('page-title')

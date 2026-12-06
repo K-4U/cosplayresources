@@ -1,7 +1,7 @@
 import {createHash} from 'crypto';
-import {cleanParams, type ModuleNotifications} from '../../../../../../src/modules/notifications/declarations';
-import {findDeclaration, isTypeEnabled} from '../../../../../../src/modules/notifications/registry';
-import {NOTIFICATION_DECLARATIONS} from '../../../../../../src/modules/notifications/registry.generated';
+import {cleanParams, type ModuleNotifications} from '#frontend/modules/notifications/declarations';
+import {findDeclaration, isTypeEnabled} from '#frontend/modules/notifications/registry';
+import {NOTIFICATION_DECLARATIONS} from '#frontend/modules/notifications/registry.generated';
 
 /**
  * Pure core of the notifications Lambda (spec: brainstorms/2026-12-04-notification-system.md). It owns every rule that

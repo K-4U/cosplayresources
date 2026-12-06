@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest'
 // @ts-expect-error plain .mjs shared with scripts/generate-icons.mjs, no type declarations
 import {ICON_SETS, buildIconSets, collectUsedIcons} from '../../scripts/icons.mjs'
-import iconSets from '../../src/plugins/icons.generated'
+import iconSets from '@/plugins/icons.generated'
 
 // The app draws icons with @iconify/vue's offline component, so an icon that is not in icons.generated.ts renders
 // blank. Fix a failure here with `npm run generate:icons`.

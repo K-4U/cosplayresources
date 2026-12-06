@@ -1,6 +1,6 @@
 import type {PostConfirmationTriggerHandler} from 'aws-lambda';
 import {AdminAddUserToGroupCommand, CognitoIdentityProviderClient} from '@aws-sdk/client-cognito-identity-provider';
-import {reportError, withSentry} from '../../../../generic/shared/sentry';
+import {reportError, withSentry} from '#shared/sentry';
 
 const cognitoClient = new CognitoIdentityProviderClient({});
 

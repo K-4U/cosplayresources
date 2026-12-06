@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {requiresAuth: true}})
+definePage({meta: {titleKey: 'notifications.title', requiresAuth: true}})
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'

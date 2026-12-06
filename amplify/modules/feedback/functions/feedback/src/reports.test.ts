@@ -8,14 +8,14 @@ import {
     REPORT_TARGET_INDEX,
     SUGGESTION_TARGET_INDEX,
 } from './core';
-import {createStoreTarget} from '../../../../stores/feedback-target';
-import {createTipTarget} from '../../../../tips/feedback-target';
-import {createCommentTarget} from '../../../../comments/feedback-target';
-import {AUDIT_BY_ENTITY_INDEX} from '../../../../comments/comment-moderation';
+import {createStoreTarget} from '#modules/stores/feedback-target';
+import {createTipTarget} from '#modules/tips/feedback-target';
+import {createCommentTarget} from '#modules/comments/feedback-target';
+import {AUDIT_BY_ENTITY_INDEX} from '#modules/comments/comment-moderation';
 import type {AdapterFactory, FeedbackTargetAdapter} from './targets/adapter';
-import {ForbiddenError} from '../../../../generic/shared/forbidden';
-import {LOCATION_STORE_INDEX} from '../../../../stores/address';
-import type {Address, AddressQuery, Geocoder} from '../../../../stores/address';
+import {ForbiddenError} from '#shared/forbidden';
+import {LOCATION_STORE_INDEX} from '#modules/stores/address';
+import type {Address, AddressQuery, Geocoder} from '#modules/stores/address';
 
 type Item = Record<string, any>;
 

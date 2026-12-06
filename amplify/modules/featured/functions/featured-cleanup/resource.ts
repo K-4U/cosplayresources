@@ -1,4 +1,4 @@
-import {defineModule} from '../../../generic/AmplifyModule';
+import {defineModule} from '#modules/generic/AmplifyModule';
 import {grantFeaturedBucketAccess} from '../../featured-s3-access';
 import {featuredCleanupFn} from './fn';
 

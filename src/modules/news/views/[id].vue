@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'read', subject: 'News'}})
+definePage({meta: {titleKey: 'pageTitles.newsItem', action: 'read', subject: 'News'}})
 import {subject} from '@casl/ability'
 import {computed, onMounted, ref, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
@@ -13,6 +13,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
 import {useBackNavigation} from '@/composables/useBackNavigation'
 import {useData} from '@/composables/useData'
+import {useRecordItemView} from '@/modules/metrics/composables/useRecordItemView'
 import {isPublished} from '@/drafts/published'
 import DraftBanner from '@/drafts/components/DraftBanner.vue'
 import {useDraftDeps} from '@/drafts/useDraftDeps'
@@ -32,6 +33,8 @@ import {useActionConfirm} from '@/composables/useActionConfirm'
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const client = useData()
+const recordItemView = useRecordItemView()
+let viewRecorded = false
 const draftDeps = useDraftDeps()
 const {checkStatus} = useAuth()
 const toast = useToastStore()
@@ -74,6 +77,11 @@ async function fetchData() {
     if (newsItem.value && !isPublished(newsItem.value) && !can('update', newsSubject(newsItem.value))) {
       newsItem.value = null
       return
+    }
+
+    if (newsItem.value && !viewRecorded && !(DRAFT_PREVIEW_QUERY in route.query)) {
+      viewRecorded = true
+      recordItemView('NewsItem', newsItem.value.id)
     }
 
     if (newsItem.value?.title) {

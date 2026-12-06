@@ -4,7 +4,7 @@ import {LambdaFunction} from 'aws-cdk-lib/aws-events-targets';
 import {Architecture, Code, LayerVersion, Runtime} from 'aws-cdk-lib/aws-lambda';
 import {join} from 'path';
 import {fileURLToPath} from 'url';
-import {defineModule} from '../../../generic/AmplifyModule';
+import {defineModule} from '#modules/generic/AmplifyModule';
 import {ORIGINALS_PREFIX} from '../../featured-keys';
 import {grantFeaturedBucketAccess} from '../../featured-s3-access';
 import {resizeFeaturedImageFn} from './fn';

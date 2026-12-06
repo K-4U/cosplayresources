@@ -277,9 +277,9 @@ page changes `document.title`. A new favicon must be an SVG with a `viewBox`, ot
 
 ## Tab titles
 
-`Page · Cosplay Resources`, kept by `useDocumentTitle()` (once, in `App.vue`; follows the route and the language). Every route has an
-entry in `PAGE_TITLE_KEYS` (`src/router/pageTitles.ts`, route name -> i18n key; typed over all routes, so a **new page does not
-compile until it has a title**; `null` = the site name alone, the home page). A page that shows one item calls
+`Page · Cosplay Resources`, kept by `useDocumentTitle()` (once, in `App.vue`; follows the route and the language). Every page sets
+`definePage({meta: {titleKey: 'some.i18n.key'}})` (`null` = the site name alone, the home page); `tests/unit/page-titles.test.ts`
+fails for a page without one or with a key missing from en/nl. A page that shows one item calls
 `usePageTitle(() => item.value?.name)` (tips, stores, news, profiles) so the tab names the item; until it loads the generic title shows.
 New strings go under `pageTitles.*` unless an existing key fits.
 
@@ -381,6 +381,12 @@ backend rules in the backend instructions.
 - **Unpublish with a reason**: `DraftEntity.unpublish(options?)` has an overridable hook; `StoreDraft` calls `unpublishStoreWithReason`.
   A moderator who is not the owner picks a reason (`DraftPublicationPanel` `unpublishReasons` prop); the owner gives none.
 - **Mock**: `src/testing/e2e-mock/feedback.ts` (generic core) and `feedbackStore.ts` (the Store adapter) mirror the Lambda; demo seeds in `feedbackDemo.ts`; flag `forceFeedbackRateLimit`.
+
+## Site metrics (the Metrics module)
+
+- `src/modules/metrics/`: `/admin/metrics` (action `review`: Moderator + Admin) and `/admin/metrics/storage` (action `admin`: Admin only). Queries via `useDashboardMetrics` / `useStorageMetrics` (`JSON.parse` of the Lambda's string).
+- Charts: Chart.js through `vue-chartjs`, only via `components/MetricChart.vue` (theme colours, tree-shaken registration, screen-reader table). No other chart code, no custom rendering.
+- Detail pages of tips, stores and news call `useRecordItemView()` once per page open (not for `?draft=1`, not for unpublished items).
 
 ## Module settings (per-user preferences)
 

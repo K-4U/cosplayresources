@@ -1,10 +1,10 @@
 import type {AttributeValue} from '@aws-sdk/client-dynamodb';
 import {unmarshall} from '@aws-sdk/util-dynamodb';
-import {createDynamo} from '../../../../generic/shared/dynamo';
-import type {DocumentSender} from '../../../../generic/shared/dynamo';
-import {featuredRequests, milestoneRequest} from '../../../../../../src/modules/notifications/engagement';
-import type {MilestoneParent, MilestoneSignal} from '../../../../../../src/modules/notifications/engagement';
-import type {NotificationRequest} from '../../../../../../src/modules/notifications/registry';
+import {createDynamo} from '#shared/dynamo';
+import type {DocumentSender} from '#shared/dynamo';
+import {featuredRequests, milestoneRequest} from '#frontend/modules/notifications/engagement';
+import type {MilestoneParent, MilestoneSignal} from '#frontend/modules/notifications/engagement';
+import type {NotificationRequest} from '#frontend/modules/notifications/registry';
 
 /**
  * Pure core of the engagement-notifier Lambda: one stream record of the Vote, TipFavourite, StoreFavourite or

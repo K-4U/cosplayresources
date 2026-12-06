@@ -2,6 +2,7 @@
 // @level L0-Page
 definePage({
   meta: {
+    titleKey: 'pageTitles.logout',
     hideAppChrome: true,
   },
 })

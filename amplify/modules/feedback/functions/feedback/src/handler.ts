@@ -1,16 +1,16 @@
 import {InvokeCommand, LambdaClient} from '@aws-sdk/client-lambda';
-import {createDocumentClient} from '../../../../generic/shared/dynamo';
-import {withForbiddenLogging} from '../../../../generic/shared/forbidden';
-import {notifier} from '../../../../generic/shared/notify';
-import {withSentry} from '../../../../generic/shared/sentry';
+import {createDocumentClient} from '#shared/dynamo';
+import {withForbiddenLogging} from '#shared/forbidden';
+import {notifier} from '#shared/notify';
+import {withSentry} from '#shared/sentry';
 import {dispatch} from './dispatch';
 import type {AmplifyFieldEvent} from './dispatch';
 import {createFeedback} from './core';
-import {createStoreTarget} from '../../../../stores/feedback-target';
-import type {WebsiteRefresh} from '../../../../stores/feedback-target';
-import {createPdokGeocoder} from '../../../../stores/functions/store-locations/src/pdok';
-import {createTipTarget} from '../../../../tips/feedback-target';
-import {createCommentTarget} from '../../../../comments/feedback-target';
+import {createStoreTarget} from '#modules/stores/feedback-target';
+import type {WebsiteRefresh} from '#modules/stores/feedback-target';
+import {createPdokGeocoder} from '#modules/stores/functions/store-locations/src/pdok';
+import {createTipTarget} from '#modules/tips/feedback-target';
+import {createCommentTarget} from '#modules/comments/feedback-target';
 
 const lambda = new LambdaClient({});
 

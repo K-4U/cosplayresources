@@ -4,7 +4,7 @@ import {
     ListUsersCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
 import type {AppSyncResolverHandler} from 'aws-lambda';
-import {reportError, withSentry} from '../../../../generic/shared/sentry';
+import {reportError, withSentry} from '#shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 const USER_POOL_ID = process.env.USER_POOL_ID!;

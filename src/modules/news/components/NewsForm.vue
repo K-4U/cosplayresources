@@ -4,7 +4,7 @@ import DraftActions from '@/drafts/components/DraftActions.vue'
 import DraftPublicationPanel from '@/drafts/components/DraftPublicationPanel.vue'
 import DraftStatusLine from '@/drafts/components/DraftStatusLine.vue'
 import type {DraftSession} from '@/drafts/useDraftSession'
-import MarkdownEditor from '../../../components/ui/MarkdownEditor.vue'
+import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 
 defineProps<{
   /** The news item's working copy: drives the status line, the publication card and the buttons. */

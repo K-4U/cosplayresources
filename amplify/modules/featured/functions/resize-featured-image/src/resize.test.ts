@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
 import {describe, it} from 'node:test';
 import sharp from 'sharp';
-import {variantKey} from '../../../featured-keys';
+import {variantKey} from '#modules/featured/featured-keys';
 import {processImage} from './resize';
 import type {ProcessResult} from './resize';
 

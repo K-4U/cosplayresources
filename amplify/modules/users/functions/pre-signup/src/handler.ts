@@ -1,6 +1,6 @@
 import type {PreSignUpTriggerEvent, PreSignUpTriggerHandler} from 'aws-lambda';
 import {GetParameterCommand, SSMClient} from '@aws-sdk/client-ssm';
-import {withSentry} from '../../../../generic/shared/sentry';
+import {withSentry} from '#shared/sentry';
 
 const ssm = new SSMClient({});
 let cachedSecretKey: string | undefined;

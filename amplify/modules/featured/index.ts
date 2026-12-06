@@ -1,4 +1,4 @@
-import type {AmplifyModule} from '../generic/AmplifyModule';
+import type {AmplifyModule} from '#modules/generic/AmplifyModule';
 import {resizeFeaturedImage} from './functions/resize-featured-image/resource';
 import {featuredCleanup} from './functions/featured-cleanup/resource';
 

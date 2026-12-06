@@ -3,5 +3,12 @@
   "references": [
     { "path": "./tsconfig.app.json" },
     { "path": "./tsconfig.node.json" }
-  ]
+  ],
+  "compilerOptions": {
+    "paths": {
+      "#shared/*": ["./amplify/modules/generic/shared/*"],
+      "#modules/*": ["./amplify/modules/*"],
+      "#frontend/*": ["./src/*"]
+    }
+  }
 }

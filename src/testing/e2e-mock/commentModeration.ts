@@ -1,4 +1,4 @@
-import {commentPath} from '../../modules/comments/commentFeedbackOptions'
+import {commentPath} from '@/modules/comments/commentFeedbackOptions'
 import type {Row} from './feedback'
 
 /**

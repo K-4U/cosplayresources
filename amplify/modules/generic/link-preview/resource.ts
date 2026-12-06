@@ -1,6 +1,6 @@
 import {FunctionUrlAuthType} from 'aws-cdk-lib/aws-lambda';
 import {defineModule} from '../AmplifyModule';
-import {CDN_CUSTOM_DOMAIN, SITE_ORIGIN} from '../shared/config';
+import {CDN_CUSTOM_DOMAIN, SITE_ORIGIN} from '#shared/config';
 import type {RewriteRule} from '../hosting/hosting-rewrites';
 import {linkPreviewFn} from './fn';
 

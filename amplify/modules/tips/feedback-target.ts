@@ -1,11 +1,11 @@
-import {patchStep} from '../generic/shared/dynamo';
-import type {TransactStep} from '../generic/shared/dynamo';
-import {isOneOf} from '../../../src/modules/feedback/core';
-import {TIP_REPORT_REASONS, TIP_UNPUBLISH_REASONS} from '../../../src/modules/tips/tipFeedbackOptions';
-import type {TipUnpublishReason} from '../../../src/modules/tips/tipFeedbackOptions';
+import {patchStep} from '#shared/dynamo';
+import type {TransactStep} from '#shared/dynamo';
+import {isOneOf} from '#frontend/modules/feedback/core';
+import {TIP_REPORT_REASONS, TIP_UNPUBLISH_REASONS} from '#frontend/modules/tips/tipFeedbackOptions';
+import type {TipUnpublishReason} from '#frontend/modules/tips/tipFeedbackOptions';
 import type {
     AdapterEnv, AdapterFactory, Effects, FeedbackTargetAdapter, Item, ReportConfirmation, TargetContext,
-} from '../feedback/functions/feedback/src/targets/adapter';
+} from '#modules/feedback/functions/feedback/src/targets/adapter';
 
 /**
  * The Tip adapter of the feedback Lambda. Tips take REPORTS only (no suggested edits), only staff decide them, and one person

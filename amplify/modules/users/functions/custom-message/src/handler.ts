@@ -1,7 +1,7 @@
 import type {CustomMessageTriggerHandler} from 'aws-lambda';
-import {buildEmail, emailLanguage, renderCode, renderTempPassword} from '../../../email-builder';
+import {buildEmail, emailLanguage, renderCode, renderTempPassword} from '#modules/users/email-builder';
 import {signupConfirmationEmail} from './signup-email';
-import {withSentry} from '../../../../generic/shared/sentry';
+import {withSentry} from '#shared/sentry';
 
 const APP_BASE_URL = process.env.APP_BASE_URL ?? 'http://localhost:5173';
 

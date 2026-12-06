@@ -2,9 +2,10 @@ import {CreateInvalidationCommand} from '@aws-sdk/client-cloudfront';
 import type {CloudFrontClient} from '@aws-sdk/client-cloudfront';
 import {GetObjectCommand, PutObjectCommand} from '@aws-sdk/client-s3';
 import type {S3Client} from '@aws-sdk/client-s3';
-import {createDynamo, isConditionFailed} from '../../../../generic/shared/dynamo';
-import type {Condition, DocumentSender} from '../../../../generic/shared/dynamo';
-import {deleteKeys, listKeys} from '../../../s3-keys';
+import {createDynamo, isConditionFailed} from '#shared/dynamo';
+import type {Condition, DocumentSender} from '#shared/dynamo';
+import {UPLOADER_METADATA_KEY} from '#shared/member-keys';
+import {deleteKeys, listKeys} from '#modules/featured/s3-keys';
 import {
     VARIANT_WIDTHS,
     originalsPrefix,
@@ -13,7 +14,7 @@ import {
     variantKey,
     variantPaths,
     versionOfKey,
-} from '../../../featured-keys';
+} from '#modules/featured/featured-keys';
 import {processImage} from './resize';
 import type {FailureReason, Sharp} from './resize';
 
@@ -127,10 +128,10 @@ export function createProcessor(deps: ProcessorDeps) {
         }
     }
 
-    async function readOriginal(key: string): Promise<Buffer> {
+    async function readOriginal(key: string): Promise<{body: Buffer; uploader: string | undefined}> {
         const res = await s3.send(new GetObjectCommand({Bucket: bucketName, Key: key}));
         if (!res.Body) throw new Error(`Empty body for ${key}`);
-        return Buffer.from(await res.Body.transformToByteArray());
+        return {body: Buffer.from(await res.Body.transformToByteArray()), uploader: res.Metadata?.[UPLOADER_METADATA_KEY]};
     }
 
     async function processOriginal(key: string): Promise<void> {
@@ -161,7 +162,8 @@ export function createProcessor(deps: ProcessorDeps) {
             return;
         }
 
-        const result = await processImage(sharp, await readOriginal(key));
+        const original = await readOriginal(key);
+        const result = await processImage(sharp, original.body);
 
         if (result.status === 'rejected') {
             console.log(`Entry ${id}: upload ${version} rejected (${result.reason})`);
@@ -176,6 +178,8 @@ export function createProcessor(deps: ProcessorDeps) {
             Body: variant.body,
             ContentType: 'image/webp',
             CacheControl: IMMUTABLE_CACHE,
+            // The variants belong to whoever uploaded the original.
+            ...(original.uploader && {Metadata: {[UPLOADER_METADATA_KEY]: original.uploader}}),
         }))));
 
         const promoted = await promote(id, version, result.imageWidth, result.imageHeight);

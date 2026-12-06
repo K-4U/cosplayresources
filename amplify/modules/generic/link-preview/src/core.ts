@@ -1,5 +1,5 @@
-import {excerptOf} from '../../../../../src/modules/comments/excerpt';
-import type {Item} from '../../shared/dynamo';
+import {excerptOf} from '#frontend/modules/comments/excerpt';
+import type {Item} from '#shared/dynamo';
 
 /**
  * Link previews: a chat app or social site fetching a shared tip / store / news / profile URL gets the SPA's own

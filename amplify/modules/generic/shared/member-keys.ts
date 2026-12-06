@@ -13,6 +13,13 @@
  * Everything is public through the CDN; the folder only decides who may WRITE and DELETE.
  */
 
+/**
+ * S3 user metadata on every uploaded file (S3 sends it as `x-amz-meta-uploader`): the user pool `sub` (= `Profile.userId`)
+ * of whoever uploaded it. Files that are derived from an upload (the featured resizes) copy it. The storage metrics read
+ * it; files without it (older, or written by the system) are attributed by their key and the rows that refer to them.
+ */
+export const UPLOADER_METADATA_KEY = 'uploader';
+
 export const AVATAR_PREFIX = 'profile-pics/';
 export const TIP_IMAGE_PREFIX = 'public/tips/images/';
 

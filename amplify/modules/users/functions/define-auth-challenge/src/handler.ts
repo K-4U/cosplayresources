@@ -1,5 +1,5 @@
 import type {DefineAuthChallengeTriggerHandler} from 'aws-lambda';
-import {withSentry} from '../../../../generic/shared/sentry';
+import {withSentry} from '#shared/sentry';
 
 // This is the "single custom challenge" passwordless flow used exclusively to silently
 // re-authenticate a user into their EXISTING native account immediately after

@@ -99,6 +99,9 @@ const OPERATIONS: Record<string, Audience> = {
   dismissFeedback: 'signed-in', // the Lambda only lets the author clear their own report or suggestion
   targetFeedback: 'signed-in', // the Lambda only lets the target's owner, a Moderator or an Admin read it
   reviewQueue: 'moderator+',
+  adminMetrics: 'moderator+', // dashboard; the Lambda only reads aggregates
+  storageMetrics: 'admin',
+  recordItemView: 'public', // anonymous page-view counter; the Lambda skips staff and unpublished items and only bumps a daily counter
   retakeStoreScreenshot: 'moderator+',
   removeFeaturedCosplay: 'moderator+',
   setUserGroup: 'admin',
@@ -165,7 +168,7 @@ describe('backend authorization (amplify/data/resource.ts + amplify/modules/<mod
 
     it('no custom MUTATION is callable by guests', () => {
       for (const entry of schema.values()) {
-        if (entry.kind !== 'mutation') continue
+        if (entry.kind !== 'mutation' || entry.name === 'recordItemView') continue
         expect(allows(entry.rules, 'guest', 'create'), `${entry.name} is callable without signing in`).toBe(false)
       }
     })

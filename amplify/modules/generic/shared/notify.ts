@@ -1,5 +1,5 @@
 import {EventBridgeClient, PutEventsCommand} from '@aws-sdk/client-eventbridge';
-import type {NotificationRequest} from '../../../../src/modules/notifications/registry';
+import type {NotificationRequest} from '#frontend/modules/notifications/registry';
 import {reportError} from './sentry';
 
 /**

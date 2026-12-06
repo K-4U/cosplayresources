@@ -1,5 +1,5 @@
 import type {AppSyncResolverHandler} from 'aws-lambda';
-import {reportError, withSentry} from '../../../../generic/shared/sentry';
+import {reportError, withSentry} from '#shared/sentry';
 
 interface Arguments {
     url: string;

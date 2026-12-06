@@ -1,7 +1,6 @@
 import {watchEffect} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRoute} from 'vue-router'
-import {PAGE_TITLE_KEYS} from '@/router/pageTitles'
 import {documentTitle} from '@/utils/documentTitle'
 import {pageTitleOverride} from './usePageTitle'
 
@@ -13,7 +12,7 @@ export function useDocumentTitle() {
   watchEffect(() => {
     // Read so a language switch re-runs this.
     void locale.value
-    const key = PAGE_TITLE_KEYS[route.name as keyof typeof PAGE_TITLE_KEYS] ?? null
+    const key = route.meta.titleKey ?? null
     document.title = documentTitle(pageTitleOverride() ?? (key ? t(key) : null), t('common.appTitle'))
   })
 }

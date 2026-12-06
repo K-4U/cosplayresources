@@ -33,8 +33,8 @@ vi.mock('@/composables/useData', () => ({
 }))
 vi.mock('@/plugins/sentry', () => ({captureHandledError: vi.fn()}))
 
-const {useSettings} = await import('../../src/composables/useSettings')
-const {useModuleSettingsStore} = await import('../../src/stores/moduleSettings')
+const {useSettings} = await import('@/composables/useSettings')
+const {useModuleSettingsStore} = await import('@/stores/moduleSettings')
 
 const DEFAULTS = {viewMode: 'grid', sortBy: 'default'}
 

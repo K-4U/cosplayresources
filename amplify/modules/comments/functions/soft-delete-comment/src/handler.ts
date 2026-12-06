@@ -1,7 +1,7 @@
 import type {AppSyncResolverEvent} from 'aws-lambda';
-import {createDocumentClient} from '../../../../generic/shared/dynamo';
-import {withForbiddenLogging} from '../../../../generic/shared/forbidden';
-import {withSentry} from '../../../../generic/shared/sentry';
+import {createDocumentClient} from '#shared/dynamo';
+import {withForbiddenLogging} from '#shared/forbidden';
+import {withSentry} from '#shared/sentry';
 import {createSoftDelete} from './softDelete';
 
 const softDeleteComment = createSoftDelete({

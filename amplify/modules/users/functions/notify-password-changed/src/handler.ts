@@ -3,9 +3,9 @@ import {
     CognitoIdentityProviderClient,
 } from '@aws-sdk/client-cognito-identity-provider';
 import {SESv2Client, SendEmailCommand} from '@aws-sdk/client-sesv2';
-import {CONTACT_EMAIL} from '../../../../../../src/config/legal';
+import {CONTACT_EMAIL} from '#frontend/config/legal';
 import {passwordChangedMessage} from './message';
-import {reportError, withSentry} from '../../../../generic/shared/sentry';
+import {reportError, withSentry} from '#shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 const ses = new SESv2Client({region: 'eu-central-1'});

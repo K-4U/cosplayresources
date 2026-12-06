@@ -26,7 +26,7 @@
  * defined but not listed in an index, when an index is not imported by backend.ts, or when two modules share a name.
  *
  * Anywhere else:
- *   import { getModule } from '../AmplifyModule'
+ *   import { getModule } from '#modules/AmplifyModule'
  *   getModule('myFunction').getResource()
  */
 

@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+definePage({meta: {titleKey: 'search.title'}})
+
 import {computed, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRoute, useRouter} from 'vue-router'

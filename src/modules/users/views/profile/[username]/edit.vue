@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'update', subject: 'User'}})
+definePage({meta: {titleKey: 'pageTitles.profileEdit', action: 'update', subject: 'User'}})
 import {computed, onMounted, reactive, ref} from 'vue'
 import {getCurrentUser} from 'aws-amplify/auth'
 import {useRoute, useRouter} from 'vue-router'

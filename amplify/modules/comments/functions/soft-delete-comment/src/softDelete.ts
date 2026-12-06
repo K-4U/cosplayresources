@@ -1,9 +1,9 @@
 import {randomUUID} from 'crypto';
-import {createDynamo} from '../../../../generic/shared/dynamo';
-import type {DocumentSender} from '../../../../generic/shared/dynamo';
-import {callerOf} from '../../../../generic/shared/caller';
-import {ForbiddenError} from '../../../../generic/shared/forbidden';
-import {softDeleteSteps} from '../../../comment-moderation';
+import {createDynamo} from '#shared/dynamo';
+import type {DocumentSender} from '#shared/dynamo';
+import {callerOf} from '#shared/caller';
+import {ForbiddenError} from '#shared/forbidden';
+import {softDeleteSteps} from '#modules/comments/comment-moderation';
 
 export const MODERATOR_GROUPS = ['Admin', 'Moderator'];
 export const MAX_REASON_LENGTH = 500;

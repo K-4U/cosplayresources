@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import {ref} from 'vue'
-import CommentEditor from '../../comments/components/CommentEditor.vue'
+import CommentEditor from '@/modules/comments/components/CommentEditor.vue'
 import CommentTypeSelector from './CommentTypeSelector.vue'
 
 const props = defineProps<{ loading?: boolean }>()

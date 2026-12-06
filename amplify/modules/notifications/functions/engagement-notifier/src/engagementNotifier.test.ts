@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
 import type {AttributeValue} from '@aws-sdk/client-dynamodb';
 import {marshall} from '@aws-sdk/util-dynamodb';
-import type {NotificationRequest} from '../../../../../../src/modules/notifications/registry';
+import type {NotificationRequest} from '#frontend/modules/notifications/registry';
 import {
     createEngagementNotifier,
     STORE_FAVOURITES_INDEX,

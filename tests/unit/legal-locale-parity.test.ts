@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest'
-import en from '../../src/locales/legal.en.json'
-import nl from '../../src/locales/legal.nl.json'
-import {parseLegalText} from '../../src/utils/legalText'
+import en from '@/locales/legal.en.json'
+import nl from '@/locales/legal.nl.json'
+import {parseLegalText} from '@/utils/legalText'
 
 /**
  * The legal pages are data (`legal.<page>.sections[]...`), so a missing Dutch sentence, a section in a different order or

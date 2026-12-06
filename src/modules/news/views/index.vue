@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'read', subject: 'News'}})
+definePage({meta: {titleKey: 'news.title', action: 'read', subject: 'News'}})
 import {computed, onMounted, ref} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'

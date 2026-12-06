@@ -1,7 +1,11 @@
-import {ForbiddenError, withForbiddenLogging} from '../../../../generic/shared/forbidden';
-import {withSentry} from '../../../../generic/shared/sentry';
-import {isSelfAssignable} from '../../../auth/groups';
-import {applyMembership} from '../../../auth/cognitoGroups';
+import {createDocumentClient, createDynamo} from '#shared/dynamo';
+import {bumpGroup} from '#shared/metric-counters';
+import {ForbiddenError, withForbiddenLogging} from '#shared/forbidden';
+import {reportError, withSentry} from '#shared/sentry';
+import {isSelfAssignable} from '#modules/users/auth/groups';
+import {applyMembership} from '#modules/users/auth/cognitoGroups';
+
+const dynamo = createDynamo(createDocumentClient());
 
 interface AppSyncEvent {
     arguments: { groupName: string; inGroup: boolean };
@@ -24,7 +28,16 @@ const rawHandler = async (event: AppSyncEvent) => {
         });
     }
 
+    const wasInGroup = callerGroups.includes(groupName);
     await applyMembership(callerId, groupName, inGroup);
+    // Only a real change counts, and a failed counter must not fail the opt-in.
+    if (wasInGroup !== inGroup) {
+        try {
+            await bumpGroup(dynamo, process.env.METRICS_TABLE!, new Date(), groupName, inGroup ? 'joins' : 'leaves');
+        } catch (error) {
+            reportError(error, {handler: 'setOwnGroup', stage: 'metrics'});
+        }
+    }
     return true;
 };
 

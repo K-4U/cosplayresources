@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {formatBranchAddress, parseBranchAddress} from '../../src/modules/stores/utils/branchAddress'
+import {formatBranchAddress, parseBranchAddress} from '@/modules/stores/utils/branchAddress'
 
 describe('the suggested shop address text', () => {
   it('writes the postcode without spaces in capitals, the number and the addition', () => {

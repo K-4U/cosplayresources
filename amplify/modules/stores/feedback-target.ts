@@ -1,9 +1,9 @@
-import {ID_EXISTS, insertStep, patchStep, updateStep} from '../generic/shared/dynamo';
-import type {TransactStep} from '../generic/shared/dynamo';
-import {ForbiddenError} from '../generic/shared/forbidden';
-import {reportError} from '../generic/shared/sentry';
-import {cleanSuggestionValue, isOneOf, MAX_NOTE_LENGTH, readSuggestionValue, sameSuggestionValue} from '../../../src/modules/feedback/core';
-import type {SuggestionValue} from '../../../src/modules/feedback/core';
+import {ID_EXISTS, insertStep, patchStep, updateStep} from '#shared/dynamo';
+import type {TransactStep} from '#shared/dynamo';
+import {ForbiddenError} from '#shared/forbidden';
+import {reportError} from '#shared/sentry';
+import {cleanSuggestionValue, isOneOf, MAX_NOTE_LENGTH, readSuggestionValue, sameSuggestionValue} from '#frontend/modules/feedback/core';
+import type {SuggestionValue} from '#frontend/modules/feedback/core';
 import {
     BRANCH_ACTIONS,
     BRANCH_ACTIONS_FOR,
@@ -13,16 +13,16 @@ import {
     REPORT_REASONS,
     STORE_UNPUBLISH_REASONS,
     SUGGESTIBLE_FIELDS,
-} from '../../../src/modules/stores/storeOptions';
-import type {SuggestibleField, UnpublishReason} from '../../../src/modules/stores/storeOptions';
-import {parseBranchAddress} from '../../../src/modules/stores/utils/branchAddress';
-import {normalizeStoreUrl, storeUrlProblem} from '../../../src/modules/stores/utils/storeUrl';
+} from '#frontend/modules/stores/storeOptions';
+import type {SuggestibleField, UnpublishReason} from '#frontend/modules/stores/storeOptions';
+import {parseBranchAddress} from '#frontend/modules/stores/utils/branchAddress';
+import {normalizeStoreUrl, storeUrlProblem} from '#frontend/modules/stores/utils/storeUrl';
 import {addressKey, describeAddress, LOCATION_STORE_INDEX, parseAddressInput} from './address';
 import type {Address, Geocoder} from './address';
-import {cleanText, isId, isStaff, parseJson, requireUser} from '../feedback/functions/feedback/src/helpers';
+import {cleanText, isId, isStaff, parseJson, requireUser} from '#modules/feedback/functions/feedback/src/helpers';
 import type {
     AdapterEnv, AdapterFactory, Effects, FeedbackResult, FeedbackTargetAdapter, Item, ReportConfirmation, SuggestionApplication, TargetContext,
-} from '../feedback/functions/feedback/src/targets/adapter';
+} from '#modules/feedback/functions/feedback/src/targets/adapter';
 
 /** The Store adapter of the feedback Lambda: everything about a store that the generic core must not know. */
 

@@ -1,4 +1,4 @@
-import type {AmplifyModule} from '../generic/AmplifyModule';
+import type {AmplifyModule} from '#modules/generic/AmplifyModule';
 import {notifications} from './functions/notifications/resource';
 import {engagementNotifier} from './functions/engagement-notifier/resource';
 

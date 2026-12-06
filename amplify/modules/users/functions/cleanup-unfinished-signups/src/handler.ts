@@ -4,8 +4,8 @@ import {
     ListUsersCommand,
     type UserType,
 } from '@aws-sdk/client-cognito-identity-provider';
-import {createDocumentClient, createDynamo} from '../../../../generic/shared/dynamo';
-import {reportError, withSentry} from '../../../../generic/shared/sentry';
+import {createDocumentClient, createDynamo} from '#shared/dynamo';
+import {reportError, withSentry} from '#shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 const dynamo = createDynamo(createDocumentClient());

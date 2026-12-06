@@ -1,5 +1,5 @@
 import {defineFunction} from '@aws-amplify/backend';
-import {defineModule} from '../../../generic/AmplifyModule';
+import {defineModule} from '#modules/generic/AmplifyModule';
 
 export const createAuthChallenge = defineModule({
     name: 'createAuthChallenge',

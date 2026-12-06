@@ -1,6 +1,6 @@
 import type {LambdaFunctionURLEvent} from 'aws-lambda';
-import {createDocumentClient, createDynamo} from '../../shared/dynamo';
-import {reportError, withSentry} from '../../shared/sentry';
+import {createDocumentClient, createDynamo} from '#shared/dynamo';
+import {reportError, withSentry} from '#shared/sentry';
 import {createLinkPreview} from './core';
 
 const dynamo = createDynamo(createDocumentClient());

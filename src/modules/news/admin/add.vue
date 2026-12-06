@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {action: 'admin', subject: 'News'}})
+definePage({meta: {titleKey: 'pageTitles.adminNewsAdd', action: 'admin', subject: 'News'}})
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'

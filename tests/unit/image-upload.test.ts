@@ -79,7 +79,7 @@ describe('uploadTipImage / extractImageKeysFromContent', () => {
         vi.resetModules()
         upload.mockReset().mockResolvedValue(undefined)
         strip.mockReset().mockImplementation(async (file: File) => file)
-        vi.doMock('aws-amplify/auth', () => ({fetchAuthSession: async () => ({identityId})}))
+        vi.doMock('aws-amplify/auth', () => ({fetchAuthSession: async () => ({identityId}), getCurrentUser: async () => ({userId: 'user-1'})}))
         vi.doMock('@/composables/useStorage', () => ({useStorage: () => ({upload})}))
         vi.doMock('@/utils/assetUrl', () => ({getAssetUrl: (key: string) => `https://cdn.test/${key}`}))
         vi.doMock('@/utils/stripImageMetadata', async importOriginal => ({
@@ -102,7 +102,7 @@ describe('uploadTipImage / extractImageKeysFromContent', () => {
         expect(strip).toHaveBeenCalledWith(original)
         expect(key).toMatch(/^public\/tips\/images\/eu-west-1:me\/[0-9a-f-]{36}\.jpg$/)
         expect(url).toBe(`https://cdn.test/${key}`)
-        expect(upload).toHaveBeenCalledWith(expect.objectContaining({path: key, data: clean}))
+        expect(upload).toHaveBeenCalledWith(expect.objectContaining({path: key, data: clean, options: expect.objectContaining({metadata: {uploader: 'user-1'}})}))
         expect(upload.mock.calls[0]![0].data).not.toBe(original)
     })
 

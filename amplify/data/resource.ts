@@ -1,15 +1,16 @@
 import {a, type ClientSchema, defineData} from '@aws-amplify/backend';
-import {defineModule} from '../modules/generic/AmplifyModule';
-import {notificationsFn} from '../modules/notifications/functions/notifications/fn';
-import {usersData} from '../modules/users/data';
-import {storesData} from '../modules/stores/data';
-import {tipsData} from '../modules/tips/data';
-import {newsData} from '../modules/news/data';
-import {commentsData} from '../modules/comments/data';
-import {featuredData} from '../modules/featured/data';
-import {notificationsData} from '../modules/notifications/data';
-import {feedbackData} from '../modules/feedback/data';
-import {genericData} from '../modules/generic/data';
+import {defineModule} from '#modules/generic/AmplifyModule';
+import {notificationsFn} from '#modules/notifications/functions/notifications/fn';
+import {usersData} from '#modules/users/data';
+import {storesData} from '#modules/stores/data';
+import {tipsData} from '#modules/tips/data';
+import {newsData} from '#modules/news/data';
+import {commentsData} from '#modules/comments/data';
+import {featuredData} from '#modules/featured/data';
+import {notificationsData} from '#modules/notifications/data';
+import {feedbackData} from '#modules/feedback/data';
+import {metricsData} from '#modules/metrics/data';
+import {genericData} from '#modules/generic/data';
 
 /**
  * The COMPOSER: the one place that turns the per-module data fragments (`amplify/modules/<module>/data.ts`) into the schema.
@@ -26,6 +27,7 @@ const schema = a.schema({
   ...featuredData,
   ...notificationsData,
   ...feedbackData,
+  ...metricsData,
   ...genericData,
 }).authorization(allow => [
   // The notifications Lambda creates and stamps Notification rows through AppSync (so subscriptions fire). IAM only.

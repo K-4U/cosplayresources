@@ -1,5 +1,5 @@
 import type {defineStorage} from '@aws-amplify/backend';
-import {allGroups} from '../../users/auth/groups';
+import {allGroups} from '#modules/users/auth/groups';
 import {grantMembersOwnFolders} from './member-access';
 
 /** Every group except Admin: they get read here and their per-user write/delete from `grantMembersOwnFolders`. */

@@ -4,6 +4,7 @@ import {useField, useForm} from 'vee-validate'
 import {z} from 'zod'
 import {fetchAuthSession, fetchUserAttributes, getCurrentUser, updateUserAttributes} from 'aws-amplify/auth'
 import {useStorage} from '@/composables/useStorage'
+import {uploaderMetadata} from '@/utils/uploaderMetadata'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
 import {useData} from '@/composables/useData'
@@ -228,7 +229,7 @@ export function useCompleteProfileFlow() {
         await useStorage().upload({
           path: profilePicPath,
           data: customAvatarFile.value,
-          options: {contentType: customAvatarFile.value.type || 'application/octet-stream'},
+          options: {contentType: customAvatarFile.value.type || 'application/octet-stream', metadata: await uploaderMetadata()},
         })
       } else if (providerPictureUrl.value) {
         // Imported server-side (link-federated-account Lambda) from the account's Cognito
@@ -252,7 +253,7 @@ export function useCompleteProfileFlow() {
         await useStorage().upload({
           path: profilePicPath,
           data: svgContent,
-          options: {contentType: 'image/svg+xml'},
+          options: {contentType: 'image/svg+xml', metadata: await uploaderMetadata()},
         })
       }
 

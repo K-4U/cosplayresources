@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 definePage({
   meta: {
+    titleKey: 'admin.tipTags.title',
     action: 'admin',
     subject: 'Tip',
     adminCard: {icon: 'mdi:tag-multiple-outline', title: 'Tip Tags', description: 'Manage tags and categories used to categorise tips'}

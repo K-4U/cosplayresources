@@ -2,12 +2,12 @@ import {CreateInvalidationCommand} from '@aws-sdk/client-cloudfront';
 import type {CloudFrontClient} from '@aws-sdk/client-cloudfront';
 import type {S3Client} from '@aws-sdk/client-s3';
 import {randomUUID} from 'crypto';
-import {createDynamo} from '../../../../generic/shared/dynamo';
-import type {DocumentSender} from '../../../../generic/shared/dynamo';
-import {callerGroups} from '../../../../generic/shared/caller';
-import {ForbiddenError} from '../../../../generic/shared/forbidden';
-import {deleteKeys, listKeys} from '../../../s3-keys';
-import {VARIANT_WIDTHS, isSafeToken, originalsPrefix, resizedPrefix, variantPaths} from '../../../featured-keys';
+import {createDynamo} from '#shared/dynamo';
+import type {DocumentSender} from '#shared/dynamo';
+import {callerGroups} from '#shared/caller';
+import {ForbiddenError} from '#shared/forbidden';
+import {deleteKeys, listKeys} from '#modules/featured/s3-keys';
+import {VARIANT_WIDTHS, isSafeToken, originalsPrefix, resizedPrefix, variantPaths} from '#modules/featured/featured-keys';
 
 export const ALLOWED_GROUPS = ['Admin', 'Moderator'];
 

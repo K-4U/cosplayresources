@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 definePage({
   meta: {
+    titleKey: 'admin.storeTags.title',
     action: 'admin',
     subject: 'Store',
     adminCard: {icon: 'mdi:tag-multiple-outline', title: 'Store Tags', description: 'Manage tags and categories used to categorise stores'}
