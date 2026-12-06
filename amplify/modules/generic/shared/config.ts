@@ -12,3 +12,9 @@ export const OAUTH_LOGOUT_URLS = OAUTH_CALLBACK_URLS
 
 /** Production hostnames CloudWatch RUM accepts events from (the app monitor rejects any other domain). */
 export const RUM_DOMAINS = ['cosplayresources.nl', 'www.cosplayresources.nl']
+
+/** Where production is served (the apex 302s here): absolute URLs in link previews. */
+export const SITE_ORIGIN = 'https://www.cosplayresources.nl'
+
+/** The CDN's custom domain (production images); the CloudFront distribution in hosting/cdn.ts answers on it. */
+export const CDN_CUSTOM_DOMAIN = 'cdn.cosplayresources.nl'

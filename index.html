@@ -2,11 +2,29 @@
 <html lang="en" class="bg-background">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Generated from public/logo.png: `npm run generate:icons` -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/pwa-64x64.png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Declares the CSS layer order; must come before every other stylesheet. -->
     <link rel="stylesheet" href="/layers.css" />
-    <title>cosplay-resources</title>
+    <!-- Site-wide link-preview tags. On production the link-preview Lambda replaces this block for tip, store, news and
+         profile pages (amplify/modules/generic/link-preview); keep the markers. -->
+    <!-- link-preview:start -->
+    <title>Cosplay Resources</title>
+    <meta name="description" content="Vind betrouwbare cosplaywinkels en knutseltips, gecheckt door de community." />
+    <meta property="og:site_name" content="Cosplay Resources" />
+    <meta property="og:locale" content="nl_NL" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Cosplay Resources" />
+    <meta property="og:description" content="Vind betrouwbare cosplaywinkels en knutseltips, gecheckt door de community." />
+    <meta property="og:image" content="https://www.cosplayresources.nl/pwa-512x512.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Cosplay Resources" />
+    <meta name="twitter:description" content="Vind betrouwbare cosplaywinkels en knutseltips, gecheckt door de community." />
+    <meta name="twitter:image" content="https://www.cosplayresources.nl/pwa-512x512.png" />
+    <!-- link-preview:end -->
   </head>
   <body class="m-0 box-border min-h-full w-full overflow-x-clip bg-inherit font-sans antialiased">
     <div id="app"></div>

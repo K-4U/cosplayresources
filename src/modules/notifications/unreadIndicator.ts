@@ -16,28 +16,16 @@ export function titleWithCount(title: string, count: number): string {
 }
 
 /**
- * Not a theme token: an SVG favicon is rendered outside the page and cannot read the Vuetify theme. This red clears
+ * Not a theme token: the favicon is rendered outside the page and cannot read the Vuetify theme. This red clears
  * 3:1 on the light and the dark tab strips.
  */
 export const DOT_FILL = '#e5342b'
+export const DOT_RING = '#fff'
 
-const VIEW_BOX = /viewBox\s*=\s*["']\s*(-?[\d.]+)[\s,]+(-?[\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*["']/
-
-/** The same SVG with a red dot in the top right corner (white ring so it stands off any icon colour). */
-export function svgWithDot(svg: string): string {
-  const match = VIEW_BOX.exec(svg)
-  // Without a viewBox the dot cannot be placed: keep the icon as it is.
-  if (!match) return svg
-  const [x, y, width, height] = match.slice(1).map(Number) as [number, number, number, number]
-  const radius = Math.min(width, height) * 0.26
-  const cx = x + width - radius
-  const cy = y + radius
-  const dot = `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${DOT_FILL}" stroke="#fff" stroke-width="${radius * 0.25}"/>`
-  const end = svg.lastIndexOf('</svg>')
-  if (end === -1) return svg
-  return svg.slice(0, end) + dot + svg.slice(end)
-}
-
-export function svgDataUrl(svg: string): string {
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+/** Where the red dot goes on a `size`-pixel square icon: top right corner, white ring included, fully inside. */
+export function dotCircle(size: number): { cx: number, cy: number, radius: number, ringWidth: number } {
+  const radius = size * 0.26
+  const ringWidth = radius * 0.25
+  const outer = radius + ringWidth / 2
+  return {cx: size - outer, cy: outer, radius, ringWidth}
 }

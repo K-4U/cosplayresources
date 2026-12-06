@@ -1,4 +1,5 @@
 import {test, expect} from './fixtures/mock-mode'
+import {seedBrowseData, openAs} from './helpers/browse'
 
 test.describe('mock-mode shell and auth routes', () => {
   test('loads app shell for guest @smoke', async ({page}) => {
@@ -27,4 +28,26 @@ test.describe('mock-mode shell and auth routes', () => {
     await expect(page.getByRole('button', {name: 'Continue with Google'})).toBeVisible()
   })
 
+  test('an unread notification puts a count in the tab title and a red dot on the favicon', async ({page}) => {
+    const sentAt = new Date().toISOString()
+    await seedBrowseData(page, {
+      Notification: [{
+        id: 'n-unread', module: 'Tip', type: 'upvoteMilestone', targetKind: 'tip', targetId: 'tip-1',
+        targetKey: 'Tip#tip#tip-1', params: JSON.stringify({count: 10}), sentAt, expiresAt: 4102444800,
+        owner: 'mock-user-editor', createdAt: sentAt, updatedAt: sentAt,
+      }],
+    })
+    await openAs(page, 'user', '/')
+
+    const iconHrefs = () => page.locator('link[rel~="icon"]').evaluateAll(links => links.map(link => link.getAttribute('href')))
+    await expect(page).toHaveTitle(/^\(1\) /)
+    await expect.poll(iconHrefs).toEqual([expect.stringMatching(/^data:image\/png;base64,/), expect.stringMatching(/^data:image\/png;base64,/)])
+  })
+
+  test('the favicon is the logo when nothing is unread', async ({page}) => {
+    await page.goto('/')
+    const hrefs = await page.locator('link[rel~="icon"]').evaluateAll(links => links.map(link => link.getAttribute('href')))
+    expect(hrefs).toEqual(['/favicon.ico', '/pwa-64x64.png'])
+    for (const href of hrefs) expect((await page.request.get(href!)).ok()).toBe(true)
+  })
 })
