@@ -601,7 +601,7 @@
       "step6Question": "Zijn er veiligheidsrisico's waar makers rekening mee moeten houden?",
       "step6Skip": "Geen veiligheidsrisico's",
       "step7Question": "Welke materialen of tools zijn er nodig?",
-      "step7Skip": "Dit voeg ik later toe",
+      "step7Skip": "Geen",
       "step8Title": "Controleer je tip",
       "step8Subtitle": "Hier is een samenvatting van je tip. Zodra je begint met schrijven, wordt je tip automatisch opgeslagen als concept.",
       "startWriting": "Begin met schrijven",
@@ -1489,6 +1489,7 @@
     "storesSortHint": "Welke winkels bovenaan staan als je het winkeloverzicht opent.",
     "language": "Taal",
     "languageHint": "Kies de taal die in de app wordt gebruikt",
+    "languageSaveError": "Je taal kon niet worden opgeslagen. Probeer het opnieuw.",
     "linkedAccounts": {
       "title": "Gekoppelde accounts",
       "hint": "Beheer de manieren waarop je op dit account kunt inloggen.",

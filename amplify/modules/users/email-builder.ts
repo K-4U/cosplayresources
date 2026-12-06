@@ -10,7 +10,7 @@
  *   - Text-only wordmark header in brand terracotta #B5502F
  *   - Olive accent #5C6B3C for secondary elements
  *   - Simple <a> CTA button — no VML/MSO bulletproof technique (Outlook desktop not supported)
- *   - Minimal footer: "CosplayResources · This is an automated message, please do not reply."
+ *   - Minimal localized footer for Dutch and English
  *   - Codes wrapped in <span> to prevent iOS from auto-linking as phone numbers
  */
 
@@ -25,6 +25,11 @@ export interface BuildEmailOptions {
     preheader?: string;
     bodyHtml: string;
     buttons?: EmailButton[];
+    language?: 'en' | 'nl';
+}
+
+export function emailLanguage(value: string | undefined): 'en' | 'nl' {
+    return value === 'en' ? 'en' : 'nl';
 }
 
 const BRAND_PRIMARY = '#B5502F';
@@ -53,7 +58,7 @@ function renderButton(btn: EmailButton): string {
 }
 
 export function buildEmail(opts: BuildEmailOptions): string {
-    const {subject, preheader = '', bodyHtml, buttons = []} = opts;
+    const {subject, preheader = '', bodyHtml, buttons = [], language = 'en'} = opts;
 
     const preheaderHtml = preheader
         ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${preheader}&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>`
@@ -66,7 +71,7 @@ export function buildEmail(opts: BuildEmailOptions): string {
         : '';
 
     return `<!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<html lang="${language}" xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -131,7 +136,7 @@ ${preheaderHtml}
       <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;">
         <tr>
           <td align="center" style="padding-top: 24px; font-family:${BODY_FONT_STACK};font-size:12px;color:${TEXT_MUTED};line-height:1.5;">
-            CosplayResources &middot; This is an automated message, please do not reply.
+            CosplayResources &middot; ${language === 'nl' ? 'Dit is een automatisch bericht, beantwoord deze e-mail niet.' : 'This is an automated message, please do not reply.'}
           </td>
         </tr>
       </table>

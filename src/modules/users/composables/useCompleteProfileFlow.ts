@@ -2,7 +2,7 @@ import {computed, ref} from 'vue'
 import {captureHandledError} from '@/plugins/sentry'
 import {useField, useForm} from 'vee-validate'
 import {z} from 'zod'
-import {fetchAuthSession, fetchUserAttributes, getCurrentUser} from 'aws-amplify/auth'
+import {fetchAuthSession, fetchUserAttributes, getCurrentUser, updateUserAttributes} from 'aws-amplify/auth'
 import {useStorage} from '@/composables/useStorage'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
@@ -13,9 +13,10 @@ import {getDefaultAvatarUrl, suggestUsernameFromAttributes} from '@/modules/user
 import {reauthenticateAsLinkedAccount} from '@/modules/users/composables/useAccountLinking'
 import {useUsernameAvailability} from '@/modules/users/composables/useUsernameAvailability'
 import {useAuth} from '@/modules/users/composables/useAuth'
+import {normalizeLanguage} from '@/plugins/i18n'
 
 export function useCompleteProfileFlow() {
-  const {t} = useI18n()
+  const {t, locale} = useI18n()
   const router = useRouter()
   const toast = useToastStore()
   const authClient = useData({authMode: 'userPool'})
@@ -250,6 +251,7 @@ export function useCompleteProfileFlow() {
         })
       }
 
+      await updateUserAttributes({userAttributes: {locale: normalizeLanguage(locale.value)}})
       await authClient.models.Profile.create({
         userId,
         username: claimedUsername,

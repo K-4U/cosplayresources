@@ -212,6 +212,15 @@ test.describe('add a tip', () => {
     await expect(tipCard(page, /Smoke test sealing tip/)).toBeVisible()
   })
 
+  test('the empty materials step offers None and continues to the summary', async ({page}) => {
+    await seedTips(page)
+    await signInRequiringMember(page, 'user')
+    await page.goto('/tips/add')
+    await answerWizardSteps(page, 7)
+    await page.getByRole('button', {name: 'None', exact: true}).click()
+    await expect(page.getByRole('heading', {name: 'Check your tip'})).toBeVisible()
+  })
+
   test.describe('required fields', () => {
     test.beforeEach(async ({page}) => {
       await seedTips(page)

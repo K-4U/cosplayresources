@@ -14,6 +14,7 @@ import {checkAvailability} from './functions/check-availability/resource';
 import {linkFederatedAccount} from './functions/link-federated-account/resource';
 import {setInitialPassword} from './functions/set-initial-password/resource';
 import {notifyPasswordChanged} from './functions/notify-password-changed/resource';
+import {welcomeEmail} from './functions/welcome-email/resource';
 
 /**
  * Every AmplifyModule of the users module: the Cognito user pool, its triggers, the account Lambdas and the signup
@@ -35,4 +36,5 @@ export const usersModules: AmplifyModule[] = [
     linkFederatedAccount,
     setInitialPassword,
     notifyPasswordChanged,
+    welcomeEmail,
 ];

@@ -74,6 +74,10 @@ export const authProps: Parameters<typeof defineAuth>[0] = {
     },
   },
   userAttributes: {
+    locale: {
+      required: false,
+      mutable: true,
+    },
     nickname: {
       required: false,
       mutable: true,

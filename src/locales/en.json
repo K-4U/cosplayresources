@@ -601,7 +601,7 @@
       "step6Question": "Are there any safety concerns crafters should be aware of?",
       "step6Skip": "No safety concerns",
       "step7Question": "What materials or tools are needed?",
-      "step7Skip": "I'll add this later",
+      "step7Skip": "None",
       "step8Title": "Check your tip",
       "step8Subtitle": "Here's a summary of your tip. Once you start writing, it is saved automatically as a draft.",
       "startWriting": "Start writing",
@@ -1489,6 +1489,7 @@
     "storesSortHint": "Which stores come first when you open the store overview.",
     "language": "Language",
     "languageHint": "Choose the language used across the app",
+    "languageSaveError": "Could not save your language. Please try again.",
     "linkedAccounts": {
       "title": "Linked accounts",
       "hint": "Manage the ways you can sign in to this account.",

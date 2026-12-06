@@ -4,7 +4,7 @@ import {
 } from '@aws-sdk/client-cognito-identity-provider';
 import {SESv2Client, SendEmailCommand} from '@aws-sdk/client-sesv2';
 import {CONTACT_EMAIL} from '../../../../../../src/config/legal';
-import {buildEmail} from '../../../email-builder';
+import {passwordChangedMessage} from './message';
 import {reportError, withSentry} from '../../../../generic/shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
@@ -31,12 +31,15 @@ function getUserPoolId(): string {
     return id;
 }
 
-async function resolveUserEmail(username: string): Promise<string | undefined> {
+async function resolveUser(username: string): Promise<{email?: string; locale?: string}> {
     const response = await cognito.send(new AdminGetUserCommand({
         UserPoolId: getUserPoolId(),
         Username: username,
     }));
-    return response.UserAttributes?.find((attr) => attr.Name === 'email')?.Value;
+    return {
+        email: response.UserAttributes?.find((attr) => attr.Name === 'email')?.Value,
+        locale: response.UserAttributes?.find((attr) => attr.Name === 'locale')?.Value,
+    };
 }
 
 const rawHandler = async (event: AppSyncEvent): Promise<{success: boolean}> => {
@@ -48,50 +51,29 @@ const rawHandler = async (event: AppSyncEvent): Promise<{success: boolean}> => {
         return {success: false};
     }
 
-    let email: string | undefined;
+    let user: {email?: string; locale?: string};
     try {
-        email = await resolveUserEmail(username);
+        user = await resolveUser(username);
     } catch (err) {
         reportError(err, {handler: 'notify-password-changed', username, stage: 'resolveUserEmail'});
         return {success: false};
     }
 
-    if (!email) {
+    if (!user.email) {
         reportError(new Error('No email found for user'), {handler: 'notify-password-changed', username});
         return {success: false};
     }
 
-    const forgotPasswordUrl = `${APP_BASE_URL}/forgot-password`;
-    const supportEmail = CONTACT_EMAIL;
-    const contextLabel = context === 'set' ? 'set' : 'changed';
-
-    const subject = 'Your CosplayResources password was changed';
-    const htmlBody = buildEmail({
-        subject,
-        preheader: 'Important security notice about your account',
-        bodyHtml: `
-            <p style="margin:0 0 8px;font-size:16px;font-weight:600;">Your password was ${contextLabel}</p>
-            <p style="margin:0 0 16px;">Your CosplayResources password was just ${contextLabel}. If you made this change, no action is needed.</p>
-            <p style="margin:0 0 16px;"><strong>If this wasn't you:</strong></p>
-            <ul style="margin:0 0 16px;padding-left:20px;">
-              <li style="margin-bottom:8px;">If you're able to sign in, change your password immediately.</li>
-              <li style="margin-bottom:8px;">If you're locked out or unsure, contact <a href="mailto:${supportEmail}" style="color:#B5502F;">${supportEmail}</a> immediately.</li>
-            </ul>
-        `,
-        buttons: [
-            {label: 'Contact support', url: `mailto:${supportEmail}`, primary: true},
-            {label: 'Reset my password', url: forgotPasswordUrl, primary: false},
-        ],
-    });
+    const message = passwordChangedMessage(context, user.locale, APP_BASE_URL, CONTACT_EMAIL);
 
     try {
         await ses.send(new SendEmailCommand({
             FromEmailAddress: SES_FROM_ADDRESS,
-            Destination: {ToAddresses: [email]},
+            Destination: {ToAddresses: [user.email]},
             Content: {
                 Simple: {
-                    Subject: {Data: subject, Charset: 'UTF-8'},
-                    Body: {Html: {Data: htmlBody, Charset: 'UTF-8'}},
+                    Subject: {Data: message.subject, Charset: 'UTF-8'},
+                    Body: {Html: {Data: message.html, Charset: 'UTF-8'}},
                 },
             },
         }));

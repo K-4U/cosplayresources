@@ -2,6 +2,7 @@ import type {Page} from '@playwright/test'
 import {expect, test} from './fixtures/visual-mode'
 import {CORE_PAGES, VIEWPORTS, waitUntilSettled} from './helpers/corePages'
 import {openAs, seedBrowseData} from './helpers/browse'
+import {completeAccountStep, fillPasswordStep, NEW_ACCOUNT, nextButton, SIGNUP_CODE, typeCode} from './helpers/join'
 
 /**
  * STRUCTURAL layout guards on the core pages at phone / tablet / desktop width. No baselines and no pixels: these
@@ -103,3 +104,66 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
     })
   }
 }
+
+for (const width of [320, 390, 1440]) {
+  test(`signup fields stay inside the centered card at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height: 900})
+    await page.goto('/signup')
+    const checkFields = async () => {
+      const bounds = await page.evaluate(() => {
+        const card = document.querySelector('.v-stepper')?.closest('.v-card')
+        if (!card) throw new Error('Signup card not found')
+        const frame = card.getBoundingClientRect()
+        const fields = [...card.querySelectorAll('.v-window-item--active .v-field')].map((field) => {
+          const box = field.getBoundingClientRect()
+          return {left: box.left, right: box.right}
+        })
+        return {left: frame.left, right: frame.right, fields, scrollWidth: document.documentElement.scrollWidth}
+      })
+      expect(bounds.fields.length).toBeGreaterThan(0)
+      expect(Math.abs((bounds.left + bounds.right) / 2 - width / 2)).toBeLessThan(2)
+      expect(bounds.scrollWidth).toBeLessThanOrEqual(width)
+      for (const field of bounds.fields) {
+        expect(field.left).toBeGreaterThanOrEqual(bounds.left)
+        expect(field.right).toBeLessThanOrEqual(bounds.right)
+      }
+
+    }
+
+    await expect(page.getByRole('textbox', {name: 'Choose a username'})).toBeVisible()
+    await checkFields()
+    await completeAccountStep(page, NEW_ACCOUNT.username, NEW_ACCOUNT.email)
+    await checkFields()
+    await fillPasswordStep(page, NEW_ACCOUNT.password)
+    await nextButton(page).click()
+    await typeCode(page, SIGNUP_CODE)
+    await expect(page.getByText('Your cosplay identity')).toBeVisible()
+    await checkFields()
+  })
+}
+
+test('signup focus and error outlines stay inside the field borders', async ({page}) => {
+  await page.goto('/signup')
+  const username = page.getByRole('textbox', {name: 'Choose a username'})
+  const email = page.getByRole('textbox', {name: 'Email address'})
+  const expectInsetOutline = async (input: typeof username) => {
+    const outline = await input.evaluate((element) => {
+      const field = element.closest('.v-field')
+      if (!field) throw new Error('Field not found')
+      const style = getComputedStyle(field)
+      return {style: style.outlineStyle, width: parseFloat(style.outlineWidth), offset: parseFloat(style.outlineOffset)}
+    })
+    expect(outline.style).toBe('solid')
+    expect(outline.width).toBeGreaterThanOrEqual(2)
+    expect(outline.offset + outline.width).toBeLessThanOrEqual(0)
+  }
+
+  await username.focus()
+  await expectInsetOutline(username)
+  await email.focus()
+  await expectInsetOutline(email)
+  await username.fill('cosplayer')
+  await expect(page.getByText('Username is already taken')).toBeVisible()
+  await email.focus()
+  await expectInsetOutline(username)
+})

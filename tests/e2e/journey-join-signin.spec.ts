@@ -263,6 +263,22 @@ test.describe('sign up: username and email', () => {
     await expect(passwordField(page)).toBeVisible()
   })
 
+  test('social sign-in is only offered on the first signup step', async ({page}) => {
+    await page.goto('/signup')
+    const social = page.getByRole('button', {name: /Continue with/})
+    await expect(social.first()).toBeVisible()
+    await completeAccountStep(page, NEW_ACCOUNT.username, NEW_ACCOUNT.email)
+    await expect(social).toHaveCount(0)
+    await page.getByRole('button', {name: 'Back'}).click()
+    await expect(social.first()).toBeVisible()
+  })
+
+  test('signup has a way back to the home page', async ({page}) => {
+    await page.goto('/signup')
+    await page.getByRole('main').getByRole('link', {name: 'Back to home'}).click()
+    await expect(page).toHaveURL('/')
+  })
+
   test('Next stays blocked until the person confirms their age, and the terms and privacy statement are offered', async ({page}) => {
     await page.goto('/signup')
     await fillAccountStep(page, NEW_ACCOUNT.username, NEW_ACCOUNT.email)
@@ -350,6 +366,43 @@ test.describe('sign up: username and email', () => {
     await page.getByRole('checkbox', {name: 'I am 16 or older'}).check()
     await expect(nextButton(page)).toBeEnabled()
   })
+})
+
+test('focused wizard fields remain fully visible after animated transitions', async ({page}) => {
+  await page.setViewportSize({width: 783, height: 593})
+  await page.goto('/signup')
+  await completeAccountStep(page, NEW_ACCOUNT.username, NEW_ACCOUNT.email)
+  const assertVisibleWithinWindow = async (label: string) => {
+    const field = page.getByRole('textbox', {name: label, exact: true})
+    await expect(field).toBeFocused()
+    await field.evaluate(async input => {
+      const item = input.closest('.v-window-item')
+      await new Promise(requestAnimationFrame)
+      await new Promise(requestAnimationFrame)
+      await Promise.all(item?.getAnimations().map(animation => animation.finished) ?? [])
+    })
+    const geometry = await field.evaluate(input => {
+      const window = input.closest('.v-window')
+      const field = input.closest('.v-field')
+      const label = input.closest('.v-input')?.querySelector('.v-field-label--floating')
+      const stepper = input.closest('.v-stepper')
+      if (!window || !field || !label || !stepper) throw new Error('Wizard field or window missing')
+      const bounds = window.getBoundingClientRect()
+      const box = field.getBoundingClientRect()
+      const labelBox = label.getBoundingClientRect()
+      return {scrollLeft: window.scrollLeft, stepperScrollLeft: stepper.scrollLeft, left: bounds.left, right: bounds.right, fieldLeft: box.left, fieldRight: box.right, labelLeft: labelBox.left}
+    })
+    expect(geometry.scrollLeft).toBe(0)
+    expect(geometry.stepperScrollLeft).toBe(0)
+    expect(geometry.fieldLeft).toBeGreaterThanOrEqual(geometry.left - 1)
+    expect(geometry.fieldRight).toBeLessThanOrEqual(geometry.right + 1)
+    expect(geometry.labelLeft).toBeGreaterThanOrEqual(geometry.left - 1)
+  }
+  await assertVisibleWithinWindow('Password')
+  await fillPasswordStep(page, NEW_ACCOUNT.password)
+  await nextButton(page).click()
+  await verifyEmail(page)
+  await assertVisibleWithinWindow('What should we call you?')
 })
 
 test.describe('sign up: password', () => {
@@ -502,6 +555,15 @@ test.describe('sign up: email verification', () => {
 })
 
 test.describe('sign up: finish and sign in', () => {
+  test('signup keeps the site language instead of the browser language', async ({page}) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'language', {value: 'nl-NL'}))
+    await signUpCompletely(page)
+    const user = await page.evaluate((username) =>
+      Object.values(window.__E2E_MOCK__!.getState().auth.usersById).find(candidate => candidate.username === username),
+    NEW_ACCOUNT.username)
+    expect(user?.locale).toBe('en')
+  })
+
   test('the finished account can sign in with its username and password', async ({page}) => {
     await signUpCompletely(page)
 
@@ -820,13 +882,32 @@ test.describe('google sign-in', () => {
     await page.getByRole('checkbox', {name: 'I am 16 or older'}).check()
     await nextButton(page).click()
 
-    await page.getByRole('textbox', {name: 'What should we call you?'}).fill('Googler')
+    const nickname = page.getByRole('textbox', {name: 'What should we call you?'})
+    await expect(nickname).toBeVisible()
+    await nickname.focus()
+    const offset = await nickname.evaluate(async input => {
+      const item = input.closest('.v-window-item')
+      await new Promise(requestAnimationFrame)
+      await new Promise(requestAnimationFrame)
+      await Promise.all(item?.getAnimations().map(animation => animation.finished) ?? [])
+      return {
+        window: input.closest('.v-window')?.scrollLeft,
+        stepper: input.closest('.v-stepper')?.scrollLeft,
+      }
+    })
+    expect(offset).toEqual({window: 0, stepper: 0})
+    await nickname.fill('Googler')
     await selectPronouns(page, 'other')
     await nextButton(page).click()
     await page.getByRole('button', {name: 'Complete profile'}).click()
 
     await expect(page).toHaveURL('/')
     await expectSignedIn(page)
+    const locale = await page.evaluate(() => {
+      const state = window.__E2E_MOCK__!.getState()
+      return state.auth.usersById[state.auth.currentUserId ?? '']?.locale
+    })
+    expect(locale).toBe('en')
     // the wizard is closed for good now
     await routerPush(page, '/complete-profile')
     await expect(page).toHaveURL('/')

@@ -348,13 +348,13 @@ button:focus-visible,
 .v-field--variant-outlined.v-field--focused {
   border-color: rgb(var(--v-theme-primary));
   outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 
 .v-input--error .v-field--variant-outlined {
   border-color: rgb(var(--v-theme-error));
   outline: 2px solid rgb(var(--v-theme-error));
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 
 .v-input--disabled .v-field--variant-outlined {

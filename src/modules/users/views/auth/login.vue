@@ -11,6 +11,7 @@ import {Hub} from 'aws-amplify/utils';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
 import SocialLoginButtons from '@/modules/users/components/auth/SocialLoginButtons.vue';
+import WashiTape from '@/components/ui/WashiTape.vue';
 import {useAuth} from '@/modules/users/composables/useAuth';
 import {useLogin} from '@/modules/users/composables/useLogin';
 import {captureHandledError} from '@/plugins/sentry'
@@ -113,113 +114,116 @@ onBeforeUnmount(() => {
         </v-chip>
       </div>
 
-      <v-card class="">
-        <v-card-text class="p-6">
+      <div class="relative">
+        <WashiTape seed="sign-in"/>
+        <v-card>
+          <v-card-text class="p-6">
 
-          <!-- Welcome banner after signup -->
-          <v-alert
-              v-if="isWelcome"
-              class="mb-5"
-              icon="mdi:party-popper"
-              rounded="xl"
-              type="success"
-              variant="tonal"
-          >
-            {{ t('auth.login.welcomeAlert') }}
-          </v-alert>
-
-          <v-alert
-              v-if="isReset"
-              class="mb-5"
-              icon="mdi:check-circle-outline"
-              rounded="xl"
-              type="success"
-              variant="tonal"
-          >
-            {{ t('auth.login.resetSuccessAlert') }}
-          </v-alert>
-
-          <SocialLoginButtons
-              :loading-provider="socialLoading"
-              @select="handleSocialSignIn"
-          />
-
-          <!-- Login form -->
-          <v-form @submit.prevent="handleSubmitLogin">
-            <v-text-field
-                ref="identifierField"
-                v-model="identifier"
-                :error-messages="errors.identifier"
-                :label="t('auth.login.usernameOrEmail')"
-                autocomplete="username"
-                class="mb-2"
-                prepend-inner-icon="mdi:account-outline"
+            <!-- Welcome banner after signup -->
+            <v-alert
+                v-if="isWelcome"
+                class="mb-5"
+                icon="mdi:party-popper"
                 rounded="xl"
-                variant="outlined"
-            />
-
-            <v-text-field
-                v-model="password"
-                :append-inner-icon="showPassword ? 'mdi:eye-off-outline' : 'mdi:eye-outline'"
-                :error-messages="errors.password"
-                :label="t('auth.login.password')"
-                :type="showPassword ? 'text' : 'password'"
-                autocomplete="current-password"
-                class="mb-2"
-                prepend-inner-icon="mdi:lock-outline"
-                rounded="xl"
-                variant="outlined"
-                @click:append-inner="showPassword = !showPassword"
-            />
-
-            <div class="flex justify-end mb-5">
-              <router-link
-                  class="text-primary font-bold no-underline text-sm"
-                  to="/forgot-password"
-              >
-                {{ t('auth.login.forgotPasswordLink') }}
-              </router-link>
-            </div>
-
-            <v-btn prepend-icon="mdi:login"
-                :loading="loading"
-                block
-
-                color="primary"
-                type="submit"
+                type="success"
+                variant="tonal"
             >
-              {{ t('auth.login.signIn') }}
-            </v-btn>
-          </v-form>
+              {{ t('auth.login.welcomeAlert') }}
+            </v-alert>
 
-          <v-alert
-              v-if="loginError"
-              aria-live="assertive"
-              class="mt-5"
-              rounded="xl"
-              type="error"
-              variant="tonal"
-          >
-            <div class="flex flex-wrap items-center gap-2">
-              <span>{{ loginError }}</span>
-              <v-btn prepend-icon="mdi:refresh"
-                  v-if="socialRedirectFailed"
-                  color="error"
-                  size="small"
-                  @click="lastSocialProvider && handleSocialSignIn(lastSocialProvider)"
+            <v-alert
+                v-if="isReset"
+                class="mb-5"
+                icon="mdi:check-circle-outline"
+                rounded="xl"
+                type="success"
+                variant="tonal"
+            >
+              {{ t('auth.login.resetSuccessAlert') }}
+            </v-alert>
+
+            <SocialLoginButtons
+                :loading-provider="socialLoading"
+                @select="handleSocialSignIn"
+            />
+
+            <!-- Login form -->
+            <v-form @submit.prevent="handleSubmitLogin">
+              <v-text-field
+                  ref="identifierField"
+                  v-model="identifier"
+                  :error-messages="errors.identifier"
+                  :label="t('auth.login.usernameOrEmail')"
+                  autocomplete="username"
+                  class="mb-2"
+                  prepend-inner-icon="mdi:account-outline"
+                  rounded="xl"
+                  variant="outlined"
+              />
+
+              <v-text-field
+                  v-model="password"
+                  :append-inner-icon="showPassword ? 'mdi:eye-off-outline' : 'mdi:eye-outline'"
+                  :error-messages="errors.password"
+                  :label="t('auth.login.password')"
+                  :type="showPassword ? 'text' : 'password'"
+                  autocomplete="current-password"
+                  class="mb-2"
+                  prepend-inner-icon="mdi:lock-outline"
+                  rounded="xl"
+                  variant="outlined"
+                  @click:append-inner="showPassword = !showPassword"
+              />
+
+              <div class="flex justify-end mb-5">
+                <router-link
+                    class="text-primary font-bold no-underline text-sm"
+                    to="/forgot-password"
+                >
+                  {{ t('auth.login.forgotPasswordLink') }}
+                </router-link>
+              </div>
+
+              <v-btn prepend-icon="mdi:login"
+                  :loading="loading"
+                  block
+
+                  color="primary"
+                  type="submit"
               >
-                {{ t('auth.login.retrySocialSignIn') }}
+                {{ t('auth.login.signIn') }}
               </v-btn>
-            </div>
-          </v-alert>
-        </v-card-text>
-      </v-card>
+            </v-form>
+
+            <v-alert
+                v-if="loginError"
+                aria-live="assertive"
+                class="mt-5"
+                rounded="xl"
+                type="error"
+                variant="tonal"
+            >
+              <div class="flex flex-wrap items-center gap-2">
+                <span>{{ loginError }}</span>
+                <v-btn prepend-icon="mdi:refresh"
+                    v-if="socialRedirectFailed"
+                    color="error"
+                    size="small"
+                    @click="lastSocialProvider && handleSocialSignIn(lastSocialProvider)"
+                >
+                  {{ t('auth.login.retrySocialSignIn') }}
+                </v-btn>
+              </div>
+            </v-alert>
+          </v-card-text>
+        </v-card>
+      </div>
 
       <div class="text-center mt-6 text-sm">
-        {{ t('auth.login.noAccount') }}
-        <router-link class="text-primary font-bold no-underline ml-1" to="/signup">
+        <div class="mb-2">{{ t('auth.login.noAccount') }}</div>
+        <v-btn block to="/signup">
           {{ t('auth.login.signUpLink') }}
-        </router-link>
+        </v-btn>
       </div>
     </div>
   </v-container>

@@ -95,11 +95,18 @@ export async function fetchUserAttributes() {
   const user = getCurrentAuthUser()
   return {
     email: user.email,
+    locale: user.locale,
     'custom:pronouns': user.pronouns ?? '',
     'custom:lastSeen': user.lastSeen ?? '',
     'custom:passwordSetAt': user.passwordSetAt ?? '',
     identities: JSON.stringify(user.identities ?? []),
   }
+}
+
+export async function updateUserAttributes(input: {userAttributes: {locale?: string}}) {
+  const user = getCurrentAuthUser()
+  if (input.userAttributes.locale !== undefined) user.locale = input.userAttributes.locale
+  return {locale: {isUpdated: true, nextStep: {updateAttributeStep: 'DONE'}}} as const
 }
 
 export async function getCurrentUser() {
@@ -223,6 +230,7 @@ export async function signUp(input: {
     confirmed: false,
     groups: ['User'], // Cognito's post-authentication trigger adds everyone to User
     passwordSetAt: input.options?.userAttributes?.['custom:passwordSetAt'] ?? '',
+    locale: input.options?.userAttributes?.locale,
   }
 
   state.auth.verificationCodesByUsername[username] = '123456'

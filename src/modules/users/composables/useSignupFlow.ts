@@ -10,6 +10,7 @@ import {
     resendSignUpCode,
     signIn,
     signUp,
+    updateUserAttributes,
 } from 'aws-amplify/auth';
 import {useStorage} from '@/composables/useStorage'
 import {useI18n} from 'vue-i18n';
@@ -22,7 +23,7 @@ import {
     USERS_MODULE_KEY,
     USERS_SETTINGS,
 } from '@/modules/users';
-import {type AppLanguage, DEFAULT_APP_LANGUAGE} from '@/plugins/i18n';
+import {normalizeLanguage} from '@/plugins/i18n';
 import {authErrorMessage} from '@/modules/users/utils/authErrors';
 import {useToastStore} from '@/stores/toast';
 import {usePendingVerificationStore} from '@/stores/pendingVerification';
@@ -58,19 +59,8 @@ const STEP_FIELDS = {
 
 type SignupField = (typeof STEP_FIELDS)[keyof typeof STEP_FIELDS][number];
 
-const supportedLanguages: AppLanguage[] = ['en', 'nl'];
-
-function getDefaultSignupLanguage(): AppLanguage {
-    if (typeof navigator === 'undefined') return DEFAULT_APP_LANGUAGE;
-
-    const browserLanguage = navigator.language.toLowerCase().split('-')[0];
-    return supportedLanguages.includes(browserLanguage as AppLanguage)
-        ? browserLanguage as AppLanguage
-        : DEFAULT_APP_LANGUAGE;
-}
-
 export function useSignupFlow() {
-    const {t} = useI18n();
+    const {t, locale} = useI18n();
     const toast = useToastStore();
     const client = useData();
     const settings = useSettings(USERS_MODULE_KEY, USERS_SETTINGS);
@@ -113,7 +103,7 @@ export function useSignupFlow() {
     const turnstileToken = ref('');
     const ageConfirmed = ref(false);
 
-    const language = ref<AppLanguage>(getDefaultSignupLanguage());
+    const language = computed(() => normalizeLanguage(locale.value));
 
     const customAvatarFile = ref<File | null>(null);
     const defaultAvatarPreview = computed(() => {
@@ -186,10 +176,11 @@ export function useSignupFlow() {
                 options: {
                     userAttributes: {
                         email: email.value.trim(),
+                        locale: language.value,
                         'custom:passwordSetAt': new Date().toISOString(),
                     },
                     autoSignIn: true,
-                    clientMetadata: {turnstileToken: turnstileToken.value},
+                    clientMetadata: {turnstileToken: turnstileToken.value, language: language.value},
                 },
             });
             turnstileToken.value = '';
@@ -209,7 +200,7 @@ export function useSignupFlow() {
                 // If that works, the user is unconfirmed — take them to the verify step.
                 // If it throws "already confirmed" the username is genuinely taken by someone else.
                 try {
-                    await resendSignUpCode({username: normalizedUsername.value});
+                    await resendSignUpCode({username: normalizedUsername.value, options: {clientMetadata: {language: language.value}}});
                     // User is unconfirmed — treat as a resumption of their own signup
                     sessionStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify({
                         username: normalizedUsername.value,
@@ -287,7 +278,7 @@ export function useSignupFlow() {
         loading.value = true;
         error.value = '';
         try {
-            await resendSignUpCode({username: normalizedUsername.value});
+            await resendSignUpCode({username: normalizedUsername.value, options: {clientMetadata: {language: language.value}}});
             toast.success(t('auth.signup.codeSent'));
             startResendCountdown(false);
         } catch (err: any) {
@@ -355,6 +346,7 @@ export function useSignupFlow() {
                 });
             }
 
+            await updateUserAttributes({userAttributes: {locale: language.value}});
             const authClient = useData({authMode: 'userPool'});
             await authClient.models.Profile.create({
                 userId,

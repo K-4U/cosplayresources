@@ -193,8 +193,8 @@ Extract anything repeated or longer than ~20 lines into a component (see `fronte
 ## Forms
 
 - Fields are a plain 8px bordered box with the **label above** (not Material's floating label): resting border is
-  darker than card borders to clear 3:1, focus = primary border + 2px primary outline, error = error border +
-  outline, disabled = dashed. Use `variant="outlined"`; never restyle fields per page.
+  darker than card borders to clear 3:1, focus = primary border + 2px inset primary outline, error = error border +
+  inset outline, disabled = dashed. Use `variant="outlined"`; never restyle fields per page.
 - Selection groups use chips (`StoreOptionChipGroup`) or option cards (`SelectableOptionCard`), tags use
   `TagPicker`. Markdown fields use `MarkdownEditor`.
 - Switches are the flat pill-track toggle from global CSS; don't use Vuetify defaults.

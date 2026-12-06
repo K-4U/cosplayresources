@@ -371,8 +371,8 @@ The form language is soft paper against round controls.
   the card it sits on, 40px tall (44px on phones), with the label above the box in 13px semibold.
 - **Card behind fields:** a card that holds fields is warmed toward the page colour, so the lighter fields read as
   inputs.
-- **Focus:** a Deeper Clay border with a 2px Deeper Clay outline, 1px offset.
-- **Error:** a Brick border with a 2px Brick outline, and the message below. **Disabled:** a dashed border on a faint
+- **Focus:** a Deeper Clay border with a 2px inset Deeper Clay outline.
+- **Error:** a Brick border with a 2px inset Brick outline, and the message below. **Disabled:** a dashed border on a faint
   ink tint.
 - **Switch:** a 36px by 20px pill with a thin border; the thumb slides 16px and the track fills Deeper Clay when on.
 - **Select lists and menus:** 4px padding, 36px rows with 6px corners and 14px text; the active row has a clay tint,

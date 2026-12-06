@@ -14,6 +14,7 @@ import {
 import {validateOnceFlagged} from '@/utils/formValidation';
 import {useResendCooldown} from '@/modules/users/composables/useResendCooldown';
 import {useToastStore} from '@/stores/toast';
+import {normalizeLanguage} from '@/plugins/i18n';
 
 type RequestState = 'idle' | 'requested' | 'error';
 type FlowMode = 'choice' | 'request' | 'confirm';
@@ -52,7 +53,7 @@ function isInvalidResetCodeError(error: unknown) {
 // "remembered" state from a prior step to make a step work. This survives refreshes, opening the email
 // link in a new tab, etc.
 export function useForgotPasswordFlow() {
-    const {t} = useI18n();
+    const {t, locale} = useI18n();
     const toast = useToastStore();
     const {resendCooldown, isResendEnabled, startResendCountdown} = useResendCooldown();
 
@@ -119,7 +120,7 @@ export function useForgotPasswordFlow() {
         requestState.value = 'idle';
 
         try {
-            await resetPassword({username: normalizedEmail});
+            await resetPassword({username: normalizedEmail, options: {clientMetadata: {language: normalizeLanguage(locale.value)}}});
             requestState.value = 'requested';
             confirmEmail.value = normalizedEmail;
             return true;
@@ -150,7 +151,7 @@ export function useForgotPasswordFlow() {
         confirmError.value = '';
 
         try {
-            await resetPassword({username: targetEmail});
+            await resetPassword({username: targetEmail, options: {clientMetadata: {language: normalizeLanguage(locale.value)}}});
             startResendCountdown(false);
             toast.success(t('auth.forgotPassword.columnB.codeSent'));
             return true;

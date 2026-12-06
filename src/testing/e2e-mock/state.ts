@@ -18,6 +18,7 @@ export interface MockAuthUser {
   confirmed: boolean
   groups: string[]
   pronouns?: string
+  locale?: string
   lastSeen?: string
   passwordSetAt?: string
   identities?: JsonRecord[]
