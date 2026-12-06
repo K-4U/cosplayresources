@@ -1,5 +1,4 @@
 import {computed, onBeforeUnmount, ref, watch} from 'vue';
-import {toTypedSchema} from '@vee-validate/zod';
 import {useForm} from 'vee-validate';
 import {z} from 'zod';
 import {captureHandledError} from '@/plugins/sentry';
@@ -93,7 +92,7 @@ export function useSignupFlow() {
     }), t);
 
     const {defineField, errors, setFieldError, validateField} = useForm<z.infer<typeof schema>>({
-        validationSchema: toTypedSchema(schema),
+        validationSchema: schema,
         initialValues: {username: '', email: '', password: '', confirmPassword: '', verificationCode: '', nickname: '', pronouns: ''},
     });
 

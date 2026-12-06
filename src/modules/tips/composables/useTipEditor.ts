@@ -1,6 +1,5 @@
 import {computed, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {toTypedSchema} from '@vee-validate/zod'
 import {useForm} from 'vee-validate'
 import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
@@ -39,7 +38,7 @@ export function useTipEditor() {
     const entity = new TipDraft(useDraftDeps())
 
     // The rules come from the entity (`TipDraft.publishSchema`), the one place they are written.
-    const publishSchema = computed(() => toTypedSchema(entity.publishSchema()))
+    const publishSchema = computed(() => entity.publishSchema())
 
     const {defineField, errors, validate} = useForm<PublishFields>({
         validationSchema: publishSchema,

@@ -1,5 +1,4 @@
 import {computed, watch} from 'vue'
-import {toTypedSchema} from '@vee-validate/zod'
 import {useForm} from 'vee-validate'
 import {useDraftDeps} from '@/drafts/useDraftDeps'
 import {useDraftActions} from '@/drafts/useDraftActions'
@@ -17,7 +16,7 @@ export function useNewsForm() {
   const session = useDraftSession(entity)
 
   // The rules come from the entity (`NewsDraft.publishSchema`), the one place they are written.
-  const schema = computed(() => toTypedSchema(entity.publishSchema()))
+  const schema = computed(() => entity.publishSchema())
 
   const {defineField, errors, resetForm, validate} = useForm<NewsPayload>({
     validationSchema: schema,

@@ -1,6 +1,5 @@
 import {computed, ref} from 'vue'
 import {captureHandledError} from '@/plugins/sentry'
-import {toTypedSchema} from '@vee-validate/zod'
 import {useField, useForm} from 'vee-validate'
 import {z} from 'zod'
 import {fetchAuthSession, fetchUserAttributes, getCurrentUser} from 'aws-amplify/auth'
@@ -36,7 +35,7 @@ export function useCompleteProfileFlow() {
   })
 
   const {handleSubmit, setValues, setFieldError, isSubmitting} = useForm({
-    validationSchema: toTypedSchema(schema),
+    validationSchema: schema,
     initialValues: {
       username: '',
       nickname: '',

@@ -1,6 +1,5 @@
 import {computed, ref, type Ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {toTypedSchema} from '@vee-validate/zod'
 import {useForm} from 'vee-validate'
 import {z, type ZodTypeAny} from 'zod'
 import {validateOnceFlagged} from '@/utils/formValidation'
@@ -39,7 +38,7 @@ const urlSchema = (t: Translate) => z.object({
 export function useStoreForm(publishSchema: () => ZodTypeAny | null, step: Ref<number> = ref(STORE_FORM_DETAILS_STEP)) {
   const {t} = useI18n()
 
-  const schema = computed(() => toTypedSchema(step.value === STORE_FORM_URL_STEP ? urlSchema(t) : (publishSchema() ?? z.object({}))))
+  const schema = computed(() => step.value === STORE_FORM_URL_STEP ? urlSchema(t) : (publishSchema() ?? z.object({})))
 
   const {defineField, errors, resetForm, validate, validateField, values} = useForm<StoreFormValues>({
     validationSchema: schema,

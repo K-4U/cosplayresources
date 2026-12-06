@@ -9,7 +9,7 @@ export const isEmptyOtherWarning = (warning: string) => warning.startsWith(OTHER
 
 /** The rules the tip wizard and the tip editor have in common, one zod type per field. */
 export function createTipFieldSchemas(t: ComposerTranslation) {
-  const required = (key: string) => ({required_error: t(key), invalid_type_error: t(key)})
+  const required = (key: string) => ({error: t(key)})
   return {
     title: z.string().trim().min(TITLE_MIN_LENGTH, t('tips.wizard.errorStep1', {min: TITLE_MIN_LENGTH})),
     tagIds: z.array(z.string()).min(1, t('tips.wizard.errorStep2')),

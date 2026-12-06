@@ -1,5 +1,4 @@
 import {ref} from 'vue';
-import {toTypedSchema} from '@vee-validate/zod';
 import {signIn} from 'aws-amplify/auth';
 import {useForm} from 'vee-validate';
 import {useI18n} from 'vue-i18n';
@@ -21,7 +20,7 @@ export function useLogin() {
         password: createExistingPasswordSchema(t),
     });
     const {defineField, errors, validate} = useForm<z.infer<typeof schema>>({
-        validationSchema: toTypedSchema(schema),
+        validationSchema: schema,
         initialValues: {identifier: '', password: ''},
     });
     const [identifier] = defineField('identifier', validateOnceFlagged);
