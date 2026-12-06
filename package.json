@@ -50,7 +50,6 @@
     "@tailwindcss/postcss": "^4.3.0",
     "@types/dompurify": "^3.2.0",
     "@vavt/v3-extension": "^5.0.0",
-    "@vee-validate/zod": "^4.15.1",
     "autoprefixer": "^10.5.0",
     "aws-amplify": "^6.17.0",
     "aws-rum-web": "^3.2.1",
@@ -66,13 +65,13 @@
     "reading-time": "^1.5.0",
     "sass": "^1.103.1",
     "tailwindcss": "^4.3.3",
-    "vee-validate": "^4.15.1",
+    "vee-validate": "5.0.0-beta.0",
     "vue": "^3.5.46",
     "vue-advanced-cropper": "^2.8.9",
     "vue-i18n": "^11.4.4",
     "vue-router": "^5.0.7",
     "vuetify": "^4.0.7",
-    "zod": "^3.24.4"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@aws-amplify/backend": "^1.22.0",

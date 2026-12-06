@@ -1,6 +1,5 @@
 import {computed, ref, watch} from 'vue';
 import {captureHandledError} from '@/plugins/sentry';
-import {toTypedSchema} from '@vee-validate/zod';
 import {confirmResetPassword, resetPassword} from 'aws-amplify/auth';
 import {useForm} from 'vee-validate';
 import {useI18n} from 'vue-i18n';
@@ -75,7 +74,7 @@ export function useForgotPasswordFlow() {
     }), t);
 
     const {defineField, errors, validateField, setFieldError, resetField} = useForm<z.infer<typeof schema>>({
-        validationSchema: toTypedSchema(schema),
+        validationSchema: schema,
         initialValues: {email: '', confirmEmail: '', verificationCode: '', password: '', confirmPassword: ''},
     });
     const [email] = defineField('email', validateOnceFlagged);

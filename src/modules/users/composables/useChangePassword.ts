@@ -1,6 +1,5 @@
 import {computed, ref} from 'vue';
 import {captureHandledError} from '@/plugins/sentry';
-import {toTypedSchema} from '@vee-validate/zod';
 import {updatePassword} from 'aws-amplify/auth';
 import {useForm} from 'vee-validate';
 import {useI18n} from 'vue-i18n';
@@ -44,7 +43,7 @@ export function useChangePassword() {
     }), t);
 
     const {defineField, errors, validateField, setFieldError, resetForm} = useForm<z.infer<typeof schema>>({
-        validationSchema: toTypedSchema(schema),
+        validationSchema: schema,
         initialValues: {currentPassword: '', password: '', confirmPassword: ''},
     });
     const [currentPassword] = defineField('currentPassword', validateOnceFlagged);

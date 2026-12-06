@@ -1,6 +1,5 @@
 import {computed, type Ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {toTypedSchema} from '@vee-validate/zod'
 import {useForm} from 'vee-validate'
 import {z} from 'zod'
 import {createTipFieldSchemas, isEmptyOtherWarning} from '../utils/tipFormSchema'
@@ -40,7 +39,7 @@ export function useTipWizardForm(step: Ref<number>) {
       5: {budgetImpact: fields.budgetImpact},
       6: {safetyWarnings: fields.safetyWarnings},
     }
-    return toTypedSchema(z.object(shapes[step.value] ?? {}))
+    return z.object(shapes[step.value] ?? {})
   })
 
   const {defineField, errors, validate, values} = useForm<WizardData>({

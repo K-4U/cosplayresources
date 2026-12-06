@@ -48,13 +48,18 @@ export const passwordFields = (t: Translate) => ({
 })
 
 type PasswordFieldsShape = ReturnType<typeof passwordFields>
+const passwordPair = z.object({password: z.string(), confirmPassword: z.string()})
 
 export function withMatchingPasswords<Shape extends z.ZodRawShape & PasswordFieldsShape>(
   schema: z.ZodObject<Shape>,
   t: Translate,
 ) {
   return schema.refine(
-    values => values.password === values.confirmPassword,
-    {message: t('auth.signup.passwordMismatch'), path: ['confirmPassword']},
+    values => 'password' in values && 'confirmPassword' in values && values.password === values.confirmPassword,
+    {
+      message: t('auth.signup.passwordMismatch'),
+      path: ['confirmPassword'],
+      when: ({value}) => passwordPair.safeParse(value).success,
+    },
   )
 }

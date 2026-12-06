@@ -1,6 +1,5 @@
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {toTypedSchema} from '@vee-validate/zod'
 import {useForm} from 'vee-validate'
 import {z} from 'zod'
 import type {FeaturedCreditInput, FeaturedEntryInput} from '@/modules/featured/composables/useFeaturedAdmin'
@@ -158,7 +157,7 @@ export function useFeaturedForm(entry: () => FeaturedCosplayRecord | null | unde
         if (isInvalidHandle(draft.instagram)) fail('instagram', invalidHandle)
     })
 
-    const schema = computed(() => toTypedSchema(z.object({
+    const schema = computed(() => z.object({
         photo: z.custom<File | null>().refine(file => file !== null || Boolean(entry()), t('featured.admin.form.photo.required')),
         altText: z.string().trim().min(1, t('featured.admin.form.altText.required')),
         character: z.string(),
@@ -171,7 +170,7 @@ export function useFeaturedForm(entry: () => FeaturedCosplayRecord | null | unde
         active: z.boolean(),
         cosplayer: creditSchema(false),
         photographer: creditSchema(true),
-    })))
+    }))
 
     const {defineField, errors, handleSubmit, isSubmitting, meta, resetForm, setFieldError, setFieldValue, submitCount, values} =
         useForm<FeaturedFormValues>({validationSchema: schema, initialValues: initialValues(entry())})

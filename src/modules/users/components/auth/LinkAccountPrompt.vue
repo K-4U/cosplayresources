@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 // @level L1-Feature
 import {computed, ref} from 'vue'
-import {toTypedSchema} from '@vee-validate/zod'
 import {useForm} from 'vee-validate'
 import {useI18n} from 'vue-i18n'
 import {z} from 'zod'
@@ -35,7 +34,7 @@ const {attemptsRemaining, linking, abandoning, linkAccount, abandonSignup} = use
 
 const schema = z.object({password: createExistingPasswordSchema(t)})
 const {defineField, errors, handleSubmit, setFieldError} = useForm<z.infer<typeof schema>>({
-  validationSchema: toTypedSchema(schema),
+  validationSchema: schema,
   initialValues: {password: ''},
 })
 const [password] = defineField('password', validateOnceFlagged)
