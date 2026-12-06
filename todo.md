@@ -1,13 +1,6 @@
 ### Next: layouts and visual polish
 
 - Review mobile layouts: present information for phones rather than stacking the desktop layout into one column.
-- Review these pages against the new layout and update where needed:
-  - Website (store) add/edit
-  - Profile page
-  - Profile edit
-  - Settings
-  - Sign-up page
-  - Sign-in page
 
 ### Todo:
 
