@@ -12,27 +12,39 @@ import {Construct} from 'constructs';
  *   There is deliberately NO extension-regex rewrite (the Amplify docs' `</^[^.]+$|\.(?!(css|js|...)$)([^.]+$)/>`): it
  *   rewrites every extension that is not in its list, so a self-hosted .woff2 came back as index.html.
  */
-export const HOSTING_REWRITES = [
+export interface RewriteRule {
+    source: string;
+    target: string;
+    status: string;
+}
+
+export const HOSTING_REWRITES: RewriteRule[] = [
     {source: 'https://cosplayresources.nl', target: 'https://www.cosplayresources.nl', status: '302'},
     {source: '/<*>', target: '/index.html', status: '404-200'},
 ];
+
+/** The complete list with `extra` rules (the link-preview proxy) placed before the single-page-app catch-all. */
+export function hostingRewrites(extra: RewriteRule[] = []): RewriteRule[] {
+    return [...HOSTING_REWRITES.slice(0, -1), ...extra, HOSTING_REWRITES[HOSTING_REWRITES.length - 1]];
+}
 
 /**
  * Sets the rewrite rules on the Amplify Hosting app that builds this backend. They are app-level (not per branch) and
  * Amplify Gen 2 has no code-first setting for them, so a custom resource calls `amplify:UpdateApp` on every deploy.
  *
- * Only built in the hosted build (`AWS_APP_ID` is set by Amplify there, and `amplify.yml` passes it to
- * `ampx pipeline-deploy`); a sandbox has no hosting app. Deleting the stack leaves the rules as they are.
+ * Only built in the hosted `main` build (`AWS_APP_ID` is set by Amplify there, and `amplify.yml` passes it to
+ * `ampx pipeline-deploy`); a sandbox has no hosting app, and the rules being app-wide, only production sets them (with
+ * the link-preview proxy rules in `extraRules`). Deleting the stack leaves the rules as they are.
  */
 export class HostingRewrites extends Construct {
-    constructor(scope: Construct, id: string, props: { appId: string }) {
+    constructor(scope: Construct, id: string, props: { appId: string; extraRules?: RewriteRule[] }) {
         super(scope, id);
 
         const stack = Stack.of(this);
         const call = {
             service: 'Amplify',
             action: 'updateApp',
-            parameters: {appId: props.appId, customRules: HOSTING_REWRITES},
+            parameters: {appId: props.appId, customRules: hostingRewrites(props.extraRules)},
             physicalResourceId: PhysicalResourceId.of(`hosting-rewrites-${props.appId}`),
         };
 

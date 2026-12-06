@@ -6,8 +6,9 @@ import * as s3 from 'aws-cdk-lib/aws-s3';
 import {CfnOutput, Duration} from 'aws-cdk-lib';
 import {Construct} from 'constructs';
 import {ORIGINALS_PREFIX, RESIZED_PREFIX} from '../../featured/featured-keys';
+import {CDN_CUSTOM_DOMAIN} from '../shared/config';
 
-const CUSTOM_DOMAIN = 'cdn.cosplayresources.nl';
+const CUSTOM_DOMAIN = CDN_CUSTOM_DOMAIN;
 
 /**
  * CloudFront CDN in front of the Amplify S3 bucket.

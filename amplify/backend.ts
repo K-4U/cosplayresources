@@ -5,7 +5,7 @@ import {Function as LambdaFunction, RuntimeFamily} from 'aws-cdk-lib/aws-lambda'
 import {LogRetention, RetentionDays} from 'aws-cdk-lib/aws-logs';
 import type {IConstruct} from 'constructs';
 import {type AmplifyModule, getModule, registerModules} from './modules/generic/AmplifyModule';
-import {CustomCdn, CustomRum, genericModules, HostingRewrites, RUM_DOMAINS} from './modules/generic';
+import {CustomCdn, CustomRum, genericModules, HostingRewrites, linkPreviewRewrites, RUM_DOMAINS} from './modules/generic';
 import {usersModules} from './modules/users';
 import {storesModules} from './modules/stores';
 import {commentsModules} from './modules/comments';
@@ -88,9 +88,14 @@ for (const mod of featuredModules) {
     }));
 }
 
-// The hosting app's rewrite rules live in code too (hosted builds only: a sandbox has no hosting app).
-if (process.env.AWS_APP_ID) {
-    new HostingRewrites(Stack.of(backend.storage.resources.bucket), 'HostingRewrites', {appId: process.env.AWS_APP_ID});
+// The hosting app's rewrite rules live in code too. Hosted `main` only: a sandbox has no hosting app, and the rules are
+// app-wide, so another branch would replace production's link-preview proxy with its own. Lives in the link-preview
+// Lambda's stack: the rules point at its Function URL.
+if (process.env.AWS_APP_ID && process.env.AWS_BRANCH === 'main') {
+    new HostingRewrites(Stack.of(backend.linkPreview.resources.lambda), 'HostingRewrites', {
+        appId: process.env.AWS_APP_ID,
+        extraRules: linkPreviewRewrites(backend),
+    });
 }
 
 // Expose the CloudFront domain in amplify_outputs.json so the frontend can use it

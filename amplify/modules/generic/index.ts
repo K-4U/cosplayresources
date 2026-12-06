@@ -2,16 +2,18 @@ import type {AmplifyModule} from './AmplifyModule';
 import {data} from '../../data/resource';
 import {storage} from '../../storage/resource';
 import {search} from './search/resource';
+import {linkPreview} from './link-preview/resource';
 
 export {CustomCdn} from './hosting/cdn';
 export {CustomRum} from './hosting/rum';
 export {HostingRewrites} from './hosting/hosting-rewrites';
 export {RUM_DOMAINS} from './shared/config';
+export {linkPreviewRewrites} from './link-preview/resource';
 
 /**
  * Every AmplifyModule that belongs to no feature module: the composed data API (the schema itself is composed in
- * `amplify/data/resource.ts`; Amplify requires `defineData` to be called from that exact path), file storage and site
- * search. backend.ts imports this list; a new function is added here.
+ * `amplify/data/resource.ts`; Amplify requires `defineData` to be called from that exact path), file storage, site
+ * search and link previews. backend.ts imports this list; a new function is added here.
  *
  * The hosting constructs (CDN, RUM, hosting rewrites) are plain CDK constructs, not AmplifyModules: they are
  * re-exported here so backend.ts has one import per module, and backend.ts instantiates them once the backend exists.
@@ -20,4 +22,5 @@ export const genericModules: AmplifyModule[] = [
     data,
     storage,
     search,
+    linkPreview,
 ];
