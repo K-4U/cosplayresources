@@ -562,7 +562,7 @@ test.describe('comments on a tip', () => {
 
         const posted = commentBody(page, 'Brand new remark about contouring')
         await expect(posted).toBeVisible()
-        await expect(posted.getByText(author, {exact: true})).toBeVisible()
+        await expect(posted.getByRole('link', {name: author, exact: true})).toBeVisible()
         await expect(commentHeading(page, 3)).toBeVisible()
         const stored = (await mockRecords(page, 'Comment')).find((c) => c.content === 'Brand new remark about contouring')
         expect(stored).toMatchObject({tipId: OTHER_TIP.id, owner: OWNER[persona]})
@@ -582,7 +582,7 @@ test.describe('comments on a tip', () => {
 
         const reply = commentBody(page, 'Thanks, glad it helps')
         await expect(reply).toBeVisible()
-        await expect(reply.getByText(author, {exact: true})).toBeVisible()
+        await expect(reply.getByRole('link', {name: author, exact: true})).toBeVisible()
         await expect(commentHeading(page, 3)).toBeVisible()
         const stored = (await mockRecords(page, 'Comment')).find((c) => c.content === 'Thanks, glad it helps')
         expect(stored?.parentCommentId).toBe(BY_USER2.id)

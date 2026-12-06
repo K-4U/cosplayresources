@@ -313,7 +313,7 @@ via `defineBackend()`. IAM grants live in the module's own `postInit`.
 
 Lambdas receive runtime values as **env vars** injected in `postInit` — never via SSM for internal config:
 
-- `USER_POOL_ID` → `backend.auth.resources.userPool.userPoolId` (set on `setUserGroup`, `cleanupUnfinishedSignups`)
+- `USER_POOL_ID` → `backend.auth.resources.userPool.userPoolId` (set on `setUserGroup`, `setOwnGroup`, `listGroupMembers`, `cleanupUnfinishedSignups`)
 - `PROFILE_TABLE_NAME` → `backend.data.resources.tables['Profile'].tableName` (set on `cleanupUnfinishedSignups`)
 
 Add new env vars in the module's `postInit` with `lambda.addEnvironment(key, value)`. Values are CDK tokens — resolved

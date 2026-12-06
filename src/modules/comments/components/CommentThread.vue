@@ -7,6 +7,8 @@ import type {AppAbility} from '@/plugins/ability'
 import type {Schema} from '@amplify/data/resource'
 import RelativeDate from '@/components/ui/RelativeDate.vue'
 import UserAvatar from '@/modules/users/components/UserAvatar.vue'
+import AuthorHoverCard from '@/modules/users/components/AuthorHoverCard.vue'
+import GroupPills from '@/modules/users/components/groups/GroupPills.vue'
 import MarkdownRenderer from '../../../components/ui/MarkdownRenderer.vue'
 import CommentEditor from './CommentEditor.vue'
 import CommentDeleteAction from './CommentDeleteAction.vue'
@@ -70,7 +72,6 @@ const {profile: authorProfile, missing: authorGone} = useProfileCache(() => prop
 
 // An account that no longer exists leaves its comments behind, text and all, under this name.
 const authorLabel = computed(() => authorProfile.value?.nickname || authorProfile.value?.username || (authorGone.value ? t('comments.deletedUser') : t('comments.anonymous')))
-const authorUsername = computed(() => authorProfile.value?.username ?? null)
 const commentSubject = (comment: CommentWithMeta) => subject('Comment', comment) as any
 
 const depth = props.depth ?? 0
@@ -221,14 +222,9 @@ usePageActions(() => [
         <template v-else>
           <v-icon v-if="authorGone" aria-hidden="true" color="medium-emphasis" size="32" style="flex-shrink: 0">mdi:account-off-outline</v-icon>
           <UserAvatar v-else :user-id="comment.owner" size="32" style="flex-shrink: 0"/>
-          <component
-              :is="authorUsername ? 'router-link' : 'span'"
-              :class="authorUsername ? 'text-primary' : ''"
-              :to="authorUsername ? `/profile/@${authorUsername}` : undefined"
-              class="font-semibold text-sm no-underline"
-          >
-            {{ authorLabel }}
-          </component>
+          <AuthorHoverCard v-if="authorProfile?.username" :profile="authorProfile"/>
+          <span v-else class="font-semibold text-sm">{{ authorLabel }}</span>
+          <GroupPills v-if="authorProfile" :profile="authorProfile"/>
           <v-chip
               v-if="comment.commentType && COMMENT_TYPE_META[comment.commentType]"
               :color="COMMENT_TYPE_META[comment.commentType].color"

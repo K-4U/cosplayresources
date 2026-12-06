@@ -5,6 +5,8 @@ import {logAuditEvent} from './functions/log-audit-event/resource';
 import {notifyPasswordChanged} from './functions/notify-password-changed/resource';
 import {setInitialPassword} from './functions/set-initial-password/resource';
 import {setUserGroup} from './functions/set-user-group/resource';
+import {setOwnGroup} from './functions/set-own-group/resource';
+import {listGroupMembers} from './functions/list-group-members/resource';
 
 /**
  * Data fragment of the users module: Profiles, per-user module settings, the audit log and everything account related (sign-in linking, groups, passwords).
@@ -81,6 +83,12 @@ export const usersData = {
       .handler(a.handler.function(setUserGroup.getResource()))
       .authorization(allow => [allow.group('Admin')]),
 
+  setOwnGroup: a.mutation()
+      .arguments({groupName: a.string().required(), inGroup: a.boolean().required()})
+      .returns(a.boolean())
+      .handler(a.handler.function(setOwnGroup.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
   logAuditEvent: a.mutation()
       .arguments({
         entityType: a.string().required(),
@@ -98,7 +106,7 @@ export const usersData = {
   listGroupMembers: a.query()
       .arguments({groupName: a.string().required()})
       .returns(a.string().array())
-      .handler(a.handler.function(setUserGroup.getResource()))
+      .handler(a.handler.function(listGroupMembers.getResource()))
       .authorization(allow => [allow.publicApiKey()]),
 
   findLinkCandidate: a.query()

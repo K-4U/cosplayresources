@@ -44,6 +44,14 @@
   --color-primary-darken-1:   rgb(var(--v-theme-primary-darken-1));
   --color-line:               rgb(var(--v-theme-line));
   --color-line-strong:        rgb(var(--v-theme-line-strong));
+  --color-badge-admin: rgb(var(--v-theme-badge-admin));
+  --color-badge-moderator: rgb(var(--v-theme-badge-moderator));
+  --color-avatar-1: rgb(var(--v-theme-avatar-1));
+  --color-avatar-2: rgb(var(--v-theme-avatar-2));
+  --color-avatar-3: rgb(var(--v-theme-avatar-3));
+  --color-avatar-4: rgb(var(--v-theme-avatar-4));
+  --color-avatar-5: rgb(var(--v-theme-avatar-5));
+  --color-avatar-6: rgb(var(--v-theme-avatar-6));
 
   /* Vuetify's corner radius for the big steps, so `rounded="xl"` on components keeps its look. */
   --radius-xl: 1.5rem;
@@ -231,6 +239,9 @@ html:has(.editor-action-bar) {
 
 /* Colors that are picked at runtime through a component's `color="..."` prop. */
 @source inline('{bg,text,border}-{primary,secondary,success,warning,error,info}');
+
+/* Group badge and initials-avatar colours, picked at runtime through `color="..."` (the names come from groups.ts). */
+@source inline('bg-{badge-admin,badge-moderator,avatar-1,avatar-2,avatar-3,avatar-4,avatar-5,avatar-6}');
 
 /* ---- Base: the few global rules that can't live on a single element ---- */
 

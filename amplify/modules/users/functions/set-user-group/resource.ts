@@ -14,7 +14,6 @@ export const setUserGroup = defineModule({
             new PolicyStatement({
                 actions: [
                     'cognito-idp:ListUsers',
-                    'cognito-idp:ListUsersInGroup',
                     'cognito-idp:AdminAddUserToGroup',
                     'cognito-idp:AdminRemoveUserFromGroup',
                     'cognito-idp:AdminListGroupsForUser',

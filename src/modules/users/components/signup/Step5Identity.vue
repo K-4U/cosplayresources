@@ -2,6 +2,8 @@
 import {computed, onMounted, ref} from 'vue';
 import {useI18n} from 'vue-i18n';
 import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
+import GroupOptIn from '@/modules/users/components/groups/GroupOptIn.vue'
+import type {CognitoGroup} from '@amplify/modules/users/auth/groups'
 
 defineProps<{
   nicknameErrorMessages?: string;
@@ -10,6 +12,7 @@ defineProps<{
 
 const nickname = defineModel<string>('nickname', {required: true});
 const pronouns = defineModel<string>('pronouns', {required: true});
+const groups = defineModel<CognitoGroup[]>('groups', {required: true});
 
 const {t, tm} = useI18n();
 const pronounOptions = computed(() => tm('profile.pronounOptions') as string[]);
@@ -47,5 +50,7 @@ onMounted(() => fieldRef.value?.focus());
         variant="outlined"
         @update:model-value="pronouns = String($event ?? '')"
     />
+
+    <GroupOptIn v-model="groups" class="mt-6"/>
   </div>
 </template>

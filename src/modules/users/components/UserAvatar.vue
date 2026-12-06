@@ -16,11 +16,12 @@ const props = defineProps<{
 
 const {t} = useI18n()
 const {profile} = useProfileCache(() => props.userId)
-const {getRole} = useGroupCache()
+const {getAvatarBadge} = useGroupCache()
 
-const role = computed(() => getRole(profile.value?.userId))
+const avatarBadge = computed(() => getAvatarBadge(profile.value?.userId))
 
-const avatarPalette = ['#7c3aed', '#2563eb', '#0891b2', '#059669', '#db2777', '#ea580c']
+// Theme tokens (light + dark) for the initials background; white initials stay readable on all six
+const avatarPalette = ['avatar-1', 'avatar-2', 'avatar-3', 'avatar-4', 'avatar-5', 'avatar-6']
 
 const color = computed(() => {
   const source = profile.value?.username || props.userId || ''
@@ -54,24 +55,13 @@ const imageAlt = computed(() => {
   return t('common.userAvatar')
 })
 
-const badgeColor = computed(() => {
-  if (role.value === 'admin') return '#ea580c'
-  if (role.value === 'moderator') return '#7c3aed'
-  return undefined
-})
-
-const badgeIcon = computed(() => {
-  if (role.value === 'admin') return 'mdi:crown'
-  if (role.value === 'moderator') return 'mdi:shield'
-  return undefined
-})
 </script>
 
 <template>
   <v-badge
-      v-if="role"
-      :color="badgeColor"
-      :icon="badgeIcon"
+      v-if="avatarBadge"
+      :color="avatarBadge.color"
+      :icon="avatarBadge.icon"
       :model-value="true"
       location="bottom end"
       offset-x="2"

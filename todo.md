@@ -39,7 +39,6 @@
 ### Privacy and cookies:
 
 - No site-wide consent banner at launch, per `brainstorms/2026-12-04-footer-and-cookie-notice.md`; revisit if tracking or other consent-requiring services are added.
-- Review legal pages and privacy practices with a lawyer, fill in operator details and verify retention, processors and other claims (`brainstorms/2026-12-04-legal-pages-draft.md`).
 - The emails still load Google Fonts (`amplify/modules/users/email-builder.ts`): switch to fonts that need no request.
 
 ### Admin:
@@ -47,8 +46,6 @@
   - Decide whether existing moderator unpublish and store reporting cover temporarily hiding stores pending moderation.
 
 ## User info:
- - Add a photographer/cosplayer question to the onboarding wizard
- - Show if someone is a photographer/cosplayer on their profile page
 
 ## Keyboard shortcuts / quick actions:
  - Still to give actions: admin tag editors (`tip-tags`, store `tags`), admin users list; sign-in / sign-up pages (probably none).

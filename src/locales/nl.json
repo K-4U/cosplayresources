@@ -945,7 +945,8 @@
   "contributor": {
     "contributedBy": "Aangedragen door {name}",
     "sharedCount": "{count} winkels & tips gedeeld",
-    "viewAll": "Bekijk alle tips & winkels van {name}"
+    "viewAll": "Bekijk alle tips & winkels van {name}",
+    "viewProfile": "Bekijk profiel"
   },
   "publicProfile": {
     "title": "Openbaar profiel",
@@ -965,10 +966,6 @@
       "stores": "Winkels",
       "comments": "Reacties",
       "news": "Nieuws"
-    },
-    "role": {
-      "admin": "Admin",
-      "moderator": "Moderator"
     },
     "enlargeAvatar": "Profielfoto vergroten",
     "memberSince": "Lid sinds",
@@ -2211,5 +2208,21 @@
     "newsItem": "Nieuws",
     "adminFeedback": "Feedback beoordelen",
     "comment": "Reactie"
+  },
+  "groups": {
+    "Admin": "Admin",
+    "Moderator": "Moderator",
+    "User": "Lid",
+    "Cosplayer": "Cosplayer",
+    "Photographer": "Fotograaf",
+    "optIn": {
+      "title": "Wat doe jij?",
+      "hint": "Optioneel. Kies wat past en pas het altijd aan via je profiel.",
+      "cosplayer": "Ik ben cosplayer",
+      "photographer": "Ik ben fotograaf",
+      "notice": "Nog geen speciale rechten. Een rol is voorlopig alleen een badge op je profiel.",
+      "saveFailed": "Je rollen konden niet worden opgeslagen. Probeer het opnieuw via je profiel.",
+      "section": "Rollen"
+    }
   }
 }

@@ -16,6 +16,14 @@ colors:
   error: "#A83B28"
   info: "#4E6E8E"
   warning: "#B8842C"
+  badge-admin: "#C2410C"
+  badge-moderator: "#6D28D9"
+  avatar-1: "#6D28D9"
+  avatar-2: "#1D4ED8"
+  avatar-3: "#0E7490"
+  avatar-4: "#047857"
+  avatar-5: "#BE185D"
+  avatar-6: "#C2410C"
   background-dark: "#211E1B"
   surface-dark: "#2B2723"
   card-dark: "#302B27"
@@ -30,6 +38,14 @@ colors:
   error-dark: "#E8957E"
   info-dark: "#7FA3C2"
   warning-dark: "#D9A94F"
+  badge-admin-dark: "#FB923C"
+  badge-moderator-dark: "#A78BFA"
+  avatar-1-dark: "#7C3AED"
+  avatar-2-dark: "#2563EB"
+  avatar-3-dark: "#0891B2"
+  avatar-4-dark: "#059669"
+  avatar-5-dark: "#DB2777"
+  avatar-6-dark: "#EA580C"
 typography:
   page-title:
     fontFamily: "Fraunces, Iowan Old Style, ui-serif, serif"
@@ -207,6 +223,10 @@ suffix. Components take colours by name from the theme.
 - **Ink** (`on-surface`, #2A241E light, #ECE4D8 dark): body text, and the fill of the main button.
 - **Kraft Line** (`line`, #D9CDBB light, #45403A dark): card borders, dividers, list-row borders.
 - **Seam Tan** (`line-strong`, #C9B996 light, #5A5349 dark): button, chip, popover and seam borders.
+- **Admin and Moderator badge** (`badge-admin`, `badge-moderator`): the icon badge on the avatar, one hue each, a darker light
+  value and a lighter dark value. Group pills are neutral and carry no colour.
+- **Avatar fallback** (`avatar-1` to `avatar-6`): background of the initials avatar, picked by hashing the username.
+  Deep in light, brighter in dark; the white initials stay readable on all six.
 - Text has three emphasis levels built on Ink: high (87%), medium (70%, for metadata and secondary copy) and
   disabled (38%).
 - Soft tints come from a theme colour at low opacity (for example clay at 6% behind an empty screenshot, ochre at 6%

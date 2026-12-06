@@ -945,7 +945,8 @@
   "contributor": {
     "contributedBy": "Contributed by {name}",
     "sharedCount": "{count} stores & tips shared",
-    "viewAll": "See all tips & stores by {name}"
+    "viewAll": "See all tips & stores by {name}",
+    "viewProfile": "View profile"
   },
   "publicProfile": {
     "title": "Public profile",
@@ -965,10 +966,6 @@
       "stores": "Stores",
       "comments": "Comments",
       "news": "News"
-    },
-    "role": {
-      "admin": "Admin",
-      "moderator": "Moderator"
     },
     "enlargeAvatar": "View profile picture larger",
     "memberSince": "Member since",
@@ -2211,5 +2208,21 @@
     "newsItem": "News",
     "adminFeedback": "Feedback review",
     "comment": "Comment"
+  },
+  "groups": {
+    "Admin": "Admin",
+    "Moderator": "Moderator",
+    "User": "Member",
+    "Cosplayer": "Cosplayer",
+    "Photographer": "Photographer",
+    "optIn": {
+      "title": "What do you do?",
+      "hint": "Optional. Pick what fits, and change it any time on your profile.",
+      "cosplayer": "I'm a cosplayer",
+      "photographer": "I'm a photographer",
+      "notice": "No special permissions yet. For now a role only shows as a badge on your profile.",
+      "saveFailed": "Couldn't save your roles. Try again from your profile.",
+      "section": "Roles"
+    }
   }
 }

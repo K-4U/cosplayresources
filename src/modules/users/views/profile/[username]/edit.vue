@@ -17,6 +17,9 @@ import {captureHandledError} from '@/plugins/sentry'
 import {parseSocialLinks, type SocialLinks} from '@/utils/socialLinks'
 import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 import {usePageActions} from '@/composables/usePageActions'
+import GroupOptIn from '@/modules/users/components/groups/GroupOptIn.vue'
+import {useOwnGroups} from '@/modules/users/composables/useOwnGroups'
+import type {CognitoGroup} from '@amplify/modules/users/auth/groups'
 
 const socialPlatforms = [
   {key: 'instagram', labelKey: 'profile.fieldInstagram', icon: 'mdi:instagram', prefix: 'instagram.com/'},
@@ -35,6 +38,7 @@ const socialPlatforms = [
 const {t, tm} = useI18n()
 const client = useData()
 const audit = useAuditLog()
+const ownGroups = useOwnGroups()
 const toast = useToastStore()
 const router = useRouter()
 const route = useRoute()
@@ -61,6 +65,8 @@ const form = reactive({
 })
 
 const socialLinks = reactive<SocialLinks>({})
+const groups = ref<CognitoGroup[]>([])
+const originalGroups = ref<CognitoGroup[]>([])
 const originalProfile = ref<Schema['Profile']['type'] | null>(null)
 
 const breadcrumbs = computed(() => [
@@ -127,6 +133,8 @@ async function fetchProfile() {
     form.bio = data.bio ?? ''
     form.profilePic = data.profilePic ?? ''
     Object.assign(socialLinks, parseSocialLinks(data.socialLinks))
+    originalGroups.value = await ownGroups.loadOwn(userId)
+    groups.value = [...originalGroups.value]
   } catch (err) {
     captureHandledError(err, { context: 'ProfileEdit.fetchProfile' })
     console.error('Fetch profile error:', err)
@@ -168,6 +176,11 @@ async function saveProfile() {
       }
     }
     invalidateProfileCache(currentUserId.value)
+    if (await ownGroups.save(currentUserId.value, originalGroups.value, groups.value)) {
+      originalGroups.value = [...groups.value]
+    } else {
+      toast.error(t('groups.optIn.saveFailed'))
+    }
     toast.success(t('profile.saveSuccess'))
     await router.push(`/profile/@${routeUsername.value}`)
   } catch (err) {
@@ -226,6 +239,10 @@ usePageActions(() => [
             <div class="mb-1 ml-1 text-xs text-medium-emphasis">{{ t('profile.fieldBio') }}</div>
             <MarkdownEditor v-model="form.bio" :aria-label="t('profile.fieldBio')" :placeholder="t('profile.bioPlaceholder')"/>
           </div>
+        </EditorSection>
+
+        <EditorSection :title="t('groups.optIn.section')" icon="mdi:account-group-outline">
+          <GroupOptIn v-model="groups"/>
         </EditorSection>
 
         <EditorSection :title="t('profile.socialMedia')" icon="mdi:link-variant">

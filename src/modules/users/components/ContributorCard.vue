@@ -2,6 +2,7 @@
 import {computed} from 'vue'
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
+import GroupPills from '@/modules/users/components/groups/GroupPills.vue'
 import UserAvatar from '@/modules/users/components/UserAvatar.vue'
 import {useContributorStats} from '@/modules/users/composables/useContributorStats'
 
@@ -28,6 +29,7 @@ const displayName = computed(() => props.profile.nickname || username.value)
           <template v-if="profile.pronouns && sharedCount"> • </template>
           <template v-if="sharedCount">{{ t('contributor.sharedCount', {count: sharedCount}) }}</template>
         </p>
+        <GroupPills :profile="profile" class="mt-1.5"/>
       </div>
     </div>
 

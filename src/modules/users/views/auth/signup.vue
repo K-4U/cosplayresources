@@ -43,6 +43,7 @@ const {
   confirmPassword,
   nickname,
   pronouns,
+  groups,
   customAvatarFile,
   defaultAvatarPreview,
   errors,
@@ -234,6 +235,7 @@ onMounted(async () => {
                       <Step5Identity
                           v-model:nickname="nickname"
                           v-model:pronouns="pronouns"
+                          v-model:groups="groups"
                           :nickname-error-messages="errors.nickname"
                           :pronouns-error-messages="errors.pronouns"
                       />

@@ -71,12 +71,13 @@ const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, stri
 type Audience = 'public' | 'signed-in' | 'moderator+' | 'admin'
 const OPERATIONS: Record<string, Audience> = {
   checkAvailability: 'public', // sign-up asks "is this username free?" before an account exists
-  listGroupMembers: 'public', // REVIEW: anyone can list the members of a Cognito group
+  listGroupMembers: 'public', // badges
   search: 'public', // site-wide search; guests get stricter limits inside the Lambda
   fetchUrlMetadata: 'signed-in',
   logAuditEvent: 'signed-in',
   findLinkCandidate: 'signed-in',
   linkFederatedAccount: 'signed-in',
+  setOwnGroup: 'signed-in', // the Lambda only touches groups flagged selfAssignable in groups.ts
   setInitialPassword: 'signed-in',
   notifyPasswordChanged: 'signed-in',
   claimNativeUsername: 'signed-in',

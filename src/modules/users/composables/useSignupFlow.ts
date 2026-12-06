@@ -38,6 +38,8 @@ import {
 } from '@/modules/users/constants/authValidation';
 import {validateOnceFlagged} from '@/utils/formValidation';
 import {getDefaultAvatarUrl} from '@/modules/users/constants/signup';
+import {useOwnGroups} from '@/modules/users/composables/useOwnGroups';
+import type {CognitoGroup} from '@amplify/modules/users/auth/groups';
 import {useResendCooldown} from '@/modules/users/composables/useResendCooldown';
 import {useUsernameAvailability} from '@/modules/users/composables/useUsernameAvailability';
 
@@ -61,6 +63,7 @@ type SignupField = (typeof STEP_FIELDS)[keyof typeof STEP_FIELDS][number];
 
 export function useSignupFlow() {
     const {t, locale} = useI18n();
+    const {save: saveOwnGroups} = useOwnGroups();
     const toast = useToastStore();
     const client = useData();
     const settings = useSettings(USERS_MODULE_KEY, USERS_SETTINGS);
@@ -71,6 +74,7 @@ export function useSignupFlow() {
     const step = ref(1);
     const loading = ref(false);
     const error = ref('');
+    const groups = ref<CognitoGroup[]>([]);
 
     const emailSchema = createEmailSchema(t);
     const schema = withMatchingPasswords(z.object({
@@ -356,6 +360,8 @@ export function useSignupFlow() {
                 profilePic: profilePicPath,
             });
 
+            if (groups.value.length && !await saveOwnGroups(userId, [], groups.value)) toast.error(t('groups.optIn.saveFailed'));
+
             settings.language = language.value;
             settings.hasSeenPreferencesHint = false;
             await moduleSettings.flush(userId);
@@ -407,6 +413,7 @@ export function useSignupFlow() {
         confirmPassword,
         nickname,
         pronouns,
+        groups,
         language,
         customAvatarFile,
         defaultAvatarPreview,

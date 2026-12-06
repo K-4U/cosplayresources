@@ -9,6 +9,8 @@ import {verifyAuthChallengeResponse} from './functions/verify-auth-challenge-res
 import {customMessage} from './functions/custom-message/resource';
 import {cleanupUnfinishedSignups} from './functions/cleanup-unfinished-signups/resource';
 import {setUserGroup} from './functions/set-user-group/resource';
+import {setOwnGroup} from './functions/set-own-group/resource';
+import {listGroupMembers} from './functions/list-group-members/resource';
 import {logAuditEvent} from './functions/log-audit-event/resource';
 import {checkAvailability} from './functions/check-availability/resource';
 import {linkFederatedAccount} from './functions/link-federated-account/resource';
@@ -31,6 +33,8 @@ export const usersModules: AmplifyModule[] = [
     customMessage,
     cleanupUnfinishedSignups,
     setUserGroup,
+    setOwnGroup,
+    listGroupMembers,
     logAuditEvent,
     checkAvailability,
     linkFederatedAccount,

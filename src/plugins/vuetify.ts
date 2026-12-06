@@ -30,6 +30,14 @@ const myCustomLightTheme = {
     info: '#4E6E8E',
     success: '#5C6B3C',
     warning: '#B8842C',
+    'badge-admin': '#C2410C',
+    'badge-moderator': '#6D28D9',
+    'avatar-1': '#6D28D9',
+    'avatar-2': '#1D4ED8',
+    'avatar-3': '#0E7490',
+    'avatar-4': '#047857',
+    'avatar-5': '#BE185D',
+    'avatar-6': '#C2410C',
   },
 }
 
@@ -51,6 +59,14 @@ const myCustomDarkTheme = {
     info: '#7FA3C2',
     success: '#92A66C',
     warning: '#D9A94F',
+    'badge-admin': '#FB923C',
+    'badge-moderator': '#A78BFA',
+    'avatar-1': '#7C3AED',
+    'avatar-2': '#2563EB',
+    'avatar-3': '#0891B2',
+    'avatar-4': '#059669',
+    'avatar-5': '#DB2777',
+    'avatar-6': '#EA580C',
   },
 }
 

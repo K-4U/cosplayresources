@@ -1,26 +1,33 @@
 import {ref} from 'vue'
 import {useData} from './useData'
 import {captureHandledError} from '@/plugins/sentry'
+import {allGroups, groupDefinitions, type CognitoGroup} from '@amplify/modules/users/auth/groups'
+
+const markedGroups = allGroups.filter((name) => groupDefinitions[name].pill || groupDefinitions[name].badge)
 
 // Module-level — one fetch, shared across all UserAvatar instances
-const adminIds = ref(new Set<string>())
-const moderatorIds = ref(new Set<string>())
+const members = ref<Partial<Record<CognitoGroup, Set<string>>>>({})
 let fetchState: 'idle' | 'loading' | 'done' = 'idle'
+
+async function fetchMembers(client: ReturnType<typeof useData>) {
+    try {
+        const lists = await Promise.all(
+            markedGroups.map((groupName) => (client as any).queries.listGroupMembers({groupName})),
+        )
+        members.value = Object.fromEntries(
+            markedGroups.map((groupName, i) => [groupName, new Set<string>(lists[i].data ?? [])]),
+        )
+        fetchState = 'done'
+    } catch (err) {
+        captureHandledError(err, {context: 'useGroupCache.fetch'})
+        fetchState = 'idle'
+    }
+}
 
 function load(client: ReturnType<typeof useData>) {
     if (fetchState !== 'idle') return
     fetchState = 'loading'
-    Promise.all([
-        (client as any).queries.listGroupMembers({groupName: 'Admin'}),
-        (client as any).queries.listGroupMembers({groupName: 'Moderator'}),
-    ]).then(([admins, mods]) => {
-        adminIds.value = new Set(admins.data ?? [])
-        moderatorIds.value = new Set(mods.data ?? [])
-        fetchState = 'done'
-    }).catch((err) => {
-        captureHandledError(err, {context: 'useGroupCache.fetch'})
-        fetchState = 'idle'
-    })
+    void fetchMembers(client)
 }
 
 export function useGroupCache() {
@@ -31,11 +38,29 @@ export function useGroupCache() {
 
     function getRole(userId: string | null | undefined): 'admin' | 'moderator' | null {
         if (!userId) return null
-        if (adminIds.value.has(userId)) return 'admin'
-        if (moderatorIds.value.has(userId)) return 'moderator'
+        if (members.value.Admin?.has(userId)) return 'admin'
+        if (members.value.Moderator?.has(userId)) return 'moderator'
         return null
     }
 
-    return {getRole}
-}
+    /** The groups with a pill that the user is in, in the order of the group file. */
+    function getPillGroups(userId: string | null | undefined): CognitoGroup[] {
+        if (!userId) return []
+        return markedGroups.filter((name) => groupDefinitions[name].pill && members.value[name]?.has(userId))
+    }
 
+    /** The badge pinned onto the avatar: first group (file order) with a badge the user is in. */
+    function getAvatarBadge(userId: string | null | undefined) {
+        if (!userId) return null
+        const group = markedGroups.find((name) => groupDefinitions[name].badge && members.value[name]?.has(userId))
+        return group ? groupDefinitions[group].badge : null
+    }
+
+    /** Fetch again, e.g. after the user joined or left a group. */
+    function refresh() {
+        fetchState = 'loading'
+        return fetchMembers(client)
+    }
+
+    return {getRole, getPillGroups, getAvatarBadge, refresh}
+}

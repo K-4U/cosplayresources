@@ -14,6 +14,8 @@ import {reauthenticateAsLinkedAccount} from '@/modules/users/composables/useAcco
 import {useUsernameAvailability} from '@/modules/users/composables/useUsernameAvailability'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {normalizeLanguage} from '@/plugins/i18n'
+import {useOwnGroups} from '@/modules/users/composables/useOwnGroups'
+import type {CognitoGroup} from '@amplify/modules/users/auth/groups'
 
 export function useCompleteProfileFlow() {
   const {t, locale} = useI18n()
@@ -21,6 +23,7 @@ export function useCompleteProfileFlow() {
   const toast = useToastStore()
   const authClient = useData({authMode: 'userPool'})
   const {checkStatus} = useAuth()
+  const {save: saveOwnGroups} = useOwnGroups()
 
   const step = ref(1)
   const ageConfirmed = ref(false)
@@ -61,6 +64,8 @@ export function useCompleteProfileFlow() {
       nicknameValue.value = value
     },
   })
+
+  const groups = ref<CognitoGroup[]>([])
 
   const pronouns = computed({
     get: () => pronounsValue.value ?? '',
@@ -260,6 +265,8 @@ export function useCompleteProfileFlow() {
         profilePic: profilePicPath,
       }, {authMode: 'userPool'})
 
+      if (groups.value.length && !await saveOwnGroups(userId, [], groups.value)) toast.error(t('groups.optIn.saveFailed'))
+
       await checkStatus()
       toast.success(t('auth.completeProfile.successMessage'))
       await router.replace('/')
@@ -277,6 +284,7 @@ export function useCompleteProfileFlow() {
     username,
     nickname,
     pronouns,
+    groups,
     customAvatarFile,
     providerPictureUrl,
     defaultAvatarPreview,
