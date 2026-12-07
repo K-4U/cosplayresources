@@ -361,7 +361,7 @@ export function useSignupFlow() {
                 profilePic: profilePicPath,
             });
 
-            if (groups.value.length && !await saveOwnGroups(userId, [], groups.value)) toast.error(t('groups.optIn.saveFailed'));
+            if (groups.value.length && !await saveOwnGroups([], groups.value)) toast.error(t('groups.optIn.saveFailed'));
 
             settings.language = language.value;
             settings.hasSeenPreferencesHint = false;

@@ -112,8 +112,7 @@ export class StoreDraft extends DraftEntity<StorePayload, StoreLive> {
 
     /**
      * EVERY store unpublish goes through the `feedback` Lambda, so the banner fields (why it went offline) can never be
-     * stale: a moderator gives a reason and a note, an owner none (and the Lambda clears an earlier banner). It also writes the
-     * audit row, so the base class does not. A refusal throws: the editor shows its "could not unpublish" toast.
+     * stale: a moderator gives a reason and a note, an owner none (and the Lambda clears an earlier banner). A refusal throws: the editor shows its "could not unpublish" toast.
      */
     protected override async takeOffline(options?: UnpublishOptions): Promise<StoreLive> {
         const id = this.entityId.value
@@ -123,10 +122,6 @@ export class StoreDraft extends DraftEntity<StorePayload, StoreLive> {
         // The Lambda wrote the banner fields: read the row again so the page shows them.
         const fresh = await this.model.get({id}, {authMode: 'userPool'})
         return (fresh?.data as StoreLive | null) ?? {...this.live.value!, published: false}
-    }
-
-    protected override get auditsOwnUnpublish() {
-        return true
     }
 
     /** Takes every shop with it when the store goes: a store that was never published, or a published one deleted. */

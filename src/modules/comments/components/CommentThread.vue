@@ -15,7 +15,6 @@ import CommentDeleteAction from './CommentDeleteAction.vue'
 import DeletedCommentModDetail from './DeletedCommentModDetail.vue'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useData} from '@/composables/useData'
-import {useAuditLog} from '@/composables/useAuditLog'
 import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
 import {useProfileCache} from '@/composables/useProfileCache'
@@ -47,7 +46,6 @@ const {user, isAdmin, isModerator} = useAuth()
 const client = useData()
 /** Moderators and admins see who wrote and deleted a [deleted] comment. */
 const isStaff = computed(() => isAdmin.value || isModerator.value)
-const audit = useAuditLog()
 const toast = useToastStore()
 
 // Injected from the store detail page
@@ -128,14 +126,6 @@ async function saveEdit(content: string) {
   savingEdit.value = true
   try {
     const {data} = await client.models.Comment.update({id: props.comment.id, content}, {authMode: 'userPool'})
-    await audit.log({
-      entityType: 'Comment',
-      entityId: props.comment.id,
-      action: 'update',
-      field: 'content',
-      oldValue: (props.comment.content ?? '').slice(0, 500),
-      newValue: content.slice(0, 500)
-    })
     props.comment.content = content
     ;(props.comment as {updatedAt: string}).updatedAt = data?.updatedAt ?? new Date().toISOString()
     editing.value = false

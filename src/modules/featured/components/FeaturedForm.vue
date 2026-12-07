@@ -75,7 +75,7 @@ async function saveFields(): Promise<string> {
     createdEntry.value = created
     return created.id
   }
-  const updated = await admin.updateEntry(base.id, input, base)
+  const updated = await admin.updateEntry(base.id, input)
   if (!props.entry) createdEntry.value = updated
   if (active.value !== base.active) await admin.setActive(updated, active.value)
   return base.id

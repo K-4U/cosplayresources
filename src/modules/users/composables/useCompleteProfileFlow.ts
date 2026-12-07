@@ -266,7 +266,7 @@ export function useCompleteProfileFlow() {
         profilePic: profilePicPath,
       }, {authMode: 'userPool'})
 
-      if (groups.value.length && !await saveOwnGroups(userId, [], groups.value)) toast.error(t('groups.optIn.saveFailed'))
+      if (groups.value.length && !await saveOwnGroups([], groups.value)) toast.error(t('groups.optIn.saveFailed'))
 
       await checkStatus()
       toast.success(t('auth.completeProfile.successMessage'))

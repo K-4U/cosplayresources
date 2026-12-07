@@ -5,7 +5,6 @@ import {useI18n} from 'vue-i18n'
 import {Can, useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import type {Schema} from '@amplify/data/resource'
-import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
 import {useAuth} from '@/modules/users/composables/useAuth'
@@ -25,8 +24,6 @@ type ParentField = 'storeId' | 'tipId' | 'newsItemId'
 const props = defineProps<{
   parentId: string
   parentField: ParentField
-  // Used as the entityLabel in audit log entries — pass the human-readable parent title
-  parentLabel?: string
   // Heading text; falls back to the generic "Comments"
   title?: string
   voteVersion?: number
@@ -37,7 +34,6 @@ const {can} = useAbility<AppAbility>()
 const client = useData()
 const route = useRoute()
 const toast = useToastStore()
-const audit = useAuditLog()
 const {user} = useAuth()
 
 const permission = {action: 'read', subject: 'Comment'} as const
@@ -207,13 +203,6 @@ async function addTopComment(content: string, commentType?: string | null) {
     if (data) {
       commentRoots.value.unshift(newThreadNode(data, payload))
       totalComments.value += 1
-      await audit.log({
-        entityType: 'Comment',
-        entityId: data.id,
-        entityLabel: props.parentLabel,
-        action: 'create',
-        newValue: content.slice(0, 500),
-      })
     }
     toast.success(t('comments.postSuccess'))
   } catch (err: any) {
@@ -240,13 +229,6 @@ async function submitReply(parentId: string, content: string) {
       totalComments.value += 1
       activeReplyId.value = null
       activeReplyContent.value = ''
-      await audit.log({
-        entityType: 'Comment',
-        entityId: data.id,
-        entityLabel: props.parentLabel,
-        action: 'create',
-        newValue: content.slice(0, 500),
-      })
     }
     toast.success(t('comments.postSuccess'))
   } catch (err: any) {

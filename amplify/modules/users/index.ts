@@ -11,7 +11,6 @@ import {cleanupUnfinishedSignups} from './functions/cleanup-unfinished-signups/r
 import {setUserGroup} from './functions/set-user-group/resource';
 import {setOwnGroup} from './functions/set-own-group/resource';
 import {listGroupMembers} from './functions/list-group-members/resource';
-import {logAuditEvent} from './functions/log-audit-event/resource';
 import {checkAvailability} from './functions/check-availability/resource';
 import {linkFederatedAccount} from './functions/link-federated-account/resource';
 import {setInitialPassword} from './functions/set-initial-password/resource';
@@ -35,7 +34,6 @@ export const usersModules: AmplifyModule[] = [
     setUserGroup,
     setOwnGroup,
     listGroupMembers,
-    logAuditEvent,
     checkAvailability,
     linkFederatedAccount,
     setInitialPassword,

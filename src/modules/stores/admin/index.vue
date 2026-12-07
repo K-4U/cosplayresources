@@ -17,7 +17,6 @@ import {useSearchFieldAction} from '@/composables/useSearchFieldAction'
 import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
-import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
 import {useDraftDeps} from '@/drafts/useDraftDeps'
 import {useDraftRows} from '@/drafts/useDraftRows'
@@ -34,7 +33,6 @@ import type {UnpublishOptions} from '@/drafts/DraftEntity'
 const {t} = useI18n()
 const client = useData()
 const toast = useToastStore()
-const audit = useAuditLog()
 const draftDeps = useDraftDeps()
 const {user} = useAuth()
 
@@ -101,7 +99,7 @@ async function loadData() {
   }
 }
 
-/** Takes a store offline or puts it back, through the entity so it is audited like every other change. */
+/** Takes a store offline or puts it back, through the entity. */
 async function togglePublished(store: StoreRow, options?: UnpublishOptions) {
   const next = !isPublished(store)
   try {
@@ -122,7 +120,6 @@ async function softDelete(store: StoreRow) {
     const deletedAt = new Date().toISOString()
     await client.models.Store.update({id: store.id, deletedAt}, {authMode: 'userPool'})
     store.deletedAt = deletedAt
-    await audit.log({entityType: 'Store', entityId: store.id, entityLabel: store.name, action: 'soft_delete'})
     toast.success(t('admin.allStores.deleted'))
   } catch (e: any) {
     captureHandledError(e, { context: 'StoresAdmin.softDelete' })
@@ -134,7 +131,6 @@ async function restore(store: StoreRow) {
   try {
     await client.models.Store.update({id: store.id, deletedAt: null}, {authMode: 'userPool'})
     store.deletedAt = null
-    await audit.log({entityType: 'Store', entityId: store.id, entityLabel: store.name, action: 'update', field: 'deletedAt', oldValue: 'deleted', newValue: null})
     toast.success(t('admin.allStores.restored'))
   } catch (e: any) {
     captureHandledError(e, { context: 'StoresAdmin.restore' })
@@ -144,7 +140,7 @@ async function restore(store: StoreRow) {
 
 async function hardDelete(store: StoreRow) {
   try {
-    // Through the entity, so a leftover draft goes too, and the deletion is audited.
+    // Through the entity, so a leftover draft goes too.
     const entity = await STORE_DRAFT_TYPE.createEntity(draftDeps)
     if (await entity.load(store.id) === 'ready') await entity.remove()
     stores.value = stores.value.filter(s => s.id !== store.id)

@@ -6,7 +6,6 @@ import {useRoute, useRouter} from 'vue-router'
 import type {Schema} from '@amplify/data/resource'
 import {useToastStore} from '@/stores/toast'
 import {useData} from '@/composables/useData'
-import {useAuditLog} from '@/composables/useAuditLog'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import EditorSection from '@/components/ui/EditorSection.vue'
@@ -37,7 +36,6 @@ const socialPlatforms = [
 
 const {t, tm} = useI18n()
 const client = useData()
-const audit = useAuditLog()
 const ownGroups = useOwnGroups()
 const toast = useToastStore()
 const router = useRouter()
@@ -163,20 +161,13 @@ async function saveProfile() {
     const changedFields = getChangedFields()
     await persistProfile()
     if (hasProfile.value && originalProfile.value && Object.keys(changedFields).length > 0) {
-      await audit.log({
-        entityType: 'Profile',
-        entityId: originalProfile.value.userId,
-        entityLabel: originalProfile.value.username ?? originalProfile.value.userId,
-        action: 'update',
-        newValue: JSON.stringify(changedFields)
-      })
       originalProfile.value = {
         ...originalProfile.value,
         ...buildProfilePayload(),
       }
     }
     invalidateProfileCache(currentUserId.value)
-    if (await ownGroups.save(currentUserId.value, originalGroups.value, groups.value)) {
+    if (await ownGroups.save(originalGroups.value, groups.value)) {
       originalGroups.value = [...groups.value]
     } else {
       toast.error(t('groups.optIn.saveFailed'))

@@ -13,7 +13,6 @@ import {useSearchFieldAction} from '@/composables/useSearchFieldAction'
 import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
-import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
 import {isPublished} from '@/drafts/published'
 import {useDraftDeps} from '@/drafts/useDraftDeps'
@@ -26,7 +25,6 @@ import {captureHandledError} from '@/plugins/sentry'
 const {t} = useI18n()
 const client = useData()
 const toast = useToastStore()
-const audit = useAuditLog()
 const draftDeps = useDraftDeps()
 
 /** `draftOnly`: never published, so it exists only as a private draft (edit it, there is nothing to unpublish or delete here). */
@@ -81,7 +79,7 @@ async function loadData() {
   }
 }
 
-/** Takes a tip offline or puts it back, through the entity so it is audited like every other change. */
+/** Takes a tip offline or puts it back, through the entity. */
 async function togglePublished(tip: TipRow) {
   const next = !isPublished(tip)
   try {
@@ -102,7 +100,6 @@ async function softDelete(tip: TipRow) {
     const deletedAt = new Date().toISOString()
     await client.models.Tip.update({id: tip.id, deletedAt}, {authMode: 'userPool'})
     tip.deletedAt = deletedAt
-    await audit.log({entityType: 'Tip', entityId: tip.id, entityLabel: tip.title, action: 'soft_delete'})
     toast.success(t('admin.allTips.deleted'))
   } catch (e: any) {
     captureHandledError(e, {context: 'TipsAdmin.restore'})
@@ -114,7 +111,6 @@ async function restore(tip: TipRow) {
   try {
     await client.models.Tip.update({id: tip.id, deletedAt: null}, {authMode: 'userPool'})
     tip.deletedAt = null
-    await audit.log({entityType: 'Tip', entityId: tip.id, entityLabel: tip.title, action: 'update', field: 'deletedAt', oldValue: 'deleted', newValue: null})
     toast.success(t('admin.allTips.restored'))
   } catch (e: any) {
     captureHandledError(e, {context: 'TipsAdmin.hardDelete'})
@@ -124,7 +120,7 @@ async function restore(tip: TipRow) {
 
 async function hardDelete(tip: TipRow) {
   try {
-    // Through the entity, so the draft and the tip's images go too, and the deletion is audited.
+    // Through the entity, so the draft and the tip's images go too.
     const entity = await TIP_DRAFT_TYPE.createEntity(draftDeps)
     if (await entity.load(tip.id) === 'ready') await entity.remove()
     tips.value = tips.value.filter(t => t.id !== tip.id)

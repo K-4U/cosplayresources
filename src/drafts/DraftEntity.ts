@@ -124,11 +124,6 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         return (result.data as TLive | null) ?? {...this.live.value!, published: false}
     }
 
-    /** True when `takeOffline` already wrote the audit row (the backend operation does), so the entity must not write a second one. */
-    protected get auditsOwnUnpublish(): boolean {
-        return false
-    }
-
     protected async onPublished(_live: TLive, _info: { created: boolean }): Promise<void> {}
 
     protected async onRemoved(_live: TLive): Promise<void> {}
@@ -325,8 +320,6 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             this.payload.value = this.fromLive(saved)
             this.persisted.value = this.snapshot.value
             await this.onPublished(saved, {created: !before})
-            // The audit log shows the whole item before and after (nothing before on a first publish).
-            await this.audit('publish', saved, {old: before ? this.auditPayload(before) : undefined, new: this.auditPayload(saved)})
             trackEvent('draft_published', {entity: this.type.entityType, created: !before})
             return {ok: true, live: saved, created: !before} as const
         })
@@ -365,7 +358,6 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             if (!this.live.value) return
             this.live.value = await this.takeOffline(options)
             trackEvent('draft_unpublished', {entity: this.type.entityType})
-            if (!this.auditsOwnUnpublish) await this.audit('unpublish', this.live.value, {field: 'published', old: true, new: false})
         })
     }
 
@@ -379,7 +371,6 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             )
             this.live.value = (result.data as TLive | null) ?? {...this.live.value, published: true}
             trackEvent('draft_republished', {entity: this.type.entityType})
-            await this.audit('publish', this.live.value, {field: 'published', old: false, new: true})
         })
     }
 
@@ -396,33 +387,8 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             this.persisted.value = this.snapshot.value
             if (live) await this.onRemoved(live)
             else await this.onNeverPublishedGone()
-            if (live) await this.audit('delete', live, {old: this.auditPayload(live)})
             trackEvent('draft_deleted', {entity: this.type.entityType, kind: live ? 'published' : 'draft'})
         })
-    }
-
-    // --- audit -------------------------------------------------------------------------------------------------
-    /** Every change to what visitors can see is audited here, once, whoever triggered it (editor, admin list, detail page). */
-    private async audit(
-        action: 'publish' | 'unpublish' | 'delete',
-        live: TLive,
-        values: { field?: string; old?: unknown; new?: unknown } = {},
-    ) {
-        const json = (value: unknown) => value === undefined ? undefined : JSON.stringify(value)
-        await this.deps.audit?.({
-            entityType: this.type.entityType as 'Store' | 'Tip' | 'NewsItem',
-            entityId: live.id,
-            entityLabel: this.type.titleOf(this.fromLive(live)),
-            action,
-            ...(values.field ? {field: values.field} : {}),
-            oldValue: json(values.old),
-            newValue: json(values.new),
-        })
-    }
-
-    /** The editable fields of a live row, as the JSON the audit log stores. */
-    private auditPayload(live: TLive) {
-        return this.normalize(this.fromLive(live))
     }
 
     // --- internals ---------------------------------------------------------------------------------------------

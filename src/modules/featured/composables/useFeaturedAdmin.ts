@@ -1,5 +1,4 @@
 import {useI18n} from 'vue-i18n'
-import {useAuditLog} from '@/composables/useAuditLog'
 import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
 import {useToastStore} from '@/stores/toast'
@@ -38,8 +37,6 @@ function unwrap<T>(result: GraphqlResult<T>): T {
     return result.data
 }
 
-const auditSnapshot = (entry: Pick<FeaturedCosplayRecord, 'character' | 'cosplayer' | 'active'>) =>
-    JSON.stringify({character: entry.character, cosplayer: entry.cosplayer?.name, active: entry.active})
 
 /**
  * Calls `tick` every `intervalMs` while `shouldPoll()` is true (bounded polling: pages stop asking once
@@ -72,7 +69,6 @@ export function startFeaturedPolling(
  */
 export function useFeaturedAdmin() {
     const client = useData()
-    const audit = useAuditLog()
     const toast = useToastStore()
     const {t} = useI18n()
     const model = () => client.models.FeaturedCosplay
@@ -161,32 +157,14 @@ export function useFeaturedAdmin() {
         knownEntries?: readonly FeaturedCosplayRecord[],
     ): Promise<FeaturedCosplayRecord> {
         const sortOrder = nextFeaturedSortOrder(knownEntries ?? await listEntries())
-        const created = unwrap(await model().create({...input, active: false, sortOrder}, AUTH))
-        await audit.log({
-            entityType: 'FeaturedCosplay',
-            entityId: created.id,
-            entityLabel: created.character || created.cosplayer?.name,
-            action: 'create',
-            newValue: auditSnapshot(created),
-        })
-        return created
+        return unwrap(await model().create({...input, active: false, sortOrder}, AUTH))
     }
 
     async function updateEntry(
         id: string,
         patch: Partial<FeaturedEntryInput> & { active?: boolean },
-        previous?: FeaturedCosplayRecord,
     ): Promise<FeaturedCosplayRecord> {
-        const updated = unwrap(await model().update({id, ...patch}, AUTH))
-        await audit.log({
-            entityType: 'FeaturedCosplay',
-            entityId: id,
-            entityLabel: updated.character || updated.cosplayer?.name,
-            action: 'update',
-            oldValue: previous ? auditSnapshot(previous) : null,
-            newValue: auditSnapshot(updated),
-        })
-        return updated
+        return unwrap(await model().update({id, ...patch}, AUTH))
     }
 
     /** Switches an entry on (appended to the end of the order) or off. `knownEntries`: see `createEntry`. */
@@ -195,19 +173,9 @@ export function useFeaturedAdmin() {
         active: boolean,
         knownEntries?: readonly FeaturedCosplayRecord[],
     ): Promise<FeaturedCosplayRecord> {
-        if (!active) return updateEntry(entry.id, {active}, entry)
+        if (!active) return updateEntry(entry.id, {active})
         const sortOrder = nextFeaturedSortOrder(knownEntries ?? await listEntries())
-        const updated = unwrap(await model().update({id: entry.id, active, sortOrder}, AUTH))
-        await audit.log({
-            entityType: 'FeaturedCosplay',
-            entityId: entry.id,
-            entityLabel: updated.character || updated.cosplayer?.name,
-            action: 'update',
-            field: 'active',
-            oldValue: String(entry.active),
-            newValue: String(active),
-        })
-        return updated
+        return unwrap(await model().update({id: entry.id, active, sortOrder}, AUTH))
     }
 
     async function writeSortOrders(updates: readonly { id: string; sortOrder: number }[]): Promise<void> {
@@ -252,13 +220,6 @@ export function useFeaturedAdmin() {
         const result = await client.mutations.removeFeaturedCosplay({id: entry.id}, AUTH)
         if (result.errors?.length) throw new Error(result.errors.map(error => error.message).join('; '))
         if (result.data !== true) throw new Error(t('featured.admin.delete.failed'))
-        await audit.log({
-            entityType: 'FeaturedCosplay',
-            entityId: entry.id,
-            entityLabel: entry.character || entry.cosplayer?.name,
-            action: 'delete',
-            oldValue: auditSnapshot(entry),
-        })
     }
 
     return {

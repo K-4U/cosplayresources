@@ -199,7 +199,6 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
       <!-- Comments — full width -->
       <CommentSection
           :parent-id="newsId"
-          :parent-label="newsItem?.title ?? undefined"
           parent-field="newsItemId"
       />
     </template>

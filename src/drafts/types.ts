@@ -34,16 +34,6 @@ export interface DraftDeps {
     currentUserId(): string | null
     /** Translate; used for validation messages. */
     t(key: string, params?: Record<string, unknown>): string
-    /** Writes an audit event (non-fatal). Optional: entities that are not audited ignore it. */
-    audit?(entry: {
-        entityType: 'Store' | 'Tip' | 'NewsItem'
-        entityId: string
-        entityLabel?: string | null
-        action: 'create' | 'update' | 'delete' | 'soft_delete' | 'publish' | 'unpublish'
-        field?: string | null
-        oldValue?: string | null
-        newValue?: string | null
-    }): Promise<void>
 }
 
 /**

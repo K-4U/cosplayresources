@@ -14,7 +14,6 @@ definePage({
 import {onMounted, ref} from 'vue'
 import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
-import {useAuditLog} from '@/composables/useAuditLog'
 import {useI18n} from 'vue-i18n'
 import {useToastStore} from '@/stores/toast'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
@@ -22,7 +21,6 @@ import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const client = useData()
-const audit = useAuditLog()
 const toast = useToastStore()
 const users = ref<Schema['Profile']['type'][]>([])
 const loading = ref(true)
@@ -70,16 +68,6 @@ async function setGroup(user: Schema['Profile']['type'], groupName: string, inGr
     if (inGroup) members.add(user.userId); else members.delete(user.userId)
     groupMembers.value[groupName] = members
 
-    await audit.log({
-      entityType: 'UserGroup',
-      entityId: user.userId,
-      entityLabel: user.nickname || user.username || user.userId,
-      action: 'update',
-      field: groupName,
-      oldValue: String(!inGroup),
-      newValue: String(inGroup)
-    })
- 
     const label = user.nickname || user.username || user.userId
     const groupLabel = groupName === 'Moderator' ? t('admin.users.columnModerator') : groupName
     toast.success(inGroup
