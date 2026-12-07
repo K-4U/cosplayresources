@@ -1,4 +1,5 @@
 import {a} from '@aws-amplify/backend';
+import {auditStampField} from '#modules/audit/stampField';
 
 /**
  * Data fragment of the tips module: Tips, their tags and favourites.
@@ -46,6 +47,7 @@ export const tipsData = {
     unpublishedReason: a.string(),
     unpublishedAt: a.string(),
     deletedAt: a.string(),
+    lastModifiedBy: auditStampField(),
     owner: a.string(),
     comments: a.hasMany('Comment', 'tipId'),
     votes: a.hasMany('Vote', 'tipId'),

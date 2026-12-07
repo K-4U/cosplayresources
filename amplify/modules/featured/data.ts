@@ -1,5 +1,6 @@
 import {a} from '@aws-amplify/backend';
 import {featuredCleanupFn} from './functions/featured-cleanup/fn';
+import {auditStampField} from '#modules/audit/stampField';
 
 /**
  * Data fragment of the featured module: Featured cosplays of the front page.
@@ -26,15 +27,36 @@ export const featuredData = {
     imageWidth: a.integer(),
     imageHeight: a.integer(),
     pendingUpload: a.ref('FeaturedPendingUpload'),
-    altText: a.string().required(),
+    altText: a.string().required().authorization(allow => [
+      allow.publicApiKey().to(['read']),
+      allow.authenticated().to(['read']),
+      allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
+      allow.group('Admin'),
+    ]),
     instagramPostUrl: a.string(),
     character: a.string(),
     event: a.string(),
     year: a.integer(),
-    active: a.boolean().required().default(false),
-    sortOrder: a.integer().required(),
-    cosplayer: a.ref('FeaturedCredit').required(),
+    active: a.boolean().required().default(false).authorization(allow => [
+      allow.publicApiKey().to(['read']),
+      allow.authenticated().to(['read']),
+      allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
+      allow.group('Admin'),
+    ]),
+    sortOrder: a.integer().required().authorization(allow => [
+      allow.publicApiKey().to(['read']),
+      allow.authenticated().to(['read']),
+      allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
+      allow.group('Admin'),
+    ]),
+    cosplayer: a.ref('FeaturedCredit').required().authorization(allow => [
+      allow.publicApiKey().to(['read']),
+      allow.authenticated().to(['read']),
+      allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
+      allow.group('Admin'),
+    ]),
     photographer: a.ref('FeaturedCredit'),
+    lastModifiedBy: auditStampField(),
   }).disableOperations(['delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.group('Moderator').to(['read', 'create', 'update', 'delete']),

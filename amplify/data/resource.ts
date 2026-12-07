@@ -18,7 +18,7 @@ import {genericData} from '#modules/generic/data';
  * `a.schema({...})` (relationships `a.belongsTo` / `a.hasMany` and `a.ref` point at model NAMES, so everything has to be in
  * the same schema before `ClientSchema` is inferred). A new module adds its fragment here and nowhere else.
  */
-const schema = a.schema({
+export const schema = a.schema({
   ...usersData,
   ...storesData,
   ...tipsData,

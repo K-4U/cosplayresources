@@ -2,6 +2,7 @@ import {a} from '@aws-amplify/backend';
 import {fetchUrlMetadataFn} from './functions/fetch-url-metadata/resource';
 import {storeLocationsFn} from './functions/store-locations/fn';
 import {storeScreenshotFn} from './functions/store-screenshot/fn';
+import {auditStampField} from '#modules/audit/stampField';
 
 /**
  * Data fragment of the stores module: Stores, their tags, shops (branches), favourites and the store Lambdas.
@@ -52,8 +53,7 @@ export const storesData = {
     published: a.boolean(),
     deletedAt: a.string(),
     // Set by the feedback Lambda (a confirmed report, a moderator unpublishing, reopening). NOT protected by field-level
-    // auth: a Store is created with an explicit `id` (the draft's), and as soon as ONE field has its own rule the generated
-    // create resolver only allows the named fields, which refuses `id` for a plain owner ("Unauthorized on [id]").
+    // auth.
     // `unpublished*` say WHY a moderator took the store offline (the owner's banner); they only count while `published` is
     // false, and the Lambda rewrites them on every unpublish. Spec: brainstorms/2026-12-04-store-reports-and-suggestions-spec.md.
     closedAt: a.string(),
@@ -63,6 +63,7 @@ export const storesData = {
     unpublishedAt: a.string(),
     // The store this one was unpublished as a duplicate of (a link in the owner's banner).
     duplicateOfStoreId: a.string(),
+    lastModifiedBy: auditStampField(),
     comments: a.hasMany('Comment', 'storeId'),
     votes: a.hasMany('Vote', 'storeId'),
     owner: a.string(),

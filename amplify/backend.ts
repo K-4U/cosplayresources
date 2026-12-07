@@ -14,6 +14,7 @@ import {configureDataSeeding, featuredModules} from './modules/featured';
 import {allowNotifying, notificationsModules} from './modules/notifications';
 import {feedbackModules} from './modules/feedback';
 import {metricsModules} from './modules/metrics';
+import {auditModules} from './modules/audit';
 
 /** Automatically sets 1-week retention on every Lambda log group in the app.
  *  Uses LogRetention (custom resource backed) instead of LogGroup so it works
@@ -40,6 +41,7 @@ const modules: AmplifyModule[] = [
     ...notificationsModules,
     ...feedbackModules,
     ...metricsModules,
+    ...auditModules,
 ];
 
 // Populate the global registry so getModule() works in postInit callbacks and elsewhere.

@@ -1,12 +1,12 @@
 import {a} from '@aws-amplify/backend';
 import {checkAvailability} from './functions/check-availability/resource';
 import {linkFederatedAccount} from './functions/link-federated-account/resource';
-import {logAuditEvent} from './functions/log-audit-event/resource';
 import {notifyPasswordChanged} from './functions/notify-password-changed/resource';
 import {setInitialPassword} from './functions/set-initial-password/resource';
 import {setUserGroup} from './functions/set-user-group/resource';
 import {setOwnGroup} from './functions/set-own-group/resource';
 import {listGroupMembers} from './functions/list-group-members/resource';
+import {auditStampField} from '#modules/audit/stampField';
 
 /**
  * Data fragment of the users module: Profiles, per-user module settings, the audit log and everything account related (sign-in linking, groups, passwords).
@@ -15,13 +15,19 @@ import {listGroupMembers} from './functions/list-group-members/resource';
  */
 export const usersData = {
   Profile: a.model({
-    userId: a.string().required(),
+    userId: a.string().required().authorization(allow => [
+      allow.publicApiKey().to(['read']),
+      allow.authenticated().to(['read']),
+      allow.owner().identityClaim('sub'),
+      allow.group('Admin'),
+    ]),
     username: a.string(),
     nickname: a.string(),
     pronouns: a.string(),
     bio: a.string(),
     socialLinks: a.json(),
     profilePic: a.string(),
+    lastModifiedBy: auditStampField(),
     owner: a.string(),
   }).identifier(['userId']).authorization(allow => [
     allow.publicApiKey().to(['read']),
@@ -64,7 +70,8 @@ export const usersData = {
     index('entityId'),
     index('targetUserId'),
   ]).authorization(allow => [
-    allow.group('Admin'),
+    // Read-only for everyone: rows are written by Lambdas only (audit-stream, and the transactional ones), never by a client.
+    allow.group('Admin').to(['read']),
     allow.group('Moderator').to(['read']),
   ]),
 
@@ -87,20 +94,6 @@ export const usersData = {
       .arguments({groupName: a.string().required(), inGroup: a.boolean().required()})
       .returns(a.boolean())
       .handler(a.handler.function(setOwnGroup.getResource()))
-      .authorization(allow => [allow.authenticated()]),
-
-  logAuditEvent: a.mutation()
-      .arguments({
-        entityType: a.string().required(),
-        entityId: a.string().required(),
-        entityLabel: a.string(),
-        action: a.string().required(),
-        field: a.string(),
-        oldValue: a.string(),
-        newValue: a.string(),
-      })
-      .returns(a.boolean())
-      .handler(a.handler.function(logAuditEvent.getResource()))
       .authorization(allow => [allow.authenticated()]),
 
   listGroupMembers: a.query()

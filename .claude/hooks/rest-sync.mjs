@@ -17,7 +17,7 @@ export const REST_BRANCH = 'claude/quarkus-cdk-rewrite-6c1de5';
 // Changes here are Amplify/GraphQL-specific and must be ported by hand, not just merged.
 const PORT_PATHS = [
     /^amplify\//,
-    /^src\/composables\/(useData|useProfileCache|useGroupCache|useAuditLog)\.ts$/,
+    /^src\/composables\/(useData|useProfileCache|useGroupCache)\.ts$/,
     /^src\/testing\/e2e-mock\//,
 ];
 const PORT_CONTENT = /client\.(models|queries|mutations)\.|useData\(|from ['"]aws-amplify\/(data|storage)['"]/;
