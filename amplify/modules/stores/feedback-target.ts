@@ -1,6 +1,7 @@
 import {ID_EXISTS, insertStep, patchStep, updateStep} from '#shared/dynamo';
 import type {TransactStep} from '#shared/dynamo';
 import {ForbiddenError} from '#shared/forbidden';
+import {ownsEntity} from '#shared/ownership';
 import {reportError} from '#shared/sentry';
 import {cleanSuggestionValue, isOneOf, MAX_NOTE_LENGTH, readSuggestionValue, sameSuggestionValue} from '#frontend/modules/feedback/core';
 import type {SuggestionValue} from '#frontend/modules/feedback/core';
@@ -58,8 +59,8 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
         // -- who owns a store -------------------------------------------------------------------------------------
 
         /**
-         * A store is "owned" by the caller when the live Store row's `owner` is their sub, or the Draft row of that store
-         * has it. `live` is undefined for an unknown or deleted store.
+         * A store is "owned" by the caller when the live Store row's `owner` is their sub; only a never-published store
+         * is owned through its Draft (see `ownsEntity`). `live` is undefined for an unknown or deleted store.
          */
         async function context(storeId: string, sub: string | undefined): Promise<TargetContext> {
             const [store, draft] = await Promise.all([
@@ -69,7 +70,7 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
             return {
                 live: store && !store.deletedAt ? store : undefined,
                 known: Boolean(store || draft),
-                owned: Boolean(sub) && (store?.owner === sub || draft?.owner === sub),
+                owned: ownsEntity(sub, store, draft),
                 data: {draft},
             };
         }

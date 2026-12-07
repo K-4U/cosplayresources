@@ -115,8 +115,8 @@ There is NO parallel review system for shops: a reported branch is a `Report` wi
   `pdok.ts` the ONLY file that knows PDOK (query, response parsing; `centroide_ll` is longitude first), `handler.ts` only
   wires and dispatches on `event.fieldName` (Amplify hands a custom mutation's Lambda `{typeName, fieldName, arguments, identity}`, NOT the AppSync event: there is no `event.info`), `resource.ts` the IAM grants, env vars and the `StoreLocationsRateLimit`
   counter table. The pure address rules (`amplify/modules/stores/address.ts`: postcode, addition, same-address key, `describeAddress`) are shared with the Store feedback adapter. Tests: `locations.test.ts` (`node:test` with an in-memory fake DynamoDB: `npm run test:lambda -- store-locations`).
-- **Ownership is decided server-side**: the caller owns a store when the live `Store.owner` or the `Draft` row (`entityType`
-  `Store`) `owner` equals their Cognito `sub`; Moderator/Admin come from the identity's groups. Only owners and Moderators/Admins
+- **Ownership is decided server-side**: the caller owns a store when the live `Store.owner` equals their Cognito `sub`; only a never-published store
+  is owned through its `Draft` row (`entityType` `Store`) `owner` (`ownsEntity`, `#shared/ownership`: a Draft id is client-chosen, so a Draft never overrides a live row); Moderator/Admin come from the identity's groups. Only owners and Moderators/Admins
   call `addLocation` (a `Location` at once); anybody else suggests a branch through the feedback Lambda. `removeLocation`
   soft-deletes (`deletedAt`, with an audit row); open reports on that branch stay in the queue (the part is gone: dismiss or confirm without an action).
 - **Expected refusals are data**: `LocationResult.error` is `INVALID_POSTCODE | INVALID_HOUSE_NUMBER | INVALID_ADDITION |

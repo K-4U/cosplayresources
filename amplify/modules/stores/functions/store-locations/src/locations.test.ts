@@ -254,6 +254,12 @@ describe('addLocation: who may add and what happens', () => {
         assert.equal(db.rows('Location').length, 1);
     });
 
+    it('ignores a Draft naming a stranger as owner when the store is live (a Draft id is client-chosen)', async () => {
+        const {core, db} = setup({draft: {entityType: 'Store', entityId: STORE, owner: STRANGER.sub}});
+        await assert.rejects(core.addLocation(STRANGER, add()), {name: 'ForbiddenError', details: {reason: 'not_owner_or_moderator', targetId: STORE}});
+        assert.equal(db.rows('Location').length, 0);
+    });
+
     it('lets a moderator and an admin add directly, also to a draft they do not own', async () => {
         const {core, db} = setup({store: null, draft: {entityType: 'Store', entityId: STORE, owner: OWNER.sub}});
         assert.ok((await core.addLocation(MOD, add())).id);

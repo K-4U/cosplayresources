@@ -4,6 +4,7 @@ import type {DocumentSender, TransactStep} from '#shared/dynamo';
 import {callerOf} from '#shared/caller';
 import type {Caller} from '#shared/caller';
 import {ForbiddenError} from '#shared/forbidden';
+import {ownsEntity} from '#shared/ownership';
 import {reportError} from '#shared/sentry';
 import {addressKey, describeAddress, LOCATION_STORE_INDEX, parseAddition, parseHouseNumber, normalisePostcode} from '#modules/stores/address';
 import type {Address, AddressQuery, GeocodeResult, Geocoder} from '#modules/stores/address';
@@ -124,8 +125,8 @@ export function createStoreLocations(deps: LocationsDeps) {
     // -- who owns a store -----------------------------------------------------------------------------------------
 
     /**
-     * A store is "owned" by the caller when the live Store row's `owner` is their sub, or the Draft row of that store
-     * has it (a never-published store only exists as a Draft). `exists` is false for an unknown or deleted store.
+     * A store is "owned" by the caller when the live Store row's `owner` is their sub; only a never-published store is
+     * owned through its Draft (see `ownsEntity`). `exists` is false for an unknown or deleted store.
      */
     async function storeContext(storeId: string, sub: string | undefined) {
         const [store, draft] = await Promise.all([
@@ -139,7 +140,7 @@ export function createStoreLocations(deps: LocationsDeps) {
             live,
             known: Boolean(store || draft),
             exists: Boolean(live || draft),
-            owned: Boolean(sub) && (store?.owner === sub || draft?.owner === sub),
+            owned: ownsEntity(sub, store, draft),
         };
     }
 
