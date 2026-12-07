@@ -54,7 +54,8 @@ const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, stri
   // One row per recipient. The notifications Lambda creates and stamps rows through AppSync (schema-level
   // `allow.resource`, IAM only), so no signed-in caller can create one; the owner reads, marks read and deletes their own.
   Notification: {guest: SEALED, user: SEALED, owner: ['read', 'update', 'delete'], moderator: SEALED, admin: SEALED},
-  AuditLog: {guest: SEALED, user: SEALED, owner: SEALED, moderator: ['read'], admin: FULL},
+  // Written only by Lambdas (the audit-stream and the transactional ones), never by a client: read-only for staff.
+  AuditLog: {guest: SEALED, user: SEALED, owner: SEALED, moderator: ['read'], admin: ['read']},
   // Shop addresses (branches) of a store, closed ones too: public. Raw writes are disabled: only the store-locations Lambda (the owner's
   // and the moderators' direct add) and the feedback Lambda (a confirmed report, an accepted suggested shop) write them.
   Location: {guest: ['read'], user: ['read'], owner: ['read'], moderator: ['read'], admin: ['read']},
@@ -74,7 +75,6 @@ const OPERATIONS: Record<string, Audience> = {
   listGroupMembers: 'public', // badges
   search: 'public', // site-wide search; guests get stricter limits inside the Lambda
   fetchUrlMetadata: 'signed-in',
-  logAuditEvent: 'signed-in',
   findLinkCandidate: 'signed-in',
   linkFederatedAccount: 'signed-in',
   setOwnGroup: 'signed-in', // the Lambda only touches groups flagged selfAssignable in groups.ts
@@ -195,6 +195,16 @@ describe('backend authorization (amplify/data/resource.ts + amplify/modules/<mod
       for (const caller of ['guest', 'user', 'moderator'] as const) {
         expect(allows(audit.rules, caller, 'create'), `${caller} can write AuditLog rows directly`).toBe(false)
       }
+    })
+
+    it('no client can create, update or delete an AuditLog row, and there is no client audit mutation', () => {
+      const audit = schema.get('AuditLog')!
+      for (const caller of ['guest', 'user', 'owner', 'moderator', 'admin'] as const) {
+        for (const action of ['create', 'update', 'delete'] as const) {
+          expect(allows(audit.rules, caller, action), `${caller} can ${action} AuditLog rows`).toBe(false)
+        }
+      }
+      expect(readSchemaSource()).not.toMatch(/logAuditEvent/)
     })
   })
 

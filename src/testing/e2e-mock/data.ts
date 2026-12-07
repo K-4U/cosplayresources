@@ -162,6 +162,64 @@ const subscribeToRecords = (modelName: string, event: RecordEvent, options: {fil
   },
 })
 
+// The resolver function the audit module splices into every create and update of these models, and the `audit-stream`
+// Lambda in miniature: a direct write is stamped with the signed-in user (`lastModifiedBy`, whatever the client sent) and
+// leaves an AuditLog row whose actor is that stamp.
+const STREAM_AUDITED = ['Store', 'Tip', 'NewsItem', 'FeaturedCosplay', 'Comment', 'Profile']
+const AUDIT_SYSTEM_FIELDS = new Set([
+  'id', 'createdAt', 'updatedAt', '__typename', 'owner', 'lastModifiedBy',
+  'screenshotKey', 'screenshotFailedAt', 'faviconUrl', 'websiteDownAt', 'imageVersion', 'imageWidth', 'imageHeight', 'pendingUpload',
+])
+const AUDIT_LABEL_FIELDS = ['name', 'title', 'nickname', 'character', 'username']
+const isEmptyAudit = (value: unknown) => value === undefined || value === null || value === ''
+const auditSnapshot = (row: RecordValue) => JSON.stringify(Object.fromEntries(
+  Object.entries(row).filter(([key, value]) => !AUDIT_SYSTEM_FIELDS.has(key) && !isEmptyAudit(value)),
+))
+const auditText = (value: unknown) => (isEmptyAudit(value) ? '' : typeof value === 'string' ? value : JSON.stringify(value))
+const stampLastModifiedBy = (modelName: string, record: RecordValue) => {
+  if (!STREAM_AUDITED.includes(modelName)) return
+  const userId = getMockState().auth.currentUserId
+  if (userId) record.lastModifiedBy = userId
+  else delete record.lastModifiedBy
+}
+const auditStreamWrite = (modelName: string, before: RecordValue | undefined, after: RecordValue | undefined) => {
+  const row = after ?? before
+  if (!STREAM_AUDITED.includes(modelName) || !row) return
+  const stamp = new Date().toISOString()
+  const actorId = typeof row.lastModifiedBy === 'string' && after ? row.lastModifiedBy : after ? 'system' : 'unknown'
+  const profile = getModelRecords('Profile').find((record) => record.userId === actorId)
+  const label = AUDIT_LABEL_FIELDS.map((field) => row[field]).find((value) => typeof value === 'string' && value)
+  const entry = (action: string, extra: RecordValue) => getModelRecords('AuditLog').push({
+    id: nextMockId('auditlog'),
+    actorId, actorName: actorId === 'system' || actorId === 'unknown' ? actorId : profile?.nickname ?? profile?.username ?? 'unknown',
+    ...(row.owner && row.owner !== actorId ? {targetUserId: row.owner} : {}),
+    entityType: modelName, entityId: row.id ?? row.userId, ...(label ? {entityLabel: label} : {}),
+    action, ...extra, createdAt: stamp, updatedAt: stamp,
+  })
+  if (!before) entry('create', {newValue: auditSnapshot(row)})
+  else if (!after) entry('delete', {oldValue: auditSnapshot(row)})
+  else {
+    const rest = [...new Set([...Object.keys(before), ...Object.keys(after)])]
+      .filter((key) => !AUDIT_SYSTEM_FIELDS.has(key) && JSON.stringify(before[key] ?? null) !== JSON.stringify(after[key] ?? null))
+    const take = (field: string) => rest.splice(rest.indexOf(field), 1)
+    if (rest.includes('deletedAt') && isEmptyAudit(before.deletedAt)) {
+      take('deletedAt')
+      entry('soft_delete', {})
+    }
+    if (rest.includes('published') && Boolean(before.published) !== Boolean(after.published)) {
+      take('published')
+      entry(after.published ? 'publish' : 'unpublish', {field: 'published', oldValue: String(Boolean(before.published)), newValue: String(Boolean(after.published))})
+    }
+    if (rest.length === 1) entry('update', {field: rest[0], oldValue: auditText(before[rest[0]!]), newValue: auditText(after[rest[0]!])})
+    else if (rest.length > 1) {
+      entry('update', {
+        oldValue: JSON.stringify(Object.fromEntries(rest.map((key) => [key, before[key] ?? null]))),
+        newValue: JSON.stringify(Object.fromEntries(rest.map((key) => [key, after[key] ?? null]))),
+      })
+    }
+  }
+}
+
 const createModelApi = (modelName: string) => {
   const identifierFields = getIdentifierFields(modelName)
   const identifierField = identifierFields[0]!
@@ -209,8 +267,10 @@ const createModelApi = (modelName: string) => {
         record.createdAt = now
       }
       record.updatedAt = now
+      stampLastModifiedBy(modelName, record)
 
       source.push(record)
+      auditStreamWrite(modelName, undefined, record)
       notifyModelObservers(modelName)
       notifyRecordObservers(modelName, 'create', record)
       if (modelName === 'Comment') notifyNewComment(record)
@@ -232,6 +292,8 @@ const createModelApi = (modelName: string) => {
         ...clone(input),
         updatedAt: new Date().toISOString(),
       }
+      stampLastModifiedBy(modelName, source[idx]!)
+      auditStreamWrite(modelName, before, source[idx])
       notifyModelObservers(modelName)
       notifyRecordObservers(modelName, 'update', source[idx]!)
       notifyEngagement(modelName, source[idx]!, before)
@@ -256,6 +318,7 @@ const createModelApi = (modelName: string) => {
       }
 
       const [removed] = source.splice(idx, 1)
+      auditStreamWrite(modelName, removed, undefined)
       notifyModelObservers(modelName)
       notifyRecordObservers(modelName, 'delete', removed!)
       return {data: clone(removed)}

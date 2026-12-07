@@ -100,10 +100,8 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
     let fake: ReturnType<typeof fakeClient>
     let removed: string[]
     let note: NoteDraft
-    let audit: ReturnType<typeof vi.fn>
 
     beforeEach(() => {
-        audit = vi.fn(async () => undefined)
         fake = fakeClient()
         removed = []
         const deps: DraftDeps = {
@@ -113,7 +111,6 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
             },
             currentUserId: () => 'user-1',
             t: key => key,
-            audit,
         }
         note = new NoteDraft(deps)
     })
@@ -305,68 +302,6 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
         })
     })
 
-    describe('audit log', () => {
-        const published = async (title: string) => {
-            await note.load(null)
-            note.payload.value.title = title
-            await note.publish()
-        }
-
-        it('logs a first publish as "publish", with nothing before and the whole item after, as JSON', async () => {
-            await published('Hello')
-
-            expect(audit).toHaveBeenCalledTimes(1)
-            const entry = audit.mock.calls[0]![0]
-            expect(entry).toMatchObject({entityType: 'Note', action: 'publish', entityLabel: 'Hello'})
-            expect(entry.oldValue).toBeUndefined()
-            expect(JSON.parse(entry.newValue)).toMatchObject({title: 'Hello'})
-        })
-
-        it('logs publishing changes with the old and the new version as JSON', async () => {
-            await published('First')
-            audit.mockClear()
-            note.payload.value.title = 'Second'
-            await note.publish()
-
-            const entry = audit.mock.calls[0]![0]
-            expect(entry.action).toBe('publish')
-            expect(JSON.parse(entry.oldValue).title).toBe('First')
-            expect(JSON.parse(entry.newValue).title).toBe('Second')
-        })
-
-        it('logs taking an item offline and putting it back, without touching its content', async () => {
-            await published('Hello')
-            audit.mockClear()
-
-            await note.unpublish()
-            await note.republish()
-
-            expect(audit.mock.calls.map(([entry]) => [entry.action, entry.field, entry.oldValue, entry.newValue])).toEqual([
-                ['unpublish', 'published', 'true', 'false'],
-                ['publish', 'published', 'false', 'true'],
-            ])
-            expect(note.isPublished.value).toBe(true)
-        })
-
-        it('logs a delete with the item as it was', async () => {
-            await published('Hello')
-            audit.mockClear()
-            await note.remove()
-
-            const entry = audit.mock.calls[0]![0]
-            expect(entry.action).toBe('delete')
-            expect(JSON.parse(entry.oldValue).title).toBe('Hello')
-        })
-
-        it('logs nothing for a draft that was never published (nothing visitors saw changed)', async () => {
-            await note.load(null)
-            note.payload.value.title = 'Only a draft'
-            await note.saveDraft()
-            await note.remove()
-            expect(audit).not.toHaveBeenCalled()
-        })
-    })
-
     describe('telemetry', () => {
         beforeEach(() => {
             vi.mocked(trackEvent).mockClear()
@@ -407,7 +342,7 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
     })
 
     describe('unpublish with a reason and the conflict marker', () => {
-        /** An entity whose backend operation takes the reason (as the store's does) and writes the audit row itself. */
+        /** An entity whose backend operation takes the reason (as the store's does) */
         class ReasonedNote extends NoteDraft {
             readonly seen: unknown[] = []
 
@@ -415,34 +350,28 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
                 this.seen.push(options)
                 return {...this.live.value!, published: false}
             }
-
-            protected override get auditsOwnUnpublish() {
-                return true
-            }
         }
 
         function reasoned() {
-            return new ReasonedNote({client: fake.client, removeFiles: async () => undefined, currentUserId: () => 'user-1', t: key => key, audit})
+            return new ReasonedNote({client: fake.client, removeFiles: async () => undefined, currentUserId: () => 'user-1', t: key => key})
         }
 
         beforeEach(() => {
             fake.tables.Note.push({id: 'n1', title: 'Live title', body: '', published: true, owner: 'author-1'})
         })
 
-        it('hands the options to the hook, and skips its own audit row when the hook wrote one', async () => {
+        it('hands the options to the hook', async () => {
             const entity = reasoned()
             await entity.load('n1')
             await entity.unpublish({reason: 'scam', note: 'fake shop'})
             expect(entity.seen).toEqual([{reason: 'scam', note: 'fake shop'}])
             expect(entity.isPublished.value).toBe(false)
-            expect(audit).not.toHaveBeenCalled()
         })
 
-        it('keeps today\'s raw update (and audit row) when nobody overrides the hook', async () => {
+        it('keeps today\'s raw update when nobody overrides the hook', async () => {
             await note.load('n1')
             await note.unpublish({reason: 'ignored'})
             expect(fake.tables.Note[0]).toMatchObject({published: false})
-            expect(audit).toHaveBeenCalledTimes(1)
         })
 
         it('reads the conflict marker from the draft row', async () => {

@@ -10,7 +10,6 @@ function setup(answer: Record<string, unknown>) {
         offline = !answer.error
         return {data: answer}
     })
-    const audit = vi.fn(async () => undefined)
     const live = {id: 's1', name: 'Shop', published: true, owner: 'o1', tagIds: ['t'], paymentMethods: ['ideal'], url: 'https://shop.example'}
     const models = {
         Store: {
@@ -24,9 +23,8 @@ function setup(answer: Record<string, unknown>) {
         removeFiles: async () => undefined,
         currentUserId: () => 'mod-1',
         t: key => key,
-        audit,
     })
-    return {entity, unpublishStore, audit, models}
+    return {entity, unpublishStore, models}
 }
 
 describe('StoreDraft.unpublish', () => {
@@ -40,12 +38,11 @@ describe('StoreDraft.unpublish', () => {
         expect(entity.live.value).toMatchObject({published: false, unpublishedReason: 'scam', unpublishedNote: 'fake'})
     })
 
-    it('sends no reason for an owner, and leaves the audit row to the Lambda', async () => {
-        const {entity, unpublishStore, audit} = setup({id: 's1'})
+    it('sends no reason for an owner', async () => {
+        const {entity, unpublishStore} = setup({id: 's1'})
         await entity.load('s1')
         await entity.unpublish()
         expect(unpublishStore).toHaveBeenCalledWith({storeId: 's1', reason: undefined, note: undefined}, {authMode: 'userPool'})
-        expect(audit).not.toHaveBeenCalled()
     })
 
     it('ignores a reason that is not one of ours', async () => {

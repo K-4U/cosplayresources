@@ -82,6 +82,14 @@ Lambdas reach DynamoDB through `amplify/modules/generic/shared/dynamo.ts` (the s
 Current models: `Profile`, `ModuleSettings`, `Store`, `Tip`, `NewsItem`, `Draft`, `Comment`, `Vote`, `TipFavourite`,
 `StoreFavourite`, `AuditLog`, `StoreTag`, `TipTag`, `MaterialMapping`, `FeaturedCosplay`, `Location`, `Report`, `Suggestion`.
 
+### Audit log
+
+- `AuditLog` is read-only for clients (Admin and Moderator read). There is no client-callable audit mutation: nothing a client sends can become an audit row.
+- Only server code writes it: the transactional Lambdas (soft-delete-comment, store-locations, feedback, comment moderation) in the same transaction as their change, `set-user-group` / `set-own-group` (entityType `UserGroup`, actor from the identity), and the `audit-stream` Lambda (`amplify/modules/audit/`), which derives rows from the DynamoDB streams of every model declaring `lastModifiedBy` and skips a change when a transactional Lambda already wrote a row for the same entity within ±30s.
+- Actor: a stream record has no caller, so every AppSync create and update of an audited model carries `lastModifiedBy`, overwritten with `ctx.identity.sub` by an APPSYNC_JS function (a VTL resolver may hold JS functions) that `amplify/modules/audit/stamp.ts` splices into the generated resolver pipelines (directly before the data resolver; CDK escape hatch via `cfnResolvers`). A value a client sends is discarded. No `lastModifiedBy` = automation (actor `system`); a delete cannot be stamped (actor `unknown`). The field is declared once, `lastModifiedBy: auditStampField()` (`audit/stampField.ts`: read-only for every client role), identically on every audited model. A field rule makes Amplify demand field rules on every `.required()` field of the model (see Field-level auth below).
+- The splice is pinned by `tests/unit/audit-stamp.test.ts` (synthesizes a real Amplify GraphQL API without deploying): an Amplify upgrade that reshapes the pipelines fails it, and `stampMutationPipelines` throws at synth. A new audited model: give it `lastModifiedBy: auditStampField()`: that one line is all, the stamp and the stream are attached to every model that declares it (found in the generated schema). The stream core is model-agnostic: it diffs every field except `AUDIT_SYSTEM_FIELDS` (`#shared/audit`), INSERT is `create`, MODIFY `update` (a `published` flip is `publish` / `unpublish`, `deletedAt` set is `soft_delete`), REMOVE `delete`.
+- Never add a client audit call; a new audited model declares `lastModifiedBy: auditStampField()` instead.
+
 `Draft` is the ONE generic working-copy model (`entityType` + `entityId` identifier, JSON `payload`, `assetKeys`, `isNew`,
 `owner`) behind every draftable entity (tips, stores, news). It has **no public read**: an item that was never published
 exists only as a `Draft`, so it is invisible to the API key. The live row (`Tip`, `Store`, `NewsItem`) is created on first
