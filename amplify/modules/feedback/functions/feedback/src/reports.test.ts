@@ -600,6 +600,8 @@ describe('feedback: reopenStore and unpublishStore', () => {
         const store = db.get('Store', STORE)!;
         assert.deepEqual([store.published, store.unpublishedReason, store.unpublishedNote], [false, 'not_a_store', 'Blog']);
         assert.deepEqual(notes.map(note => [note.type, note.to, note.params]), [['unpublished', OWNER.sub, {reason: 'not_a_store'}]]);
+        const [audit] = db.rows('AuditLog');
+        assert.deepEqual([audit!.action, audit!.field, audit!.oldValue, audit!.newValue], ['unpublish', 'published', 'true', 'false']);
         assert.deepEqual(await core.operations.unpublishStore!(MOD, {storeId: STORE, reason: 'other'}), {error: 'NO_CHANGE'});
     });
 
@@ -608,6 +610,7 @@ describe('feedback: reopenStore and unpublishStore', () => {
         assert.deepEqual(await core.operations.unpublishStore!(OWNER, {storeId: STORE}), {id: STORE});
         const store = db.get('Store', STORE)!;
         assert.deepEqual([store.published, store.unpublishedReason, store.unpublishedNote, store.unpublishedAt, store.duplicateOfStoreId], [false, undefined, undefined, undefined, undefined]);
+        assert.equal(db.rows('AuditLog')[0]!.action, 'unpublish');
         assert.equal(notes.length, 0);
     });
 

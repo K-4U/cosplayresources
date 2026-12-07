@@ -116,7 +116,7 @@ export function createFeedback(deps: FeedbackDeps) {
             entityType: module,
             entityId: targetId,
             field: entry.field,
-            action: entry.action ?? 'update',
+            action: entry.action ?? (entry.field === 'published' ? (entry.newValue === true ? 'publish' : 'unpublish') : 'update'),
             oldValue: entry.oldValue === undefined ? undefined : shorten(entry.oldValue),
             newValue: entry.newValue === undefined ? undefined : shorten(entry.newValue),
             targetUserId: entry.targetUserId,
