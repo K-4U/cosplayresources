@@ -1,3 +1,5 @@
+import {writeGroupAudit} from '#shared/audit';
+import {callerOf} from '#shared/caller';
 import {createDocumentClient, createDynamo} from '#shared/dynamo';
 import {bumpGroup} from '#shared/metric-counters';
 import {ForbiddenError, withForbiddenLogging} from '#shared/forbidden';
@@ -29,7 +31,13 @@ const rawHandler = async (event: AppSyncEvent) => {
     }
 
     const wasInGroup = callerGroups.includes(groupName);
-    await applyMembership(callerId, groupName, inGroup);
+    const username = await applyMembership(callerId, groupName, inGroup);
+    await writeGroupAudit(dynamo, process.env.AUDIT_TABLE!, {
+        actor: {sub: callerId, name: callerOf(event.identity).name},
+        target: {userId: callerId, label: username},
+        groupName,
+        inGroup,
+    });
     // Only a real change counts, and a failed counter must not fail the opt-in.
     if (wasInGroup !== inGroup) {
         try {

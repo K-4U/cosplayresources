@@ -46,16 +46,17 @@ async function getCognitoUsername(userId: string): Promise<string> {
     return username;
 }
 
-/** Puts the user (by sub) in the group, or takes them out of it. */
-export async function applyMembership(userId: string, groupName: string, inGroup: boolean): Promise<void> {
+/** Puts the user (by sub) in the group, or takes them out of it. Returns their Cognito username. */
+export async function applyMembership(userId: string, groupName: string, inGroup: boolean): Promise<string> {
     const userPoolId = getUserPoolId();
     const username = await getCognitoUsername(userId);
     if (inGroup) {
         await cognito.send(new AdminAddUserToGroupCommand({UserPoolId: userPoolId, Username: username, GroupName: groupName}));
-        return;
+        return username;
     }
     const groups = await cognito.send(new AdminListGroupsForUserCommand({UserPoolId: userPoolId, Username: username}));
     if (groups.Groups?.some(g => g.GroupName === groupName)) {
         await cognito.send(new AdminRemoveUserFromGroupCommand({UserPoolId: userPoolId, Username: username, GroupName: groupName}));
     }
+    return username;
 }

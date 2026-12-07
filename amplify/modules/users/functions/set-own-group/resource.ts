@@ -11,6 +11,11 @@ export const setOwnGroup = defineModule({
 
         lambda.addEnvironment('USER_POOL_ID', backend.auth.resources.userPool.userPoolId);
 
+        // Group changes are not table writes, so the Lambda writes their audit row itself (actor from the identity).
+        const auditTable = backend.data.resources.tables['AuditLog'];
+        auditTable.grantWriteData(lambda);
+        lambda.addEnvironment('AUDIT_TABLE', auditTable.tableName);
+
         // Counts a join or leave per group per day (an aggregate, never who).
         const counters = metricsTable(lambda);
         counters.grant(lambda, 'dynamodb:UpdateItem');

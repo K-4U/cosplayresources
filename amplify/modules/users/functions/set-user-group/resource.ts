@@ -10,6 +10,11 @@ export const setUserGroup = defineModule({
 
         lambda.addEnvironment('USER_POOL_ID', backend.auth.resources.userPool.userPoolId);
 
+        // Group changes are not table writes, so the Lambda writes their audit row itself (actor from the identity).
+        const auditTable = backend.data.resources.tables['AuditLog'];
+        auditTable.grantWriteData(lambda);
+        lambda.addEnvironment('AUDIT_TABLE', auditTable.tableName);
+
         lambda.addToRolePolicy(
             new PolicyStatement({
                 actions: [

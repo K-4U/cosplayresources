@@ -1,17 +1,22 @@
+import {writeGroupAudit} from '#shared/audit';
+import {callerOf} from '#shared/caller';
+import {createDocumentClient, createDynamo} from '#shared/dynamo';
 import {ForbiddenError, withForbiddenLogging} from '#shared/forbidden';
 import {withSentry} from '#shared/sentry';
 import {applyMembership} from '#modules/users/auth/cognitoGroups';
 
+const dynamo = createDynamo(createDocumentClient());
+
 interface AppSyncEvent {
     arguments: { groupName: string; userId: string; inGroup: boolean };
-    identity?: { claims?: { 'cognito:groups'?: string[] } };
+    identity?: unknown;
 }
 
 const rawHandler = async (event: AppSyncEvent) => {
-    const callerGroups = event.identity?.claims?.['cognito:groups'] ?? [];
+    const caller = callerOf(event.identity);
     const {groupName, userId, inGroup} = event.arguments;
 
-    if (!callerGroups.includes('Admin')) {
+    if (!caller.groups.includes('Admin')) {
         throw new ForbiddenError('Unauthorized: Admin group membership required', {
             reason: 'not_admin',
             targetId: String(userId).slice(0, 128),
@@ -19,7 +24,13 @@ const rawHandler = async (event: AppSyncEvent) => {
         });
     }
 
-    await applyMembership(userId, groupName, inGroup);
+    const username = await applyMembership(userId, groupName, inGroup);
+    await writeGroupAudit(dynamo, process.env.AUDIT_TABLE!, {
+        actor: {sub: caller.sub ?? 'unknown', name: caller.name},
+        target: {userId, label: username},
+        groupName,
+        inGroup,
+    });
     return true;
 };
 
