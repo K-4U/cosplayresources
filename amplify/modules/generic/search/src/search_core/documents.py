@@ -30,6 +30,7 @@ class SearchDoc:
     # Raw facts for the row (store: priceRange, shippingTime, shipFrom; tip: skillLevel, timeRequired, budgetImpact).
     # The Lambda never formats them: the frontend labels them the way the list cards do.
     facts: Mapping[str, Any] = field(default_factory=dict)
+    slug: str | None = None  # the item's name in its URL (stores, tips and news); the hit's link falls back to the id without it
     closed: bool = False  # a store a confirmed report marked as closed: hidden unless the search asks for closed stores
 
     def to_hit(self, score: float, words: Sequence[str] = ()) -> dict[str, Any]:
@@ -45,6 +46,7 @@ class SearchDoc:
             'status': self.status,
             'score': score,
             **({'author': self.author} if self.author else {}),
+            **({'slug': self.slug} if self.slug else {}),
             **({'closed': True} if self.closed else {}),
             **self.facts,
         }
@@ -75,7 +77,7 @@ def _materials_then_text(item: Mapping) -> str:
 def tip_doc(item: Mapping, tag_names: TagNames, authors: AuthorNames | None = None) -> SearchDoc:
     images = item.get('imageKeys') or []
     return SearchDoc(
-        type='tip', id=item['id'], status=status_of(item),
+        type='tip', id=item['id'], slug=item.get('slug'), status=status_of(item),
         title=item.get('title') or '', subtitle=None, excerpt=excerpt_of(item.get('content')),
         image_key=images[0] if images else None,
         match_title=item.get('title') or '',
@@ -93,7 +95,7 @@ def store_doc(item: Mapping, tag_names: TagNames, cities: Sequence[str] = ()) ->
     host = _host_of(item.get('url'))
     cities = sorted(set(cities))
     return SearchDoc(
-        type='store', id=item['id'], status=status_of(item),
+        type='store', id=item['id'], slug=item.get('slug'), status=status_of(item),
         title=item.get('name') or host or '', subtitle=host or (cities[0] if cities else None), excerpt=excerpt_of(item.get('description')),
         image_key=item.get('faviconUrl'),  # the favicon, never the page preview: a small mark reads better in a row
         match_title=item.get('name') or '',
@@ -126,7 +128,7 @@ def profile_doc(item: Mapping) -> SearchDoc:
 
 def news_doc(item: Mapping) -> SearchDoc:
     return SearchDoc(
-        type='news', id=item['id'], status=status_of(item),
+        type='news', id=item['id'], slug=item.get('slug'), status=status_of(item),
         title=item.get('title') or '', subtitle=None,
         excerpt=excerpt_of(item.get('summary')) or excerpt_of(item.get('content')), image_key=None,
         match_title=item.get('title') or '', match_tags='',

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {storePath} from '@/utils/slugRoute'
 import {useI18n} from 'vue-i18n'
 import {useData} from '@/composables/useData'
 import {isClosedStore} from '@/modules/stores/utils/storeClosed'
@@ -15,7 +16,7 @@ async function load() {
   // A profile is for discovering stores: closed ones stay out (the owner finds them in "My stores").
   return data.filter(store => !isClosedStore(store)).map(store => ({
     id: store.id,
-    to: `/stores/${store.id}`,
+    to: storePath(store),
     title: store.name ?? '',
     subtitle: store.description ?? undefined,
     faviconUrl: store.faviconUrl,

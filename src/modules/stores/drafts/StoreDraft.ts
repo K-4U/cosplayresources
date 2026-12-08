@@ -66,6 +66,10 @@ export class StoreDraft extends DraftEntity<StorePayload, StoreLive> {
         }
     }
 
+    protected override slugSource(payload: StorePayload) {
+        return {name: payload.name, fallback: 'store'}
+    }
+
     protected toLiveInput(payload: StorePayload, ctx: { live: StoreLive | null; userId: string | null }) {
         // On update `null` clears a field; `undefined` would leave the stored value untouched.
         const clear = ctx.live ? null : undefined

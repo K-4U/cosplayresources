@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {newsPath} from '@/utils/slugRoute'
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {Can, useAbility} from '@casl/vue'
@@ -73,7 +74,7 @@ onMounted(async () => {
                 class="text-sm mb-3 [&_:is(h1,h2,h3)]:mb-1! [&_:is(h1,h2,h3)]:text-base! [&_:is(h1,h2,h3)]:font-semibold! [&_p]:mb-2! [&_:is(ul,ol)]:mb-2! [&_:is(ul,ol)]:pl-5!"
             />
             <p v-else-if="item.summary" class="text-sm text-medium-emphasis mb-3">{{ item.summary }}</p>
-            <v-btn :to="`/news/${item.id}`" append-icon="mdi:arrow-right" color="warning">
+            <v-btn :to="newsPath(item)" append-icon="mdi:arrow-right" color="warning">
               {{ t('home.dashboard.readMore') }}
             </v-btn>
           </template>

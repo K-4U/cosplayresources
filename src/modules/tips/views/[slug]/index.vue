@@ -27,6 +27,7 @@ import {usePageTitle} from '@/composables/usePageTitle'
 import {useData} from '@/composables/useData'
 import {useRecordItemView} from '@/modules/metrics/composables/useRecordItemView'
 import {useProfileCache} from '@/composables/useProfileCache'
+import {showCanonicalSlug, findBySlugParam, tipPath} from '@/utils/slugRoute'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import CommentSection from '@/modules/comments/components/CommentSection.vue'
 import ContributorCard from '@/modules/users/components/ContributorCard.vue'
@@ -84,7 +85,8 @@ const router = useRouter()
 const {goBack, backLabelKey} = useBackNavigation('/tips', 'tips.backToTips')
 const draftDeps = useDraftDeps()
 const {user, checkStatus} = useAuth()
-const tipId = (route.params as { id: string }).id
+const slugParam = (route.params as { slug: string }).slug
+const tipId = computed(() => tip.value?.id ?? slugParam)
 
 const tip = ref<Tip | null>(null)
 const voteVersion = ref(0)
@@ -126,14 +128,14 @@ async function fetchData() {
   loading.value = true
   try {
     await checkStatus({background: true})
-    const {data} = await client.models.Tip.get({id: tipId})
-    let loadedTip = data as Tip | null
+    let loadedTip = await findBySlugParam<Tip>(client, 'Tip', slugParam)
+    if (loadedTip) showCanonicalSlug(route, loadedTip)
 
     // `?draft=1`: editors see the tip as it will be once the draft is published (or a never-published draft at all).
     if (DRAFT_PREVIEW_QUERY in route.query && user.value) {
-      const preview = await loadDraftPreview(client, TIP_DRAFT_TYPE, tipId)
+      const preview = await loadDraftPreview(client, TIP_DRAFT_TYPE, tipId.value)
       if (preview && can('update', tipSubject({owner: loadedTip?.owner ?? preview.owner} as Tip))) {
-        loadedTip = applyDraftPreview(loadedTip, tipId, preview)
+        loadedTip = applyDraftPreview(loadedTip, tipId.value, preview)
       }
     }
 
@@ -172,7 +174,7 @@ async function deleteTip() {
   try {
     // Through the entity, so a leftover draft and the tip's uploaded images go with it.
     const entity = await TIP_DRAFT_TYPE.createEntity(draftDeps)
-    if (await entity.load(tipId) === 'ready') await entity.remove()
+    if (await entity.load(tipId.value) === 'ready') await entity.remove()
     toast.success(t('tips.deleteSuccess'))
     await router.push('/tips')
   } catch (error: any) {
@@ -195,7 +197,7 @@ usePageActions(() => [
     icon: 'mdi:pencil',
     key: 'e',
     permitted: () => canEdit.value,
-    run: () => router.push(`/tips/${tip.value!.id}/edit`),
+    run: () => router.push(`${tipPath(tip.value!)}/edit`),
   },
   {
     id: 'item.favourite',
@@ -267,7 +269,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
                     <v-btn variant="text" :aria-label="t('common.moreOptions')" icon="mdi:dots-vertical" size="small" v-bind="menuProps"/>
                   </template>
                   <v-list density="compact">
-                    <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`/tips/${tip.id}/edit`" aria-keyshortcuts="E" prepend-icon="mdi:pencil"/>
+                    <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`${tipPath(tip)}/edit`" aria-keyshortcuts="E" prepend-icon="mdi:pencil"/>
                     <v-list-item v-if="canReport" :title="t('tips.feedback.actions.report')" prepend-icon="mdi:flag-outline" @click="openReport"/>
                     <ConfirmDialog v-if="canDelete" :message="t('tips.deleteConfirm')" @confirm="deleteTip">
                       <template #activator="{props: dialogProps}">

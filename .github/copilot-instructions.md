@@ -34,6 +34,12 @@ just check         # Type-check frontend + backend
 - **Never assume, always ask** — ambiguous request, unrequested side effect (files, DNS, infra), or request that
   conflicts with a constraint: stop, explain, offer options via `ask_user`. Assume only when the user says to assume.
 - **NEVER commit** — user commits manually. No exceptions. No `git add`, no `git commit`, no `git push`. Ever.
+- **DynamoDB tables are never replaced or deleted** — BEFORE writing code that touches a table's keys, a model's
+  `secondaryIndexes` (add/rename/remove), a model name or a table name: STOP and ask via `ask_user`. A deploy can replace
+  the table and its rows are gone (happened once: adding `bySlug` indexes recreated Store/Tip/NewsItem empty). Every table
+  has deletion protection + RETAIN (`backend.ts` loop, `tests/unit/table-protection.test.ts`): a replacement must FAIL the
+  deploy. Never remove the protection, never use `RemovalPolicy.DESTROY`. The user must approve any such change and says
+  how the data is handled; for a data-bearing table, back it up first.
 - **Always use `git mv`** when moving or renaming files — never delete + recreate
 - **E2E speed** — run `just e2e` (targeted) while developing, `just e2e-all` once at the end in the background; never
   the full suite after every edit (see `tests/e2e/README.md`)

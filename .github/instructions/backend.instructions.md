@@ -55,6 +55,14 @@ elsewhere in `amplify/`.
 | `amplify/modules/generic/storage/config.ts` | S3 bucket access rules and the member-folder grants              |
 | `amplify/modules/<module>/functions/<lambda>/resource.ts` | Lambda function definition (`fn.ts` for the bare `defineFunction`) |
 
+## DynamoDB safety
+
+- Every table (Amplify models: `backend.ts` loop over `amplifyDynamoDbTables`; plain CDK tables: in the constructor) has
+  `deletionProtection: true` and `RemovalPolicy.RETAIN`, on every branch. A change that makes CloudFormation replace a table
+  then fails the deploy instead of deleting the rows. `tests/unit/table-protection.test.ts` enforces it.
+- Never change a model's key schema, add/rename/remove a `secondaryIndexes` entry, or rename a model/table without asking the
+  user first; these are the changes that can replace a table.
+
 ## Folder layout
 
 `amplify/` has two parts. The **Amplify-mandated entry points** `backend.ts`, `auth/resource.ts`, `storage/resource.ts` and

@@ -19,12 +19,21 @@ test.describe('mock-mode stores and tips flows', () => {
   })
 
   test('store detail route opens and shows expected content', async ({page}) => {
-    await page.goto('/stores/store-1')
+    await page.goto('/stores/foam-depot')
 
-    await expect(page).toHaveURL('/stores/store-1')
+    await expect(page).toHaveURL('/stores/foam-depot')
     await expect(page.getByRole('button', {name: 'Back to Stores'})).toBeVisible()
     await expect(page.getByText('Foam and thermoplastics')).toBeVisible()
     await expect(page.getByRole('link', {name: 'Visit example.com'})).toBeVisible()
+  })
+
+  test('a link by id lands on the slug URL', async ({page}) => {
+    await page.goto('/stores/store-1')
+    await expect(page).toHaveURL('/stores/foam-depot')
+    await expect(page.getByText('Foam and thermoplastics')).toBeVisible()
+
+    await page.goto('/tips/tip-1')
+    await expect(page).toHaveURL('/tips/prime-eva-foam-before-painting')
   })
 
   test('store add route redirects guest to login', async ({page}) => {

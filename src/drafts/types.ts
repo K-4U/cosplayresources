@@ -5,6 +5,9 @@ export interface LiveRecord {
     id: string
     owner?: string | null
     published?: boolean | null
+    /** The item's name in its URL, for entities that have one (stores, tips). */
+    slug?: string | null
+    previousSlugs?: (string | null)[] | null
 }
 
 /** One row of the generic `Draft` model. */

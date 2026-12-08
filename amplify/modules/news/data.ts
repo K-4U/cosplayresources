@@ -17,13 +17,18 @@ export const newsData = {
     content: a.string(),
     summary: a.string(),
     published: a.boolean(),
+    // The item's title in its URL; the slugs it had before stay in `previousSlugs` so old links redirect.
+    slug: a.string(),
+    previousSlugs: a.string().array(),
     ...auditStampField(),
     owner: a.string(),
     comments: a.hasMany('Comment', 'newsItemId'),
-  }).authorization(allow => [
+  }).secondaryIndexes(index => [
+    index('slug').name('bySlug'),
+  ]).authorization(allow => [
     allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
     allow.group('Admin'),
   ]),
 
-  ...publicRead('NewsItem'),
+  ...publicRead('NewsItem', {bySlug: true}),
 };

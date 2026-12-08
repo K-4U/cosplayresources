@@ -17,6 +17,7 @@ import {normalizeStoreUrl, STORE_FORM_URL_STEP} from '@/modules/stores/composabl
 import {useStoreEditor} from '@/modules/stores/composables/useStoreEditor'
 import {useData} from '@/composables/useData'
 import type {Schema} from '@amplify/data/resource'
+import {storePath} from '@/utils/slugRoute'
 import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
@@ -43,7 +44,7 @@ const {
 void open(null)
 
 // A refresh after the first autosave lands on the edit page (which opens the draft), not on a blank add page.
-useDraftAddressSync(session, '/stores/add', id => `/stores/${id}/edit`)
+useDraftAddressSync(session, '/stores/add', (id, slug) => `/stores/${slug || id}/edit`)
 
 // The address step saves nothing yet: leaving it with an address typed (and no draft behind it) loses that address.
 const {leaveDialogOpen, stay: stayOnUrlStep, leave: leaveUrlStep} = useUnsavedChangesGuard(
@@ -118,7 +119,7 @@ function continueWithoutMetadata() {
 }
 
 /** A new store lands on its page once published. */
-const afterPublish = (id: string) => router.push(`/stores/${id}`)
+const afterPublish = (id: string) => router.push(storePath({id, slug: entity.live.value?.slug}))
 
 // The editor's actions; none on the address step (nothing is in the draft yet).
 const {requestPublish, canPublish, publishing: publishPending} = useDraftPageActions({

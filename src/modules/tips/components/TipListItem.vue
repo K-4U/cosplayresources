@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {tipPath} from '@/utils/slugRoute'
 import type {Schema} from '@amplify/data/resource'
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
@@ -40,7 +41,7 @@ const dateInfo = computed(() => wasEdited(props.tip.createdAt, props.tip.updated
 <template>
   <v-card
     :class="['overflow-hidden transition-transform duration-150 hover:translate-x-1', draft ? 'bg-[color-mix(in_srgb,rgb(var(--v-theme-warning))_6%,rgb(var(--v-theme-card)))]! border-dashed! border-warning/55!' : '', isFavourite ? 'border-error/35!' : '']"
-    :to="tip.draftOnly ? `/tips/${tip.id}/edit` : `/tips/${tip.id}`"
+    :to="tip.draftOnly ? `${tipPath(tip)}/edit` : tipPath(tip)"
     variant="flat"
   >
     <div class="flex items-stretch">

@@ -101,11 +101,11 @@ export function useDraftActions({session, applyPayload, listPath, context, valid
  * A new item's add page: once autosave writes the draft for the first time, the address bar silently changes to the
  * edit page of that draft (no navigation), so a refresh reopens it instead of showing a blank add page.
  */
-export function useDraftAddressSync(session: DraftSession, addPath: string, editPath: (id: string) => string) {
+export function useDraftAddressSync(session: DraftSession, addPath: string, editPath: (id: string, slug?: string | null) => string) {
     const entity = session.entity
     watch(() => entity.hasDraftRow.value, (hasRow, hadRow) => {
         if (hasRow && !hadRow && window.location.pathname === addPath) {
-            window.history.replaceState({}, '', editPath(entity.entityId.value))
+            window.history.replaceState({}, '', editPath(entity.entityId.value, (entity.live.value as { slug?: string | null } | null)?.slug))
         }
     })
 }

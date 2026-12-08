@@ -131,6 +131,11 @@ def test_a_hit_carries_what_the_row_needs(mixed):
     assert set(hit) == {'type', 'id', 'title', 'subtitle', 'excerpt', 'imageKey', 'status', 'score'}
 
 
+def test_a_hit_carries_the_slug_of_its_row():
+    index = SearchIndex([tip_doc({'id': 'x', 'title': 'Guide', 'slug': 'guide', 'published': True}, TAGS)])
+    assert group(index.search('guide', GUEST, 20), 'tip')['hits'][0]['slug'] == 'guide'
+
+
 def test_the_reported_query_is_trimmed(mixed):
     assert mixed.search('  foam  ', GUEST, 20)['query'] == 'foam'
 

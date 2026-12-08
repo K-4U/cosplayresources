@@ -50,6 +50,10 @@ export class TipDraft extends DraftEntity<TipPayload, TipLive> {
         }
     }
 
+    protected override slugSource(payload: TipPayload) {
+        return {name: payload.title, fallback: 'tip'}
+    }
+
     protected toLiveInput(payload: TipPayload) {
         return {
             title: trimOrNull(payload.title),

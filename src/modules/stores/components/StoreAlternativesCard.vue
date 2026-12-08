@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {storePath} from '@/utils/slugRoute'
 import {computed} from 'vue'
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
@@ -16,7 +17,7 @@ const {alternatives} = useAlternativeStores(() => props.store, () => props.tags)
 
 const items = computed(() => alternatives.value.map(({store, sharedMaterials}) => ({
   id: store.id,
-  to: `/stores/${store.id}`,
+  to: storePath(store),
   title: store.name ?? '',
   subtitle: sharedMaterials.join(', '),
   faviconUrl: store.faviconUrl,

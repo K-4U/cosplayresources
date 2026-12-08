@@ -18,7 +18,7 @@ const {session, title, summary, content, validationError, open, publish, saveDra
 void open(null)
 
 // A refresh after the first autosave lands on the edit page (which opens the draft), not on a blank add page.
-useDraftAddressSync(session, '/admin/news/add', id => `/admin/news/${id}`)
+useDraftAddressSync(session, '/admin/news/add', (id, slug) => `/admin/news/${slug || id}`)
 
 const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},

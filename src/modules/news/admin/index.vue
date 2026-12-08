@@ -13,6 +13,7 @@ definePage({
 })
 import {computed, onMounted, ref} from 'vue'
 import {useRouter} from 'vue-router'
+import {newsPath} from '@/utils/slugRoute'
 import {useI18n} from 'vue-i18n'
 import {usePageActions} from '@/composables/usePageActions'
 import type {Schema} from '@amplify/data/resource'
@@ -147,7 +148,7 @@ onMounted(loadNews)
           <td>
             <div class="flex justify-end gap-2 py-2">
               <v-btn
-                  :to="`/admin/news/${item.id}`"
+                  :to="`/admin${newsPath(item)}`"
 
                   prepend-icon="mdi:pencil"
               >

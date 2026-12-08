@@ -17,6 +17,7 @@ import {useRecordItemView} from '@/modules/metrics/composables/useRecordItemView
 import {isPublished} from '@/drafts/published'
 import DraftBanner from '@/drafts/components/DraftBanner.vue'
 import {useDraftDeps} from '@/drafts/useDraftDeps'
+import {findBySlugParam, newsPath, showCanonicalSlug} from '@/utils/slugRoute'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {formatDate} from '@/utils/dateFormat'
 import {applyDraftPreview, DRAFT_PREVIEW_QUERY, loadDraftPreview} from '@/drafts/loadDraftPreview'
@@ -41,9 +42,10 @@ const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
 const {goBack, fromSearch, backLabelKey} = useBackNavigation('/news', 'news.backToNews')
-const newsId = (route.params as { id: string }).id
+const slugParam = (route.params as { slug: string }).slug
 
 const newsItem = ref<Schema['NewsItem']['type'] | null>(null)
+const newsId = computed(() => newsItem.value?.id ?? slugParam)
 usePageTitle(() => newsItem.value?.title)
 const newsOwnerId = computed(() => newsItem.value?.owner ?? null)
 const {profile: authorProfile} = useProfileCache(newsOwnerId)
@@ -62,14 +64,14 @@ async function fetchData() {
   try {
     // Permissions must be known before anything below asks "may this person edit?" (the draft banner and preview do).
     await checkStatus({background: true})
-    const {data} = await client.models.NewsItem.get({id: newsId})
-    newsItem.value = data
+    newsItem.value = await findBySlugParam<Schema['NewsItem']['type']>(client, 'NewsItem', slugParam)
+    if (newsItem.value) showCanonicalSlug(route, newsItem.value)
 
     // `?draft=1`: editors see the item as it will be once the draft is published (or a never-published draft at all).
     if (DRAFT_PREVIEW_QUERY in route.query) {
-      const preview = await loadDraftPreview(client, NEWS_DRAFT_TYPE, newsId)
+      const preview = await loadDraftPreview(client, NEWS_DRAFT_TYPE, newsId.value)
       if (preview && can('update', subject('News', {owner: newsItem.value?.owner ?? preview.owner}) as any)) {
-        newsItem.value = applyDraftPreview(newsItem.value, newsId, preview)
+        newsItem.value = applyDraftPreview(newsItem.value, newsId.value, preview)
       }
     }
 
@@ -101,7 +103,7 @@ async function deleteNewsItem() {
   try {
     // Through the entity, so a leftover draft goes with the item.
     const entity = await NEWS_DRAFT_TYPE.createEntity(draftDeps)
-    if (await entity.load(newsId) === 'ready') await entity.remove()
+    if (await entity.load(newsId.value) === 'ready') await entity.remove()
     toast.success(t('news.deleteSuccess'))
     router.push('/news')
   } catch (error: any) {
@@ -115,7 +117,7 @@ async function deleteNewsItem() {
 const confirmAction = useActionConfirm()
 const canChange = (ability: 'update' | 'delete') => !!newsItem.value && can(ability, newsSubject(newsItem.value))
 usePageActions(() => [
-  {id: 'item.edit', labelKey: 'common.edit', icon: 'mdi:pencil', key: 'e', permitted: () => canChange('update'), run: () => router.push(`/admin/news/${newsId}`)},
+  {id: 'item.edit', labelKey: 'common.edit', icon: 'mdi:pencil', key: 'e', permitted: () => canChange('update'), run: () => router.push(`/admin${newsPath(newsItem.value!)}`)},
   {
     id: 'item.delete',
     labelKey: 'common.delete',

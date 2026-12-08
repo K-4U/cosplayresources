@@ -48,17 +48,23 @@ export const tipsData = {
     unpublishedReason: a.string(),
     unpublishedAt: a.string(),
     deletedAt: a.string(),
+    // The tip's name in its URL. Set when the live row is created and refreshed on publish when the title changed;
+    // the slugs it had before stay in `previousSlugs` so old links redirect.
+    slug: a.string(),
+    previousSlugs: a.string().array(),
     ...auditStampField(),
     owner: a.string(),
     comments: a.hasMany('Comment', 'tipId'),
     votes: a.hasMany('Vote', 'tipId'),
-  }).authorization(allow => [
+  }).secondaryIndexes(index => [
+    index('slug').name('bySlug'),
+  ]).authorization(allow => [
     allow.owner().identityClaim('sub'),
     allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
     allow.group('Admin'),
   ]),
 
-  ...publicRead('Tip'),
+  ...publicRead('Tip', {bySlug: true}),
 
   TipFavourite: a.model({
     tipId: a.id().required(),

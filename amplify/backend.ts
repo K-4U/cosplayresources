@@ -1,5 +1,6 @@
 import {defineBackend} from '@aws-amplify/backend';
-import {Aspects, IAspect, Stack} from 'aws-cdk-lib';
+import {AmplifyDynamoDbTableWrapper} from '@aws-amplify/graphql-api-construct';
+import {Aspects, CfnResource, IAspect, RemovalPolicy, Stack} from 'aws-cdk-lib';
 import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
 import {Function as LambdaFunction, RuntimeFamily} from 'aws-cdk-lib/aws-lambda';
 import {LogRetention, RetentionDays} from 'aws-cdk-lib/aws-logs';
@@ -19,6 +20,16 @@ import {auditModules} from './modules/audit';
 /** Automatically sets 1-week retention on every Lambda log group in the app.
  *  Uses LogRetention (custom resource backed) instead of LogGroup so it works
  *  on pre-existing log groups without a CloudFormation conflict. */
+// backend-data hardcodes allowDestructiveGraphqlSchemaUpdates=true; with it the table manager deletes and recreates a table on a
+// key schema change (and, in sandbox, on any GSI change). Forcing it to false makes those deploys throw instead of wiping data.
+class DisallowDestructiveTableUpdates implements IAspect {
+    visit(node: IConstruct): void {
+        if (AmplifyDynamoDbTableWrapper.isAmplifyDynamoDbTableResource(node)) {
+            (node as CfnResource).addPropertyOverride('allowDestructiveGraphqlSchemaUpdates', false);
+        }
+    }
+}
+
 class LambdaLogRetention implements IAspect {
     visit(node: IConstruct): void {
         if (node instanceof LambdaFunction && !node.node.tryFindChild('LogRetentionGroup')) {
@@ -126,6 +137,15 @@ backend.addOutput({
 // Apply 1-week log retention to every Lambda function across all stacks.
 const app = Stack.of(backend.auth.resources.userPool).node.root;
 Aspects.of(app).add(new LambdaLogRetention());
+Aspects.of(app).add(new DisallowDestructiveTableUpdates());
+
+// No deploy may ever delete or replace a data table: a replacement deletes the old table and its rows. Deletion protection makes
+// CloudFormation fail the deploy instead; RETAIN keeps the table when its stack or resource is removed.
+for (const table of Object.values(backend.data.resources.cfnResources.amplifyDynamoDbTables) as AmplifyDynamoDbTableWrapper[]) {
+    table.deletionProtectionEnabled = true;
+    table.pointInTimeRecoveryEnabled = true;
+    table.applyRemovalPolicy(RemovalPolicy.RETAIN);
+}
 
 configureDataSeeding(backend);
 

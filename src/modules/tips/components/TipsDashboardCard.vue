@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {tipPath} from '@/utils/slugRoute'
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {Can, useAbility} from '@casl/vue'
@@ -47,7 +48,7 @@ onMounted(async () => {
                 :key="tip.id"
                 :subtitle="tip.content ? tip.content.slice(0, 60) + (tip.content.length > 60 ? '…' : '') : undefined"
                 :title="tip.title ?? ''"
-                :to="`/tips/${tip.id}`"
+                :to="tipPath(tip)"
                 class="px-2 mb-1"
                 rounded="lg"
             >

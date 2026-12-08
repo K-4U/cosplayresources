@@ -123,7 +123,7 @@ test.describe('mock-mode admin routes', () => {
     test('signed admin can open existing news detail route', async ({page}) => {
       await page.goto('/admin/news/news-1')
 
-      await expect(page).toHaveURL('/admin/news/news-1')
+      await expect(page).toHaveURL('/admin/news/mock-runtime-enabled')
       await expect(page.getByRole('textbox', {name: 'Title'})).toHaveValue('Mock runtime enabled')
       // A published item has no "save draft": it autosaves, and "Publish changes" waits for a change.
       await expect(page.getByRole('button', {name: 'Publish changes'})).toBeDisabled()

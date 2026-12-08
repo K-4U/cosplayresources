@@ -13,8 +13,9 @@ export function metricsTable(anchor: IFunction): Table {
         partitionKey: {name: 'pk', type: AttributeType.STRING},
         sortKey: {name: 'sk', type: AttributeType.STRING},
         billingMode: BillingMode.PAY_PER_REQUEST,
-        // Counters are kept for good on production; other branches are throwaway.
-        removalPolicy: process.env.AWS_BRANCH === 'main' ? RemovalPolicy.RETAIN : RemovalPolicy.DESTROY,
+        // A deploy never deletes a table, on any branch (see the DynamoDB rule in the backend instructions).
+        removalPolicy: RemovalPolicy.RETAIN,
+        deletionProtection: true,
     });
     return table;
 }

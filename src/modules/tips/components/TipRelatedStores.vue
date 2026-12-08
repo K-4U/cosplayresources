@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {storePath} from '@/utils/slugRoute'
 import {computed, onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
@@ -28,7 +29,7 @@ function hostname(url: string | null | undefined): string {
 
 const items = computed(() => stores.value.map(store => ({
   id: store.id,
-  to: `/stores/${store.id}`,
+  to: storePath(store),
   title: store.name ?? '',
   subtitle: hostname(store.url),
   faviconUrl: store.faviconUrl,

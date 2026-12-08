@@ -13,6 +13,8 @@ import DraftLeaveDialog from '@/drafts/components/DraftLeaveDialog.vue'
 import DraftNotice from '@/drafts/components/DraftNotice.vue'
 import {useDraftPageActions} from '@/drafts/useDraftPageActions'
 import {useTipEditor} from '@/modules/tips/composables/useTipEditor'
+import {useData} from '@/composables/useData'
+import {showCanonicalSlug, findBySlugParam, tipPath} from '@/utils/slugRoute'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import TipEditorCard from '@/modules/tips/components/TipEditorCard.vue'
 import {captureHandledError} from '@/plugins/sentry'
@@ -21,8 +23,10 @@ const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const route = useRoute()
 const router = useRouter()
+const client = useData()
 const {checkStatus} = useAuth()
-const tipId = String((route.params as { id?: string }).id ?? '')
+const slugParam = String((route.params as { slug?: string }).slug ?? '')
+const tipPathBase = ref(`/tips/${encodeURIComponent(slugParam)}`)
 const fromAdmin = (route.query.from as string) === 'admin'
 
 const {
@@ -34,7 +38,7 @@ const {
 } = useTipEditor()
 
 // A tip that was never published has no detail page yet, so "back" falls back to the list.
-const {goBack: cancelEdit} = useBackNavigation(() => fromAdmin ? '/admin/tips' : !entity.neverPublished.value ? `/tips/${tipId}` : '/tips')
+const {goBack: cancelEdit} = useBackNavigation(() => fromAdmin ? '/admin/tips' : !entity.neverPublished.value ? tipPathBase.value : '/tips')
 
 const pageLoading = ref(true)
 const tipSubject = (value: { owner?: string | null }) => subject('Tip', value) as any
@@ -46,7 +50,7 @@ const breadcrumbs = computed(() => [
 ])
 
 /** First publish lands on the new tip; later publishes go back to where the editor came from. */
-const afterPublish = (id: string, created: boolean) => created ? router.push(`/tips/${id}`) : cancelEdit()
+const afterPublish = (id: string, created: boolean) => created ? router.push(tipPath({id, slug: entity.live.value?.slug})) : cancelEdit()
 
 // Ctrl/Cmd+S saves and stays; `P` publishes (after a question); the same as the buttons, in the actions dialog too.
 const {requestPublish, canPublish, publishing} = useDraftPageActions({session, saveDraft: () => saveDraft(), publish: () => publish(afterPublish), unpublish, discard: discardChanges, back: cancelEdit})
@@ -58,7 +62,12 @@ onMounted(async () => {
     await loadTipTags()
 
     // The draft, when there is one, opens by default: editing never starts from a stale published version.
-    if (await open(tipId) === 'notFound') {
+    const found = await findBySlugParam<{ id: string; slug?: string | null }>(client, 'Tip', slugParam)
+    if (found) {
+      tipPathBase.value = tipPath(found)
+      showCanonicalSlug(route, found)
+    }
+    if (await open(found?.id ?? slugParam) === 'notFound') {
       await router.replace('/tips')
       return
     }
@@ -90,7 +99,7 @@ onMounted(async () => {
     </div>
 
     <template v-if="!pageLoading">
-      <DraftNotice :session="session" :view-path="`/tips/${tipId}`" @discard="discardChanges"/>
+      <DraftNotice :session="session" :view-path="tipPathBase" @discard="discardChanges"/>
 
       <TipEditorCard
           v-model:budget-impact="budgetImpact"

@@ -8,7 +8,7 @@ import type {SearchHit, SearchType} from '@/utils/search'
 export interface ModuleSearchPresentation {
   readonly type: SearchType
   readonly icon: string
-  readonly route: (hit: Pick<SearchHit, 'type' | 'id' | 'title' | 'subtitle'>) => string | null
+  readonly route: (hit: Pick<SearchHit, 'type' | 'id' | 'slug' | 'title' | 'subtitle'>) => string | null
   readonly facts?: Component<{hit: SearchHit}>
   readonly badge?: {readonly component: Component; readonly show: (hit: SearchHit) => boolean}
   readonly byline?: (hit: SearchHit, translate: (key: string, values: Record<string, string>) => string) =>

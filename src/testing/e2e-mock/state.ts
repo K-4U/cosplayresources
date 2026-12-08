@@ -243,6 +243,7 @@ const createInitialState = (): MockRuntimeState => {
           {
             id: 'store-1',
             name: 'Foam Depot',
+            slug: 'foam-depot',
             url: 'https://example.com/foam-depot',
             description: 'Foam and thermoplastics',
             tagIds: ['st-fabric'],
@@ -259,6 +260,7 @@ const createInitialState = (): MockRuntimeState => {
           {
             id: 'tip-1',
             title: 'Prime EVA foam before painting',
+            slug: 'prime-eva-foam-before-painting',
             content: 'Use flexible primer in thin coats.',
             published: true,
             tagIds: ['tt-paint'],
@@ -275,6 +277,7 @@ const createInitialState = (): MockRuntimeState => {
         NewsItem: [
           {
             id: 'news-1',
+            slug: 'mock-runtime-enabled',
             title: 'Mock runtime enabled',
             summary: 'E2E tests can run without backend.',
             content: 'This is seeded mock content.',

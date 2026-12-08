@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {newsPath} from '@/utils/slugRoute'
 import {useI18n} from 'vue-i18n'
 import {useData} from '@/composables/useData'
 import ProfileItemsSection from '@/modules/users/components/profile/ProfileItemsSection.vue'
@@ -14,7 +15,7 @@ async function load() {
   })
   return data.map(item => ({
     id: item.id,
-    to: `/news/${item.id}`,
+    to: newsPath(item),
     title: item.title,
     subtitle: item.summary ?? undefined,
     fallbackIcon: 'mdi:newspaper-variant',

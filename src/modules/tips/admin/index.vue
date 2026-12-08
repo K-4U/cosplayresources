@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {tipPath} from '@/utils/slugRoute'
 definePage({
   meta: {
     titleKey: 'admin.allTips.title',
@@ -174,7 +175,7 @@ onMounted(loadData)
         <!-- Title column -->
         <template #item.title="{item}">
           <a
-              :href="item.draftOnly ? `/tips/${item.id}/edit?from=admin` : `/tips/${item.id}`"
+              :href="item.draftOnly ? `${tipPath(item)}/edit?from=admin` : tipPath(item)"
               class="font-medium no-underline text-high-emphasis"
               target="_blank"
           >{{ item.title || t('admin.allTips.untitled') }}</a>
@@ -213,7 +214,7 @@ onMounted(loadData)
         <template #item.actions="{item}">
           <div class="flex gap-1 justify-end">
             <v-btn variant="text"
-                :to="`/tips/${item.id}/edit?from=admin`"
+                :to="`${tipPath(item)}/edit?from=admin`"
                 density="compact"
                 icon="mdi:pencil"
             />

@@ -23,6 +23,10 @@ export class NewsDraft extends DraftEntity<NewsPayload, NewsLive> {
         return {title: live.title ?? '', summary: live.summary ?? '', content: live.content ?? ''}
     }
 
+    protected override slugSource(payload: NewsPayload) {
+        return {name: payload.title, fallback: 'news'}
+    }
+
     protected toLiveInput(payload: NewsPayload, ctx: { live: NewsLive | null; userId: string | null }) {
         return {
             title: payload.title,

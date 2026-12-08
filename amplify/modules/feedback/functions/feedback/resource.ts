@@ -75,7 +75,8 @@ export const feedback = defineModule({
             partitionKey: {name: 'pk', type: AttributeType.STRING},
             billingMode: BillingMode.PAY_PER_REQUEST,
             timeToLiveAttribute: 'expiresAt',
-            removalPolicy: RemovalPolicy.DESTROY, // counters live for an hour or two
+            removalPolicy: RemovalPolicy.RETAIN, // counters live for an hour or two; but a table is never deleted by a deploy
+            deletionProtection: true,
         });
         counters.grant(lambda, 'dynamodb:UpdateItem');
         lambda.addEnvironment('RATE_LIMIT_TABLE', counters.tableName);

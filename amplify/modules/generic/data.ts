@@ -61,6 +61,8 @@ export const genericData = {
     score: a.float().required(),
     // A tip's author (nickname, else username), for the "By ..." line.
     author: a.string(),
+    // The item's name in its URL (stores, tips, news); links use the id while a row has none.
+    slug: a.string(),
     // Raw facts of the row, labelled by the frontend like the list cards. Store: priceRange, shippingTime, shipFrom.
     // Tip: skillLevel, timeRequired, budgetImpact, readingMinutes. Empty when the row has no value.
     priceRange: a.string(),

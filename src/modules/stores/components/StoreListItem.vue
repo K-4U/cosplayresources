@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {storePath} from '@/utils/slugRoute'
 import type {Schema} from '@amplify/data/resource'
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
@@ -51,7 +52,7 @@ function storeTagEntries() {
 <template>
   <v-card
     :class="['overflow-hidden transition-transform duration-150 hover:translate-x-1', draft ? 'bg-[color-mix(in_srgb,rgb(var(--v-theme-warning))_6%,rgb(var(--v-theme-card)))]! border-dashed! border-warning/55!' : '', isFavourite ? 'border-error/35!' : '']"
-    :to="store.draftOnly ? `/stores/${store.id}/edit` : `/stores/${store.id}`"
+    :to="store.draftOnly ? `${storePath(store)}/edit` : storePath(store)"
     variant="flat"
   >
     <div class="flex items-stretch">

@@ -49,6 +49,7 @@ import {captureHandledError, trackEvent} from '@/plugins/sentry'
 import DraftBanner from '@/drafts/components/DraftBanner.vue'
 import {useDraftDeps} from '@/drafts/useDraftDeps'
 import {formatDate} from '@/utils/dateFormat'
+import {showCanonicalSlug, findBySlugParam, storePath} from '@/utils/slugRoute'
 import {applyDraftPreview, DRAFT_PREVIEW_QUERY, loadDraftPreview} from '@/drafts/loadDraftPreview'
 import {STORE_DRAFT_TYPE} from '@/modules/stores/drafts/storeDraftType'
 import {isPublished} from '@/drafts/published'
@@ -68,9 +69,10 @@ const router = useRouter()
 const {goBack, backLabelKey} = useBackNavigation('/stores', 'stores.backToStores')
 const draftDeps = useDraftDeps()
 const {user, checkStatus} = useAuth()
-const storeId = (route.params as any).id as string
+const slugParam = (route.params as any).slug as string
 
 const store = ref<Schema['Store']['type'] | null>(null)
+const storeId = computed(() => store.value?.id ?? slugParam)
 usePageTitle(() => store.value?.name)
 const storeOwnerId = computed(() => store.value?.owner ?? null)
 const {profile: storeOwnerProfile} = useProfileCache(storeOwnerId)
@@ -96,7 +98,7 @@ let voteRequest = 0
 async function loadStoreVotes() {
   const request = ++voteRequest
   const all = await loadAllVotes(nextToken => client.models.Vote.list({
-    filter: {storeId: {eq: storeId}}, nextToken, authMode: 'apiKey',
+    filter: {storeId: {eq: storeId.value}}, nextToken, authMode: 'apiKey',
   }))
   if (request === voteRequest) votes.value = all
   return all
@@ -108,14 +110,14 @@ async function fetchData({afterChange = false}: { afterChange?: boolean } = {}) 
   try {
     // Permissions must be known before anything below asks "may this person edit?" (the draft banner and preview do).
     await checkStatus({background: true})
-    const res = await client.models.Store.get({id: storeId})
-    store.value = res.data
+    store.value = await findBySlugParam<Schema['Store']['type']>(client, 'Store', slugParam)
+    if (store.value) showCanonicalSlug(route, store.value)
 
     // `?draft=1`: editors see the store as it will be once the draft is published (or a never-published draft at all).
     if (DRAFT_PREVIEW_QUERY in route.query && user.value) {
-      const preview = await loadDraftPreview(client, STORE_DRAFT_TYPE, storeId)
+      const preview = await loadDraftPreview(client, STORE_DRAFT_TYPE, storeId.value)
       if (preview && can('update', subject('Store', {owner: store.value?.owner ?? preview.owner}) as any)) {
-        store.value = applyDraftPreview(store.value, storeId, preview)
+        store.value = applyDraftPreview(store.value, storeId.value, preview)
       }
     }
 
@@ -157,7 +159,7 @@ async function deleteStore() {
   try {
     // Through the entity, so a leftover draft goes with the store.
     const entity = await STORE_DRAFT_TYPE.createEntity(draftDeps)
-    if (await entity.load(storeId) === 'ready') await entity.remove()
+    if (await entity.load(storeId.value) === 'ready') await entity.remove()
     toast.success(t('stores.deleteSuccess'))
     router.push('/stores')
   } catch (err: any) {
@@ -180,7 +182,7 @@ const canReport = computed(() => isLive.value && access.canReport.value)
 
 const feedback = useTargetFeedback(STORES_MODULE_KEY, storeId, {canDecide: () => canDecide.value, onChanged: () => fetchData({afterChange: true})})
 /** The store's shops: the card shows them, and a report that is about one names it from here. */
-const shops = useStoreLocations(() => storeId)
+const shops = useStoreLocations(() => storeId.value)
 /** What the page loaded for the store's own suggestion inputs, diffs and branch names. */
 const feedbackContext = computed(() => ({tags: allTags.value, locations: new Map(shops.locations.value.map(location => [location.id, location]))}))
 
@@ -203,7 +205,7 @@ const reopenStore = useStoreReopen(feedback)
 const reopenRequest = useFeedbackSubmit(() => feedback.target)
 
 async function reopen() {
-  if (!(await reopenRequest.run(() => reopenStore(storeId), t('stores.feedback.banner.reopened')))) toast.error(reopenRequest.error.value)
+  if (!(await reopenRequest.run(() => reopenStore(storeId.value), t('stores.feedback.banner.reopened')))) toast.error(reopenRequest.error.value)
 }
 
 const canRetakeScreenshot = computed(() =>
@@ -216,11 +218,11 @@ function retakeScreenshot() {
     return
   }
   // Amplify resolves (not rejects) on GraphQL errors, so surface lambda failures explicitly.
-  const request = client.mutations.retakeStoreScreenshot({storeId}, {authMode: 'userPool'})
+  const request = client.mutations.retakeStoreScreenshot({storeId: storeId.value}, {authMode: 'userPool'})
       .then(({data, errors}: {data?: boolean | null; errors?: readonly {message: string}[]}) => {
         if (errors?.length || !data) {
           const err = new Error(errors?.map(e => e.message).join('; ') || 'Screenshot lambda returned no result')
-          captureHandledError(err, {context: 'StoreView.retakeScreenshot', storeId})
+          captureHandledError(err, {context: 'StoreView.retakeScreenshot', storeId: storeId.value})
           throw err
         }
         return data
@@ -248,7 +250,7 @@ async function vote(value: 1 | -1) {
     await changeOwnVote(currentVotes, userId, value, {
       remove: id => client.models.Vote.delete({id}, {authMode: 'userPool'}),
       update: (id, value) => client.models.Vote.update({id, value}, {authMode: 'userPool'}),
-      create: value => client.models.Vote.create({value, storeId}, {authMode: 'userPool'}),
+      create: value => client.models.Vote.create({value, storeId: storeId.value}, {authMode: 'userPool'}),
     })
   } catch (err: any) {
     captureHandledError(err, { context: 'StoreView.vote' })
@@ -278,7 +280,7 @@ usePageActions(() => [
     icon: 'mdi:pencil',
     key: 'e',
     permitted: () => canEdit.value,
-    run: () => router.push(`/stores/${storeId}/edit`),
+    run: () => router.push(`${storePath(store.value!)}/edit`),
   },
   {
     id: 'item.favourite',
@@ -381,7 +383,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
                     <v-btn :aria-label="t('common.moreOptions')" variant="text" icon="mdi:dots-vertical" size="small" v-bind="menuProps"/>
                   </template>
                   <v-list density="compact">
-                    <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`/stores/${storeId}/edit`"
+                    <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`${storePath(store)}/edit`"
                                  aria-keyshortcuts="E" prepend-icon="mdi:pencil"/>
                     <v-list-item
                         v-if="canRetakeScreenshot && store.url"

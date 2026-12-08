@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {storePath} from '@/utils/slugRoute'
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {Can, useAbility} from '@casl/vue'
@@ -50,7 +51,7 @@ onMounted(async () => {
                 :key="store.id"
                 :subtitle="store.description ? store.description.slice(0, 60) + (store.description.length > 60 ? '…' : '') : undefined"
                 :title="store.name ?? ''"
-                :to="`/stores/${store.id}`"
+                :to="storePath(store)"
                 class="px-2 mb-1"
                 rounded="lg"
             >

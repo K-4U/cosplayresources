@@ -211,7 +211,7 @@ describe('backend authorization (amplify/data/resource.ts + amplify/modules/<mod
 
   describe('a store can be created with an explicit id by its owner', () => {
     const source = readSchemaSource()
-    const storeModel = source.slice(source.indexOf('Store: a.model('), source.indexOf('}).authorization(', source.indexOf('Store: a.model(')))
+    const storeModel = source.slice(source.indexOf('Store: a.model('), source.indexOf('}).', source.indexOf('Store: a.model(')))
 
     // Publishing a new store creates the live row with the DRAFT's id. Once any field of a model has its own
     // `.authorization(...)`, the generated create resolver only allows the named fields: `id` is not one of them, so a

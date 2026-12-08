@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {tipPath} from '@/utils/slugRoute'
 import {computed} from 'vue'
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
@@ -16,7 +17,7 @@ const {relatedTips} = useRelatedTips(() => props.store)
 
 const items = computed(() => relatedTips.value.map(({tip, sharedMaterials}) => ({
   id: tip.id,
-  to: `/tips/${tip.id}`,
+  to: tipPath(tip),
   title: tip.title ?? '',
   subtitle: [sharedMaterials.join(', '), tip.timeRequired ? timeLabel(tip.timeRequired) : ''].filter(Boolean).join(' • '),
 })))

@@ -9,12 +9,16 @@ import DraftNotice from '@/drafts/components/DraftNotice.vue'
 import {useDraftPageActions} from '@/drafts/useDraftPageActions'
 import NewsForm from '@/modules/news/components/NewsForm.vue'
 import {useNewsForm} from '@/modules/news/composables/useNewsForm'
+import {useData} from '@/composables/useData'
+import {findBySlugParam, newsPath, showCanonicalSlug} from '@/utils/slugRoute'
 import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const route = useRoute()
 const router = useRouter()
-const newsId = (route.params as { id: string }).id
+const client = useData()
+const slugParam = (route.params as { slug: string }).slug
+const viewPath = ref(`/news/${encodeURIComponent(slugParam)}`)
 
 const {session, title, summary, content, validationError, open, publish, saveDraft, unpublish, discardChanges} = useNewsForm()
 
@@ -44,7 +48,12 @@ onMounted(async () => {
   loading.value = true
   try {
     // The draft, when there is one, opens by default: editing never starts from a stale published version.
-    found.value = await open(newsId) === 'ready'
+    const item = await findBySlugParam<{ id: string; slug?: string | null }>(client, 'NewsItem', slugParam)
+    if (item) {
+      viewPath.value = newsPath(item)
+      showCanonicalSlug(route, item)
+    }
+    found.value = await open(item?.id ?? slugParam) === 'ready'
   } catch (error) {
     captureHandledError(error, {context: 'NewsAdmin.load'})
     console.error('Failed to load news item:', error)
@@ -65,7 +74,7 @@ onMounted(async () => {
 
     <v-row v-else-if="found" justify="center">
       <v-col cols="12" lg="8" md="10">
-        <DraftNotice :session="session" :view-path="`/news/${newsId}`" @discard="discardChanges"/>
+        <DraftNotice :session="session" :view-path="viewPath" @discard="discardChanges"/>
 
         <v-card class="">
           <v-card-title class="text-[28px] leading-9 font-heading p-6 pb-2">{{ t('news.editBreadcrumb') }}</v-card-title>

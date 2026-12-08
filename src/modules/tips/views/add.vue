@@ -14,6 +14,7 @@ import TipAddWizard from '@/modules/tips/components/TipAddWizard.vue'
 import LeaveWithoutSavingDialog from '@/components/ui/LeaveWithoutSavingDialog.vue'
 import {useUnsavedChangesGuard} from '@/composables/useUnsavedChangesGuard'
 import DraftActions from '@/drafts/components/DraftActions.vue'
+import {tipPath} from '@/utils/slugRoute'
 import {useDraftAddressSync} from '@/drafts/useDraftActions'
 import DraftLeaveDialog from '@/drafts/components/DraftLeaveDialog.vue'
 import {useDraftPageActions} from '@/drafts/useDraftPageActions'
@@ -24,7 +25,7 @@ const {checkStatus} = useAuth()
 const settings = useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)
 
 const {
-  session,
+  entity, session,
   title, content, tagIds, skillLevel, timeRequired, budgetImpact,
   requiredMaterials, safetyWarnings, tipTags, actionLoading,
   readyForAutoSave, timeRequiredOptions, budgetImpactOptions, errors,
@@ -32,7 +33,7 @@ const {
 } = useTipEditor()
 
 // A refresh after the first autosave lands on the edit page (which opens the draft), not on a blank add page.
-useDraftAddressSync(session, '/tips/add', id => `/tips/${id}/edit`)
+useDraftAddressSync(session, '/tips/add', (id, slug) => `/tips/${slug || id}/edit`)
 
 const wizardRef = ref<InstanceType<typeof TipAddWizard> | null>(null)
 const wizardDone = ref(false)
@@ -52,7 +53,7 @@ function wizardHasAnswers() {
 const {leaveDialogOpen, stay: stayInWizard, leave: leaveWizard} = useUnsavedChangesGuard(() => showWizard.value && wizardHasAnswers())
 
 /** A new tip lands on its page once published. */
-const afterPublish = (id: string) => router.push(`/tips/${id}`)
+const afterPublish = (id: string) => router.push(tipPath({id, slug: entity.live.value?.slug}))
 
 // The editor's actions; none while the wizard still has the page (nothing is in the draft yet).
 const {requestPublish, canPublish, publishing} = useDraftPageActions({

@@ -12,7 +12,7 @@ export const NewsModule = {
   search: {
     type: 'news',
     icon: 'mdi:newspaper-variant-outline',
-    route: hit => `/news/${encodeURIComponent(hit.id)}`,
+    route: hit => `/news/${encodeURIComponent(hit.slug || hit.id)}`,
     browseTo: '/news',
   },
   menuItem: {to: '/news'},

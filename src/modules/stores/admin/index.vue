@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {storePath} from '@/utils/slugRoute'
 definePage({
   meta: {
     titleKey: 'admin.allStores.title',
@@ -208,7 +209,7 @@ onMounted(loadData)
         <!-- Name column -->
         <template #item.name="{item}">
           <a
-              :href="item.draftOnly ? `/stores/${item.id}/edit?from=admin` : `/stores/${item.id}`"
+              :href="item.draftOnly ? `${storePath(item)}/edit?from=admin` : storePath(item)"
               class="font-medium no-underline text-high-emphasis"
               target="_blank"
           >{{ item.name || t('admin.allStores.untitled') }}</a>
@@ -249,7 +250,7 @@ onMounted(loadData)
         <template #item.actions="{item}">
           <div class="flex gap-1 justify-end">
             <v-btn variant="text"
-                :to="`/stores/${item.id}/edit?from=admin`"
+                :to="`${storePath(item)}/edit?from=admin`"
                 density="compact"
                 icon="mdi:pencil"
             />

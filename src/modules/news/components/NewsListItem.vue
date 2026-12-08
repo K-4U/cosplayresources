@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {newsPath} from '@/utils/slugRoute'
 import {computed} from 'vue'
 import {useRouter} from 'vue-router'
 import type {Schema} from '@amplify/data/resource'
@@ -30,7 +31,7 @@ const excerpt = computed(() => {
   <v-card
       class="cursor-pointer transition-transform duration-150 hover:translate-x-1"
       variant="flat"
-      @click="router.push(`/news/${item.id}`)"
+      @click="router.push(newsPath(item))"
   >
     <v-card-text class="p-6">
       <h2 class="text-[22px] leading-7 font-heading font-bold mb-2">{{ item.title }}</h2>

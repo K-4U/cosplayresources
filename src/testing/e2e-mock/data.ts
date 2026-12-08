@@ -562,6 +562,10 @@ const publicReadQueries = Object.fromEntries(['Store', 'Tip', 'NewsItem'].flatMa
     const record = getModelRecords(model).find((record) => record.id === id && visibleToCaller(record))
     return {data: record ? JSON.stringify(clone(record)) : null}
   }],
+  [`public${model}BySlug`, async ({slug, claim}: {slug: string; claim?: boolean}) => {
+    const record = getModelRecords(model).find((record) => record.slug === slug && (claim || visibleToCaller(record)))
+    return {data: record ? JSON.stringify(clone(claim ? {id: record.id} : record)) : null}
+  }],
 ]))
 
 const defaultQueries = {

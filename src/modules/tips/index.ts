@@ -38,7 +38,7 @@ export const TipModule = {
   search: {
     type: 'tip',
     icon: 'mdi:lightbulb-on',
-    route: hit => `/tips/${encodeURIComponent(hit.id)}`,
+    route: hit => `/tips/${encodeURIComponent(hit.slug || hit.id)}`,
     facts: defineAsyncComponent(() => import('./components/TipSearchFacts.vue')),
     byline: (hit, t) => hit.author ? {text: t('search.by', {name: hit.author}), highlight: false} : null,
     browseTo: '/tips',

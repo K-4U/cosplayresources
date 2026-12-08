@@ -35,7 +35,7 @@ export const StoreModule = {
     search: {
         type: 'store',
         icon: 'mdi:store',
-        route: hit => `/stores/${encodeURIComponent(hit.id)}`,
+        route: hit => `/stores/${encodeURIComponent(hit.slug || hit.id)}`,
         facts: defineAsyncComponent(() => import('./components/StoreSearchFacts.vue')),
         badge: {component: StoreClosedPill, show: hit => !!hit.closed},
         imageFit: 'contain',

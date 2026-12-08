@@ -10,7 +10,7 @@ Routes are auto-generated from `src/views/` by `unplugin-vue-router`. Module rou
 `src/modules/*/views/` and `src/modules/*/admin/` by `vite.config.ts`.
 
 - `src/views/index.vue` → `/`
-- `src/views/stores/[id].vue` → `/stores/:id`
+- `src/modules/stores/views/[slug]/index.vue` → `/stores/:slug` (stores, tips and news use slugs; a UUID or old slug in the path redirects to the canonical slug)
 
 `typed-router.d.ts` is auto-generated — do not edit.
 

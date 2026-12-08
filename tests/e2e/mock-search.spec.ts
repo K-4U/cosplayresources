@@ -96,8 +96,8 @@ test.describe('site search: submitting a search', () => {
   })
 
   const hits: {group: string; link: string; url: RegExp; heading: string}[] = [
-    {group: 'Tips', link: TIP_TITLE, url: /\/tips\/tip-1$/, heading: TIP_TITLE},
-    {group: 'Stores', link: STORE_NAME, url: /\/stores\/store-1$/, heading: STORE_NAME},
+    {group: 'Tips', link: TIP_TITLE, url: /\/tips\/prime-eva-foam-before-painting$/, heading: TIP_TITLE},
+    {group: 'Stores', link: STORE_NAME, url: /\/stores\/foam-depot$/, heading: STORE_NAME},
   ]
   for (const hit of hits) {
     test(`clicking the ${hit.group.toLowerCase()} hit opens its detail page`, async ({page}) => {
@@ -111,9 +111,9 @@ test.describe('site search: submitting a search', () => {
 
   // The back button of a detail page leads to where the visitor came from: from a search that is the results, so it says so.
   const backs: {group: string; link: string; url: RegExp; query: string; listLabel: string}[] = [
-    {group: 'Tips', link: TIP_TITLE, url: /\/tips\/tip-1$/, query: 'foam', listLabel: 'Back to Tips'},
-    {group: 'Stores', link: STORE_NAME, url: /\/stores\/store-1$/, query: 'foam', listLabel: 'Back to Stores'},
-    {group: 'News', link: 'Mock runtime enabled', url: /\/news\/news-1$/, query: 'runtime', listLabel: 'Back to News'},
+    {group: 'Tips', link: TIP_TITLE, url: /\/tips\/prime-eva-foam-before-painting$/, query: 'foam', listLabel: 'Back to Tips'},
+    {group: 'Stores', link: STORE_NAME, url: /\/stores\/foam-depot$/, query: 'foam', listLabel: 'Back to Stores'},
+    {group: 'News', link: 'Mock runtime enabled', url: /\/news\/mock-runtime-enabled$/, query: 'runtime', listLabel: 'Back to News'},
   ]
   for (const back of backs) {
     test(`a ${back.group.toLowerCase()} hit opened from the results says "Back to results" and returns to them`, async ({page}) => {

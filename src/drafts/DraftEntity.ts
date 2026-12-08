@@ -2,6 +2,7 @@ import {computed, ref, shallowRef, type Ref} from 'vue'
 import type {ZodTypeAny} from 'zod'
 import {captureHandledError, trackEvent} from '@/plugins/sentry'
 import {isPublished} from './published'
+import {pickSlug} from './slug'
 import {stableStringify} from './snapshot'
 import type {
     DraftBusy,
@@ -93,6 +94,11 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
     /** Whether the live row can be created from this payload (its required fields are filled). Until then nothing is saved. */
     protected canCreateLive(_payload: TPayload): boolean {
         return true
+    }
+
+    /** What the item's URL name is made from. `null` (the default): the entity has no slug. */
+    protected slugSource(_payload: TPayload): { name: string; fallback: string } | null {
+        return null
     }
 
     /** True while nothing worth saving has been entered: a blank new item is never written to the backend. */
@@ -277,9 +283,22 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         })
     }
 
+    /** `slug` and `previousSlugs` for the live row, when the entity has slugs (see `slugSource`). */
+    private async slugFields(payload: TPayload, live: TLive | null): Promise<Record<string, unknown>> {
+        const source = this.slugSource(payload)
+        if (!source) return {}
+        const own = this.entityId.value
+        const taken = async (slug: string) => {
+            const found = (await this.model.getBySlug({slug, claim: true}))?.data as { id: string } | null
+            return !!found && found.id !== own
+        }
+        return pickSlug(source.name, source.fallback, live, !this.neverPublished.value, taken)
+    }
+
     /** First save of a new item: the live row exists (unpublished) from now on, and its id is the item's id. */
     private async createLiveRow() {
-        const input = this.toLiveInput(this.normalize(this.payload.value), {live: null, userId: this.deps.currentUserId()})
+        const payload = this.normalize(this.payload.value)
+        const input = {...this.toLiveInput(payload, {live: null, userId: this.deps.currentUserId()}), ...await this.slugFields(payload, null)}
         const result = assertOk(await this.model.create({...input, published: false}, AUTH), `${this.type.entityType}.create`)
         const saved = result.data as TLive | null
         if (!saved) throw new Error(`${this.type.entityType}: create returned no record`)
@@ -323,6 +342,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             const previousAssets = before ? this.collectAssetKeys(this.fromLive(before)) : []
             const input = {
                 ...this.toLiveInput(payload, {live: before, userId: this.deps.currentUserId()}),
+                ...await this.slugFields(payload, before),
                 published: true,
             }
             const created = this.neverPublished.value

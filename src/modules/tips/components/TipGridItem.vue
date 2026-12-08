@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import {tipPath} from '@/utils/slugRoute'
 import FactPills from '@/components/ui/FactPills.vue'
 import WashiTape from '@/components/ui/WashiTape.vue'
 import type {Schema} from '@amplify/data/resource'
@@ -38,7 +39,7 @@ defineProps<{
     <WashiTape :label="draft ? t('tips.draftChip') : undefined" :seed="tip.id"/>
     <v-card
       :class="['flex h-full flex-col transition-shadow duration-200 group-hover:shadow-paper-lifted', draft ? 'bg-[color-mix(in_srgb,rgb(var(--v-theme-warning))_6%,rgb(var(--v-theme-card)))]! border-dashed! border-warning/55!' : '', isFavourite ? 'border-error/35!' : '']"
-      :to="tip.draftOnly ? `/tips/${tip.id}/edit` : `/tips/${tip.id}`"
+      :to="tip.draftOnly ? `${tipPath(tip)}/edit` : tipPath(tip)"
       variant="flat"
     >
       <div class="flex grow flex-col gap-3 p-4">

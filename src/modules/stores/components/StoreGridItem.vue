@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {storePath} from '@/utils/slugRoute'
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import FactPills from '@/components/ui/FactPills.vue'
@@ -48,7 +49,7 @@ function storeTagEntries() {
     <WashiTape :label="draft ? t('drafts.draft') : undefined" :seed="store.id"/>
     <v-card
       :class="['flex h-full flex-col transition-shadow duration-200 group-hover:shadow-paper-lifted', draft ? 'bg-[color-mix(in_srgb,rgb(var(--v-theme-warning))_6%,rgb(var(--v-theme-card)))]! border-dashed! border-warning/55!' : '', isFavourite ? 'border-error/35!' : '']"
-      :to="store.draftOnly ? `/stores/${store.id}/edit` : `/stores/${store.id}`"
+      :to="store.draftOnly ? `${storePath(store)}/edit` : storePath(store)"
       variant="flat"
     >
       <v-img

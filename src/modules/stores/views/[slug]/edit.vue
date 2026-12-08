@@ -21,6 +21,7 @@ import {STORE_UNPUBLISH_REASONS} from '@/modules/stores/storeOptions'
 import {useStoreEditor} from '@/modules/stores/composables/useStoreEditor'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {captureHandledError} from '@/plugins/sentry'
+import {showCanonicalSlug, findBySlugParam, storePath} from '@/utils/slugRoute'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
@@ -28,7 +29,8 @@ const client = useData()
 const route = useRoute()
 const router = useRouter()
 const {user, checkStatus} = useAuth()
-const storeId = String((route.params as { id?: string }).id ?? '')
+const slugParam = String((route.params as { slug?: string }).slug ?? '')
+const storePathBase = ref(`/stores/${encodeURIComponent(slugParam)}`)
 const fromAdmin = (route.query.from as string) === 'admin'
 
 const {
@@ -49,7 +51,7 @@ const offlineNotice = computed(() => {
 })
 
 // A store that was never published has no detail page yet, so "back" falls back to the list.
-const {goBack: cancelEdit} = useBackNavigation(() => fromAdmin ? '/admin/stores' : !entity.neverPublished.value ? `/stores/${storeId}` : '/stores')
+const {goBack: cancelEdit} = useBackNavigation(() => fromAdmin ? '/admin/stores' : !entity.neverPublished.value ? storePathBase.value : '/stores')
 
 const tags = ref<Schema['StoreTag']['type'][]>([])
 const pageLoading = ref(true)
@@ -59,13 +61,13 @@ const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},
   {title: t('stores.breadcrumb'), to: '/stores'},
   !entity.neverPublished.value
-      ? {title: name.value || entity.title.value || '...', to: `/stores/${storeId}`}
+      ? {title: name.value || entity.title.value || '...', to: storePathBase.value}
       : {title: name.value || entity.title.value || '...', disabled: true},
   {title: t('stores.editBreadcrumb'), disabled: true},
 ])
 
 /** First publish lands on the new store; later publishes go back to where the editor came from. */
-const afterPublish = (id: string, created: boolean) => created ? router.push(`/stores/${id}`) : cancelEdit()
+const afterPublish = (id: string, created: boolean) => created ? router.push(storePath({id, slug: entity.live.value?.slug})) : cancelEdit()
 
 // Ctrl/Cmd+S saves and stays; `P` publishes (after a question); the same as the buttons, in the actions dialog too.
 const {requestPublish, canPublish, publishing: publishPending} = useDraftPageActions({
@@ -84,7 +86,12 @@ async function loadPage() {
     await checkStatus({background: true})
 
     // The draft, when there is one, opens by default: editing never starts from a stale published version.
-    const [result, {data: tagData}] = await Promise.all([open(storeId), client.models.StoreTag.list({})])
+    const found = await findBySlugParam<{ id: string; slug?: string | null }>(client, 'Store', slugParam)
+    if (found) {
+      storePathBase.value = storePath(found)
+      showCanonicalSlug(route, found)
+    }
+    const [result, {data: tagData}] = await Promise.all([open(found?.id ?? slugParam), client.models.StoreTag.list({})])
 
     if (result === 'notFound') {
       await router.replace('/stores')
@@ -121,7 +128,7 @@ onMounted(loadPage)
 
     <template v-if="!pageLoading">
       <StoreStatusBanner v-if="offlineNotice" :can-manage="true" :store="offlineNotice"/>
-      <DraftNotice :session="session" :view-path="`/stores/${storeId}`" @discard="discardChanges"/>
+      <DraftNotice :session="session" :view-path="storePathBase" @discard="discardChanges"/>
       <StoreDraftConflictNotice :fields="entity.conflictFields.value"/>
 
       <StoreEditorCard

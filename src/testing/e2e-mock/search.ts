@@ -50,6 +50,7 @@ const statusOf = (row: Row) => (row.deletedAt ? 'deleted' : row.published === tr
 interface Doc {
   type: SearchType
   id: string
+  slug?: string
   status: string
   title: string
   subtitle: string | null
@@ -77,7 +78,7 @@ function docsOf(records: MockSearchInput['records']): Doc[] {
 
   return [
     ...records('Tip').map((row): Doc => ({
-      type: 'tip', id: String(row.id), status: statusOf(row), title: String(row.title ?? ''), subtitle: null,
+      type: 'tip', id: String(row.id), slug: row.slug as string | undefined, status: statusOf(row), title: String(row.title ?? ''), subtitle: null,
       excerpt: excerpt(row.content), imageKey: ((row.imageKeys as string[] | null) ?? [])[0] ?? null,
       title_: String(row.title ?? ''), tags: tagText(row.tagIds, tipTags),
       body: `${((row.requiredMaterials as string[] | null) ?? []).join(' ')} ${plain(row.content)}`,
@@ -89,7 +90,7 @@ function docsOf(records: MockSearchInput['records']): Doc[] {
       // The cities of the store's approved shops are searchable; a store with no website shows its first city as byline.
       const cities = [...new Set(records('Location').filter((loc) => loc.storeId === row.id && !loc.deletedAt && !loc.closedAt).map((loc) => String(loc.city ?? '')).filter(Boolean))].sort()
       return {
-        type: 'store', id: String(row.id), status: statusOf(row), title: String(row.name ?? ''), subtitle: row.url ? null : cities[0] ?? null,
+        type: 'store', id: String(row.id), slug: row.slug as string | undefined, status: statusOf(row), title: String(row.name ?? ''), subtitle: row.url ? null : cities[0] ?? null,
         excerpt: excerpt(row.description), imageKey: (row.faviconUrl as string | null) ?? null,
         title_: String(row.name ?? ''), tags: tagText(row.tagIds, storeTags), body: `${cities.join(' ')} ${plain(row.description)}`.trim(),
         snippetText: plain(row.description), facts: factsOf(row, 'priceRange', 'shippingTime', 'shipFrom'),
@@ -107,7 +108,7 @@ function docsOf(records: MockSearchInput['records']): Doc[] {
       }
     }),
     ...records('NewsItem').map((row): Doc => ({
-      type: 'news', id: String(row.id), status: statusOf(row), title: String(row.title ?? ''), subtitle: null,
+      type: 'news', id: String(row.id), slug: row.slug as string | undefined, status: statusOf(row), title: String(row.title ?? ''), subtitle: null,
       excerpt: excerpt(row.summary) ?? excerpt(row.content), imageKey: null,
       title_: String(row.title ?? ''), tags: '', body: `${plain(row.summary)} ${plain(row.content)}`,
       snippetText: `${plain(row.summary)} ${plain(row.content)}`.trim(), facts: {},
@@ -154,7 +155,7 @@ export function runMockSearch(input: MockSearchInput): SearchResult {
       total: scored.length,
       capped: scored.length > limit,
       hits: scored.slice(0, limit).map(({doc, score}) => ({
-        type: doc.type, id: doc.id, title: doc.title, subtitle: doc.subtitle,
+        type: doc.type, id: doc.id, ...(doc.slug ? {slug: doc.slug} : {}), title: doc.title, subtitle: doc.subtitle,
         excerpt: snippet(doc.snippetText, words) ?? doc.excerpt,
         imageKey: doc.imageKey, status: doc.status, score, ...(doc.author ? {author: doc.author} : {}), ...(doc.closed ? {closed: true} : {}), ...doc.facts,
       })),

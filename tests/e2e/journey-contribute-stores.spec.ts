@@ -534,7 +534,7 @@ test.describe('edit a store', () => {
       await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
       await expect(page.getByText('Published', {exact: true}).first()).toBeVisible()
-      await expectOnDetail(page, 'Cosplayer Fabrics & Foam', `/stores/${OWN_STORE.id}`)
+      await expectOnDetail(page, 'Cosplayer Fabrics & Foam', '/stores/cosplayer-fabrics-foam')
       await expect(mainArea(page).getByText('Now also selling foam')).toBeVisible()
       await expect(mainArea(page).getByText(OWN_STORE.description)).toHaveCount(0)
       await expect(page.getByRole('listitem').filter({hasText: /^Worbla$/})).toBeVisible()
@@ -559,7 +559,7 @@ test.describe('edit a store', () => {
       await saveButton(page).click()
       await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
-      await expectOnDetail(page, 'Renamed Only', `/stores/${OWN_STORE.id}`)
+      await expectOnDetail(page, 'Renamed Only', '/stores/renamed-only')
       await expect(mainArea(page).getByText(OWN_STORE.description)).toBeVisible()
       await expect(page.getByRole('link', {name: OWN_STORE.domain, exact: true})).toHaveAttribute('href', OWN_STORE.url)
       await expect(page.getByRole('listitem').filter({hasText: /^Fabric$/})).toBeVisible()

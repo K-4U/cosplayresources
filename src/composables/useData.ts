@@ -85,6 +85,9 @@ function guardFunctions<T extends object>(target: T, prefix: (prop: string) => s
 /** These models have no public read (a row may be unpublished): their `list` and `get` go through the `public<Model>(s)` queries. */
 const PUBLIC_READ_MODELS = ['Store', 'Tip', 'NewsItem']
 
+/** Of these, the models with a `slug` (and so `public<Model>BySlug`). */
+const SLUG_MODELS = ['Store', 'Tip', 'NewsItem']
+
 /** The queries need the caller's identity to return their own and (for staff) all rows, so a signed-in caller must not use the API key. */
 async function readAuthMode() {
     const {tokens} = await fetchAuthSession()
@@ -102,6 +105,13 @@ function viaPublicQueries(client: any, name: string, model: object) {
             const res = await client.queries[`public${name}`]({id}, {authMode: await readAuthMode()})
             return {data: res.data ? JSON.parse(res.data) : null, errors: res.errors}
         },
+    }
+    if (SLUG_MODELS.includes(name)) {
+        // `claim`: answers `{id}` for any row, visible or not (is this slug taken?), instead of the visible row.
+        overrides.getBySlug = async ({slug, claim}: {slug: string; claim?: boolean}) => {
+            const res = await client.queries[`public${name}BySlug`]({slug, claim}, {authMode: await readAuthMode()})
+            return {data: res.data ? JSON.parse(res.data) : null, errors: res.errors}
+        }
     }
     return new Proxy(model, {get: (target, prop, receiver) => (typeof prop === 'string' && overrides[prop]) || Reflect.get(target, prop, receiver)})
 }

@@ -150,11 +150,11 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/admin/news/[id]': RouteRecordInfo<
-      '/admin/news/[id]',
-      '/admin/news/:id',
-      { id: ParamValue<true> },
-      { id: ParamValue<false> },
+    '/admin/news/[slug]': RouteRecordInfo<
+      '/admin/news/[slug]',
+      '/admin/news/:slug',
+      { slug: ParamValue<true> },
+      { slug: ParamValue<false> },
       | never
     >,
     '/admin/news/add': RouteRecordInfo<
@@ -241,11 +241,11 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/news/[id]': RouteRecordInfo<
-      '/news/[id]',
-      '/news/:id',
-      { id: ParamValue<true> },
-      { id: ParamValue<false> },
+    '/news/[slug]': RouteRecordInfo<
+      '/news/[slug]',
+      '/news/:slug',
+      { slug: ParamValue<true> },
+      { slug: ParamValue<false> },
       | never
     >,
     '/notifications/': RouteRecordInfo<
@@ -304,18 +304,18 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/stores/[id]/': RouteRecordInfo<
-      '/stores/[id]/',
-      '/stores/:id',
-      { id: ParamValue<true> },
-      { id: ParamValue<false> },
+    '/stores/[slug]/': RouteRecordInfo<
+      '/stores/[slug]/',
+      '/stores/:slug',
+      { slug: ParamValue<true> },
+      { slug: ParamValue<false> },
       | never
     >,
-    '/stores/[id]/edit': RouteRecordInfo<
-      '/stores/[id]/edit',
-      '/stores/:id/edit',
-      { id: ParamValue<true> },
-      { id: ParamValue<false> },
+    '/stores/[slug]/edit': RouteRecordInfo<
+      '/stores/[slug]/edit',
+      '/stores/:slug/edit',
+      { slug: ParamValue<true> },
+      { slug: ParamValue<false> },
       | never
     >,
     '/stores/add': RouteRecordInfo<
@@ -339,18 +339,18 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/tips/[id]/': RouteRecordInfo<
-      '/tips/[id]/',
-      '/tips/:id',
-      { id: ParamValue<true> },
-      { id: ParamValue<false> },
+    '/tips/[slug]/': RouteRecordInfo<
+      '/tips/[slug]/',
+      '/tips/:slug',
+      { slug: ParamValue<true> },
+      { slug: ParamValue<false> },
       | never
     >,
-    '/tips/[id]/edit': RouteRecordInfo<
-      '/tips/[id]/edit',
-      '/tips/:id/edit',
-      { id: ParamValue<true> },
-      { id: ParamValue<false> },
+    '/tips/[slug]/edit': RouteRecordInfo<
+      '/tips/[slug]/edit',
+      '/tips/:slug/edit',
+      { slug: ParamValue<true> },
+      { slug: ParamValue<false> },
       | never
     >,
     '/tips/add': RouteRecordInfo<
@@ -509,13 +509,13 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/modules/news/admin/[id].vue': {
+    'src/modules/news/admin/[slug].vue': {
       routes:
-        | '/admin/news/[id]'
+        | '/admin/news/[slug]'
       views:
         | never
       pathParamNames:
-        | 'id'
+        | 'slug'
     }
     'src/modules/news/admin/add.vue': {
       routes:
@@ -613,13 +613,13 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/modules/news/views/[id].vue': {
+    'src/modules/news/views/[slug].vue': {
       routes:
-        | '/news/[id]'
+        | '/news/[slug]'
       views:
         | never
       pathParamNames:
-        | 'id'
+        | 'slug'
     }
     'src/modules/notifications/views/index.vue': {
       routes:
@@ -685,17 +685,17 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/modules/stores/views/[id]/index.vue': {
+    'src/modules/stores/views/[slug]/index.vue': {
       routes:
-        | '/stores/[id]/'
+        | '/stores/[slug]/'
       views:
         | never
       pathParamNames:
         | never
     }
-    'src/modules/stores/views/[id]/edit.vue': {
+    'src/modules/stores/views/[slug]/edit.vue': {
       routes:
-        | '/stores/[id]/edit'
+        | '/stores/[slug]/edit'
       views:
         | never
       pathParamNames:
@@ -725,17 +725,17 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/modules/tips/views/[id]/index.vue': {
+    'src/modules/tips/views/[slug]/index.vue': {
       routes:
-        | '/tips/[id]/'
+        | '/tips/[slug]/'
       views:
         | never
       pathParamNames:
         | never
     }
-    'src/modules/tips/views/[id]/edit.vue': {
+    'src/modules/tips/views/[slug]/edit.vue': {
       routes:
-        | '/tips/[id]/edit'
+        | '/tips/[slug]/edit'
       views:
         | never
       pathParamNames:

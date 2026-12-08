@@ -64,11 +64,17 @@ export const storesData = {
     unpublishedAt: a.string(),
     // The store this one was unpublished as a duplicate of (a link in the owner's banner).
     duplicateOfStoreId: a.string(),
+    // The store's name in its URL. Set when the live row is created and refreshed on publish when the name changed;
+    // the slugs it had before stay in `previousSlugs` so old links redirect.
+    slug: a.string(),
+    previousSlugs: a.string().array(),
     ...auditStampField(),
     comments: a.hasMany('Comment', 'storeId'),
     votes: a.hasMany('Vote', 'storeId'),
     owner: a.string(),
-  }).authorization(allow => [
+  }).secondaryIndexes(index => [
+    index('slug').name('bySlug'),
+  ]).authorization(allow => [
     allow.owner().identityClaim('sub'),
     allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
     allow.group('Admin'),
@@ -121,7 +127,7 @@ export const storesData = {
     allow.group('Admin'),
   ]),
 
-  ...publicRead('Store'),
+  ...publicRead('Store', {bySlug: true}),
 
   fetchUrlMetadata: a.query()
       .arguments({url: a.string().required()})

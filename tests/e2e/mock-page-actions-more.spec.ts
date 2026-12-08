@@ -109,7 +109,7 @@ test.describe('news', () => {
     await expect(dialog(page)).toBeHidden()
 
     await page.keyboard.press('e')
-    await expect(page).toHaveURL('/admin/news/news-1')
+    await expect(page).toHaveURL('/admin/news/mock-runtime-enabled')
 
     await signInAsPersona(page, 'guest')
     await page.goto('/news/news-1')
@@ -132,7 +132,7 @@ test.describe('news', () => {
     await expect(confirm).toBeVisible()
     await confirm.getByRole('button', {name: 'Cancel'}).click()
     await expect(confirm).toBeHidden()
-    await expect(page).toHaveURL('/news/news-1')
+    await expect(page).toHaveURL('/news/mock-runtime-enabled')
   })
 })
 
