@@ -1,6 +1,6 @@
 import {a} from '@aws-amplify/backend';
 import {softDeleteCommentFn} from './functions/soft-delete-comment/fn';
-import {auditStampField} from '#modules/audit/stampField';
+import {publicAuditStampField} from '#modules/audit/stampField';
 
 /**
  * Data fragment of the comments module: Comments on stores, tips and news items, and their soft delete.
@@ -28,7 +28,7 @@ export const commentsData = {
       allow.publicApiKey().to(['read']),
       allow.authenticated().to(['read']),
     ]),
-    lastModifiedBy: auditStampField(),
+    ...publicAuditStampField(),
     // When a moderator replaced the text after a report (the `feedback` Lambda writes it with the audit row, never a client).
     editedByModeratorAt: a.datetime().authorization(allow => [
       allow.publicApiKey().to(['read']),

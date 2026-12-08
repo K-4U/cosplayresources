@@ -140,44 +140,27 @@ test.describe('a guest and the report / suggest buttons', () => {
     {button: suggestButton, name: 'Suggest a change'},
   ]
   for (const {button, name} of ACTIONS) {
-    test(`a guest pressing "${name}" is asked to sign in and nothing is sent${name.startsWith('Report') ? ' @smoke' : ''}`, async ({page}) => {
+    test(`a guest is not offered "${name}"${name.startsWith('Report') ? ' @smoke' : ''}`, async ({page}) => {
       await seedFeedback(page)
       await openStoreAs(page, 'guest', SHOP)
 
-      await button(page).click()
-
-      const dialog = page.getByRole('dialog', {name: 'Sign in to continue'})
-      await expect(dialog).toContainText('Only people with an account can report a store or suggest a change.')
-      await expect(reportDialog(page)).toHaveCount(0)
-      await expect(suggestDialog(page)).toHaveCount(0)
-      expect(await mockRows(page, 'Report')).toHaveLength(0)
-      expect(await mockRows(page, 'Suggestion')).toHaveLength(0)
-
-      await dialog.getByRole('link', {name: 'Sign In'}).click()
-      await expect(page).toHaveURL(new RegExp(`/login\\?redirect=(%2F|/)stores(%2F|/)${SHOP.id}`))
+      await expect(button(page)).toHaveCount(0)
     })
   }
 
-  test('the same two actions in the "More options" menu also ask a guest to sign in', async ({page}) => {
+  test('the same two actions are not in the "More options" menu for a guest', async ({page}) => {
     await seedFeedback(page)
     await openStoreAs(page, 'guest', SHOP)
 
-    for (const name of ['Report this store', 'Suggest a change']) {
-      await page.getByRole('button', {name: 'More options'}).click()
-      await page.getByText(name, {exact: true}).last().click()
-      const dialog = page.getByRole('dialog', {name: 'Sign in to continue'})
-      await expect(dialog).toBeVisible()
-      await dialog.getByRole('button', {name: 'Cancel'}).click()
-      await expect(dialog).toHaveCount(0)
-    }
-    expect(await mockRows(page, 'Report')).toHaveLength(0)
+    await page.getByRole('button', {name: 'More options'}).click().catch(() => {})
+    for (const name of ['Report this store', 'Suggest a change']) await expect(page.getByText(name, {exact: true})).toHaveCount(0)
   })
 
   test('a guest sees neither the waiting card nor the list of own submissions', async ({page}) => {
     await seedFeedback(page, {Report: [report('r1', MINE.id, OWNER.user2, 'other', {note: 'Opening hours are wrong'})]})
     await openStoreAs(page, 'guest', MINE)
 
-    await expect(reportButton(page)).toBeVisible()
+    await expect(reportButton(page)).toHaveCount(0)
     await expect(waitingCard(page)).toHaveCount(0)
     await expect(myCard(page)).toHaveCount(0)
     await expect(page.getByText('Opening hours are wrong')).toHaveCount(0)
@@ -450,14 +433,12 @@ test.describe('suggesting a change', () => {
     await expect(page.getByRole('link', {name: /new-address\.example\.org/}).first()).toBeVisible()
   })
 
-  test('a guest pressing "Suggest the new address" is asked to sign in', async ({page}) => {
+  test('a guest is not offered "Suggest the new address"', async ({page}) => {
     await seedFeedback(page, {Store: [store(SHOP), store(MINE, {websiteDownAt: STAMP}), store(OTHER)]})
     await openStoreAs(page, 'guest', MINE)
 
-    await banner(page, 'The website may be down').getByRole('button', {name: 'Suggest the new address'}).click()
-
-    await expect(page.getByRole('dialog', {name: 'Sign in to continue'})).toBeVisible()
-    await expect(suggestDialog(page)).toHaveCount(0)
+    await expect(banner(page, 'The website may be down')).toBeVisible()
+    await expect(page.getByRole('button', {name: 'Suggest the new address'})).toHaveCount(0)
   })
 })
 
@@ -484,7 +465,7 @@ test.describe('who decides what is waiting on a store', () => {
         await expect(waitingCard(page).getByRole('button', {name: 'Accept'})).toBeVisible()
         await expect(waitingCard(page).getByRole('button', {name: 'Confirm'})).toBeVisible()
       } else {
-        if (persona !== 'user') await expect(reportButton(page)).toBeVisible()
+        if (persona !== 'user' && persona !== 'guest') await expect(reportButton(page)).toBeVisible()
         await expect(waitingCard(page)).toHaveCount(0)
         await expect(page.getByText('Opening hours are wrong')).toHaveCount(0)
         await expect(page.getByRole('button', {name: 'Accept'})).toHaveCount(0)

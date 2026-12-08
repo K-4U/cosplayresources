@@ -546,7 +546,26 @@ function answerFeedback<T>(run: () => T): GraphQLResult<T | null> {
   }
 }
 
+/** The `public<Model>(s)` queries (amplify/modules/generic/publicRead): published rows, plus the caller's own, plus everything for staff. */
+const visibleToCaller = (record: RecordValue) => {
+  const user = requireCurrentUser()
+  if (user && isStaff(user)) return true
+  return (record.published === true && !record.deletedAt) || (!!user && record.owner === user.userId)
+}
+const publicReadQueries = Object.fromEntries(['Store', 'Tip', 'NewsItem'].flatMap((model) => [
+  [`public${model}s`, async ({filter, limit, nextToken}: {filter?: string; limit?: number; nextToken?: string}) => {
+    const rows = getModelRecords(model).filter((record) => visibleToCaller(record) && applyFilter(record, filter ? JSON.parse(filter) : undefined))
+    const page = paginate(rows, limit, nextToken)
+    return {data: JSON.stringify({items: clone(page.data), nextToken: page.nextToken})}
+  }],
+  [`public${model}`, async ({id}: {id: string}) => {
+    const record = getModelRecords(model).find((record) => record.id === id && visibleToCaller(record))
+    return {data: record ? JSON.stringify(clone(record)) : null}
+  }],
+]))
+
 const defaultQueries = {
+  ...publicReadQueries,
   // Site metrics (the `metrics` Lambda): fixed figures, JSON strings like `a.json()`. Staff only; the storage page is Admin only.
   async adminMetrics(): Promise<GraphQLResult<string | null>> {
     const groups = requireCurrentUser()?.groups ?? []

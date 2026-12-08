@@ -114,21 +114,14 @@ test.describe('the Shops card on a store page', () => {
     await expect(shopsList(page)).toHaveCount(0)
   })
 
-  test('a guest can look and is asked to sign in to report or suggest @smoke', async ({page}) => {
+  test('a guest can look but is not offered report or suggest @smoke', async ({page}) => {
     await openStoreAs(page, 'guest', CHAIN)
 
     await expect(shopRow(page, 'Amsterdam Centrum')).toBeVisible()
     await expect(removeButtons(page)).toHaveCount(0)
     await expect(addButton(page)).toHaveCount(0)
-    for (const button of [page.getByRole('button', {name: 'Report Amsterdam Centrum'}), suggestButton(page)]) {
-      await button.click()
-      const dialog = page.getByRole('dialog', {name: 'Sign in to continue'})
-      await expect(dialog).toBeVisible()
-      await dialog.getByRole('button', {name: 'Cancel'}).click()
-      await expect(dialog).toHaveCount(0)
-    }
-    expect(await mockRows(page, 'Report')).toHaveLength(0)
-    expect(await mockRows(page, 'Suggestion')).toHaveLength(0)
+    await expect(page.getByRole('button', {name: 'Report Amsterdam Centrum'})).toHaveCount(0)
+    await expect(suggestButton(page)).toHaveCount(0)
   })
 
   // Who gets which control on which store. `mine` is owned by the member `cosplayer` (persona `user`); `chain` by admin.

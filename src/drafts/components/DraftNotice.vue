@@ -17,7 +17,7 @@ const {t} = useI18n()
 const entity = props.session.entity
 
 /** Unpublished (taken back to a draft) but with a draft being edited: nothing is published to compare the changes with. */
-const unpublished = computed(() => !!entity.live.value && !entity.isPublished.value)
+const unpublished = computed(() => !!entity.live.value && !entity.isPublished.value && !entity.neverPublished.value)
 const visible = computed(() => entity.hasUnpublishedChanges.value || (unpublished.value && (entity.hasDraftRow.value || entity.isDirty.value)))
 </script>
 

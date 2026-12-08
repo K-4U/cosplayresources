@@ -21,6 +21,9 @@ const CALLER_OF: Record<string, Caller['kind']> = {Unauthenticated: 'guest', Use
 
 /** Offered by the UI but deliberately not an AppSync data operation. */
 const NOT_A_DATA_WRITE: Record<string, string> = {
+  'Store/Unauthenticated/read': 'Served by publicStores / publicStore (generic/publicRead.ts), not the model',
+  'Tip/Unauthenticated/read': 'Served by publicTips / publicTip (generic/publicRead.ts), not the model',
+  'News/Unauthenticated/read': 'Served by publicNewsItems / publicNewsItem (generic/publicRead.ts), not the model',
   'User/Unauthenticated/create': 'Signing up is a Cognito operation, not a write to the Profile model by an anonymous caller',
 }
 /** Offered by the UI, allowed through a custom mutation instead of the raw model operation. */

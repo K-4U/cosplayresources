@@ -86,15 +86,17 @@ Current models: `Profile`, `ModuleSettings`, `Store`, `Tip`, `NewsItem`, `Draft`
 
 - `AuditLog` is read-only for clients (Admin and Moderator read). There is no client-callable audit mutation: nothing a client sends can become an audit row.
 - Only server code writes it: the transactional Lambdas (soft-delete-comment, store-locations, feedback, comment moderation) in the same transaction as their change, `set-user-group` / `set-own-group` (entityType `UserGroup`, actor from the identity), and the `audit-stream` Lambda (`amplify/modules/audit/`), which derives rows from the DynamoDB streams of every model declaring `lastModifiedBy` and skips a change when a transactional Lambda already wrote a row for the same entity within ±30s.
-- Actor: a stream record has no caller, so every AppSync create and update of an audited model carries `lastModifiedBy`, overwritten with `ctx.identity.sub` by an APPSYNC_JS function (a VTL resolver may hold JS functions) that `amplify/modules/audit/stamp.ts` splices into the generated resolver pipelines (directly before the data resolver; CDK escape hatch via `cfnResolvers`). A value a client sends is discarded. No `lastModifiedBy` = automation (actor `system`); a delete cannot be stamped (actor `unknown`). The field is declared once, `lastModifiedBy: auditStampField()` (`audit/stampField.ts`: read-only for every client role), identically on every audited model. A field rule makes Amplify demand field rules on every `.required()` field of the model (see Field-level auth below).
-- The splice is pinned by `tests/unit/audit-stamp.test.ts` (synthesizes a real Amplify GraphQL API without deploying): an Amplify upgrade that reshapes the pipelines fails it, and `stampMutationPipelines` throws at synth. A new audited model: give it `lastModifiedBy: auditStampField()`: that one line is all, the stamp and the stream are attached to every model that declares it (found in the generated schema). The stream core is model-agnostic: it diffs every field except `AUDIT_SYSTEM_FIELDS` (`#shared/audit`), INSERT is `create`, MODIFY `update` (a `published` flip is `publish` / `unpublish`, `deletedAt` set is `soft_delete`), REMOVE `delete`.
-- Never add a client audit call; a new audited model declares `lastModifiedBy: auditStampField()` instead.
+- Actor: a stream record has no caller, so every AppSync create and update of an audited model carries `lastModifiedBy`, overwritten with `ctx.identity.sub` by an APPSYNC_JS function (a VTL resolver may hold JS functions) that `amplify/modules/audit/stamp.ts` splices into the generated resolver pipelines (directly before the data resolver; CDK escape hatch via `cfnResolvers`). A value a client sends is discarded. No `lastModifiedBy` = automation (actor `system`); a delete cannot be stamped (actor `unknown`). The field is declared once, `...auditStampField()` (`audit/stampField.ts`: `lastModifiedBy` read-only for every client role), identically on every audited model. A field rule makes Amplify demand field rules on every `.required()` field of the model (see Field-level auth below).
+- The splice is pinned by `tests/unit/audit-stamp.test.ts` (synthesizes a real Amplify GraphQL API without deploying): an Amplify upgrade that reshapes the pipelines fails it, and `stampMutationPipelines` throws at synth. A new audited model: give it `...auditStampField()`: that one line is all, the stamp and the stream are attached to every model that declares it (found in the generated schema). The stream core is model-agnostic: it diffs every field except `AUDIT_SYSTEM_FIELDS` (`#shared/audit`), INSERT is `create`, MODIFY `update` (a `published` flip is `publish` / `unpublish`, `deletedAt` set is `soft_delete`), REMOVE `delete`.
+- Never add a client audit call; a new audited model declares `...auditStampField()` instead.
 
 `Draft` is the ONE generic working-copy model (`entityType` + `entityId` identifier, JSON `payload`, `assetKeys`, `isNew`,
 `owner`) behind every draftable entity (tips, stores, news). It has **no public read**: an item that was never published
 exists only as a `Draft`, so it is invisible to the API key. The live row (`Tip`, `Store`, `NewsItem`) is created on first
 publish with the same id. A new draftable entity needs **no schema change** (see "Drafts" in the frontend instructions).
-`published` on a live row is only for taking a once-live item offline; those rows stay API-readable (accepted gap).
+`published` on a live row is only for taking a once-live item offline; Store, Tip and NewsItem have no model-level public read: guests and users read them through `...publicRead('<Model>')`
+(`modules/generic/publicRead.ts`, queries `public<Model>s` / `public<Model>`), which returns published, non-deleted rows plus
+the caller's own; Moderator/Admin see all. The frontend reaches them via `useData()` (it routes `list`/`get`). Comment and Vote keep a public read.
 
 `FeaturedCosplay` has raw `delete` disabled (`.disableOperations(['delete'])`): removal goes through the custom
 mutation `removeFeaturedCosplay(id)` (Admin + Moderator, `featured-cleanup` Lambda), which also deletes the S3 objects
@@ -208,9 +210,9 @@ create/update/delete are disabled and the rows are readable by their author, Mod
   (both public `suggestedBy` and `approvedBy` record the staff member; the staff-only audit retains the suggester). There is no reopen of a closed branch (a wrongly closed branch is deleted and re-added by staff).
   EVERY confirm (any module, any action, "nothing" included) can carry a moderator `note`: the engine stores it as the report's `decisionNote`.
 - **Status fields on `Store`**: `closedAt`, `websiteDownAt`, `unpublishedReason`, `unpublishedNote`, `unpublishedAt`, `duplicateOfStoreId` are
-  plain fields, set by the Lambda. They have NO field-level auth on purpose: a store is created with an explicit `id` (the
-  draft's), and once any field has its own rule the generated create resolver only allows the named fields, so a plain owner
-  gets "Unauthorized on [id]" (`tests/unit/schema-auth.test.ts` guards this). ALL store unpublishes go through `unpublishStore`
+  plain fields, set by the Lambda. They have NO field-level auth on purpose: once any field has its own rule the generated
+  create resolver only allows the named fields, so a plain owner could no longer create a store (`tests/unit/schema-auth.test.ts`
+  guards this). The store's `id` is never client-supplied: the live row is created by the first draft save and the Draft points at it. ALL store unpublishes go through `unpublishStore`
   (a moderator needs a reason, an owner gives none); the banner counts only while `published === false`.
 - **Limits**: 30 open items per person (owners and moderators acting on a target exempt), 30 sends per hour. `mayContribute(sub)`
   is the seam for the future ban system (always true today).

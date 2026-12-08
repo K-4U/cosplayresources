@@ -3,6 +3,7 @@ import {fetchUrlMetadataFn} from './functions/fetch-url-metadata/resource';
 import {storeLocationsFn} from './functions/store-locations/fn';
 import {storeScreenshotFn} from './functions/store-screenshot/fn';
 import {auditStampField} from '#modules/audit/stampField';
+import {publicRead} from '#modules/generic/publicRead';
 
 /**
  * Data fragment of the stores module: Stores, their tags, shops (branches), favourites and the store Lambdas.
@@ -63,12 +64,11 @@ export const storesData = {
     unpublishedAt: a.string(),
     // The store this one was unpublished as a duplicate of (a link in the owner's banner).
     duplicateOfStoreId: a.string(),
-    lastModifiedBy: auditStampField(),
+    ...auditStampField(),
     comments: a.hasMany('Comment', 'storeId'),
     votes: a.hasMany('Vote', 'storeId'),
     owner: a.string(),
   }).authorization(allow => [
-    allow.publicApiKey().to(['read']),
     allow.owner().identityClaim('sub'),
     allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
     allow.group('Admin'),
@@ -79,7 +79,7 @@ export const storesData = {
   // `locations`) and a report on one (a `Report` with a `subTargetId`) through the feedback Lambda.
   // `closedAt` marks a branch that is closed but stays on the list (a confirmed `branch_closed` report); `deletedAt` removes it.
   // Only the postcode and house number are typed; street, city and coordinates come from PDOK (the Lambda).
-  // `storeId` is the Store id, also for a store that only exists as a Draft (the live row gets the same id).
+  // `storeId` is the Store id, also for a never-published store (its unpublished live row is created by the first draft save).
   Location: a.model({
     storeId: a.id().required(),
     postcode: a.string().required(),
@@ -120,6 +120,8 @@ export const storesData = {
     allow.publicApiKey().to(['read']),
     allow.group('Admin'),
   ]),
+
+  ...publicRead('Store'),
 
   fetchUrlMetadata: a.query()
       .arguments({url: a.string().required()})

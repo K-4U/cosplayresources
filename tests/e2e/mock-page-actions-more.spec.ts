@@ -221,7 +221,7 @@ test.describe('comments', () => {
     await expect(page.getByRole('option', {name: /Delete comment by/})).toHaveCount(2)
   })
 
-  test('Reply opens its editor; a guest may report only after signing in', async ({page}) => {
+  test('Reply opens its editor; a guest is not offered report', async ({page}) => {
     await signInRequiringMember(page, 'user')
     await page.goto(`/tips/${OTHER_TIP.id}`)
     await expect(tipHeading(page, OTHER_TIP.title)).toBeVisible()
@@ -235,9 +235,7 @@ test.describe('comments', () => {
     await expect(tipHeading(page, OTHER_TIP.title)).toBeVisible()
     await openActions(page)
     await page.keyboard.type('comment')
-    await expect(thisPage(page).getByRole('option')).toHaveCount(2)
-    await expect(thisPage(page).getByRole('option', {name: 'Report comment by Cosplayer'})).toBeVisible()
-    await expect(thisPage(page).getByRole('option', {name: 'Report comment by Maker Two'})).toBeVisible()
+    await expect(thisPage(page).getByRole('option')).toHaveCount(0)
 
     for (const [query, forbidden] of [
       ['reply', /Reply to/],
@@ -248,12 +246,6 @@ test.describe('comments', () => {
       await searchField(page).fill(query)
       await expect(page.getByRole('option', {name: forbidden})).toHaveCount(0)
     }
-
-    await searchField(page).fill('comment')
-    await thisPage(page).getByRole('option', {name: 'Report comment by Cosplayer'}).click()
-    const signIn = page.getByRole('dialog', {name: 'Sign in to continue'})
-    await expect(signIn).toContainText('Only people with an account can report a comment.')
-    await expect(page.getByRole('dialog', {name: 'Report this comment'})).toHaveCount(0)
   })
 })
 

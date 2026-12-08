@@ -102,7 +102,7 @@ const {
   loadAll,
 } = useTipList(filterPayload, {restrictToPublished: () => !isViewingMine.value})
 
-// "My tips" also lists the tips you started but never published. They live only as private drafts, not as tips.
+// "My tips" also lists the tips you started but never published (an unpublished tip row plus its private draft; the draft wins).
 const {rows: draftRows} = useDraftRows({
   types: [TIP_DRAFT_TYPE],
   ownerId: () => user.value?.userId,
@@ -118,7 +118,7 @@ const ownDraftTips = computed<TipListRecord[]>(() => draftRows.value.map(row => 
   published: false,
   draftOnly: true,
 } as TipListRecord)))
-const allTips = computed<TipListRecord[]>(() => [...ownDraftTips.value, ...tips.value])
+const allTips = computed<TipListRecord[]>(() => [...ownDraftTips.value, ...tips.value.filter(tip => !draftRows.value.some(row => row.entityId === tip.id))])
 
 const sortOptions = computed(() => [
   {title: t('tips.sortDefault'), value: 'default'},

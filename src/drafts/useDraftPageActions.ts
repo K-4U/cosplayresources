@@ -126,7 +126,7 @@ export function useDraftPageActions({session, saveDraft, publish, unpublish, dis
       id: 'draft.discardDraft',
       labelKey: 'drafts.discardDraft',
       icon: 'mdi:delete-outline',
-      permitted: () => available() && !entity.live.value,
+      permitted: () => available() && entity.neverPublished.value,
       enabled: idle,
       disabledReasonKey: 'actions.reasons.busy',
       run: () => confirm.ask({

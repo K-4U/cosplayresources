@@ -134,7 +134,7 @@ const ownDraftStores = computed<StoreListRecord[]>(() => draftRows.value.map(row
   published: false,
   draftOnly: true,
 } as unknown as StoreListRecord)))
-const allStores = computed<StoreListRecord[]>(() => [...ownDraftStores.value, ...stores.value])
+const allStores = computed<StoreListRecord[]>(() => [...ownDraftStores.value, ...stores.value.filter(s => !draftRows.value.some(row => row.entityId === s.id))])
 // Closed stores are left out unless "Show closed stores" is on or the list is about the visitor's own stores.
 const listedStores = computed<StoreListRecord[]>(() => withoutHiddenClosed(allStores.value, closedHidden.value))
 

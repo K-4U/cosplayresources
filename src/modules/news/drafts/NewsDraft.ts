@@ -41,6 +41,11 @@ export class NewsDraft extends DraftEntity<NewsPayload, NewsLive> {
         return !payload.title.trim() && !payload.content.trim()
     }
 
+    /** The live row needs a title (a required field). */
+    protected override canCreateLive(payload: NewsPayload): boolean {
+        return !!payload.title
+    }
+
     /** What publishing requires: a title and the text. The summary is optional. */
     override publishSchema() {
         const required = this.deps.t('news.validationRequired')

@@ -62,6 +62,7 @@ just check         # Type-check frontend + backend
   hook enforce it
 - **Vuetify 4 layout**: use `v-container` / `v-row` / `v-col` with breakpoint props — no Vuetify 2/3 props
 - **Always unsubscribe** from `observeQuery()` subscriptions in `onBeforeUnmount`
+- **Don't reword comments** — only edit a comment when it is factually wrong after your change
 - **Always extract UI into components** — any block >~20 lines or used more than once must be a component
 - **Components accept raw entities** — never pass pre-derived/computed data as props; let the component compute what it
   needs

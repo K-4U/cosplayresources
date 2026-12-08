@@ -6,7 +6,7 @@ import {setInitialPassword} from './functions/set-initial-password/resource';
 import {setUserGroup} from './functions/set-user-group/resource';
 import {setOwnGroup} from './functions/set-own-group/resource';
 import {listGroupMembers} from './functions/list-group-members/resource';
-import {auditStampField} from '#modules/audit/stampField';
+import {publicAuditStampField} from '#modules/audit/stampField';
 
 /**
  * Data fragment of the users module: Profiles, per-user module settings, the audit log and everything account related (sign-in linking, groups, passwords).
@@ -27,7 +27,7 @@ export const usersData = {
     bio: a.string(),
     socialLinks: a.json(),
     profilePic: a.string(),
-    lastModifiedBy: auditStampField(),
+    ...publicAuditStampField(),
     owner: a.string(),
   }).identifier(['userId']).authorization(allow => [
     allow.publicApiKey().to(['read']),

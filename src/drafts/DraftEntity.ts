@@ -34,7 +34,8 @@ function assertOk<T extends { data?: unknown; errors?: ReadonlyArray<{ message?:
  * The rules live here, once:
  * - Every edit is autosaved into ONE generic `Draft` row (`entityType` + `entityId`), never into the live row.
  *   An item that was never published therefore exists ONLY as a Draft and is invisible to the public API.
- * - Publish writes the draft onto the live row (creating it, with the same id, on first publish) and clears the draft.
+ * - The first save that can (`canCreateLive`) also creates the live row, unpublished, so it has its real database id from then on
+ *   (the Draft's `entityId` points at it). Publish writes the draft onto that row, sets `published` and clears the draft.
  * - Discard clears the draft; Unpublish takes the live row offline (`published = false`) and keeps its comments.
  * - Uploaded files are never deleted by autosave: only Publish and Discard clean them up.
  *
@@ -50,6 +51,8 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
     readonly payload = ref({}) as Ref<TPayload>
     readonly live = shallowRef<TLive | null>(null)
     readonly hasDraftRow = ref(false)
+    /** The item has never been public: its live row (if it has one yet) was only created to hold the draft's id. */
+    readonly neverPublished = ref(true)
     /** Every file uploaded while editing (see `registerAsset`). */
     readonly assetKeys = ref<string[]>([])
     readonly saveState = ref<DraftSaveState>('idle')
@@ -85,6 +88,11 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
     /** Brings a payload into canonical form, so cosmetic differences (`''` vs `null`, spacing) never count as a change. */
     protected normalize(payload: TPayload): TPayload {
         return payload
+    }
+
+    /** Whether the live row can be created from this payload (its required fields are filled). Until then nothing is saved. */
+    protected canCreateLive(_payload: TPayload): boolean {
+        return true
     }
 
     /** True while nothing worth saving has been entered: a blank new item is never written to the backend. */
@@ -174,7 +182,8 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         trackEvent('draft_opened', {entity: this.type.entityType, kind: id ? 'existing' : 'new'})
 
         if (!id) {
-            this.entityId.value = crypto.randomUUID()
+            this.entityId.value = ''
+            this.neverPublished.value = true
             this.live.value = null
             this.hasDraftRow.value = false
             this.draftOwner.value = null
@@ -194,6 +203,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
 
         this.entityId.value = id
         this.live.value = live
+        this.neverPublished.value = !live || row?.isNew === true
         this.hasDraftRow.value = !!row
         this.draftOwner.value = row?.owner ?? null
         this.conflictFields.value = (row?.conflictFields ?? []).filter((k): k is string => !!k)
@@ -241,20 +251,21 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             if (this.phase.value !== 'ready' || (!this.isDirty.value && !acknowledging)) return true
 
             const snapshot = this.snapshot.value
-            if (this.isBlank(this.payload.value) && !this.hasDraftRow.value) {
+            if ((this.isBlank(this.payload.value) || (!this.live.value && !this.canCreateLive(this.normalize(this.payload.value)))) && !this.hasDraftRow.value) {
                 this.persisted.value = snapshot
                 return true
             }
 
             this.saveState.value = 'saving'
             try {
+                if (!this.live.value) await this.createLiveRow()
                 await this.writeDraftRow(acknowledging)
                 if (acknowledging) this.conflictFields.value = []
                 this.persisted.value = snapshot
                 this.lastSavedAt.value = new Date()
                 this.saveError.value = null
                 this.saveState.value = 'saved'
-                trackEvent('draft_saved', {entity: this.type.entityType, kind: this.live.value ? 'changes' : 'new'})
+                trackEvent('draft_saved', {entity: this.type.entityType, kind: this.neverPublished.value ? 'new' : 'changes'})
                 return true
             } catch (error) {
                 captureHandledError(error, {context: `DraftEntity.save.${this.type.entityType}`})
@@ -266,6 +277,16 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         })
     }
 
+    /** First save of a new item: the live row exists (unpublished) from now on, and its id is the item's id. */
+    private async createLiveRow() {
+        const input = this.toLiveInput(this.normalize(this.payload.value), {live: null, userId: this.deps.currentUserId()})
+        const result = assertOk(await this.model.create({...input, published: false}, AUTH), `${this.type.entityType}.create`)
+        const saved = result.data as TLive | null
+        if (!saved) throw new Error(`${this.type.entityType}: create returned no record`)
+        this.live.value = saved
+        this.entityId.value = saved.id
+    }
+
     private async writeDraftRow(clearConflicts = false) {
         const owner = this.ownerId.value
         const input = {
@@ -273,7 +294,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             entityId: this.entityId.value,
             payload: JSON.stringify(this.normalize(this.payload.value)),
             assetKeys: [...this.assetKeys.value],
-            isNew: !this.live.value,
+            isNew: this.neverPublished.value,
         }
         if (this.hasDraftRow.value) {
             // `conflictFields` is only ever sent to clear it; left out, the row keeps what the backend wrote there.
@@ -296,6 +317,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             const errors = this.validate(payload)
             if (Object.keys(errors).length) return {ok: false, errors} as const
 
+            if (!this.live.value) await this.createLiveRow()
             const before = this.live.value
             // Read before writing: what the live version references decides which files may go afterwards.
             const previousAssets = before ? this.collectAssetKeys(this.fromLive(before)) : []
@@ -303,9 +325,8 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
                 ...this.toLiveInput(payload, {live: before, userId: this.deps.currentUserId()}),
                 published: true,
             }
-            const result = before
-                ? assertOk(await this.model.update({id: this.entityId.value, ...input}, AUTH), `${this.type.entityType}.update`)
-                : assertOk(await this.model.create({id: this.entityId.value, ...input}, AUTH), `${this.type.entityType}.create`)
+            const created = this.neverPublished.value
+            const result = assertOk(await this.model.update({id: this.entityId.value, ...input}, AUTH), `${this.type.entityType}.update`)
             const saved = result.data as TLive | null
             if (!saved) throw new Error(`${this.type.entityType}: publish returned no record`)
 
@@ -316,12 +337,13 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             )
 
             this.live.value = saved
+            this.neverPublished.value = false
             this.assetKeys.value = []
             this.payload.value = this.fromLive(saved)
             this.persisted.value = this.snapshot.value
-            await this.onPublished(saved, {created: !before})
-            trackEvent('draft_published', {entity: this.type.entityType, created: !before})
-            return {ok: true, live: saved, created: !before} as const
+            await this.onPublished(saved, {created})
+            trackEvent('draft_published', {entity: this.type.entityType, created})
+            return {ok: true, live: saved, created} as const
         })
     }
 
@@ -332,12 +354,14 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
     discard(): Promise<void> {
         return this.exclusive('discard', async () => {
             const live = this.live.value
-            if (!live) {
+            if (this.neverPublished.value) {
                 await this.deleteDraftRow()
+                if (live) assertOk(await this.model.delete({id: this.entityId.value}, AUTH), `${this.type.entityType}.delete`)
                 await this.removeUnreferenced(this.assetKeys.value, new Set())
                 this.assetKeys.value = []
+                this.live.value = null
                 await this.onNeverPublishedGone()
-            } else {
+            } else if (live) {
                 await this.deleteDraftRow()
                 await this.removeUnreferenced(this.assetKeys.value, new Set(this.collectAssetKeys(this.fromLive(live))))
                 this.assetKeys.value = []
@@ -345,7 +369,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             }
             this.persisted.value = this.snapshot.value
             this.resetSaveStatus()
-            trackEvent('draft_discarded', {entity: this.type.entityType, kind: live ? 'changes' : 'new'})
+            trackEvent('draft_discarded', {entity: this.type.entityType, kind: this.neverPublished.value ? 'new' : 'changes'})
         })
     }
 
@@ -385,9 +409,10 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             this.live.value = null
             this.assetKeys.value = []
             this.persisted.value = this.snapshot.value
-            if (live) await this.onRemoved(live)
+            const wasNew = this.neverPublished.value
+            if (live && !wasNew) await this.onRemoved(live)
             else await this.onNeverPublishedGone()
-            trackEvent('draft_deleted', {entity: this.type.entityType, kind: live ? 'published' : 'draft'})
+            trackEvent('draft_deleted', {entity: this.type.entityType, kind: wasNew ? 'draft' : 'published'})
         })
     }
 

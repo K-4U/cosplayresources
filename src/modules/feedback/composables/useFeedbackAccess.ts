@@ -13,8 +13,8 @@ import {isModuleEnabled} from '@/modules'
  * - `isStaff`: works the queue (`review` on Feedback).
  * - `isOwner`: the person owns the entity (`FeedbackTarget.ownerOf`, default `entity.owner`).
  * - `canDecide`: staff, or the owner of a module that lets its owners decide.
- * - `canReport`: signed out (they are asked to sign in), or `report` on the module AND the module's own `canReport` says yes
- *   (tips and comments: not for their author).
+ * - `canReport`: signed in, `report` on the module AND the module's own `canReport` says yes
+ *   (tips and comments: not for their author). Guests are not offered it.
  */
 export function useFeedbackAccess(module: string, entity: MaybeRefOrGetter<any | null | undefined>) {
     const {can} = useAbility<AppAbility>()
@@ -31,8 +31,8 @@ export function useFeedbackAccess(module: string, entity: MaybeRefOrGetter<any |
     const canDecide = computed(() => enabled.value && (isStaff.value || (!target.staffOnly && isOwner.value)))
     const canReport = computed(() => {
         const current = toValue(entity)
-        if (!enabled.value || !current) return false
-        if (user.value && !can('report', module as never)) return false
+        if (!enabled.value || !current || !user.value) return false
+        if (!can('report', module as never)) return false
         return target.canReport?.(current, {isOwner: isOwner.value, isStaff: isStaff.value}) ?? true
     })
 

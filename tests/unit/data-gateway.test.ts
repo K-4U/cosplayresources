@@ -12,10 +12,10 @@ vi.mock('@/plugins/sentry', () => ({captureHandledError, trackEvent: vi.fn()}))
 
 const fakeClient = {
     models: {
-        Store: {
+        Comment: {
             list: vi.fn(),
             get: vi.fn(),
-            listStoreByName: vi.fn(),
+            listCommentByName: vi.fn(),
             observeQuery: vi.fn(),
         },
     },
@@ -67,34 +67,34 @@ describe('nothing bypasses the gateway', () => {
 describe('useData reports every kind of failure', () => {
     it('a GraphQL `errors` array on a model call', async () => {
         const {useData} = await load({production: false})
-        fakeClient.models.Store.list.mockResolvedValue({data: [], errors: [{message: 'Unauthorized'}]})
+        fakeClient.models.Comment.list.mockResolvedValue({data: [], errors: [{message: 'Unauthorized'}]})
 
-        const result = await useData().models.Store.list()
+        const result = await useData().models.Comment.list()
 
         expect(result.errors).toHaveLength(1)
-        expect(toastError).toHaveBeenCalledWith('Data error (Store.list): Unauthorized')
+        expect(toastError).toHaveBeenCalledWith('Data error (Comment.list): Unauthorized')
         expect(captureHandledError).toHaveBeenCalledOnce()
-        expect(captureHandledError.mock.calls[0][1]).toMatchObject({context: 'data.Store.list'})
+        expect(captureHandledError.mock.calls[0][1]).toMatchObject({context: 'data.Comment.list'})
     })
 
     it('an exception, which is rethrown to the caller', async () => {
         const {useData} = await load({production: false})
         const boom = new Error('network down')
-        fakeClient.models.Store.get.mockRejectedValue(boom)
+        fakeClient.models.Comment.get.mockRejectedValue(boom)
 
-        await expect(useData().models.Store.get({id: '1'})).rejects.toBe(boom)
+        await expect(useData().models.Comment.get({id: '1'})).rejects.toBe(boom)
 
-        expect(toastError).toHaveBeenCalledWith('Data error (Store.get): network down')
-        expect(captureHandledError).toHaveBeenCalledWith(boom, expect.objectContaining({context: 'data.Store.get'}))
+        expect(toastError).toHaveBeenCalledWith('Data error (Comment.get): network down')
+        expect(captureHandledError).toHaveBeenCalledWith(boom, expect.objectContaining({context: 'data.Comment.get'}))
     })
 
     it('secondary-index queries on a model, not only list/get/create/update/delete', async () => {
         const {useData} = await load({production: false})
-        fakeClient.models.Store.listStoreByName.mockResolvedValue({data: [], errors: [{message: 'Denied'}]})
+        fakeClient.models.Comment.listCommentByName.mockResolvedValue({data: [], errors: [{message: 'Denied'}]})
 
-        await useData().models.Store.listStoreByName({name: 'x'})
+        await useData().models.Comment.listCommentByName({name: 'x'})
 
-        expect(toastError).toHaveBeenCalledWith('Data error (Store.listStoreByName): Denied')
+        expect(toastError).toHaveBeenCalledWith('Data error (Comment.listCommentByName): Denied')
     })
 
     it('custom queries and mutations', async () => {
@@ -112,21 +112,21 @@ describe('useData reports every kind of failure', () => {
     it('a subscription that errors, and still tells the caller', async () => {
         const {useData} = await load({production: false})
         let observer: {error?: (e: unknown) => void} = {}
-        fakeClient.models.Store.observeQuery.mockReturnValue({subscribe: (o: typeof observer) => { observer = o; return {unsubscribe: vi.fn()} }})
+        fakeClient.models.Comment.observeQuery.mockReturnValue({subscribe: (o: typeof observer) => { observer = o; return {unsubscribe: vi.fn()} }})
         const callerError = vi.fn()
 
-        useData().models.Store.observeQuery().subscribe({next: vi.fn(), error: callerError})
+        useData().models.Comment.observeQuery().subscribe({next: vi.fn(), error: callerError})
         observer.error?.(new Error('socket closed'))
 
-        expect(toastError).toHaveBeenCalledWith('Data error (Store.observeQuery): socket closed')
+        expect(toastError).toHaveBeenCalledWith('Data error (Comment.observeQuery): socket closed')
         expect(callerError).toHaveBeenCalledOnce()
     })
 
     it('stays quiet on success', async () => {
         const {useData} = await load({production: false})
-        fakeClient.models.Store.list.mockResolvedValue({data: [{id: '1'}]})
+        fakeClient.models.Comment.list.mockResolvedValue({data: [{id: '1'}]})
 
-        await useData().models.Store.list()
+        await useData().models.Comment.list()
 
         expect(toastError).not.toHaveBeenCalled()
         expect(captureHandledError).not.toHaveBeenCalled()
@@ -136,33 +136,33 @@ describe('useData reports every kind of failure', () => {
 describe('who sees a failure', () => {
     it('production: admins only', async () => {
         const {useData, viewerIsAdmin} = await load({production: true})
-        fakeClient.models.Store.list.mockResolvedValue({data: [], errors: [{message: 'x'}]})
+        fakeClient.models.Comment.list.mockResolvedValue({data: [], errors: [{message: 'x'}]})
 
         viewerIsAdmin.value = false
-        await useData().models.Store.list()
+        await useData().models.Comment.list()
         expect(toastError).not.toHaveBeenCalled()
 
         viewerIsAdmin.value = true
-        await useData().models.Store.list()
+        await useData().models.Comment.list()
         expect(toastError).toHaveBeenCalledOnce()
     })
 
     it('production: always reported to Sentry, whoever is looking', async () => {
         const {useData, viewerIsAdmin} = await load({production: true})
-        fakeClient.models.Store.list.mockResolvedValue({data: [], errors: [{message: 'x'}]})
+        fakeClient.models.Comment.list.mockResolvedValue({data: [], errors: [{message: 'x'}]})
         viewerIsAdmin.value = false
 
-        await useData().models.Store.list()
+        await useData().models.Comment.list()
 
         expect(captureHandledError).toHaveBeenCalledOnce()
     })
 
     it('dev, sandbox and preview: everybody, admin or not', async () => {
         const {useData, viewerIsAdmin} = await load({production: false})
-        fakeClient.models.Store.list.mockResolvedValue({data: [], errors: [{message: 'x'}]})
+        fakeClient.models.Comment.list.mockResolvedValue({data: [], errors: [{message: 'x'}]})
         viewerIsAdmin.value = false
 
-        await useData().models.Store.list()
+        await useData().models.Comment.list()
 
         expect(toastError).toHaveBeenCalledOnce()
     })

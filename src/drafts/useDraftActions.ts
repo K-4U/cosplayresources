@@ -82,7 +82,7 @@ export function useDraftActions({session, applyPayload, listPath, context, valid
 
     /** Throws the draft away: a published item returns to what visitors see, a never-published one is removed. */
     async function discardChanges() {
-        const neverPublished = !entity.live.value
+        const neverPublished = entity.neverPublished.value
         try {
             await entity.discard()
             toast.success(t('drafts.discarded'))

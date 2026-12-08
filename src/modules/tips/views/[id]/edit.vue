@@ -34,7 +34,7 @@ const {
 } = useTipEditor()
 
 // A tip that was never published has no detail page yet, so "back" falls back to the list.
-const {goBack: cancelEdit} = useBackNavigation(() => fromAdmin ? '/admin/tips' : entity.live.value ? `/tips/${tipId}` : '/tips')
+const {goBack: cancelEdit} = useBackNavigation(() => fromAdmin ? '/admin/tips' : !entity.neverPublished.value ? `/tips/${tipId}` : '/tips')
 
 const pageLoading = ref(true)
 const tipSubject = (value: { owner?: string | null }) => subject('Tip', value) as any

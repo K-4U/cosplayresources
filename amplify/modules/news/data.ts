@@ -1,5 +1,6 @@
 import {a} from '@aws-amplify/backend';
 import {auditStampField} from '#modules/audit/stampField';
+import {publicRead} from '#modules/generic/publicRead';
 
 /**
  * Data fragment of the news module: News items.
@@ -9,20 +10,20 @@ import {auditStampField} from '#modules/audit/stampField';
 export const newsData = {
   NewsItem: a.model({
     title: a.string().required().authorization(allow => [
-      allow.publicApiKey().to(['read']),
-      allow.authenticated().to(['read']),
+      allow.owner().identityClaim('sub').to(['read']),
       allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
       allow.group('Admin'),
     ]),
     content: a.string(),
     summary: a.string(),
     published: a.boolean(),
-    lastModifiedBy: auditStampField(),
+    ...auditStampField(),
     owner: a.string(),
     comments: a.hasMany('Comment', 'newsItemId'),
   }).authorization(allow => [
-    allow.publicApiKey().to(['read']),
     allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
     allow.group('Admin'),
   ]),
+
+  ...publicRead('NewsItem'),
 };

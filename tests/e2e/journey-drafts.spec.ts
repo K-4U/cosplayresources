@@ -244,7 +244,7 @@ test.describe('a tip that was never published', () => {
     await page.getByRole('textbox', {name: 'Content'}).fill('Some first words.')
     await expect(page.getByText(/Draft saved at/)).toBeVisible({timeout: 10_000})
 
-    expect(await mockRecords(page, 'Tip')).toHaveLength(2) // only the two seeded tips
+    expect((await mockRecords(page, 'Tip')).filter((t) => t.published)).toHaveLength(2) // only the two seeded tips are public
     const drafts = await draftsOf(page, 'Tip')
     expect(drafts).toHaveLength(1)
     expect(drafts[0]).toMatchObject({isNew: true})
@@ -373,7 +373,7 @@ test.describe('a new store', () => {
     await page.getByRole('textbox', {name: 'Store Name'}).fill('Draft Store')
     await expect(page.getByText(/Draft saved at/)).toBeVisible({timeout: 10_000})
 
-    expect((await mockRecords(page, 'Store')).filter((s) => s.name === 'Draft Store')).toHaveLength(0)
+    expect((await mockRecords(page, 'Store')).filter((s) => s.name === 'Draft Store' && s.published)).toHaveLength(0)
     const drafts = await draftsOf(page, 'Store')
     expect(drafts).toHaveLength(1)
     expect(drafts[0]).toMatchObject({isNew: true})
@@ -472,7 +472,7 @@ test.describe('a news item', () => {
     await page.getByRole('textbox', {name: 'Content'}).fill('Details to follow.')
     await expect(page.getByText(/Draft saved at/)).toBeVisible({timeout: 10_000})
 
-    expect((await mockRecords(page, 'NewsItem')).filter((n) => n.title === 'Draft announcement')).toHaveLength(0)
+    expect((await mockRecords(page, 'NewsItem')).filter((n) => n.title === 'Draft announcement' && n.published)).toHaveLength(0)
     expect(await draftsOf(page, 'NewsItem')).toHaveLength(1)
 
     await page.getByRole('button', {name: 'Publish', exact: true}).click()

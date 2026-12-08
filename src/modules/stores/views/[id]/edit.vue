@@ -49,7 +49,7 @@ const offlineNotice = computed(() => {
 })
 
 // A store that was never published has no detail page yet, so "back" falls back to the list.
-const {goBack: cancelEdit} = useBackNavigation(() => fromAdmin ? '/admin/stores' : entity.live.value ? `/stores/${storeId}` : '/stores')
+const {goBack: cancelEdit} = useBackNavigation(() => fromAdmin ? '/admin/stores' : !entity.neverPublished.value ? `/stores/${storeId}` : '/stores')
 
 const tags = ref<Schema['StoreTag']['type'][]>([])
 const pageLoading = ref(true)
@@ -58,7 +58,7 @@ const storeSubject = (value: { owner?: string | null }) => subject('Store', valu
 const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},
   {title: t('stores.breadcrumb'), to: '/stores'},
-  entity.live.value
+  !entity.neverPublished.value
       ? {title: name.value || entity.title.value || '...', to: `/stores/${storeId}`}
       : {title: name.value || entity.title.value || '...', disabled: true},
   {title: t('stores.editBreadcrumb'), disabled: true},

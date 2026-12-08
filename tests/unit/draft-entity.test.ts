@@ -76,8 +76,9 @@ function fakeClient() {
         },
         async create(input: any) {
             calls.push(`${name}.create`)
-            tables[name]!.push({...input})
-            return {data: {...input}}
+            const row = name === 'Draft' ? {...input} : {id: crypto.randomUUID(), ...input}
+            tables[name]!.push(row)
+            return {data: {...row}}
         },
         async update(input: any) {
             calls.push(`${name}.update`)
@@ -144,13 +145,13 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
             expect(fake.tables.Note).toHaveLength(0)
         })
 
-        it('autosaves into the Draft row only, never into the live model', async () => {
+        it('autosaves into the Draft row; the live row exists but stays unpublished', async () => {
             await note.load(null)
             note.payload.value.title = 'Hello'
             expect(note.isDirty.value).toBe(true)
             expect(await note.saveDraft()).toBe(true)
 
-            expect(fake.tables.Note).toHaveLength(0) // invisible to the public API
+            expect(fake.tables.Note).toEqual([expect.objectContaining({published: false})]) // invisible to the public API
             expect(fake.tables.Draft).toHaveLength(1)
             expect(fake.tables.Draft[0]).toMatchObject({entityType: 'Note', entityId: note.entityId.value})
             expect(note.isDirty.value).toBe(false)
@@ -175,11 +176,12 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
             expect(fake.tables.Note).toHaveLength(0)
         })
 
-        it('publishing creates the live row with the SAME id, marks it published and clears the draft', async () => {
+        it('the first save creates the live row unpublished (database-generated id); publishing updates it and clears the draft', async () => {
             await note.load(null)
-            const id = note.entityId.value
             note.payload.value.title = 'Hello'
             await note.saveDraft()
+            const id = note.entityId.value
+            expect(fake.tables.Note).toEqual([expect.objectContaining({id, published: false})])
 
             const result = await note.publish()
             expect(result.ok).toBe(true)

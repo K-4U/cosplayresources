@@ -65,7 +65,7 @@ const headers = [
 
 const visibleTips = computed(() => [
   ...draftTips.value,
-  ...tips.value.filter(tip => showDeleted.value ? true : !tip.deletedAt),
+  ...tips.value.filter(tip => !draftRows.value.some(row => row.entityId === tip.id)).filter(tip => showDeleted.value ? true : !tip.deletedAt),
 ])
 
 

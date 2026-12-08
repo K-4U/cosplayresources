@@ -84,19 +84,12 @@ const notificationsOf = async (page: Page, owner: string, type: string) =>
 // =====================================================================================================================
 
 test.describe('a guest and the report button', () => {
-  test('a guest pressing Report is asked to sign in and nothing is sent @smoke', async ({page}) => {
+  test('a guest is not offered Report on a comment @smoke', async ({page}) => {
     await seedFeedback(page)
     await openThreadAs(page, 'guest')
 
-    await reportButton(body(page, SPAMMY.text)).click()
-
-    const dialog = page.getByRole('dialog', {name: 'Sign in to continue'})
-    await expect(dialog).toContainText('Only people with an account can report a comment.')
-    await expect(reportDialog(page)).toHaveCount(0)
-    expect(await mockRows(page, 'Report')).toHaveLength(0)
-
-    await dialog.getByRole('link', {name: 'Sign In'}).click()
-    await expect(page).toHaveURL(new RegExp(`/login\\?redirect=(%2F|/)tips(%2F|/)${TIP.id}`))
+    await expect(body(page, SPAMMY.text)).toBeVisible()
+    await expect(reportButton(page.locator('body'))).toHaveCount(0)
   })
 })
 

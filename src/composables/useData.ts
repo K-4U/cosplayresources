@@ -1,4 +1,5 @@
 import {generateClient} from 'aws-amplify/data'
+import {fetchAuthSession} from 'aws-amplify/auth'
 import type {Schema} from '@amplify/data/resource.ts'
 import {reportDataFailure, reportGraphqlErrors} from '@/plugins/dataErrors'
 
@@ -81,6 +82,30 @@ function guardFunctions<T extends object>(target: T, prefix: (prop: string) => s
     })
 }
 
+/** These models have no public read (a row may be unpublished): their `list` and `get` go through the `public<Model>(s)` queries. */
+const PUBLIC_READ_MODELS = ['Store', 'Tip', 'NewsItem']
+
+/** The queries need the caller's identity to return their own and (for staff) all rows, so a signed-in caller must not use the API key. */
+async function readAuthMode() {
+    const {tokens} = await fetchAuthSession()
+    return tokens?.idToken ? 'userPool' : 'apiKey'
+}
+
+function viaPublicQueries(client: any, name: string, model: object) {
+    const overrides: Record<string, AnyFunction> = {
+        async list({filter, limit, nextToken}: any = {}) {
+            const res = await client.queries[`public${name}s`]({filter: filter && JSON.stringify(filter), limit, nextToken}, {authMode: await readAuthMode()})
+            const {items = [], nextToken: next = null} = JSON.parse(res.data ?? '{}')
+            return {data: items, nextToken: next, errors: res.errors}
+        },
+        async get({id}: {id: string}) {
+            const res = await client.queries[`public${name}`]({id}, {authMode: await readAuthMode()})
+            return {data: res.data ? JSON.parse(res.data) : null, errors: res.errors}
+        },
+    }
+    return new Proxy(model, {get: (target, prop, receiver) => (typeof prop === 'string' && overrides[prop]) || Reflect.get(target, prop, receiver)})
+}
+
 /**
  * THE gateway to the backend's data: models, custom queries, mutations and subscriptions. Importing
  * `aws-amplify/data` anywhere else is forbidden (a unit test enforces it), so every failure, whether thrown, returned
@@ -102,7 +127,8 @@ export function useData(options?: any) {
                     get(models, modelName, modelsReceiver) {
                         const model = Reflect.get(models, modelName, modelsReceiver)
                         if (typeof modelName !== 'string' || typeof model !== 'object' || model === null) return model
-                        return guardFunctions(model, (method) => `${modelName}.${method}`)
+                        const routed = PUBLIC_READ_MODELS.includes(modelName) ? viaPublicQueries(client, modelName, model) : model
+                        return guardFunctions(routed, (method) => `${modelName}.${method}`)
                     },
                 })
             }

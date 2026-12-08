@@ -81,7 +81,7 @@ const headers = [
 
 const visibleStores = computed(() => [
   ...draftStores.value,
-  ...stores.value.filter(s => showDeleted.value ? true : !s.deletedAt),
+  ...stores.value.filter(s => !draftRows.value.some(row => row.entityId === s.id)).filter(s => showDeleted.value ? true : !s.deletedAt),
 ])
 
 

@@ -33,15 +33,16 @@ const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, stri
   StoreTagCategory: {guest: ['read'], user: ['read'], owner: ['read'], moderator: ['read'], admin: FULL},
   TipTagCategory: {guest: ['read'], user: ['read'], owner: ['read'], moderator: ['read'], admin: FULL},
   MaterialMapping: {guest: ['read'], user: ['read'], owner: ['read'], moderator: ['read'], admin: FULL},
-  Store: {guest: ['read'], user: ['create', 'read'], owner: FULL, moderator: FULL, admin: FULL},
-  Tip: {guest: ['read'], user: ['create', 'read'], owner: FULL, moderator: FULL, admin: FULL},
+  // Store / Tip / NewsItem: no public model read; guests and users read through the public<Model>(s) queries (generic/publicRead.ts)
+  Store: {guest: SEALED, user: ['create'], owner: FULL, moderator: FULL, admin: FULL},
+  Tip: {guest: SEALED, user: ['create'], owner: FULL, moderator: FULL, admin: FULL},
   // Raw delete is disabled on the model: deleting goes through softDeleteComment (audits + anonymises atomically).
   // `deleted` and `owner` are also read-only fields, so a client can't fake or skip the delete.
   Comment: {
     guest: ['read'], user: ['create', 'read'], owner: ['create', 'read', 'update'],
     moderator: ['create', 'read', 'update'], admin: ['create', 'read', 'update'],
   },
-  NewsItem: {guest: ['read'], user: ['read'], owner: ['read'], moderator: FULL, admin: FULL},
+  NewsItem: {guest: SEALED, user: SEALED, owner: SEALED, moderator: FULL, admin: FULL},
   // Raw delete is disabled on the model: removal goes through the removeFeaturedCosplay mutation.
   FeaturedCosplay: {
     guest: ['read'], user: ['read'], owner: ['read'],
@@ -247,9 +248,7 @@ describe('backend authorization (amplify/data/resource.ts + amplify/modules/<mod
     }
   })
 
-  // Amplify rules cannot filter rows on `published`, so the live Tip / Store / NewsItem models stay publicly readable.
-  // Content that was NEVER published therefore must not live on them: it lives in the generic Draft model, which has
-  // no public read (brainstorms/2026-12-01-generic-draft-system.md).
+  // Content that was NEVER published lives in the generic Draft model, which has no public read (brainstorms/2026-12-01-generic-draft-system.md).
   describe('unpublished content is private on the API (generic Draft model)', () => {
     const draft = schema.get('Draft')
 

@@ -61,7 +61,7 @@ const breadcrumbs = [
   {title: t('admin.news.breadcrumb'), disabled: true},
 ]
 
-const sortedItems = computed(() => [...draftItems.value, ...items.value].sort((a, b) =>
+const sortedItems = computed(() => [...draftItems.value, ...items.value.filter(item => !draftRows.value.some(row => row.entityId === item.id))].sort((a, b) =>
     new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
 ))
 

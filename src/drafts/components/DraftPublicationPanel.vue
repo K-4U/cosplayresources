@@ -63,7 +63,7 @@ const showDraft = () => openDraftPreview(entity)
       </v-btn>
 
       <ConfirmDialog
-          v-if="allowDeleteDraft && !entity.live.value"
+          v-if="allowDeleteDraft && entity.neverPublished.value"
           :confirm-label="t('drafts.discardDraft')"
           :loading="entity.busy.value === 'discard'"
           :message="t('drafts.discardDraftConfirm')"
