@@ -5,6 +5,7 @@
  *
  *   profile-pics/{identityId}/<file>             the member's avatar uploads
  *   public/tips/images/{identityId}/<uuid>.<ext>  images the member added to a tip
+ *   public/news/images/{identityId}/<uuid>.<ext>  images a moderator/admin added to a news item
  *
  * `{identityId}` is the Cognito IDENTITY POOL id ("<region>:<uuid>", `fetchAuthSession().identityId`), NOT the user pool
  * `sub`: the identity id is the only value IAM can compare against (`${cognito-identity.amazonaws.com:sub}`), which is
@@ -22,9 +23,10 @@ export const UPLOADER_METADATA_KEY = 'uploader';
 
 export const AVATAR_PREFIX = 'profile-pics/';
 export const TIP_IMAGE_PREFIX = 'public/tips/images/';
+export const NEWS_IMAGE_PREFIX = 'public/news/images/';
 
 /** Prefixes whose first path part below them is the owner's identity id. */
-export const MEMBER_OWNED_PREFIXES = [AVATAR_PREFIX, TIP_IMAGE_PREFIX] as const;
+export const MEMBER_OWNED_PREFIXES = [AVATAR_PREFIX, TIP_IMAGE_PREFIX, NEWS_IMAGE_PREFIX] as const;
 
 /** The `defineStorage` path of a member-owned prefix: Amplify swaps `{entity_id}` for the caller's identity id. */
 export const memberOwnedStoragePath = (prefix: string): string => `${prefix}{entity_id}/*`;
@@ -32,3 +34,5 @@ export const memberOwnedStoragePath = (prefix: string): string => `${prefix}{ent
 export const avatarKey = (identityId: string, fileName: string): string => `${AVATAR_PREFIX}${identityId}/${fileName}`;
 
 export const tipImageKey = (identityId: string, fileName: string): string => `${TIP_IMAGE_PREFIX}${identityId}/${fileName}`;
+
+export const newsImageKey = (identityId: string, fileName: string): string => `${NEWS_IMAGE_PREFIX}${identityId}/${fileName}`;

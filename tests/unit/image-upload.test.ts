@@ -67,11 +67,12 @@ describe('member-owned keys', () => {
         expect(MEMBER_OWNED_PREFIXES.map(memberOwnedStoragePath)).toEqual([
             'profile-pics/{entity_id}/*',
             'public/tips/images/{entity_id}/*',
+            'public/news/images/{entity_id}/*',
         ])
     })
 })
 
-describe('uploadTipImage / extractImageKeysFromContent', () => {
+describe('uploadMemberImage / extractImageKeysFromContent', () => {
     const upload = vi.fn()
     const strip = vi.fn()
 
@@ -86,18 +87,18 @@ describe('uploadTipImage / extractImageKeysFromContent', () => {
             ...(await importOriginal<typeof import('@/utils/stripImageMetadata')>()),
             stripImageMetadata: strip,
         }))
-        return import('@/utils/tipImageUpload')
+        return import('@/utils/memberImageUpload')
     }
 
     beforeEach(() => vi.resetModules())
 
     it('uploads the stripped file into the caller\'s own identity folder', async () => {
-        const {uploadTipImage} = await load('eu-west-1:me')
+        const {uploadMemberImage} = await load('eu-west-1:me')
         const original = new File(['raw'], 'cosplay.JPG', {type: 'image/jpeg'})
         const clean = new File(['clean'], 'cosplay.jpg', {type: 'image/jpeg'})
         strip.mockResolvedValueOnce(clean)
 
-        const {key, url} = await uploadTipImage(original)
+        const {key, url} = await uploadMemberImage(original, tipImageKey)
 
         expect(strip).toHaveBeenCalledWith(original)
         expect(key).toMatch(/^public\/tips\/images\/eu-west-1:me\/[0-9a-f-]{36}\.jpg$/)
@@ -107,15 +108,15 @@ describe('uploadTipImage / extractImageKeysFromContent', () => {
     })
 
     it('does not upload anything when there is no identity id', async () => {
-        const {uploadTipImage} = await load(undefined)
-        await expect(uploadTipImage(new File(['x'], 'a.png', {type: 'image/png'}))).rejects.toThrow('identityId')
+        const {uploadMemberImage} = await load(undefined)
+        await expect(uploadMemberImage(new File(['x'], 'a.png', {type: 'image/png'}), tipImageKey)).rejects.toThrow('identityId')
         expect(upload).not.toHaveBeenCalled()
     })
 
     it('does not upload when the photo cannot be cleaned', async () => {
-        const {uploadTipImage} = await load('eu-west-1:me')
+        const {uploadMemberImage} = await load('eu-west-1:me')
         strip.mockRejectedValueOnce(new Error('The image could not be decoded'))
-        await expect(uploadTipImage(new File(['x'], 'a.heic', {type: 'image/heic'}))).rejects.toThrow('decoded')
+        await expect(uploadMemberImage(new File(['x'], 'a.heic', {type: 'image/heic'}), tipImageKey)).rejects.toThrow('decoded')
         expect(upload).not.toHaveBeenCalled()
     })
 

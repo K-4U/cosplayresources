@@ -6,7 +6,8 @@ import {useData} from '@/composables/useData'
 import {useDraftDeps} from '@/drafts/useDraftDeps'
 import {useDraftActions} from '@/drafts/useDraftActions'
 import {useDraftSession} from '@/drafts/useDraftSession'
-import {uploadTipImage} from '@/utils/tipImageUpload'
+import {tipImageKey} from '@amplify/modules/generic/shared/member-keys'
+import {useDraftImageUpload} from '@/drafts/useDraftImageUpload'
 import {validateOnceFlagged} from '@/utils/formValidation'
 import {TipDraft} from '../drafts/TipDraft'
 import type {TipPayload} from '../drafts/tipDraftType'
@@ -113,11 +114,7 @@ export function useTipEditor() {
         tipTags.value = [...(data ?? [])].sort((a, b) => a.name.localeCompare(b.name))
     }
 
-    async function handleImageUpload(file: File) {
-        const {key, url} = await uploadTipImage(file)
-        entity.registerAsset(key)
-        return url
-    }
+    const handleImageUpload = useDraftImageUpload(entity, tipImageKey)
 
     // --- actions -----------------------------------------------------------------------------------------------
     // Save draft, Unpublish and Discard are shared with every other draftable editor.

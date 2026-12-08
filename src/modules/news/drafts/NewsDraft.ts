@@ -1,6 +1,8 @@
 import {z} from 'zod'
 import {DraftEntity} from '@/drafts/DraftEntity'
 import type {DraftDeps, LiveRecord} from '@/drafts/types'
+import {CDN_DOMAIN} from '@/utils/assetUrl'
+import {extractImageKeysFromContent} from '@/utils/memberImageUpload'
 import {NEWS_DRAFT_TYPE, type NewsPayload} from './newsDraftType'
 
 export interface NewsLive extends LiveRecord {
@@ -9,7 +11,7 @@ export interface NewsLive extends LiveRecord {
     content?: string | null
 }
 
-/** A news item's working copy. No files, and moderators/admins are the only authors. */
+/** A news item's working copy. Images in the markdown are the only files; moderators/admins are the only authors. */
 export class NewsDraft extends DraftEntity<NewsPayload, NewsLive> {
     constructor(deps: DraftDeps) {
         super(NEWS_DRAFT_TYPE, deps)
@@ -43,6 +45,10 @@ export class NewsDraft extends DraftEntity<NewsPayload, NewsLive> {
 
     protected override isBlank(payload: NewsPayload): boolean {
         return !payload.title.trim() && !payload.content.trim()
+    }
+
+    protected override collectAssetKeys(payload: NewsPayload): string[] {
+        return extractImageKeysFromContent(payload.content, CDN_DOMAIN)
     }
 
     /** The live row needs a title (a required field). */

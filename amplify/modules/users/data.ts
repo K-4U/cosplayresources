@@ -100,7 +100,7 @@ export const usersData = {
       .arguments({groupName: a.string().required()})
       .returns(a.string().array())
       .handler(a.handler.function(listGroupMembers.getResource()))
-      .authorization(allow => [allow.publicApiKey()]),
+      .authorization(allow => [allow.publicApiKey(), allow.group('Admin')]),
 
   findLinkCandidate: a.query()
       .returns(a.customType({

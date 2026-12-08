@@ -36,6 +36,14 @@ export const storageProps: Parameters<typeof defineStorage>[0] = {
       allow.groups(['Admin']).to(['read', 'write', 'delete']),
       allow.groups(memberGroups).to(['read']),
     ],
+    // Images inside news items; only staff write news, which the group-role grant (member-access.ts) limits to their own folder.
+    'public/news/images/{entity_id}/*': [
+      allow.entity('identity').to(['read', 'write', 'delete']),
+      allow.guest.to(['read']),
+      allow.authenticated.to(['read']),
+      allow.groups(['Admin']).to(['read', 'write', 'delete']),
+      allow.groups(memberGroups).to(['read']),
+    ],
     // Originals are never served by the CDN (blocked in amplify/modules/generic/hosting/cdn.ts); only staff upload/read them.
     'featured/originals/*': [
       allow.groups(['Admin', 'Moderator']).to(['read', 'write']),

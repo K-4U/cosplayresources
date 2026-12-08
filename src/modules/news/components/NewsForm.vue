@@ -13,6 +13,7 @@ defineProps<{
   validationError?: string
   loading?: boolean
   canPublish: boolean
+  onImageUpload: (file: File) => Promise<string>
 }>()
 
 const emit = defineEmits<{
@@ -57,8 +58,10 @@ const {t} = useI18n()
       <div class="text-xs text-medium-emphasis mb-1 ml-1">{{ t('news.fieldContent') }}</div>
       <MarkdownEditor
           v-model="content"
+          :allow-images="true"
           :aria-label="t('news.fieldContent')"
           :disabled="loading"
+          :on-image-upload="onImageUpload"
           :placeholder="t('news.fieldContent')"
       />
     </div>

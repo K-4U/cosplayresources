@@ -20,7 +20,7 @@ const client = useData()
 const slugParam = (route.params as { slug: string }).slug
 const viewPath = ref(`/news/${encodeURIComponent(slugParam)}`)
 
-const {session, title, summary, content, validationError, open, publish, saveDraft, unpublish, discardChanges} = useNewsForm()
+const {session, title, summary, content, validationError, open, publish, saveDraft, unpublish, discardChanges, handleImageUpload} = useNewsForm()
 
 const loading = ref(true)
 const found = ref(false)
@@ -85,6 +85,7 @@ onMounted(async () => {
                 v-model:title="title"
                 :loading="publishing"
                 :can-publish="canPublish"
+                :on-image-upload="handleImageUpload"
                 :session="session"
                 :validation-error="validationError"
                 @cancel="toList"

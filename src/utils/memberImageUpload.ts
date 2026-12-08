@@ -1,23 +1,26 @@
 import {fetchAuthSession} from 'aws-amplify/auth'
-import {tipImageKey} from '@amplify/modules/generic/shared/member-keys'
 import {useStorage} from '@/composables/useStorage'
 import {uploaderMetadata} from './uploaderMetadata'
 import {getAssetUrl} from './assetUrl'
 import {imageExtension, stripImageMetadata} from './stripImageMetadata'
 
+/** Builds the S3 key for a file in the signed-in member's own folder (see `tipImageKey` / `newsImageKey`). */
+export type MemberImageKey = (identityId: string, fileName: string) => string
+
 /**
- * Uploads an image of a tip to `public/tips/images/{identityId}/<uuid>.<ext>` (only the signed-in member can write
+ * Uploads an image to the member's own folder, `<prefix>/{identityId}/<uuid>.<ext>` (only the signed-in member can write
  * into their own folder, see amplify/modules/generic/storage/). The photo is re-encoded first so EXIF data such as the GPS position
  * never reaches the public bucket (`stripImageMetadata`).
  */
-export async function uploadTipImage(
+export async function uploadMemberImage(
     original: File,
+    keyFor: MemberImageKey,
     onProgress?: (pct: number) => void,
 ): Promise<{ key: string; url: string }> {
     const file = await stripImageMetadata(original)
     const {identityId} = await fetchAuthSession()
     if (!identityId) throw new Error('Missing identityId for upload path')
-    const key = tipImageKey(identityId, `${crypto.randomUUID()}.${imageExtension(file)}`)
+    const key = keyFor(identityId, `${crypto.randomUUID()}.${imageExtension(file)}`)
 
     await useStorage().upload({
         path: key,

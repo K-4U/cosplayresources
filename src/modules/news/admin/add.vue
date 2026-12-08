@@ -12,7 +12,7 @@ import {useNewsForm} from '@/modules/news/composables/useNewsForm'
 const {t} = useI18n()
 const router = useRouter()
 
-const {session, title, summary, content, validationError, open, publish, saveDraft, unpublish, discardChanges} = useNewsForm()
+const {session, title, summary, content, validationError, open, publish, saveDraft, unpublish, discardChanges, handleImageUpload} = useNewsForm()
 
 // A new item starts as an empty draft; it is only written to the backend once there is something to keep.
 void open(null)
@@ -47,6 +47,7 @@ const {requestPublish, canPublish, publishing} = useDraftPageActions({session, s
                 v-model:title="title"
                 :loading="publishing"
                 :can-publish="canPublish"
+                :on-image-upload="handleImageUpload"
                 :session="session"
                 :validation-error="validationError"
                 @cancel="toList"

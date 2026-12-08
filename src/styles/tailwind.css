@@ -313,6 +313,15 @@ button:focus-visible,
   align-items: center;
 }
 
+/* Vuetify fades a textarea's top/bottom edges with a mask sized for its own padding; with none here it clips the text away. */
+.v-textarea .v-field--variant-outlined .v-field__input {
+  mask-image: none;
+  -webkit-mask-image: none;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  align-items: flex-start;
+}
+
 /* The card is white, so a card that holds fields is warmed slightly toward the page colour; the fields stay lighter than it. */
 .v-theme--light,
 .v-theme--dark {

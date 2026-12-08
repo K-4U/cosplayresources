@@ -2,6 +2,8 @@ import {computed, watch} from 'vue'
 import {useForm} from 'vee-validate'
 import {useDraftDeps} from '@/drafts/useDraftDeps'
 import {useDraftActions} from '@/drafts/useDraftActions'
+import {newsImageKey} from '@amplify/modules/generic/shared/member-keys'
+import {useDraftImageUpload} from '@/drafts/useDraftImageUpload'
 import {useDraftSession} from '@/drafts/useDraftSession'
 import {validateOnceFlagged} from '@/utils/formValidation'
 import {NewsDraft} from '../drafts/NewsDraft'
@@ -14,6 +16,7 @@ import type {NewsPayload} from '../drafts/newsDraftType'
 export function useNewsForm() {
   const entity = new NewsDraft(useDraftDeps())
   const session = useDraftSession(entity)
+  const handleImageUpload = useDraftImageUpload(entity, newsImageKey)
 
   // The rules come from the entity (`NewsDraft.publishSchema`), the one place they are written.
   const schema = computed(() => entity.publishSchema())
@@ -65,6 +68,6 @@ export function useNewsForm() {
 
   return {
     entity, session, title, summary, content, validationError,
-    open, publish, saveDraft, unpublish, discardChanges,
+    open, publish, saveDraft, unpublish, discardChanges, handleImageUpload,
   }
 }
