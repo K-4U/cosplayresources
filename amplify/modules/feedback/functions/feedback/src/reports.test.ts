@@ -462,10 +462,15 @@ describe('feedback: decideReport', () => {
         assert.deepEqual(await core.decideReport(MOD, {id: 'ghost', decision: 'confirm'}), {error: 'NOT_FOUND'});
     });
 
-    it('confirming a report of a store that is gone is refused, dismissing it works', async () => {
+    it('confirming a report of a store that is gone only records it', async () => {
         const {core, db, id} = await filed('closed');
         db.put('Store', {...LIVE_STORE, deletedAt: 'x'});
-        assert.deepEqual(await core.decideReport(MOD, {id, decision: 'confirm'}), {error: 'TARGET_NOT_FOUND'});
+        assert.deepEqual(await core.decideReport(MOD, {id, decision: 'confirm'}), {id});
+    });
+
+    it('dismissing a report of a store that is gone works', async () => {
+        const {core, db, id} = await filed('closed');
+        db.put('Store', {...LIVE_STORE, deletedAt: 'x'});
         assert.deepEqual(await core.decideReport(MOD, {id, decision: 'dismiss'}), {id});
     });
 });
@@ -973,12 +978,12 @@ describe('feedback: a report on a removed target', () => {
         assert.deepEqual(await core.decideReport(MOD, {id: 'r-gone', decision: 'confirm', text: 'x'}), {error: 'TARGET_NOT_FOUND'});
     });
 
-    it('the store still refuses to confirm without its row, and never adds removed or text to its items', async () => {
-        const {core, db} = setup({store: null});
+    it('the store confirms without its row (only recording it), and never adds removed or text to its items', async () => {
+        const {core, db} = setup({store: null})
         db.put('Report', {id: 'r-store', targetModule: 'Store', targetId: STORE, reason: 'closed', status: 'open', owner: STRANGER.sub, createdAt: '2026-12-04T10:00:00.000Z'});
-        assert.deepEqual(await core.decideReport(MOD, {id: 'r-store', decision: 'confirm'}), {error: 'TARGET_NOT_FOUND'});
         const [item] = await core.reviewQueue(MOD, {targetModule: 'Store'});
         assert.ok(!('removed' in item!) && !('targetText' in item!));
+        assert.deepEqual(await core.decideReport(MOD, {id: 'r-store', decision: 'confirm'}), {id: 'r-store'});
     });
 });
 

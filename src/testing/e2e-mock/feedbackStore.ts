@@ -272,7 +272,7 @@ export function createStoreAdapter(kit: FeedbackToolkit): {adapter: MockFeedback
     // A duplicate or a scam can be taken offline for a reason; a branch report closes or deletes the branch.
     confirmActions: [...STORE_UNPUBLISH_REASONS, ...BRANCH_ACTIONS],
     confirmActionsFor: (reason) => isBranchReason(reason) ? BRANCH_ACTIONS_FOR[reason] : STORE_UNPUBLISH_REASONS,
-    confirmsWithoutTarget: false,
+    confirmsWithoutTarget: true,
     context,
     removed: (ctx) => !ctx.live,
     mayFile: (live, {staff, owned}) => (staff || !owned) && (live.published === true || staff),

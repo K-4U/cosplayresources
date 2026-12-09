@@ -366,14 +366,14 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
             relatedReasons: ['duplicate'],
             subTargetReasons: BRANCH_REPORT_REASONS,
             suggestible: FIELD_SPECS,
-            // The owner decides too, several reports on one store are normal (one per field that is wrong), and a confirmation
-            // needs the store's row: without it there is nothing to close or unpublish.
+            // The owner decides too, several reports on one store are normal (one per field that is wrong). An action needs
+            // the store's row, but a plain confirmation of a report on a removed store only records the decision.
             staffOnly: true,
             onePerPerson: false,
             // A duplicate or a scam can be taken offline for a reason; a branch report closes or deletes the branch.
             confirmActions: [...STORE_UNPUBLISH_REASONS, ...BRANCH_ACTIONS],
             confirmActionsFor: reason => isBranchReason(reason) ? BRANCH_ACTIONS_FOR[reason] : STORE_UNPUBLISH_REASONS,
-            confirmsWithoutTarget: false,
+            confirmsWithoutTarget: true,
             loadLive,
             removed: live => !live,
             context,

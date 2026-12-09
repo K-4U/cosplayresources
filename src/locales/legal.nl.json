@@ -277,7 +277,7 @@
       {
         "title": "Wie erachter zit",
         "paragraphs": [
-          "Cosplay Resources wordt in Nederland gerund door {operator}, als hobbyproject."
+          "Cosplay Resources wordt in Nederland gerund door {operator}, als hobbyproject. Ondersteund door de community. Daarom wil ik je vragen om, als je foutieve informatie ziet, deze te melden via het vlaggetje."
         ]
       },
       {
@@ -293,7 +293,7 @@
           "Instagram: [{handle}]({instagramUrl})"
         ],
         "after": [
-          "Een bug gevonden of een idee? Stuur me een e-mail."
+          "Een bug gevonden of een idee? Maak een bug raport aan op Github"
         ]
       }
     ]

@@ -48,6 +48,7 @@ const entity = () => props.entities.get(props.item.targetId)
           :module="module"
           class="mt-3"
           kind="suggestion"
+          :removed="item.removed ?? false"
           staff
           @suggestion="(decision, declineReason) => emit('decide', decision, declineReason)"
       />

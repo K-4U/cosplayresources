@@ -389,15 +389,16 @@ export function createFeedback(deps: FeedbackDeps) {
             if (!mayDecide(adapter, caller, context.owned)) throw new ForbiddenError('Unauthorized', {reason: 'not_owner_or_moderator', targetId: args.id});
             if (suggestion.status !== 'open') return {error: 'ALREADY_DECIDED'};
             const live = context.live;
-            if (!live) return {error: 'TARGET_NOT_FOUND'};
-
+            // A suggestion for a removed target has nothing to apply or tell anybody: either decision only records itself.
             const field = suggestion.field as string;
             if (!Object.hasOwn(adapter.suggestible, field)) return {error: 'INVALID_INPUT'};
             const timestamp = now().toISOString();
             const items: TransactStep[] = [];
             let effects: Effects | undefined;
 
-            if (accept) {
+            if (accept && !live) {
+                items.push(decideStep(tables.suggestion, suggestion.id, {status: 'accepted', decidedBy: caller.sub, decidedAt: timestamp, updatedAt: timestamp}));
+            } else if (accept) {
                 // A prepared value was made by the adapter itself, not by the client: it is applied as it is stored.
                 const prepared = suggestion.prepared === undefined || suggestion.prepared === null ? undefined : parseJson(suggestion.prepared);
                 const value = prepared !== undefined ? parseJson(suggestion.proposedValue) as SuggestionValue : adapter.cleanValue(field, suggestion.proposedValue);
@@ -429,7 +430,7 @@ export function createFeedback(deps: FeedbackDeps) {
 
             await Promise.all([
                 effects?.afterCommit?.(),
-                suggestion.owner && suggestion.owner !== caller.sub ? notify({
+                live && suggestion.owner && suggestion.owner !== caller.sub ? notify({
                     module: adapter.module, type: 'suggestionDecided', to: suggestion.owner, actor: caller.sub,
                     target: {kind: adapter.targetKind, id: suggestion.targetId},
                     params: {decision: accept ? 'accepted' : 'declined', field, ...(!accept ? {reason: args.declineReason} : {})},
@@ -539,7 +540,7 @@ export function createFeedback(deps: FeedbackDeps) {
         const subGone = await goneSubTargets(adapter, reports);
         return [
             ...reports.map(row => toItem(adapter, 'report', row, undefined, inspected.get(row.targetId), subGone.has(row.id))),
-            ...suggestions.map(row => toItem(adapter, 'suggestion', row, targets.get(row.targetId))),
+            ...suggestions.map(row => toItem(adapter, 'suggestion', row, targets.get(row.targetId), {removed: adapter.removed(targets.get(row.targetId))})),
         ].sort(byAge);
     }
 

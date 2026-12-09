@@ -18,7 +18,7 @@ const tiles = computed(() => {
   const list = [
     {key: 'members', icon: 'mdi:account-group-outline', label: t('metrics.tile.members'), value: m?.community.totalMembers ?? '…', note: m ? t('metrics.tile.signups', {count: m.community.signups.current}) : '', to: '/admin/metrics'},
     {key: 'views', icon: 'mdi:eye-outline', label: t('metrics.tile.views'), value: m?.engagement.views.current ?? '…', note: '', to: '/admin/metrics'},
-    {key: 'backlog', icon: 'mdi:clipboard-check-outline', label: t('metrics.tile.backlog'), value: backlog.value ?? '…', note: m ? (m.moderation.stale ? t('metrics.tile.stale', {count: m.moderation.stale}) : t('metrics.tile.empty')) : '', to: '/admin/metrics', warn: !!m?.moderation.stale},
+    {key: 'backlog', icon: 'mdi:clipboard-check-outline', label: t('metrics.tile.backlog'), value: backlog.value ?? '…', note: m ? (m.moderation.stale ? t('metrics.tile.stale', {count: m.moderation.stale}) : t('metrics.tile.empty')) : '', to: '/admin/feedback', warn: !!m?.moderation.stale},
   ]
   if (storage) list.push({key: 'storage', icon: 'mdi:database-outline', label: t('metrics.tile.storage'), value: storage.value ? formatBytes(storage.value.totals.bytes) : '…', note: '', to: '/admin/metrics/storage'})
   return list

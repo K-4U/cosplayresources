@@ -144,7 +144,7 @@ export interface FeedbackTargetAdapter {
     readonly textActions?: readonly string[];
     /**
      * Whether a report on a removed target (see `removed`) can still be confirmed without an action: the decision is
-     * recorded and the reporter is told. False (the store: it needs its row): confirming is refused as TARGET_NOT_FOUND.
+     * recorded and the reporter is told. False: confirming is refused as TARGET_NOT_FOUND.
      * Dismissing always works.
      */
     readonly confirmsWithoutTarget: boolean;

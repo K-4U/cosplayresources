@@ -1,6 +1,7 @@
 import type {App} from 'vue'
 import type {Router} from 'vue-router'
 import * as Sentry from '@sentry/vue'
+import i18n from '@/plugins/i18n'
 
 const SENSITIVE_KEYS = new Set([
     'password',
@@ -53,6 +54,30 @@ function shouldEnableSentryIngest(): boolean {
     return import.meta.env.PROD && !isE2EMock && branch === 'main' && Boolean(dsn) && Boolean(release)
 }
 
+/** The widget's own texts in the visitor's language (read once at start-up). */
+function feedbackTexts() {
+    const {t} = i18n.global
+    const text = (key: string) => t(`sentryFeedback.${key}`)
+    return {
+        triggerLabel: text('triggerLabel'),
+        triggerAriaLabel: text('triggerAriaLabel'),
+        formTitle: text('formTitle'),
+        submitButtonLabel: text('submitButtonLabel'),
+        cancelButtonLabel: text('cancelButtonLabel'),
+        confirmButtonLabel: text('confirmButtonLabel'),
+        addScreenshotButtonLabel: text('addScreenshotButtonLabel'),
+        removeScreenshotButtonLabel: text('removeScreenshotButtonLabel'),
+        nameLabel: text('nameLabel'),
+        namePlaceholder: text('namePlaceholder'),
+        emailLabel: text('emailLabel'),
+        emailPlaceholder: text('emailPlaceholder'),
+        isRequiredLabel: text('isRequiredLabel'),
+        messageLabel: text('messageLabel'),
+        messagePlaceholder: text('messagePlaceholder'),
+        successMessageText: text('successMessageText'),
+    }
+}
+
 export function initSentry(app: App, router: Router) {
     if (!shouldEnableSentryIngest()) {
         return
@@ -72,7 +97,7 @@ export function initSentry(app: App, router: Router) {
             integrations: [
                 Sentry.replayIntegration(),
                 // "Report a bug" button (bottom right); feedback is linked to the replay
-                Sentry.feedbackIntegration({colorScheme: 'light'}),
+                Sentry.feedbackIntegration({colorScheme: 'light', ...feedbackTexts()}),
                 Sentry.browserTracingIntegration({router}),
                 // Captures failed HTTP responses (4xx/5xx) as Sentry error events
                 Sentry.httpClientIntegration(),

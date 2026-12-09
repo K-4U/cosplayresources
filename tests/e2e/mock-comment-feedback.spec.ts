@@ -1,6 +1,6 @@
 import {expect, test} from './fixtures/mock-mode'
 import type {Locator, Page} from '@playwright/test'
-import {commentBody, commentRecord, gotoInApp, OWNER, seedTips, switchPersonaInApp, tipRecord} from './helpers/contributeTips'
+import {clickCommentAction, commentBody, commentRecord, hasCommentAction, gotoInApp, OWNER, seedTips, switchPersonaInApp, tipRecord} from './helpers/contributeTips'
 import {signInAsPersona, type Persona} from './helpers/personas'
 import {mockRows} from './helpers/storeLocations'
 
@@ -43,7 +43,7 @@ async function seedFeedback(page: Page, extra: Record<string, Rec[]> = {}, comme
 
 // --- what the person sees ------------------------------------------------------------------------------------------
 
-const reportButton = (scope: Locator) => scope.getByRole('button', {name: /^Report comment by/})
+const reportAction = (card: Locator) => clickCommentAction(card, 'Report')
 const reportDialog = (page: Page) => page.getByRole('dialog', {name: 'Report this comment'})
 const myCard = (page: Page) => page.getByRole('region', {name: 'Your reports and suggestions', exact: true})
 const waitingCard = (page: Page) => page.getByRole('region', {name: 'Reports and suggestions', exact: true})
@@ -68,7 +68,7 @@ async function pick(scope: Locator, label: string) {
 }
 
 async function sendReport(page: Page, text: string, reason: string, note?: string) {
-  await reportButton(body(page, text)).click()
+  await reportAction(body(page, text))
   const dialog = reportDialog(page)
   await expect(dialog.getByRole('button', {name: 'Send report'})).toBeDisabled()
   await pick(dialog, reason)
@@ -89,7 +89,7 @@ test.describe('a guest and the report button', () => {
     await openThreadAs(page, 'guest')
 
     await expect(body(page, SPAMMY.text)).toBeVisible()
-    await expect(reportButton(page.locator('body'))).toHaveCount(0)
+    expect(await hasCommentAction(body(page, SPAMMY.text), 'Report')).toBe(false)
   })
 })
 
@@ -112,7 +112,7 @@ test.describe('reporting a comment', () => {
     await seedFeedback(page)
     await openThreadAs(page, 'user')
 
-    await reportButton(body(page, SPAMMY.text)).click()
+    await reportAction(body(page, SPAMMY.text))
 
     const dialog = reportDialog(page)
     for (const label of ['Spam or advertising', 'Harassment or hate', 'Inappropriate or offensive', 'Shares personal information', 'Something else']) {
@@ -126,16 +126,17 @@ test.describe('reporting a comment', () => {
     await seedFeedback(page)
     await openThreadAs(page, 'user')
 
-    await expect(reportButton(body(page, MINE.text))).toHaveCount(0)
-    await expect(reportButton(body(page, SPAMMY.text))).toHaveCount(1)
+    expect(await hasCommentAction(body(page, MINE.text), 'Report')).toBe(false)
+    expect(await hasCommentAction(body(page, SPAMMY.text), 'Report')).toBe(true)
   })
 
   test('a comment that was deleted has no Report button', async ({page}) => {
     await seedFeedback(page, {}, [comment(SPAMMY, OWNER.user2), commentRecord({id: GONE.id, content: '', owner: '', tipId: TIP.id, deleted: true})])
     await openThreadAs(page, 'user')
 
-    await expect(reportButton(page.locator('main'))).toHaveCount(1)
+    expect(await hasCommentAction(body(page, SPAMMY.text), 'Report')).toBe(true)
     await expect(page.getByText('[deleted]')).toBeVisible()
+    await expect(page.locator('.comment-body', {hasText: '[deleted]'}).getByRole('button', {name: /More actions|Meer acties/})).toHaveCount(0)
   })
 
   test('a second report of the same comment by the same person is refused with its own text', async ({page}) => {
@@ -144,7 +145,7 @@ test.describe('reporting a comment', () => {
     await sendReport(page, SPAMMY.text, 'Spam or advertising')
     await expect(reportDialog(page)).toHaveCount(0)
 
-    await reportButton(body(page, SPAMMY.text)).click()
+    await reportAction(body(page, SPAMMY.text))
     const dialog = reportDialog(page)
     await pick(dialog, 'Something else')
     await dialog.getByRole('button', {name: 'Send report'}).click()
@@ -167,7 +168,7 @@ test.describe('reporting a comment', () => {
   test('cancelling the dialog sends nothing', async ({page}) => {
     await seedFeedback(page)
     await openThreadAs(page, 'user')
-    await reportButton(body(page, SPAMMY.text)).click()
+    await reportAction(body(page, SPAMMY.text))
     await pick(reportDialog(page), 'Spam or advertising')
 
     await reportDialog(page).getByRole('button', {name: 'Cancel'}).click()
@@ -278,7 +279,7 @@ test.describe('the moderators\' queue for comments', () => {
     await switchPersonaInApp(page, 'user', `/tips/${TIP.id}`)
     await expect(page.getByText(SPAMMY.text)).toHaveCount(0)
     await expect(page.getByText('[deleted]')).toBeVisible()
-    await expect(reportButton(page.locator('main'))).toHaveCount(0)
+    await expect(page.getByRole('button', {name: /More actions|Meer acties/})).toHaveCount(0)
   })
 
   test('a moderator confirms with a replacement text: the text changes, says so, and the author is told', async ({page}) => {

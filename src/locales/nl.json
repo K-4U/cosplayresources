@@ -431,6 +431,7 @@
       },
       "decision": {
         "actionHeading": "Wat moet er gebeuren?",
+        "targetGone": "Deze winkel is al verwijderd, de feedback wordt gesloten.",
         "ownerAction": "Bevestigen zet je winkel offline."
       },
       "errors": {
@@ -877,7 +878,8 @@
         "other": "Een andere reden"
       },
       "decision": {
-        "actionHeading": "Waarom gaat de tip offline?"
+        "actionHeading": "Waarom gaat de tip offline?",
+        "targetGone": "Deze tip is al verwijderd, de feedback wordt gesloten."
       },
       "errors": {
         "TARGET_NOT_FOUND": "Deze tip is niet meer beschikbaar.",
@@ -2079,7 +2081,8 @@
         "edit": "De tekst vervangen"
       },
       "decision": {
-        "actionHeading": "Wat gebeurt er met de reactie?"
+        "actionHeading": "Wat gebeurt er met de reactie?",
+        "targetGone": "Deze reactie is al verwijderd, de feedback wordt gesloten."
       },
       "errors": {
         "TARGET_NOT_FOUND": "Deze reactie is niet meer beschikbaar.",
@@ -2387,6 +2390,24 @@
     "backToResults": "Terug naar resultaten",
     "by": "Door {name}",
     "focusField": "Naar het zoekveld"
+  },
+  "sentryFeedback": {
+    "triggerLabel": "Bug melden",
+    "triggerAriaLabel": "Bug melden",
+    "formTitle": "Bug melden",
+    "submitButtonLabel": "Bugmelding versturen",
+    "cancelButtonLabel": "Annuleren",
+    "confirmButtonLabel": "Bevestigen",
+    "addScreenshotButtonLabel": "Screenshot toevoegen",
+    "removeScreenshotButtonLabel": "Screenshot verwijderen",
+    "nameLabel": "Naam",
+    "namePlaceholder": "Je naam",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "jouw.email@voorbeeld.nl",
+    "isRequiredLabel": "(verplicht)",
+    "messageLabel": "Beschrijving",
+    "messagePlaceholder": "Wat is er mis? Wat had je verwacht?",
+    "successMessageText": "Bedankt voor je melding!"
   },
   "footer": {
     "contribute": {

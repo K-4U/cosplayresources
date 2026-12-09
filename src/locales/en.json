@@ -431,6 +431,7 @@
       },
       "decision": {
         "actionHeading": "What should happen?",
+        "targetGone": "This store has already been removed, closing the feedback.",
         "ownerAction": "Confirming takes your store offline."
       },
       "errors": {
@@ -877,7 +878,8 @@
         "other": "Another reason"
       },
       "decision": {
-        "actionHeading": "Why does the tip go offline?"
+        "actionHeading": "Why does the tip go offline?",
+        "targetGone": "This tip has already been removed, closing the feedback."
       },
       "errors": {
         "TARGET_NOT_FOUND": "This tip is no longer available.",
@@ -2079,7 +2081,8 @@
         "edit": "Replace the text"
       },
       "decision": {
-        "actionHeading": "What happens to the comment?"
+        "actionHeading": "What happens to the comment?",
+        "targetGone": "This comment has already been removed, closing the feedback."
       },
       "errors": {
         "TARGET_NOT_FOUND": "This comment is no longer available.",
@@ -2387,6 +2390,24 @@
     "backToResults": "Back to results",
     "by": "By {name}",
     "focusField": "Go to the search field"
+  },
+  "sentryFeedback": {
+    "triggerLabel": "Report a bug",
+    "triggerAriaLabel": "Report a bug",
+    "formTitle": "Report a bug",
+    "submitButtonLabel": "Send bug report",
+    "cancelButtonLabel": "Cancel",
+    "confirmButtonLabel": "Confirm",
+    "addScreenshotButtonLabel": "Add a screenshot",
+    "removeScreenshotButtonLabel": "Remove screenshot",
+    "nameLabel": "Name",
+    "namePlaceholder": "Your name",
+    "emailLabel": "Email",
+    "emailPlaceholder": "your.email@example.com",
+    "isRequiredLabel": "(required)",
+    "messageLabel": "Description",
+    "messagePlaceholder": "What's the bug? What did you expect?",
+    "successMessageText": "Thank you for your report!"
   },
   "footer": {
     "contribute": {

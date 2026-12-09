@@ -494,14 +494,15 @@ export function createMockFeedback(env: MockFeedbackEnv, options: {adapters?: Mo
     if (!isStaff(caller) && (adapter.staffOnly || !context.owned)) throw new MockRefusal('Unauthorized')
     if (suggestion.status !== 'open') return {error: 'ALREADY_DECIDED'}
     const live = context.live
-    if (!live) return {error: 'TARGET_NOT_FOUND'}
 
     const field = suggestion.field as string
     if (!has(adapter.suggestible, field)) return {error: 'INVALID_INPUT'}
     const stamp = iso()
     let afterwards: (() => void) | undefined
 
-    if (accept) {
+    if (accept && !live) {
+      Object.assign(suggestion, {status: 'accepted', decidedBy: caller.userId, decidedAt: stamp, updatedAt: stamp})
+    } else if (accept && live) {
       // A prepared value was made by the adapter itself, not by the client: it is applied as it is stored.
       const prepared = suggestion.prepared === undefined || suggestion.prepared === null ? undefined : parseJson(suggestion.prepared)
       const value = prepared !== undefined ? parseJson(suggestion.proposedValue) as SuggestionValue : adapter.cleanValue(field, parseJson(suggestion.proposedValue))
@@ -519,7 +520,7 @@ export function createMockFeedback(env: MockFeedbackEnv, options: {adapters?: Mo
     env.changed('Suggestion', 'update', suggestion)
 
     afterwards?.()
-    if (suggestion.owner && suggestion.owner !== caller.userId) {
+    if (live && suggestion.owner && suggestion.owner !== caller.userId) {
       env.notify({
         module: adapter.module, type: FEEDBACK_NOTIFICATIONS.suggestionDecided, to: suggestion.owner, actor: caller.userId,
         target: {kind: adapter.targetKind, id: suggestion.targetId},
@@ -596,7 +597,10 @@ export function createMockFeedback(env: MockFeedbackEnv, options: {adapters?: Mo
     const open = (row: Row) => row.targetModule === adapter.module && row.status === 'open'
     return [
       ...rows('Report').filter(open).map((row) => toItem(adapter, 'report', row, undefined, inspect(adapter, row.targetId, adapter.context(row.targetId, '')))),
-      ...rows('Suggestion').filter(open).map((row) => toItem(adapter, 'suggestion', row, adapter.context(row.targetId, '').live)),
+      ...rows('Suggestion').filter(open).map((row) => {
+        const context = adapter.context(row.targetId, '')
+        return toItem(adapter, 'suggestion', row, context.live, {removed: adapter.removed(context)})
+      }),
     ].sort(byAge)
   }
 

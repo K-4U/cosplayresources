@@ -4,6 +4,7 @@ import {allowsNoAction, confirmHasHiddenAction, confirmNeedsText, confirmOptions
 import {MAX_ACTION_TEXT_LENGTH} from '../core'
 import {useFeedbackText} from '../composables/useFeedbackText'
 import {getFeedbackTarget} from '../registry'
+import {useToastStore} from '@/stores/toast'
 import type {ReportDecision} from '../types'
 
 /**
@@ -32,6 +33,7 @@ const emit = defineEmits<{
   suggestion: [decision: 'accept' | 'decline', declineReason: string | undefined]
 }>()
 
+const toast = useToastStore()
 const target = getFeedbackTarget(props.module)
 const {ft} = useFeedbackText(() => target)
 const CONFIRM = target.confirm
@@ -63,7 +65,17 @@ function start(next: Exclude<Mode, null>) {
   declineReason.value = 'incorrect'
 }
 
+function announceGone() {
+  if (props.removed) toast.info(ft('decision.targetGone'))
+}
+
+function accept() {
+  announceGone()
+  emit('suggestion', 'accept', undefined)
+}
+
 function send() {
+  announceGone()
   if (mode.value === 'confirm') {
     emit('report', {decision: 'confirm', note: note.value.trim() || undefined, ...confirmPayload(CONFIRM, props.reason, action.value, text.value, props.staff)})
   }
@@ -83,7 +95,7 @@ defineExpose({cancel: () => { mode.value = null }})
         <v-btn :disabled="busy" prepend-icon="mdi:close" size="small" @click="start('dismiss')">{{ ft('decision.dismiss') }}</v-btn>
       </template>
       <template v-else>
-        <v-btn :loading="busy" color="success" prepend-icon="mdi:check" size="small" @click="emit('suggestion', 'accept', undefined)">{{ ft('decision.accept') }}</v-btn>
+        <v-btn :loading="busy" color="success" prepend-icon="mdi:check" size="small" @click="accept">{{ ft('decision.accept') }}</v-btn>
         <v-btn :disabled="busy" color="error" prepend-icon="mdi:close" size="small" @click="start('decline')">{{ ft('decision.decline.label') }}</v-btn>
       </template>
     </div>
