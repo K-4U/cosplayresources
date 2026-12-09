@@ -45,7 +45,7 @@ onMounted(async () => {
           <v-skeleton-loader v-for="i in 3" :key="`ss-${i}`" class="mb-3" type="list-item-two-line"/>
         </template>
         <template v-else-if="items.length">
-          <v-list class="bg-transparent p-0 [&_.v-list-item__prepend]:me-3 [&_.v-list-item__prepend]:flex [&_.v-list-item__prepend]:min-w-7 [&_.v-list-item__prepend]:w-7 [&_.v-list-item__prepend]:justify-center" role="presentation">
+          <v-list class="bg-transparent p-0 [--v-list-prepend-gap:0px]" role="presentation">
             <v-list-item
                 v-for="store in items"
                 :key="store.id"
@@ -56,7 +56,16 @@ onMounted(async () => {
                 rounded="lg"
             >
               <template #prepend>
-                <v-icon color="primary" size="20">mdi:store</v-icon>
+                <span class="me-3 flex size-5 shrink-0 items-center justify-center">
+                  <img
+                      v-if="store.faviconUrl"
+                      alt=""
+                      :src="store.faviconUrl"
+                      class="size-5 rounded-[2px] object-contain"
+                      @error="($event.target as HTMLImageElement).style.display = 'none'"
+                  />
+                  <v-icon v-else color="primary" size="20">mdi:store</v-icon>
+                </span>
               </template>
             </v-list-item>
           </v-list>
