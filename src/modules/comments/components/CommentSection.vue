@@ -27,6 +27,8 @@ const props = defineProps<{
   // Heading text; falls back to the generic "Comments"
   title?: string
   voteVersion?: number
+  /** Owner of the thing commented on; their comments get an author mark. */
+  parentOwner?: string | null
 }>()
 
 const {t} = useI18n()
@@ -69,6 +71,7 @@ provide('activeReplyId', activeReplyId)
 provide('activeReplyContent', activeReplyContent)
 provide('submittingReply', submittingReply)
 provide('highlightedCommentId', highlightedCommentId)
+provide('parentOwner', computed(() => props.parentOwner))
 
 // Reporting a comment: ONE dialog for the whole thread (a comment's own button hands its comment up). Only staff decide a
 // report, in the moderators' queue, so nothing is loaded for the comments here (`canDecide` is false).

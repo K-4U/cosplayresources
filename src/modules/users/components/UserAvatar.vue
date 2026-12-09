@@ -62,6 +62,7 @@ const imageAlt = computed(() => {
       v-if="avatarBadge"
       :color="avatarBadge.color"
       :icon="avatarBadge.icon"
+      :label="t(`groups.${avatarBadge.group}`)"
       :model-value="true"
       location="bottom end"
       offset-x="2"

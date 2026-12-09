@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
+import WashiTape from '@/components/ui/WashiTape.vue'
 import {Can, useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
@@ -36,7 +37,9 @@ onMounted(async () => {
 
 <template>
   <Can :I="permission.action" :a="permission.subject">
-    <v-col cols="12" md="4">
+    <v-col cols="12" md="6" lg="4">
+    <div class="group relative h-full">
+    <WashiTape seed="dash-comments"/>
     <v-card class="h-full">
       <v-card-text class="p-6">
         <div class="flex items-center gap-2 mb-4">
@@ -75,6 +78,7 @@ onMounted(async () => {
         <p v-else class="text-sm text-medium-emphasis italic">{{ t('home.dashboard.empty.comments') }}</p>
       </v-card-text>
     </v-card>
+    </div>
     </v-col>
   </Can>
 </template>

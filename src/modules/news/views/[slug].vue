@@ -14,6 +14,7 @@ import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
 import {useBackNavigation} from '@/composables/useBackNavigation'
 import {useData} from '@/composables/useData'
 import {useRecordItemView} from '@/modules/metrics/composables/useRecordItemView'
+import {useSeenNews} from '@/modules/news/composables/useSeenNews'
 import {isPublished} from '@/drafts/published'
 import DraftBanner from '@/drafts/components/DraftBanner.vue'
 import {useDraftDeps} from '@/drafts/useDraftDeps'
@@ -35,6 +36,7 @@ const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const client = useData()
 const recordItemView = useRecordItemView()
+const {markSeen} = useSeenNews()
 let viewRecorded = false
 const draftDeps = useDraftDeps()
 const {checkStatus} = useAuth()
@@ -84,6 +86,7 @@ async function fetchData() {
     if (newsItem.value && !viewRecorded && !(DRAFT_PREVIEW_QUERY in route.query)) {
       viewRecorded = true
       recordItemView('NewsItem', newsItem.value.id)
+      markSeen(newsItem.value.id)
     }
 
     if (newsItem.value?.title) {
@@ -201,6 +204,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
       <!-- Comments — full width -->
       <CommentSection
           :parent-id="newsId"
+          :parent-owner="newsItem.owner ?? undefined"
           parent-field="newsItemId"
       />
     </template>

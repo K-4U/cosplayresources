@@ -122,12 +122,14 @@
     },
     "dashboard": {
       "title": "Welcome back!",
-      "subtitle": "Here's what's been happening lately.",
+      "subtitle": "Jump right back in.",
+      "recentTitle": "Recent",
+      "newBadge": "New",
       "recent": {
-        "stores": "Recent Stores",
-        "tips": "Recent Tips",
-        "comments": "Recent Comments",
-        "news": "Recent News"
+        "stores": "Stores",
+        "tips": "Tips",
+        "comments": "Comments",
+        "news": "News"
       },
       "empty": {
         "stores": "No stores added yet.",
@@ -139,6 +141,11 @@
         "store": "a store",
         "tip": "a tip",
         "news": "a news post"
+      },
+      "actions": {
+        "addStore": "Add a store",
+        "addTip": "Share a tip",
+        "review": "{count} open requests"
       },
       "commentOn": "on",
       "readMore": "Read full article",
@@ -2005,6 +2012,11 @@
       "question": "Question",
       "suggestion": "Suggestion / Variation",
       "warning": "Warning / Heads-up",
+      "short": {
+        "question": "Question",
+        "suggestion": "Suggestion",
+        "warning": "Warning"
+      },
       "placeholder": "Comment type (optional)"
     },
     "editPlaceholder": "Edit your comment…",
@@ -2014,6 +2026,11 @@
       "placeholder": "Write a reply…"
     },
     "quote": "Quote",
+    "quoteAuthor": "wrote:",
+    "moreActions": "More actions",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "tipAuthor": "Author",
     "delete": {
       "confirm": "Delete this comment? This cannot be undone.",
       "success": "Comment deleted",

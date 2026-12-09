@@ -1,6 +1,7 @@
 import type {Page} from '@playwright/test'
 import {expect, test} from './fixtures/mock-mode'
 import {signInAsPersona} from './helpers/personas'
+import {clickCommentAction, hasCommentAction} from './helpers/contributeTips'
 
 /**
  * Deleting a comment: it stays in the thread as [deleted] (also when nothing replies to it), the author and text are
@@ -56,7 +57,7 @@ test.describe('comment deletion', () => {
     // 4 visible comments: c-gone is already deleted and does not count.
     await expect(page.getByRole('heading', {name: 'Comments (4)'})).toBeVisible()
 
-    await card(page, 'Heat gun beats a hair dryer').getByRole('button', {name: 'Delete'}).click()
+    await clickCommentAction(card(page, 'Heat gun beats a hair dryer'), /^Delete/)
     const dialog = page.getByRole('dialog')
     await expect(dialog.getByText('Delete this comment? This cannot be undone.')).toBeVisible()
     // The reason field is for moderators removing someone else's comment only.
@@ -72,7 +73,7 @@ test.describe('comment deletion', () => {
 
   test('deleting a comment keeps the replies under it readable', async ({page}) => {
     await openTip(page, 'user')
-    await card(page, 'Does primer matter on foam?').getByRole('button', {name: 'Delete'}).click()
+    await clickCommentAction(card(page, 'Does primer matter on foam?'), /^Delete/)
     await page.getByRole('dialog').getByRole('button', {name: 'Delete'}).click()
 
     await expect(page.getByText('Does primer matter on foam?')).toHaveCount(0)
@@ -81,12 +82,12 @@ test.describe('comment deletion', () => {
 
   test('nobody else gets a Delete button: not another member, not a guest', async ({page}) => {
     await openTip(page, 'user2')
-    await expect(card(page, 'Heat gun beats a hair dryer').getByRole('button', {name: 'Delete'})).toHaveCount(0)
+    expect(await hasCommentAction(card(page, 'Heat gun beats a hair dryer'), /^Delete/)).toBe(false)
     // ...but their own comment has one.
-    await expect(card(page, 'I seal with two coats').getByRole('button', {name: 'Delete'})).toHaveCount(1)
+    expect(await hasCommentAction(card(page, 'I seal with two coats'), /^Delete/)).toBe(true)
 
     await openTip(page, 'guest')
-    await expect(page.getByRole('button', {name: 'Delete'})).toHaveCount(0)
+    expect(await hasCommentAction(card(page, 'I seal with two coats'), /^Delete/)).toBe(false)
   })
 
   test('a deleted comment can no longer be edited, replied to or deleted again', async ({page}) => {
@@ -99,7 +100,7 @@ test.describe('comment deletion', () => {
 test.describe('comment deletion: what moderators see', () => {
   test('a moderator removing someone else\'s comment can leave a reason, and still sees the author and original', async ({page}) => {
     await openTip(page, 'moderator')
-    await card(page, 'I seal with two coats').getByRole('button', {name: 'Delete'}).click()
+    await clickCommentAction(card(page, 'I seal with two coats'), /^Delete/)
 
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('textbox', {name: /Reason/}).fill('Spam link')
@@ -176,7 +177,7 @@ test.describe('comment deletion: language', () => {
     await page.goto('/tips/tip-1')
     await expect(page.getByRole('heading', {name: /^Reacties \(\d+\)$/})).toBeVisible()
 
-    await card(page, 'Heat gun beats a hair dryer').getByRole('button', {name: 'Verwijderen'}).click()
+    await clickCommentAction(card(page, 'Heat gun beats a hair dryer'), 'Verwijderen')
     const dialog = page.getByRole('dialog')
     await expect(dialog.getByText('Deze reactie verwijderen? Dit kan niet ongedaan worden gemaakt.')).toBeVisible()
     await expect(dialog.getByText(/This comment|Delete this/)).toHaveCount(0)

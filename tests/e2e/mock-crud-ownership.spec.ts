@@ -1,5 +1,6 @@
 import {expect, test} from './fixtures/mock-mode'
 import {signInAsPersona} from './helpers/personas'
+import {clickCommentAction} from './helpers/contributeTips'
 
 test.describe('mock-mode CRUD and ownership behavior', () => {
   test('admin can create a store', async ({page}) => {
@@ -67,7 +68,7 @@ test.describe('mock-mode CRUD and ownership behavior', () => {
     await expect(page.getByText(originalComment)).toBeVisible()
 
     const ownCommentCard = page.locator('.comment-body', {hasText: originalComment}).first()
-    await ownCommentCard.getByRole('button', {name: 'Edit'}).click()
+    await clickCommentAction(ownCommentCard, 'Edit')
     await page.getByRole('textbox', {name: 'Edit your comment…'}).fill(updatedComment)
     await page.getByRole('button', {name: 'Save'}).click()
     await expect(page.getByText(updatedComment).first()).toBeVisible()

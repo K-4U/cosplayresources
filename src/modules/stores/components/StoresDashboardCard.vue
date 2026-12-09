@@ -2,6 +2,7 @@
 import {storePath} from '@/utils/slugRoute'
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
+import WashiTape from '@/components/ui/WashiTape.vue'
 import {Can, useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
@@ -34,7 +35,9 @@ onMounted(async () => {
 
 <template>
   <Can :I="permission.action" :a="permission.subject">
-    <v-col cols="12" md="4">
+    <v-col cols="12" md="6" lg="4">
+    <div class="group relative h-full">
+    <WashiTape seed="dash-stores"/>
     <v-card class="h-full flex flex-col">
       <v-card-text class="p-6 grow">
         <div class="flex items-center gap-2 mb-4">
@@ -78,6 +81,7 @@ onMounted(async () => {
         </v-btn>
       </v-card-actions>
     </v-card>
+    </div>
     </v-col>
   </Can>
 </template>

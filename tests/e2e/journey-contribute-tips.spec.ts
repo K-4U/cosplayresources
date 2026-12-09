@@ -5,7 +5,8 @@ import {
   OWN_TIP,
   OWNER,
   commentBody,
-  commentRecord,
+  clickCommentAction,
+  hasCommentAction,
   gotoInApp,
   mockRecords,
   openTipMenu,
@@ -18,6 +19,7 @@ import {
   tipCard,
   tipHeading,
   tipRecord,
+  commentRecord,
 } from './helpers/contributeTips'
 import type {Page} from '@playwright/test'
 
@@ -607,7 +609,7 @@ test.describe('comments on a tip', () => {
     test('the author edits it and it shows the new text marked as edited', async ({page}) => {
       const own = commentBody(page, BY_USER.content as string)
       await expect(own.getByText('(edited)')).toHaveCount(0)
-      await own.getByRole('button', {name: 'Edit'}).click()
+      await clickCommentAction(own, 'Edit')
       await page.getByRole('textbox', {name: 'Edit your comment…'}).fill('Changed my mind about this')
       await page.getByRole('button', {name: 'Save'}).click()
 
@@ -620,7 +622,7 @@ test.describe('comments on a tip', () => {
     })
 
     test('the author deletes it after confirming and it stays as a [deleted] placeholder, anonymised', async ({page}) => {
-      await commentBody(page, BY_USER.content as string).getByRole('button', {name: 'Delete'}).click()
+      await clickCommentAction(commentBody(page, BY_USER.content as string), /^Delete/)
       await expect(page.getByText('Delete this comment? This cannot be undone.')).toBeVisible()
       await page.getByRole('dialog').getByRole('button', {name: 'Delete'}).click()
 
@@ -636,7 +638,7 @@ test.describe('comments on a tip', () => {
     })
 
     test('cancelling the delete confirmation keeps the comment', async ({page}) => {
-      await commentBody(page, BY_USER.content as string).getByRole('button', {name: 'Delete'}).click()
+      await clickCommentAction(commentBody(page, BY_USER.content as string), /^Delete/)
       await page.getByRole('dialog').getByRole('button', {name: 'Cancel'}).click()
 
       await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -650,7 +652,7 @@ test.describe('comments on a tip', () => {
       await page.getByRole('button', {name: 'Post Reply'}).click()
       await expect(commentBody(page, 'A reply to my own comment')).toBeVisible()
 
-      await commentBody(page, BY_USER.content as string).getByRole('button', {name: 'Delete'}).click()
+      await clickCommentAction(commentBody(page, BY_USER.content as string), /^Delete/)
       await page.getByRole('dialog').getByRole('button', {name: 'Delete'}).click()
 
       await expect(page.getByText('[This comment was deleted]')).toBeVisible()
@@ -677,8 +679,8 @@ test.describe('comments on a tip', () => {
 
       const body = commentBody(page, BY_USER.content as string)
       await expect(body).toBeVisible() // everyone can read it
-      await expect(body.getByRole('button', {name: 'Edit'})).toHaveCount(edit ? 1 : 0)
-      await expect(body.getByRole('button', {name: 'Delete'})).toHaveCount(del ? 1 : 0)
+      expect(await hasCommentAction(body, 'Edit')).toBe(edit)
+      expect(await hasCommentAction(body, /^Delete/)).toBe(del)
       await expect(body.getByRole('button', {name: 'Reply'})).toHaveCount(reply ? 1 : 0)
     })
   }
@@ -689,12 +691,12 @@ test.describe('comments on a tip', () => {
     await page.goto(TIP_PATH)
 
     const own = commentBody(page, BY_USER2.content as string)
-    await expect(own.getByRole('button', {name: 'Edit'})).toBeVisible()
-    await expect(own.getByRole('button', {name: 'Delete'})).toBeVisible()
+    expect(await hasCommentAction(own, 'Edit')).toBe(true)
+    expect(await hasCommentAction(own, /^Delete/)).toBe(true)
     const other = commentBody(page, BY_USER.content as string)
     await expect(other).toBeVisible()
-    await expect(other.getByRole('button', {name: 'Edit'})).toHaveCount(0)
-    await expect(other.getByRole('button', {name: 'Delete'})).toHaveCount(0)
+    expect(await hasCommentAction(other, 'Edit')).toBe(false)
+    expect(await hasCommentAction(other, /^Delete/)).toBe(false)
   })
 
   test.describe('a moderator on a member\'s comment', () => {
@@ -706,7 +708,7 @@ test.describe('comments on a tip', () => {
     })
 
     test('deletes it after confirming: it stays as [deleted], anonymised, and the deletion is audited', async ({page}) => {
-      await commentBody(page, BY_USER.content as string).getByRole('button', {name: 'Delete'}).click()
+      await clickCommentAction(commentBody(page, BY_USER.content as string), /^Delete/)
       await page.getByRole('dialog').getByRole('button', {name: 'Delete'}).click()
 
       await expect(commentBody(page, BY_USER.content as string)).toHaveCount(0)
@@ -721,7 +723,7 @@ test.describe('comments on a tip', () => {
     })
 
     test('edits it, and it stays the member\'s comment', async ({page}) => {
-      await commentBody(page, BY_USER.content as string).getByRole('button', {name: 'Edit'}).click()
+      await clickCommentAction(commentBody(page, BY_USER.content as string), 'Edit')
       await page.getByRole('textbox', {name: 'Edit your comment…'}).fill('Moderated wording')
       await page.getByRole('button', {name: 'Save'}).click()
 

@@ -122,12 +122,14 @@
     },
     "dashboard": {
       "title": "Welkom terug!",
-      "subtitle": "Dit is er de laatste tijd gebeurd.",
+      "subtitle": "Pak de draad weer op.",
+      "recentTitle": "Recent",
+      "newBadge": "Nieuw",
       "recent": {
-        "stores": "Recente Winkels",
-        "tips": "Recente Tips",
-        "comments": "Recente Reacties",
-        "news": "Recent Nieuws"
+        "stores": "Winkels",
+        "tips": "Tips",
+        "comments": "Reacties",
+        "news": "Nieuws"
       },
       "empty": {
         "stores": "Nog geen winkels toegevoegd.",
@@ -139,6 +141,11 @@
         "store": "een winkel",
         "tip": "een tip",
         "news": "een nieuwsbericht"
+      },
+      "actions": {
+        "addStore": "Winkel toevoegen",
+        "addTip": "Tip delen",
+        "review": "{count} open verzoeken"
       },
       "commentOn": "op",
       "readMore": "Lees het volledige artikel",
@@ -2005,6 +2012,11 @@
       "question": "Vraag",
       "suggestion": "Suggestie / Variatie",
       "warning": "Waarschuwing / Let op",
+      "short": {
+        "question": "Vraag",
+        "suggestion": "Suggestie",
+        "warning": "Waarschuwing"
+      },
       "placeholder": "Type reactie (optioneel)"
     },
     "delete": {
@@ -2045,6 +2057,11 @@
       "placeholder": "Schrijf een antwoord…"
     },
     "quote": "Citeren",
+    "quoteAuthor": "schreef:",
+    "moreActions": "Meer acties",
+    "copyLink": "Link kopiëren",
+    "linkCopied": "Link gekopieerd",
+    "tipAuthor": "Auteur",
     "update": {
       "success": "Reactie bijgewerkt",
       "failed": "Bijwerken mislukt"

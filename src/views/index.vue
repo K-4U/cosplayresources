@@ -22,6 +22,9 @@ const dashboardModules = computed(() =>
     ),
 )
 
+const newsModule = computed(() => dashboardModules.value.find((m) => m.key === 'News'))
+const recentModules = computed(() => dashboardModules.value.filter((m) => m.key !== 'News'))
+
 const guestModules = computed(() =>
     getEnabledModules().filter(
         (m): m is AppModule & {
@@ -37,9 +40,15 @@ const guestModules = computed(() =>
   <template v-if="user">
     <v-container class="py-8">
       <DashboardIntro class="mb-6"/>
-      <v-row>
-        <component :is="m.frontPageComponent" v-for="m in dashboardModules" :key="m.key"/>
+      <v-row v-if="newsModule">
+        <component :is="newsModule.frontPageComponent"/>
       </v-row>
+      <section aria-labelledby="dashboard-recent-title">
+        <h2 id="dashboard-recent-title" class="font-heading text-xl font-bold mb-4">{{ t('home.dashboard.recentTitle') }}</h2>
+        <v-row>
+          <component :is="m.frontPageComponent" v-for="m in recentModules" :key="m.key"/>
+        </v-row>
+      </section>
     </v-container>
   </template>
 

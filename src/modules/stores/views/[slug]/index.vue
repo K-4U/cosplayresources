@@ -456,6 +456,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
 
         <CommentSection
             :parent-id="storeId"
+            :parent-owner="store.owner ?? undefined"
             :title="t('comments.storeTitle')"
             :vote-version="voteVersion"
             parent-field="storeId"

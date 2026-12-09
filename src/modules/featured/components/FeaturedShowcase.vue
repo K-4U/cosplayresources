@@ -52,7 +52,7 @@ const liveText = computed(() =>
   <section
       :aria-label="t('featured.region')"
       :aria-roledescription="multiple ? 'carousel' : undefined"
-      class="w-full max-md:mx-auto max-md:max-w-lg"
+      class="w-full max-lg:mx-auto max-lg:max-w-xl"
       data-testid="featured-showcase"
       role="region"
       @focusin="playback.onFocusIn"

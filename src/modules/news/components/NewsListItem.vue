@@ -29,7 +29,7 @@ const excerpt = computed(() => {
 
 <template>
   <v-card
-      class="cursor-pointer transition-transform duration-150 hover:translate-x-1"
+      class="cursor-pointer transition-transform duration-150 hover:-translate-y-1"
       variant="flat"
       @click="router.push(newsPath(item))"
   >

@@ -43,17 +43,17 @@ export function useGroupCache() {
         return null
     }
 
-    /** The groups with a pill that the user is in, in the order of the group file. */
+    /** The groups with a pill that the user is in, in the order of the group file. Groups with an avatar badge (admin, moderator) are left out: the badge already says it. */
     function getPillGroups(userId: string | null | undefined): CognitoGroup[] {
         if (!userId) return []
-        return markedGroups.filter((name) => groupDefinitions[name].pill && members.value[name]?.has(userId))
+        return markedGroups.filter((name) => groupDefinitions[name].pill && !groupDefinitions[name].badge && members.value[name]?.has(userId))
     }
 
     /** The badge pinned onto the avatar: first group (file order) with a badge the user is in. */
     function getAvatarBadge(userId: string | null | undefined) {
         if (!userId) return null
         const group = markedGroups.find((name) => groupDefinitions[name].badge && members.value[name]?.has(userId))
-        return group ? groupDefinitions[group].badge : null
+        return group ? {...groupDefinitions[group].badge!, group} : null
     }
 
     /** Fetch again, e.g. after the user joined or left a group. */

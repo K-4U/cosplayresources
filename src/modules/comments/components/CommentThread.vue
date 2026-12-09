@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {subject} from '@casl/ability'
-import {computed, inject, ref, useTemplateRef, type Ref} from 'vue'
+import {computed, inject, onBeforeUnmount, ref, useTemplateRef, watch, type Ref} from 'vue'
+import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
@@ -26,10 +27,9 @@ import {usePageActions} from '@/composables/usePageActions'
 const {t} = useI18n()
 
 const COMMENT_TYPE_META: Record<string, { icon: string; color: string; labelKey: string }> = {
-  general: {icon: 'mdi:comment-outline', color: 'default', labelKey: 'comments.type.general'},
-  question: {icon: 'mdi:help-circle-outline', color: 'info', labelKey: 'comments.type.question'},
-  suggestion: {icon: 'mdi:lightbulb-outline', color: 'success', labelKey: 'comments.type.suggestion'},
-  warning: {icon: 'mdi:alert-outline', color: 'warning', labelKey: 'comments.type.warning'},
+  question: {icon: 'mdi:help-circle-outline', color: 'info', labelKey: 'comments.type.short.question'},
+  suggestion: {icon: 'mdi:lightbulb-outline', color: 'success', labelKey: 'comments.type.short.suggestion'},
+  warning: {icon: 'mdi:alert-outline', color: 'warning', labelKey: 'comments.type.short.warning'},
 }
 
 export type CommentWithMeta = Schema['Comment']['type'] & {
@@ -72,6 +72,26 @@ const {profile: authorProfile, missing: authorGone} = useProfileCache(() => prop
 const authorLabel = computed(() => authorProfile.value?.nickname || authorProfile.value?.username || (authorGone.value ? t('comments.deleted.user') : t('comments.anonymous')))
 const commentSubject = (comment: CommentWithMeta) => subject('Comment', comment) as any
 
+// "General" is the default and says nothing, so only the other types get a chip.
+const typeMeta = computed(() => COMMENT_TYPE_META[props.comment.commentType ?? ''])
+
+/** The owner of the tip the comments are under: their comments are marked as the author's. */
+const parentOwner = inject<Ref<string | null | undefined>>('parentOwner', ref(null))
+const isParentAuthor = computed(() => !!props.comment.owner && props.comment.owner === parentOwner.value)
+
+const router = useRouter()
+const permalink = computed(() => `#comment-${props.comment.id}`)
+function goToPermalink() {
+  router.replace({hash: permalink.value})
+  document.getElementById(`comment-${props.comment.id}`)?.scrollIntoView({block: 'center'})
+  highlightedCommentId.value = props.comment.id
+  setTimeout(() => { highlightedCommentId.value = null }, 3000)
+}
+async function copyLink() {
+  await navigator.clipboard.writeText(`${window.location.href.split('#')[0]}${permalink.value}`)
+  toast.success(t('comments.linkCopied'))
+}
+
 const depth = props.depth ?? 0
 const MAX_INDENT = 4
 
@@ -108,8 +128,29 @@ function openQuote(comment: CommentWithMeta) {
   const lines = comment.content?.split('\n') ?? []
   const quoted = lines.map(l => `> ${l}`).join('\n')
   activeReplyId.value = comment.id
-  activeReplyContent.value = `> **${author}** wrote:\n${quoted}\n\n`
+  activeReplyContent.value = `> **${author}** ${t('comments.quoteAuthor')}\n${quoted}\n\n`
 }
+
+// Secondary actions move out of the "⋯" menu into the row as the card gets wider (Reply + menu button take ~180px).
+const actionRow = useTemplateRef<HTMLElement>('actionRow')
+const actionRowWidth = ref(0)
+let actionRowObserver: ResizeObserver | undefined
+watch(actionRow, (el) => {
+  actionRowObserver?.disconnect()
+  if (!el) return
+  actionRowObserver = new ResizeObserver(([entry]) => { actionRowWidth.value = entry.contentRect.width })
+  actionRowObserver.observe(el)
+}, {immediate: true})
+onBeforeUnmount(() => actionRowObserver?.disconnect())
+
+const secondaryActions = computed(() => [
+  !!user.value && {id: 'quote', icon: 'mdi:format-quote-open', label: t('comments.quote'), run: () => openQuote(props.comment)},
+  canEditComment(props.comment) && {id: 'edit', icon: 'mdi:pencil-outline', label: t('common.edit'), run: startEdit},
+  {id: 'link', icon: 'mdi:link-variant', label: t('comments.copyLink'), run: copyLink},
+].filter(Boolean) as {id: string, icon: string, label: string, run: () => void}[])
+const inlineCount = computed(() => Math.max(0, Math.floor((actionRowWidth.value - 200) / 130)))
+const inlineActions = computed(() => secondaryActions.value.slice(0, inlineCount.value))
+const menuActions = computed(() => secondaryActions.value.slice(inlineCount.value))
 
 async function handleReplySubmit(parentId: string, content: string) {
   await submitReply(parentId, content)
@@ -203,27 +244,25 @@ usePageActions(() => [
   <div :id="`comment-${comment.id}`" class="relative scroll-mt-24">
     <!-- Comment body -->
     <div :class="{'ring-2 ring-primary': highlightedCommentId === comment.id}" class="comment-body relative paper mb-1" style="padding: 16px 20px">
-      <!-- Header: avatar | name (link) | date pushed right -->
-      <div class="flex items-center mb-3" style="gap: 10px">
-        <template v-if="comment.deleted">
-          <v-icon color="medium-emphasis" size="32" style="flex-shrink: 0">mdi:account-off-outline</v-icon>
-          <span class="font-semibold text-sm text-medium-emphasis">{{ t('comments.deleted.marker') }}</span>
-        </template>
-        <template v-else>
-          <v-icon v-if="authorGone" aria-hidden="true" color="medium-emphasis" size="32" style="flex-shrink: 0">mdi:account-off-outline</v-icon>
-          <UserAvatar v-else :user-id="comment.owner" size="32" style="flex-shrink: 0"/>
-          <AuthorHoverCard v-if="authorProfile?.username" :profile="authorProfile"/>
+      <!-- Header: avatar | name · date (permalink) | author mark | vote -->
+      <div class="flex flex-wrap items-center mb-3" style="gap: 6px 10px">
+        <v-icon v-if="comment.deleted || authorGone" aria-hidden="true" color="medium-emphasis" size="32" style="flex-shrink: 0">mdi:account-off-outline</v-icon>
+        <UserAvatar v-else :user-id="comment.owner" size="32" style="flex-shrink: 0"/>
+        <div class="flex flex-wrap items-baseline" style="gap: 0 8px">
+          <span v-if="comment.deleted" class="font-semibold text-sm text-medium-emphasis">{{ t('comments.deleted.marker') }}</span>
+          <AuthorHoverCard v-else-if="authorProfile?.username" :profile="authorProfile"/>
           <span v-else class="font-semibold text-sm">{{ authorLabel }}</span>
+          <span class="text-xs text-medium-emphasis whitespace-nowrap">
+            <a :href="permalink" class="text-medium-emphasis no-underline hover:underline" @click.prevent="goToPermalink">
+              <RelativeDate :date="comment.createdAt"/>
+            </a>
+            <!-- A moderator's replacement says so (the Lambda sets the mark); any other edit is the plain "edited". -->
+            <span v-if="comment.editedByModeratorAt" data-testid="edited-by-moderator">&nbsp;· {{ t('comments.feedback.editedByModerator') }}</span>
+            <span v-else-if="commentWasEdited(comment)">&nbsp;{{ t('common.edited') }}</span>
+          </span>
+        </div>
+        <template v-if="!comment.deleted">
           <GroupPills v-if="authorProfile" :profile="authorProfile"/>
-          <v-chip
-              v-if="comment.commentType && COMMENT_TYPE_META[comment.commentType]"
-              :color="COMMENT_TYPE_META[comment.commentType].color"
-              :prepend-icon="COMMENT_TYPE_META[comment.commentType].icon"
-              size="x-small"
-              variant="tonal"
-          >
-            {{ t(COMMENT_TYPE_META[comment.commentType].labelKey) }}
-          </v-chip>
           <!-- A plain span, not a v-chip: the global chip style forces a neutral fill that a color can't override. -->
           <span
               v-if="authorVote"
@@ -235,14 +274,20 @@ usePageActions(() => [
               ? t(authorVote > 0 ? 'stores.recommended' : 'stores.not.recommended')
               : t(authorVote > 0 ? 'tips.workedForMe' : 'tips.didNotWork') }}
           </span>
+          <v-chip v-if="isParentAuthor" class="ml-auto shrink-0" prepend-icon="mdi:pencil-outline" size="small">{{ t('comments.tipAuthor') }}</v-chip>
         </template>
-        <span class="text-xs text-medium-emphasis" style="margin-left: auto; white-space: nowrap">
-          <RelativeDate :date="comment.createdAt"/>
-          <!-- A moderator's replacement says so (the Lambda sets the mark); any other edit is the plain "edited". -->
-          <span v-if="comment.editedByModeratorAt" data-testid="edited-by-moderator">&nbsp;· {{ t('comments.feedback.editedByModerator') }}</span>
-          <span v-else-if="commentWasEdited(comment)">&nbsp;{{ t('common.edited') }}</span>
-        </span>
       </div>
+
+      <v-chip
+          v-if="typeMeta && !comment.deleted"
+          :color="typeMeta.color"
+          :prepend-icon="typeMeta.icon"
+          class="mb-2"
+          size="small"
+          variant="tonal"
+      >
+        {{ t(typeMeta.labelKey) }}
+      </v-chip>
 
       <!-- Deleted placeholder -->
       <template v-if="comment.deleted">
@@ -265,63 +310,63 @@ usePageActions(() => [
 
       <!-- Normal content -->
       <template v-else>
-        <MarkdownRenderer :content="comment.content ?? ''" class="text-sm" compact/>
+        <MarkdownRenderer :content="comment.content ?? ''" class="text-sm [overflow-wrap:anywhere]" compact/>
       </template>
 
-      <!-- Divider + action buttons — hidden when editing or deleted -->
-      <template v-if="!editing">
+      <!-- Divider + actions — nothing to do on a deleted comment, and not while editing -->
+      <template v-if="!editing && !comment.deleted">
         <v-divider class="mt-4 mb-2" opacity="0.25"/>
 
-        <div class="flex items-center gap-4">
-          <!-- Reply & Quote — only for logged-in users on non-deleted comments -->
-          <template v-if="!comment.deleted && !!user">
-            <v-btn variant="text"
-
-                density="compact"
-                prepend-icon="mdi:reply"
-                size="x-small"
-                @click="openReply(comment)"
-            >
-              {{ activeReplyId === comment.id ? t('comments.cancelReply') : t('comments.reply.label') }}
-            </v-btn>
-            <v-btn variant="text"
-
-                density="compact"
-                prepend-icon="mdi:format-quote-open"
-                size="x-small"
-                @click="openQuote(comment)"
-            >
-              {{ t('comments.quote') }}
-            </v-btn>
-          </template>
-
-          <!-- Edit & Delete — for owner/mod/admin on non-deleted comments -->
-          <template v-if="canEditComment(comment) || canDeleteComment(comment)">
-            <v-btn variant="text"
-                v-if="canEditComment(comment)"
-                density="compact"
-                prepend-icon="mdi:pencil-outline"
-                size="x-small"
-                @click="startEdit"
-            >
-              {{ t('common.edit') }}
-            </v-btn>
-            <CommentDeleteAction v-if="canDeleteComment(comment)" ref="deleteAction" :comment="comment" @deleted="handleDeleted"/>
-          </template>
-
-          <!-- Report — everyone but the author, on a comment that is still there; a guest is asked to sign in -->
-          <v-btn
-              v-if="canReport && reportComment"
-              :aria-label="t('comments.feedback.actions.report.by', {author: authorLabel})"
-              class="ml-auto"
-              density="compact"
-              prepend-icon="mdi:flag-outline"
-              size="x-small"
-              variant="text"
-              @click="reportComment(comment)"
-          >
-            {{ t('comments.feedback.actions.report.label') }}
+        <div ref="actionRow" class="flex items-center gap-2">
+          <v-btn v-if="!!user" prepend-icon="mdi:reply" size="small" variant="text" @click="openReply(comment)">
+            {{ activeReplyId === comment.id ? t('comments.cancelReply') : t('comments.reply.label') }}
           </v-btn>
+          <v-btn
+              v-for="action in inlineActions"
+              :key="action.id"
+              :prepend-icon="action.icon"
+              size="small"
+              variant="text"
+              @click="action.run()"
+          >
+            {{ action.label }}
+          </v-btn>
+
+          <v-menu v-if="menuActions.length || (canReport && reportComment) || canDeleteComment(comment)" location="bottom end">
+            <template #activator="{props: menuProps}">
+              <v-btn
+                  :aria-label="t('comments.moreActions')"
+                  class="ml-auto"
+                  icon="mdi:dots-horizontal"
+                  size="small"
+                  variant="text"
+                  v-bind="menuProps"
+              />
+            </template>
+            <v-list density="compact">
+              <v-list-item
+                  v-for="action in menuActions"
+                  :key="action.id"
+                  :prepend-icon="action.icon"
+                  :title="action.label"
+                  @click="action.run()"
+              />
+              <v-list-item
+                  v-if="canReport && reportComment"
+                  prepend-icon="mdi:flag-outline"
+                  :title="t('comments.feedback.actions.report.label')"
+                  @click="reportComment(comment)"
+              />
+              <v-list-item
+                  v-if="canDeleteComment(comment)"
+                  base-color="error"
+                  prepend-icon="mdi:delete-outline"
+                  :title="t('common.delete')"
+                  @click="deleteAction?.open()"
+              />
+            </v-list>
+          </v-menu>
+          <CommentDeleteAction v-if="canDeleteComment(comment)" ref="deleteAction" :comment="comment" @deleted="handleDeleted"/>
         </div>
       </template>
     </div>

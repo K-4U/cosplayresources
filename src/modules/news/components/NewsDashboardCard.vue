@@ -2,37 +2,48 @@
 import {newsPath} from '@/utils/slugRoute'
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
+import WashiTape from '@/components/ui/WashiTape.vue'
 import {Can, useAbility} from '@casl/vue'
 import type {AppAbility} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
-import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
+import {useSeenNews} from '@/modules/news/composables/useSeenNews'
 import type {Schema} from '@amplify/data/resource'
 import {formatDate} from '@/utils/dateFormat'
+import {useProfileCache} from '@/composables/useProfileCache'
+import UserAvatar from '@/modules/users/components/UserAvatar.vue'
+import {countComments} from '@/modules/comments/commentCounts'
+import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
 const {can} = useAbility<AppAbility>()
 const client = useData()
 
-const items = ref<Schema['NewsItem']['type'][]>([])
+const latest = ref<Schema['NewsItem']['type']>()
 const loading = ref(true)
 const permission = {action: 'read', subject: 'News'} as const
 const permitted = computed(() => can(permission.action, permission.subject))
+const {isNew} = useSeenNews()
+const commentCount = ref(0)
+const {profile: authorProfile} = useProfileCache(() => latest.value?.owner ?? null)
+const authorName = computed(() => authorProfile.value?.nickname || authorProfile.value?.username || '…')
 
-function truncateContent(content: string | null | undefined, maxChars = 800): string {
-  if (!content) return ''
-  if (content.length <= maxChars) return content
-  const cut = content.lastIndexOf(' ', maxChars)
-  return content.slice(0, cut > 0 ? cut : maxChars) + '…'
+async function loadCommentCount(id: string) {
+  try {
+    const counts = await countComments(
+      nextToken => client.models.Comment.list({filter: {newsItemId: {eq: id}}, limit: 200, nextToken, authMode: 'apiKey'}), 'newsItemId',
+    )
+    commentCount.value = counts[id] ?? 0
+  } catch (error) {
+    captureHandledError(error, {context: 'NewsDashboardCard.loadCommentCount'})
+  }
 }
-
 
 onMounted(async () => {
   if (!permitted.value) return
   try {
     const res = await client.models.NewsItem.list({filter: {published: {eq: true}}})
-    const byDate = (a: { createdAt?: string | null }, b: { createdAt?: string | null }) =>
-        (b.createdAt ?? '').localeCompare(a.createdAt ?? '')
-    items.value = [...res.data].sort(byDate).slice(0, 3)
+    latest.value = [...res.data].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))[0]
+    if (latest.value) void loadCommentCount(latest.value.id)
   } finally {
     loading.value = false
   }
@@ -42,45 +53,56 @@ onMounted(async () => {
 <template>
   <Can :I="permission.action" :a="permission.subject">
     <v-col cols="12">
-    <v-card class="mb-4">
+    <div class="group relative mb-4"><WashiTape seed="dash-news"/>
+    <v-card>
       <v-card-text class="p-6">
         <template v-if="loading">
           <v-skeleton-loader v-for="i in 2" :key="`ns-${i}`" class="mb-3" type="article"/>
         </template>
         <template v-else>
           <div class="flex items-center gap-2 mb-4">
-            <v-icon color="warning">mdi:newspaper-variant-outline</v-icon>
-            <v-card-title class="p-0 text-[22px] leading-7 font-heading font-bold">{{ t('home.dashboard.recent.news') }}</v-card-title>
-            <v-spacer/>
-            <v-btn append-icon="mdi:arrow-right" color="warning" to="/news">
-              {{ t('home.readNews') }}
-            </v-btn>
+            <div class="flex items-center gap-2">
+              <v-icon color="warning">mdi:newspaper-variant-outline</v-icon>
+              <v-card-title class="p-0 text-[22px] leading-7 font-heading font-bold">{{ t('home.dashboard.recent.news') }}</v-card-title>
+            </div>
           </div>
 
-          <p v-if="!items.length" class="text-sm text-medium-emphasis italic">
+          <p v-if="!latest" class="text-sm text-medium-emphasis italic">
             {{ t('home.dashboard.empty.news') }}
           </p>
 
-          <template v-for="(item, index) in items" :key="item.id">
-            <v-divider v-if="index > 0" class="my-6"/>
-            <h2 class="text-2xl font-heading font-bold mb-1 break-words">{{ item.title }}</h2>
-            <div class="flex items-center gap-1 text-xs text-medium-emphasis mb-3">
-              <v-icon size="13">mdi:calendar-outline</v-icon>
-              <span>{{ formatDate(item.createdAt) }}</span>
+          <template v-else>
+            <div class="flex items-start justify-between gap-4 mb-2">
+              <div class="flex flex-wrap items-center gap-x-2 min-w-0">
+                <h2 class="m-0! text-2xl leading-tight font-heading font-bold break-words">{{ latest.title }}</h2>
+                <v-chip v-if="isNew(latest)" color="success" variant="flat" density="comfortable" size="small">{{ t('home.dashboard.newBadge') }}</v-chip>
+              </div>
+              <div class="flex flex-col items-end shrink-0">
+                <div class="flex items-center gap-2">
+                  <UserAvatar :user-id="latest.owner ?? undefined" size="24"/>
+                  <span class="text-sm font-medium">{{ authorName }}</span>
+                </div>
+                <time :datetime="latest.createdAt ?? undefined" class="mt-2 text-xs text-medium-emphasis">{{ formatDate(latest.createdAt) }}</time>
+              </div>
             </div>
-            <MarkdownRenderer
-                v-if="item.content"
-                :content="truncateContent(item.content)"
-                class="text-sm mb-3 [&_:is(h1,h2,h3)]:mb-1! [&_:is(h1,h2,h3)]:text-base! [&_:is(h1,h2,h3)]:font-semibold! [&_p]:mb-2! [&_:is(ul,ol)]:mb-2! [&_:is(ul,ol)]:pl-5!"
-            />
-            <p v-else-if="item.summary" class="text-sm text-medium-emphasis mb-3">{{ item.summary }}</p>
-            <v-btn :to="newsPath(item)" append-icon="mdi:arrow-right" color="warning">
-              {{ t('home.dashboard.readMore') }}
-            </v-btn>
+            <p v-if="latest.summary" class="text-sm text-medium-emphasis mb-3">{{ latest.summary }}</p>
+            <div class="flex items-center justify-between flex-wrap gap-3">
+              <router-link :to="newsPath(latest)" class="inline-flex items-center gap-1 font-semibold text-warning hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                {{ t('home.dashboard.readMore') }}
+                <v-icon aria-hidden="true" size="18">mdi:arrow-right</v-icon>
+              </router-link>
+              <v-chip density="comfortable" size="small" variant="tonal">
+                <template #prepend>
+                  <v-icon size="13" style="margin-inline-end: 4px">mdi:comment-outline</v-icon>
+                </template>
+                {{ commentCount }}
+              </v-chip>
+            </div>
           </template>
         </template>
       </v-card-text>
     </v-card>
+    </div>
     </v-col>
   </Can>
 </template>

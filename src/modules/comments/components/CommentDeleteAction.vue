@@ -23,7 +23,7 @@ const {softDeleteComment} = useCommentDeletion()
 
 const deleting = ref(false)
 const confirmOpen = ref(false)
-/** The delete action of the actions dialog opens the same confirm as the button. */
+/** The comment's actions menu and the actions dialog open the confirm from outside. */
 defineExpose({open: () => (confirmOpen.value = true)})
 const reason = ref('')
 
@@ -49,20 +49,6 @@ async function remove() {
 
 <template>
   <ConfirmDialog v-model="confirmOpen" :loading="deleting" :message="t('comments.delete.confirm')" @confirm="remove">
-    <template #activator="{props: dialogProps}">
-      <v-btn
-          :loading="deleting"
-          color="error"
-          density="compact"
-          prepend-icon="mdi:delete-outline"
-          size="x-small"
-          variant="text"
-          v-bind="dialogProps"
-      >
-        {{ t('common.delete') }}
-      </v-btn>
-    </template>
-
     <v-textarea
         v-if="removesSomeoneElsesComment"
         v-model="reason"

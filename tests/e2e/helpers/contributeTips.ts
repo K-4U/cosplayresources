@@ -141,6 +141,32 @@ export const tipMenuDelete = (page: Page) => page.getByRole('listitem').filter({
 /** One comment's own body (not its replies). Comments have no accessible role, so this is the one structural selector. */
 export const commentBody = (page: Page, text: string): Locator => page.locator('.comment-body', {hasText: text})
 
+const MORE_ACTIONS = /^(More actions|Meer acties)$/
+
+const commentMenuItem = (card: Locator, name: string | RegExp) =>
+  card.page().locator('.v-overlay--active .v-list-item').filter({hasText: typeof name === 'string' ? new RegExp(`^${name}$`) : name})
+
+/** Whether a comment card offers an action: inline in the row when the card is wide, otherwise in its "More actions" menu. */
+export async function hasCommentAction(card: Locator, name: string | RegExp): Promise<boolean> {
+  if (await card.getByRole('button', {name, exact: typeof name === 'string'}).count()) return true
+  const more = card.getByRole('button', {name: MORE_ACTIONS})
+  if (!(await more.count())) return false
+  await more.click()
+  await expect(card.page().locator('.v-overlay--active .v-list-item').first()).toBeVisible()
+  const found = (await commentMenuItem(card, name).count()) > 0
+  await card.page().keyboard.press('Escape')
+  await expect(card.page().locator('.v-overlay--active .v-list-item')).toHaveCount(0)
+  return found
+}
+
+/** Clicks a comment action wherever the card currently shows it (see `hasCommentAction`). */
+export async function clickCommentAction(card: Locator, name: string | RegExp) {
+  const inline = card.getByRole('button', {name, exact: typeof name === 'string'})
+  if (await inline.count()) return inline.click()
+  await card.getByRole('button', {name: MORE_ACTIONS}).click()
+  await commentMenuItem(card, name).click()
+}
+
 export async function postComment(page: Page, text: string) {
   await page.getByRole('textbox', {name: 'Add your thoughts...'}).click()
   await page.getByRole('textbox', {name: 'Add your thoughts...'}).last().fill(text)

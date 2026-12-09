@@ -104,7 +104,7 @@ export default createVuetify({
             class: 'hyphens-manual',
         },
         VChip: {
-            class: 'rounded-full! border! border-line-strong! bg-surface! text-on-surface! shadow-none transition-colors hover:border-primary! [&.v-chip--variant-flat]:bg-primary/15! [&.v-chip--variant-flat]:border-primary/50! [&.v-chip--variant-flat]:text-primary-darken-1!',
+            class: 'rounded-full! border! border-line-strong! [&:not(.text-primary,.text-secondary,.text-success,.text-warning,.text-error,.text-info,.bg-success)]:bg-surface! [&:not(.text-primary,.text-secondary,.text-success,.text-warning,.text-error,.text-info,.bg-success)]:text-on-surface! shadow-none transition-colors hover:border-primary! [&.v-chip--variant-flat:not(.bg-success)]:bg-primary/15! [&.v-chip--variant-flat:not(.bg-success)]:border-primary/50! [&.v-chip--variant-flat:not(.bg-success)]:text-primary-darken-1!',
         },
         VSheet: {
             rounded: '0',

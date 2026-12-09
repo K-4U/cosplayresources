@@ -334,7 +334,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
         <!-- Below the article on small screens, where the sidebar would otherwise end up after the comments. -->
         <TipDetailsCard v-if="!mdAndUp" :tip="tip"/>
 
-        <CommentSection :parent-id="tipId" :vote-version="voteVersion" parent-field="tipId">
+        <CommentSection :parent-id="tipId" :parent-owner="tip.owner" :vote-version="voteVersion" parent-field="tipId">
           <template #editor="{ loading: submitting, submit }">
             <TipCommentEditor :loading="submitting" class="mb-6" @submit="submit"/>
           </template>
