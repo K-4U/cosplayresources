@@ -3,7 +3,7 @@ import {callerOf} from '#shared/caller';
 import {createDocumentClient, createDynamo} from '#shared/dynamo';
 import {ForbiddenError, withForbiddenLogging} from '#shared/forbidden';
 import {withSentry} from '#shared/sentry';
-import {applyMembership} from '#modules/users/auth/cognitoGroups';
+import {applyMembership, syncPublicGroups} from '#modules/users/auth/cognitoGroups';
 
 const dynamo = createDynamo(createDocumentClient());
 
@@ -31,6 +31,7 @@ const rawHandler = async (event: AppSyncEvent) => {
         groupName,
         inGroup,
     });
+    await syncPublicGroups(dynamo, process.env.PROFILE_TABLE!, userId, username);
     return true;
 };
 

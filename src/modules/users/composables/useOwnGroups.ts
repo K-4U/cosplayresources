@@ -1,5 +1,6 @@
 import {useData} from '@/composables/useData'
-import {useGroupCache} from '@/composables/useGroupCache'
+import {invalidateProfileCache} from '@/composables/useProfileCache'
+import {useAuth} from '@/modules/users/composables/useAuth'
 import {allGroups, isSelfAssignable, type CognitoGroup} from '@amplify/modules/users/auth/groups'
 
 export const selfAssignableGroups = allGroups.filter(isSelfAssignable)
@@ -7,17 +8,14 @@ export const selfAssignableGroups = allGroups.filter(isSelfAssignable)
 /** The groups a member joins and leaves on their own (Cosplayer, Photographer). */
 export function useOwnGroups() {
   const client = useData({authMode: 'userPool'})
-  const groupCache = useGroupCache()
+  const {user} = useAuth()
 
-  /** The self-assignable groups the user is in right now (read from Cognito, not the possibly stale token). */
+  /** The self-assignable groups the user is in right now: a fresh read of their own Profile row (`publicGroups`), kept in sync by `setOwnGroup`. */
   async function loadOwn(userId: string): Promise<CognitoGroup[]> {
-    const lists = await Promise.all(
-      selfAssignableGroups.map((groupName) => (client as any).queries.listGroupMembers({groupName}, {authMode: 'apiKey'})),
-    )
-    for (const list of lists) {
-      if (list.errors?.length) throw new Error(list.errors.map((error: {message: string}) => error.message).join('; '))
-    }
-    return selfAssignableGroups.filter((_, i) => (lists[i].data ?? []).includes(userId))
+    const {data: profile, errors} = await client.models.Profile.get({userId})
+    if (errors?.length) throw new Error(errors.map((error) => error.message).join('; '))
+    const groups = profile?.publicGroups ?? []
+    return selfAssignableGroups.filter((groupName) => groups.includes(groupName))
   }
 
   /** Joins and leaves what differs between `previous` and `next`. False when any change failed. */
@@ -38,7 +36,7 @@ export function useOwnGroups() {
         ok = false
       }
     }
-    await groupCache.refresh()
+    if (user.value?.userId) invalidateProfileCache(user.value.userId)
     return ok
   }
 

@@ -10,7 +10,7 @@ import {createCommentAdapter} from './feedbackComment'
 import {mockDashboard, mockStorage} from './metrics'
 import {softDelete as softDeleteRows} from './commentModeration'
 import {createTipAdapter} from './feedbackTip'
-import {isSelfAssignable} from '@amplify/modules/users/auth/groups'
+import {isSelfAssignable, publicGroupsOf} from '@amplify/modules/users/auth/groups'
 
 type GraphQLError = {message: string}
 
@@ -648,6 +648,9 @@ const defaultMutations = {
     if (!isSelfAssignable(input.groupName)) return {data: null, errors: [{message: 'Unauthorized: group is not self-assignable'}]}
     const without = current.groups.filter((group) => group !== input.groupName)
     current.groups = input.inGroup ? [...without, input.groupName] : without
+    // Mirrors the real `setUserGroup`/`setOwnGroup` Lambdas' `syncPublicGroups` call.
+    const profile = getModelRecords('Profile').find((record) => record.userId === current.userId)
+    if (profile) profile.publicGroups = publicGroupsOf(current.groups)
     return {data: true}
   },
   async linkFederatedAccount(input: {password: string}): Promise<GraphQLResult<RecordValue>> {

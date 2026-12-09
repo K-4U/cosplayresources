@@ -2,7 +2,7 @@
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useProfileCache} from '@/composables/useProfileCache'
-import {useGroupCache} from '@/composables/useGroupCache'
+import {avatarBadgeOf} from '@amplify/modules/users/auth/groups'
 import {getAssetUrl} from '@/utils/assetUrl'
 
 const props = defineProps<{
@@ -16,9 +16,8 @@ const props = defineProps<{
 
 const {t} = useI18n()
 const {profile} = useProfileCache(() => props.userId)
-const {getAvatarBadge} = useGroupCache()
 
-const avatarBadge = computed(() => getAvatarBadge(profile.value?.userId))
+const avatarBadge = computed(() => avatarBadgeOf(profile.value?.publicGroups))
 
 // Theme tokens (light + dark) for the initials background; white initials stay readable on all six
 const avatarPalette = ['avatar-1', 'avatar-2', 'avatar-3', 'avatar-4', 'avatar-5', 'avatar-6']

@@ -2,15 +2,13 @@
 // @level L3-Humble
 import {computed} from 'vue'
 import type {Schema} from '@amplify/data/resource'
-import {groupDefinitions} from '@amplify/modules/users/auth/groups'
-import {useGroupCache} from '@/composables/useGroupCache'
+import {groupDefinitions, pillGroupsOf} from '@amplify/modules/users/auth/groups'
 
 const props = defineProps<{
   profile: Schema['Profile']['type']
 }>()
 
-const {getPillGroups} = useGroupCache()
-const groups = computed(() => getPillGroups(props.profile.userId))
+const groups = computed(() => pillGroupsOf(props.profile.publicGroups))
 </script>
 
 <template>

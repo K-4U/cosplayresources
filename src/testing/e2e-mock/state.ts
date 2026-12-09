@@ -1,6 +1,7 @@
 import {demoRecords} from './locations'
 import {demoNotifications} from './notifications'
 import {demoFeedback} from './feedbackDemo'
+import {publicGroupsOf} from '@amplify/modules/users/auth/groups'
 
 type Primitive = string | number | boolean | null
 
@@ -176,6 +177,7 @@ const createInitialState = (): MockRuntimeState => {
             pronouns: 'they/them',
             profilePic: 'profile-pics/mock-user-admin/default-avatar.svg',
             owner: adminUserId,
+            publicGroups: publicGroupsOf(usersById[adminUserId].groups),
             createdAt: now(),
             updatedAt: now(),
           },
@@ -186,6 +188,7 @@ const createInitialState = (): MockRuntimeState => {
             pronouns: 'she/they',
             profilePic: 'profile-pics/mock-user-moderator/default-avatar.svg',
             owner: moderatorUserId,
+            publicGroups: publicGroupsOf(usersById[moderatorUserId].groups),
             createdAt: now(),
             updatedAt: now(),
           },
@@ -196,6 +199,7 @@ const createInitialState = (): MockRuntimeState => {
             pronouns: 'she/her',
             profilePic: 'profile-pics/mock-user-editor/default-avatar.svg',
             owner: editorUserId,
+            publicGroups: publicGroupsOf(usersById[editorUserId].groups),
             createdAt: now(),
             updatedAt: now(),
           },
@@ -206,6 +210,7 @@ const createInitialState = (): MockRuntimeState => {
             pronouns: 'he/him',
             profilePic: 'profile-pics/mock-user-other/default-avatar.svg',
             owner: otherUserId,
+            publicGroups: publicGroupsOf(usersById[otherUserId].groups),
             createdAt: now(),
             updatedAt: now(),
           },

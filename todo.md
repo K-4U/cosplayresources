@@ -7,6 +7,10 @@
 - Maybe replace direct delete with a "Request deletion" (stores and tips; today there is a direct Delete on the tip edit page and in the store detail menu):
   - Decide who can still delete directly (Admin/Moderator?) and where requests land (admin queue?)
 
+- MFA: the user pool has `mfa_configuration: NONE` today. Offer MFA (TOTP; SMS costs money), at least for Admin/Moderator.
+  - Found in the 2026-12-09 security audit; staff accounts are identifiable by badge, so they are the likely target.
+  - Decide: optional for everyone vs required for staff, recovery flow, and the effect on the passwordless re-auth after linking a federated identity (`verify-auth-challenge-response`).
+
 ### Group-gated modules (visibility boundary, future):
 
 - Later there will be modules that only members of a specific Cognito group may see (not just Moderator/Admin). Audit the current app against that boundary before the first one ships; nobody wrote this rule down before.
@@ -15,7 +19,7 @@
   - Decide: one place that says which group sees which module (module definition, `src/modules/*`), reused by routing, CASL, the backend schema and search.
   - Search (`brainstorms/2026-12-03-global-search.md`) must filter hits by the caller's groups before gated modules ship.
   - Decisions so far: `brainstorms/2026-12-03-group-gated-modules.md` (modules stay in control; `groupActions` becomes one rule list with and/or/not; one group file defines self-assignable + badge; self-assign via Lambda).
-  - REMINDER, accepted risk: gated content may leak through direct API calls (shared `Comment`/`Vote` public read, CDN, public `listGroupMembers`). Fine while nothing sensitive; revisit before it is.
+  - REMINDER, accepted risk: gated content may leak through direct API calls (shared `Comment`/`Vote` public read, CDN). Fine while nothing sensitive; revisit before it is. (`listGroupMembers` is no longer part of this list: fixed 2026-12-09, Admin-only, badges read `Profile.publicGroups` instead.)
 
 ### API behind Cloudflare (parked, cheaper than AWS WAF; `brainstorms/2026-12-03-global-search.md`):
 

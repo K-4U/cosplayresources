@@ -7,7 +7,7 @@ import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
 import {defineAbilityFor, type AppAbility, type Subject} from '@/plugins/ability'
 import {useData} from '@/composables/useData'
-import {useGroupCache} from '@/composables/useGroupCache'
+import {roleOf} from '@amplify/modules/users/auth/groups'
 import type {AppModule} from '@/modules'
 import {getEnabledModules} from '@/modules'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
@@ -25,7 +25,6 @@ const router = useRouter()
 const {user} = useAuth()
 const client = useData()
 const {can} = useAbility<AppAbility>()
-const {getRole} = useGroupCache()
 
 const profile = ref<Schema['Profile']['type'] | null>(null)
 usePageTitle(() => profile.value?.nickname || profile.value?.username)
@@ -56,7 +55,7 @@ const breadcrumbs = computed(() => [
 
 /** What the member we are looking at may do; a tab only shows for modules they can add to (News needs a moderator). */
 const memberAbility = computed(() => {
-  const role = getRole(profile.value?.userId)
+  const role = roleOf(profile.value?.publicGroups)
   return defineAbilityFor(['User', ...(role ? [role === 'admin' ? 'Admin' : 'Moderator'] : [])], profile.value?.userId ?? '')
 })
 

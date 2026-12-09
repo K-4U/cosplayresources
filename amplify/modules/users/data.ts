@@ -29,6 +29,15 @@ export const usersData = {
     profilePic: a.string(),
     ...publicAuditStampField(),
     owner: a.string(),
+    // Mirror of the user's badge/pill-worthy Cognito groups (`isPublicGroup` in `auth/groups.ts`), kept in sync by
+    // `setUserGroup` / `setOwnGroup` (`syncPublicGroups`). Read-only for every client: badges and pills read this
+    // instead of calling the (now Admin-only) `listGroupMembers` query.
+    publicGroups: a.string().array().authorization(allow => [
+      allow.publicApiKey().to(['read']),
+      allow.authenticated().to(['read']),
+      allow.owner().identityClaim('sub').to(['read']),
+      allow.group('Admin').to(['read']),
+    ]),
   }).identifier(['userId']).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.owner().identityClaim('sub'),
@@ -96,11 +105,12 @@ export const usersData = {
       .handler(a.handler.function(setOwnGroup.getResource()))
       .authorization(allow => [allow.authenticated()]),
 
+  // Admin tooling only: badges/pills read `Profile.publicGroups` instead (see `syncPublicGroups`).
   listGroupMembers: a.query()
       .arguments({groupName: a.string().required()})
       .returns(a.string().array())
       .handler(a.handler.function(listGroupMembers.getResource()))
-      .authorization(allow => [allow.publicApiKey(), allow.group('Admin')]),
+      .authorization(allow => [allow.group('Admin')]),
 
   findLinkCandidate: a.query()
       .returns(a.customType({

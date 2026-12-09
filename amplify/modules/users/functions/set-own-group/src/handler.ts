@@ -5,7 +5,7 @@ import {bumpGroup} from '#shared/metric-counters';
 import {ForbiddenError, withForbiddenLogging} from '#shared/forbidden';
 import {reportError, withSentry} from '#shared/sentry';
 import {isSelfAssignable} from '#modules/users/auth/groups';
-import {applyMembership} from '#modules/users/auth/cognitoGroups';
+import {applyMembership, syncPublicGroups} from '#modules/users/auth/cognitoGroups';
 
 const dynamo = createDynamo(createDocumentClient());
 
@@ -38,6 +38,7 @@ const rawHandler = async (event: AppSyncEvent) => {
         groupName,
         inGroup,
     });
+    await syncPublicGroups(dynamo, process.env.PROFILE_TABLE!, callerId, username);
     // Only a real change counts, and a failed counter must not fail the opt-in.
     if (wasInGroup !== inGroup) {
         try {

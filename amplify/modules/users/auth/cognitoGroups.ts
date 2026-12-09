@@ -6,6 +6,8 @@ import {
     ListUsersCommand,
     ListUsersInGroupCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
+import {isConditionFailed} from '#shared/dynamo';
+import {publicGroupsOf} from './groups';
 
 /** Cognito calls shared by the group Lambdas (`set-user-group`, `set-own-group`, `list-group-members`). */
 const cognito = new CognitoIdentityProviderClient({});
@@ -59,4 +61,34 @@ export async function applyMembership(userId: string, groupName: string, inGroup
         await cognito.send(new AdminRemoveUserFromGroupCommand({UserPoolId: userPoolId, Username: username, GroupName: groupName}));
     }
     return username;
+}
+
+/** The user's current Cognito groups, by username (not sub — Cognito's group APIs take the username). */
+async function getGroupsOfUsername(username: string): Promise<string[]> {
+    const result = await cognito.send(new AdminListGroupsForUserCommand({UserPoolId: getUserPoolId(), Username: username}));
+    return (result.Groups ?? []).map(g => g.GroupName).filter((name): name is string => !!name);
+}
+
+/**
+ * Re-reads the user's Cognito groups and mirrors the badge/pill-worthy ones onto `Profile.publicGroups`, so the
+ * frontend never has to ask Cognito who is in a group (see `set-user-group`, `set-own-group`). Best-effort: a missing
+ * Profile row (a user who never finished onboarding) is not an error, there is simply nothing to mirror onto yet.
+ */
+export async function syncPublicGroups(
+    dynamo: { update(table: string, key: Record<string, any>, options: { set: Record<string, any>; condition: {expression: string} }): Promise<unknown> },
+    profileTable: string,
+    userId: string,
+    username: string,
+): Promise<void> {
+    const groups = await getGroupsOfUsername(username);
+    try {
+        await dynamo.update(profileTable, {userId}, {
+            set: {publicGroups: publicGroupsOf(groups)},
+            // Never create a Profile row from here: an update, unlike a put, would otherwise upsert one.
+            condition: {expression: 'attribute_exists(userId)'},
+        });
+    } catch (error) {
+        if (!isConditionFailed(error)) throw error;
+        // No Profile row for this user (yet): nothing to mirror onto.
+    }
 }

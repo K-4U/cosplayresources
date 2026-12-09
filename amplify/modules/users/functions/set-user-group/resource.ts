@@ -15,6 +15,11 @@ export const setUserGroup = defineModule({
         auditTable.grantWriteData(lambda);
         lambda.addEnvironment('AUDIT_TABLE', auditTable.tableName);
 
+        // Mirrors the target's badge/pill-worthy groups onto their Profile row (`syncPublicGroups`) after every change.
+        const profileTable = backend.data.resources.tables['Profile'];
+        profileTable.grantWriteData(lambda);
+        lambda.addEnvironment('PROFILE_TABLE', profileTable.tableName);
+
         lambda.addToRolePolicy(
             new PolicyStatement({
                 actions: [

@@ -349,6 +349,7 @@ Lambdas receive runtime values as **env vars** injected in `postInit` — never 
 
 - `USER_POOL_ID` → `backend.auth.resources.userPool.userPoolId` (set on `setUserGroup`, `setOwnGroup`, `listGroupMembers`, `cleanupUnfinishedSignups`)
 - `PROFILE_TABLE_NAME` → `backend.data.resources.tables['Profile'].tableName` (set on `cleanupUnfinishedSignups`)
+- `PROFILE_TABLE` → `backend.data.resources.tables['Profile'].tableName` (set on `welcome-email`, `metrics`, `storage-metrics`, `audit-stream`, `link-preview`, `search`, and `setUserGroup`/`setOwnGroup` for `syncPublicGroups`, which mirrors the caller's/target's badge/pill-worthy Cognito groups onto `Profile.publicGroups` after every change — see `auth/cognitoGroups.ts`)
 
 Add new env vars in the module's `postInit` with `lambda.addEnvironment(key, value)`. Values are CDK tokens — resolved
 at deploy time, isolated per environment automatically.

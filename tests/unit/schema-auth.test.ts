@@ -73,7 +73,7 @@ const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, stri
 type Audience = 'public' | 'signed-in' | 'moderator+' | 'admin'
 const OPERATIONS: Record<string, Audience> = {
   checkAvailability: 'public', // sign-up asks "is this username free?" before an account exists
-  listGroupMembers: 'public', // badges
+  listGroupMembers: 'admin', // badges/pills read `Profile.publicGroups` instead (mirrored by setUserGroup/setOwnGroup); kept as Admin-only tooling
   search: 'public', // site-wide search; guests get stricter limits inside the Lambda
   fetchUrlMetadata: 'signed-in',
   findLinkCandidate: 'signed-in',
