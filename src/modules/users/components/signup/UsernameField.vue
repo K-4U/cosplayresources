@@ -31,11 +31,11 @@ const color = computed(() => {
 })
 
 const hint = computed(() => {
-  if (props.status === 'checking') return t('auth.signupWizard.usernameChecking')
-  if (props.status === 'available') return t('auth.signupWizard.usernameAvailable')
-  if (props.status === 'taken') return t('auth.signupWizard.usernameTaken')
-  if (props.status === 'invalid') return t('auth.signupWizard.usernameInvalid')
-  return t('auth.signupWizard.usernameHint')
+  if (props.status === 'checking') return t('auth.signupWizard.username.checking')
+  if (props.status === 'available') return t('auth.signupWizard.username.available')
+  if (props.status === 'taken') return t('auth.signupWizard.username.taken')
+  if (props.status === 'invalid') return t('auth.signupWizard.username.invalid')
+  return t('auth.signupWizard.username.hint')
 })
 
 const showSuggestions = computed(() => props.status === 'taken' && Boolean(props.suggestions?.length))
@@ -50,7 +50,7 @@ const showSuggestions = computed(() => props.status === 'taken' && Boolean(props
       :error="isUnavailable || Boolean(errorMessages)"
       :error-messages="errorMessages"
       :hint="hint"
-      :label="t('auth.signupWizard.usernameLabel')"
+      :label="t('auth.signupWizard.username.label')"
       :model-value="username"
       persistent-hint
       prepend-inner-icon="mdi:at"

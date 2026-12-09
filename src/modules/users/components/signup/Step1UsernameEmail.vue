@@ -38,9 +38,9 @@ const emailColor = computed(() => {
 });
 
 const emailHint = computed(() => {
-  if (props.emailStatus === 'checking') return t('auth.signupWizard.emailChecking');
-  if (props.emailStatus === 'available') return t('auth.signupWizard.emailAvailable');
-  if (props.emailStatus === 'taken') return t('auth.signupWizard.emailTaken');
+  if (props.emailStatus === 'checking') return t('auth.signupWizard.email.checking');
+  if (props.emailStatus === 'available') return t('auth.signupWizard.email.available');
+  if (props.emailStatus === 'taken') return t('auth.signupWizard.email.taken');
   return '';
 });
 </script>
@@ -67,7 +67,7 @@ const emailHint = computed(() => {
           :error="emailStatus === 'taken'"
           :error-messages="emailErrorMessages"
           :hint="emailHint"
-          :label="t('auth.signup.emailLabel')"
+          :label="t('auth.signup.email.label')"
           :model-value="email"
           persistent-hint
           prepend-inner-icon="mdi:email-outline"

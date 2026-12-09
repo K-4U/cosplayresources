@@ -69,7 +69,7 @@ export function useFeedbackQueue(targets?: readonly RegisteredFeedbackTarget[]) 
         {id: `${target.module}/report`, module: target.module, label: wordOf(target, 'review.kinds.report'), plural: wordOf(target, 'review.kindsPlural.report'), icon: REPORT_ICON},
         ...(Object.keys(target.fields).length ? [{id: `${target.module}/suggestion`, module: target.module, label: wordOf(target, 'review.kinds.suggestion'), plural: wordOf(target, 'review.kindsPlural.suggestion'), icon: SUGGESTION_ICON}] : []),
     ]))
-    const moduleList = computed(() => activeTargets.value.map(target => ({id: target.module, label: wordOf(target, 'review.module')})))
+    const moduleList = computed(() => activeTargets.value.map(target => ({id: target.module, label: wordOf(target, 'review.module.label')})))
 
     const entries = computed<QueueEntry[]>(() => activeTargets.value.flatMap(target => [
         ...(feeds.get(target.module)?.items.value ?? []).map((item): QueueEntry => ({

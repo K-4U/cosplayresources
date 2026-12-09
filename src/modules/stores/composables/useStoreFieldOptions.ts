@@ -40,9 +40,9 @@ export function useStoreFieldOptions(): {
     const {t} = useI18n()
 
     const priceRangeLabels: Record<string, string> = {
-        'budget': t('stores.filterPriceRangeBudget'),
-        'mid-range': t('stores.filterPriceRangeMidRange'),
-        'premium': t('stores.filterPriceRangePremium'),
+        'budget': t('stores.filter.price.range.budget'),
+        'mid-range': t('stores.filter.price.range.midRange'),
+        'premium': t('stores.filter.price.range.premium'),
     }
     const priceRangeIcons: Record<string, string> = {
         'budget': 'mdi:cash-minus',
@@ -51,11 +51,11 @@ export function useStoreFieldOptions(): {
     }
 
     const shippingTimeLabels: Record<string, string> = {
-        same_day: t('stores.filterShippingTimeSameDay'),
-        next_day: t('stores.filterShippingTimeNextDay'),
-        several_days: t('stores.filterShippingTimeSeveralDays'),
-        several_weeks: t('stores.filterShippingTimeSeveralWeeks'),
-        months: t('stores.filterShippingTimeMonths'),
+        same_day: t('stores.filter.shipping.time.sameDay'),
+        next_day: t('stores.filter.shipping.time.nextDay'),
+        several_days: t('stores.filter.shipping.time.several.days'),
+        several_weeks: t('stores.filter.shipping.time.several.weeks'),
+        months: t('stores.filter.shipping.time.months'),
     }
     const shippingTimeIcons: Record<string, string> = {
         same_day: 'mdi:rocket-launch-outline',
@@ -66,10 +66,10 @@ export function useStoreFieldOptions(): {
     }
 
     const shipFromLabels: Record<string, string> = {
-        eu: t('stores.filterShipFromEu'),
-        china: t('stores.filterShipFromChina'),
-        us: t('stores.filterShipFromUs'),
-        canada: t('stores.filterShipFromCanada'),
+        eu: t('stores.filter.ship.from.eu'),
+        china: t('stores.filter.ship.from.china'),
+        us: t('stores.filter.ship.from.us'),
+        canada: t('stores.filter.ship.from.canada'),
     }
     const shipFromIcons: Record<string, string> = {
         eu: 'circle-flags:eu',
@@ -79,15 +79,15 @@ export function useStoreFieldOptions(): {
     }
 
     const paymentMethodLabels: Record<string, string> = {
-        ideal: t('stores.paymentIdeal'),
-        paypal: t('stores.paymentPaypal'),
-        credit_card: t('stores.paymentCreditCard'),
-        bancontact: t('stores.paymentBancontact'),
-        apple_pay: t('stores.paymentApplePay'),
-        google_pay: t('stores.paymentGooglePay'),
-        bank_transfer: t('stores.paymentBankTransfer'),
-        pin: t('stores.paymentPin'),
-        cash: t('stores.paymentCash'),
+        ideal: t('stores.payment.ideal'),
+        paypal: t('stores.payment.paypal'),
+        credit_card: t('stores.payment.creditCard'),
+        bancontact: t('stores.payment.bancontact'),
+        apple_pay: t('stores.payment.applePay'),
+        google_pay: t('stores.payment.googlePay'),
+        bank_transfer: t('stores.payment.bankTransfer'),
+        pin: t('stores.payment.pin'),
+        cash: t('stores.payment.cash'),
     }
     const paymentMethodIcons: Record<string, string> = {
         ideal: 'cib:ideal',
@@ -102,11 +102,11 @@ export function useStoreFieldOptions(): {
     }
 
     const customerServiceLanguageLabels: Record<string, string> = {
-        en: t('stores.langEnglish'),
-        nl: t('stores.langDutch'),
-        de: t('stores.langGerman'),
-        fr: t('stores.langFrench'),
-        zh: t('stores.langChinese'),
+        en: t('stores.lang.english'),
+        nl: t('stores.lang.dutch'),
+        de: t('stores.lang.german'),
+        fr: t('stores.lang.french'),
+        zh: t('stores.lang.chinese'),
     }
     const customerServiceLanguageIcons: Record<string, string> = {
         en: 'circle-flags:gb',

@@ -72,38 +72,38 @@ const emit = defineEmits<{
     <v-form>
       <div class="editor-layout">
         <div class="editor-main">
-          <EditorSection :title="t('tips.editorBasics')" icon="mdi:lightbulb-on-outline" tape-seed="tip-edit-basics">
+          <EditorSection :title="t('tips.editor.basics')" icon="mdi:lightbulb-on-outline" tape-seed="tip-edit-basics">
             <v-text-field
                 v-model="title"
                 :error-messages="errors.title"
-                :label="t('tips.fieldProblem')"
+                :label="t('tips.field.problem.label')"
                 hide-details="auto"
                 variant="outlined"
             />
             <p class="m-0 mt-2 flex items-center gap-1.5 text-xs text-medium-emphasis">
               <v-icon color="info" size="15">mdi:information-outline</v-icon>
-              {{ t('tips.fieldProblemHint') }}
+              {{ t('tips.field.problem.hint') }}
             </p>
 
-            <h3 class="mt-6 mb-1 text-base font-semibold">{{ t('tips.fieldTags') }}</h3>
+            <h3 class="mt-6 mb-1 text-base font-semibold">{{ t('tips.field.tags') }}</h3>
             <TagPicker
                 v-model="tagIds"
                 :hint="t('tips.wizard.step2Hint')"
-                :label="t('tips.fieldTags')"
+                :label="t('tips.field.tags')"
                 :options="tipTags"
                 :usage="usage"
                 @create="createTag"
             />
           </EditorSection>
 
-          <EditorSection :title="t('tips.fieldContent')" icon="mdi:text-box-edit-outline">
+          <EditorSection :title="t('tips.field.content')" icon="mdi:text-box-edit-outline">
             <MarkdownEditor
                 v-model="content"
                 :allow-images="true"
-                :aria-label="t('tips.fieldContent')"
+                :aria-label="t('tips.field.content')"
                 :disabled="actionLoading !== null"
                 :on-image-upload="onImageUpload"
-                :placeholder="t('tips.fieldContent')"
+                :placeholder="t('tips.field.content')"
             />
             <p v-if="errors.content" class="m-0 mt-2 text-sm text-error" role="alert">{{ errors.content }}</p>
             <p class="m-0 mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-medium-emphasis">
@@ -111,11 +111,11 @@ const emit = defineEmits<{
             </p>
           </EditorSection>
 
-          <EditorSection :title="t('tips.fieldMaterials')" icon="mdi:puzzle-outline">
+          <EditorSection :title="t('tips.field.materials.label')" icon="mdi:puzzle-outline">
             <MaterialsInput v-model="requiredMaterials"/>
           </EditorSection>
 
-          <EditorSection :title="t('tips.editorClassification')" icon="mdi:gauge">
+          <EditorSection :title="t('tips.editor.classification')" icon="mdi:gauge">
             <div class="mb-4">
               <SkillLevelInput v-model="skillLevel" :error-message="errors.skillLevel"/>
             </div>
@@ -123,7 +123,7 @@ const emit = defineEmits<{
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <BottomSheetSelect
                   :items="timeRequiredOptions"
-                  :label="t('tips.fieldTimeRequired')"
+                  :label="t('tips.field.timeRequired')"
                   :model-value="timeRequired"
                   clearable
                   hide-details
@@ -134,7 +134,7 @@ const emit = defineEmits<{
 
               <BottomSheetSelect
                   :items="budgetImpactOptions"
-                  :label="t('tips.fieldBudgetImpact')"
+                  :label="t('tips.field.budgetImpact')"
                   :model-value="budgetImpact"
                   clearable
                   hide-details
@@ -145,8 +145,8 @@ const emit = defineEmits<{
             </div>
           </EditorSection>
 
-          <EditorSection :title="t('tips.fieldSafetyWarnings')" icon="mdi:shield-alert-outline">
-            <p class="m-0 mb-4 text-sm text-medium-emphasis">{{ t('tips.editorSafetyHint') }}</p>
+          <EditorSection :title="t('tips.field.safetyWarnings')" icon="mdi:shield-alert-outline">
+            <p class="m-0 mb-4 text-sm text-medium-emphasis">{{ t('tips.editor.safetyHint') }}</p>
 
             <SafetyWarningsInput v-model="safetyWarnings" :error-message="errors.safetyWarnings"/>
           </EditorSection>
@@ -161,13 +161,13 @@ const emit = defineEmits<{
               :values="{title, content, tagIds, skillLevel, timeRequired, budgetImpact, requiredMaterials, safetyWarnings}"
           />
 
-          <EditorSection :title="t('tips.editorPublication')" icon="mdi:publish">
+          <EditorSection :title="t('tips.editor.publication')" icon="mdi:publish">
             <DraftPublicationPanel :session="session" allow-delete-draft @discard="emit('discard')" @unpublish="emit('unpublish')"/>
 
-            <p v-if="hasErrors" class="m-0 mt-3 text-xs text-error" role="alert">{{ t('tips.publishNeeds') }}</p>
+            <p v-if="hasErrors" class="m-0 mt-3 text-xs text-error" role="alert">{{ t('tips.publish.needs') }}</p>
 
             <!-- From lg the actions live here; below that the sticky bar takes over. -->
-            <div :aria-label="t('tips.editorActions')" class="mt-4 flex flex-col gap-2 max-lg:hidden [&_.v-btn]:w-full" role="group">
+            <div :aria-label="t('tips.editor.actions')" class="mt-4 flex flex-col gap-2 max-lg:hidden [&_.v-btn]:w-full" role="group">
               <slot name="actions"/>
             </div>
           </EditorSection>
@@ -176,7 +176,7 @@ const emit = defineEmits<{
     </v-form>
 
     <!-- Phones and tablets: sticks to the bottom of the screen so Save draft and Publish stay reachable. From lg the Publication card takes over. -->
-    <div :aria-label="t('tips.editorActions')" class="editor-action-bar" role="group">
+    <div :aria-label="t('tips.editor.actions')" class="editor-action-bar" role="group">
       <v-spacer/>
       <slot name="actions"/>
     </div>

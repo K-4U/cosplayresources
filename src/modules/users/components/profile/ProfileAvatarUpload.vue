@@ -39,11 +39,11 @@ async function upload(avatar: File) {
     await useStorage().upload({path, data: avatar, options: {contentType: avatar.type, metadata: await uploaderMetadata()}})
 
     profilePic.value = path
-    toast.success(t('profile.avatarSuccess'))
+    toast.success(t('profile.avatar.success'))
   } catch (err) {
     captureHandledError(err, {context: 'ProfileEdit.uploadAvatar'})
     console.error('Upload error:', err)
-    toast.error(t('profile.avatarFailed'))
+    toast.error(t('profile.avatar.failed'))
   } finally {
     uploading.value = false
   }

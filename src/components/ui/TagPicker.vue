@@ -54,14 +54,14 @@ function onEnter() {
     <div class="mb-4 flex items-start justify-between gap-3">
       <p v-if="hint" :id="hintId" class="m-0 text-sm text-medium-emphasis">{{ hint }}</p>
       <span aria-live="polite" class="ml-auto shrink-0 rounded-full border border-line-strong px-3 text-xs font-medium text-medium-emphasis">
-        {{ t('common.pickerSelected', {count: selected.length}) }}
+        {{ t('common.picker.selected', {count: selected.length}) }}
       </span>
     </div>
 
     <v-text-field
         v-model="query"
-        :aria-label="t('common.pickerSearch')"
-        :placeholder="t('common.pickerSearch')"
+        :aria-label="t('common.picker.search')"
+        :placeholder="t('common.picker.search')"
         hide-details
         prepend-inner-icon="mdi:magnify"
         variant="outlined"
@@ -93,7 +93,7 @@ function onEnter() {
     </v-chip-group>
 
     <v-chip v-if="canAdd" class="mt-1" prepend-icon="mdi:plus" variant="tonal" @click="create">
-      {{ t('common.pickerAdd', {name: query.trim()}) }}
+      {{ t('common.picker.add', {name: query.trim()}) }}
     </v-chip>
 
     <p v-if="error" class="m-0 mt-2 text-xs text-error" role="alert">{{ error }}</p>

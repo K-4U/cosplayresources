@@ -24,7 +24,7 @@ useReturnFocus(open, FEEDBACK_OPENER_FALLBACK)
       <p class="m-0 text-sm text-medium-emphasis">{{ ft('signIn.text') }}</p>
       <div class="mt-5 flex justify-end gap-2">
         <v-btn @click="open = false">{{ $t('common.cancel') }}</v-btn>
-        <v-btn :to="{path: '/login', query: {redirect: route.fullPath}}" color="primary" prepend-icon="mdi:login">{{ $t('common.signIn') }}</v-btn>
+        <v-btn :to="{path: '/login', query: {redirect: route.fullPath}}" color="primary" prepend-icon="mdi:login">{{ $t('common.sign.in') }}</v-btn>
       </div>
     </v-card>
   </v-dialog>

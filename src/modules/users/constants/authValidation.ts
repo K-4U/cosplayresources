@@ -27,7 +27,7 @@ export const createVerificationCodeSchema = (t: Translate) =>
 export const createExistingPasswordSchema = (t: Translate) => z.string().min(1, t('auth.validation.passwordRequired'))
 
 export const usernameFields = (t: Translate) => ({
-  username: createUsernameSchema(t('auth.signupWizard.usernameInvalid')),
+  username: createUsernameSchema(t('auth.signupWizard.username.invalid')),
 })
 
 export const identityFields = (t: Translate) => ({
@@ -39,7 +39,7 @@ export const identityFields = (t: Translate) => ({
 export const passwordFields = (t: Translate) => ({
   // The same rules the account pool enforces (and Step4Password lists), so a weak password never reaches Cognito.
   password: z.string()
-    .min(PASSWORD_MIN_LENGTH, t('auth.signup.reqLength'))
+    .min(PASSWORD_MIN_LENGTH, t('auth.signup.req.length'))
     .regex(/[A-Z]/, t('auth.errors.passwordPolicy'))
     .regex(/[a-z]/, t('auth.errors.passwordPolicy'))
     .regex(/[0-9]/, t('auth.errors.passwordPolicy'))
@@ -57,7 +57,7 @@ export function withMatchingPasswords<Shape extends z.ZodRawShape & PasswordFiel
   return schema.refine(
     values => 'password' in values && 'confirmPassword' in values && values.password === values.confirmPassword,
     {
-      message: t('auth.signup.passwordMismatch'),
+      message: t('auth.signup.password.mismatch'),
       path: ['confirmPassword'],
       when: ({value}) => passwordPair.safeParse(value).success,
     },

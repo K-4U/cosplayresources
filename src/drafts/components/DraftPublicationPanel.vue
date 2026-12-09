@@ -35,13 +35,13 @@ const state = computed(() => {
   if (entity.hasUnpublishedChanges.value) {
     return {
       label: t('drafts.hasChanges'),
-      hint: t('drafts.hintChanges'),
+      hint: t('drafts.hint.changes'),
       tone: 'border-warning/50 bg-warning/10',
     }
   }
   return entity.isPublished.value
-      ? {label: t('drafts.published'), hint: t('drafts.hintPublished'), tone: 'border-secondary/40 bg-secondary/10'}
-      : {label: t('drafts.draft'), hint: t('drafts.hintDraft'), tone: 'border-warning/50 bg-warning/10'}
+      ? {label: t('drafts.published'), hint: t('drafts.hint.published'), tone: 'border-secondary/40 bg-secondary/10'}
+      : {label: t('drafts.draft'), hint: t('drafts.hint.draft'), tone: 'border-warning/50 bg-warning/10'}
 })
 
 /** There is something to look at: a saved draft, or edits that autosave has not written yet. */
@@ -64,25 +64,25 @@ const showDraft = () => openDraftPreview(entity)
 
       <ConfirmDialog
           v-if="allowDeleteDraft && entity.neverPublished.value"
-          :confirm-label="t('drafts.discardDraft')"
+          :confirm-label="t('drafts.discard.draft.label')"
           :loading="entity.busy.value === 'discard'"
-          :message="t('drafts.discardDraftConfirm')"
+          :message="t('drafts.discard.draft.confirm')"
           @confirm="emit('discard')"
       >
         <template #activator="{props: activator}">
-          <v-btn prepend-icon="mdi:delete-outline" size="small" v-bind="activator">{{ t('drafts.discardDraft') }}</v-btn>
+          <v-btn prepend-icon="mdi:delete-outline" size="small" v-bind="activator">{{ t('drafts.discard.draft.label') }}</v-btn>
         </template>
       </ConfirmDialog>
 
       <ConfirmDialog
           v-if="entity.hasUnpublishedChanges.value"
-          :confirm-label="t('drafts.discardChanges')"
+          :confirm-label="t('drafts.discard.changes.label')"
           :loading="entity.busy.value === 'discard'"
-          :message="t('drafts.discardChangesConfirm')"
+          :message="t('drafts.discard.changes.confirm')"
           @confirm="emit('discard')"
       >
         <template #activator="{props: activator}">
-          <v-btn prepend-icon="mdi:undo-variant" size="small" v-bind="activator">{{ t('drafts.discardChanges') }}</v-btn>
+          <v-btn prepend-icon="mdi:undo-variant" size="small" v-bind="activator">{{ t('drafts.discard.changes.label') }}</v-btn>
         </template>
       </ConfirmDialog>
 
@@ -95,20 +95,20 @@ const showDraft = () => openDraftPreview(entity)
           @confirm="emit('unpublish', $event)"
       >
         <template #activator="{props: activator}">
-          <v-btn prepend-icon="mdi:eye-off-outline" size="small" v-bind="activator">{{ t('drafts.unpublish', {item}) }}</v-btn>
+          <v-btn prepend-icon="mdi:eye-off-outline" size="small" v-bind="activator">{{ t('drafts.unpublish.label', {item}) }}</v-btn>
         </template>
       </DraftUnpublishDialog>
 
       <ConfirmDialog
           v-else-if="entity.isPublished.value"
-          :confirm-label="t('drafts.unpublishConfirmLabel')"
+          :confirm-label="t('drafts.unpublish.confirm.label')"
           :loading="entity.busy.value === 'unpublish'"
-          :message="t('drafts.unpublishConfirm', {item})"
+          :message="t('drafts.unpublish.confirm.message', {item})"
           color="warning"
           @confirm="emit('unpublish')"
       >
         <template #activator="{props: activator}">
-          <v-btn prepend-icon="mdi:eye-off-outline" size="small" v-bind="activator">{{ t('drafts.unpublish', {item}) }}</v-btn>
+          <v-btn prepend-icon="mdi:eye-off-outline" size="small" v-bind="activator">{{ t('drafts.unpublish.label', {item}) }}</v-btn>
         </template>
       </ConfirmDialog>
     </div>

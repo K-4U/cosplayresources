@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {titleKey: 'pageTitles.profile', action: 'read', subject: 'User'}})
+definePage({meta: {titleKey: 'pageTitles.profile.title', action: 'read', subject: 'User'}})
 import {computed, reactive, ref, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import type {Schema} from '@amplify/data/resource'

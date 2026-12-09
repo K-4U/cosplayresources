@@ -57,10 +57,10 @@ const breadcrumbs = computed(() => [
 ])
 
 const headers = [
-  {title: t('admin.allTips.colTitle'), key: 'title', sortable: true},
-  {title: t('admin.allTips.colStatus'), key: 'status', sortable: false},
-  {title: t('admin.allTips.colSkill'), key: 'skillLevel', sortable: true},
-  {title: t('admin.allTips.colAdded'), key: 'createdAt', sortable: true},
+  {title: t('admin.allTips.col.title'), key: 'title', sortable: true},
+  {title: t('admin.allTips.col.status'), key: 'status', sortable: false},
+  {title: t('admin.allTips.col.skill'), key: 'skillLevel', sortable: true},
+  {title: t('admin.allTips.col.added'), key: 'createdAt', sortable: true},
   {title: '', key: 'actions', sortable: false, align: 'end' as const},
 ]
 
@@ -125,7 +125,7 @@ async function hardDelete(tip: TipRow) {
     const entity = await TIP_DRAFT_TYPE.createEntity(draftDeps)
     if (await entity.load(tip.id) === 'ready') await entity.remove()
     tips.value = tips.value.filter(t => t.id !== tip.id)
-    toast.success(t('admin.allTips.hardDeleted'))
+    toast.success(t('admin.allTips.hard.deleted'))
   } catch (e: any) {
     captureHandledError(e, {context: 'TipsAdmin.approve'})
     toast.error(e.message)
@@ -190,7 +190,7 @@ onMounted(loadData)
                 variant="tonal"
             >
               {{
-                item.deletedAt ? t('admin.allTips.statusDeleted') : (isPublished(item) ? t('admin.allTips.statusPublished') : t('admin.allTips.statusDraft'))
+                item.deletedAt ? t('admin.allTips.status.deleted') : (isPublished(item) ? t('admin.allTips.status.published') : t('admin.allTips.status.draft'))
               }}
             </v-chip>
           </div>
@@ -245,7 +245,7 @@ onMounted(loadData)
                   icon="mdi:restore"
                   @click="restore(item)"
               />
-              <ConfirmDialog :message="t('admin.allTips.hardDeleteConfirm')" @confirm="hardDelete(item)">
+              <ConfirmDialog :message="t('admin.allTips.hard.deleteConfirm')" @confirm="hardDelete(item)">
                 <template #activator="{props: dp}">
                   <v-btn variant="text"
                       color="error"

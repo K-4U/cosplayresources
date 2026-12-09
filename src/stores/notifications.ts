@@ -135,7 +135,7 @@ export const useNotificationStore = defineStore('notifications', () => {
     const quote = (id: unknown, max: number) => {
       const markdown = typeof id === 'string' ? words.value[`Comment:${id}`] : undefined
       if (markdown === undefined || markdown === null) return undefined
-      return markdown === '' ? t('comments.deletedMarker') : excerptOf(markdown, max) || '…'
+      return markdown === '' ? t('comments.deleted.marker') : excerptOf(markdown, max) || '…'
     }
     const title = page ? words.value[`${page}:${item.targetId}`] : undefined
     const commentId = typeof params.commentId === 'string' ? params.commentId : undefined
@@ -144,7 +144,7 @@ export const useNotificationStore = defineStore('notifications', () => {
     const person = actorId ? people.value[actorId] : undefined
     return {
       actorId,
-      name: gone ? t('comments.deletedUser') : person === null ? t('comments.deletedUser') : person ?? undefined,
+      name: gone ? t('comments.deleted.user') : person === null ? t('comments.deleted.user') : person ?? undefined,
       title: title ? shorten(title, TITLE_MAX) : undefined,
       excerpt: quote(params.commentId, EXCERPT_MAX),
       replyTo: quote(params.repliedToId, REPLIED_TO_MAX),
@@ -172,7 +172,7 @@ export const useNotificationStore = defineStore('notifications', () => {
       icon: 'mdi:bell',
       timeout: TOAST_MS,
       to: describeNotification(item, i18n.global).link ?? '/notifications',
-      toLabel: t('notifications.toastOpen'),
+      toLabel: t('notifications.toast.open.label'),
       onOpen: () => void markRead(item),
     })
   }
@@ -192,12 +192,12 @@ export const useNotificationStore = defineStore('notifications', () => {
       return
     }
     toast.show({
-      text: t('notifications.toastSummary', {count: waiting.length}),
+      text: t('notifications.toast.summary', {count: waiting.length}),
       color: 'info',
       icon: 'mdi:bell',
       timeout: TOAST_MS,
       to: '/notifications',
-      toLabel: t('notifications.toastOpenList'),
+      toLabel: t('notifications.toast.open.list'),
     })
   }
 

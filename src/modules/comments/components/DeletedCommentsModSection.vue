@@ -23,14 +23,13 @@ async function load(): Promise<RelatedItem[]> {
     const text = (deletion.oldValue ?? '').replace(/\s+/g, ' ').trim()
     const byAuthor = deletion.actorId === deletion.targetUserId
     const who = byAuthor
-        ? t('comments.mod.deletedByAuthor')
-        : t('comments.mod.deletedByModerator', {name: deletion.actorName || t('comments.anonymous')})
-    const reason = deletion.reason ? ` · ${t('comments.mod.reason', {reason: deletion.reason})}` : ''
+        ? t('comments.mod.deleted.by.author')
+        : t('comments.mod.deleted.by.moderator', {name: deletion.actorName || t('comments.anonymous')})
     return {
       id: deletion.id,
       to: deletion.entityPath || '/',
-      title: text ? `${text.slice(0, EXCERPT_LENGTH)}${text.length > EXCERPT_LENGTH ? '…' : ''}` : t('comments.mod.noText'),
-      subtitle: `${who} · ${deletion.createdAt.slice(0, 10)}${reason}`,
+      title: text ? `${text.slice(0, EXCERPT_LENGTH)}${text.length > EXCERPT_LENGTH ? '…' : ''}` : t('comments.mod.no.text'),
+      subtitle: [who, deletion.createdAt.slice(0, 10), deletion.reason && t('comments.mod.reason', {reason: deletion.reason})],
       fallbackIcon: 'mdi:comment-remove-outline',
     }
   })
@@ -38,11 +37,11 @@ async function load(): Promise<RelatedItem[]> {
 </script>
 
 <template>
-  <section v-if="isStaff" :aria-label="t('comments.mod.profileTitle')" class="mt-6">
+  <section v-if="isStaff" :aria-label="t('comments.mod.profile.title')" class="mt-6">
     <h3 class="m-0 mb-3 flex items-center gap-2 text-lg font-heading font-bold">
       <v-icon color="warning" size="20">mdi:shield-account-outline</v-icon>
-      {{ t('comments.mod.profileTitle') }}
+      {{ t('comments.mod.profile.title') }}
     </h3>
-    <ProfileItemsSection :empty-text="t('comments.mod.profileEmpty')" :load="load" subject="Comment"/>
+    <ProfileItemsSection :empty-text="t('comments.mod.profile.empty')" :load="load" subject="Comment"/>
   </section>
 </template>

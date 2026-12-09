@@ -2,7 +2,7 @@
 import {useI18n} from 'vue-i18n'
 
 const {t, tm} = useI18n()
-const messages = tm('errors.notFoundMessages') as string[]
+const messages = tm('errors.not.found.messages') as string[]
 const message = messages[Math.floor(Math.random() * messages.length)]
 </script>
 
@@ -13,14 +13,14 @@ const message = messages[Math.floor(Math.random() * messages.length)]
            style="font-size: 8rem !important; line-height: 1">
         404
       </div>
-      <h1 class="text-[28px] leading-9 font-heading font-bold mb-2">{{ t('errors.notFound') }}</h1>
+      <h1 class="text-[28px] leading-9 font-heading font-bold mb-2">{{ t('errors.not.found.label') }}</h1>
       <p class="text-base text-medium-emphasis mb-8">{{ message }}</p>
       <div class="flex justify-center gap-3 flex-wrap">
         <v-btn color="primary" prepend-icon="mdi:home" to="/">
-          {{ t('errors.goHome') }}
+          {{ t('errors.go.home') }}
         </v-btn>
         <v-btn prepend-icon="mdi:arrow-left" @click="$router.back()">
-          {{ t('errors.goBack') }}
+          {{ t('errors.go.back') }}
         </v-btn>
       </div>
     </div>

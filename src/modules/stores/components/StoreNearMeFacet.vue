@@ -45,8 +45,8 @@ function stop() {
       <form class="mt-2 flex gap-2" novalidate @submit.prevent="submitPostcode">
         <v-text-field
             v-model="postcode"
-            :aria-label="t('stores.nearMe.postcodeLabel')"
-            :placeholder="t('stores.nearMe.postcodePlaceholder')"
+            :aria-label="t('stores.nearMe.postcode.label')"
+            :placeholder="t('stores.nearMe.postcode.placeholder')"
             autocomplete="off"
             class="[&_input]:text-xs"
             density="compact"
@@ -61,7 +61,7 @@ function stop() {
     </template>
 
     <template v-else>
-      <p class="m-0 mb-2 text-xs text-medium-emphasis">{{ source === 'geolocation' ? t('stores.nearMe.fromLocation') : t('stores.nearMe.fromPostcode') }}</p>
+      <p class="m-0 mb-2 text-xs text-medium-emphasis">{{ source === 'geolocation' ? t('stores.nearMe.from.location') : t('stores.nearMe.from.postcode') }}</p>
       <div :aria-label="t('stores.nearMe.radius')" class="flex flex-wrap gap-1.5" role="group">
         <v-chip
             v-for="radius in NEAR_ME_RADII"

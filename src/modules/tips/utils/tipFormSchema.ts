@@ -11,11 +11,11 @@ export const isEmptyOtherWarning = (warning: string) => warning.startsWith(OTHER
 export function createTipFieldSchemas(t: ComposerTranslation) {
   const required = (key: string) => ({error: t(key)})
   return {
-    title: z.string().trim().min(TITLE_MIN_LENGTH, t('tips.wizard.errorStep1', {min: TITLE_MIN_LENGTH})),
-    tagIds: z.array(z.string()).min(1, t('tips.wizard.errorStep2')),
-    skillLevel: z.number(required('tips.wizard.errorStep3')),
-    timeRequired: z.string(required('tips.wizard.errorStep4')),
-    budgetImpact: z.string(required('tips.wizard.errorStep5')),
-    safetyWarnings: z.array(z.string()).refine(warnings => !warnings.some(isEmptyOtherWarning), t('tips.safetyOtherRequired')),
+    title: z.string().trim().min(TITLE_MIN_LENGTH, t('tips.wizard.error.step1', {min: TITLE_MIN_LENGTH})),
+    tagIds: z.array(z.string()).min(1, t('tips.wizard.error.step2')),
+    skillLevel: z.number(required('tips.wizard.error.step3')),
+    timeRequired: z.string(required('tips.wizard.error.step4')),
+    budgetImpact: z.string(required('tips.wizard.error.step5')),
+    safetyWarnings: z.array(z.string()).refine(warnings => !warnings.some(isEmptyOtherWarning), t('tips.safety.other.required')),
   }
 }

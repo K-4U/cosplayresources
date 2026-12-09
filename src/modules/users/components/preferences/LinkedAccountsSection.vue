@@ -68,10 +68,10 @@ const methods = computed<LinkedMethodRow[]>(() => ([
   showAction: key === 'password' || !connected,
   actionLabel: key === 'password'
       ? t('preferences.linkedAccounts.managePassword')
-      : t('preferences.linkedAccounts.connect'),
+      : t('preferences.linkedAccounts.connect.label'),
   actionAriaLabel: key === 'password'
       ? `${t('preferences.linkedAccounts.managePassword')} ${label}`
-      : t('preferences.linkedAccounts.connectMethodAria', {method: label}),
+      : t('preferences.linkedAccounts.connect.methodAria', {method: label}),
   actionDisabled: key === 'password' ? false : actionLoading.value !== null && actionLoading.value !== key,
   tooltip: getTooltip(key),
 })))
@@ -90,18 +90,18 @@ async function connectMethod(key: LinkedMethodKey) {
     // it's really this account asking to attach the new identity.
     const started = await beginConnectProvider()
     if (!started) {
-      throw new Error(t('preferences.linkedAccounts.connectError'))
+      throw new Error(t('preferences.linkedAccounts.connect.error'))
     }
 
     // `allowWhileSignedIn` bypasses Amplify's "already signed in" guard for this redirect.
     if (!findAuthProviderByKey(key)) {
-      throw new Error(t('preferences.linkedAccounts.connectError'))
+      throw new Error(t('preferences.linkedAccounts.connect.error'))
     }
     await signInWithProvider(key, {allowWhileSignedIn: true})
   } catch (error: any) {
     captureHandledError(error, { context: 'LinkedAccountsSection.connectProvider' })
     actionLoading.value = null
-    toast.error(error?.message || t('preferences.linkedAccounts.connectError'))
+    toast.error(error?.message || t('preferences.linkedAccounts.connect.error'))
   }
 }
 </script>

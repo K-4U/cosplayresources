@@ -31,7 +31,7 @@ const {t} = useI18n()
       {{ t('auth.agreement.intro') }}
       <a class="font-medium whitespace-nowrap text-primary underline underline-offset-4" href="/terms" rel="noopener" target="_blank">{{ t('footer.terms') }}<span class="sr-only"> {{ t('footer.opensInNewTab') }}</span></a>
       {{ t('auth.agreement.and') }}
-      <a class="font-medium whitespace-nowrap text-primary underline underline-offset-4" href="/privacy" rel="noopener" target="_blank">{{ t('footer.privacy') }}<span class="sr-only"> {{ t('footer.opensInNewTab') }}</span></a>{{ t('auth.agreement.end') }}
+      <a class="font-medium whitespace-nowrap text-primary underline underline-offset-4" href="/privacy" rel="noopener" target="_blank">{{ t('footer.privacy.label') }}<span class="sr-only"> {{ t('footer.opensInNewTab') }}</span></a>{{ t('auth.agreement.end') }}
     </p>
   </div>
 </template>

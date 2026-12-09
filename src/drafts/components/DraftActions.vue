@@ -27,7 +27,7 @@ const {t} = useI18n()
       variant="text"
       @click="emit('saveDraft')"
   >
-    {{ t('drafts.saveDraft') }}
+    {{ t('drafts.save.draft') }}
   </v-btn>
   <v-btn
       :disabled="!canPublish"
@@ -36,6 +36,6 @@ const {t} = useI18n()
       prepend-icon="mdi:publish"
       @click="emit('publish')"
   >
-    {{ session.entity.isPublished.value ? t('drafts.publishChanges') : t('drafts.publish') }}
+    {{ session.entity.isPublished.value ? t('drafts.publish.changes') : t('drafts.publish.label') }}
   </v-btn>
 </template>

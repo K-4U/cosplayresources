@@ -38,7 +38,7 @@ const {t} = useI18n()
     <v-text-field
         v-model="title"
         :disabled="loading"
-        :label="t('news.fieldTitle')"
+        :label="t('news.field.title')"
         required
         variant="outlined"
     />
@@ -46,8 +46,8 @@ const {t} = useI18n()
     <v-textarea
         v-model="summary"
         :disabled="loading"
-        :hint="t('news.fieldSummaryHint')"
-        :label="t('news.fieldSummary')"
+        :hint="t('news.field.summary.hint')"
+        :label="t('news.field.summary.label')"
         auto-grow
         persistent-hint
         rows="3"
@@ -55,14 +55,14 @@ const {t} = useI18n()
     />
 
     <div>
-      <div class="text-xs text-medium-emphasis mb-1 ml-1">{{ t('news.fieldContent') }}</div>
+      <div class="text-xs text-medium-emphasis mb-1 ml-1">{{ t('news.field.content') }}</div>
       <MarkdownEditor
           v-model="content"
           :allow-images="true"
-          :aria-label="t('news.fieldContent')"
+          :aria-label="t('news.field.content')"
           :disabled="loading"
           :on-image-upload="onImageUpload"
-          :placeholder="t('news.fieldContent')"
+          :placeholder="t('news.field.content')"
       />
     </div>
 

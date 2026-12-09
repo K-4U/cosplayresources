@@ -29,7 +29,7 @@ const items = computed(() => [
   <BottomSheetSelect
       :hint="hint"
       :items="items"
-      :label="label ?? t('language.selectLabel')"
+      :label="label ?? t('language.select.label')"
       :model-value="modelValue"
       item-title="title"
       item-value="value"

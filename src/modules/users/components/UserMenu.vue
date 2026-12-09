@@ -35,7 +35,7 @@ function closeOnItemClick(event: MouseEvent) {
 
     <v-card class="h-full! overflow-y-auto rounded-none!">
       <div class="flex justify-end px-2 pt-2">
-        <v-btn :aria-label="t('common.close')" icon="mdi:close" variant="text" @click="menuOpen = false"/>
+        <v-btn :aria-label="t('common.close.label')" icon="mdi:close" variant="text" @click="menuOpen = false"/>
       </div>
       <!-- Rows get a finger-sized (56px) target here; a tap on empty space inside the panel keeps it open. -->
       <v-defaults-provider :defaults="{VListItem: {minHeight: 56}}">

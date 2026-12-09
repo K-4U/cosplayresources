@@ -134,7 +134,7 @@ export function useFeaturedList() {
             return true
         } catch (error) {
             replaceEntry(entry)
-            admin.reportError(error, 'FeaturedList.setActive', t('featured.admin.toasts.visibilityFailed'))
+            admin.reportError(error, 'FeaturedList.setActive', t('featured.admin.toasts.visibility.failed'))
             return false
         }
     }
@@ -262,7 +262,7 @@ export function useFeaturedList() {
                 deleteDialogOpen.value = false
                 return true
             }
-            deleteError.value = t('featured.admin.toasts.visibilityFailed')
+            deleteError.value = t('featured.admin.toasts.visibility.failed')
             return false
         } finally {
             deleting.value = false

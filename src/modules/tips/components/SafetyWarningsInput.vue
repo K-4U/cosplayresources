@@ -36,7 +36,7 @@ const shownCount = computed(() => presets.value.filter(preset => props.modelValu
 
 const otherErrors = computed(() => {
   if (props.errorMessage) return [props.errorMessage]
-  return otherTouched.value && !otherText.value.trim() ? [t('tips.safetyOtherRequired')] : []
+  return otherTouched.value && !otherText.value.trim() ? [t('tips.safety.other.required')] : []
 })
 
 function emitValue(next: string[]) {
@@ -71,7 +71,7 @@ function updateOtherText(value: string) {
 </script>
 
 <template>
-  <div :aria-label="t('tips.fieldSafetyWarnings')" class="@container" role="group">
+  <div :aria-label="t('tips.field.safetyWarnings')" class="@container" role="group">
     <div class="grid grid-cols-1 gap-2 @md:grid-cols-2">
       <label
           v-for="preset in presets"
@@ -111,7 +111,7 @@ function updateOtherText(value: string) {
           :id="otherFieldId"
           ref="otherField"
           :error-messages="otherErrors"
-          :label="t('tips.safetyOtherLabel')"
+          :label="t('tips.safety.other.inputLabel')"
           :model-value="otherText"
           class="@md:col-span-2"
           hide-details="auto"
@@ -122,7 +122,7 @@ function updateOtherText(value: string) {
     </div>
 
     <p aria-live="polite" class="m-0 mt-3 text-xs text-medium-emphasis">
-      {{ shownCount ? t('tips.safetyShown', shownCount) : t('tips.safetyNone') }}
+      {{ shownCount ? t('tips.safety.shown', shownCount) : t('tips.safety.none') }}
     </p>
   </div>
 </template>

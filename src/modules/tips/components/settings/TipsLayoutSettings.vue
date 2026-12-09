@@ -10,7 +10,7 @@ const settings = useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)
 </script>
 
 <template>
-  <SettingsGroup :hint="t('preferences.tipsLayoutHint')" :title="t('preferences.tipsLayout')">
-    <ViewModeOptions v-model="settings.viewMode" :label="t('preferences.tipsLayout')"/>
+  <SettingsGroup :hint="t('preferences.tips.layout.hint')" :title="t('preferences.tips.layout.label')">
+    <ViewModeOptions v-model="settings.viewMode" :label="t('preferences.tips.layout.label')"/>
   </SettingsGroup>
 </template>

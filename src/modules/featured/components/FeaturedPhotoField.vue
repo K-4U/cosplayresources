@@ -151,14 +151,14 @@ function openPicker() {
       <template v-else-if="state?.pending === 'processing' || state?.pending === 'tooLong'">
         <v-progress-linear aria-hidden="true" color="primary" height="8" indeterminate/>
         <p class="text-xs mt-1">
-          {{ t(state.pending === 'tooLong' ? 'featured.admin.status.processingTooLong' : 'featured.admin.form.stages.processing') }}
+          {{ t(state.pending === 'tooLong' ? 'featured.admin.status.processing.tooLong' : 'featured.admin.form.stages.processing') }}
         </p>
       </template>
       <p
           v-else-if="state?.hasPhoto && state.pending === 'none' && (!entry?.active || justFinished)"
           class="text-xs text-success"
       >
-        {{ t(entry?.active ? 'featured.admin.form.stages.ready' : 'featured.admin.form.stages.readyNext') }}
+        {{ t(entry?.active ? 'featured.admin.form.stages.ready.label' : 'featured.admin.form.stages.ready.next') }}
       </p>
     </div>
 

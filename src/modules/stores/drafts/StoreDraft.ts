@@ -103,13 +103,13 @@ export class StoreDraft extends DraftEntity<StorePayload, StoreLive> {
     override publishSchema() {
         const {t} = this.deps
         return z.object({
-            name: z.string().trim().min(1, t('stores.validationRequired')),
+            name: z.string().trim().min(1, t('stores.validation.required')),
             url: z.string().optional(),
-            tagIds: z.array(z.string()).min(1, t('stores.validationTagRequired')),
-            paymentMethods: z.array(z.string()).min(1, t('stores.validationPaymentRequired')),
+            tagIds: z.array(z.string()).min(1, t('stores.validation.tagRequired')),
+            paymentMethods: z.array(z.string()).min(1, t('stores.validation.paymentRequired')),
         }).superRefine((value, ctx) => {
             if (!value.url?.trim() && this.approvedLocationCount.value === 0) {
-                ctx.addIssue({code: z.ZodIssueCode.custom, path: ['url'], message: t('stores.validationUrlOrLocation')})
+                ctx.addIssue({code: z.ZodIssueCode.custom, path: ['url'], message: t('stores.validation.urlOrLocation')})
             }
         })
     }

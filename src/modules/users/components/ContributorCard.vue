@@ -35,7 +35,7 @@ const displayName = computed(() => props.profile.nickname || username.value)
 
     <div v-if="username" class="border-t border-line pt-2.5 text-xs">
       <router-link :to="`/profile/@${username}`" class="flex items-center gap-1 font-medium text-primary no-underline hover:underline">
-        {{ t('contributor.viewAll', {name: displayName}) }}
+        {{ t('contributor.view.all', {name: displayName}) }}
         <v-icon size="14">mdi:arrow-right</v-icon>
       </router-link>
     </div>

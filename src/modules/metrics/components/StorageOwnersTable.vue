@@ -21,8 +21,8 @@ const headers = computed(() => [
 
 <template>
   <section>
-    <h2 class="text-[20px] leading-7 font-heading mb-3">{{ t('metrics.storage.perOwner') }}</h2>
-    <MetricChart :format="formatBytes" :labels="top.map(label)" :series="[{label: t('metrics.storage.total'), data: top.map(o => o.bytes)}]" :title="t('metrics.storage.topOwnersChart')" horizontal type="bar"/>
+    <h2 class="text-[20px] leading-7 font-heading mb-3">{{ t('metrics.storage.per.owner') }}</h2>
+    <MetricChart :format="formatBytes" :labels="top.map(label)" :series="[{label: t('metrics.storage.total'), data: top.map(o => o.bytes)}]" :title="t('metrics.storage.top.ownersChart')" horizontal type="bar"/>
     <v-text-field v-model="search" :label="t('metrics.items.search')" class="mt-4" clearable density="compact" hide-details prepend-inner-icon="mdi:magnify"/>
     <v-data-table :headers="headers" :items="metrics.owners" :items-per-page="10" :search="search" :sort-by="[{key: 'bytes', order: 'desc'}]" class="mt-2">
       <template #[`item.name`]="{ item }">{{ label(item) }}</template>

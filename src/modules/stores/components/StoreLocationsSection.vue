@@ -27,8 +27,8 @@ defineExpose({reset: () => form.value?.reset(), focus: () => document.getElement
 </script>
 
 <template>
-  <EditorSection :title="t('stores.locations.editorTitle')" icon="mdi:storefront-outline">
-    <p class="m-0 mb-4 text-sm text-medium-emphasis">{{ t('stores.locations.editorHint') }}</p>
+  <EditorSection :title="t('stores.locations.editor.title')" icon="mdi:storefront-outline">
+    <p class="m-0 mb-4 text-sm text-medium-emphasis">{{ t('stores.locations.editor.hint') }}</p>
 
     <v-alert v-if="urlError" class="mb-4" density="compact" type="error" variant="tonal">{{ urlError }}</v-alert>
 
@@ -41,18 +41,18 @@ defineExpose({reset: () => form.value?.reset(), focus: () => document.getElement
           @remove="confirming = location"
       />
     </ul>
-    <p v-else class="m-0 mb-5 rounded-lg border border-dashed border-line-strong p-3 text-sm text-medium-emphasis">{{ t('stores.locations.editorEmpty') }}</p>
+    <p v-else class="m-0 mb-5 rounded-lg border border-dashed border-line-strong p-3 text-sm text-medium-emphasis">{{ t('stores.locations.editor.empty') }}</p>
 
     <v-alert v-if="!ready" class="mb-4" density="compact" type="info" variant="tonal">{{ t('stores.locations.nameFirst') }}</v-alert>
     <div :class="!ready ? 'pointer-events-none opacity-60' : ''" :inert="!ready">
-      <h3 class="m-0 mb-3 text-base font-semibold">{{ t('stores.locations.addHeading') }}</h3>
-      <StoreLocationForm ref="form" :busy="busy" :error="error" :submit-label="t('stores.locations.addButton')" @submit="emit('add', $event)"/>
+      <h3 class="m-0 mb-3 text-base font-semibold">{{ t('stores.locations.add.heading') }}</h3>
+      <StoreLocationForm ref="form" :busy="busy" :error="error" :submit-label="t('stores.locations.add.button')" @submit="emit('add', $event)"/>
     </div>
 
     <v-dialog :model-value="!!confirming" max-width="420" @update:model-value="confirming = null">
       <v-card v-if="confirming" class="p-6">
-        <h2 class="m-0 mb-2 text-lg font-bold">{{ t('stores.locations.removeTitle') }}</h2>
-        <p class="m-0 mb-5 text-sm text-medium-emphasis">{{ t('stores.locations.removeText', {name: confirming.label || confirming.city}) }}</p>
+        <h2 class="m-0 mb-2 text-lg font-bold">{{ t('stores.locations.remove.title') }}</h2>
+        <p class="m-0 mb-5 text-sm text-medium-emphasis">{{ t('stores.locations.remove.text', {name: confirming.label || confirming.city}) }}</p>
         <div class="flex justify-end gap-2">
           <v-btn @click="confirming = null">{{ t('common.cancel') }}</v-btn>
           <v-btn color="error" prepend-icon="mdi:delete-outline" @click="emit('remove', confirming.id); confirming = null">{{ t('common.delete') }}</v-btn>

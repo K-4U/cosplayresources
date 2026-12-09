@@ -23,23 +23,23 @@ onMounted(() => fieldRef.value?.focus());
 // --- Password requirements ---
 const requirements = computed(() => [
   {
-    label: t('auth.signup.reqLength'),
+    label: t('auth.signup.req.length'),
     met: password.value.length >= PASSWORD_MIN_LENGTH,
   },
   {
-    label: t('auth.signup.reqUpper'),
+    label: t('auth.signup.req.upper'),
     met: /[A-Z]/.test(password.value),
   },
   {
-    label: t('auth.signup.reqLower'),
+    label: t('auth.signup.req.lower'),
     met: /[a-z]/.test(password.value),
   },
   {
-    label: t('auth.signup.reqNumber'),
+    label: t('auth.signup.req.number'),
     met: /[0-9]/.test(password.value),
   },
   {
-    label: t('auth.signup.reqSpecial'),
+    label: t('auth.signup.req.special'),
     met: /[^A-Za-z0-9]/.test(password.value),
   },
 ]);
@@ -129,7 +129,7 @@ watch(password, (val) => {
         ref="fieldRef"
         :append-inner-icon="showPassword ? 'mdi:eye-off' : 'mdi:eye'"
         :error-messages="passwordErrorMessages"
-        :label="t('auth.signup.passwordLabel')"
+        :label="t('auth.signup.password.label')"
         :model-value="password"
         :type="showPassword ? 'text' : 'password'"
         class="mb-2"
@@ -181,20 +181,20 @@ watch(password, (val) => {
       <div class="flex items-center gap-1 mt-2 text-xs">
         <template v-if="pwnedChecking">
           <v-progress-circular class="mr-1" color="primary" indeterminate size="12" width="2"/>
-          <span class="text-medium-emphasis">{{ t('auth.signup.pwnedChecking') }}</span>
+          <span class="text-medium-emphasis">{{ t('auth.signup.pwned.checking') }}</span>
         </template>
         <template v-else-if="pwnedCount === null">
           <v-icon class="text-medium-emphasis" icon="mdi:shield-search" size="14"/>
-          <span class="text-medium-emphasis">{{ t('auth.signup.pwnedPending') }}</span>
+          <span class="text-medium-emphasis">{{ t('auth.signup.pwned.pending') }}</span>
         </template>
         <template v-else-if="pwnedCount === 0">
           <v-icon color="success" icon="mdi:shield-check" size="14"/>
-          <span class="text-success">{{ t('auth.signup.pwnedClean') }}</span>
+          <span class="text-success">{{ t('auth.signup.pwned.clean') }}</span>
         </template>
         <template v-else>
           <v-icon color="error" icon="mdi:shield-alert" size="14"/>
           <span class="text-error font-bold">
-            {{ t('auth.signup.pwnedFound', {count: pwnedCount.toLocaleString()}) }}
+            {{ t('auth.signup.pwned.found', {count: pwnedCount.toLocaleString()}) }}
           </span>
         </template>
       </div>

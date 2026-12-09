@@ -62,7 +62,7 @@ const distance = computed(() => {
       />
       <v-btn
           v-if="removable"
-          :aria-label="t('stores.locations.remove', {name: locationTitle(location)})"
+          :aria-label="t('stores.locations.remove.label', {name: locationTitle(location)})"
           color="error"
           icon="mdi:delete-outline"
           size="x-small"

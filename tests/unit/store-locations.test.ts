@@ -111,6 +111,6 @@ describe('what publishing a store needs', () => {
   it('reports the missing website under the url field', () => {
     const draft = new StoreDraft(deps)
     const errors = draft.validate({...base, url: '', description: '', faviconUrl: '', priceRange: null, shippingTime: null, shipFrom: [], customerServiceLanguages: []})
-    expect(errors.url).toBe('stores.validationUrlOrLocation')
+    expect(errors.url).toBe('stores.validation.urlOrLocation')
   })
 })

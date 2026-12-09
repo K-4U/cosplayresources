@@ -46,13 +46,13 @@ const categories = computed(() => (['staff', 'engagement'] as const)
 
 <template>
   <div class="flex flex-col gap-6">
-    <SettingsGroup :hint="t('notifications.settings.soundHint')" :title="t('notifications.settings.sound')">
-      <v-switch v-model="settings.soundEnabled" :label="t('notifications.settings.soundLabel')" color="primary" hide-details/>
+    <SettingsGroup :hint="t('notifications.settings.sound.hint')" :title="t('notifications.settings.sound.title')">
+      <v-switch v-model="settings.soundEnabled" :label="t('notifications.settings.sound.label')" color="primary" hide-details/>
       <!-- The field has its label above it, so the row lines up on the bottom: the button is as tall as the field (40px, 44px on a phone) and sits level with it. -->
       <div v-if="soundItems.length" class="flex items-end gap-2">
         <BottomSheetSelect
             :items="soundItems"
-            :label="t('notifications.settings.soundChoice')"
+            :label="t('notifications.settings.sound.choice')"
             :model-value="soundId"
             class="flex-1"
             hide-details
@@ -61,7 +61,7 @@ const categories = computed(() => (['staff', 'engagement'] as const)
             @update:model-value="chooseSound"
         />
         <v-btn
-            :aria-label="t('notifications.settings.soundPlay')"
+            :aria-label="t('notifications.settings.sound.play')"
             class="size-10! shrink-0 max-md:size-11!"
             icon="mdi:play"
             variant="text"
@@ -73,8 +73,8 @@ const categories = computed(() => (['staff', 'engagement'] as const)
     <SettingsGroup
         v-for="group in categories"
         :key="group.category"
-        :hint="t(`notifications.settings.${group.category}Hint`)"
-        :title="t(`notifications.settings.${group.category}`)"
+        :hint="t(`notifications.settings.${group.category}.hint`)"
+        :title="t(`notifications.settings.${group.category}.label`)"
     >
       <v-switch
           v-for="entry in group.switches"

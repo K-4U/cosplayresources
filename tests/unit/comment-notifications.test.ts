@@ -42,15 +42,15 @@ describe('comment notification text and links', () => {
   })
 
   it('picks the sentence for the kind of page', () => {
-    expect(describeNotification(row('commentOnOwn'), i18n).messageKey).toBe('notifications.types.Comment.commentOnOwn.store')
+    expect(describeNotification(row('commentOnOwn'), i18n).messageKey).toBe('notifications.types.Comment.commentOnOwn.store.label')
   })
 
   it('uses the fetched words: the sentence that names the page, and the one that quotes the answered comment', () => {
     const named = (type: string, details?: object) => describeNotification(row(type), i18n, details)
-    expect(named('commentOnOwn').messageKey).toBe('notifications.types.Comment.commentOnOwn.store')
-    expect(named('commentOnOwn', {title: 'Foam Shop', excerpt: 'Nice'}).messageKey).toBe('notifications.types.Comment.commentOnOwn.storeTitled')
-    expect(named('replyToYours', {title: 'Foam Shop', excerpt: 'Nice'}).messageKey).toBe('notifications.types.Comment.replyToYours.storeTitled')
-    expect(named('replyToYours', {title: 'Foam Shop', excerpt: 'Nice', replyTo: 'Where do I buy'}).messageKey).toBe('notifications.types.Comment.replyToYours.storeQuoted')
+    expect(named('commentOnOwn').messageKey).toBe('notifications.types.Comment.commentOnOwn.store.label')
+    expect(named('commentOnOwn', {title: 'Foam Shop', excerpt: 'Nice'}).messageKey).toBe('notifications.types.Comment.commentOnOwn.store.titled')
+    expect(named('replyToYours', {title: 'Foam Shop', excerpt: 'Nice'}).messageKey).toBe('notifications.types.Comment.replyToYours.store.titled')
+    expect(named('replyToYours', {title: 'Foam Shop', excerpt: 'Nice', replyTo: 'Where do I buy'}).messageKey).toBe('notifications.types.Comment.replyToYours.store.quoted')
   })
 
   it('hands the fetched words to the sentence as placeholders, without touching the link', () => {
@@ -68,9 +68,9 @@ describe('comment notification text and links', () => {
   })
 
   it('stays plain until both the title and the excerpt have arrived, and when the richer key does not exist', () => {
-    expect(describeNotification(row('commentOnOwn'), i18n, {title: 'Foam Shop'}).messageKey).toBe('notifications.types.Comment.commentOnOwn.store')
-    const only = {te: (key: string) => key.endsWith('.store'), t: (key: string) => key}
-    expect(describeNotification(row('commentOnOwn'), only, {title: 'T', excerpt: 'x'}).messageKey).toBe('notifications.types.Comment.commentOnOwn.store')
+    expect(describeNotification(row('commentOnOwn'), i18n, {title: 'Foam Shop'}).messageKey).toBe('notifications.types.Comment.commentOnOwn.store.label')
+    const only = {te: (key: string) => key.endsWith('.store.label'), t: (key: string) => key}
+    expect(describeNotification(row('commentOnOwn'), only, {title: 'T', excerpt: 'x'}).messageKey).toBe('notifications.types.Comment.commentOnOwn.store.label')
   })
 
   it('declares the two comment types as mutable engagement', () => {

@@ -123,8 +123,8 @@ onMounted(async () => {
               <div class="flex items-center gap-4 py-3 w-full">
                 <v-icon color="primary" icon="mdi:email-fast-outline" size="28"/>
                 <div class="text-left grow">
-                  <div class="text-base font-bold">{{ t('auth.forgotPassword.choice.requestTitle') }}</div>
-                  <div class="text-xs text-medium-emphasis text-wrap">{{ t('auth.forgotPassword.choice.requestHint') }}</div>
+                  <div class="text-base font-bold">{{ t('auth.forgotPassword.choice.request.title') }}</div>
+                  <div class="text-xs text-medium-emphasis text-wrap">{{ t('auth.forgotPassword.choice.request.hint') }}</div>
                 </div>
                 <v-icon color="medium-emphasis" icon="mdi:chevron-right" size="24"/>
               </div>
@@ -140,8 +140,8 @@ onMounted(async () => {
               <div class="flex items-center gap-4 py-3 w-full">
                 <v-icon color="primary" icon="mdi:shield-key-outline" size="28"/>
                 <div class="text-left grow">
-                  <div class="text-base font-bold">{{ t('auth.forgotPassword.choice.confirmTitle') }}</div>
-                  <div class="text-xs text-medium-emphasis text-wrap">{{ t('auth.forgotPassword.choice.confirmHint') }}</div>
+                  <div class="text-base font-bold">{{ t('auth.forgotPassword.choice.confirm.title') }}</div>
+                  <div class="text-xs text-medium-emphasis text-wrap">{{ t('auth.forgotPassword.choice.confirm.hint') }}</div>
                 </div>
                 <v-icon color="medium-emphasis" icon="mdi:chevron-right" size="24"/>
               </div>
@@ -182,7 +182,7 @@ onMounted(async () => {
                 color="primary"
                 @click="handleBackToChoice"
             >
-              {{ t('auth.forgotPassword.backToChoice') }}
+              {{ t('auth.forgotPassword.back.to.choice') }}
             </v-btn>
           </div>
         </v-card-text>
@@ -190,7 +190,7 @@ onMounted(async () => {
 
       <div class="text-center mt-6 text-sm">
         <router-link class="text-primary font-bold no-underline" to="/login">
-          {{ t('auth.forgotPassword.backToLogin') }}
+          {{ t('auth.forgotPassword.back.to.login') }}
         </router-link>
       </div>
     </div>

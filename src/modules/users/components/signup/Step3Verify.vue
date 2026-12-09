@@ -54,8 +54,8 @@ const {t} = useI18n();
           size="small"
           @click="emit('resend')"
       >
-        <template v-if="isResendEnabled">{{ t('auth.signup.resendCode') }}</template>
-        <template v-else>{{ t('auth.signup.resendIn', {seconds: resendCooldown}) }}</template>
+        <template v-if="isResendEnabled">{{ t('auth.signup.resend.code') }}</template>
+        <template v-else>{{ t('auth.signup.resend.in', {seconds: resendCooldown}) }}</template>
       </v-btn>
     </div>
   </div>

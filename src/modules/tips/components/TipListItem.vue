@@ -35,7 +35,7 @@ const props = defineProps<{
 
 const dateInfo = computed(() => wasEdited(props.tip.createdAt, props.tip.updatedAt)
     ? {prefix: t('common.updated'), date: props.tip.updatedAt}
-    : {prefix: t('common.added'), date: props.tip.createdAt})
+    : {prefix: t('common.added.label'), date: props.tip.createdAt})
 </script>
 
 <template>
@@ -65,8 +65,8 @@ const dateInfo = computed(() => wasEdited(props.tip.createdAt, props.tip.updated
       <div class="grow min-w-0 p-5 flex flex-col justify-between">
         <div>
           <div class="flex items-center gap-2 mb-2">
-            <span class="font-bold text-base grow">{{ tip.title || t('tips.draftUntitled') }}</span>
-            <v-chip v-if="draft" color="warning" size="x-small" variant="tonal">{{ t('tips.draftChip') }}</v-chip>
+            <span class="font-bold text-base grow">{{ tip.title || t('tips.draft.untitled') }}</span>
+            <v-chip v-if="draft" color="warning" size="x-small" variant="tonal">{{ t('tips.draft.chip') }}</v-chip>
             <v-icon v-if="isFavourite" color="error" size="14">mdi:heart</v-icon>
             <v-spacer/>
             <span class="text-xs text-medium-emphasis whitespace-nowrap">

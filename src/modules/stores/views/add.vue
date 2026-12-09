@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePage({meta: {titleKey: 'pageTitles.storeAdd', action: 'create', subject: 'Store'}})
+definePage({meta: {titleKey: 'pageTitles.store.add', action: 'create', subject: 'Store'}})
 import {nextTick, onMounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
@@ -27,7 +27,7 @@ const router = useRouter()
 const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},
   {title: t('stores.breadcrumb'), to: '/stores'},
-  {title: t('stores.addBreadcrumb'), disabled: true}
+  {title: t('stores.add.breadcrumb'), disabled: true}
 ]
 
 // Step tracking
@@ -141,13 +141,13 @@ onMounted(fetchTags)
     <div class="mb-8 flex items-center justify-between gap-3 max-md:justify-start">
       <AppBreadcrumbs :items="breadcrumbs" class="min-w-0 max-md:hidden" flush/>
       <v-btn class="shrink-0" prepend-icon="mdi:arrow-left" to="/stores">
-        {{ t('stores.backToStores') }}
+        {{ t('stores.back.to.stores') }}
       </v-btn>
     </div>
 
     <!-- Step 1: the address, with Gale alongside on desktop -->
     <template v-if="step === STORE_FORM_URL_STEP">
-      <h1 class="m-0 mb-6 text-3xl leading-tight font-bold break-words md:text-4xl">{{ t('stores.addTitle') }}</h1>
+      <h1 class="m-0 mb-6 text-3xl leading-tight font-bold break-words md:text-4xl">{{ t('stores.add.title') }}</h1>
       <v-row align="stretch">
         <v-col cols="12" lg="8">
           <StoreUrlStep
@@ -179,7 +179,7 @@ onMounted(fetchTags)
         v-model:shipping-time="shippingTime"
         v-model:tag-ids="tagIds"
         v-model:tags="tags"
-        :card-title="t('stores.addTitle')"
+        :card-title="t('stores.add.title')"
         :disabled="publishing"
         :errors="errors"
         :has-url="!!url.trim()"
@@ -196,8 +196,8 @@ onMounted(fetchTags)
       <template #url>
         <p v-if="!url.trim()" class="m-0 mb-4 flex flex-wrap items-center gap-2 text-sm text-medium-emphasis">
           <v-icon size="18">mdi:storefront-outline</v-icon>
-          {{ t('stores.noWebsiteYet') }}
-          <v-btn size="x-small" variant="text" prepend-icon="mdi:web" @click="step = STORE_FORM_URL_STEP">{{ t('stores.addWebsite') }}</v-btn>
+          {{ t('stores.no.website.yet') }}
+          <v-btn size="x-small" variant="text" prepend-icon="mdi:web" @click="step = STORE_FORM_URL_STEP">{{ t('stores.add.website') }}</v-btn>
         </p>
         <StoreUrlBar v-else :favicon-url="faviconUrl" :name="name" :url="url">
           <v-btn

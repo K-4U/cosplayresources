@@ -47,11 +47,11 @@ const facts = computed(() => {
   const languages = labelsOf(props.store.customerServiceLanguages, customerServiceLanguageOptions.value)
 
   return [
-    {key: 'shipFrom', label: t('stores.filterShipFromHeading'), value: shipFrom.join(', ')},
-    {key: 'payment', label: t('stores.paymentMethodsHeading'), value: payment.join(', ')},
+    {key: 'shipFrom', label: t('stores.filter.ship.from.heading'), value: shipFrom.join(', ')},
+    {key: 'payment', label: t('stores.payment.methodsHeading'), value: payment.join(', ')},
     {key: 'languages', label: t('stores.customerServiceLanguagesHeading'), value: languages.join(', ')},
-    {key: 'shipping', label: t('stores.filterShippingTimeHeading'), value: shipping?.label ?? ''},
-    {key: 'price', label: t('stores.filterPriceRangeHeading'), value: price?.label ?? ''},
+    {key: 'shipping', label: t('stores.filter.shipping.time.heading'), value: shipping?.label ?? ''},
+    {key: 'price', label: t('stores.filter.price.range.heading'), value: price?.label ?? ''},
   ].filter(fact => fact.value)
 })
 </script>
@@ -98,7 +98,7 @@ const facts = computed(() => {
           rel="noopener noreferrer"
           target="_blank"
       >
-        {{ t('stores.visitDomain', {domain}) }}
+        {{ t('stores.visit.domain', {domain}) }}
       </v-btn>
 
       <!-- Quiet on purpose: Visit is the one main action of this card. `data-feedback-actions` is where a closed dialog returns the focus. -->

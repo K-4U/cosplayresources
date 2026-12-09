@@ -29,19 +29,19 @@ const visible = computed(() => entity.hasUnpublishedChanges.value || (unpublishe
       role="status"
   >
     <p class="m-0 min-w-0 flex-1 text-sm">
-      <strong>{{ unpublished ? t('drafts.noticeUnpublished') : t('drafts.noticeTitle') }}</strong>
-      <template v-if="session.savedAtTime.value">{{ ' ' }}{{ t('drafts.noticeSavedAt', {time: session.savedAtTime.value}) }}</template>
+      <strong>{{ unpublished ? t('drafts.notice.unpublished') : t('drafts.notice.title') }}</strong>
+      <template v-if="session.savedAtTime.value">{{ ' ' }}{{ t('drafts.notice.savedAt', {time: session.savedAtTime.value}) }}</template>
     </p>
     <v-btn v-if="!unpublished" :to="viewPath" prepend-icon="mdi:eye-outline" size="small" variant="text">{{ t('drafts.viewPublished') }}</v-btn>
     <!-- Throwing the draft away cannot be undone, so it asks first, like the button in the publication card. -->
     <ConfirmDialog
-        :confirm-label="t('drafts.discardChanges')"
+        :confirm-label="t('drafts.discard.changes.label')"
         :loading="session.entity.busy.value === 'discard'"
-        :message="t('drafts.discardChangesConfirm')"
+        :message="t('drafts.discard.changes.confirm')"
         @confirm="emit('discard')"
     >
       <template #activator="{props: activator}">
-        <v-btn prepend-icon="mdi:undo-variant" size="small" v-bind="activator">{{ t('drafts.discardChanges') }}</v-btn>
+        <v-btn prepend-icon="mdi:undo-variant" size="small" v-bind="activator">{{ t('drafts.discard.changes.label') }}</v-btn>
       </template>
     </ConfirmDialog>
   </div>

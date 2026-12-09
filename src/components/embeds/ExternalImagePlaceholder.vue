@@ -50,6 +50,6 @@ async function load() {
       {{ alt || t('embed.image.title') }}
     </span>
     <span class="text-xs text-medium-emphasis">{{ t('embed.image.note', {host}) }}</span>
-    <v-btn v-if="safeUrl" :aria-label="t('embed.image.loadNamed', {host, alt: alt || ''})" size="small" prepend-icon="mdi:image-outline" @click="load">{{ t('embed.image.load') }}</v-btn>
+    <v-btn v-if="safeUrl" :aria-label="t('embed.image.load.named', {host, alt: alt || ''})" size="small" prepend-icon="mdi:image-outline" @click="load">{{ t('embed.image.load.label') }}</v-btn>
   </span>
 </template>

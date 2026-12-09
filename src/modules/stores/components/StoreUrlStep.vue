@@ -21,15 +21,15 @@ defineExpose({focus: () => field.value?.focus?.()})
 </script>
 
 <template>
-  <EditorSection :title="t('stores.stepUrl')" icon="mdi:web" tape-seed="store-add-url">
-    <p class="m-0 mb-5 text-sm text-medium-emphasis">{{ t('stores.stepUrlHint') }}</p>
+  <EditorSection :title="t('stores.step.url.label')" icon="mdi:web" tape-seed="store-add-url">
+    <p class="m-0 mb-5 text-sm text-medium-emphasis">{{ t('stores.step.url.hint') }}</p>
 
     <v-text-field
         ref="field"
         v-model="url"
         :error-messages="error"
-        :label="t('stores.fieldUrl')"
-        :placeholder="t('stores.urlPlaceholder')"
+        :label="t('stores.field.url')"
+        :placeholder="t('stores.url.placeholder')"
         clearable
         hide-details="auto"
         prepend-inner-icon="mdi:web"
@@ -37,8 +37,8 @@ defineExpose({focus: () => field.value?.focus?.()})
         @keydown.enter.prevent="unreachable ? emit('continue') : emit('lookup')"
     />
 
-    <v-alert v-if="unreachable" :title="t('stores.urlUnreachableTitle')" class="mt-4" type="warning" variant="tonal">
-      {{ t('stores.urlUnreachableText') }}
+    <v-alert v-if="unreachable" :title="t('stores.url.unreachable.title')" class="mt-4" type="warning" variant="tonal">
+      {{ t('stores.url.unreachable.text') }}
       <div class="mt-3">
         <v-btn append-icon="mdi:arrow-right" color="warning" size="small" @click="emit('continue')">{{ t('stores.continueAnyway') }}</v-btn>
       </div>
@@ -49,7 +49,7 @@ defineExpose({focus: () => field.value?.focus?.()})
           class="cursor-pointer border-none bg-transparent p-0 font-medium text-primary underline underline-offset-2"
           type="button"
           @click="emit('noWebsite')"
-      >{{ t('stores.noWebsiteLink') }}</button>
+      >{{ t('stores.no.website.link') }}</button>
     </p>
 
     <div class="mt-6 flex items-center justify-between gap-3">

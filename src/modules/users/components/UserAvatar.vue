@@ -49,10 +49,10 @@ const imageAlt = computed(() => {
 
   const displayName = (profile.value?.nickname || profile.value?.username || '').trim()
   if (displayName) {
-    return t('common.userAvatarFor', {name: displayName})
+    return t('common.user.avatar.for', {name: displayName})
   }
 
-  return t('common.userAvatar')
+  return t('common.user.avatar.label')
 })
 
 </script>

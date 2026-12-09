@@ -11,7 +11,7 @@ const MAX_IN_DROPDOWN = 5
 const {t} = useI18n()
 const store = useNotificationStore()
 const latest = computed(() => store.items.slice(0, MAX_IN_DROPDOWN))
-const label = computed(() => store.unread > 0 ? t('notifications.bellUnread', {count: store.unread}) : t('notifications.bell'))
+const label = computed(() => store.unread > 0 ? t('notifications.bell.unread', {count: store.unread}) : t('notifications.bell.label'))
 </script>
 
 <template>
@@ -35,7 +35,7 @@ const label = computed(() => store.unread > 0 ? t('notifications.bellUnread', {c
       <ul v-if="latest.length" class="m-0 list-none p-0">
         <NotificationItem v-for="item in latest" :key="item.id" :notification="item" compact/>
       </ul>
-      <p v-else class="m-0 px-4 py-6 text-center text-sm text-medium-emphasis">{{ t('notifications.empty') }}</p>
+      <p v-else class="m-0 px-4 py-6 text-center text-sm text-medium-emphasis">{{ t('notifications.empty.label') }}</p>
 
       <div class="border-t border-line p-2">
         <v-btn block size="small" to="/notifications" variant="text">{{ t('notifications.seeAll') }}</v-btn>

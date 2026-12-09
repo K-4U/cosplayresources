@@ -13,27 +13,42 @@
     "users": "Gebruikers & Beveiliging",
     "profile": "Profiel",
     "admin": "Admin",
-    "signOut": "Afmelden",
-    "signIn": "Inloggen",
-    "close": "Sluiten",
+    "sign": {
+      "out": "Afmelden",
+      "in": "Inloggen"
+    },
+    "close": {
+      "label": "Sluiten",
+      "navigationMenu": "Navigatiemenu sluiten"
+    },
     "cancel": "Annuleren",
     "delete": "Verwijderen",
     "edit": "Bewerken",
     "back": "Terug",
     "next": "Volgende",
-    "addedBy": "Toegevoegd door",
+    "added": {
+      "label": "Toegevoegd",
+      "by": "Toegevoegd door"
+    },
     "postedOn": "Geplaatst op",
-    "added": "Toegevoegd",
     "updated": "Bijgewerkt",
     "edited": "(bewerkt)",
     "noDescription": "Geen beschrijving opgegeven.",
     "markdownHelp": "Hoe werkt Markdown?",
-    "externalImageWarning": "Deze afbeelding staat op een andere site en kan daar op elk moment verdwijnen. Upload hem liever met de afbeeldingsknop. Lezers zien een afbeelding van een andere site pas nadat ze erop klikken.",
-    "externalImageWarningNoUpload": "Deze afbeelding staat op een andere site en kan daar op elk moment verdwijnen. Lezers zien een afbeelding van een andere site pas nadat ze erop klikken.",
+    "external": {
+      "image": {
+        "warning": {
+          "label": "Deze afbeelding staat op een andere site en kan daar op elk moment verdwijnen. Upload hem liever met de afbeeldingsknop. Lezers zien een afbeelding van een andere site pas nadat ze erop klikken.",
+          "noUpload": "Deze afbeelding staat op een andere site en kan daar op elk moment verdwijnen. Lezers zien een afbeelding van een andere site pas nadat ze erop klikken."
+        }
+      }
+    },
     "orContinueWith": "of ga verder met",
     "write": "Schrijven",
-    "preview": "Voorbeeld",
-    "previewEmpty": "Nog niets om te bekijken.",
+    "preview": {
+      "label": "Voorbeeld",
+      "empty": "Nog niets om te bekijken."
+    },
     "appTitle": "Cosplay Resources",
     "search": "Zoeken...",
     "other": "Overig",
@@ -44,17 +59,22 @@
     "navigation": "Navigatie",
     "skipToContent": "Naar hoofdinhoud",
     "overviewTitle": "Overzicht",
-    "pickerSearch": "Zoeken of toevoegen",
-    "pickerAdd": "“{name}” toevoegen",
-    "pickerSelected": "{count} geselecteerd",
+    "picker": {
+      "search": "Zoeken of toevoegen",
+      "add": "“{name}” toevoegen",
+      "selected": "{count} geselecteerd"
+    },
     "tagCreateFailed": "Tag toevoegen mislukt",
     "galeAlt": "Gale",
     "removeFilter": "Filter {label} verwijderen",
     "loadingMore": "Meer laden",
-    "userAvatar": "Gebruikersavatar",
-    "userAvatarFor": "Avatar van {name}",
+    "user": {
+      "avatar": {
+        "label": "Gebruikersavatar",
+        "for": "Avatar van {name}"
+      }
+    },
     "openNavigationMenu": "Navigatiemenu openen",
-    "closeNavigationMenu": "Navigatiemenu sluiten",
     "preferencesBanner": {
       "ariaLabel": "Melding voor voorkeuren aanpassen",
       "message": "Je taal en navigatie staan op standaardwaarden — je kunt ze op elk moment aanpassen.",
@@ -64,42 +84,62 @@
     "save": "Opslaan"
   },
   "home": {
-    "heroTitle": "Verbeter Je",
-    "heroHighlight": "Cosplay",
-    "heroSubtitle": "Jouw centrale hub voor tools, materialen en community-wijsheid. Vind alles wat je nodig hebt voor je volgende meesterwerk.",
+    "hero": {
+      "title": "Verbeter Je",
+      "highlight": "Cosplay",
+      "subtitle": "Jouw centrale hub voor tools, materialen en community-wijsheid. Vind alles wat je nodig hebt voor je volgende meesterwerk."
+    },
     "primaryActions": "Hoofdacties",
-    "modulesKicker": "Wat je hier vindt",
-    "modulesTitle": "Ontdek de hub",
+    "modules": {
+      "kicker": "Wat je hier vindt",
+      "title": "Ontdek de hub"
+    },
     "exploreStores": "Winkels Ontdekken",
     "getTips": "Tips Bekijken",
     "createAccount": "Account aanmaken",
     "readNews": "Nieuws Lezen",
-    "featureStoresTitle": "Winkeldatabase",
-    "featureStoresDesc": "Een handige lijst met winkels voor pruiken, lenzen, stoffen en gespecialiseerd gereedschap.",
-    "featureStoresCta": "Blader door winkels",
-    "featureTipsTitle": "Tips & Trucs",
-    "featureTipsDesc": "Deskundig advies en handleidingen van de community om je te helpen bij elke uitdaging.",
-    "featureTipsCta": "Lees handleidingen",
-    "featureNewsTitle": "Communitynieuws",
-    "featureNewsDesc": "Blijf op de hoogte van aankondigingen, evenementen en hoogtepunten uit de community.",
-    "featureNewsCta": "Lees nieuws",
-    "featureCommunityTitle": "Gedreven door de Community",
-    "featureCommunityDesc": "Beoordeeld en gestemd door cosplayers zoals jij om de beste kwaliteit informatie te garanderen.",
-    "featureCommunityCta": "Word lid van de community",
+    "feature": {
+      "stores": {
+        "title": "Winkeldatabase",
+        "desc": "Een handige lijst met winkels voor pruiken, lenzen, stoffen en gespecialiseerd gereedschap.",
+        "cta": "Blader door winkels"
+      },
+      "tips": {
+        "title": "Tips & Trucs",
+        "desc": "Deskundig advies en handleidingen van de community om je te helpen bij elke uitdaging.",
+        "cta": "Lees handleidingen"
+      },
+      "news": {
+        "title": "Communitynieuws",
+        "desc": "Blijf op de hoogte van aankondigingen, evenementen en hoogtepunten uit de community.",
+        "cta": "Lees nieuws"
+      },
+      "community": {
+        "title": "Gedreven door de Community",
+        "desc": "Beoordeeld en gestemd door cosplayers zoals jij om de beste kwaliteit informatie te garanderen.",
+        "cta": "Word lid van de community"
+      }
+    },
     "dashboard": {
       "title": "Welkom terug!",
       "subtitle": "Dit is er de laatste tijd gebeurd.",
-      "recentStores": "Recente Winkels",
-      "recentTips": "Recente Tips",
-      "recentComments": "Recente Reacties",
-      "recentNews": "Recent Nieuws",
-      "noStores": "Nog geen winkels toegevoegd.",
-      "noTips": "Nog geen tips gedeeld.",
-      "noComments": "Nog geen reacties geplaatst.",
-      "noNews": "Nog geen nieuws geplaatst.",
-      "onAStore": "een winkel",
-      "onATip": "een tip",
-      "onNews": "een nieuwsbericht",
+      "recent": {
+        "stores": "Recente Winkels",
+        "tips": "Recente Tips",
+        "comments": "Recente Reacties",
+        "news": "Recent Nieuws"
+      },
+      "empty": {
+        "stores": "Nog geen winkels toegevoegd.",
+        "tips": "Nog geen tips gedeeld.",
+        "comments": "Nog geen reacties geplaatst.",
+        "news": "Nog geen nieuws geplaatst."
+      },
+      "contentType": {
+        "store": "een winkel",
+        "tip": "een tip",
+        "news": "een nieuwsbericht"
+      },
       "commentOn": "op",
       "readMore": "Lees het volledige artikel",
       "contentTruncated": "Artikel ingekort — klik om meer te lezen"
@@ -108,98 +148,182 @@
   "stores": {
     "title": "Winkels",
     "subtitle": "Ontdek betrouwbare winkels voor al je cosplay-materialen: van EVA-foam en Worbla tot pruiken, patronen, contactlenzen en airbrushverf.",
-    "viewStore": "Bekijk",
-    "searchPlaceholder": "Zoek op winkel of materiaal...",
-    "searchLabel": "Zoek winkels",
+    "view": {
+      "store": "Bekijk",
+      "all": {
+        "stores": "Bekijk alle winkels",
+        "tips": "Bekijk alle tips"
+      }
+    },
+    "search": {
+      "placeholder": "Zoek op winkel of materiaal...",
+      "label": "Zoek winkels"
+    },
     "profileLabel": "Winkelprofiel",
     "materialsHeading": "Verkochte materialen",
     "recommended": "Aanbevolen",
-    "notRecommended": "Niet aanbevolen",
-    "detailsHeading": "Winkelgegevens",
-    "visitDomain": "Bezoek {domain}",
-    "alternativesHeading": "Alternatieve winkels",
-    "viewAllStores": "Bekijk alle winkels",
-    "paymentMethodsHeading": "Betaalmethoden",
+    "not": {
+      "recommended": "Niet aanbevolen",
+      "found": "Winkel niet gevonden."
+    },
+    "details": {
+      "label": "Details",
+      "heading": "Winkelgegevens"
+    },
+    "visit": {
+      "domain": "Bezoek {domain}",
+      "store": "Bezoek winkel"
+    },
+    "alternatives": {
+      "heading": "Alternatieve winkels",
+      "empty": "Er zijn nog geen andere winkels die deze materialen verkopen."
+    },
+    "payment": {
+      "methodsHeading": "Betaalmethoden",
+      "ideal": "iDEAL",
+      "paypal": "PayPal",
+      "creditCard": "Creditcard",
+      "bancontact": "Bancontact",
+      "applePay": "Apple Pay",
+      "googlePay": "Google Pay",
+      "bankTransfer": "Bankoverschrijving",
+      "pin": "Pinnen in de winkel",
+      "cash": "Contant in de winkel"
+    },
     "customerServiceLanguagesHeading": "Taal klantenservice",
-    "paymentIdeal": "iDEAL",
-    "paymentPaypal": "PayPal",
-    "paymentCreditCard": "Creditcard",
-    "paymentBancontact": "Bancontact",
-    "paymentApplePay": "Apple Pay",
-    "paymentGooglePay": "Google Pay",
-    "paymentBankTransfer": "Bankoverschrijving",
-    "langEnglish": "Engels",
-    "langDutch": "Nederlands",
-    "langGerman": "Duits",
-    "langFrench": "Frans",
-    "langChinese": "Chinees",
-    "validationPaymentRequired": "Selecteer minstens één betaalmethode.",
-    "alternativesEmpty": "Er zijn nog geen andere winkels die deze materialen verkopen.",
-    "relatedTipsHeading": "Gerelateerde tips",
-    "relatedTipsEmpty": "Er zijn nog geen tips die deze materialen gebruiken.",
-    "viewAllTips": "Bekijk alle tips",
-    "filterClear": "Wissen",
-    "filterMyStores": "Mijn Winkels",
-    "filterSearchChip": "Zoeken: {query}",
+    "lang": {
+      "english": "Engels",
+      "dutch": "Nederlands",
+      "german": "Duits",
+      "french": "Frans",
+      "chinese": "Chinees"
+    },
+    "validation": {
+      "paymentRequired": "Selecteer minstens één betaalmethode.",
+      "required": "Voer een winkelnaam in.",
+      "tagRequired": "Selecteer minimaal één tag.",
+      "urlOrLocation": "Voeg een website of minstens één winkeladres toe"
+    },
+    "related": {
+      "tips": {
+        "heading": "Gerelateerde tips",
+        "empty": "Er zijn nog geen tips die deze materialen gebruiken."
+      }
+    },
+    "filter": {
+      "clear": {
+        "label": "Wissen",
+        "all": "Alle filters wissen"
+      },
+      "myStores": "Mijn Winkels",
+      "searchChip": "Zoeken: {query}",
+      "all": "Alles",
+      "tagsHeading": "Tags",
+      "uncategorized": "Niet-gecategoriseerd",
+      "paymentMethodsHeading": "Betaalmethoden",
+      "selectAllInCategory": "Alles selecteren in {category}",
+      "favourites": "Mijn Favorieten",
+      "quickFiltersHeading": "Snelfilters",
+      "heading": "Filter",
+      "activeHeading": "Actieve filters:",
+      "showingCount": "{count} winkels getoond",
+      "noResults": "Geen winkels komen overeen met je filters.",
+      "price": {
+        "range": {
+          "heading": "Prijsklasse",
+          "budget": "Budget",
+          "midRange": "Middenklasse",
+          "premium": "Premium"
+        }
+      },
+      "shipping": {
+        "time": {
+          "heading": "Verzendtijd",
+          "sameDay": "Dezelfde dag",
+          "nextDay": "Volgende dag",
+          "months": "Maanden",
+          "several": {
+            "days": "Meerdere dagen",
+            "weeks": "Meerdere weken"
+          }
+        }
+      },
+      "ship": {
+        "from": {
+          "heading": "Verzendt vanuit",
+          "eu": "EU",
+          "china": "China",
+          "us": "VS",
+          "canada": "Canada"
+        }
+      },
+      "mobile": {
+        "toggle": "Filter",
+        "active": "{count} actief"
+      }
+    },
     "breadcrumb": "Winkels",
-    "filterAll": "Alles",
-    "filterTagsHeading": "Tags",
-    "filterUncategorized": "Niet-gecategoriseerd",
-    "filterPriceRangeHeading": "Prijsklasse",
-    "filterPriceRangeBudget": "Budget",
-    "filterPriceRangeMidRange": "Middenklasse",
-    "filterPriceRangePremium": "Premium",
-    "filterShippingTimeHeading": "Verzendtijd",
-    "filterShippingTimeSameDay": "Dezelfde dag",
-    "filterShippingTimeNextDay": "Volgende dag",
-    "filterShippingTimeSeveralDays": "Meerdere dagen",
-    "filterShippingTimeSeveralWeeks": "Meerdere weken",
-    "filterShippingTimeMonths": "Maanden",
-    "filterShipFromHeading": "Verzendt vanuit",
-    "filterPaymentMethodsHeading": "Betaalmethoden",
-    "filterShipFromEu": "EU",
-    "filterShipFromChina": "China",
-    "filterShipFromUs": "VS",
-    "filterShipFromCanada": "Canada",
     "factShipFrom": "Verzonden vanuit: {values}",
-    "filterSelectAllInCategory": "Alles selecteren in {category}",
-    "filterFavourites": "Mijn Favorieten",
-    "filterQuickFiltersHeading": "Snelfilters",
-    "filterHeading": "Filter",
-    "filterMobileToggle": "Filter",
-    "filterMobileActive": "{count} actief",
-    "filterClearAll": "Alle filters wissen",
-    "filterActiveHeading": "Actieve filters:",
-    "filterShowingCount": "{count} winkels getoond",
-    "scrollUpToShowResults": "Scroll omhoog om {count} resultaten te tonen",
-    "scrollUpNoResults": "Scroll omhoog — geen winkels komen overeen met je filters",
-    "filterNoResults": "Geen winkels komen overeen met je filters.",
+    "scroll": {
+      "up": {
+        "toShowResults": "Scroll omhoog om {count} resultaten te tonen",
+        "noResults": "Scroll omhoog — geen winkels komen overeen met je filters"
+      }
+    },
     "loadFailed": "Winkels laden mislukt.",
-    "addStore": "Winkel Toevoegen",
-    "noStores": "Geen winkels gevonden.",
-    "sortBy": "Sorteren op",
-    "sortDefault": "Nieuwste",
-    "sortNameAsc": "Naam A–Z",
-    "sortNameDesc": "Naam Z–A",
-    "sortVotesDesc": "Meeste Stemmen",
-    "sortVotesAsc": "Minste Stemmen",
-    "details": "Details",
+    "add": {
+      "store": "Winkel Toevoegen",
+      "title": "Nieuwe Winkel Toevoegen",
+      "breadcrumb": "Winkel Toevoegen",
+      "website": "Website toevoegen"
+    },
+    "no": {
+      "stores": "Geen winkels gevonden.",
+      "website": {
+        "yet": "Geen website. Deze winkel vind je op het winkeladres.",
+        "link": "Geen website? Voeg een winkeladres toe"
+      }
+    },
+    "sort": {
+      "by": "Sorteren op",
+      "default": "Nieuwste",
+      "name": {
+        "asc": "Naam A–Z",
+        "desc": "Naam Z–A"
+      },
+      "votes": {
+        "desc": "Meeste Stemmen",
+        "asc": "Minste Stemmen"
+      }
+    },
     "votes": "Stemmen",
     "upvote": "Omhoog stemmen",
     "downvote": "Omlaag stemmen",
-    "backToList": "Terug naar Winkels",
-    "notFound": "Winkel niet gevonden.",
-    "deleteConfirm": "Weet je zeker dat je deze winkel wilt verwijderen?",
-    "deleteSuccess": "Winkel succesvol verwijderd",
-    "deleteFailed": "Winkel verwijderen mislukt",
-    "voteSuccess": "Stem geregistreerd!",
-    "voteFailed": "Stemmen mislukt",
-    "addTitle": "Nieuwe Winkel Toevoegen",
-    "addBreadcrumb": "Winkel Toevoegen",
-    "editTitle": "Winkel Bewerken",
-    "editBreadcrumb": "Bewerken",
-    "stepUrl": "URL Invoeren",
-    "stepUrlHint": "Voer het websiteadres van de winkel in. We halen automatisch de naam, beschrijving en het pictogram op.",
+    "back": {
+      "to": {
+        "list": "Terug naar Winkels",
+        "stores": "Terug naar Winkels"
+      }
+    },
+    "delete": {
+      "confirm": "Weet je zeker dat je deze winkel wilt verwijderen?",
+      "success": "Winkel succesvol verwijderd",
+      "failed": "Winkel verwijderen mislukt"
+    },
+    "vote": {
+      "success": "Stem geregistreerd!",
+      "failed": "Stemmen mislukt"
+    },
+    "edit": {
+      "title": "Winkel Bewerken",
+      "breadcrumb": "Bewerken"
+    },
+    "step": {
+      "url": {
+        "label": "URL Invoeren",
+        "hint": "Voer het websiteadres van de winkel in. We halen automatisch de naam, beschrijving en het pictogram op."
+      }
+    },
     "fetchInfo": "Opzoeken",
     "metadataFetchFailed": "Kon site-informatie niet ophalen — je kunt de details handmatig invullen.",
     "changeUrl": "URL Wijzigen",
@@ -209,47 +333,59 @@
       "stay": "Doorgaan",
       "leave": "Weggaan zonder bewaren"
     },
-    "fieldName": "Winkelnaam",
-    "fieldUrl": "Website URL",
-    "fieldLogistics": "Logistiek",
-    "editorBasics": "Basis",
-    "editorSave": "Opslaan",
-    "fieldMaterials": "Wat verkopen ze?",
-    "fieldMaterialsHint": "Kies elk materiaal of producttype dat je hier kunt kopen",
-    "fieldDescription": "Beschrijving",
-    "fieldDescriptionHint": "Optioneel — beschrijf wat deze winkel verkoopt, waarom je hem aanbeveelt, enz.",
+    "field": {
+      "name": "Winkelnaam",
+      "url": "Website URL",
+      "logistics": "Logistiek",
+      "materials": {
+        "label": "Wat verkopen ze?",
+        "hint": "Kies elk materiaal of producttype dat je hier kunt kopen"
+      },
+      "description": {
+        "label": "Beschrijving",
+        "hint": "Optioneel — beschrijf wat deze winkel verkoopt, waarom je hem aanbeveelt, enz."
+      }
+    },
+    "editor": {
+      "basics": "Basis",
+      "save": "Opslaan"
+    },
     "saveStore": "Winkel Opslaan",
-    "validationRequired": "Voer een winkelnaam in.",
-    "validationTagRequired": "Selecteer minimaal één tag.",
-    "urlRequired": "Voer een URL in.",
-    "urlInvalid": "Voer een geldige URL in (bijv. https://example.com).",
-    "urlInvalidDomain": "Voer een geldig domein in (bijv. example.com).",
-    "urlUnreachableTitle": "Website kon niet worden bereikt",
-    "urlUnreachableText": "We konden geen informatie ophalen van dit adres. Is de URL correct gespeld?",
+    "url": {
+      "required": "Voer een URL in.",
+      "invalid": {
+        "label": "Voer een geldige URL in (bijv. https://example.com).",
+        "domain": "Voer een geldig domein in (bijv. example.com)."
+      },
+      "placeholder": "https://voorbeeld.nl",
+      "unreachable": {
+        "title": "Website kon niet worden bereikt",
+        "text": "We konden geen informatie ophalen van dit adres. Is de URL correct gespeld?"
+      }
+    },
     "continueAnyway": "Toch doorgaan",
-    "backToStores": "Terug naar Winkels",
-    "visitStore": "Bezoek winkel",
     "websitePreview": "Websitevoorbeelden",
     "previewUnavailable": "Voorbeeld niet beschikbaar",
     "favourite": "Toevoegen aan Favorieten",
     "unfavourite": "Verwijderen uit Favorieten",
     "myFavourites": "Mijn Favorieten",
-    "retakeScreenshot": "Screenshot Opnieuw Nemen",
-    "retakeScreenshotLoading": "Screenshot maken…",
-    "retakeScreenshotHint": "Dit kan tot 30 seconden duren.",
-    "retakeScreenshotSuccess": "Screenshot genomen!",
-    "retakeScreenshotFailed": "Screenshot opnieuw nemen mislukt",
+    "retake": {
+      "screenshot": {
+        "label": "Screenshot Opnieuw Nemen",
+        "loading": "Screenshot maken…",
+        "hint": "Dit kan tot 30 seconden duren.",
+        "success": "Screenshot genomen!",
+        "failed": "Screenshot opnieuw nemen mislukt",
+        "noUrl": "Deze winkel heeft geen URL voor een screenshot"
+      }
+    },
     "screenshotFailedNotice": "De screenshot van de website is mislukt. Gebruik “Screenshot opnieuw nemen” om het nog eens te proberen.",
-    "retakeScreenshotNoUrl": "Deze winkel heeft geen URL voor een screenshot",
-    "urlPlaceholder": "https://voorbeeld.nl",
-    "paymentPin": "Pinnen in de winkel",
-    "paymentCash": "Contant in de winkel",
-    "validationUrlOrLocation": "Voeg een website of minstens één winkeladres toe",
-    "overviewWebsiteOrShop": "Website of winkel",
-    "overviewWebsite": "Website",
-    "noWebsiteYet": "Geen website. Deze winkel vind je op het winkeladres.",
-    "addWebsite": "Website toevoegen",
-    "noWebsiteLink": "Geen website? Voeg een winkeladres toe",
+    "overview": {
+      "website": {
+        "label": "Website",
+        "orShop": "Website of winkel"
+      }
+    },
     "feedback": {
       "title": "Feedback",
       "reasons": {
@@ -324,9 +460,11 @@
       "closedVoting": "Stemmen kan niet meer omdat de winkel gesloten is.",
       "report": {
         "title": "Deze winkel melden",
-        "duplicateOf": "Van welke winkel is dit een dubbele?",
-        "duplicateNone": "Geen andere winkel gevonden.",
-        "duplicateLoadFailed": "De lijst met winkels kon niet worden geladen."
+        "duplicate": {
+          "of": "Van welke winkel is dit een dubbele?",
+          "none": "Geen andere winkel gevonden.",
+          "loadFailed": "De lijst met winkels kon niet worden geladen."
+        }
       },
       "related": {
         "label": "Dubbel van",
@@ -371,34 +509,48 @@
       }
     },
     "locations": {
-      "editorTitle": "Winkels",
-      "editorHint": "Fysieke winkels van deze winkel. Vul postcode en huisnummer in, straat en plaats vullen we aan.",
-      "editorEmpty": "Nog geen winkels. Sla dit over als de winkel alleen online verkoopt.",
+      "editor": {
+        "title": "Winkels",
+        "hint": "Fysieke winkels van deze winkel. Vul postcode en huisnummer in, straat en plaats vullen we aan.",
+        "empty": "Nog geen winkels. Sla dit over als de winkel alleen online verkoopt."
+      },
       "nameFirst": "Geef de winkel eerst een naam. Een filiaal hoort bij een winkel.",
-      "addHeading": "Winkel toevoegen",
-      "addButton": "Winkel toevoegen",
-      "postcode": "Postcode",
+      "add": {
+        "heading": "Winkel toevoegen",
+        "button": "Winkel toevoegen",
+        "label": "Geef dit filiaal een eigen naam (optioneel)",
+        "shop": "Winkel toevoegen",
+        "hintManage": "Vul het adres in. Het wordt direct getoond."
+      },
+      "postcode": {
+        "label": "Postcode",
+        "invalid": "Gebruik een Nederlandse postcode, zoals 1234 AB"
+      },
       "houseNumber": "Huisnummer",
       "addition": "Toevoeging",
-      "postcodeInvalid": "Gebruik een Nederlandse postcode, zoals 1234 AB",
       "numberInvalid": "Vul een huisnummer in",
-      "label": "Naam van dit filiaal",
-      "labelPlaceholder": "Standaard de plaatsnaam",
-      "addLabel": "Geef dit filiaal een eigen naam (optioneel)",
-      "removeTitle": "Dit filiaal verwijderen?",
-      "removeText": "{name} wordt niet meer getoond.",
-      "remove": "Verwijder {name}",
+      "label": {
+        "label": "Naam van dit filiaal",
+        "placeholder": "Standaard de plaatsnaam"
+      },
+      "remove": {
+        "label": "Verwijder {name}",
+        "title": "Dit filiaal verwijderen?",
+        "text": "{name} wordt niet meer getoond."
+      },
       "report": "Meld {name}",
       "openInMaps": "Open in Google Maps",
-      "cardTitle": "Winkels",
-      "cardEmpty": "Nog geen winkels vermeld.",
+      "card": {
+        "title": "Winkels",
+        "empty": "Nog geen winkels vermeld."
+      },
       "count": "{count} winkel | {count} winkels",
       "nearestFirst": "Dichtstbijzijnde eerst",
-      "showAll": "Toon alle {count} winkels",
-      "showFewer": "Toon minder",
-      "addShop": "Winkel toevoegen",
+      "show": {
+        "all": "Toon alle {count} winkels",
+        "fewer": "Toon minder"
+      },
       "suggestShop": "Winkel voorstellen",
-      "addHintManage": "Vul het adres in. Het wordt direct getoond.",
       "addedApproved": "Winkel toegevoegd",
       "errors": {
         "ADDRESS_NOT_FOUND": "We konden dit adres niet vinden. Controleer postcode en huisnummer.",
@@ -425,12 +577,16 @@
     "nearMe": {
       "heading": "Bij mij in de buurt",
       "useMyLocation": "Gebruik mijn locatie",
-      "postcodeLabel": "Je postcode",
-      "postcodePlaceholder": "Of typ je postcode",
+      "postcode": {
+        "label": "Je postcode",
+        "placeholder": "Of typ je postcode"
+      },
       "go": "Zoek",
       "privacy": "Je locatie blijft in deze browser. Ze wordt nergens opgeslagen of verstuurd.",
-      "fromLocation": "Je locatie wordt gebruikt",
-      "fromPostcode": "Je postcodegebied wordt gebruikt",
+      "from": {
+        "location": "Je locatie wordt gebruikt",
+        "postcode": "Je postcodegebied wordt gebruikt"
+      },
       "radius": "Afstand",
       "stop": "Stoppen",
       "km": "{km} km",
@@ -456,138 +612,212 @@
     "readMore": "Lees Meer",
     "notFound": "Tip niet gevonden.",
     "backToTips": "Terug naar Tips",
-    "deleteConfirm": "Weet je zeker dat je deze tip wilt verwijderen?",
-    "deleteSuccess": "Tip succesvol verwijderd",
-    "deleteFailed": "Tip verwijderen mislukt",
-    "shareTitle": "Deel een Tip of Truc",
-    "editTitle": "Tip Bewerken",
-    "shareBreadcrumb": "Tip Toevoegen",
-    "fieldTitle": "Titel",
-    "fieldContent": "Inhoud",
-    "fieldTags": "Tags",
-    "fieldProblem": "Welk probleem los je op?",
-    "fieldSkillLevel": "Niveau",
-    "skillLevel1": "Beginner",
-    "skillLevel2": "Eenvoudig",
-    "skillLevel3": "Gemiddeld",
-    "skillLevel4": "Gevorderd",
-    "skillLevel5": "Expert",
-    "skillLevelDesc1": "Geen ervaring nodig",
-    "skillLevelDesc2": "Een paar basisvaardigheden volstaan",
-    "skillLevelDesc3": "Wat oefening helpt",
-    "skillLevelDesc4": "Vraagt flinke ervaring",
-    "skillLevelDesc5": "Voor ervaren makers",
-    "fieldTimeRequired": "Benodigde Tijd",
-    "timeShort": "Korter dan 1 uur",
-    "timeMedium": "Een middag tot een dag",
-    "timeLong": "Vereist een weekend of langer",
-    "fieldBudgetImpact": "Impact op Budget",
-    "budgetSavesMoney": "Bespaart je geld",
+    "delete": {
+      "confirm": "Weet je zeker dat je deze tip wilt verwijderen?",
+      "success": "Tip succesvol verwijderd",
+      "failed": "Tip verwijderen mislukt"
+    },
+    "share": {
+      "title": "Deel een Tip of Truc",
+      "breadcrumb": "Tip Toevoegen"
+    },
+    "edit": {
+      "title": "Tip Bewerken",
+      "tip": "Tip Bewerken",
+      "breadcrumb": "Tip Bewerken"
+    },
+    "field": {
+      "title": "Titel",
+      "content": "Inhoud",
+      "tags": "Tags",
+      "problem": {
+        "label": "Welk probleem los je op?",
+        "hint": "Omschrijf in één krachtige zin wat een cosplayer leert, herstelt of oplost aan de werkbank."
+      },
+      "skillLevel": "Niveau",
+      "timeRequired": "Benodigde Tijd",
+      "budgetImpact": "Impact op Budget",
+      "materials": {
+        "label": "Benodigde Materialen",
+        "hint": "Typ om materialen te zoeken of toe te voegen, druk dan op Enter"
+      },
+      "safetyWarnings": "Veiligheidswaarschuwingen"
+    },
+    "skill": {
+      "level1": "Beginner",
+      "level2": "Eenvoudig",
+      "level3": "Gemiddeld",
+      "level4": "Gevorderd",
+      "level5": "Expert",
+      "level": {
+        "desc1": "Geen ervaring nodig",
+        "desc2": "Een paar basisvaardigheden volstaan",
+        "desc3": "Wat oefening helpt",
+        "desc4": "Vraagt flinke ervaring",
+        "desc5": "Voor ervaren makers"
+      }
+    },
+    "time": {
+      "short": "Korter dan 1 uur",
+      "medium": "Een middag tot een dag",
+      "long": "Vereist een weekend of langer"
+    },
+    "budget": {
+      "savesMoney": "Bespaart je geld",
+      "cheap": "Goedkoop",
+      "average": "Gemiddeld",
+      "investment": "Investering"
+    },
     "readingTime": "{count} min leestijd",
-    "budgetCheap": "Goedkoop",
-    "budgetAverage": "Gemiddeld",
-    "budgetInvestment": "Investering",
-    "fieldMaterials": "Benodigde Materialen",
-    "fieldMaterialsHint": "Typ om materialen te zoeken of toe te voegen, druk dan op Enter",
-    "fieldSafetyWarnings": "Veiligheidswaarschuwingen",
-    "disclaimer": "Geschreven door een lid en door niemand hier gecontroleerd. Je volgt het op eigen risico.",
-    "disclaimerLink": "Lees de voorwaarden",
-    "safetyRespirator": "Mondkapje/masker verplicht",
-    "safetyVentilated": "Werk in een goed geventileerde ruimte",
-    "safetySkinIrritant": "Irriterend voor de huid",
-    "safetyFireHazard": "Brandgevaar",
-    "safetyEyeSkin": "Oog-/huidbescherming vereist",
-    "safetySharpTools": "Scherp gereedschap",
-    "safetyLabel": "Veiligheidswaarschuwingen",
-    "editorBasics": "Basis",
+    "disclaimer": {
+      "label": "Geschreven door een lid en door niemand van CosplayResources gecontroleerd. Je volgt het op eigen risico.",
+      "link": "Lees de voorwaarden"
+    },
+    "safety": {
+      "respirator": "Mondkapje/masker verplicht",
+      "ventilated": "Werk in een goed geventileerde ruimte",
+      "skinIrritant": "Irriterend voor de huid",
+      "fireHazard": "Brandgevaar",
+      "eyeSkin": "Oog-/huidbescherming vereist",
+      "sharpTools": "Scherp gereedschap",
+      "label": "Veiligheidswaarschuwingen",
+      "none": "Geen risico's geselecteerd. Deze tip toont geen waarschuwing.",
+      "shown": "{count} waarschuwing wordt getoond | {count} waarschuwingen worden getoond",
+      "other": {
+        "label": "Overig",
+        "inputLabel": "Beschrijf het risico",
+        "required": "Omschrijf het risico of zet 'Overig' uit"
+      }
+    },
+    "editor": {
+      "basics": "Basis",
+      "actions": "Acties",
+      "classification": "Classificatie",
+      "publication": "Publicatie",
+      "safetyHint": "Brengt deze tip risico's met zich mee? Zet aan wat van toepassing is."
+    },
     "requiredLabel": "verplicht",
-    "editorActions": "Acties",
-    "publishNeeds": "Voor publiceren zijn een titel, inhoud en niveau nodig.",
+    "publish": {
+      "label": "Publiceren",
+      "needs": "Voor publiceren zijn een titel, inhoud en niveau nodig.",
+      "tip": "Publiceren"
+    },
     "contentRequired": "Schrijf de inhoud van je tip.",
-    "editorClassification": "Classificatie",
-    "editorPublication": "Publicatie",
-    "publicationStatus": "Status",
-    "publicationHintPublished": "Zichtbaar in het openbare overzicht voor alle cosplayers.",
-    "publicationHintDraft": "Niet zichtbaar in het openbare overzicht tot je publiceert.",
-    "fieldProblemHint": "Omschrijf in één krachtige zin wat een cosplayer leert, herstelt of oplost aan de werkbank.",
+    "publication": {
+      "status": "Status",
+      "hint": {
+        "published": "Zichtbaar in het openbare overzicht voor alle cosplayers.",
+        "draft": "Niet zichtbaar in het openbare overzicht tot je publiceert."
+      }
+    },
     "wordCount": "{count} woord | {count} woorden",
-    "editorSafetyHint": "Brengt deze tip risico's met zich mee? Zet aan wat van toepassing is.",
-    "safetyNone": "Geen risico's geselecteerd. Deze tip toont geen waarschuwing.",
-    "safetyShown": "{count} waarschuwing wordt getoond | {count} waarschuwingen worden getoond",
-    "safetyOtherLabel": "Beschrijf het risico",
-    "safetyOtherRequired": "Omschrijf het risico of zet 'Overig' uit",
     "warningCount": "{count} waarschuwing | {count} waarschuwingen",
-    "safetyOther": "Overig",
     "uploadImage": "Afbeelding Uploaden",
-    "imageTooBig": "Afbeelding moet kleiner zijn dan 5MB",
-    "imageLimitReached": "Maximaal 10 afbeeldingen per tip",
+    "image": {
+      "tooBig": "Afbeelding moet kleiner zijn dan 5MB",
+      "limitReached": "Maximaal 10 afbeeldingen per tip"
+    },
     "published": "Gepubliceerd",
-    "draft": "Concept",
-    "publishTip": "Publiceren",
-    "publish": "Publiceren",
+    "draft": {
+      "label": "Concept",
+      "saving": "Opslaan...",
+      "chip": "Concept",
+      "untitled": "Naamloos concept"
+    },
     "saveDraft": "Concept Opslaan",
-    "draftSaving": "Opslaan...",
     "savedStatus": "Opgeslagen ✓",
     "autoSaveFailed": "Automatisch opslaan mislukt",
-    "editTip": "Tip Bewerken",
-    "editBreadcrumb": "Tip Bewerken",
     "workedForMe": "Heeft voor mij gewerkt!",
     "didNotWork": "Werkte niet",
     "favourite": "Toevoegen aan Favorieten",
     "unfavourite": "Verwijderen uit Favorieten",
-    "filterFavourites": "Mijn Favorieten",
-    "filterMyTips": "Mijn Tips",
-    "filterClear": "Wissen",
-    "searchPlaceholder": "Zoek tips...",
-    "searchLabel": "Zoek tips",
-    "filterSearchChip": "Zoeken: {query}",
-    "filterQuickFiltersHeading": "Snelfilters",
-    "filterHeading": "Filter",
-    "filterMobileToggle": "Filter",
-    "filterMobileActive": "{count} actief",
-    "filterTagsHeading": "Tags",
-    "filterUncategorized": "Niet-gecategoriseerd",
-    "filterSkillLevelHeading": "Vaardigheidsniveau",
-    "filterSkillLevelUpTo": "Tot en met {level}",
-    "filterTimeRequiredHeading": "Benodigde Tijd",
-    "filterBudgetImpactHeading": "Budget Impact",
-    "filterSafetyWarningsHeading": "Veiligheidswaarschuwingen",
-    "filterClearAll": "Alle filters wissen",
-    "filterActiveHeading": "Actieve filters:",
-    "filterSelectAllInCategory": "Alles selecteren in {category}",
-    "filterShowingCount": "{count} tips getoond",
-    "scrollUpToShowResults": "Scroll omhoog om {count} resultaten te tonen",
-    "scrollUpNoResults": "Scroll omhoog — geen tips komen overeen met je filters",
-    "filterResultsRegion": "Tip resultaten",
-    "filterRemoveLabel": "Filter verwijderen: {name}",
-    "filterNoResults": "Geen tips komen overeen met je filters.",
-    "sortBy": "Sorteren op",
-    "sortDefault": "Nieuwste",
-    "sortTitleAsc": "Titel A–Z",
-    "sortTitleDesc": "Titel Z–A",
-    "sortVotesDesc": "Meeste Stemmen",
-    "sortVotesAsc": "Minste Stemmen",
-    "relatedStores": "Waar vind je materialen",
-    "relatedTipsHeading": "Gerelateerde tips",
-    "relatedTipsEmpty": "Nog geen gerelateerde tips.",
-    "viewAllTips": "Bekijk alle tips",
-    "viewAllStores": "Bekijk alle winkels",
+    "filter": {
+      "favourites": "Mijn Favorieten",
+      "myTips": "Mijn Tips",
+      "clear": {
+        "label": "Wissen",
+        "all": "Alle filters wissen"
+      },
+      "searchChip": "Zoeken: {query}",
+      "quickFiltersHeading": "Snelfilters",
+      "heading": "Filter",
+      "tagsHeading": "Tags",
+      "uncategorized": "Niet-gecategoriseerd",
+      "timeRequiredHeading": "Benodigde Tijd",
+      "budgetImpactHeading": "Budget Impact",
+      "safetyWarningsHeading": "Veiligheidswaarschuwingen",
+      "activeHeading": "Actieve filters:",
+      "selectAllInCategory": "Alles selecteren in {category}",
+      "showingCount": "{count} tips getoond",
+      "resultsRegion": "Tip resultaten",
+      "removeLabel": "Filter verwijderen: {name}",
+      "noResults": "Geen tips komen overeen met je filters.",
+      "mobile": {
+        "toggle": "Filter",
+        "active": "{count} actief"
+      },
+      "skill": {
+        "level": {
+          "heading": "Vaardigheidsniveau",
+          "upTo": "Tot en met {level}"
+        }
+      }
+    },
+    "search": {
+      "placeholder": "Zoek tips...",
+      "label": "Zoek tips"
+    },
+    "scroll": {
+      "up": {
+        "toShowResults": "Scroll omhoog om {count} resultaten te tonen",
+        "noResults": "Scroll omhoog — geen tips komen overeen met je filters"
+      }
+    },
+    "sort": {
+      "by": "Sorteren op",
+      "default": "Nieuwste",
+      "title": {
+        "asc": "Titel A–Z",
+        "desc": "Titel Z–A"
+      },
+      "votes": {
+        "desc": "Meeste Stemmen",
+        "asc": "Minste Stemmen"
+      }
+    },
+    "related": {
+      "stores": "Waar vind je materialen",
+      "tips": {
+        "heading": "Gerelateerde tips",
+        "empty": "Nog geen gerelateerde tips."
+      }
+    },
+    "view": {
+      "all": {
+        "tips": "Bekijk alle tips",
+        "stores": "Bekijk alle winkels"
+      }
+    },
     "signInToVote": "Log in om te stemmen",
     "sidebarLabel": "Meer over deze tip",
-    "draftChip": "Concept",
-    "draftUntitled": "Naamloos concept",
     "postTip": "Tip Plaatsen",
     "validationRequired": "Vul a.u.b. alle velden in.",
     "wizard": {
-      "skipWizard": "Ga direct naar de editor",
-      "skipWizardHint": "Wat je al hebt ingevuld, nemen we mee.",
+      "skip": {
+        "wizard": {
+          "label": "Ga direct naar de editor",
+          "hint": "Wat je al hebt ingevuld, nemen we mee."
+        }
+      },
       "required": "Verplicht",
       "optional": "Optioneel",
-      "errorStep1": "Geef je tip een titel van minstens {min} tekens.",
-      "errorStep2": "Kies minstens één tag.",
-      "errorStep3": "Kies een moeilijkheidsgraad om door te gaan.",
-      "errorStep4": "Kies hoe lang het duurt om door te gaan.",
-      "errorStep5": "Kies de impact op het budget om door te gaan.",
+      "error": {
+        "step1": "Geef je tip een titel van minstens {min} tekens.",
+        "step2": "Kies minstens één tag.",
+        "step3": "Kies een moeilijkheidsgraad om door te gaan.",
+        "step4": "Kies hoe lang het duurt om door te gaan.",
+        "step5": "Kies de impact op het budget om door te gaan."
+      },
       "editRow": "Wijzig {field}",
       "backToSummary": "Terug naar samenvatting",
       "step1Hint": "Beschrijf in één zin welk probleem jouw tip oplost.",
@@ -605,14 +835,16 @@
       "step8Title": "Controleer je tip",
       "step8Subtitle": "Hier is een samenvatting van je tip. Zodra je begint met schrijven, wordt je tip automatisch opgeslagen als concept.",
       "startWriting": "Begin met schrijven",
-      "summaryTitle": "Titel",
-      "summaryTags": "Tags",
-      "summarySkillLevel": "Moeilijkheidsgraad",
-      "summaryTimeRequired": "Tijd",
-      "summaryBudget": "Budget",
-      "summarySafety": "Veiligheid",
-      "summaryMaterials": "Materialen",
-      "summarySelected": "geselecteerd",
+      "summary": {
+        "title": "Titel",
+        "tags": "Tags",
+        "skillLevel": "Moeilijkheidsgraad",
+        "timeRequired": "Tijd",
+        "budget": "Budget",
+        "safety": "Veiligheid",
+        "materials": "Materialen",
+        "selected": "geselecteerd"
+      },
       "noneSpecified": "Niet gespecificeerd",
       "leave": {
         "title": "Je antwoorden gaan verloren",
@@ -673,26 +905,36 @@
     "title": "Nieuws",
     "breadcrumb": "Nieuws",
     "noNews": "Nog geen nieuws geplaatst.",
-    "sortBy": "Sorteren op",
-    "sortNewest": "Nieuwste",
-    "sortOldest": "Oudste",
+    "sort": {
+      "by": "Sorteren op",
+      "newest": "Nieuwste",
+      "oldest": "Oudste"
+    },
     "loadFailed": "Nieuws laden mislukt.",
     "readMore": "Lees Meer",
     "notFound": "Nieuwsbericht niet gevonden.",
     "backToNews": "Terug naar Nieuws",
     "published": "Gepubliceerd",
     "draft": "Concept",
-    "deleteConfirm": "Weet je zeker dat je dit nieuwsbericht wilt verwijderen?",
-    "deleteSuccess": "Nieuwsbericht verwijderd",
-    "deleteFailed": "Nieuwsbericht verwijderen mislukt",
-    "addTitle": "Nieuws Schrijven",
-    "addBreadcrumb": "Nieuws Schrijven",
+    "delete": {
+      "confirm": "Weet je zeker dat je dit nieuwsbericht wilt verwijderen?",
+      "success": "Nieuwsbericht verwijderd",
+      "failed": "Nieuwsbericht verwijderen mislukt"
+    },
+    "add": {
+      "title": "Nieuws Schrijven",
+      "breadcrumb": "Nieuws Schrijven"
+    },
     "editBreadcrumb": "Nieuws Bewerken",
-    "fieldTitle": "Titel",
-    "fieldSummary": "Samenvatting",
-    "fieldSummaryHint": "Een kort fragment dat wordt getoond in de nieuwslijst",
-    "fieldContent": "Inhoud",
-    "fieldPublished": "Gepubliceerd",
+    "field": {
+      "title": "Titel",
+      "summary": {
+        "label": "Samenvatting",
+        "hint": "Een kort fragment dat wordt getoond in de nieuwslijst"
+      },
+      "content": "Inhoud",
+      "published": "Gepubliceerd"
+    },
     "saveNews": "Opslaan",
     "validationRequired": "Vul a.u.b. de titel en inhoud in."
   },
@@ -715,8 +957,10 @@
       "photoOnInstagram": "Bekijk deze foto op Instagram (opent in nieuw tabblad)"
     },
     "admin": {
-      "addPhoto": "Uitgelichte foto toevoegen",
-      "addTitle": "Uitgelichte foto toevoegen",
+      "add": {
+        "photo": "Uitgelichte foto toevoegen",
+        "title": "Uitgelichte foto toevoegen"
+      },
       "editTitle": "Uitgelichte foto bewerken",
       "untitled": "Foto zonder titel",
       "help": "De volgorde bepaalt de reeks; de carrousel begint bij een willekeurige foto.",
@@ -726,19 +970,31 @@
         "text": "Deze foto bestaat niet (meer). Mogelijk is hij verwijderd."
       },
       "list": {
-        "onHomeTitle": "Op de homepage ({count} van {max})",
-        "notShownTitle": "Niet getoond ({count})",
-        "onHomeEmpty": "Er staat nog niets op de homepage. Zet een foto aan om hem te tonen.",
-        "notShownEmpty": "Alle foto's staan op de homepage.",
-        "credits": "Cosplayer: {cosplayer} · Foto: {photographer}",
-        "creditsCosplayerOnly": "Cosplayer: {cosplayer}",
+        "on": {
+          "home": {
+            "title": "Op de homepage ({count} van {max})",
+            "empty": "Er staat nog niets op de homepage. Zet een foto aan om hem te tonen."
+          }
+        },
+        "not": {
+          "shown": {
+            "title": "Niet getoond ({count})",
+            "empty": "Alle foto's staan op de homepage."
+          }
+        },
+        "credits": {
+          "label": "Cosplayer: {cosplayer} · Foto: {photographer}",
+          "cosplayerOnly": "Cosplayer: {cosplayer}"
+        },
         "thumbnailMissing": "Nog geen foto"
       },
       "visibility": {
         "shown": "Getoond, positie {position} van {total}",
         "switchedOff": "Verborgen: uitgezet",
-        "processing": "Verborgen: foto wordt nog verwerkt",
-        "processingTooLong": "Verwerken duurt langer dan verwacht",
+        "processing": {
+          "label": "Verborgen: foto wordt nog verwerkt",
+          "tooLong": "Verwerken duurt langer dan verwacht"
+        },
         "failed": "Verborgen: verwerken mislukt: {reason}",
         "noPhoto": "Verborgen: nog geen foto",
         "replacing": "Getoond met de huidige foto; de nieuwe foto wordt nog verwerkt",
@@ -746,10 +1002,12 @@
       },
       "status": {
         "uploading": "Uploaden",
-        "processing": "Verwerken",
+        "processing": {
+          "label": "Verwerken",
+          "tooLong": "Duurt langer dan verwacht"
+        },
         "ready": "Klaar",
         "replacing": "Vervangen",
-        "processingTooLong": "Duurt langer dan verwacht",
         "failed": "Mislukt"
       },
       "reasons": {
@@ -763,8 +1021,10 @@
         "disabledHint": "Kan niet worden getoond: {reason}"
       },
       "reorder": {
-        "moveUp": "{name} omhoog verplaatsen",
-        "moveDown": "{name} omlaag verplaatsen",
+        "move": {
+          "up": "{name} omhoog verplaatsen",
+          "down": "{name} omlaag verplaatsen"
+        },
         "dragHandle": "Sleep om {name} te herordenen",
         "moved": "Verplaatst naar positie {position} van {total}"
       },
@@ -784,11 +1044,6 @@
         "failed": "{name}: verwerken mislukt, {reason}"
       },
       "form": {
-        "photoSection": "Foto",
-        "detailsSection": "Details",
-        "requiredSuffix": "(verplicht)",
-        "creditsSection": "Vermeldingen",
-        "visibilitySection": "Zichtbaarheid",
         "photo": {
           "label": "Foto",
           "hint": "JPEG, PNG of WebP, maximaal 15 MB en minstens 1200 px breed.",
@@ -802,8 +1057,13 @@
             "size": "Dit bestand is te groot. De maximale grootte is 15 MB.",
             "width": "Deze foto is te klein. Hij moet minstens 1200 px breed zijn.",
             "unreadable": "Dit bestand kon niet als afbeelding worden gelezen."
-          }
+          },
+          "section": "Foto"
         },
+        "detailsSection": "Details",
+        "requiredSuffix": "(verplicht)",
+        "creditsSection": "Vermeldingen",
+        "visibilitySection": "Zichtbaarheid",
         "altText": {
           "label": "Beschrijving van de foto (alt-tekst)",
           "hint": "Beschrijf wat er te zien is voor mensen die de foto niet kunnen zien: het personage, de pose en de omgeving. Laat zinnen als 'foto van' weg.",
@@ -865,8 +1125,10 @@
         "stages": {
           "uploading": "Uploaden... {percent}%",
           "processing": "De foto wordt verwerkt. Je kunt deze pagina verlaten; het gaat gewoon door.",
-          "ready": "Klaar",
-          "readyNext": "Klaar. Zet hem aan om hem op de homepage te tonen."
+          "ready": {
+            "label": "Klaar",
+            "next": "Klaar. Zet hem aan om hem op de homepage te tonen."
+          }
         },
         "uploadFailed": "De upload is mislukt. Je wijzigingen blijven bewaard, je kunt het opnieuw proberen.",
         "processingFailed": "De foto kon niet worden verwerkt: {reason}. Vervang de foto om het opnieuw te proberen.",
@@ -900,8 +1162,10 @@
         "deleteFailed": "Uitgelichte foto verwijderen mislukt",
         "reordered": "Volgorde bijgewerkt",
         "reorderFailed": "Volgorde bijwerken mislukt. De vorige volgorde is hersteld.",
-        "visibilityChanged": "Zichtbaarheid bijgewerkt",
-        "visibilityFailed": "Zichtbaarheid wijzigen mislukt",
+        "visibility": {
+          "changed": "Zichtbaarheid bijgewerkt",
+          "failed": "Zichtbaarheid wijzigen mislukt"
+        },
         "uploadFailed": "Foto uploaden mislukt"
       }
     }
@@ -911,30 +1175,46 @@
     "editBreadcrumb": "Profiel Bewerken",
     "subtitle": "Werk je openbare profielinformatie bij",
     "changeAvatar": "Profielfoto Wijzigen",
-    "fieldUsername": "Gebruikersnaam",
-    "fieldNickname": "Bijnaam",
-    "fieldPronouns": "Voornaamwoorden",
-    "fieldBio": "Biografie",
+    "field": {
+      "username": "Gebruikersnaam",
+      "nickname": "Bijnaam",
+      "pronouns": "Voornaamwoorden",
+      "bio": "Biografie",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "tikTok": "TikTok",
+      "bluesky": "Bluesky",
+      "mastodon": "Mastodon",
+      "discord": "Discord"
+    },
     "bioPlaceholder": "Vertel ons iets over jezelf!",
-    "socialMedia": "Sociale Media",
-    "socialMediaHint": "Voeg je sociale media-accounts toe zodat anderen je kunnen vinden",
-    "fieldInstagram": "Instagram",
-    "fieldFacebook": "Facebook",
-    "fieldTikTok": "TikTok",
-    "fieldBluesky": "Bluesky",
-    "fieldMastodon": "Mastodon",
-    "fieldDiscord": "Discord",
-    "saveChanges": "Wijzigingen Opslaan",
-    "saveSuccess": "Profiel succesvol bijgewerkt",
-    "saveFailed": "Profiel opslaan mislukt",
+    "social": {
+      "media": {
+        "label": "Sociale Media",
+        "hint": "Voeg je sociale media-accounts toe zodat anderen je kunnen vinden"
+      }
+    },
+    "save": {
+      "changes": "Wijzigingen Opslaan",
+      "success": "Profiel succesvol bijgewerkt",
+      "failed": "Profiel opslaan mislukt"
+    },
     "loadFailed": "Profiel laden mislukt",
-    "avatarSuccess": "Profielfoto bijgewerkt",
-    "avatarFailed": "Afbeelding uploaden mislukt",
-    "cropAvatarTitle": "Pas je afbeelding aan",
-    "cropAvatarHint": "Sleep om te verplaatsen, scroll of knijp om te zoomen.",
-    "cropZoomIn": "Inzoomen",
-    "cropZoomOut": "Uitzoomen",
-    "avatarTooLarge": "Die foto is te groot (max. 25 MB)",
+    "avatar": {
+      "success": "Profielfoto bijgewerkt",
+      "failed": "Afbeelding uploaden mislukt",
+      "tooLarge": "Die foto is te groot (max. 25 MB)"
+    },
+    "crop": {
+      "avatar": {
+        "title": "Pas je afbeelding aan",
+        "hint": "Sleep om te verplaatsen, scroll of knijp om te zoomen."
+      },
+      "zoom": {
+        "in": "Inzoomen",
+        "out": "Uitzoomen"
+      }
+    },
     "pronounOptions": [
       "hij/hem",
       "zij/haar",
@@ -945,8 +1225,10 @@
   "contributor": {
     "contributedBy": "Aangedragen door {name}",
     "sharedCount": "{count} winkels & tips gedeeld",
-    "viewAll": "Bekijk alle tips & winkels van {name}",
-    "viewProfile": "Bekijk profiel"
+    "view": {
+      "all": "Bekijk alle tips & winkels van {name}",
+      "profile": "Bekijk profiel"
+    }
   },
   "publicProfile": {
     "title": "Openbaar profiel",
@@ -980,29 +1262,66 @@
     }
   },
   "errors": {
-    "notFound": "Pagina niet gevonden",
-    "notFoundMessages": [
-      "Oeps! De spoel heeft geen draad meer!",
-      "Ik weet zeker dat ik deze pagina hier heb gelaten!",
-      "Verloren als een speld op het tapijt.",
-      "Tijd om nieuwe voorraad te halen! (Niet gevonden)"
-    ],
-    "forbidden": "Gij zult niet passeren!",
-    "forbiddenMessages": [
-      "Je hebt de ring hier niet voor.",
-      "Dit gebied is alleen voor admins. Weg jij!",
-      "Toegang geweigerd. Niet iedereen is hier welkom.",
-      "Je cosplay is niet overtuigend genoeg om binnen te komen."
-    ],
-    "goHome": "Naar home",
-    "goBack": "Ga terug"
+    "not": {
+      "found": {
+        "label": "Pagina niet gevonden",
+        "messages": [
+          "Oeps! De spoel heeft geen draad meer!",
+          "Ik weet zeker dat ik deze pagina hier heb gelaten!",
+          "Verloren als een speld op het tapijt.",
+          "Tijd om nieuwe voorraad te halen! (Niet gevonden)"
+        ]
+      }
+    },
+    "forbidden": {
+      "label": "Gij zult niet passeren!",
+      "messages": [
+        "Je hebt de ring hier niet voor.",
+        "Dit gebied is alleen voor admins. Weg jij!",
+        "Toegang geweigerd. Niet iedereen is hier welkom.",
+        "Je cosplay is niet overtuigend genoeg om binnen te komen."
+      ]
+    },
+    "go": {
+      "home": "Naar home",
+      "back": "Ga terug"
+    }
   },
   "auth": {
-    "loginRequired": "Je moet ingelogd zijn om dat te doen.",
+    "login": {
+      "backHome": "Terug naar home",
+      "subtitle": "Log in op je account",
+      "welcome": {
+        "subtitle": "Je account is klaar 🎉",
+        "alert": "Welkom aan boord! Log in om aan de slag te gaan."
+      },
+      "nonProdWarning": "Niet-productieomgeving",
+      "usernameOrEmail": "Gebruikersnaam of e-mailadres",
+      "password": "Wachtwoord",
+      "forgotPasswordLink": "Wachtwoord vergeten?",
+      "resetSuccessAlert": "Je wachtwoord is bijgewerkt. Log in met je nieuwe wachtwoord.",
+      "sign": {
+        "in": "Inloggen",
+        "upLink": "Account aanmaken"
+      },
+      "noAccount": "Nieuw hier?",
+      "retrySocialSignIn": "Opnieuw proberen",
+      "socialRedirectError": "Inloggen met die provider is mislukt. Probeer het opnieuw.",
+      "errorGeneric": "Er is iets misgegaan. Probeer het a.u.b. opnieuw.",
+      "continueWith": {
+        "google": "Ga verder met Google",
+        "facebook": "Ga verder met Facebook",
+        "sign_in_with_apple": "Ga verder met Apple",
+        "login_with_amazon": "Ga verder met Amazon"
+      },
+      "required": "Je moet ingelogd zijn om dat te doen."
+    },
     "errors": {
       "passwordPolicy": "Je wachtwoord moet minimaal 8 tekens bevatten, met een hoofdletter, een kleine letter, een cijfer en een speciaal teken.",
-      "codeMismatch": "Die code klopt niet. Controleer de code in je e-mail en probeer het opnieuw.",
-      "codeExpired": "Die code is verlopen. Vraag een nieuwe code aan.",
+      "code": {
+        "mismatch": "Die code klopt niet. Controleer de code in je e-mail en probeer het opnieuw.",
+        "expired": "Die code is verlopen. Vraag een nieuwe code aan."
+      },
       "invalidCredentials": "Onjuiste gebruikersnaam of wachtwoord.",
       "tooManyAttempts": "Te veel pogingen. Wacht even en probeer het opnieuw."
     },
@@ -1014,59 +1333,50 @@
     "breadcrumb": "Inloggen",
     "alreadySignedIn": "Je bent al ingelogd!",
     "goHome": "Naar Home",
-    "login": {
-      "backHome": "Terug naar home",
-      "subtitle": "Log in op je account",
-      "welcomeSubtitle": "Je account is klaar 🎉",
-      "welcomeAlert": "Welkom aan boord! Log in om aan de slag te gaan.",
-      "nonProdWarning": "Niet-productieomgeving",
-      "usernameOrEmail": "Gebruikersnaam of e-mailadres",
-      "password": "Wachtwoord",
-      "forgotPasswordLink": "Wachtwoord vergeten?",
-      "resetSuccessAlert": "Je wachtwoord is bijgewerkt. Log in met je nieuwe wachtwoord.",
-      "signIn": "Inloggen",
-      "noAccount": "Nieuw hier?",
-      "signUpLink": "Account aanmaken",
-      "retrySocialSignIn": "Opnieuw proberen",
-      "socialRedirectError": "Inloggen met die provider is mislukt. Probeer het opnieuw.",
-      "errorGeneric": "Er is iets misgegaan. Probeer het a.u.b. opnieuw.",
-      "continueWith": {
-        "google": "Ga verder met Google",
-        "facebook": "Ga verder met Facebook",
-        "sign_in_with_apple": "Ga verder met Apple",
-        "login_with_amazon": "Ga verder met Amazon"
-      }
-    },
     "forgotPassword": {
       "title": "Stel je wachtwoord opnieuw in",
       "subtitle": "We helpen je weer toegang te krijgen tot je account.",
-      "backToLogin": "Terug naar inloggen",
-      "backToChoice": "Kies een andere optie",
+      "back": {
+        "to": {
+          "login": "Terug naar inloggen",
+          "choice": "Kies een andere optie"
+        }
+      },
       "choice": {
-        "requestTitle": "Vraag een wachtwoordreset aan",
-        "requestHint": "We sturen je een resetcode per e-mail",
-        "confirmTitle": "Ik heb een resetcode",
-        "confirmHint": "Voer je code in en kies een nieuw wachtwoord"
+        "request": {
+          "title": "Vraag een wachtwoordreset aan",
+          "hint": "We sturen je een resetcode per e-mail"
+        },
+        "confirm": {
+          "title": "Ik heb een resetcode",
+          "hint": "Voer je code in en kies een nieuw wachtwoord"
+        }
       },
       "columnA": {
         "title": "Vraag een wachtwoordreset aan",
         "emailLabel": "E-mailadres",
         "submit": "Verstuur resetcode",
         "successMessage": "Als er een account bestaat voor dat e-mailadres, hebben we een resetcode verstuurd.",
-        "errorGeneric": "Er is iets misgegaan. Probeer het a.u.b. opnieuw.",
-        "errorRateLimited": "Je hebt te kort geleden al een reset aangevraagd. Wacht even en probeer het opnieuw.",
+        "error": {
+          "generic": "Er is iets misgegaan. Probeer het a.u.b. opnieuw.",
+          "rateLimited": "Je hebt te kort geleden al een reset aangevraagd. Wacht even en probeer het opnieuw."
+        },
         "continueToConfirm": "Voer mijn code nu in"
       },
       "columnB": {
         "title": "Voer je resetcode in",
         "subtitle": "Voer je e-mailadres, de ontvangen code en een nieuw wachtwoord in.",
-        "emailLabel": "E-mailadres",
-        "emailStepTitle": "Voer je e-mailadres opnieuw in",
-        "codeStepTitle": "Voer de 6-cijferige code in",
+        "email": {
+          "label": "E-mailadres",
+          "stepTitle": "Voer je e-mailadres opnieuw in"
+        },
+        "code": {
+          "stepTitle": "Voer de 6-cijferige code in",
+          "invalid": "Die code is ongeldig of verlopen. Vraag een nieuwe aan.",
+          "sent": "Er is een nieuwe code verstuurd."
+        },
         "passwordStepTitle": "Kies een nieuw wachtwoord",
-        "codeInvalid": "Die code is ongeldig of verlopen. Vraag een nieuwe aan.",
         "errorGeneric": "Er is iets misgegaan. Probeer het a.u.b. opnieuw.",
-        "codeSent": "Er is een nieuwe code verstuurd.",
         "submit": "Wachtwoord opnieuw instellen"
       }
     },
@@ -1076,13 +1386,17 @@
     },
     "completeProfile": {
       "subtitle": "Nog één korte stap voordat je naar binnen gaat",
-      "usernameStepTitle": "Kies je gebruikersnaam",
-      "usernameStepSubtitle": "We hebben er alvast één voorgesteld op basis van je social-profiel, maar je kunt hem aanpassen.",
+      "username": {
+        "checkError": "We konden die gebruikersnaam nu niet controleren. Probeer het opnieuw.",
+        "step": {
+          "title": "Kies je gebruikersnaam",
+          "subtitle": "We hebben er alvast één voorgesteld op basis van je social-profiel, maar je kunt hem aanpassen."
+        }
+      },
       "finish": "Profiel voltooien",
       "successMessage": "Profiel compleet. Welkom bij Cosplay Resources! 🎉",
       "loadError": "We konden je onboardinggegevens niet laden. Log opnieuw in.",
       "submitError": "We konden je profiel niet afronden. Probeer het opnieuw.",
-      "usernameCheckError": "We konden die gebruikersnaam nu niet controleren. Probeer het opnieuw.",
       "stepAnnounce": "Stap {current} van {total}: {label}",
       "steps": {
         "username": "Gebruikersnaam",
@@ -1099,21 +1413,29 @@
       "description": "We vonden een bestaand account met het e-mailadres {email} (gebruikersnaam {maskedUsername}). Log erop in met een van de bestaande methodes om je {provider}-login te koppelen, of annuleer om opnieuw te beginnen.",
       "passwordLabel": "Wachtwoord",
       "linkButton": "Account koppelen",
-      "cancelButton": "Annuleren",
-      "attemptsRemaining": "Nog {count} poging over | Nog {count} pogingen over",
+      "cancel": {
+        "button": "Annuleren",
+        "confirm": {
+          "title": "Koppelen annuleren?",
+          "message": "Hiermee wordt deze inlogpoging verwijderd en word je uitgelogd. Je kunt het daarna opnieuw proberen."
+        }
+      },
+      "attempts": {
+        "remaining": "Nog {count} poging over | Nog {count} pogingen over",
+        "exhausted": "Te veel onjuiste pogingen. We hebben het koppelen voor de veiligheid geannuleerd."
+      },
       "invalidPassword": "Dat wachtwoord is onjuist.",
-      "attemptsExhausted": "Te veel onjuiste pogingen. We hebben het koppelen voor de veiligheid geannuleerd.",
       "genericError": "Er is iets misgegaan. Probeer het opnieuw.",
       "successMessage": "Account gekoppeld! Log later opnieuw in om je gekoppelde account te gebruiken.",
-      "cancelConfirmTitle": "Koppelen annuleren?",
-      "cancelConfirmMessage": "Hiermee wordt deze inlogpoging verwijderd en word je uitgelogd. Je kunt het daarna opnieuw proberen.",
       "abandonedWarning": "We hebben het koppelen van je account voor de veiligheid geannuleerd. Probeer opnieuw in te loggen.",
       "contactSupport": "Contact opnemen met support?",
-      "verifyWithProvider": "Inloggen met {provider}",
+      "verify": {
+        "withProvider": "Inloggen met {provider}",
+        "mismatch": "Die login hoort niet bij het account dat we vonden, dus er is niets gekoppeld. Probeer het opnieuw.",
+        "error": "We konden het koppelen niet afronden. Je bent ingelogd op je bestaande account; probeer te koppelen via Voorkeuren."
+      },
       "orPassword": "of gebruik je wachtwoord",
       "noMethods": "We hebben je account gevonden, maar kunnen geen methode vinden om het te verifiëren. Neem contact op met support.",
-      "verifyMismatch": "Die login hoort niet bij het account dat we vonden, dus er is niets gekoppeld. Probeer het opnieuw.",
-      "verifyError": "We konden het koppelen niet afronden. Je bent ingelogd op je bestaande account; probeer te koppelen via Voorkeuren.",
       "reloginHint": "Na het verifiëren moet je waarschijnlijk opnieuw inloggen met {provider} om het koppelen af te ronden.",
       "reconnecting": "Bijna klaar. Je moet waarschijnlijk opnieuw inloggen met {provider}."
     },
@@ -1135,51 +1457,63 @@
       "step3Subtitle": "Voer de 6-cijferige code in die we naar {email} hebben gestuurd",
       "step4Title": "Stel je wachtwoord in",
       "step4Subtitle": "Kies een sterk wachtwoord voor je account",
-      "reqLength": "Minimaal 8 tekens",
-      "reqUpper": "Hoofdletter",
-      "reqLower": "Kleine letter",
-      "reqNumber": "Cijfer",
-      "reqSpecial": "Speciaal teken",
+      "req": {
+        "length": "Minimaal 8 tekens",
+        "upper": "Hoofdletter",
+        "lower": "Kleine letter",
+        "number": "Cijfer",
+        "special": "Speciaal teken"
+      },
       "strength1": "Dat is niet eens proberen 😬",
       "strength2": "Het begint ergens op te lijken... heel langzaam 🐣",
       "strength3": "Niet slecht, niet geweldig 🤔",
       "strength4": "Sterk! Je account bedankt je 💪",
       "strength5": "Fort Knox-vibes 🔒",
       "strengthEpic": "Ga je dat echt onthouden? Indrukwekkend 🧠",
-      "pwnedChecking": "Controleren op bekende datalekken...",
-      "pwnedPending": "Wordt gecontroleerd zodra je 8+ tekens hebt",
-      "pwnedClean": "Niet gevonden in bekende datalekken ✓",
-      "pwnedFound": "Gevonden in {count} datalekken — kies iets anders!",
+      "pwned": {
+        "checking": "Controleren op bekende datalekken...",
+        "pending": "Wordt gecontroleerd zodra je 8+ tekens hebt",
+        "clean": "Niet gevonden in bekende datalekken ✓",
+        "found": "Gevonden in {count} datalekken — kies iets anders!"
+      },
       "captchaVerified": "Mens bevestigd ✓",
       "step5Title": "Jouw cosplay-identiteit",
       "step5Subtitle": "Hoe de community jou zal kennen",
       "step6Title": "Je avatar",
       "step6Subtitle": "Voeg een profielfoto toe of sla dit nu over",
-      "emailLabel": "E-mailadres",
+      "email": {
+        "label": "E-mailadres",
+        "verified": "E-mail geverifieerd! Je kunt nu inloggen.",
+        "alreadyExists": "Er bestaat al een account met dit e-mailadres. Gebruik een ander e-mailadres."
+      },
       "invalidEmail": "Voer een geldig e-mailadres in",
-      "passwordLabel": "Wachtwoord",
+      "password": {
+        "label": "Wachtwoord",
+        "mismatch": "Wachtwoorden komen niet overeen"
+      },
       "confirmPasswordLabel": "Wachtwoord bevestigen",
-      "passwordMismatch": "Wachtwoorden komen niet overeen",
       "createAccount": "Account aanmaken",
       "verifyAndContinue": "Verifiëren & doorgaan",
       "verificationCodeLabel": "Verificatiecode",
-      "avatarUpload": "Upload een aangepaste avatar",
-      "avatarChange": "Avatar wijzigen",
-      "avatarHint": "Kies een foto en verplaats en zoom hem op maat.",
-      "avatarFromProvider": "We gebruiken de profielfoto van je sociale account. Upload een afbeelding om je eigen foto te gebruiken.",
-      "avatarUseProvider": "Gebruik de foto van mijn sociale account",
+      "avatar": {
+        "upload": "Upload een aangepaste avatar",
+        "change": "Avatar wijzigen",
+        "hint": "Kies een foto en verplaats en zoom hem op maat.",
+        "fromProvider": "We gebruiken de profielfoto van je sociale account. Upload een afbeelding om je eigen foto te gebruiken.",
+        "useProvider": "Gebruik de foto van mijn sociale account"
+      },
       "finishSetup": "Installatie voltooien",
       "skipAvatar": "Dit doe ik later",
       "alreadyHaveAccount": "Heb je al een account?",
       "signInLink": "Inloggen",
       "successMessage": "Welkom bij Cosplay Resources! 🎉",
-      "emailVerified": "E-mail geverifieerd! Je kunt nu inloggen.",
       "codeSent": "Verificatiecode verzonden!",
       "noEmailReceived": "Geen e-mail ontvangen?",
-      "resendCode": "Opnieuw versturen",
-      "resendIn": "Opnieuw in {seconds}s",
+      "resend": {
+        "code": "Opnieuw versturen",
+        "in": "Opnieuw in {seconds}s"
+      },
       "errorGeneric": "Er is iets misgegaan. Probeer het a.u.b. opnieuw.",
-      "emailAlreadyExists": "Er bestaat al een account met dit e-mailadres. Gebruik een ander e-mailadres.",
       "step7Title": "Kies je taal",
       "step7Subtitle": "Kies de taal die je wilt gebruiken binnen Cosplay Resources",
       "step8Title": "Kies je navigatiestijl",
@@ -1190,16 +1524,20 @@
       "title": "Welkom! Laten we je profiel instellen",
       "celebration": "Fijn dat je er bent!",
       "subtitle": "We zijn superblij dat je lid wordt van onze community. Laten we alles instellen.",
-      "usernameLabel": "Kies een gebruikersnaam",
-      "usernameHint": "3–20 tekens, letters, cijfers, koppeltekens en underscores",
-      "usernameChecking": "Beschikbaarheid controleren...",
-      "usernameAvailable": "Gebruikersnaam is beschikbaar!",
-      "usernameTaken": "Gebruikersnaam is al bezet",
+      "username": {
+        "label": "Kies een gebruikersnaam",
+        "hint": "3–20 tekens, letters, cijfers, koppeltekens en underscores",
+        "checking": "Beschikbaarheid controleren...",
+        "available": "Gebruikersnaam is beschikbaar!",
+        "taken": "Gebruikersnaam is al bezet",
+        "invalid": "Alleen letters, cijfers, koppeltekens en underscores toegestaan (3–20 tekens)"
+      },
       "trySuggestion": "Misschien iets van dit?",
-      "emailChecking": "Beschikbaarheid controleren...",
-      "emailAvailable": "E-mailadres is beschikbaar!",
-      "emailTaken": "Er bestaat al een account met dit e-mailadres",
-      "usernameInvalid": "Alleen letters, cijfers, koppeltekens en underscores toegestaan (3–20 tekens)",
+      "email": {
+        "checking": "Beschikbaarheid controleren...",
+        "available": "E-mailadres is beschikbaar!",
+        "taken": "Er bestaat al een account met dit e-mailadres"
+      },
       "nicknameLabel": "Hoe mogen we je noemen?",
       "pronounsLabel": "Selecteer je voornaamwoorden",
       "avatarPreview": "Avatar Voorbeeld",
@@ -1217,14 +1555,16 @@
       "title": "Gebruikersbeheer",
       "breadcrumb": "Gebruikersbeheer",
       "description": "Beheer gebruikersrollen, machtigingen en activiteit.",
-      "columnName": "Naam",
-      "columnPronouns": "Voornaamwoorden",
-      "columnLastLogin": "Laatste Inlog",
-      "columnActions": "Acties",
+      "column": {
+        "name": "Naam",
+        "pronouns": "Voornaamwoorden",
+        "lastLogin": "Laatste Inlog",
+        "actions": "Acties",
+        "moderator": "Moderator"
+      },
       "neverLoggedIn": "Nooit",
       "banUser": "Gebruiker Verbannen",
       "editPermissions": "Machtigingen Bewerken",
-      "columnModerator": "Moderator",
       "addedToGroup": "{label} toegevoegd aan {groupName}",
       "removedFromGroup": "{label} verwijderd uit {groupName}",
       "updateFailed": "{groupName} bijwerken mislukt"
@@ -1234,39 +1574,65 @@
       "breadcrumb": "Inhoudsbeheer",
       "description": "Beheer winkelitems.",
       "tags": "Tags",
-      "newTag": "Nieuwe Tag",
-      "newCategory": "Nieuwe Categorie",
-      "category": "Categorie",
+      "new": {
+        "tag": "Nieuwe Tag",
+        "category": "Nieuwe Categorie"
+      },
+      "category": {
+        "label": "Categorie",
+        "deleteBlocked": "Deze categorie bevat nog tags. Verplaats of verwijder deze eerst.",
+        "reordered": "Categorievolgorde bijgewerkt",
+        "reorderFailed": "Categorievolgorde bijwerken mislukt"
+      },
       "uncategorized": "Ongecategoriseerd",
-      "tagColor": "Tag Kleur",
+      "tag": {
+        "color": "Tag Kleur",
+        "moved": "Tag verplaatst",
+        "moveFailed": "Tag verplaatsen mislukt"
+      },
       "sortOrder": "Sorteervolgorde",
-      "addTag": "Toevoegen",
-      "addCategory": "Toevoegen",
-      "addTagSuccess": "Tag toegevoegd",
-      "addCategorySuccess": "Categorie opgeslagen",
-      "addTagFailed": "Tag toevoegen mislukt",
-      "addCategoryFailed": "Categorie opslaan mislukt",
-      "deleteTagConfirm": "Weet je zeker dat je deze tag wilt verwijderen?",
-      "deleteCategoryConfirm": "Weet je zeker dat je deze categorie wilt verwijderen?",
-      "deleteTagSuccess": "Tag verwijderd",
-      "deleteCategorySuccess": "Categorie verwijderd",
-      "deleteTagFailed": "Tag verwijderen mislukt",
-      "deleteCategoryFailed": "Categorie verwijderen mislukt",
-      "noTags": "Nog geen tags.",
-      "noCategories": "Nog geen categorieën.",
-      "noTagsInCategory": "Nog geen tags in deze categorie.",
+      "add": {
+        "tag": {
+          "label": "Toevoegen",
+          "success": "Tag toegevoegd",
+          "failed": "Tag toevoegen mislukt"
+        },
+        "category": {
+          "label": "Toevoegen",
+          "success": "Categorie opgeslagen",
+          "failed": "Categorie opslaan mislukt"
+        }
+      },
+      "delete": {
+        "tag": {
+          "confirm": "Weet je zeker dat je deze tag wilt verwijderen?",
+          "success": "Tag verwijderd",
+          "failed": "Tag verwijderen mislukt"
+        },
+        "category": {
+          "confirm": "Weet je zeker dat je deze categorie wilt verwijderen?",
+          "success": "Categorie verwijderd",
+          "failed": "Categorie verwijderen mislukt"
+        }
+      },
+      "no": {
+        "tags": {
+          "label": "Nog geen tags.",
+          "inCategory": "Nog geen tags in deze categorie."
+        },
+        "categories": "Nog geen categorieën."
+      },
       "searchTags": "Zoek tags",
-      "editTag": "Tag bewerken",
-      "editCategory": "Categorie bewerken",
-      "moveToCategory": "Verplaatsen naar categorie",
-      "moveUp": "Omhoog verplaatsen",
-      "moveDown": "Omlaag verplaatsen",
-      "dragToReorder": "Sleep om te herordenen",
-      "categoryDeleteBlocked": "Deze categorie bevat nog tags. Verplaats of verwijder deze eerst.",
-      "tagMoved": "Tag verplaatst",
-      "tagMoveFailed": "Tag verplaatsen mislukt",
-      "categoryReordered": "Categorievolgorde bijgewerkt",
-      "categoryReorderFailed": "Categorievolgorde bijwerken mislukt"
+      "edit": {
+        "tag": "Tag bewerken",
+        "category": "Categorie bewerken"
+      },
+      "move": {
+        "toCategory": "Verplaatsen naar categorie",
+        "up": "Omhoog verplaatsen",
+        "down": "Omlaag verplaatsen"
+      },
+      "dragToReorder": "Sleep om te herordenen"
     },
     "tags": {
       "title": "Tagbeheer",
@@ -1286,42 +1652,70 @@
       "title": "Materiaalkoppelingen",
       "description": "Koppel door gebruikers ingevoerde materialen aan winkeltags voor kruisverwijzingen.",
       "breadcrumb": "Materiaalkoppelingen",
-      "materialName": "Materiaalnaam",
-      "linkedTag": "Gekoppelde Winkeltag",
+      "material": {
+        "name": "Materiaalnaam",
+        "added": "Materiaalnaam toegevoegd",
+        "addFailed": "Materiaalnaam toevoegen mislukt",
+        "existsJumped": "Bestaande materiaalrij voor {material} geopend"
+      },
+      "linked": {
+        "tag": "Gekoppelde Winkeltag",
+        "tagsCount": "{count} gekoppelde tags"
+      },
       "listDescription": "Zoek door elke bekende materiaalnaam, werk niet-gekoppelde rijen eerst af en koppel winkeltags inline.",
-      "searchLabel": "Zoek materialen",
-      "searchPlaceholder": "Zoek een materiaalnaam",
-      "unmappedOnly": "Alleen niet-gekoppeld",
-      "addMaterialName": "Nieuwe materiaalnaam toevoegen",
-      "addMaterialDialogTitle": "Nieuwe materiaalnaam toevoegen",
-      "addMaterialDialogDescription": "Maak een tijdelijke materiaalrij zodat je koppelingen alvast kunt klaarzetten voordat een tip die naam gebruikt.",
-      "addTag": "Tag toevoegen",
-      "addTagPlaceholder": "Zoek winkeltags",
-      "addTagToMaterialAriaLabel": "Voeg winkeltags toe aan {material}",
-      "linkedTagsCount": "{count} gekoppelde tags",
-      "noLinkedTags": "Nog geen winkeltags gekoppeld.",
+      "search": {
+        "label": "Zoek materialen",
+        "placeholder": "Zoek een materiaalnaam"
+      },
+      "unmapped": {
+        "label": "Niet-gekoppelde Materialen",
+        "only": "Alleen niet-gekoppeld",
+        "badge": "Niet gekoppeld",
+        "description": "Deze materialen verschijnen in tips maar zijn nog niet gekoppeld aan een winkeltag. Klik op een materiaal om het formulier hierboven vooraf in te vullen."
+      },
+      "add": {
+        "tag": {
+          "label": "Tag toevoegen",
+          "placeholder": "Zoek winkeltags",
+          "toMaterialAriaLabel": "Voeg winkeltags toe aan {material}"
+        },
+        "mapping": "Toevoegen",
+        "material": {
+          "name": "Nieuwe materiaalnaam toevoegen",
+          "dialog": {
+            "title": "Nieuwe materiaalnaam toevoegen",
+            "description": "Maak een tijdelijke materiaalrij zodat je koppelingen alvast kunt klaarzetten voordat een tip die naam gebruikt."
+          }
+        }
+      },
+      "no": {
+        "linkedTags": "Nog geen winkeltags gekoppeld.",
+        "results": "Geen materialen gevonden met de huidige filters.",
+        "mappings": "Nog geen materiaalkoppelingen."
+      },
       "allTagsLinked": "Alle winkeltags zijn al gekoppeld",
-      "materialAdded": "Materiaalnaam toegevoegd",
-      "materialAddFailed": "Materiaalnaam toevoegen mislukt",
-      "materialExistsJumped": "Bestaande materiaalrij voor {material} geopend",
-      "tagsAdded": "Winkeltags gekoppeld",
-      "tagsAddFailed": "Winkeltags koppelen mislukt",
-      "tagRemoved": "Winkeltag verwijderd",
-      "tagRemoveFailed": "Winkeltag verwijderen mislukt",
-      "removeTagConfirm": "Wil je {tag} van {material} verwijderen?",
-      "removeTagAriaLabel": "Verwijder {tag} van {material}",
-      "unmappedBadge": "Niet gekoppeld",
+      "tags": {
+        "added": "Winkeltags gekoppeld",
+        "addFailed": "Winkeltags koppelen mislukt"
+      },
+      "tag": {
+        "removed": "Winkeltag verwijderd",
+        "removeFailed": "Winkeltag verwijderen mislukt"
+      },
+      "remove": {
+        "tag": {
+          "confirm": "Wil je {tag} van {material} verwijderen?",
+          "ariaLabel": "Verwijder {tag} van {material}"
+        }
+      },
       "resultsSummary": "{count} materialen getoond",
-      "noResults": "Geen materialen gevonden met de huidige filters.",
       "missingTag": "Ontbrekende tag",
-      "noMappings": "Nog geen materiaalkoppelingen.",
-      "addMapping": "Toevoegen",
       "deleteConfirm": "Deze materiaalkoppeling verwijderen?",
-      "saveSuccess": "Koppeling opgeslagen",
-      "saveFailed": "Koppeling opslaan mislukt",
-      "linkTag": "Koppelen aan Winkeltag",
-      "unmapped": "Niet-gekoppelde Materialen",
-      "unmappedDescription": "Deze materialen verschijnen in tips maar zijn nog niet gekoppeld aan een winkeltag. Klik op een materiaal om het formulier hierboven vooraf in te vullen."
+      "save": {
+        "success": "Koppeling opgeslagen",
+        "failed": "Koppeling opslaan mislukt"
+      },
+      "linkTag": "Koppelen aan Winkeltag"
     },
     "news": {
       "title": "Nieuwsbeheer",
@@ -1336,18 +1730,22 @@
     "audit": {
       "title": "Audit-logboek",
       "description": "Bekijk audit-logboekitems voor admin- en moderatiewijzigingen.",
-      "filterAll": "Alles",
-      "filterEntityType": "Soort item",
-      "filterAction": "Actie",
+      "filter": {
+        "all": "Alles",
+        "entityType": "Soort item",
+        "action": "Actie"
+      },
       "searchLabel": "Zoek op gebruiker, item of waarde…",
-      "columnWhen": "Wanneer",
-      "columnActor": "Door",
-      "columnType": "Soort",
-      "columnEntity": "Item",
-      "columnAction": "Actie",
-      "columnField": "Veld",
-      "columnOldValue": "Oude waarde",
-      "columnNewValue": "Nieuwe waarde",
+      "column": {
+        "when": "Wanneer",
+        "actor": "Door",
+        "type": "Soort",
+        "entity": "Item",
+        "action": "Actie",
+        "field": "Veld",
+        "oldValue": "Oude waarde",
+        "newValue": "Nieuwe waarde"
+      },
       "showValues": "Toon oude en nieuwe waarde",
       "noEntries": "Geen audit-logboekitems gevonden",
       "loadFailed": "Het audit-logboek kon niet worden geladen, dus wat je ziet kan onvolledig zijn.",
@@ -1379,8 +1777,10 @@
       "selectGroup": "Selecteer een groep",
       "saved": "Recht opgeslagen",
       "error": "Opslaan mislukt",
-      "lockedOn": "Dit recht is altijd ingeschakeld",
-      "lockedOff": "Dit recht kan niet aan deze groep worden gegeven",
+      "locked": {
+        "on": "Dit recht is altijd ingeschakeld",
+        "off": "Dit recht kan niet aan deze groep worden gegeven"
+      },
       "categories": {
         "content": "Inhoud",
         "community": "Community",
@@ -1407,49 +1807,61 @@
       "title": "Alle Winkels",
       "breadcrumb": "Alle Winkels",
       "description": "Bekijk, modereer en beheer alle ingediende winkels.",
-      "colName": "Naam",
-      "colUrl": "URL",
-      "colStatus": "Status",
-      "colAdded": "Toegevoegd",
+      "col": {
+        "name": "Naam",
+        "url": "URL",
+        "status": "Status",
+        "added": "Toegevoegd"
+      },
       "showDeleted": "Toon verwijderd",
       "untitled": "(Naamloos)",
-      "statusPublished": "Gepubliceerd",
-      "statusDraft": "Concept",
-      "statusDeleted": "Verwijderd",
+      "status": {
+        "published": "Gepubliceerd",
+        "draft": "Concept",
+        "deleted": "Verwijderd"
+      },
       "publish": "Publiceren",
       "unpublish": "Publicatie ongedaan maken",
       "published": "Winkel gepubliceerd",
       "unpublished": "Winkelpublicatie ongedaan gemaakt",
       "deleted": "Winkel zacht verwijderd (verborgen)",
       "restored": "Winkel hersteld",
-      "hardDeleted": "Winkel permanent verwijderd",
+      "hard": {
+        "deleted": "Winkel permanent verwijderd",
+        "deleteConfirm": "Deze winkel permanent verwijderen? Dit kan niet ongedaan worden gemaakt."
+      },
       "restore": "Herstellen",
-      "softDeleteConfirm": "Deze winkel zacht verwijderen? Het wordt verborgen maar niet permanent verwijderd.",
-      "hardDeleteConfirm": "Deze winkel permanent verwijderen? Dit kan niet ongedaan worden gemaakt."
+      "softDeleteConfirm": "Deze winkel zacht verwijderen? Het wordt verborgen maar niet permanent verwijderd."
     },
     "allTips": {
       "title": "Alle Tips",
       "breadcrumb": "Alle Tips",
       "description": "Bekijk, modereer en beheer alle ingediende tips & trucs.",
-      "colTitle": "Titel",
-      "colStatus": "Status",
-      "colSkill": "Niveau",
-      "colAdded": "Toegevoegd",
+      "col": {
+        "title": "Titel",
+        "status": "Status",
+        "skill": "Niveau",
+        "added": "Toegevoegd"
+      },
       "showDeleted": "Toon verwijderd",
       "untitled": "(Naamloos)",
-      "statusPublished": "Gepubliceerd",
-      "statusDraft": "Concept",
-      "statusDeleted": "Verwijderd",
+      "status": {
+        "published": "Gepubliceerd",
+        "draft": "Concept",
+        "deleted": "Verwijderd"
+      },
       "publish": "Publiceren",
       "unpublish": "Publicatie ongedaan maken",
       "published": "Tip gepubliceerd",
       "unpublished": "Tippublicatie ongedaan gemaakt",
       "deleted": "Tip zacht verwijderd (verborgen)",
       "restored": "Tip hersteld",
-      "hardDeleted": "Tip permanent verwijderd",
+      "hard": {
+        "deleted": "Tip permanent verwijderd",
+        "deleteConfirm": "Deze tip permanent verwijderen? Dit kan niet ongedaan worden gemaakt."
+      },
       "restore": "Herstellen",
-      "softDeleteConfirm": "Deze tip zacht verwijderen? Het wordt verborgen maar niet permanent verwijderd.",
-      "hardDeleteConfirm": "Deze tip permanent verwijderen? Dit kan niet ongedaan worden gemaakt."
+      "softDeleteConfirm": "Deze tip zacht verwijderen? Het wordt verborgen maar niet permanent verwijderd."
     }
   },
   "userMenu": {
@@ -1466,28 +1878,58 @@
     "saved": "Voorkeuren opgeslagen",
     "general": "Algemeen",
     "appearance": "Weergave",
-    "themeLabel": "Kleurthema",
-    "themeAuto": "Automatisch",
-    "themeAutoHint": "Volgt je apparaat",
-    "themeLight": "Licht",
-    "themeDark": "Donker",
-    "defaultPage": "Standaardpagina",
-    "defaultPageHint": "Op welke pagina je landt als je de site opent",
-    "viewModeGrid": "Raster",
-    "viewModeGridHint": "Kaarten naast elkaar, met afbeeldingen",
-    "viewModeList": "Lijst",
-    "viewModeListHint": "Eén per rij, compacter",
-    "tipsLayout": "Weergave van tips",
-    "tipsLayoutHint": "Hoe het tipsoverzicht tips toont. Als je de weergave op het overzicht zelf wijzigt, verandert dit ook.",
-    "tipsSort": "Volgorde van tips",
-    "tipsSortHint": "Welke tips bovenaan staan als je het tipsoverzicht opent.",
-    "storesLayout": "Weergave van winkels",
-    "storesLayoutHint": "Hoe het winkeloverzicht winkels toont. Als je de weergave op het overzicht zelf wijzigt, verandert dit ook.",
-    "storesSort": "Volgorde van winkels",
-    "storesSortHint": "Welke winkels bovenaan staan als je het winkeloverzicht opent.",
-    "language": "Taal",
-    "languageHint": "Kies de taal die in de app wordt gebruikt",
-    "languageSaveError": "Je taal kon niet worden opgeslagen. Probeer het opnieuw.",
+    "theme": {
+      "label": "Kleurthema",
+      "auto": {
+        "label": "Automatisch",
+        "hint": "Volgt je apparaat"
+      },
+      "light": "Licht",
+      "dark": "Donker"
+    },
+    "default": {
+      "page": {
+        "label": "Standaardpagina",
+        "hint": "Op welke pagina je landt als je de site opent"
+      }
+    },
+    "view": {
+      "mode": {
+        "grid": {
+          "label": "Raster",
+          "hint": "Kaarten naast elkaar, met afbeeldingen"
+        },
+        "list": {
+          "label": "Lijst",
+          "hint": "Eén per rij, compacter"
+        }
+      }
+    },
+    "tips": {
+      "layout": {
+        "label": "Weergave van tips",
+        "hint": "Hoe het tipsoverzicht tips toont. Als je de weergave op het overzicht zelf wijzigt, verandert dit ook."
+      },
+      "sort": {
+        "label": "Volgorde van tips",
+        "hint": "Welke tips bovenaan staan als je het tipsoverzicht opent."
+      }
+    },
+    "stores": {
+      "layout": {
+        "label": "Weergave van winkels",
+        "hint": "Hoe het winkeloverzicht winkels toont. Als je de weergave op het overzicht zelf wijzigt, verandert dit ook."
+      },
+      "sort": {
+        "label": "Volgorde van winkels",
+        "hint": "Welke winkels bovenaan staan als je het winkeloverzicht opent."
+      }
+    },
+    "language": {
+      "label": "Taal",
+      "hint": "Kies de taal die in de app wordt gebruikt",
+      "saveError": "Je taal kon niet worden opgeslagen. Probeer het opnieuw."
+    },
     "linkedAccounts": {
       "title": "Gekoppelde accounts",
       "hint": "Beheer de manieren waarop je op dit account kunt inloggen.",
@@ -1495,12 +1937,14 @@
       "listAriaLabel": "Gekoppelde inlogmethoden",
       "connected": "Gekoppeld",
       "notConnected": "Niet gekoppeld",
-      "connect": "Koppelen",
+      "connect": {
+        "label": "Koppelen",
+        "methodAria": "{method} koppelen",
+        "error": "We konden het koppelen van je account niet starten. Probeer het opnieuw.",
+        "success": "Je account is nu gekoppeld."
+      },
       "managePassword": "Beheren",
-      "connectMethodAria": "{method} koppelen",
       "statusAriaLabel": "Status van {method}: {status}",
-      "connectError": "We konden het koppelen van je account niet starten. Probeer het opnieuw.",
-      "connectSuccess": "Je account is nu gekoppeld.",
       "methods": {
         "password": "Wachtwoord"
       }
@@ -1508,69 +1952,103 @@
     "password": {
       "breadcrumb": "Wachtwoord",
       "loading": "Je accountgegevens worden geladen…",
-      "titleChange": "Wachtwoord wijzigen",
-      "titleSet": "Wachtwoord instellen",
-      "descriptionChange": "Voer je huidige wachtwoord in om een nieuw wachtwoord in te stellen.",
-      "descriptionSet": "Je account logt nu alleen in via een gekoppelde provider. Stel ook een wachtwoord in om inloggen met e-mail en wachtwoord te gebruiken.",
+      "title": {
+        "change": "Wachtwoord wijzigen",
+        "set": "Wachtwoord instellen"
+      },
+      "description": {
+        "change": "Voer je huidige wachtwoord in om een nieuw wachtwoord in te stellen.",
+        "set": "Je account logt nu alleen in via een gekoppelde provider. Stel ook een wachtwoord in om inloggen met e-mail en wachtwoord te gebruiken."
+      },
       "currentPasswordLabel": "Huidig wachtwoord",
-      "submitChange": "Wachtwoord bijwerken",
-      "submitSet": "Wachtwoord instellen",
+      "submit": {
+        "change": "Wachtwoord bijwerken",
+        "set": "Wachtwoord instellen"
+      },
       "cancel": "Terug naar voorkeuren",
-      "errorWrongCurrent": "Huidig wachtwoord is onjuist.",
-      "errorGeneric": "Er is iets misgegaan. Probeer het a.u.b. opnieuw.",
+      "error": {
+        "wrongCurrent": "Huidig wachtwoord is onjuist.",
+        "generic": "Er is iets misgegaan. Probeer het a.u.b. opnieuw."
+      },
       "successMessage": "Je wachtwoord is bijgewerkt."
     },
-    "tipCreation": "Tips maken",
-    "tipWizardLabel": "Creatiehandleiding (Wizard)",
-    "tipWizardHint": "Begeleid mij stap-voor-stap bij het toevoegen van een tip",
-    "tipWizardEnabled": "Handleiding ingeschakeld",
-    "tipWizardDisabled": "Altijd direct de editor gebruiken"
+    "tip": {
+      "creation": "Tips maken",
+      "wizard": {
+        "label": "Creatiehandleiding (Wizard)",
+        "hint": "Begeleid mij stap-voor-stap bij het toevoegen van een tip",
+        "enabled": "Handleiding ingeschakeld",
+        "disabled": "Altijd direct de editor gebruiken"
+      }
+    }
   },
   "comments": {
     "title": "Reacties",
     "storeTitle": "Ervaringen & Reviews",
     "loginToJoin": "Log in om mee te praten",
     "placeholder": "Deel je gedachten...",
-    "post": "Reactie Plaatsen",
+    "post": {
+      "label": "Reactie Plaatsen",
+      "success": "Reactie geplaatst!",
+      "failed": "Reactie plaatsen mislukt",
+      "reply": "Antwoord plaatsen"
+    },
     "noComments": "Nog geen reacties. Wees de eerste!",
-    "postSuccess": "Reactie geplaatst!",
-    "postFailed": "Reactie plaatsen mislukt",
     "anonymous": "Anoniem",
-    "deletedUser": "[verwijderde gebruiker]",
-    "typeGeneral": "Algemeen",
-    "typeQuestion": "Vraag",
-    "typeSuggestion": "Suggestie / Variatie",
-    "typeWarning": "Waarschuwing / Let op",
-    "typePlaceholder": "Type reactie (optioneel)",
-    "deleteReasonLabel": "Reden (optioneel)",
-    "deleteReasonHint": "Alleen zichtbaar voor moderators",
+    "deleted": {
+      "user": "[verwijderde gebruiker]",
+      "marker": "[verwijderd]",
+      "placeholder": "[Deze reactie is verwijderd]"
+    },
+    "type": {
+      "general": "Algemeen",
+      "question": "Vraag",
+      "suggestion": "Suggestie / Variatie",
+      "warning": "Waarschuwing / Let op",
+      "placeholder": "Type reactie (optioneel)"
+    },
+    "delete": {
+      "confirm": "Deze reactie verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      "success": "Reactie verwijderd",
+      "failed": "Verwijderen mislukt",
+      "reason": {
+        "label": "Reden (optioneel)",
+        "hint": "Alleen zichtbaar voor moderators"
+      }
+    },
     "mod": {
       "title": "Alleen voor moderators",
       "loadFailed": "Het verwijderlogboek kon niet worden geladen.",
-      "noRecord": "Geen verwijderlogboek gevonden voor deze reactie.",
+      "no": {
+        "record": "Geen verwijderlogboek gevonden voor deze reactie.",
+        "text": "(geen tekst)"
+      },
       "writtenBy": "Geschreven door",
-      "deletedByAuthor": "Verwijderd door de auteur",
-      "deletedByModerator": "Verwijderd door moderator {name}",
+      "deleted": {
+        "by": {
+          "author": "Verwijderd door de auteur",
+          "moderator": "Verwijderd door moderator {name}"
+        }
+      },
       "reason": "Reden: {reason}",
       "showOriginal": "Toon origineel",
       "hideOriginal": "Verberg origineel",
-      "noText": "(geen tekst)",
-      "profileTitle": "Verwijderde reacties (alleen moderators)",
-      "profileEmpty": "Geen verwijderde reacties van dit lid."
+      "profile": {
+        "title": "Verwijderde reacties (alleen moderators)",
+        "empty": "Geen verwijderde reacties van dit lid."
+      }
     },
-    "deletedMarker": "[verwijderd]",
-    "deletedPlaceholder": "[Deze reactie is verwijderd]",
     "editPlaceholder": "Bewerk je reactie…",
     "cancelReply": "Annuleer antwoord",
-    "reply": "Beantwoorden",
+    "reply": {
+      "label": "Beantwoorden",
+      "placeholder": "Schrijf een antwoord…"
+    },
     "quote": "Citeren",
-    "deleteConfirm": "Deze reactie verwijderen? Dit kan niet ongedaan worden gemaakt.",
-    "replyPlaceholder": "Schrijf een antwoord…",
-    "postReply": "Antwoord plaatsen",
-    "updateSuccess": "Reactie bijgewerkt",
-    "updateFailed": "Bijwerken mislukt",
-    "deleteSuccess": "Reactie verwijderd",
-    "deleteFailed": "Verwijderen mislukt",
+    "update": {
+      "success": "Reactie bijgewerkt",
+      "failed": "Bijwerken mislukt"
+    },
     "feedback": {
       "reasons": {
         "spam": "Spam of reclame",
@@ -1591,8 +2069,10 @@
         "NO_CHANGE": "Deze reactie is al verwijderd."
       },
       "actions": {
-        "report": "Melden",
-        "reportBy": "Reactie van {author} melden"
+        "report": {
+          "label": "Melden",
+          "by": "Reactie van {author} melden"
+        }
       },
       "report": {
         "title": "Deze reactie melden"
@@ -1615,8 +2095,10 @@
     }
   },
   "language": {
-    "selectLabel": "Taal",
-    "selectHint": "Kies je voorkeurstaal",
+    "select": {
+      "label": "Taal",
+      "hint": "Kies je voorkeurstaal"
+    },
     "options": {
       "en": "English",
       "nl": "Nederlands"
@@ -1629,73 +2111,115 @@
   },
   "drafts": {
     "saving": "Opslaan…",
-    "savedDraftAt": "Concept opgeslagen om {time}",
-    "publishSuccess": "Gepubliceerd",
-    "publishFailed": "Publiceren mislukt",
-    "savedChangesAt": "Concept-wijzigingen opgeslagen om {time}",
-    "saveFailed": "Opslaan is mislukt. Je wijzigingen zijn nog niet bewaard.",
+    "saved": {
+      "draftAt": "Concept opgeslagen om {time}",
+      "changesAt": "Concept-wijzigingen opgeslagen om {time}"
+    },
+    "publish": {
+      "label": "Publiceren",
+      "success": "Gepubliceerd",
+      "failed": "Publiceren mislukt",
+      "changes": "Wijzigingen publiceren"
+    },
+    "save": {
+      "failed": "Opslaan is mislukt. Je wijzigingen zijn nog niet bewaard.",
+      "draft": "Concept opslaan"
+    },
     "retry": "Opnieuw proberen",
     "hasChanges": "Niet-gepubliceerde wijzigingen",
     "published": "Gepubliceerd",
     "draft": "Concept",
     "untitled": "Zonder titel",
-    "saveDraft": "Concept opslaan",
-    "publish": "Publiceren",
-    "publishChanges": "Wijzigingen publiceren",
     "statusLabel": "Status",
-    "hintDraft": "Alleen jij en de moderators zien dit tot je het publiceert.",
-    "hintPublished": "Bezoekers kunnen dit zien.",
-    "hintChanges": "Bezoekers zien nog de gepubliceerde versie. Je wijzigingen staan als concept opgeslagen.",
-    "unpublish": "{item} onpubliceren",
-    "unpublishConfirm": "{item} onpubliceren? Bezoekers kunnen dit dan niet meer zien. Reacties en stemmen blijven bewaard.",
-    "unpublishConfirmLabel": "Onpubliceren",
-    "unpublishReasonHeading": "Waarom gaat deze {item} offline?",
-    "unpublishReasonHint": "De eigenaar ziet de reden en je opmerking.",
-    "unpublishNote": "Opmerking voor de eigenaar (optioneel)",
+    "hint": {
+      "draft": "Alleen jij en de moderators zien dit tot je het publiceert.",
+      "published": "Bezoekers kunnen dit zien.",
+      "changes": "Bezoekers zien nog de gepubliceerde versie. Je wijzigingen staan als concept opgeslagen."
+    },
+    "unpublish": {
+      "label": "{item} onpubliceren",
+      "confirm": {
+        "message": "{item} onpubliceren? Bezoekers kunnen dit dan niet meer zien. Reacties en stemmen blijven bewaard.",
+        "label": "Onpubliceren"
+      },
+      "note": "Opmerking voor de eigenaar (optioneel)",
+      "failed": "Onpubliceren is mislukt. Probeer het opnieuw.",
+      "reason": {
+        "heading": "Waarom gaat deze {item} offline?",
+        "hint": "De eigenaar ziet de reden en je opmerking."
+      }
+    },
     "unpublished": "Niet meer gepubliceerd. Het is weer een concept.",
-    "unpublishFailed": "Onpubliceren is mislukt. Probeer het opnieuw.",
-    "discardChanges": "Wijzigingen verwerpen",
-    "discardChangesConfirm": "Je niet-gepubliceerde wijzigingen verwerpen? De gepubliceerde versie blijft zoals ze is.",
-    "discardDraft": "Concept verwijderen",
-    "discardDraftConfirm": "Dit concept verwijderen? Dit kan niet ongedaan worden gemaakt.",
+    "discard": {
+      "changes": {
+        "label": "Wijzigingen verwerpen",
+        "confirm": "Je niet-gepubliceerde wijzigingen verwerpen? De gepubliceerde versie blijft zoals ze is."
+      },
+      "draft": {
+        "label": "Concept verwijderen",
+        "confirm": "Dit concept verwijderen? Dit kan niet ongedaan worden gemaakt."
+      },
+      "failed": "Verwerpen is mislukt. Probeer het opnieuw.",
+      "yes": "Ja, verwerpen",
+      "sure": {
+        "title": "Je wijzigingen definitief verwerpen?",
+        "body": "Dit kan niet ongedaan worden gemaakt."
+      }
+    },
     "discarded": "Wijzigingen verworpen.",
-    "discardFailed": "Verwerpen is mislukt. Probeer het opnieuw.",
-    "noticeTitle": "Je bewerkt niet-gepubliceerde wijzigingen.",
-    "noticeUnpublished": "Je bewerkt een concept. Dit is niet gepubliceerd.",
-    "noticeSavedAt": "Laatst opgeslagen om {time}.",
+    "notice": {
+      "title": "Je bewerkt niet-gepubliceerde wijzigingen.",
+      "unpublished": "Je bewerkt een concept. Dit is niet gepubliceerd.",
+      "savedAt": "Laatst opgeslagen om {time}."
+    },
     "viewPublished": "Gepubliceerde versie bekijken",
-    "bannerText": "Je hebt niet-gepubliceerde wijzigingen. Je bekijkt de gepubliceerde versie.",
+    "banner": {
+      "text": "Je hebt niet-gepubliceerde wijzigingen. Je bekijkt de gepubliceerde versie.",
+      "unpublished": "Dit is niet gepubliceerd en heeft een concept. Je bekijkt de opgeslagen versie."
+    },
     "continueEditing": "Verder bewerken",
-    "leaveChangesTitle": "Je hebt niet-gepubliceerde wijzigingen",
-    "leaveChangesBody": "Bezoekers zien nog de gepubliceerde versie.",
-    "keepDraft": "Concept bewaren",
-    "keepEditing": "Doorgaan met bewerken",
-    "discardSureTitle": "Je wijzigingen definitief verwerpen?",
-    "discardSureBody": "Dit kan niet ongedaan worden gemaakt.",
-    "discardYes": "Ja, verwerpen",
+    "leave": {
+      "anyway": "Weggaan zonder bewaren",
+      "changes": {
+        "title": "Je hebt niet-gepubliceerde wijzigingen",
+        "body": "Bezoekers zien nog de gepubliceerde versie."
+      },
+      "failed": {
+        "title": "Je wijzigingen zijn niet opgeslagen",
+        "body": "Opslaan is mislukt. Als je nu weggaat, gaan je wijzigingen verloren."
+      }
+    },
+    "keep": {
+      "draft": "Concept bewaren",
+      "editing": "Doorgaan met bewerken"
+    },
     "back": "Terug",
-    "leaveFailedTitle": "Je wijzigingen zijn niet opgeslagen",
-    "leaveFailedBody": "Opslaan is mislukt. Als je nu weggaat, gaan je wijzigingen verloren.",
-    "leaveAnyway": "Weggaan zonder bewaren",
     "loadFailed": "Dit concept kon niet worden geopend.",
     "my": {
       "title": "Mijn concepten",
       "menu": "Mijn concepten",
       "subtitle": "Alles wat je bent begonnen maar niet hebt gepubliceerd, wijzigingen die nog niet gepubliceerd zijn en items die je offline hebt gehaald.",
-      "empty": "Je hebt geen concepten.",
-      "emptyText": "Alles wat je begint te schrijven wordt hier automatisch bewaard.",
-      "badgeNew": "Nieuw",
-      "badgeChanges": "Wijzigingen",
-      "badgeOffline": "Offline",
+      "empty": {
+        "label": "Je hebt geen concepten.",
+        "text": "Alles wat je begint te schrijven wordt hier automatisch bewaard."
+      },
+      "badge": {
+        "new": "Nieuw",
+        "changes": "Wijzigingen",
+        "offline": "Offline"
+      },
       "edited": "Bewerkt op {date}",
       "loadFailed": "Je concepten konden niet worden geladen."
     },
     "publication": "Publicatie",
     "showDraft": "Concept bekijken",
-    "previewBanner": "Je bekijkt het concept. Bezoekers zien nog de gepubliceerde versie.",
-    "bannerUnpublished": "Dit is niet gepubliceerd en heeft een concept. Je bekijkt de opgeslagen versie.",
-    "previewBannerUnpublished": "Je bekijkt het concept. Dit is niet gepubliceerd, dus bezoekers zien niets.",
-    "previewBannerNew": "Je bekijkt een concept. Het is nog niet gepubliceerd, dus bezoekers zien dit niet.",
+    "preview": {
+      "banner": {
+        "label": "Je bekijkt het concept. Bezoekers zien nog de gepubliceerde versie.",
+        "unpublished": "Je bekijkt het concept. Dit is niet gepubliceerd, dus bezoekers zien niets.",
+        "new": "Je bekijkt een concept. Het is nog niet gepubliceerd, dus bezoekers zien dit niet."
+      }
+    },
     "item": {
       "tip": "Tip",
       "store": "Winkel",
@@ -1704,38 +2228,54 @@
   },
   "actions": {
     "title": "Acties",
-    "open": "Acties zoeken",
-    "searchLabel": "Acties zoeken",
-    "searchPlaceholder": "Wat wil je doen?",
+    "open": {
+      "label": "Acties zoeken",
+      "draft": "{title} openen"
+    },
+    "search": {
+      "label": "Acties zoeken",
+      "placeholder": "Wat wil je doen?"
+    },
     "noResults": "Geen actie gevonden voor \"{query}\".",
-    "footer": "↑ ↓ om te bewegen, Enter om uit te voeren, Esc om te sluiten",
-    "footerShortcuts": "Alle sneltoetsen",
+    "footer": {
+      "label": "↑ ↓ om te bewegen, Enter om uit te voeren, Esc om te sluiten",
+      "shortcuts": "Alle sneltoetsen"
+    },
     "or": "of",
     "focusSearch": "Zoeken in deze lijst",
     "listView": "Weergeven als lijst",
     "gridView": "Weergeven als raster",
     "clearFilters": "Alle filters wissen",
     "unpublish": "Onpubliceren",
-    "publishConfirm": "{item} publiceren? Daarna is het zichtbaar voor bezoekers.",
-    "publishChangesConfirm": "Je wijzigingen publiceren? Bezoekers zien dan de nieuwe versie.",
+    "publish": {
+      "confirm": "{item} publiceren? Daarna is het zichtbaar voor bezoekers.",
+      "changesConfirm": "Je wijzigingen publiceren? Bezoekers zien dan de nieuwe versie."
+    },
     "reasons": {
       "busy": "Bezig, een moment",
       "saveFailed": "Opslaan mislukt",
       "noChanges": "Geen wijzigingen om te publiceren",
       "unpublishNeedsReason": "Gebruik de knop Onpubliceren, die vraagt waarom"
     },
-    "openDraft": "{title} openen",
     "replyTo": "Reageren op {author}",
     "editCommentBy": "Reactie van {author} bewerken",
     "deleteCommentBy": "Reactie van {author} verwijderen",
     "reportCommentBy": "Reactie van {author} melden",
     "writeComment": "Een reactie schrijven",
-    "goFavouriteTips": "Mijn favoriete tips",
-    "goMyTips": "Mijn tips",
-    "goFavouriteStores": "Mijn favoriete winkels",
-    "goMyStores": "Mijn winkels",
-    "filterOn": "Filter: {filter}",
-    "filterOff": "Filter weghalen: {filter}",
+    "go": {
+      "favourite": {
+        "tips": "Mijn favoriete tips",
+        "stores": "Mijn favoriete winkels"
+      },
+      "my": {
+        "tips": "Mijn tips",
+        "stores": "Mijn winkels"
+      }
+    },
+    "filter": {
+      "on": "Filter: {filter}",
+      "off": "Filter weghalen: {filter}"
+    },
     "toggleTheme": "Donkere modus wisselen",
     "groups": {
       "page": "Deze pagina",
@@ -1755,8 +2295,10 @@
       "back": "Terug naar acties",
       "note": "Losse toetsen werken niet terwijl je in een veld typt."
     },
-    "privacySettings": "Privacy-instellingen",
-    "privacyStatement": "Privacyverklaring",
+    "privacy": {
+      "settings": "Privacy-instellingen",
+      "statement": "Privacyverklaring"
+    },
     "terms": "Voorwaarden & regels"
   },
   "search": {
@@ -1767,8 +2309,10 @@
     "action": "Zoek op de site",
     "hint": "Typ minstens {count} tekens en druk op Enter.",
     "everywhere": "Overal zoeken naar “{query}”",
-    "idleTitle": "Waar ben je naar op zoek?",
-    "idleText": "Zoek in één keer door alle tips, winkels, profielen en nieuws.",
+    "idle": {
+      "title": "Waar ben je naar op zoek?",
+      "text": "Zoek in één keer door alle tips, winkels, profielen en nieuws."
+    },
     "chipsLabel": "Toon resultaten van één soort",
     "all": "Alles",
     "types": {
@@ -1777,28 +2321,50 @@
       "profile": "Profielen",
       "news": "Nieuws"
     },
-    "showAll": "Toon alle {count}",
-    "showEverything": "Toon alle soorten",
+    "show": {
+      "all": "Toon alle {count}",
+      "everything": "Toon alle soorten"
+    },
     "capped": "De eerste {count} resultaten worden getoond. Gebruik specifiekere woorden om het te beperken.",
-    "resultCount": "Geen resultaten voor “{query}” | 1 resultaat voor “{query}” | {count} resultaten voor “{query}”",
-    "emptyTitle": "Niets gevonden voor “{query}”",
-    "emptyText": "Controleer de spelling, of probeer minder of andere woorden.",
-    "emptyTypeTitle": "Geen {type} gevonden",
+    "result": {
+      "count": {
+        "label": "Geen resultaten voor “{query}” | 1 resultaat voor “{query}” | {count} resultaten voor “{query}”",
+        "capped": "De eerste {count} resultaten voor “{query}”"
+      }
+    },
+    "empty": {
+      "title": "Niets gevonden voor “{query}”",
+      "text": "Controleer de spelling, of probeer minder of andere woorden.",
+      "typeTitle": "Geen {type} gevonden"
+    },
     "status": {
       "unpublished": "Niet gepubliceerd",
       "deleted": "Verwijderd"
     },
-    "tooShort": "Typ minstens {count} tekens om te zoeken.",
-    "tooLong": "Dat is te lang: gebruik hoogstens {count} tekens.",
-    "rateLimitedTitle": "Dat waren veel zoekopdrachten",
-    "rateLimited": "Wacht even en probeer het opnieuw, over ongeveer {seconds} seconden.",
-    "retryIn": "Opnieuw proberen over {seconds}s",
-    "retry": "Opnieuw proberen",
-    "failedTitle": "Het zoeken is niet gelukt",
-    "failedText": "Er ging iets mis aan onze kant. Probeer het zo meteen opnieuw.",
-    "tooShortTitle": "Typ iets meer",
-    "tooLongTitle": "Maak je zoekopdracht korter",
-    "resultCountCapped": "De eerste {count} resultaten voor “{query}”",
+    "too": {
+      "short": {
+        "label": "Typ minstens {count} tekens om te zoeken.",
+        "title": "Typ iets meer"
+      },
+      "long": {
+        "label": "Dat is te lang: gebruik hoogstens {count} tekens.",
+        "title": "Maak je zoekopdracht korter"
+      }
+    },
+    "rate": {
+      "limited": {
+        "label": "Wacht even en probeer het opnieuw, over ongeveer {seconds} seconden.",
+        "title": "Dat waren veel zoekopdrachten"
+      }
+    },
+    "retry": {
+      "label": "Opnieuw proberen",
+      "in": "Opnieuw proberen over {seconds}s"
+    },
+    "failed": {
+      "title": "Het zoeken is niet gelukt",
+      "text": "Er ging iets mis aan onze kant. Probeer het zo meteen opnieuw."
+    },
     "pending": "Druk op Enter om te zoeken naar “{text}”",
     "browse": "Bekijk {type}",
     "backToResults": "Terug naar resultaten",
@@ -1806,51 +2372,69 @@
     "focusField": "Naar het zoekveld"
   },
   "footer": {
-    "contribute": "Doe mee",
+    "contribute": {
+      "label": "Doe mee",
+      "nav": "Doe mee"
+    },
     "addStore": "Winkel toevoegen",
     "writeTip": "Tip schrijven",
     "reportBug": "Bug melden",
     "requestFeature": "Functie voorstellen?",
-    "findUs": "Volg ons",
+    "find": {
+      "us": {
+        "label": "Volg ons",
+        "nav": "Volg ons"
+      }
+    },
     "contact": "Contact",
     "instagram": "Instagram",
     "smallPrint": "Kleine lettertjes",
-    "privacy": "Privacyverklaring",
+    "privacy": {
+      "label": "Privacyverklaring",
+      "settings": "Privacy-instellingen"
+    },
     "terms": "Voorwaarden & regels",
     "cookies": "Cookies & opslag",
     "about": "Over ons",
-    "privacySettings": "Privacy-instellingen",
     "copyright": "© {year} Cosplay Resources",
     "opensInNewTab": "(opent in een nieuw tabblad)",
     "legalNav": "Juridisch",
-    "contributeNav": "Doe mee",
-    "findUsNav": "Volg ons",
     "authLegal": "Privacyverklaring en voorwaarden"
   },
   "privacySettings": {
     "title": "Privacy-instellingen",
     "intro": "Geen advertenties en geen tracking over sites heen. Dit bewaart deze site op je apparaat, en dit bepaal je zelf.",
-    "storedTitle": "Bewaard op je apparaat",
     "stored": {
       "session": "Je inlog, zodat je ingelogd blijft.",
       "preferences": "Je taal, thema en lijstvoorkeuren.",
-      "embeds": "Van welke ingesloten content je hebt gekozen dat die altijd laadt (hieronder)."
+      "embeds": "Van welke ingesloten content je hebt gekozen dat die altijd laadt (hieronder).",
+      "title": "Bewaard op je apparaat"
     },
-    "measuredTitle": "Gemeten",
-    "measured": "Paginaweergaven, laadsnelheid en fouten worden geteld met Amazon CloudWatch RUM (AWS, Frankfurt), zonder cookies en zonder iets op je apparaat op te slaan. Fouten gaan ook naar Sentry, zodat bugs worden opgelost. Geen advertenties, geen profiel van jou, niets wordt verkocht.",
-    "embedsTitle": "Ingesloten content",
-    "embedsIntro": "Tips kunnen video's en berichten van andere sites tonen. Die blijven dicht tot je op Laden klikt, en daarna kan die site zelf cookies plaatsen. Zet een site aan om de content zonder vragen te laden, uit om weer te vragen.",
-    "alwaysLoad": "{provider}-content altijd laden",
-    "alwaysLoadOn": "{provider}: altijd laden.",
-    "alwaysLoadOff": "{provider}: eerst vragen.",
+    "measured": {
+      "label": "Paginaweergaven, laadsnelheid en fouten worden geteld met Amazon CloudWatch RUM (AWS, Frankfurt), zonder cookies en zonder iets op je apparaat op te slaan. Fouten gaan ook naar Sentry, zodat bugs worden opgelost. Geen advertenties, geen profiel van jou, niets wordt verkocht.",
+      "title": "Gemeten"
+    },
+    "embeds": {
+      "title": "Ingesloten content",
+      "intro": "Tips kunnen video's en berichten van andere sites tonen. Die blijven dicht tot je op Laden klikt, en daarna kan die site zelf cookies plaatsen. Zet een site aan om de content zonder vragen te laden, uit om weer te vragen."
+    },
+    "always": {
+      "load": {
+        "label": "{provider}-content altijd laden",
+        "on": "{provider}: altijd laden.",
+        "off": "{provider}: eerst vragen."
+      }
+    },
     "providerPrivacy": "Hoe {provider} gegevens gebruikt",
     "moreInfo": "Meer hierover",
     "cookiesPage": "Cookies & opslag",
     "privacyPage": "Privacyverklaring"
   },
   "embed": {
-    "load": "{provider}-content laden",
-    "loadWithTitle": "{provider}-content laden: {title}",
+    "load": {
+      "label": "{provider}-content laden",
+      "withTitle": "{provider}-content laden: {title}"
+    },
     "always": "{provider}-content altijd laden",
     "privacy": "{provider} kan cookies plaatsen als dit laadt. Er wordt niets van {provider} geladen tot je klikt.",
     "openOn": "Openen op {provider}",
@@ -1860,8 +2444,10 @@
     "image": {
       "title": "Afbeelding van een andere site",
       "note": "Deze afbeelding staat op {host}. Er wordt niets van die site geladen totdat je klikt, en hij kan daar op elk moment verdwijnen.",
-      "load": "Afbeelding laden",
-      "loadNamed": "Afbeelding laden van {host}: {alt}"
+      "load": {
+        "label": "Afbeelding laden",
+        "named": "Afbeelding laden van {host}: {alt}"
+      }
     }
   },
   "feedback": {
@@ -1882,18 +2468,24 @@
       "removed": "verwijderd"
     },
     "decision": {
-      "confirm": "Bevestigen",
+      "confirm": {
+        "label": "Bevestigen",
+        "action": "Melding bevestigen",
+        "dismiss": "Melding afwijzen",
+        "decline": "Voorstel weigeren"
+      },
       "dismiss": "Afwijzen",
       "accept": "Overnemen",
-      "decline": "Weigeren",
+      "decline": {
+        "label": "Weigeren",
+        "reason": "Waarom niet?"
+      },
       "note": "Opmerking (optioneel)",
-      "declineReason": "Waarom niet?",
-      "confirmAction": "Melding bevestigen",
-      "actionHeading": "Wat moet er gebeuren?",
-      "noAction": "Niets in het systeem",
-      "actionText": "Nieuwe tekst",
-      "confirmDismiss": "Melding afwijzen",
-      "confirmDecline": "Voorstel weigeren"
+      "action": {
+        "heading": "Wat moet er gebeuren?",
+        "text": "Nieuwe tekst"
+      },
+      "noAction": "Niets in het systeem"
     },
     "errors": {
       "INVALID_INPUT": "Dat zag er niet goed uit. Controleer wat je hebt ingevuld.",
@@ -1946,8 +2538,10 @@
       "handledBy": "Afgehandeld door {name} op {date}",
       "moderatorNote": "Notitie van de moderator:",
       "heading": "Afgehandelde meldingen ({count})",
-      "empty": "Nog geen meldingen afgehandeld",
-      "emptyText": "Meldingen die een moderator heeft bevestigd of afgewezen staan hier, met wie ze afhandelde en de notitie.",
+      "empty": {
+        "label": "Nog geen meldingen afgehandeld",
+        "text": "Meldingen die een moderator heeft bevestigd of afgewezen staan hier, met wie ze afhandelde en de notitie."
+      },
       "loadFailed": "De afgehandelde meldingen konden niet worden geladen."
     },
     "review": {
@@ -1955,9 +2549,11 @@
       "pending": "{count} wachten",
       "cardDescription": "Meldingen en voorgestelde wijzigingen die op een besluit wachten",
       "filterLabel": "Filter op soort",
-      "moduleFilterLabel": "Filter op onderdeel",
+      "module": {
+        "label": "Onderdeel",
+        "filterLabel": "Filter op onderdeel"
+      },
       "all": "Alles",
-      "module": "Onderdeel",
       "kinds": {
         "report": "Melding",
         "suggestion": "Voorgestelde wijziging"
@@ -1967,12 +2563,16 @@
         "suggestion": "Voorgestelde wijzigingen"
       },
       "listHeading": "Wacht op een besluit ({count})",
-      "empty": "Er wacht niets",
-      "emptyText": "Meldingen en voorgestelde wijzigingen verschijnen hier.",
-      "removed": "Al verwijderd",
-      "removedText": "Tekst voordat het verwijderd werd",
+      "empty": {
+        "label": "Er wacht niets",
+        "text": "Meldingen en voorgestelde wijzigingen verschijnen hier.",
+        "filtered": "Er wacht niets van deze soort"
+      },
+      "removed": {
+        "label": "Al verwijderd",
+        "text": "Tekst voordat het verwijderd werd"
+      },
       "targetText": "Tekst",
-      "emptyFiltered": "Er wacht niets van deze soort",
       "showAll": "Toon alles",
       "loadFailed": "De wachtrij kon niet worden geladen.",
       "retry": "Probeer opnieuw",
@@ -1994,22 +2594,32 @@
     "title": "Meldingen",
     "pageTitle": "Jouw meldingen",
     "subtitle": "Wat er met je bijdragen gebeurde, en wat een moderator moet doen.",
-    "bell": "Meldingen",
-    "bellUnread": "Meldingen, {count} ongelezen",
+    "bell": {
+      "label": "Meldingen",
+      "unread": "Meldingen, {count} ongelezen"
+    },
     "unread": "Ongelezen",
-    "empty": "Geen meldingen",
-    "emptyHint": "Als er iets gebeurt met je bijdragen, zie je dat hier.",
+    "empty": {
+      "label": "Geen meldingen",
+      "hint": "Als er iets gebeurt met je bijdragen, zie je dat hier."
+    },
     "seeAll": "Alle meldingen bekijken",
     "markAllRead": "Alles als gelezen markeren",
     "nothingUnread": "Niets ongelezen",
-    "clearAll": "Alles wissen",
-    "clearConfirm": "Al je meldingen verwijderen? Dit kan niet ongedaan worden gemaakt.",
+    "clear": {
+      "all": "Alles wissen",
+      "confirm": "Al je meldingen verwijderen? Dit kan niet ongedaan worden gemaakt."
+    },
     "delete": "Melding verwijderen",
     "handledBy": "afgehandeld door {name}",
-    "toastOpen": "Openen",
+    "toast": {
+      "open": {
+        "label": "Openen",
+        "list": "Bekijken"
+      },
+      "summary": "Je hebt {count} ongelezen meldingen"
+    },
     "someone": "Iemand",
-    "toastOpenList": "Bekijken",
-    "toastSummary": "Je hebt {count} ongelezen meldingen",
     "loadFailed": "Meldingen konden niet worden geladen.",
     "retry": "Opnieuw proberen",
     "unknownType": "Er is iets veranderd. Open de lijst voor details.",
@@ -2050,25 +2660,37 @@
       "Comment": {
         "commentOnOwn": {
           "text": "Iemand heeft gereageerd op je bijdrage.",
-          "store": "Iemand heeft gereageerd op je winkel.",
-          "tip": "Iemand heeft gereageerd op je tip.",
-          "news": "Iemand heeft gereageerd op je nieuwsbericht.",
-          "storeTitled": "{name} heeft gereageerd op je winkel “{title}”: “{excerpt}”",
-          "tipTitled": "{name} heeft gereageerd op je tip “{title}”: “{excerpt}”",
-          "newsTitled": "{name} heeft gereageerd op je nieuwsbericht “{title}”: “{excerpt}”",
+          "store": {
+            "label": "Iemand heeft gereageerd op je winkel.",
+            "titled": "{name} heeft gereageerd op je winkel “{title}”: “{excerpt}”"
+          },
+          "tip": {
+            "label": "Iemand heeft gereageerd op je tip.",
+            "titled": "{name} heeft gereageerd op je tip “{title}”: “{excerpt}”"
+          },
+          "news": {
+            "label": "Iemand heeft gereageerd op je nieuwsbericht.",
+            "titled": "{name} heeft gereageerd op je nieuwsbericht “{title}”: “{excerpt}”"
+          },
           "setting": "Iemand reageert op iets van mij"
         },
         "replyToYours": {
           "text": "Iemand heeft op je reactie gereageerd.",
-          "store": "Iemand heeft op je reactie bij een winkel gereageerd.",
-          "tip": "Iemand heeft op je reactie bij een tip gereageerd.",
-          "news": "Iemand heeft op je reactie bij een nieuwsbericht gereageerd.",
-          "storeQuoted": "{name} heeft op je reactie “{replyTo}” bij de winkel “{title}” gereageerd: “{excerpt}”",
-          "storeTitled": "{name} heeft op je reactie bij de winkel “{title}” gereageerd: “{excerpt}”",
-          "tipQuoted": "{name} heeft op je reactie “{replyTo}” bij de tip “{title}” gereageerd: “{excerpt}”",
-          "tipTitled": "{name} heeft op je reactie bij de tip “{title}” gereageerd: “{excerpt}”",
-          "newsQuoted": "{name} heeft op je reactie “{replyTo}” bij het nieuwsbericht “{title}” gereageerd: “{excerpt}”",
-          "newsTitled": "{name} heeft op je reactie bij het nieuwsbericht “{title}” gereageerd: “{excerpt}”",
+          "store": {
+            "label": "Iemand heeft op je reactie bij een winkel gereageerd.",
+            "quoted": "{name} heeft op je reactie “{replyTo}” bij de winkel “{title}” gereageerd: “{excerpt}”",
+            "titled": "{name} heeft op je reactie bij de winkel “{title}” gereageerd: “{excerpt}”"
+          },
+          "tip": {
+            "label": "Iemand heeft op je reactie bij een tip gereageerd.",
+            "quoted": "{name} heeft op je reactie “{replyTo}” bij de tip “{title}” gereageerd: “{excerpt}”",
+            "titled": "{name} heeft op je reactie bij de tip “{title}” gereageerd: “{excerpt}”"
+          },
+          "news": {
+            "label": "Iemand heeft op je reactie bij een nieuwsbericht gereageerd.",
+            "quoted": "{name} heeft op je reactie “{replyTo}” bij het nieuwsbericht “{title}” gereageerd: “{excerpt}”",
+            "titled": "{name} heeft op je reactie bij het nieuwsbericht “{title}” gereageerd: “{excerpt}”"
+          },
           "setting": "Iemand reageert op een reactie van mij"
         },
         "reportFiled": {
@@ -2172,38 +2794,56 @@
       "ding": "Ding"
     },
     "settings": {
-      "sound": "Geluid",
-      "soundHint": "Een kort belletje als er een melding binnenkomt terwijl de site open staat.",
-      "soundLabel": "Geluid afspelen",
-      "soundChoice": "Meldingsgeluid",
-      "soundPlay": "Dit geluid afspelen",
-      "staff": "Moderatiemeldingen",
-      "staffHint": "Werk dat op je wacht als moderator.",
-      "engagement": "Activiteit",
-      "engagementHint": "Reacties, stemmen en andere activiteit op je bijdragen.",
+      "sound": {
+        "title": "Geluid",
+        "hint": "Een kort belletje als er een melding binnenkomt terwijl de site open staat.",
+        "label": "Geluid afspelen",
+        "choice": "Meldingsgeluid",
+        "play": "Dit geluid afspelen"
+      },
+      "staff": {
+        "label": "Moderatiemeldingen",
+        "hint": "Werk dat op je wacht als moderator."
+      },
+      "engagement": {
+        "label": "Activiteit",
+        "hint": "Reacties, stemmen en andere activiteit op je bijdragen."
+      },
       "alwaysOn": "Beslissingen over je eigen bijdragen worden altijd verstuurd."
     }
   },
   "metrics": {
-    "tileMembers": "Leden",
-    "tileViews": "Weergaven, laatste 30 dagen",
-    "tileBacklog": "Open feedback",
-    "tileStorage": "Opslag in gebruik",
-    "tileStale": "{count} verouderd",
-    "tileSignups": "{count} nieuw in 30 dagen",
-    "tileEmpty": "Alles afgehandeld",
+    "tile": {
+      "members": "Leden",
+      "views": "Weergaven, laatste 30 dagen",
+      "backlog": "Open feedback",
+      "storage": "Opslag in gebruik",
+      "stale": "{count} verouderd",
+      "signups": "{count} nieuw in 30 dagen",
+      "empty": "Alles afgehandeld"
+    },
     "title": "Sitestatistieken",
     "failed": "De statistieken konden niet geladen worden.",
     "retry": "Opnieuw proberen",
     "noComparison": "Geen eerdere gegevens",
     "previous": "Daarvoor: {count}",
     "window": "Laatste 30 dagen vergeleken met de 30 daarvoor. Geteld op {date}.",
-    "status": {"published": "Gepubliceerd", "unpublished": "Offline", "deleted": "Verwijderd"},
+    "status": {
+      "published": "Gepubliceerd",
+      "unpublished": "Offline",
+      "deleted": "Verwijderd"
+    },
     "community": {
       "title": "Community",
       "totalMembers": "Leden",
-      "signups": "Nieuwe leden",
-      "active": "Actieve bijdragers",
+      "signups": {
+        "label": "Nieuwe leden",
+        "chart": "Nieuwe leden per dag"
+      },
+      "active": {
+        "label": "Actieve bijdragers",
+        "note": "Actieve bijdragers publiceerden, reageerden of favoriseerden. Groepsaanmeldingen zijn anoniem en tellen niet mee."
+      },
       "returning": "Terugkerende bijdragers",
       "tips": "Tips gepubliceerd",
       "stores": "Winkels gepubliceerd",
@@ -2211,21 +2851,27 @@
       "members": "Leden",
       "joins": "Erbij (30 dagen)",
       "leaves": "Eraf (30 dagen)",
-      "signupsChart": "Nieuwe leden per dag",
-      "groupsChart": "Groepsaanmeldingen",
-      "activeNote": "Actieve bijdragers publiceerden, reageerden of favoriseerden. Groepsaanmeldingen zijn anoniem en tellen niet mee."
+      "groupsChart": "Groepsaanmeldingen"
     },
     "engagement": {
       "title": "Betrokkenheid",
-      "views": "Weergaven",
-      "favouriteAdds": "Favorieten toegevoegd",
-      "favouriteRemoves": "Favorieten verwijderd",
+      "views": {
+        "label": "Weergaven",
+        "chart": "Weergaven per dag"
+      },
+      "favourite": {
+        "adds": "Favorieten toegevoegd",
+        "removes": "Favorieten verwijderd"
+      },
       "comments": "Reacties",
-      "viewsChart": "Weergaven per dag",
       "favouritesChart": "Favorieten toegevoegd en verwijderd per dag"
     },
     "items": {
-      "types": {"Tip": "Tip", "Store": "Winkel", "NewsItem": "Nieuwsbericht"},
+      "types": {
+        "Tip": "Tip",
+        "Store": "Winkel",
+        "NewsItem": "Nieuwsbericht"
+      },
       "heading": "Tips, winkels en nieuws",
       "search": "Zoeken",
       "title": "Titel",
@@ -2244,7 +2890,10 @@
       "decided": "Beoordeeld (30 dagen)",
       "latest": "Laatste beslissingen",
       "none": "Nog geen beslissingen.",
-      "kind": {"report": "Melding", "suggestion": "Suggestie"}
+      "kind": {
+        "report": "Melding",
+        "suggestion": "Suggestie"
+      }
     },
     "storage": {
       "title": "Opslaggebruik",
@@ -2252,21 +2901,37 @@
       "counted": "Geteld op {date}.",
       "total": "Totaal",
       "objects": "Bestanden",
-      "unlinked": "Losse tipafbeeldingen",
-      "unlinkedFiles": "{count} bestanden waar geen tip naar verwijst",
+      "unlinked": {
+        "label": "Losse tipafbeeldingen",
+        "files": "{count} bestanden waar geen tip naar verwijst"
+      },
       "historyChart": "Opslag in de tijd",
-      "categoryChart": "Opslag per soort",
-      "category": {"profile": "Profielfoto's", "tipImages": "Tipafbeeldingen", "featured": "Uitgelicht", "other": "Overig"},
-      "perOwner": "Per lid",
-      "topOwnersChart": "Grootste leden",
+      "category": {
+        "profile": "Profielfoto's",
+        "tipImages": "Tipafbeeldingen",
+        "featured": "Uitgelicht",
+        "other": "Overig",
+        "chart": "Opslag per soort"
+      },
+      "per": {
+        "owner": "Per lid",
+        "tip": "Per tip"
+      },
+      "top": {
+        "ownersChart": "Grootste leden",
+        "tipsChart": "Zwaarste tips"
+      },
       "owner": "Lid",
       "unknownOwner": "Onbekend lid",
       "profile": "Profiel",
       "tipImages": "Tipafbeeldingen",
-      "perTip": "Per tip",
-      "topTipsChart": "Zwaarste tips",
       "status": "Status",
-      "tipStatus": {"published": "Gepubliceerd", "draft": "Concept", "unpublished": "Offline", "deleted": "Verwijderd"},
+      "tipStatus": {
+        "published": "Gepubliceerd",
+        "draft": "Concept",
+        "unpublished": "Offline",
+        "deleted": "Verwijderd"
+      },
       "largest": "Grootste bestanden",
       "file": "Bestand",
       "omitted": "{count} kleinere rijen staan niet in de lijst."
@@ -2280,23 +2945,35 @@
     "signup": "Registreren",
     "notFound": "Pagina niet gevonden",
     "forbidden": "Geen toegang",
-    "adminFeatured": "Uitgelichte foto’s",
-    "adminFeaturedEdit": "Uitgelichte foto bewerken",
-    "adminFeaturedAdd": "Uitgelichte foto toevoegen",
-    "adminNewsEdit": "Nieuws bewerken",
-    "adminNewsAdd": "Nieuws schrijven",
-    "adminMaterials": "Materiaaltoewijzingen",
+    "admin": {
+      "featured": {
+        "label": "Uitgelichte foto’s",
+        "edit": "Uitgelichte foto bewerken",
+        "add": "Uitgelichte foto toevoegen"
+      },
+      "materials": "Materiaaltoewijzingen",
+      "feedback": "Feedback beoordelen",
+      "news": {
+        "edit": "Nieuws bewerken",
+        "add": "Nieuws schrijven"
+      }
+    },
     "preferencesPassword": "Wachtwoord",
-    "profile": "Profiel",
-    "profileEdit": "Profiel bewerken",
-    "store": "Winkel",
-    "storeEdit": "Winkel bewerken",
-    "storeAdd": "Winkel toevoegen",
-    "tip": "Tip",
-    "tipEdit": "Tip bewerken",
-    "tipAdd": "Tip toevoegen",
+    "profile": {
+      "title": "Profiel",
+      "edit": "Profiel bewerken"
+    },
+    "store": {
+      "title": "Winkel",
+      "edit": "Winkel bewerken",
+      "add": "Winkel toevoegen"
+    },
+    "tip": {
+      "title": "Tip",
+      "edit": "Tip bewerken",
+      "add": "Tip toevoegen"
+    },
     "newsItem": "Nieuws",
-    "adminFeedback": "Feedback beoordelen",
     "comment": "Reactie"
   },
   "groups": {

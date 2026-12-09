@@ -89,26 +89,26 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
     <v-form>
       <div class="editor-layout">
         <div class="editor-main">
-          <EditorSection :title="t('stores.editorBasics')" icon="mdi:store-outline" tape-seed="store-edit-basics">
+          <EditorSection :title="t('stores.editor.basics')" icon="mdi:store-outline" tape-seed="store-edit-basics">
             <!-- Where the page decides how the address is shown: a locked bar after a lookup, a field when editing. -->
             <slot name="url"/>
 
             <v-text-field
                 v-model="name"
                 :error-messages="errors.name"
-                :label="`${t('stores.fieldName')} *`"
+                :label="`${t('stores.field.name')} *`"
                 hide-details="auto"
                 required
                 variant="outlined"
                 @keydown.enter.prevent="emit('submit')"
             />
 
-            <h3 class="mt-6 mb-1 text-base font-semibold">{{ t('stores.fieldMaterials') }} *</h3>
+            <h3 class="mt-6 mb-1 text-base font-semibold">{{ t('stores.field.materials.label') }} *</h3>
             <TagPicker
                 v-model="tagIds"
                 :error="errors.tagIds"
-                :hint="t('stores.fieldMaterialsHint')"
-                :label="t('stores.fieldMaterials')"
+                :hint="t('stores.field.materials.hint')"
+                :label="t('stores.field.materials.label')"
                 :options="tags"
                 :usage="usage"
                 @create="createTag"
@@ -125,25 +125,25 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
               @remove="emit('removeLocation', $event)"
           />
 
-          <EditorSection :title="t('stores.fieldLogistics')" icon="mdi:truck-delivery-outline">
+          <EditorSection :title="t('stores.field.logistics')" icon="mdi:truck-delivery-outline">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <StoreOptionChipGroup
                   v-model="priceRange"
-                  :label="t('stores.filterPriceRangeHeading')"
+                  :label="t('stores.filter.price.range.heading')"
                   :options="priceRangeOptions"
                   icon="mdi:cash-multiple"
               />
               <StoreOptionChipGroup
                   v-if="hasUrl"
                   v-model="shippingTime"
-                  :label="t('stores.filterShippingTimeHeading')"
+                  :label="t('stores.filter.shipping.time.heading')"
                   :options="shippingTimeOptions"
                   icon="mdi:truck-delivery-outline"
               />
               <StoreOptionChipGroup
                   v-if="hasUrl"
                   v-model="shipFrom"
-                  :label="t('stores.filterShipFromHeading')"
+                  :label="t('stores.filter.ship.from.heading')"
                   :options="shipFromOptions"
                   class="sm:col-span-2"
                   icon="mdi:warehouse"
@@ -152,7 +152,7 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
               <StoreOptionChipGroup
                   v-model="paymentMethods"
                   :error="errors.paymentMethods"
-                  :label="`${t('stores.paymentMethodsHeading')} *`"
+                  :label="`${t('stores.payment.methodsHeading')} *`"
                   :options="visiblePaymentOptions"
                   icon="mdi:credit-card-outline"
                   multiple
@@ -167,12 +167,12 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
             </div>
           </EditorSection>
 
-          <EditorSection :title="t('stores.fieldDescription')" icon="mdi:text-box-edit-outline">
+          <EditorSection :title="t('stores.field.description.label')" icon="mdi:text-box-edit-outline">
             <MarkdownEditor
                 v-model="description"
-                :aria-label="t('stores.fieldDescription')"
+                :aria-label="t('stores.field.description.label')"
                 :disabled="disabled"
-                :placeholder="t('stores.fieldDescriptionHint')"
+                :placeholder="t('stores.field.description.hint')"
             />
           </EditorSection>
         </div>
@@ -196,7 +196,7 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
                 @unpublish="emit('unpublish', $event)"
             />
 
-            <div class="mt-4 flex flex-col gap-2 max-lg:hidden [&_.v-btn]:w-full" role="group" :aria-label="t('stores.editorSave')">
+            <div class="mt-4 flex flex-col gap-2 max-lg:hidden [&_.v-btn]:w-full" role="group" :aria-label="t('stores.editor.save')">
               <slot name="actions"/>
             </div>
           </EditorSection>
@@ -205,7 +205,7 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
     </v-form>
 
     <!-- Phones and tablets: sticks to the bottom of the screen so Save stays reachable. From lg the save card in the sidebar takes over. -->
-    <div :aria-label="t('stores.editorSave')" class="editor-action-bar" role="group">
+    <div :aria-label="t('stores.editor.save')" class="editor-action-bar" role="group">
       <v-spacer/>
       <slot name="actions"/>
     </div>

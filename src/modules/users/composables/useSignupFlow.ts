@@ -221,12 +221,12 @@ export function useSignupFlow() {
                     usernameStatus.value = 'taken';
                     usernameSuggestions.value = [];
                     step.value = 1;
-                    rejectField('username', t('auth.signupWizard.usernameTaken'));
+                    rejectField('username', t('auth.signupWizard.username.taken'));
                     return;
                 }
             } else if (isEmailConflict) {
                 step.value = 1;
-                rejectField('email', t('auth.signup.emailAlreadyExists'));
+                rejectField('email', t('auth.signup.email.alreadyExists'));
             } else if (err.name === 'InvalidPasswordException') {
                 rejectField('password', authErrorMessage(err, t, t('auth.signup.errorGeneric')));
             } else {
@@ -262,7 +262,7 @@ export function useSignupFlow() {
                 } catch (err) {
                     captureHandledError(err, {context: 'useSignupFlow.autoSignIn'});
                     // autoSignIn unavailable (e.g. page was refreshed after signUp, losing that session)
-                    toast.success(t('auth.signup.emailVerified'));
+                    toast.success(t('auth.signup.email.verified'));
                     await router.push('/login?verified=1');
                     return;
                 }

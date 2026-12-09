@@ -104,12 +104,12 @@ async function deleteNewsItem() {
     // Through the entity, so a leftover draft goes with the item.
     const entity = await NEWS_DRAFT_TYPE.createEntity(draftDeps)
     if (await entity.load(newsId.value) === 'ready') await entity.remove()
-    toast.success(t('news.deleteSuccess'))
+    toast.success(t('news.delete.success'))
     router.push('/news')
   } catch (error: any) {
     captureHandledError(error, { context: 'NewsView.delete' })
     console.error(error)
-    toast.error(`${t('news.deleteFailed')}: ${error.message || ''}`)
+    toast.error(`${t('news.delete.failed')}: ${error.message || ''}`)
   }
 }
 
@@ -123,7 +123,7 @@ usePageActions(() => [
     labelKey: 'common.delete',
     icon: 'mdi:delete',
     permitted: () => canChange('delete'),
-    run: () => confirmAction.ask({message: t('news.deleteConfirm'), confirmLabel: t('common.delete'), onConfirm: deleteNewsItem}),
+    run: () => confirmAction.ask({message: t('news.delete.confirm'), confirmLabel: t('common.delete'), onConfirm: deleteNewsItem}),
   },
   {id: 'item.back', labelKey: backLabelKey, icon: 'mdi:arrow-left', permitted: () => !!newsItem.value, run: () => (fromSearch.value ? goBack() : router.push('/news'))},
 ])
@@ -169,7 +169,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
                 </div>
               </v-card-subtitle>
               <template v-if="can('delete', newsSubject(newsItem))" #append>
-                <ConfirmDialog :message="t('news.deleteConfirm')" @confirm="deleteNewsItem">
+                <ConfirmDialog :message="t('news.delete.confirm')" @confirm="deleteNewsItem">
                   <template #activator="{props: dialogProps}">
                     <v-btn variant="text" color="error" icon="mdi:delete" size="small" v-bind="dialogProps"/>
                   </template>

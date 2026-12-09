@@ -1,12 +1,12 @@
 export const OTHER_WARNING_PREFIX = 'other:'
 
 export const SAFETY_WARNING_PRESETS = [
-  {value: 'respirator_required', labelKey: 'tips.safetyRespirator', icon: 'mdi:face-mask'},
-  {value: 'well_ventilated', labelKey: 'tips.safetyVentilated', icon: 'mdi:weather-windy'},
-  {value: 'skin_irritant', labelKey: 'tips.safetySkinIrritant', icon: 'mdi:alert-decagram-outline'},
-  {value: 'fire_hazard', labelKey: 'tips.safetyFireHazard', icon: 'mdi:fire'},
-  {value: 'eye_skin_protection', labelKey: 'tips.safetyEyeSkin', icon: 'mdi:glasses'},
-  {value: 'sharp_tools', labelKey: 'tips.safetySharpTools', icon: 'mdi:content-cut'},
+  {value: 'respirator_required', labelKey: 'tips.safety.respirator', icon: 'mdi:face-mask'},
+  {value: 'well_ventilated', labelKey: 'tips.safety.ventilated', icon: 'mdi:weather-windy'},
+  {value: 'skin_irritant', labelKey: 'tips.safety.skinIrritant', icon: 'mdi:alert-decagram-outline'},
+  {value: 'fire_hazard', labelKey: 'tips.safety.fireHazard', icon: 'mdi:fire'},
+  {value: 'eye_skin_protection', labelKey: 'tips.safety.eyeSkin', icon: 'mdi:glasses'},
+  {value: 'sharp_tools', labelKey: 'tips.safety.sharpTools', icon: 'mdi:content-cut'},
 ] as const
 
 export function safetyWarningText(warning: string, translate: (key: string) => string): string | null {

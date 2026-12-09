@@ -59,7 +59,7 @@ defineExpose({focusFirst})
   <v-card ref="card" @keydown="wrapTab">
     <div class="flex items-center justify-between gap-2 border-b border-dashed border-line-strong py-2 pl-4 pr-2">
       <h2 class="m-0 text-title-medium">{{ title }}</h2>
-      <v-btn :aria-label="t('common.close')" icon="mdi:close" variant="text" @click="emit('close')"/>
+      <v-btn :aria-label="t('common.close.label')" icon="mdi:close" variant="text" @click="emit('close')"/>
     </div>
 
     <div class="max-h-[70dvh] overflow-y-auto">

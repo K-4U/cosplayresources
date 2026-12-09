@@ -69,14 +69,14 @@ async function setGroup(user: Schema['Profile']['type'], groupName: string, inGr
     groupMembers.value[groupName] = members
 
     const label = user.nickname || user.username || user.userId
-    const groupLabel = groupName === 'Moderator' ? t('admin.users.columnModerator') : groupName
+    const groupLabel = groupName === 'Moderator' ? t('admin.users.column.moderator') : groupName
     toast.success(inGroup
         ? t('admin.users.addedToGroup', {label, groupName: groupLabel})
         : t('admin.users.removedFromGroup', {label, groupName: groupLabel}))
   } catch (err: any) {
     captureHandledError(err, { context: 'UsersAdmin.toggleGroup' })
     console.error(err)
-    const groupLabel = groupName === 'Moderator' ? t('admin.users.columnModerator') : groupName
+    const groupLabel = groupName === 'Moderator' ? t('admin.users.column.moderator') : groupName
     toast.error(`${t('admin.users.updateFailed', {groupName: groupLabel})}: ${err.message || ''}`)
   } finally {
     togglingId.value = null
@@ -97,10 +97,10 @@ onMounted(fetchUsers)
           <v-table>
             <thead>
               <tr>
-                <th>{{ t('admin.users.columnName') }}</th>
-                <th>{{ t('admin.users.columnPronouns') }}</th>
-                <th>{{ t('admin.users.columnModerator') }}</th>
-                <th>{{ t('admin.users.columnActions') }}</th>
+                <th>{{ t('admin.users.column.name') }}</th>
+                <th>{{ t('admin.users.column.pronouns') }}</th>
+                <th>{{ t('admin.users.column.moderator') }}</th>
+                <th>{{ t('admin.users.column.actions') }}</th>
               </tr>
             </thead>
             <tbody>

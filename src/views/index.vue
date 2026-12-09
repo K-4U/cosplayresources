@@ -49,12 +49,12 @@ const guestModules = computed(() =>
       <HomeHero/>
 
       <v-container class="pb-16">
-        <p class="font-heading italic text-on-surface/60 mt-16 mb-2">{{ t('home.modulesKicker') }}</p>
+        <p class="font-heading italic text-on-surface/60 mt-16 mb-2">{{ t('home.modules.kicker') }}</p>
         <section
             aria-labelledby="module-grid-title"
             class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 border-t border-l border-line"
         >
-          <h2 class="sr-only" id="module-grid-title">{{ t('home.modulesTitle') }}</h2>
+          <h2 class="sr-only" id="module-grid-title">{{ t('home.modules.title') }}</h2>
           <component :is="m.guestFrontPageComponent" v-for="m in guestModules" :key="m.key"/>
         </section>
       </v-container>

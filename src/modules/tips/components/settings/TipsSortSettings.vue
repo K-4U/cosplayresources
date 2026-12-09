@@ -10,20 +10,20 @@ const {t} = useI18n()
 const settings = useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)
 
 const sortOptions = computed(() => [
-  {title: t('tips.sortDefault'), value: 'default'},
-  {title: t('tips.sortTitleAsc'), value: 'title-asc'},
-  {title: t('tips.sortTitleDesc'), value: 'title-desc'},
-  {title: t('tips.sortVotesDesc'), value: 'votes-desc'},
-  {title: t('tips.sortVotesAsc'), value: 'votes-asc'},
+  {title: t('tips.sort.default'), value: 'default'},
+  {title: t('tips.sort.title.asc'), value: 'title-asc'},
+  {title: t('tips.sort.title.desc'), value: 'title-desc'},
+  {title: t('tips.sort.votes.desc'), value: 'votes-desc'},
+  {title: t('tips.sort.votes.asc'), value: 'votes-asc'},
 ])
 </script>
 
 <template>
-  <SettingsGroup :hint="t('preferences.tipsSortHint')" :title="t('preferences.tipsSort')">
+  <SettingsGroup :hint="t('preferences.tips.sort.hint')" :title="t('preferences.tips.sort.label')">
     <BottomSheetSelect
         v-model="settings.sortBy"
         :items="sortOptions"
-        :aria-label="t('preferences.tipsSort')"
+        :aria-label="t('preferences.tips.sort.label')"
         hide-details
         prepend-inner-icon="mdi:sort"
         variant="outlined"

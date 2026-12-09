@@ -37,7 +37,7 @@ const seamClass = 'relative z-1 border-t-2 border-dashed border-line-strong bg-s
     <nav :aria-label="t('footer.legalNav')" class="app-bar-content py-3">
       <ul class="m-0 flex list-none flex-wrap items-center justify-center gap-x-6 p-0">
         <li>
-          <FooterLink :label="t('footer.privacy')" external href="/privacy"/>
+          <FooterLink :label="t('footer.privacy.label')" external href="/privacy"/>
         </li>
         <li>
           <FooterLink :label="t('footer.terms')" external href="/terms"/>
@@ -53,7 +53,7 @@ const seamClass = 'relative z-1 border-t-2 border-dashed border-line-strong bg-s
           <span class="text-primary">{{ appTitleParts.primary }}</span> {{ appTitleParts.rest }}
         </div>
 
-        <FooterLinkGroup :heading="t('footer.contribute')">
+        <FooterLinkGroup :heading="t('footer.contribute.label')">
           <li v-if="isModuleEnabled('Store')">
             <FooterLink :label="t('footer.addStore')" to="/stores/add"/>
           </li>
@@ -68,7 +68,7 @@ const seamClass = 'relative z-1 border-t-2 border-dashed border-line-strong bg-s
           </li>
         </FooterLinkGroup>
 
-        <FooterLinkGroup :heading="t('footer.findUs')">
+        <FooterLinkGroup :heading="t('footer.find.us.label')">
           <li>
             <FooterLink :href="contactHref" :label="t('footer.contact')"/>
           </li>
@@ -79,7 +79,7 @@ const seamClass = 'relative z-1 border-t-2 border-dashed border-line-strong bg-s
 
         <FooterLinkGroup :heading="t('footer.smallPrint')">
           <li>
-            <FooterLink :label="t('footer.privacy')" to="/privacy"/>
+            <FooterLink :label="t('footer.privacy.label')" to="/privacy"/>
           </li>
           <li>
             <FooterLink :label="t('footer.terms')" to="/terms"/>
@@ -100,7 +100,7 @@ const seamClass = 'relative z-1 border-t-2 border-dashed border-line-strong bg-s
               prepend-icon="mdi:shield-check-outline"
               variant="text"
               @click="privacySettings.open()"
-          >{{ t('footer.privacySettings') }}
+          >{{ t('footer.privacy.settings') }}
           </v-btn>
         </div>
         <p class="m-0 text-xs text-medium-emphasis">{{ t('footer.copyright', {year}) }}</p>

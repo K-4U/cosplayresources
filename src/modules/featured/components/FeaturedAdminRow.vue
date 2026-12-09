@@ -57,8 +57,8 @@ const creditsText = computed(() => {
   const cosplayer = props.entry.cosplayer?.name?.trim() || '-'
   const photographer = props.entry.photographer?.name?.trim()
   return photographer
-      ? t('featured.admin.list.credits', {cosplayer, photographer})
-      : t('featured.admin.list.creditsCosplayerOnly', {cosplayer})
+      ? t('featured.admin.list.credits.label', {cosplayer, photographer})
+      : t('featured.admin.list.credits.cosplayerOnly', {cosplayer})
 })
 
 const failedReason = computed(() => t(`featured.admin.reasons.${state.value.reason ?? 'error'}`))
@@ -67,14 +67,14 @@ const failedReason = computed(() => t(`featured.admin.reasons.${state.value.reas
 const visibility = computed(() => {
   const {hasPhoto, pending} = state.value
   if (!hasPhoto) {
-    if (pending === 'processing') return t('featured.admin.visibility.processing')
-    if (pending === 'tooLong') return t('featured.admin.visibility.processingTooLong')
+    if (pending === 'processing') return t('featured.admin.visibility.processing.label')
+    if (pending === 'tooLong') return t('featured.admin.visibility.processing.tooLong')
     if (pending === 'failed') return t('featured.admin.visibility.failed', {reason: failedReason.value})
     return t('featured.admin.visibility.noPhoto')
   }
   if (!props.entry.active) return t('featured.admin.visibility.switchedOff')
   if (pending === 'processing') return t('featured.admin.visibility.replacing')
-  if (pending === 'tooLong') return t('featured.admin.visibility.processingTooLong')
+  if (pending === 'tooLong') return t('featured.admin.visibility.processing.tooLong')
   return t('featured.admin.visibility.shown', {position: position.value, total: onHome.value.length})
 })
 
@@ -90,8 +90,8 @@ const switchHelp = computed(() => {
   if (props.entry.active || canSwitchOn.value) return ''
   if (activationBlock.value === 'cap') return t('featured.admin.visibility.capReached', {max: FEATURED_MAX_ACTIVE})
   const {pending} = state.value
-  const reason = pending === 'processing' ? t('featured.admin.status.processing')
-      : pending === 'tooLong' ? t('featured.admin.status.processingTooLong')
+  const reason = pending === 'processing' ? t('featured.admin.status.processing.label')
+      : pending === 'tooLong' ? t('featured.admin.status.processing.tooLong')
           : pending === 'failed' ? failedReason.value
               : t('featured.admin.list.thumbnailMissing')
   return t('featured.admin.switch.disabledHint', {reason})
@@ -180,17 +180,17 @@ function onDragStart(event: DragEvent) {
         <template v-if="orderable">
           <v-btn variant="text"
               :id="`featured-move-up-${entry.id}`"
-              :aria-label="t('featured.admin.reorder.moveUp', {name})"
+              :aria-label="t('featured.admin.reorder.move.up', {name})"
               :disabled="position === 1"
-              :title="t('featured.admin.reorder.moveUp', {name})"
+              :title="t('featured.admin.reorder.move.up', {name})"
               icon="mdi:arrow-up"
               @click="emit('move', 'up')"
           />
           <v-btn variant="text"
               :id="`featured-move-down-${entry.id}`"
-              :aria-label="t('featured.admin.reorder.moveDown', {name})"
+              :aria-label="t('featured.admin.reorder.move.down', {name})"
               :disabled="position === onHome.length"
-              :title="t('featured.admin.reorder.moveDown', {name})"
+              :title="t('featured.admin.reorder.move.down', {name})"
               icon="mdi:arrow-down"
               @click="emit('move', 'down')"
           />

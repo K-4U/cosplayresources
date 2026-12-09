@@ -124,7 +124,7 @@ function storeTagEntries() {
         <span class="ml-auto flex items-center gap-1">
           <v-btn variant="text"
             v-if="store.url"
-            :aria-label="t('stores.visitStore')"
+            :aria-label="t('stores.visit.store')"
             :href="store.url || undefined"
             color="medium-emphasis"
             icon="mdi:open-in-new"
@@ -133,7 +133,7 @@ function storeTagEntries() {
             @click.stop
           />
           <span aria-hidden="true" class="inline-flex items-center gap-1 font-semibold text-primary">
-            {{ t('stores.viewStore') }}
+            {{ t('stores.view.store') }}
             <v-icon size="14">mdi:arrow-right</v-icon>
           </span>
         </span>

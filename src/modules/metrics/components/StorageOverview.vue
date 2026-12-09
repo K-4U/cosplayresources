@@ -33,9 +33,9 @@ const categories = computed(() => props.metrics.categories)
       <v-col cols="6" md="3">
         <v-card class="h-full" variant="outlined">
           <v-card-text>
-            <div class="text-[12px] text-medium-emphasis">{{ t('metrics.storage.unlinked') }}</div>
+            <div class="text-[12px] text-medium-emphasis">{{ t('metrics.storage.unlinked.label') }}</div>
             <div class="text-[28px] leading-9 font-heading">{{ formatBytes(metrics.unlinked.bytes) }}</div>
-            <div class="text-[12px] text-medium-emphasis">{{ t('metrics.storage.unlinkedFiles', {count: metrics.unlinked.objects}) }}</div>
+            <div class="text-[12px] text-medium-emphasis">{{ t('metrics.storage.unlinked.files', {count: metrics.unlinked.objects}) }}</div>
           </v-card-text>
         </v-card>
       </v-col>
@@ -45,7 +45,7 @@ const categories = computed(() => props.metrics.categories)
         <MetricChart :format="formatBytes" :labels="history.map(h => h.day)" :series="[{label: t('metrics.storage.total'), data: history.map(h => h.bytes)}]" :title="t('metrics.storage.historyChart')" type="line"/>
       </v-col>
       <v-col cols="12" md="4">
-        <MetricChart :format="formatBytes" :labels="categories.map(c => t(`metrics.storage.category.${c.category}`))" :series="[{label: t('metrics.storage.total'), data: categories.map(c => c.bytes)}]" :title="t('metrics.storage.categoryChart')" type="doughnut"/>
+        <MetricChart :format="formatBytes" :labels="categories.map(c => t(`metrics.storage.category.${c.category}`))" :series="[{label: t('metrics.storage.total'), data: categories.map(c => c.bytes)}]" :title="t('metrics.storage.category.chart')" type="doughnut"/>
       </v-col>
     </v-row>
   </section>

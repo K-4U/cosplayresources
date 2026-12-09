@@ -11,15 +11,15 @@ const {t} = useI18n()
 const settings = useSettings(USERS_MODULE_KEY, USERS_SETTINGS)
 
 const themeModeOptions = computed<Array<{value: ThemeMode; title: string; icon: string; subtitle?: string}>>(() => [
-  {value: 'auto', title: t('preferences.themeAuto'), icon: 'mdi:theme-light-dark', subtitle: t('preferences.themeAutoHint')},
-  {value: 'light', title: t('preferences.themeLight'), icon: 'mdi:white-balance-sunny'},
-  {value: 'dark', title: t('preferences.themeDark'), icon: 'mdi:moon-waning-crescent'},
+  {value: 'auto', title: t('preferences.theme.auto.label'), icon: 'mdi:theme-light-dark', subtitle: t('preferences.theme.auto.hint')},
+  {value: 'light', title: t('preferences.theme.light'), icon: 'mdi:white-balance-sunny'},
+  {value: 'dark', title: t('preferences.theme.dark'), icon: 'mdi:moon-waning-crescent'},
 ])
 </script>
 
 <template>
   <SettingsGroup :title="t('preferences.appearance')">
-    <v-row :aria-label="t('preferences.themeLabel')" role="radiogroup">
+    <v-row :aria-label="t('preferences.theme.label')" role="radiogroup">
       <v-col v-for="opt in themeModeOptions" :key="opt.value" cols="12" sm="4">
         <SelectableOptionCard
             :icon="opt.icon"

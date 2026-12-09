@@ -54,7 +54,7 @@ const mobileNavToggle = ref<{ $el: HTMLElement } | null>(null)
 const showAppChrome = computed(() => !route.meta.hideAppChrome)
 const showCompactAppTitle = computed(() => width.value < 600)
 const mobileNavToggleLabel = computed(() =>
-    mobileDrawerOpen.value ? t('common.closeNavigationMenu') : t('common.openNavigationMenu')
+    mobileDrawerOpen.value ? t('common.close.navigationMenu') : t('common.openNavigationMenu')
 )
 
 // Paper-grain noise overlay on the shell (an ::after layer, multiply in light mode and overlay in dark mode).
@@ -319,7 +319,7 @@ onMounted(async () => {
                   color="primary"
                   to="/login"
               >
-                {{ $t('common.signIn') }}
+                {{ $t('common.sign.in') }}
               </v-btn>
             </div>
           </div>

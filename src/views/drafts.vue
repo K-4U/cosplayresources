@@ -26,7 +26,7 @@ const {rows, loading, loadError} = useDraftRows({
 usePageActions(() => rows.value.map((item) => ({
   id: `draft.open.${item.type.entityType}.${item.entityId}`,
   metricId: 'draft.open',
-  labelKey: 'actions.openDraft',
+  labelKey: 'actions.open.draft',
   labelParams: () => ({title: item.type.titleOf(item.payload) || t('drafts.untitled')}),
   icon: item.type.icon,
   searchOnly: true,
@@ -58,8 +58,8 @@ const breadcrumbs = computed(() => [
 
     <div v-else class="paper flex flex-col items-center gap-2 p-10 text-center">
       <v-icon color="medium-emphasis" size="40">mdi:file-document-edit-outline</v-icon>
-      <p class="m-0 text-base font-bold">{{ t('drafts.my.empty') }}</p>
-      <p class="m-0 text-sm text-medium-emphasis">{{ t('drafts.my.emptyText') }}</p>
+      <p class="m-0 text-base font-bold">{{ t('drafts.my.empty.label') }}</p>
+      <p class="m-0 text-sm text-medium-emphasis">{{ t('drafts.my.empty.text') }}</p>
     </div>
   </v-container>
 </template>

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {titleKey: 'pageTitles.tip', action: 'read', subject: 'Tip'}})
+definePage({meta: {titleKey: 'pageTitles.tip.title', action: 'read', subject: 'Tip'}})
 import {subject} from '@casl/ability'
 import {computed, onMounted, ref, useId, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
@@ -175,12 +175,12 @@ async function deleteTip() {
     // Through the entity, so a leftover draft and the tip's uploaded images go with it.
     const entity = await TIP_DRAFT_TYPE.createEntity(draftDeps)
     if (await entity.load(tipId.value) === 'ready') await entity.remove()
-    toast.success(t('tips.deleteSuccess'))
+    toast.success(t('tips.delete.success'))
     await router.push('/tips')
   } catch (error: any) {
     captureHandledError(error, {context: 'TipView.delete'})
     console.error(error)
-    toast.error(`${t('tips.deleteFailed')}: ${error.message || ''}`)
+    toast.error(`${t('tips.delete.failed')}: ${error.message || ''}`)
   } finally {
     deleting.value = false
   }
@@ -219,7 +219,7 @@ usePageActions(() => [
     labelKey: 'common.delete',
     icon: 'mdi:delete',
     permitted: () => canDelete.value,
-    run: () => confirm.ask({message: t('tips.deleteConfirm'), confirmLabel: t('common.delete'), onConfirm: deleteTip}),
+    run: () => confirm.ask({message: t('tips.delete.confirm'), confirmLabel: t('common.delete'), onConfirm: deleteTip}),
   },
   {id: 'item.back', labelKey: backLabelKey, icon: 'mdi:arrow-left', run: goBack},
 ])
@@ -251,13 +251,13 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
       <div class="wired-stack max-md:wired-stack-tail flex flex-col gap-8 md:col-span-8">
         <!-- Tape sits outside the card: v-card clips its overflow, so tape inside it would be cut off. -->
         <div class="relative">
-          <WashiTape :label="isPublished(tip) ? undefined : t('tips.draftChip')" :seed="tip.id"/>
+          <WashiTape :label="isPublished(tip) ? undefined : t('tips.draft.chip')" :seed="tip.id"/>
           <v-card class="p-6 md:p-8">
             <header class="flex items-start justify-between gap-4">
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
                   <span class="text-xs font-bold tracking-widest text-primary uppercase">{{ t('tips.profileLabel') }}</span>
-                  <v-chip v-if="!isPublished(tip)" color="warning" size="x-small" variant="tonal">{{ t('tips.draftChip') }}</v-chip>
+                  <v-chip v-if="!isPublished(tip)" color="warning" size="x-small" variant="tonal">{{ t('tips.draft.chip') }}</v-chip>
                 </div>
                 <h1 class="mt-1 mb-0 text-3xl leading-tight font-bold break-words md:text-4xl">{{ tip.title }}</h1>
               </div>
@@ -271,7 +271,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
                   <v-list density="compact">
                     <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`${tipPath(tip)}/edit`" aria-keyshortcuts="E" prepend-icon="mdi:pencil"/>
                     <v-list-item v-if="canReport" :title="t('tips.feedback.actions.report')" prepend-icon="mdi:flag-outline" @click="openReport"/>
-                    <ConfirmDialog v-if="canDelete" :message="t('tips.deleteConfirm')" @confirm="deleteTip">
+                    <ConfirmDialog v-if="canDelete" :message="t('tips.delete.confirm')" @confirm="deleteTip">
                       <template #activator="{props: dialogProps}">
                         <v-list-item :loading="deleting" :title="t('common.delete')" base-color="error"
                                      prepend-icon="mdi:delete" v-bind="dialogProps"/>
@@ -301,7 +301,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
               </template>
             </div>
 
-            <ul v-if="tipTags.length" :aria-label="t('tips.fieldTags')" class="m-0 mt-5 flex list-none flex-wrap gap-2 p-0">
+            <ul v-if="tipTags.length" :aria-label="t('tips.field.tags')" class="m-0 mt-5 flex list-none flex-wrap gap-2 p-0">
               <li v-for="tag in tipTags" :key="tag.id">
                 <v-chip :color="tag.color || undefined" size="small" variant="tonal">{{ tag.name }}</v-chip>
               </li>
@@ -315,7 +315,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
             >
               <p :id="warningsLabelId" class="m-0 mb-2 flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase">
                 <v-icon color="warning" size="16">mdi:shield-alert-outline</v-icon>
-                {{ t('tips.safetyLabel') }}
+                {{ t('tips.safety.label') }}
               </p>
               <SafetyWarningsDisplay :warnings="tip.safetyWarnings"/>
             </div>

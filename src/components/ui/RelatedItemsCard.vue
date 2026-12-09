@@ -5,8 +5,8 @@ export interface RelatedItem {
   id: string
   to: string
   title: string
-  /** Muted second line, e.g. what the item shares with the current one. */
-  subtitle?: string
+  /** Muted second line, e.g. what the item shares with the current one. Empty parts are skipped, the rest is joined with " • ". */
+  subtitle?: (string | null | undefined | false)[]
   /** Small logo shown before the title (e.g. a store's favicon). */
   faviconUrl?: string | null
   /** Shown instead of the logo while there is none. */
@@ -34,6 +34,8 @@ withDefaults(defineProps<{
   viewAllLabel: undefined,
   viewAllTo: undefined,
 })
+
+const subtitleOf = (item: RelatedItem) => (item.subtitle ?? []).filter(Boolean).join(' • ')
 </script>
 
 <template>
@@ -63,7 +65,7 @@ withDefaults(defineProps<{
           <v-icon v-else-if="item.fallbackIcon" class="shrink-0 text-medium-emphasis" size="16">{{ item.fallbackIcon }}</v-icon>
           <div class="min-w-0 grow">
             <p class="m-0 line-clamp-2 text-xs leading-snug font-semibold group-hover:text-primary">{{ item.title }}</p>
-            <p v-if="item.subtitle" class="m-0 mt-1 truncate text-[11px] text-medium-emphasis">{{ item.subtitle }}</p>
+            <p v-if="subtitleOf(item)" class="m-0 mt-1 truncate text-[11px] text-medium-emphasis">{{ subtitleOf(item) }}</p>
           </div>
           <v-icon class="shrink-0 text-medium-emphasis group-hover:text-primary" size="18">mdi:chevron-right</v-icon>
         </RouterLink>

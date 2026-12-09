@@ -52,7 +52,7 @@ const notRecommendedCount = computed(() => props.votes.filter(vote => vote.value
         prepend-icon="mdi:close"
         @click="$emit('vote', -1)"
     >
-      {{ t('stores.notRecommended') }} ({{ notRecommendedCount }})
+      {{ t('stores.not.recommended') }} ({{ notRecommendedCount }})
     </v-btn>
     <p v-if="disabled && disabledReason" :id="reasonId" class="m-0 basis-full text-sm text-medium-emphasis">{{ disabledReason }}</p>
   </div>

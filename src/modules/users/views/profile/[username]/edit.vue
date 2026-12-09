@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {titleKey: 'pageTitles.profileEdit', action: 'update', subject: 'User'}})
+definePage({meta: {titleKey: 'pageTitles.profile.edit', action: 'update', subject: 'User'}})
 import {computed, onMounted, reactive, ref} from 'vue'
 import {getCurrentUser} from 'aws-amplify/auth'
 import {useRoute, useRouter} from 'vue-router'
@@ -21,12 +21,12 @@ import {useOwnGroups} from '@/modules/users/composables/useOwnGroups'
 import type {CognitoGroup} from '@amplify/modules/users/auth/groups'
 
 const socialPlatforms = [
-  {key: 'instagram', labelKey: 'profile.fieldInstagram', icon: 'mdi:instagram', prefix: 'instagram.com/'},
-  {key: 'facebook', labelKey: 'profile.fieldFacebook', icon: 'mdi:facebook', prefix: 'facebook.com/'},
-  {key: 'tiktok', labelKey: 'profile.fieldTikTok', icon: 'simple-icons:tiktok', prefix: 'tiktok.com/@'},
-  {key: 'bluesky', labelKey: 'profile.fieldBluesky', icon: 'simple-icons:bluesky', prefix: 'bsky.app/profile/'},
-  {key: 'mastodon', labelKey: 'profile.fieldMastodon', icon: 'mdi:mastodon', prefix: ''},
-  {key: 'discord', labelKey: 'profile.fieldDiscord', icon: 'simple-icons:discord', prefix: ''}
+  {key: 'instagram', labelKey: 'profile.field.instagram', icon: 'mdi:instagram', prefix: 'instagram.com/'},
+  {key: 'facebook', labelKey: 'profile.field.facebook', icon: 'mdi:facebook', prefix: 'facebook.com/'},
+  {key: 'tiktok', labelKey: 'profile.field.tikTok', icon: 'simple-icons:tiktok', prefix: 'tiktok.com/@'},
+  {key: 'bluesky', labelKey: 'profile.field.bluesky', icon: 'simple-icons:bluesky', prefix: 'bsky.app/profile/'},
+  {key: 'mastodon', labelKey: 'profile.field.mastodon', icon: 'mdi:mastodon', prefix: ''},
+  {key: 'discord', labelKey: 'profile.field.discord', icon: 'simple-icons:discord', prefix: ''}
 ] as const satisfies Array<{
   key: keyof SocialLinks
   labelKey: string
@@ -172,12 +172,12 @@ async function saveProfile() {
     } else {
       toast.error(t('groups.optIn.saveFailed'))
     }
-    toast.success(t('profile.saveSuccess'))
+    toast.success(t('profile.save.success'))
     await router.push(`/profile/@${routeUsername.value}`)
   } catch (err) {
     captureHandledError(err, { context: 'ProfileEdit.saveProfile' })
     console.error('Save profile error:', err)
-    error.value = t('profile.saveFailed')
+    error.value = t('profile.save.failed')
     toast.error(error.value)
   } finally {
     saving.value = false
@@ -190,7 +190,7 @@ onMounted(fetchProfile)
 usePageActions(() => [
   {
     id: 'profile.save',
-    labelKey: 'profile.saveChanges',
+    labelKey: 'profile.save.changes',
     icon: 'mdi:content-save',
     key: 'mod+s',
     claimKeyWhenDisabled: true,
@@ -222,13 +222,13 @@ usePageActions(() => [
           <ProfileAvatarUpload v-model="form.profilePic" v-model:uploading="uploadingAvatar" :user-id="currentUserId" class="mb-6"/>
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <v-text-field v-model="form.nickname" :label="t('profile.fieldNickname')" variant="outlined"/>
-            <BottomSheetSelect v-model="form.pronouns" :items="pronounOptions" :label="t('profile.fieldPronouns')" variant="outlined"/>
+            <v-text-field v-model="form.nickname" :label="t('profile.field.nickname')" variant="outlined"/>
+            <BottomSheetSelect v-model="form.pronouns" :items="pronounOptions" :label="t('profile.field.pronouns')" variant="outlined"/>
           </div>
 
           <div class="mt-4">
-            <div class="mb-1 ml-1 text-xs text-medium-emphasis">{{ t('profile.fieldBio') }}</div>
-            <MarkdownEditor v-model="form.bio" :aria-label="t('profile.fieldBio')" :placeholder="t('profile.bioPlaceholder')"/>
+            <div class="mb-1 ml-1 text-xs text-medium-emphasis">{{ t('profile.field.bio') }}</div>
+            <MarkdownEditor v-model="form.bio" :aria-label="t('profile.field.bio')" :placeholder="t('profile.bioPlaceholder')"/>
           </div>
         </EditorSection>
 
@@ -236,8 +236,8 @@ usePageActions(() => [
           <GroupOptIn v-model="groups"/>
         </EditorSection>
 
-        <EditorSection :title="t('profile.socialMedia')" icon="mdi:link-variant">
-          <p class="m-0 mb-4 text-sm text-medium-emphasis">{{ t('profile.socialMediaHint') }}</p>
+        <EditorSection :title="t('profile.social.media.label')" icon="mdi:link-variant">
+          <p class="m-0 mb-4 text-sm text-medium-emphasis">{{ t('profile.social.media.hint') }}</p>
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <v-text-field
@@ -259,7 +259,7 @@ usePageActions(() => [
         <v-btn prepend-icon="mdi:close" :to="`/profile/@${routeUsername}`">{{ t('common.cancel') }}</v-btn>
         <v-spacer/>
         <v-btn :disabled="uploadingAvatar" :loading="saving" color="primary" prepend-icon="mdi:content-save" type="submit">
-          {{ t('profile.saveChanges') }}
+          {{ t('profile.save.changes') }}
         </v-btn>
       </div>
     </v-form>

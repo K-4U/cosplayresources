@@ -191,7 +191,7 @@ function newThreadNode(created: Schema['Comment']['type'], submitted: Record<str
 // commentType is tip-specific (worked / didn't work) — undefined for other contexts
 async function addTopComment(content: string, commentType?: string | null) {
   if (!user.value) {
-    toast.error(t('auth.loginRequired'))
+    toast.error(t('auth.login.required'))
     return
   }
   submittingTop.value = true
@@ -204,11 +204,11 @@ async function addTopComment(content: string, commentType?: string | null) {
       commentRoots.value.unshift(newThreadNode(data, payload))
       totalComments.value += 1
     }
-    toast.success(t('comments.postSuccess'))
+    toast.success(t('comments.post.success'))
   } catch (err: any) {
     captureHandledError(err, { context: 'CommentSection.postComment' })
     console.error(err)
-    toast.error(`${t('comments.postFailed')}: ${err.message || ''}`)
+    toast.error(`${t('comments.post.failed')}: ${err.message || ''}`)
   } finally {
     submittingTop.value = false
   }
@@ -216,7 +216,7 @@ async function addTopComment(content: string, commentType?: string | null) {
 
 async function submitReply(parentId: string, content: string) {
   if (!user.value) {
-    toast.error(t('auth.loginRequired'))
+    toast.error(t('auth.login.required'))
     return
   }
   submittingReply.value = true
@@ -230,11 +230,11 @@ async function submitReply(parentId: string, content: string) {
       activeReplyId.value = null
       activeReplyContent.value = ''
     }
-    toast.success(t('comments.postSuccess'))
+    toast.success(t('comments.post.success'))
   } catch (err: any) {
     captureHandledError(err, { context: 'CommentSection.postReply' })
     console.error(err)
-    toast.error(`${t('comments.postFailed')}: ${err.message || ''}`)
+    toast.error(`${t('comments.post.failed')}: ${err.message || ''}`)
   } finally {
     submittingReply.value = false
   }
@@ -283,7 +283,7 @@ watch(() => props.voteVersion, () => {
             <v-icon size="14">mdi:lock-outline</v-icon>
             {{ t('comments.loginToJoin') }}
           </router-link>
-          <v-btn prepend-icon="mdi:send-outline" disabled size="small">{{ t('comments.post') }}</v-btn>
+          <v-btn prepend-icon="mdi:send-outline" disabled size="small">{{ t('comments.post.label') }}</v-btn>
         </div>
       </div>
 

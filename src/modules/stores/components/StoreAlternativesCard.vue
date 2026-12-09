@@ -19,7 +19,7 @@ const items = computed(() => alternatives.value.map(({store, sharedMaterials}) =
   id: store.id,
   to: storePath(store),
   title: store.name ?? '',
-  subtitle: sharedMaterials.join(', '),
+  subtitle: [sharedMaterials.join(', ')],
   faviconUrl: store.faviconUrl,
   fallbackIcon: 'mdi:web',
 })))
@@ -27,10 +27,10 @@ const items = computed(() => alternatives.value.map(({store, sharedMaterials}) =
 
 <template>
   <RelatedItemsCard
-      :empty-text="t('stores.alternativesEmpty')"
-      :heading="t('stores.alternativesHeading')"
+      :empty-text="t('stores.alternatives.empty')"
+      :heading="t('stores.alternatives.heading')"
       :items="items"
-      :view-all-label="t('stores.viewAllStores')"
+      :view-all-label="t('stores.view.all.stores')"
       icon="mdi:storefront-outline"
       icon-color="secondary"
       view-all-to="/stores"

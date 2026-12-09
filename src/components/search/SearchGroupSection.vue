@@ -43,7 +43,7 @@ const icon = computed(() => searchPresentation(props.group.type)?.icon ?? 'mdi:m
 
     <div v-if="hasMore" class="flex">
       <v-btn append-icon="mdi:arrow-right" variant="text" @click="emit('show-all')">
-        {{ t('search.showAll', {count: countLabel}) }}
+        {{ t('search.show.all', {count: countLabel}) }}
       </v-btn>
     </div>
     <p v-if="expanded && group.capped" class="m-0 text-sm text-medium-emphasis">

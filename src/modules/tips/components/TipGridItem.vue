@@ -36,7 +36,7 @@ defineProps<{
 <template>
   <!-- Tape sits outside the card: v-card clips its overflow, so tape inside it would be cut in half. -->
   <div class="group relative h-full transition-transform duration-200 hover:-translate-y-1">
-    <WashiTape :label="draft ? t('tips.draftChip') : undefined" :seed="tip.id"/>
+    <WashiTape :label="draft ? t('tips.draft.chip') : undefined" :seed="tip.id"/>
     <v-card
       :class="['flex h-full flex-col transition-shadow duration-200 group-hover:shadow-paper-lifted', draft ? 'bg-[color-mix(in_srgb,rgb(var(--v-theme-warning))_6%,rgb(var(--v-theme-card)))]! border-dashed! border-warning/55!' : '', isFavourite ? 'border-error/35!' : '']"
       :to="tip.draftOnly ? `${tipPath(tip)}/edit` : tipPath(tip)"
@@ -44,7 +44,7 @@ defineProps<{
     >
       <div class="flex grow flex-col gap-3 p-4">
         <div class="flex items-center gap-2">
-          <h3 class="m-0 min-w-0 grow text-base leading-tight font-heading font-bold">{{ tip.title || t('tips.draftUntitled') }}</h3>
+          <h3 class="m-0 min-w-0 grow text-base leading-tight font-heading font-bold">{{ tip.title || t('tips.draft.untitled') }}</h3>
           <v-icon v-if="isFavourite" color="error" size="16">mdi:heart</v-icon>
         </div>
 

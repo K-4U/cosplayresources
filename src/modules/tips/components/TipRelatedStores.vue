@@ -17,21 +17,21 @@ type Store = Schema['Store']['type']
 
 const stores = ref<Store[]>([])
 const loading = ref(false)
+const materialsByTagId = ref(new Map<string, string[]>())
 
-function hostname(url: string | null | undefined): string {
-  try {
-    return url ? new URL(url).hostname : ''
-  } catch (err) {
-    captureHandledError(err, {context: 'TipRelatedStores.urlParse'})
-    return url ?? ''
+function matchedMaterials(store: Store): string[] {
+  const matched = new Set<string>()
+  for (const tagId of store.tagIds ?? []) {
+    for (const material of materialsByTagId.value.get(tagId ?? '') ?? []) matched.add(material)
   }
+  return [...matched]
 }
 
 const items = computed(() => stores.value.map(store => ({
   id: store.id,
   to: storePath(store),
   title: store.name ?? '',
-  subtitle: hostname(store.url),
+  subtitle: [matchedMaterials(store).join(', ')],
   faviconUrl: store.faviconUrl,
   fallbackIcon: 'mdi:web',
 })))
@@ -39,18 +39,24 @@ const items = computed(() => stores.value.map(store => ({
 async function fetchRelatedStores() {
   if (!props.materials.length) {
     stores.value = []
+    materialsByTagId.value = new Map()
     return
   }
   loading.value = true
   try {
     const {data: mappings} = await client.models.MaterialMapping.list({})
 
-    const materialSet = new Set(props.materials.map(m => m.toLowerCase()))
-    const tagIds = [...new Set(
-        (mappings ?? [])
-            .filter(m => m.tagId && materialSet.has(m.materialName.toLowerCase()))
-            .map(m => m.tagId!),
-    )]
+    const displayNames = new Map(props.materials.map(m => [m.toLowerCase(), m]))
+    const byTagId = new Map<string, string[]>()
+    for (const m of mappings ?? []) {
+      const name = displayNames.get(m.materialName.toLowerCase())
+      if (!m.tagId || !name) continue
+      const names = byTagId.get(m.tagId) ?? []
+      if (!names.includes(name)) names.push(name)
+      byTagId.set(m.tagId, names)
+    }
+    materialsByTagId.value = byTagId
+    const tagIds = [...byTagId.keys()]
 
     if (!tagIds.length) {
       stores.value = []
@@ -77,10 +83,10 @@ onMounted(fetchRelatedStores)
 <template>
   <RelatedItemsCard
       v-if="loading || items.length > 0"
-      :heading="t('tips.relatedStores')"
+      :heading="t('tips.related.stores')"
       :items="items"
       :loading="loading"
-      :view-all-label="t('tips.viewAllStores')"
+      :view-all-label="t('tips.view.all.stores')"
       icon="mdi:store-outline"
       view-all-to="/stores"
   />

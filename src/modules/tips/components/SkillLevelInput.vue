@@ -19,17 +19,17 @@ const STEP_OFF = 'border-line-strong bg-card text-medium-emphasis hover:bg-line-
 <template>
   <div>
     <div :id="labelId" class="text-xs text-medium-emphasis mb-2">
-      {{ t('tips.fieldSkillLevel') }} <span class="text-primary">({{ t('tips.requiredLabel') }})</span>
+      {{ t('tips.field.skillLevel') }} <span class="text-primary">({{ t('tips.requiredLabel') }})</span>
     </div>
     <div :aria-labelledby="labelId" class="grid grid-cols-5 gap-1.5" role="radiogroup">
       <label
           v-for="level in 5"
           :key="level"
           :class="[STEP, modelValue === level ? STEP_ON : STEP_OFF]"
-          :title="t(`tips.skillLevel${level}`)"
+          :title="t(`tips.skill.level${level}`)"
       >
         <input
-            :aria-label="t(`tips.skillLevel${level}`)"
+            :aria-label="t(`tips.skill.level${level}`)"
             :checked="modelValue === level"
             :name="labelId"
             class="sr-only"
@@ -40,10 +40,10 @@ const STEP_OFF = 'border-line-strong bg-card text-medium-emphasis hover:bg-line-
       </label>
     </div>
     <p aria-hidden="true" class="m-0 mt-1.5 flex justify-between text-[11px] text-medium-emphasis">
-      <span>{{ t('tips.skillLevel1') }}</span>
-      <span>{{ t('tips.skillLevel5') }}</span>
+      <span>{{ t('tips.skill.level1') }}</span>
+      <span>{{ t('tips.skill.level5') }}</span>
     </p>
-    <p aria-live="polite" class="m-0 mt-1 min-h-5 text-sm font-medium">{{ modelValue ? t(`tips.skillLevel${modelValue}`) : '' }}</p>
+    <p aria-live="polite" class="m-0 mt-1 min-h-5 text-sm font-medium">{{ modelValue ? t(`tips.skill.level${modelValue}`) : '' }}</p>
     <p v-if="errorMessage" class="m-0 text-sm text-error" role="alert">{{ errorMessage }}</p>
   </div>
 </template>

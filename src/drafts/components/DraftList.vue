@@ -31,7 +31,7 @@ const {t, locale} = useI18n()
             </p>
           </div>
           <v-chip :color="item.offline ? undefined : 'warning'" size="x-small" variant="tonal">
-            {{ item.offline ? t('drafts.my.badgeOffline') : item.isNew ? t('drafts.my.badgeNew') : t('drafts.my.badgeChanges') }}
+            {{ item.offline ? t('drafts.my.badge.offline') : item.isNew ? t('drafts.my.badge.new') : t('drafts.my.badge.changes') }}
           </v-chip>
         </div>
       </v-card>

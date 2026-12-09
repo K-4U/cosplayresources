@@ -35,11 +35,11 @@ const rowClass = 'flex items-baseline justify-between gap-4 border-b border-dott
       <div class="min-w-0 sm:max-lg:border-l-2 sm:max-lg:border-dashed sm:max-lg:border-line sm:max-lg:pl-6">
         <dl class="m-0 mt-5 flex flex-col border-t-2 border-dashed border-line pt-3 text-sm sm:max-lg:mt-0 sm:max-lg:border-t-0 sm:max-lg:pt-0">
           <div v-if="username" :class="rowClass">
-            <dt class="text-medium-emphasis">{{ $t('profile.fieldUsername') }}</dt>
+            <dt class="text-medium-emphasis">{{ $t('profile.field.username') }}</dt>
             <dd class="m-0 font-medium">@{{ username }}</dd>
           </div>
           <div v-if="profile.pronouns" :class="rowClass">
-            <dt class="text-medium-emphasis">{{ $t('profile.fieldPronouns') }}</dt>
+            <dt class="text-medium-emphasis">{{ $t('profile.field.pronouns') }}</dt>
             <dd class="m-0 font-medium">{{ profile.pronouns }}</dd>
           </div>
           <div v-if="profile.createdAt" :class="rowClass">

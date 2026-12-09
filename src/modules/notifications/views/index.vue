@@ -35,9 +35,9 @@ const breadcrumbs = computed(() => [
         <v-btn :disabled="store.unread === 0" prepend-icon="mdi:check-all" @click="store.markAllRead()">
           {{ t('notifications.markAllRead') }}
         </v-btn>
-        <ConfirmDialog :message="t('notifications.clearConfirm')" @confirm="store.clearAll()">
+        <ConfirmDialog :message="t('notifications.clear.confirm')" @confirm="store.clearAll()">
           <template #activator="{ props: dialogProps }">
-            <v-btn color="error" prepend-icon="mdi:delete-sweep-outline" v-bind="dialogProps">{{ t('notifications.clearAll') }}</v-btn>
+            <v-btn color="error" prepend-icon="mdi:delete-sweep-outline" v-bind="dialogProps">{{ t('notifications.clear.all') }}</v-btn>
           </template>
         </ConfirmDialog>
       </div>
@@ -62,8 +62,8 @@ const breadcrumbs = computed(() => [
 
     <div v-else class="paper flex flex-col items-center gap-2 p-10 text-center">
       <v-icon color="medium-emphasis" size="40">mdi:bell-sleep-outline</v-icon>
-      <h2 class="m-0 font-heading text-lg font-bold">{{ t('notifications.empty') }}</h2>
-      <p class="m-0 text-sm text-medium-emphasis">{{ t('notifications.emptyHint') }}</p>
+      <h2 class="m-0 font-heading text-lg font-bold">{{ t('notifications.empty.label') }}</h2>
+      <p class="m-0 text-sm text-medium-emphasis">{{ t('notifications.empty.hint') }}</p>
     </div>
   </v-container>
 </template>

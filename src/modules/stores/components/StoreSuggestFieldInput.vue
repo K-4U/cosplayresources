@@ -48,7 +48,7 @@ const tagOptions = computed(() => (props.context?.tags ?? []).map(tag => ({id: t
 const urlError = computed(() => {
   if (props.field !== 'url' || !text.value.trim()) return undefined
   const problem = storeUrlProblem(text.value)
-  return problem === 'domain' ? t('stores.urlInvalidDomain') : problem === 'format' ? t('stores.urlInvalid') : undefined
+  return problem === 'domain' ? t('stores.url.invalid.domain') : problem === 'format' ? t('stores.url.invalid.label') : undefined
 })
 
 /** Which chip group a fixed-answer field is: its options, icon and whether several may be picked. */
@@ -69,7 +69,7 @@ const chips = computed(() => chipGroups.value[props.field])
       :error-messages="urlError"
       :label="label"
       :maxlength="FIELD_SPECS[field].maxLength"
-      :placeholder="field === 'url' ? t('stores.urlPlaceholder') : undefined"
+      :placeholder="field === 'url' ? t('stores.url.placeholder') : undefined"
       :prepend-inner-icon="field === 'url' ? 'mdi:web' : undefined"
       hide-details="auto"
       variant="outlined"

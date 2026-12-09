@@ -29,15 +29,15 @@ if (props.refusal === 'RATE_LIMITED' && remaining.value > 0) {
 onBeforeUnmount(() => clearInterval(timer))
 
 const message = computed(() => {
-  if (props.refusal === 'QUERY_TOO_SHORT') return t('search.tooShort', {count: props.minChars})
-  if (props.refusal === 'QUERY_TOO_LONG') return t('search.tooLong', {count: props.maxChars})
-  return t('search.rateLimited', {seconds: props.retryAfter ?? 0})
+  if (props.refusal === 'QUERY_TOO_SHORT') return t('search.too.short.label', {count: props.minChars})
+  if (props.refusal === 'QUERY_TOO_LONG') return t('search.too.long.label', {count: props.maxChars})
+  return t('search.rate.limited.label', {seconds: props.retryAfter ?? 0})
 })
 
 const title = computed(() => {
-  if (props.refusal === 'QUERY_TOO_SHORT') return t('search.tooShortTitle')
-  if (props.refusal === 'QUERY_TOO_LONG') return t('search.tooLongTitle')
-  return t('search.rateLimitedTitle')
+  if (props.refusal === 'QUERY_TOO_SHORT') return t('search.too.short.title')
+  if (props.refusal === 'QUERY_TOO_LONG') return t('search.too.long.title')
+  return t('search.rate.limited.title')
 })
 </script>
 
@@ -48,7 +48,7 @@ const title = computed(() => {
     </template>
     <template v-if="refusal === 'RATE_LIMITED'" #actions>
       <v-btn :disabled="remaining > 0" variant="outlined" @click="emit('retry')">
-        {{ remaining > 0 ? t('search.retryIn', {seconds: remaining}) : t('search.retry') }}
+        {{ remaining > 0 ? t('search.retry.in', {seconds: remaining}) : t('search.retry.label') }}
       </v-btn>
     </template>
   </v-empty-state>

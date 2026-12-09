@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {titleKey: 'pageTitles.tipEdit', action: 'update', subject: 'Tip'}})
+definePage({meta: {titleKey: 'pageTitles.tip.edit', action: 'update', subject: 'Tip'}})
 import {subject} from '@casl/ability'
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
@@ -46,7 +46,7 @@ const tipSubject = (value: { owner?: string | null }) => subject('Tip', value) a
 const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},
   {title: t('tips.breadcrumb'), to: '/tips'},
-  {title: title.value || t('tips.editTitle'), disabled: true},
+  {title: title.value || t('tips.edit.title'), disabled: true},
 ])
 
 /** First publish lands on the new tip; later publishes go back to where the editor came from. */
@@ -113,7 +113,7 @@ onMounted(async () => {
           :action-loading="actionLoading"
           :budget-impact-options="budgetImpactOptions"
           :errors="errors"
-          :card-title="t('tips.editTitle')"
+          :card-title="t('tips.edit.title')"
           :on-image-upload="handleImageUpload"
           :session="session"
           :time-required-options="timeRequiredOptions"

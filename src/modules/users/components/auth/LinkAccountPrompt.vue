@@ -102,7 +102,7 @@ async function handleAbandon(exhausted = false) {
   // revocation call would otherwise throw "User does not exist" and can skip clearing local
   // storage, leaving stale tokens behind. reallySignOut() clears everything regardless.
   await reallySignOut()
-  toast.warning(exhausted ? t('auth.linkAccount.attemptsExhausted') : t('auth.linkAccount.abandonedWarning'))
+  toast.warning(exhausted ? t('auth.linkAccount.attempts.exhausted') : t('auth.linkAccount.abandonedWarning'))
   emit('abandoned')
 }
 </script>
@@ -134,7 +134,7 @@ async function handleAbandon(exhausted = false) {
         <v-btn
           v-for="provider in verifyProviders"
           :key="provider.key"
-          :aria-label="t('auth.linkAccount.verifyWithProvider', {provider: provider.label})"
+          :aria-label="t('auth.linkAccount.verify.withProvider', {provider: provider.label})"
           :disabled="linking || abandoning || redirectingTo !== null"
           :loading="redirectingTo === provider.key"
           :prepend-icon="provider.icon"
@@ -142,7 +142,7 @@ async function handleAbandon(exhausted = false) {
           class="justify-start"
           @click="handleVerifyWithProvider(provider.key)"
         >
-          {{ t('auth.linkAccount.verifyWithProvider', {provider: provider.label}) }}
+          {{ t('auth.linkAccount.verify.withProvider', {provider: provider.label}) }}
         </v-btn>
       </div>
 
@@ -183,7 +183,7 @@ async function handleAbandon(exhausted = false) {
         />
 
         <div class="text-xs text-medium-emphasis mb-4">
-          {{ t('auth.linkAccount.attemptsRemaining', attemptsRemaining) }}
+          {{ t('auth.linkAccount.attempts.remaining', attemptsRemaining) }}
         </div>
 
         <div class="flex gap-3 justify-end">
@@ -191,7 +191,7 @@ async function handleAbandon(exhausted = false) {
             :disabled="linking || abandoning"
             @click="confirmingCancel = true"
           >
-            {{ t('auth.linkAccount.cancelButton') }}
+            {{ t('auth.linkAccount.cancel.button') }}
           </v-btn>
           <v-btn prepend-icon="mdi:link-variant"
             color="primary"
@@ -208,7 +208,7 @@ async function handleAbandon(exhausted = false) {
           :disabled="linking || abandoning"
           @click="confirmingCancel = true"
         >
-          {{ t('auth.linkAccount.cancelButton') }}
+          {{ t('auth.linkAccount.cancel.button') }}
         </v-btn>
       </div>
 
@@ -222,10 +222,10 @@ async function handleAbandon(exhausted = false) {
     <v-dialog v-model="confirmingCancel" max-width="440">
       <v-card class="">
         <v-card-title class="text-2xl font-heading">
-          {{ t('auth.linkAccount.cancelConfirmTitle') }}
+          {{ t('auth.linkAccount.cancel.confirm.title') }}
         </v-card-title>
         <v-card-text class="text-sm">
-          {{ t('auth.linkAccount.cancelConfirmMessage') }}
+          {{ t('auth.linkAccount.cancel.confirm.message') }}
         </v-card-text>
         <v-card-actions class="p-4 pt-0 gap-2">
           <v-spacer />
@@ -237,7 +237,7 @@ async function handleAbandon(exhausted = false) {
             :loading="abandoning"
             @click="confirmingCancel = false; handleAbandon()"
           >
-            {{ t('auth.linkAccount.cancelButton') }}
+            {{ t('auth.linkAccount.cancel.button') }}
           </v-btn>
         </v-card-actions>
       </v-card>

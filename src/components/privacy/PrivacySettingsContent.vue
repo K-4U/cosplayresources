@@ -19,7 +19,7 @@ const announcement = ref('')
 
 function toggle(provider: EmbedProvider, on: boolean) {
   setAllowed(provider.id, on)
-  announcement.value = t(on ? 'privacySettings.alwaysLoadOn' : 'privacySettings.alwaysLoadOff', {provider: provider.name})
+  announcement.value = t(on ? 'privacySettings.always.load.on' : 'privacySettings.always.load.off', {provider: provider.name})
 }
 </script>
 
@@ -28,7 +28,7 @@ function toggle(provider: EmbedProvider, on: boolean) {
     <p class="m-0 text-sm text-medium-emphasis">{{ t('privacySettings.intro') }}</p>
 
     <section>
-      <h3 class="m-0 mb-2 font-heading text-base font-bold">{{ t('privacySettings.storedTitle') }}</h3>
+      <h3 class="m-0 mb-2 font-heading text-base font-bold">{{ t('privacySettings.stored.title') }}</h3>
       <ul class="m-0 flex list-disc flex-col gap-1 pl-5 text-sm text-medium-emphasis">
         <li>{{ t('privacySettings.stored.session') }}</li>
         <li>{{ t('privacySettings.stored.preferences') }}</li>
@@ -37,13 +37,13 @@ function toggle(provider: EmbedProvider, on: boolean) {
     </section>
 
     <section>
-      <h3 class="m-0 mb-2 font-heading text-base font-bold">{{ t('privacySettings.measuredTitle') }}</h3>
-      <p class="m-0 text-sm text-medium-emphasis">{{ t('privacySettings.measured') }}</p>
+      <h3 class="m-0 mb-2 font-heading text-base font-bold">{{ t('privacySettings.measured.title') }}</h3>
+      <p class="m-0 text-sm text-medium-emphasis">{{ t('privacySettings.measured.label') }}</p>
     </section>
 
     <section>
-      <h3 class="m-0 mb-2 font-heading text-base font-bold">{{ t('privacySettings.embedsTitle') }}</h3>
-      <p class="m-0 mb-3 text-sm text-medium-emphasis">{{ t('privacySettings.embedsIntro') }}</p>
+      <h3 class="m-0 mb-2 font-heading text-base font-bold">{{ t('privacySettings.embeds.title') }}</h3>
+      <p class="m-0 mb-3 text-sm text-medium-emphasis">{{ t('privacySettings.embeds.intro') }}</p>
       <ul class="m-0 flex list-none flex-col gap-1 p-0">
         <li
             v-for="provider in EMBED_PROVIDERS"
@@ -51,7 +51,7 @@ function toggle(provider: EmbedProvider, on: boolean) {
             class="flex flex-col rounded-lg border border-line bg-background/40 px-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
         >
           <v-switch
-              :label="t('privacySettings.alwaysLoad', {provider: provider.name})"
+              :label="t('privacySettings.always.load.label', {provider: provider.name})"
               :model-value="isAllowed(provider.id)"
               class="min-h-11 sm:flex-1"
               color="primary"

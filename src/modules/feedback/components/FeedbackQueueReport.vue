@@ -43,10 +43,10 @@ const prefill = computed(() => props.entities.has(props.item.targetId) ? target.
     </p>
     <p v-if="item.note" class="m-0 mt-1">{{ item.note }}</p>
     <p v-if="item.removed" class="m-0 mt-2">
-      <v-chip prepend-icon="mdi:delete-outline" size="x-small" variant="tonal">{{ ft('review.removed') }}</v-chip>
+      <v-chip prepend-icon="mdi:delete-outline" size="x-small" variant="tonal">{{ ft('review.removed.label') }}</v-chip>
     </p>
     <div v-if="item.targetText" class="mt-2 rounded-lg border border-line bg-background/40 p-2">
-      <p class="m-0 text-xs font-bold tracking-wider text-medium-emphasis uppercase">{{ ft(item.removed ? 'review.removedText' : 'review.targetText') }}</p>
+      <p class="m-0 text-xs font-bold tracking-wider text-medium-emphasis uppercase">{{ ft(item.removed ? 'review.removed.text' : 'review.targetText') }}</p>
       <p class="m-0 mt-1 text-sm break-words whitespace-pre-wrap">{{ item.targetText }}</p>
     </div>
 

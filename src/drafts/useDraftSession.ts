@@ -129,10 +129,10 @@ export function useDraftSession(entity: DraftEntity<any, any>, options: DraftSes
             return {icon: 'mdi:content-save-outline', color: 'primary', text: t('drafts.saving')}
         }
         if (entity.saveState.value === 'error') {
-            return {icon: 'mdi:alert-circle-outline', color: 'error', text: t('drafts.saveFailed')}
+            return {icon: 'mdi:alert-circle-outline', color: 'error', text: t('drafts.save.failed')}
         }
         if (savedAtTime.value && !entity.isDirty.value) {
-            const key = entity.isPublished.value ? 'drafts.savedChangesAt' : 'drafts.savedDraftAt'
+            const key = entity.isPublished.value ? 'drafts.saved.changesAt' : 'drafts.saved.draftAt'
             return {icon: 'mdi:check-circle-outline', color: 'success', text: t(key, {time: savedAtTime.value})}
         }
         if (entity.hasUnpublishedChanges.value) {

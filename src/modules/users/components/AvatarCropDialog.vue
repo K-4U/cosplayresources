@@ -26,7 +26,7 @@ watch(photo, (next) => {
   revoke()
   if (!next) return
   if (next.size > MAX_PHOTO_BYTES) {
-    toast.error(t('profile.avatarTooLarge'))
+    toast.error(t('profile.avatar.tooLarge'))
     photo.value = null
     return
   }
@@ -39,7 +39,7 @@ onBeforeUnmount(revoke)
 function save() {
   cropper.value?.getResult().canvas?.toBlob((blob) => {
     if (!blob) {
-      toast.error(t('profile.avatarFailed'))
+      toast.error(t('profile.avatar.failed'))
       return
     }
     emit('crop', new File([blob], `avatar.${blob.type === 'image/webp' ? 'webp' : 'png'}`, {type: blob.type}))
@@ -51,7 +51,7 @@ function save() {
 <template>
   <v-dialog :model-value="!!photo" content-class="outline-none!" max-width="420" @update:model-value="photo = null">
     <v-card class="p-6">
-      <h2 class="m-0 mb-4 text-xl font-bold">{{ t('profile.cropAvatarTitle') }}</h2>
+      <h2 class="m-0 mb-4 text-xl font-bold">{{ t('profile.crop.avatar.title') }}</h2>
 
       <Cropper
           ref="cropper"
@@ -66,10 +66,10 @@ function save() {
       />
 
       <div class="mt-3 flex justify-center gap-2">
-        <v-btn :aria-label="t('profile.cropZoomOut')" icon="mdi:magnify-minus-outline" size="small" @click="cropper?.zoom(0.8)"/>
-        <v-btn :aria-label="t('profile.cropZoomIn')" icon="mdi:magnify-plus-outline" size="small" @click="cropper?.zoom(1.25)"/>
+        <v-btn :aria-label="t('profile.crop.zoom.out')" icon="mdi:magnify-minus-outline" size="small" @click="cropper?.zoom(0.8)"/>
+        <v-btn :aria-label="t('profile.crop.zoom.in')" icon="mdi:magnify-plus-outline" size="small" @click="cropper?.zoom(1.25)"/>
       </div>
-      <p class="m-0 mt-3 text-center text-xs text-medium-emphasis">{{ t('profile.cropAvatarHint') }}</p>
+      <p class="m-0 mt-3 text-center text-xs text-medium-emphasis">{{ t('profile.crop.avatar.hint') }}</p>
 
       <div class="mt-4 flex gap-3">
         <v-btn prepend-icon="mdi:close" @click="photo = null">{{ t('common.cancel') }}</v-btn>

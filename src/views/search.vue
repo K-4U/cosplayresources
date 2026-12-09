@@ -82,8 +82,8 @@ const shownCapped = computed(() => shownGroups.value.some((group) => group.cappe
 const summary = computed(() => {
   if (!hasResults.value) return ''
   return shownCapped.value
-    ? t('search.resultCountCapped', {query: query.value, count: shownCount.value})
-    : t('search.resultCount', {query: query.value}, shownCount.value)
+    ? t('search.result.count.capped', {query: query.value, count: shownCount.value})
+    : t('search.result.count.label', {query: query.value}, shownCount.value)
 })
 // The field holds words that were not searched yet: the results below still belong to the previous words.
 const unsearched = computed(() => hasResults.value && text.value.trim() !== query.value && text.value.trim().length > 0)
@@ -131,7 +131,7 @@ const browse = computed(() => (['store', 'tip', 'news'] as const)
     <!-- Read out once per search, not while typing (it follows the URL, not the field). -->
     <p class="sr-only" role="status">{{ summary }}</p>
 
-    <v-empty-state v-if="!hasQuery" :text="t('search.idleText')" :title="t('search.idleTitle')" icon="mdi:text-search"/>
+    <v-empty-state v-if="!hasQuery" :text="t('search.idle.text')" :title="t('search.idle.title')" icon="mdi:text-search"/>
 
     <SearchRefusal
         v-else-if="refusal"
@@ -149,19 +149,19 @@ const browse = computed(() => (['store', 'tip', 'news'] as const)
 
     <v-empty-state
         v-else-if="failed"
-        :text="t('search.failedText')"
-        :title="t('search.failedTitle')"
+        :text="t('search.failed.text')"
+        :title="t('search.failed.title')"
         icon="mdi:alert-circle-outline"
     >
       <template #actions>
-        <v-btn variant="outlined" @click="submit">{{ t('search.retry') }}</v-btn>
+        <v-btn variant="outlined" @click="submit">{{ t('search.retry.label') }}</v-btn>
       </template>
     </v-empty-state>
 
     <v-empty-state
         v-else-if="noHitsAtAll"
-        :text="t('search.emptyText')"
-        :title="t('search.emptyTitle', {query})"
+        :text="t('search.empty.text')"
+        :title="t('search.empty.title', {query})"
         icon="mdi:text-search-variant"
     >
       <template #actions>
@@ -178,9 +178,9 @@ const browse = computed(() => (['store', 'tip', 'news'] as const)
 
       <SearchTypeChips :active="activeType" :groups="enabledGroups" @select="pickType"/>
 
-      <v-empty-state v-if="noHitsForType" :title="t('search.emptyTypeTitle', {type: t(`search.types.${activeType}`)})" icon="mdi:text-search-variant">
+      <v-empty-state v-if="noHitsForType" :title="t('search.empty.typeTitle', {type: t(`search.types.${activeType}`)})" icon="mdi:text-search-variant">
         <template #actions>
-          <v-btn variant="outlined" @click="pickType(null)">{{ t('search.showEverything') }}</v-btn>
+          <v-btn variant="outlined" @click="pickType(null)">{{ t('search.show.everything') }}</v-btn>
         </template>
       </v-empty-state>
 

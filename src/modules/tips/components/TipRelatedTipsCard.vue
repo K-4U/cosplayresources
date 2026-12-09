@@ -24,16 +24,16 @@ const items = computed(() => similarTips.value.map(({tip, shared}) => ({
   id: tip.id,
   to: tipPath(tip),
   title: tip.title ?? '',
-  subtitle: [shared.join(', '), tip.timeRequired ? timeLabel(tip.timeRequired) : ''].filter(Boolean).join(' • '),
+  subtitle: [shared.join(', '), tip.timeRequired && timeLabel(tip.timeRequired)],
 })))
 </script>
 
 <template>
   <RelatedItemsCard
-      :empty-text="t('tips.relatedTipsEmpty')"
-      :heading="t('tips.relatedTipsHeading')"
+      :empty-text="t('tips.related.tips.empty')"
+      :heading="t('tips.related.tips.heading')"
       :items="items"
-      :view-all-label="t('tips.viewAllTips')"
+      :view-all-label="t('tips.view.all.tips')"
       icon="mdi:lightbulb-outline"
       view-all-to="/tips"
   />

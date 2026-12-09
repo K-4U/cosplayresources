@@ -63,11 +63,11 @@ function updatePendingTagIds(value: string[]) {
             </h2>
             <v-chip v-if="row.isUnmapped" color="warning" size="small" variant="tonal">
               <v-icon icon="mdi:alert-circle-outline" start/>
-              {{ t('admin.materials.unmappedBadge') }}
+              {{ t('admin.materials.unmapped.badge') }}
             </v-chip>
           </div>
           <p class="text-sm text-medium-emphasis">
-            {{ validTags.length ? t('admin.materials.linkedTagsCount', {count: validTags.length}) : t('admin.materials.noLinkedTags') }}
+            {{ validTags.length ? t('admin.materials.linked.tagsCount', {count: validTags.length}) : t('admin.materials.no.linkedTags') }}
           </p>
         </div>
       </div>
@@ -85,12 +85,12 @@ function updatePendingTagIds(value: string[]) {
           <template #append>
             <ConfirmDialog
                 :loading="removingMappingId === tag.mappingId"
-                :message="t('admin.materials.removeTagConfirm', {tag: tag.name, material: row.name})"
+                :message="t('admin.materials.remove.tag.confirm', {tag: tag.name, material: row.name})"
                 @confirm="emit('remove-tag', tag.mappingId)"
             >
               <template #activator="{props: dialogProps}">
                 <v-btn variant="text"
-                    :aria-label="t('admin.materials.removeTagAriaLabel', {tag: tag.name, material: row.name})"
+                    :aria-label="t('admin.materials.remove.tag.ariaLabel', {tag: tag.name, material: row.name})"
                     :loading="removingMappingId === tag.mappingId"
                     class="min-w-6"
                     density="compact"
@@ -106,13 +106,13 @@ function updatePendingTagIds(value: string[]) {
       </div>
 
       <v-autocomplete
-          :aria-label="t('admin.materials.addTagToMaterialAriaLabel', {material: row.name})"
+          :aria-label="t('admin.materials.add.tag.toMaterialAriaLabel', {material: row.name})"
           :disabled="loading"
           :items="availableTags"
-          :label="t('admin.materials.addTag')"
+          :label="t('admin.materials.add.tag.label')"
           :model-value="pendingTagIds"
           :no-data-text="t('admin.materials.allTagsLinked')"
-          :placeholder="t('admin.materials.addTagPlaceholder')"
+          :placeholder="t('admin.materials.add.tag.placeholder')"
           chips
           clearable
           closable-chips

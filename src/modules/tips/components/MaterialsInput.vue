@@ -97,8 +97,8 @@ onMounted(async () => {
 
 <template>
   <TagPicker
-      :hint="t('tips.fieldMaterialsHint')"
-      :label="t('tips.fieldMaterials')"
+      :hint="t('tips.field.materials.hint')"
+      :label="t('tips.field.materials.label')"
       :model-value="selectedMaterials"
       :options="options"
       :usage="usage"

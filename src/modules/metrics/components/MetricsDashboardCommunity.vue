@@ -24,8 +24,8 @@ const daily = computed(() => props.metrics.engagement.daily)
           </v-card-text>
         </v-card>
       </v-col>
-      <v-col cols="6" md="3"><MetricKpiCard :label="t('metrics.community.signups')" :value="community.signups"/></v-col>
-      <v-col cols="6" md="3"><MetricKpiCard :label="t('metrics.community.active')" :value="community.activeContributors"/></v-col>
+      <v-col cols="6" md="3"><MetricKpiCard :label="t('metrics.community.signups.label')" :value="community.signups"/></v-col>
+      <v-col cols="6" md="3"><MetricKpiCard :label="t('metrics.community.active.label')" :value="community.activeContributors"/></v-col>
       <v-col cols="6" md="3">
         <v-card class="h-full" variant="outlined">
           <v-card-text>
@@ -40,7 +40,7 @@ const daily = computed(() => props.metrics.engagement.daily)
     </v-row>
     <v-row class="mt-2">
       <v-col cols="12" md="6">
-        <MetricChart :labels="daily.map(d => d.day)" :series="[{label: t('metrics.community.signups'), data: daily.map(d => d.signups)}]" :title="t('metrics.community.signupsChart')" type="line"/>
+        <MetricChart :labels="daily.map(d => d.day)" :series="[{label: t('metrics.community.signups.label'), data: daily.map(d => d.signups)}]" :title="t('metrics.community.signups.chart')" type="line"/>
       </v-col>
       <v-col cols="12" md="6">
         <MetricChart :labels="groups.map(g => g.group)" :series="[
@@ -50,6 +50,6 @@ const daily = computed(() => props.metrics.engagement.daily)
         ]" :title="t('metrics.community.groupsChart')" type="bar"/>
       </v-col>
     </v-row>
-    <p class="text-[12px] text-medium-emphasis mt-2">{{ t('metrics.community.activeNote') }}</p>
+    <p class="text-[12px] text-medium-emphasis mt-2">{{ t('metrics.community.active.note') }}</p>
   </section>
 </template>

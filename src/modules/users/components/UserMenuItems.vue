@@ -57,7 +57,7 @@ function handleSignOut() {
         prepend-icon="mdi:logout"
         @click="handleSignOut"
     >
-      {{ t('common.signOut') }}
+      {{ t('common.sign.out') }}
     </v-btn>
   </div>
 </template>

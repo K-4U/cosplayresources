@@ -87,7 +87,7 @@ const hasAny = computed(() => ordered.value.length > 0)
           <v-icon color="primary" size="22">mdi:storefront-outline</v-icon>
         </div>
         <div class="min-w-0">
-          <h2 class="m-0 text-lg leading-snug font-heading font-bold" id="store-shops-heading">{{ t('stores.locations.cardTitle') }}</h2>
+          <h2 class="m-0 text-lg leading-snug font-heading font-bold" id="store-shops-heading">{{ t('stores.locations.card.title') }}</h2>
           <p v-if="hasAny" class="m-0 text-xs text-medium-emphasis">
             {{ nearMe ? t('stores.locations.nearestFirst') : t('stores.locations.count', {count: shops.open.value.length}) }}
           </p>
@@ -106,14 +106,14 @@ const hasAny = computed(() => ordered.value.length > 0)
             @report="emit('report', location.id)"
         />
       </ul>
-      <p v-else class="m-0 mt-4 text-sm text-medium-emphasis">{{ t('stores.locations.cardEmpty') }}</p>
+      <p v-else class="m-0 mt-4 text-sm text-medium-emphasis">{{ t('stores.locations.card.empty') }}</p>
 
       <v-btn v-if="hidden > 0 || (showAll && ordered.length > SHOWN)" block class="mt-3" size="small" @click="showAll = !showAll">
-        {{ showAll ? t('stores.locations.showFewer') : t('stores.locations.showAll', {count: ordered.length}) }}
+        {{ showAll ? t('stores.locations.show.fewer') : t('stores.locations.show.all', {count: ordered.length}) }}
       </v-btn>
 
       <v-btn v-if="canManage" block class="mt-4" prepend-icon="mdi:map-marker-plus-outline" @click="addOpen = true">
-        {{ t('stores.locations.addShop') }}
+        {{ t('stores.locations.add.shop') }}
       </v-btn>
       <v-btn v-else-if="canReport" block class="mt-4" prepend-icon="mdi:map-marker-plus-outline" @click="emit('suggest')">
         {{ t('stores.locations.suggestShop') }}
@@ -122,9 +122,9 @@ const hasAny = computed(() => ordered.value.length > 0)
 
     <v-dialog v-model="addOpen" max-width="520">
       <v-card class="p-6">
-        <h2 class="m-0 mb-1 text-lg font-bold">{{ t('stores.locations.addShop') }}</h2>
-        <p class="m-0 mb-4 text-sm text-medium-emphasis">{{ t('stores.locations.addHintManage') }}</p>
-        <StoreLocationForm ref="form" :busy="addBusy" :error="addError" :submit-label="t('stores.locations.addButton')" @submit="submitAdd"/>
+        <h2 class="m-0 mb-1 text-lg font-bold">{{ t('stores.locations.add.shop') }}</h2>
+        <p class="m-0 mb-4 text-sm text-medium-emphasis">{{ t('stores.locations.add.hintManage') }}</p>
+        <StoreLocationForm ref="form" :busy="addBusy" :error="addError" :submit-label="t('stores.locations.add.button')" @submit="submitAdd"/>
       </v-card>
     </v-dialog>
   </div>

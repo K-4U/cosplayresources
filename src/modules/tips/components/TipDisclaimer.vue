@@ -12,8 +12,8 @@ const {t} = useI18n()
   <p class="m-0 flex items-start gap-2 text-xs text-medium-emphasis">
     <v-icon aria-hidden="true" class="mt-0.5 shrink-0" size="16">mdi:information-outline</v-icon>
     <span>
-      {{ t('tips.disclaimer') }}
-      <router-link class="font-medium text-primary underline underline-offset-4" to="/terms">{{ t('tips.disclaimerLink') }}</router-link>
+      {{ t('tips.disclaimer.label') }}
+      <router-link class="font-medium text-primary underline underline-offset-4" to="/terms">{{ t('tips.disclaimer.link') }}</router-link>
     </span>
   </p>
 </template>

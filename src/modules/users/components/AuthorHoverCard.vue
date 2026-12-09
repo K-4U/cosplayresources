@@ -44,7 +44,7 @@ function onTap(event: MouseEvent) {
       <GroupPills :profile="profile"/>
       <p v-if="profile.bio" class="m-0 line-clamp-3 text-xs text-medium-emphasis">{{ profile.bio }}</p>
       <router-link :to="profilePath" class="flex items-center gap-1 text-xs font-medium text-primary no-underline hover:underline">
-        {{ t('contributor.viewProfile') }}
+        {{ t('contributor.view.profile') }}
         <v-icon size="14">mdi:arrow-right</v-icon>
       </router-link>
     </v-card>

@@ -56,7 +56,7 @@ onMounted(async () => {
 
     if (result === 'success') {
       await checkStatus({background: true})
-      toast.success(t('preferences.linkedAccounts.connectSuccess'))
+      toast.success(t('preferences.linkedAccounts.connect.success'))
       void router.push(returnTo)
       return
     }
@@ -65,7 +65,7 @@ onMounted(async () => {
     // profile and nothing else to do here, so clean it up and send the user back to sign in
     // as themselves again rather than leaving them stuck on this page.
     await abandonSignup()
-    toast.error(t('preferences.linkedAccounts.connectError'))
+    toast.error(t('preferences.linkedAccounts.connect.error'))
     void router.push('/login')
     return
   }
@@ -93,14 +93,14 @@ onMounted(async () => {
         return
       } catch (err) {
         captureHandledError(err, {context: 'CompleteProfile.resumeVerifiedLink'})
-        toast.error(t('auth.linkAccount.verifyError'))
+        toast.error(t('auth.linkAccount.verify.error'))
         void router.push('/')
         return
       }
     }
 
     if (!cameBackUnverified) {
-      toast.warning(t('auth.linkAccount.verifyMismatch'))
+      toast.warning(t('auth.linkAccount.verify.mismatch'))
     }
   }
 

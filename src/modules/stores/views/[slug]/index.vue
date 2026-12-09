@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePage({meta: {titleKey: 'pageTitles.store', action: 'read', subject: 'Store'}})
+definePage({meta: {titleKey: 'pageTitles.store.title', action: 'read', subject: 'Store'}})
 import {subject} from '@casl/ability'
 import {computed, onMounted, ref, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
@@ -66,7 +66,7 @@ let viewRecorded = false
 const toast = useToastStore()
 const route = useRoute()
 const router = useRouter()
-const {goBack, backLabelKey} = useBackNavigation('/stores', 'stores.backToStores')
+const {goBack, backLabelKey} = useBackNavigation('/stores', 'stores.back.to.stores')
 const draftDeps = useDraftDeps()
 const {user, checkStatus} = useAuth()
 const slugParam = (route.params as any).slug as string
@@ -160,12 +160,12 @@ async function deleteStore() {
     // Through the entity, so a leftover draft goes with the store.
     const entity = await STORE_DRAFT_TYPE.createEntity(draftDeps)
     if (await entity.load(storeId.value) === 'ready') await entity.remove()
-    toast.success(t('stores.deleteSuccess'))
+    toast.success(t('stores.delete.success'))
     router.push('/stores')
   } catch (err: any) {
     captureHandledError(err, { context: 'StoreView.delete' })
     console.error(err)
-    toast.error(t('stores.deleteFailed') + ': ' + (err.message || ''))
+    toast.error(t('stores.delete.failed') + ': ' + (err.message || ''))
   }
 }
 
@@ -214,7 +214,7 @@ const canRetakeScreenshot = computed(() =>
 
 function retakeScreenshot() {
   if (!store.value?.url) {
-    toast.error(t('stores.retakeScreenshotNoUrl'));
+    toast.error(t('stores.retake.screenshot.noUrl'));
     return
   }
   // Amplify resolves (not rejects) on GraphQL errors, so surface lambda failures explicitly.
@@ -230,17 +230,17 @@ function retakeScreenshot() {
   toast.promise(
       request,
       {
-        loading: t('stores.retakeScreenshotLoading'),
-        subtitle: t('stores.retakeScreenshotHint'),
-        success: t('stores.retakeScreenshotSuccess'),
-        error: t('stores.retakeScreenshotFailed'),
+        loading: t('stores.retake.screenshot.loading'),
+        subtitle: t('stores.retake.screenshot.hint'),
+        success: t('stores.retake.screenshot.success'),
+        error: t('stores.retake.screenshot.failed'),
       }
   )
 }
 
 async function vote(value: 1 | -1) {
   const userId = user.value?.userId
-  if (!userId) { toast.error(t('auth.loginRequired')); return }
+  if (!userId) { toast.error(t('auth.login.required')); return }
   if (isClosed.value || voting.value) return
   voting.value = true
   let attempted = false
@@ -255,7 +255,7 @@ async function vote(value: 1 | -1) {
   } catch (err: any) {
     captureHandledError(err, { context: 'StoreView.vote' })
     console.error(err)
-    toast.error(t('stores.voteFailed') + ': ' + (err.message || ''))
+    toast.error(t('stores.vote.failed') + ': ' + (err.message || ''))
   } finally {
     if (attempted) {
       voteVersion.value++
@@ -316,11 +316,11 @@ usePageActions(() => [
     labelKey: 'common.delete',
     icon: 'mdi:delete',
     permitted: () => canDelete.value,
-    run: () => confirm.ask({message: t('stores.deleteConfirm'), confirmLabel: t('common.delete'), onConfirm: deleteStore}),
+    run: () => confirm.ask({message: t('stores.delete.confirm'), confirmLabel: t('common.delete'), onConfirm: deleteStore}),
   },
   {
     id: 'item.retakeScreenshot',
-    labelKey: 'stores.retakeScreenshot',
+    labelKey: 'stores.retake.screenshot.label',
     icon: 'mdi:camera-retake',
     permitted: () => canRetakeScreenshot.value && !!store.value?.url,
     run: retakeScreenshot,
@@ -387,13 +387,13 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
                                  aria-keyshortcuts="E" prepend-icon="mdi:pencil"/>
                     <v-list-item
                         v-if="canRetakeScreenshot && store.url"
-                        :title="t('stores.retakeScreenshot')"
+                        :title="t('stores.retake.screenshot.label')"
                         prepend-icon="mdi:camera-retake"
                         @click="retakeScreenshot"
                     />
                     <v-list-item v-if="canReport" :title="t('stores.feedback.actions.suggest')" prepend-icon="mdi:pencil-outline" @click="openSuggest()"/>
                     <v-list-item v-if="canReport" :title="t('stores.feedback.actions.report')" prepend-icon="mdi:flag-outline" @click="openReport()"/>
-                    <ConfirmDialog v-if="canDelete" :message="t('stores.deleteConfirm')" @confirm="deleteStore">
+                    <ConfirmDialog v-if="canDelete" :message="t('stores.delete.confirm')" @confirm="deleteStore">
                       <template #activator="{props: dp}">
                         <v-list-item :title="t('common.delete')" base-color="error" prepend-icon="mdi:delete"
                                      v-bind="dp"/>

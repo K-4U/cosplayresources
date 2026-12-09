@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 definePage({
   meta: {
-    titleKey: 'pageTitles.adminMaterials',
+    titleKey: 'pageTitles.admin.materials',
     action: 'admin',
     subject: 'Tip',
     adminCard: {
@@ -52,7 +52,7 @@ const search = ref('')
 const searchField = useTemplateRef<{ focus: () => void }>('searchField')
 useSearchFieldAction(searchField)
 usePageActions(() => [
-  {id: 'list.add', labelKey: 'admin.materials.addMaterialName', icon: 'mdi:plus', run: openAddMaterialDialog},
+  {id: 'list.add', labelKey: 'admin.materials.add.material.name', icon: 'mdi:plus', run: openAddMaterialDialog},
 ])
 const unmappedOnly = ref(false)
 const addMaterialDialogOpen = ref(false)
@@ -214,7 +214,7 @@ async function saveMaterialName() {
   if (exists) {
     addMaterialDialogOpen.value = false
     addMaterialName.value = ''
-    toast.success(t('admin.materials.materialExistsJumped', {material: canonicalName}))
+    toast.success(t('admin.materials.material.existsJumped', {material: canonicalName}))
     await focusMaterialRow(canonicalName, {reveal: true})
     return
   }
@@ -227,13 +227,13 @@ async function saveMaterialName() {
 
     addMaterialDialogOpen.value = false
     addMaterialName.value = ''
-    toast.success(t('admin.materials.materialAdded'))
+    toast.success(t('admin.materials.material.added'))
     await loadData()
     await focusMaterialRow(canonicalName, {reveal: true})
   } catch (error) {
     captureHandledError(error, {context: 'TipsMaterials.addMaterial'})
     console.error(error)
-    toast.error(t('admin.materials.materialAddFailed'))
+    toast.error(t('admin.materials.material.addFailed'))
   } finally {
     savingMaterialName.value = false
   }
@@ -261,7 +261,7 @@ async function addTagsToMaterial(materialName: string, tagIds: string[]) {
         }, {authMode: 'userPool'})
     ))
 
-    toast.success(t('admin.materials.tagsAdded'))
+    toast.success(t('admin.materials.tags.added'))
     await loadData()
     // No `reveal` here: the row was already visible under the current
     // search/filter when the tag was added, so don't hijack the search box.
@@ -269,7 +269,7 @@ async function addTagsToMaterial(materialName: string, tagIds: string[]) {
   } catch (error) {
     captureHandledError(error, {context: 'TipsMaterials.addTagsToMaterial'})
     console.error(error)
-    toast.error(t('admin.materials.tagsAddFailed'))
+    toast.error(t('admin.materials.tags.addFailed'))
   } finally {
     savingTagsForMaterial.value = null
   }
@@ -281,7 +281,7 @@ async function deleteMapping(mappingId: string) {
 
   try {
     await client.models.MaterialMapping.delete({id: mappingId}, {authMode: 'userPool'})
-    toast.success(t('admin.materials.tagRemoved'))
+    toast.success(t('admin.materials.tag.removed'))
     await loadData()
 
     if (mapping?.materialName) {
@@ -293,7 +293,7 @@ async function deleteMapping(mappingId: string) {
   } catch (error) {
     captureHandledError(error, {context: 'TipsMaterials.deleteMapping'})
     console.error(error)
-    toast.error(t('admin.materials.tagRemoveFailed'))
+    toast.error(t('admin.materials.tag.removeFailed'))
   } finally {
     removingMappingId.value = null
   }
@@ -325,7 +325,7 @@ onBeforeUnmount(() => {
           </div>
 
           <v-btn color="primary" prepend-icon="mdi:plus" @click="openAddMaterialDialog">
-            {{ t('admin.materials.addMaterialName') }}
+            {{ t('admin.materials.add.material.name') }}
           </v-btn>
         </div>
 
@@ -334,9 +334,9 @@ onBeforeUnmount(() => {
             <v-text-field
                 ref="searchField"
                 v-model="search"
-                :aria-label="t('admin.materials.searchLabel')"
-                :label="t('admin.materials.searchLabel')"
-                :placeholder="t('admin.materials.searchPlaceholder')"
+                :aria-label="t('admin.materials.search.label')"
+                :label="t('admin.materials.search.label')"
+                :placeholder="t('admin.materials.search.placeholder')"
                 clearable
                 hide-details="auto"
                 prepend-inner-icon="mdi:magnify"
@@ -346,7 +346,7 @@ onBeforeUnmount(() => {
           <v-col class="flex items-center" cols="12" lg="4">
             <v-switch
                 v-model="unmappedOnly"
-                :label="t('admin.materials.unmappedOnly')"
+                :label="t('admin.materials.unmapped.only')"
                 color="warning"
                 hide-details
                 inset
@@ -377,10 +377,10 @@ onBeforeUnmount(() => {
           />
 
           <v-alert v-if="!materialRows.length" type="info" variant="tonal">
-            {{ t('admin.materials.noMappings') }}
+            {{ t('admin.materials.no.mappings') }}
           </v-alert>
           <v-alert v-else-if="!filteredRows.length" type="info" variant="tonal">
-            {{ t('admin.materials.noResults') }}
+            {{ t('admin.materials.no.results') }}
           </v-alert>
         </div>
       </v-card-text>
@@ -389,16 +389,16 @@ onBeforeUnmount(() => {
     <v-dialog v-model="addMaterialDialogOpen" max-width="460">
       <v-card class="">
         <v-card-title class="p-4 text-base font-medium">
-          {{ t('admin.materials.addMaterialDialogTitle') }}
+          {{ t('admin.materials.add.material.dialog.title') }}
         </v-card-title>
         <v-card-text class="px-4 pb-0 flex flex-col gap-4">
           <p class="text-sm text-medium-emphasis">
-            {{ t('admin.materials.addMaterialDialogDescription') }}
+            {{ t('admin.materials.add.material.dialog.description') }}
           </p>
           <v-text-field
               v-model="addMaterialName"
-              :aria-label="t('admin.materials.materialName')"
-              :label="t('admin.materials.materialName')"
+              :aria-label="t('admin.materials.material.name')"
+              :label="t('admin.materials.material.name')"
               autofocus
               hide-details="auto"
               variant="outlined"
@@ -409,7 +409,7 @@ onBeforeUnmount(() => {
           <v-spacer/>
           <v-btn prepend-icon="mdi:close" @click="addMaterialDialogOpen = false">{{ t('common.cancel') }}</v-btn>
           <v-btn prepend-icon="mdi:content-save-outline" :loading="savingMaterialName" color="primary" @click="saveMaterialName">
-            {{ t('admin.materials.addMaterialName') }}
+            {{ t('admin.materials.add.material.name') }}
           </v-btn>
         </v-card-actions>
       </v-card>

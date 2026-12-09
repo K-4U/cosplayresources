@@ -25,8 +25,8 @@ const name = computed(() => props.profile.nickname || props.profile.username || 
 
     <v-dialog v-model="open" max-width="560">
       <v-card class="relative overflow-hidden">
-        <v-img :alt="t('common.userAvatarFor', {name})" :src="src" aspect-ratio="1" cover/>
-        <v-btn :aria-label="t('common.close')" class="absolute top-2 right-2" icon="mdi:close" size="small" @click="open = false"/>
+        <v-img :alt="t('common.user.avatar.for', {name})" :src="src" aspect-ratio="1" cover/>
+        <v-btn :aria-label="t('common.close.label')" class="absolute top-2 right-2" icon="mdi:close" size="small" @click="open = false"/>
       </v-card>
     </v-dialog>
   </template>

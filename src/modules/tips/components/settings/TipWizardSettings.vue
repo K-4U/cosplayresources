@@ -9,17 +9,17 @@ const settings = useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)
 </script>
 
 <template>
-  <SettingsGroup :title="t('preferences.tipCreation')">
+  <SettingsGroup :title="t('preferences.tip.creation')">
     <div class="flex items-center justify-between gap-3 rounded-lg border border-line p-4">
       <div class="flex items-center gap-3">
         <v-icon color="primary" icon="mdi:wizard-hat" size="22"/>
         <div>
-          <div class="text-sm font-medium">{{ t('preferences.tipWizardLabel') }}</div>
-          <div class="text-xs text-medium-emphasis">{{ t('preferences.tipWizardHint') }}</div>
+          <div class="text-sm font-medium">{{ t('preferences.tip.wizard.label') }}</div>
+          <div class="text-xs text-medium-emphasis">{{ t('preferences.tip.wizard.hint') }}</div>
         </div>
       </div>
       <v-switch
-          :aria-label="t('preferences.tipWizardLabel')"
+          :aria-label="t('preferences.tip.wizard.label')"
           role="switch"
           :model-value="!settings.wizardDisabled"
           color="primary"

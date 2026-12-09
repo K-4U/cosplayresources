@@ -43,8 +43,8 @@ export const StoreModule = {
     },
     menuItem: {to: '/stores'},
     goTo: [
-        {id: 'favourites', labelKey: 'actions.goFavouriteStores', icon: 'mdi:heart', to: '/stores?quick=favourites', signedIn: true, inset: true},
-        {id: 'mine', labelKey: 'actions.goMyStores', icon: 'mdi:account', to: '/stores?quick=mine', signedIn: true, inset: true},
+        {id: 'favourites', labelKey: 'actions.go.favourite.stores', icon: 'mdi:heart', to: '/stores?quick=favourites', signedIn: true, inset: true},
+        {id: 'mine', labelKey: 'actions.go.my.stores', icon: 'mdi:account', to: '/stores?quick=mine', signedIn: true, inset: true},
     ],
     groupActions: {
         Unauthenticated: ['read'],

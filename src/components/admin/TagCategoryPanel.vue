@@ -77,7 +77,7 @@ const {t} = useI18n()
 
       <v-btn variant="text"
           v-if="category"
-          :title="t('admin.content.addTag')"
+          :title="t('admin.content.add.tag.label')"
           density="comfortable"
           icon="mdi:plus"
           @click="emit('add-tag')"
@@ -90,17 +90,17 @@ const {t} = useI18n()
         <v-list density="compact">
           <v-list-item
               :disabled="!canMoveUp"
-              :title="t('admin.content.moveUp')"
+              :title="t('admin.content.move.up')"
               prepend-icon="mdi:arrow-up"
               @click="emit('move-up')"
           />
           <v-list-item
               :disabled="!canMoveDown"
-              :title="t('admin.content.moveDown')"
+              :title="t('admin.content.move.down')"
               prepend-icon="mdi:arrow-down"
               @click="emit('move-down')"
           />
-          <v-list-item :title="t('admin.content.editCategory')" prepend-icon="mdi:pencil" @click="emit('edit-category')"/>
+          <v-list-item :title="t('admin.content.edit.category')" prepend-icon="mdi:pencil" @click="emit('edit-category')"/>
           <v-list-item
               v-if="tags.length === 0"
               :title="t('common.delete')"
@@ -110,7 +110,7 @@ const {t} = useI18n()
           />
           <v-list-item
               v-else
-              :subtitle="t('admin.content.categoryDeleteBlocked')"
+              :subtitle="t('admin.content.category.deleteBlocked')"
               :title="t('common.delete')"
               base-color="error"
               disabled
@@ -140,8 +140,8 @@ const {t} = useI18n()
               <v-btn :aria-label="t('common.moreOptions')" variant="text" density="compact" icon="mdi:dots-vertical" size="small" v-bind="mp"/>
             </template>
             <v-list density="compact">
-              <v-list-item :title="t('admin.content.editTag')" prepend-icon="mdi:pencil" @click="emit('edit-tag', tag.id)"/>
-              <v-list-subheader>{{ t('admin.content.moveToCategory') }}</v-list-subheader>
+              <v-list-item :title="t('admin.content.edit.tag')" prepend-icon="mdi:pencil" @click="emit('edit-tag', tag.id)"/>
+              <v-list-subheader>{{ t('admin.content.move.toCategory') }}</v-list-subheader>
               <v-list-item
                   v-if="category !== null"
                   :title="t('admin.content.uncategorized')"
@@ -156,7 +156,7 @@ const {t} = useI18n()
                   @click="emit('move-tag-to-category', tag.id, option.id)"
               />
               <v-divider/>
-              <ConfirmDialog :message="t('admin.content.deleteTagConfirm')" @confirm="emit('delete-tag', tag.id)">
+              <ConfirmDialog :message="t('admin.content.delete.tag.confirm')" @confirm="emit('delete-tag', tag.id)">
                 <template #activator="{props: dp}">
                   <v-list-item :title="t('common.delete')" base-color="error" prepend-icon="mdi:delete" v-bind="dp"/>
                 </template>
@@ -166,7 +166,7 @@ const {t} = useI18n()
         </div>
 
         <span v-if="tags.length === 0" class="text-xs text-medium-emphasis italic">
-          {{ t('admin.content.noTagsInCategory') }}
+          {{ t('admin.content.no.tags.inCategory') }}
         </span>
       </div>
     </v-card-text>

@@ -50,7 +50,7 @@ onMounted(async () => {
         <template v-else>
           <div class="flex items-center gap-2 mb-4">
             <v-icon color="warning">mdi:newspaper-variant-outline</v-icon>
-            <v-card-title class="p-0 text-[22px] leading-7 font-heading font-bold">{{ t('home.dashboard.recentNews') }}</v-card-title>
+            <v-card-title class="p-0 text-[22px] leading-7 font-heading font-bold">{{ t('home.dashboard.recent.news') }}</v-card-title>
             <v-spacer/>
             <v-btn append-icon="mdi:arrow-right" color="warning" to="/news">
               {{ t('home.readNews') }}
@@ -58,7 +58,7 @@ onMounted(async () => {
           </div>
 
           <p v-if="!items.length" class="text-sm text-medium-emphasis italic">
-            {{ t('home.dashboard.noNews') }}
+            {{ t('home.dashboard.empty.news') }}
           </p>
 
           <template v-for="(item, index) in items" :key="item.id">

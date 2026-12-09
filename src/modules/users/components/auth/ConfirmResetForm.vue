@@ -46,11 +46,11 @@ onMounted(() => {
     </div>
 
     <v-form @submit.prevent="emit('submit')">
-      <h3 class="text-base font-bold mb-2">{{ t('auth.forgotPassword.columnB.emailStepTitle') }}</h3>
+      <h3 class="text-base font-bold mb-2">{{ t('auth.forgotPassword.columnB.email.stepTitle') }}</h3>
       <v-text-field
           ref="emailField"
           :error-messages="errors.confirmEmail"
-          :label="t('auth.forgotPassword.columnB.emailLabel')"
+          :label="t('auth.forgotPassword.columnB.email.label')"
           :model-value="confirmEmail"
           autocomplete="username"
           class="mb-6"
@@ -61,7 +61,7 @@ onMounted(() => {
           @update:model-value="confirmEmail = String($event ?? '')"
       />
 
-      <h3 class="text-base font-bold mb-2">{{ t('auth.forgotPassword.columnB.codeStepTitle') }}</h3>
+      <h3 class="text-base font-bold mb-2">{{ t('auth.forgotPassword.columnB.code.stepTitle') }}</h3>
       <Step3Verify
           v-model:verification-code="verificationCode"
           :email="confirmEmail"

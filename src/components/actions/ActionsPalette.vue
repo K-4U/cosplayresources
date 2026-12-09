@@ -125,8 +125,8 @@ function onKeydown(event: KeyboardEvent) {
       <v-text-field
           v-model="query"
           :aria-activedescendant="activeId"
-          :aria-label="t('actions.searchLabel')"
-          :placeholder="t('actions.searchPlaceholder')"
+          :aria-label="t('actions.search.label')"
+          :placeholder="t('actions.search.placeholder')"
           aria-autocomplete="list"
           aria-controls="actions-listbox"
           aria-expanded="true"
@@ -176,8 +176,8 @@ function onKeydown(event: KeyboardEvent) {
     </div>
 
     <div class="flex items-center gap-4 border-t border-line bg-on-surface/[0.02] px-4 py-2 text-xs text-medium-emphasis">
-      <span>{{ t('actions.footer') }}</span>
-      <span class="ml-auto inline-flex items-center gap-1.5">{{ t('actions.footerShortcuts') }}
+      <span>{{ t('actions.footer.label') }}</span>
+      <span class="ml-auto inline-flex items-center gap-1.5">{{ t('actions.footer.shortcuts') }}
         <KeyBadges :bindings="SHORTCUTS_KEY"/>
       </span>
     </div>

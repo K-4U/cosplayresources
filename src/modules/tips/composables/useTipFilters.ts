@@ -119,13 +119,13 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 id: 'quickFilters',
                 type: 'checkbox-group',
                 domId: 'quick-filters',
-                heading: t('tips.filterQuickFiltersHeading'),
+                heading: t('tips.filter.quickFiltersHeading'),
                 headingIcon: 'mdi:tune-variant',
                 presentation: 'rows',
                 openOnSmallScreens: true,
                 options: [
-                    {value: 'favourites', label: t('tips.filterFavourites'), icon: 'mdi:heart'},
-                    {value: 'mine', label: t('tips.filterMyTips'), icon: 'mdi:account'},
+                    {value: 'favourites', label: t('tips.filter.favourites'), icon: 'mdi:heart'},
+                    {value: 'mine', label: t('tips.filter.myTips'), icon: 'mdi:account'},
                 ],
                 selected: quickFiltersEngine.selected,
                 onToggle: quickFiltersEngine.toggle,
@@ -137,16 +137,16 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 id: 'tags',
                 type: 'categorized-checkbox-group',
                 domId: 'tags',
-                heading: t('tips.filterTagsHeading'),
+                heading: t('tips.filter.tagsHeading'),
                 headingIcon: 'mdi:tag-multiple',
                 groups: options.tagCategories.value.map(category => ({
                     id: category.id,
-                    name: category.id === null ? t('tips.filterUncategorized') : category.name,
+                    name: category.id === null ? t('tips.filter.uncategorized') : category.name,
                     options: category.tags.map(tag => ({
                         value: tag.id,
                         label: tag.name ?? tag.id,
                     })),
-                    selectAllLabel: t('tips.filterSelectAllInCategory', {category: category.name}),
+                    selectAllLabel: t('tips.filter.selectAllInCategory', {category: category.name}),
                 })),
                 selected: tagsEngine.selected,
                 onToggle: tagsEngine.toggle,
@@ -159,11 +159,11 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 id: 'skillLevel',
                 type: 'max-level',
                 domId: 'skill',
-                heading: t('tips.filterSkillLevelHeading'),
+                heading: t('tips.filter.skill.level.heading'),
                 headingIcon: 'mdi:gauge',
                 options: [1, 2, 3, 4, 5].map(level => ({
                     value: String(level),
-                    label: t(`tips.skillLevel${level}`),
+                    label: t(`tips.skill.level${level}`),
                     icon: skillLevelIcon(level),
                 })),
                 value: skillLevelEngine.value,
@@ -174,7 +174,7 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 id: 'timeRequired',
                 type: 'checkbox-group',
                 domId: 'time',
-                heading: t('tips.filterTimeRequiredHeading'),
+                heading: t('tips.filter.timeRequiredHeading'),
                 headingIcon: 'mdi:clock-outline',
                 options: TIME_REQUIRED_OPTIONS.map(option => ({
                     value: option.value,
@@ -187,7 +187,7 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 id: 'budgetImpact',
                 type: 'checkbox-group',
                 domId: 'budget',
-                heading: t('tips.filterBudgetImpactHeading'),
+                heading: t('tips.filter.budgetImpactHeading'),
                 headingIcon: 'mdi:wallet-outline',
                 options: BUDGET_IMPACT_OPTIONS.map(option => ({
                     value: option.value,
@@ -201,7 +201,7 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                 id: 'safetyWarnings',
                 type: 'checkbox-group',
                 domId: 'safety',
-                heading: t('tips.filterSafetyWarningsHeading'),
+                heading: t('tips.filter.safetyWarningsHeading'),
                 headingIcon: 'mdi:alert-outline',
                 presentation: 'list',
                 excludeFromChips: true,
@@ -223,7 +223,7 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
     }
 
     function skillLevelLabel(value: number) {
-        return t('tips.filterSkillLevelUpTo', {level: t(`tips.skillLevel${value}`)})
+        return t('tips.filter.skill.level.upTo', {level: t(`tips.skill.level${value}`)})
     }
 
     return {

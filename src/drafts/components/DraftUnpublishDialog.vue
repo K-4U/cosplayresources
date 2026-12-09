@@ -34,23 +34,23 @@ function confirm() {
 </script>
 
 <template>
-  <v-dialog v-model="open" :aria-label="t('drafts.unpublishReasonHeading', {item})" max-width="460">
+  <v-dialog v-model="open" :aria-label="t('drafts.unpublish.reason.heading', {item})" max-width="460">
     <template #activator="{ props: dialogProps }">
       <slot :props="dialogProps" name="activator"/>
     </template>
 
     <v-card class="p-6">
-      <h2 class="m-0 mb-1 text-lg font-bold">{{ t('drafts.unpublishReasonHeading', {item}) }}</h2>
-      <p class="m-0 mb-3 text-sm text-medium-emphasis">{{ t('drafts.unpublishReasonHint') }}</p>
+      <h2 class="m-0 mb-1 text-lg font-bold">{{ t('drafts.unpublish.reason.heading', {item}) }}</h2>
+      <p class="m-0 mb-3 text-sm text-medium-emphasis">{{ t('drafts.unpublish.reason.hint') }}</p>
 
-      <v-radio-group v-model="reason" :aria-label="t('drafts.unpublishReasonHeading', {item})" class="mb-2" hide-details>
+      <v-radio-group v-model="reason" :aria-label="t('drafts.unpublish.reason.heading', {item})" class="mb-2" hide-details>
         <v-radio v-for="code in reasons" :key="code" :label="t(reasonKey(code))" :value="code"/>
       </v-radio-group>
-      <v-textarea v-model="note" :label="t('drafts.unpublishNote')" auto-grow hide-details maxlength="300" rows="2" variant="outlined"/>
+      <v-textarea v-model="note" :label="t('drafts.unpublish.note')" auto-grow hide-details maxlength="300" rows="2" variant="outlined"/>
 
       <div class="mt-5 flex justify-end gap-2">
         <v-btn prepend-icon="mdi:close" @click="open = false">{{ t('common.cancel') }}</v-btn>
-        <v-btn :loading="loading" color="warning" prepend-icon="mdi:eye-off-outline" @click="confirm">{{ t('drafts.unpublishConfirmLabel') }}</v-btn>
+        <v-btn :loading="loading" color="warning" prepend-icon="mdi:eye-off-outline" @click="confirm">{{ t('drafts.unpublish.confirm.label') }}</v-btn>
       </div>
     </v-card>
   </v-dialog>

@@ -20,8 +20,8 @@ const {timeLabel, budgetLabel} = useTipLabels()
 
 /** Only the facts this tip actually has. */
 const facts = computed(() => [
-  {key: 'time', label: t('tips.fieldTimeRequired'), value: props.tip.timeRequired ? timeLabel(props.tip.timeRequired) : ''},
-  {key: 'budget', label: t('tips.fieldBudgetImpact'), value: props.tip.budgetImpact ? budgetLabel(props.tip.budgetImpact) : ''},
+  {key: 'time', label: t('tips.field.timeRequired'), value: props.tip.timeRequired ? timeLabel(props.tip.timeRequired) : ''},
+  {key: 'budget', label: t('tips.field.budgetImpact'), value: props.tip.budgetImpact ? budgetLabel(props.tip.budgetImpact) : ''},
 ].filter(fact => fact.value))
 </script>
 
@@ -41,7 +41,7 @@ const facts = computed(() => [
         <div class="my-4 border-t-2 border-dashed border-line"/>
         <dl class="m-0 flex flex-col gap-2.5 text-xs">
           <div v-if="tip.skillLevel" class="flex items-center justify-between gap-3 py-0.5">
-            <dt class="text-medium-emphasis">{{ t('tips.fieldSkillLevel') }}</dt>
+            <dt class="text-medium-emphasis">{{ t('tips.field.skillLevel') }}</dt>
             <dd class="m-0 font-semibold">
               <SkillLevelDisplay :level="tip.skillLevel"/>
             </dd>
@@ -57,9 +57,9 @@ const facts = computed(() => [
         <div class="my-4 border-t-2 border-dashed border-line"/>
         <p class="m-0 mb-2 flex items-center gap-1.5 text-xs font-bold tracking-wider text-medium-emphasis uppercase">
           <v-icon size="16">mdi:package-variant-closed</v-icon>
-          {{ t('tips.fieldMaterials') }}
+          {{ t('tips.field.materials.label') }}
         </p>
-        <ul :aria-label="t('tips.fieldMaterials')" class="m-0 flex list-none flex-wrap gap-2 p-0">
+        <ul :aria-label="t('tips.field.materials.label')" class="m-0 flex list-none flex-wrap gap-2 p-0">
           <li v-for="material in tip.requiredMaterials" :key="material">
             <v-chip size="small">{{ material }}</v-chip>
           </li>

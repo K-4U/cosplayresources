@@ -90,7 +90,7 @@ const {
 })
 
 useFilterUrlSync(urlSyncFields)
-useQuickFilterActions({quickFilters, signedIn: () => !!user.value, labelKeys: {favourites: 'tips.filterFavourites', mine: 'tips.filterMyTips'}})
+useQuickFilterActions({quickFilters, signedIn: () => !!user.value, labelKeys: {favourites: 'tips.filter.favourites', mine: 'tips.filter.myTips'}})
 
 const {
   tips,
@@ -121,11 +121,11 @@ const ownDraftTips = computed<TipListRecord[]>(() => draftRows.value.map(row => 
 const allTips = computed<TipListRecord[]>(() => [...ownDraftTips.value, ...tips.value.filter(tip => !draftRows.value.some(row => row.entityId === tip.id))])
 
 const sortOptions = computed(() => [
-  {title: t('tips.sortDefault'), value: 'default'},
-  {title: t('tips.sortTitleAsc'), value: 'title-asc'},
-  {title: t('tips.sortTitleDesc'), value: 'title-desc'},
-  {title: t('tips.sortVotesDesc'), value: 'votes-desc'},
-  {title: t('tips.sortVotesAsc'), value: 'votes-asc'},
+  {title: t('tips.sort.default'), value: 'default'},
+  {title: t('tips.sort.title.asc'), value: 'title-asc'},
+  {title: t('tips.sort.title.desc'), value: 'title-desc'},
+  {title: t('tips.sort.votes.desc'), value: 'votes-desc'},
+  {title: t('tips.sort.votes.asc'), value: 'votes-asc'},
 ])
 
 const tagLookup = computed<TipTagLookup>(() => {
@@ -154,7 +154,7 @@ const activeFilterChips = computed<ActiveFilterChip[]>(() => {
 
   return [{
     key: 'search',
-    label: t('tips.filterSearchChip', {query: searchQuery.value}),
+    label: t('tips.filter.searchChip', {query: searchQuery.value}),
     icon: 'mdi:magnify',
     remove: () => { search.value = '' },
   }, ...chips]
@@ -162,13 +162,13 @@ const activeFilterChips = computed<ActiveFilterChip[]>(() => {
 const displayedTips = computed<TipListRecord[]>(() => sortTips(searchedTips()))
 
 const displayedEmptyTitle = computed(() => hasActiveFilters.value
-    ? t('tips.filterNoResults')
+    ? t('tips.filter.noResults')
     : t('tips.noTips'))
-const resultCountText = computed(() => t('tips.filterShowingCount', {count: displayedTips.value.length}))
+const resultCountText = computed(() => t('tips.filter.showingCount', {count: displayedTips.value.length}))
 const scrollNoticeText = computed(() => displayedTips.value.length > 0
-    ? t('tips.scrollUpToShowResults', {count: displayedTips.value.length})
-    : t('tips.scrollUpNoResults'))
-const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('tips.filterMobileActive', {count: activeFilterCount.value}) : null)
+    ? t('tips.scroll.up.toShowResults', {count: displayedTips.value.length})
+    : t('tips.scroll.up.noResults'))
+const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('tips.filter.mobile.active', {count: activeFilterCount.value}) : null)
 
 /** Search is matched in the browser (DynamoDB `contains` is case-sensitive), so it needs every tip loaded. */
 function searchedTips() {
@@ -283,17 +283,17 @@ onMounted(() => {
     <FilterableResourceLayout
         :active-filter-chips="activeFilterChips"
         :active-filters-aria-label="ACTIVE_FILTERS_ARIA_LABEL"
-        :active-filters-heading="t('tips.filterActiveHeading')"
-        :clear-all-label="t('tips.filterClearAll')"
-        :clear-label="t('tips.filterClear')"
+        :active-filters-heading="t('tips.filter.activeHeading')"
+        :clear-all-label="t('tips.filter.clear.all')"
+        :clear-label="t('tips.filter.clear.label')"
         :empty-state-icon="EMPTY_STATE_ICON"
         :empty-state-title="displayedEmptyTitle"
         :error-message="t('tips.loadFailed')"
         :facets="facets"
         :filter-aria-label="FILTER_ARIA_LABEL"
-        :filter-heading="t('tips.filterHeading')"
+        :filter-heading="t('tips.filter.heading')"
         :filter-mobile-active-label="mobileFilterActiveLabel"
-        :filter-mobile-toggle-label="t('tips.filterMobileToggle')"
+        :filter-mobile-toggle-label="t('tips.filter.mobile.toggle')"
         :get-item-key="tipKey"
         :has-active-filters="hasActiveFilters"
         :has-loaded-once="hasLoadedOnce"
@@ -307,8 +307,8 @@ onMounted(() => {
         :result-count-text="resultCountText"
         :results-aria-label="RESULTS_ARIA_LABEL"
         :scroll-notice-text="scrollNoticeText"
-        :search-label="t('tips.searchLabel')"
-        :search-placeholder="t('tips.searchPlaceholder')"
+        :search-label="t('tips.search.label')"
+        :search-placeholder="t('tips.search.placeholder')"
         :search-query="search"
         :subtitle="t('tips.subtitle')"
         :title="t('tips.title')"
@@ -330,7 +330,7 @@ onMounted(() => {
       <template #toolbar-extra>
         <BottomSheetSelect
             v-model="sortBy"
-            :aria-label="t('tips.sortBy')"
+            :aria-label="t('tips.sort.by')"
             :items="sortOptions"
             density="compact"
             hide-details

@@ -45,8 +45,8 @@ export const TipModule = {
   },
   menuItem: {to: '/tips'},
   goTo: [
-    {id: 'favourites', labelKey: 'actions.goFavouriteTips', icon: 'mdi:heart', to: '/tips?quick=favourites', signedIn: true, inset: true},
-    {id: 'mine', labelKey: 'actions.goMyTips', icon: 'mdi:account', to: '/tips?quick=mine', signedIn: true, inset: true},
+    {id: 'favourites', labelKey: 'actions.go.favourite.tips', icon: 'mdi:heart', to: '/tips?quick=favourites', signedIn: true, inset: true},
+    {id: 'mine', labelKey: 'actions.go.my.tips', icon: 'mdi:account', to: '/tips?quick=mine', signedIn: true, inset: true},
   ],
   groupActions: {
     Unauthenticated: ['read'],

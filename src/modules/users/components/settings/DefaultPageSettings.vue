@@ -20,8 +20,8 @@ const defaultPageOptions = computed(() => ([
 </script>
 
 <template>
-  <SettingsGroup :hint="t('preferences.defaultPageHint')" :title="t('preferences.defaultPage')">
-    <v-row :aria-label="t('preferences.defaultPage')" role="radiogroup">
+  <SettingsGroup :hint="t('preferences.default.page.hint')" :title="t('preferences.default.page.label')">
+    <v-row :aria-label="t('preferences.default.page.label')" role="radiogroup">
       <v-col v-for="opt in defaultPageOptions" :key="opt.value" cols="12" sm="4">
         <SelectableOptionCard
             :icon="opt.icon"

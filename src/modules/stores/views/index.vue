@@ -50,7 +50,7 @@ const router = useRouter()
 
 // The header button, as an action: for the actions dialog (and for whoever has no room for the button).
 usePageActions(() => [
-  {id: 'list.add', labelKey: 'stores.addStore', icon: 'mdi:plus', permitted: () => !!user.value, run: () => router.push('/stores/add')},
+  {id: 'list.add', labelKey: 'stores.add.store', icon: 'mdi:plus', permitted: () => !!user.value, run: () => router.push('/stores/add')},
 ])
 const {smAndUp} = useDisplay()
 const settings = useSettings(STORES_MODULE_KEY, STORES_SETTINGS)
@@ -105,7 +105,7 @@ const {
 })
 
 useFilterUrlSync(urlSyncFields)
-useQuickFilterActions({quickFilters, signedIn: () => !!user.value, labelKeys: {favourites: 'stores.filterFavourites', mine: 'stores.filterMyStores'}})
+useQuickFilterActions({quickFilters, signedIn: () => !!user.value, labelKeys: {favourites: 'stores.filter.favourites', mine: 'stores.filter.myStores'}})
 
 const {
   stores,
@@ -139,11 +139,11 @@ const allStores = computed<StoreListRecord[]>(() => [...ownDraftStores.value, ..
 const listedStores = computed<StoreListRecord[]>(() => withoutHiddenClosed(allStores.value, closedHidden.value))
 
 const sortOptions = computed(() => [
-  nearMe.value ? {title: t('stores.nearMe.sortNearest'), value: 'nearest'} : {title: t('stores.sortDefault'), value: 'default'},
-  {title: t('stores.sortNameAsc'), value: 'name-asc'},
-  {title: t('stores.sortNameDesc'), value: 'name-desc'},
-  {title: t('stores.sortVotesDesc'), value: 'votes-desc'},
-  {title: t('stores.sortVotesAsc'), value: 'votes-asc'},
+  nearMe.value ? {title: t('stores.nearMe.sortNearest'), value: 'nearest'} : {title: t('stores.sort.default'), value: 'default'},
+  {title: t('stores.sort.name.asc'), value: 'name-asc'},
+  {title: t('stores.sort.name.desc'), value: 'name-desc'},
+  {title: t('stores.sort.votes.desc'), value: 'votes-desc'},
+  {title: t('stores.sort.votes.asc'), value: 'votes-asc'},
 ])
 
 const searchQuery = computed(() => search.value.trim())
@@ -159,7 +159,7 @@ const activeFilterChips = computed<ActiveFilterChip[]>(() => {
 
   return [...nearChip, {
     key: 'search',
-    label: t('stores.filterSearchChip', {query: searchQuery.value}),
+    label: t('stores.filter.searchChip', {query: searchQuery.value}),
     icon: 'mdi:magnify',
     remove: () => { search.value = '' },
   }, ...chips]
@@ -200,13 +200,13 @@ function clearEverything() {
   nearClear()
 }
 const displayedEmptyTitle = computed(() => anyFilterActive.value
-  ? t('stores.filterNoResults')
-  : t('stores.noStores'))
-const resultCountText = computed(() => t('stores.filterShowingCount', {count: displayedStores.value.length}))
+  ? t('stores.filter.noResults')
+  : t('stores.no.stores'))
+const resultCountText = computed(() => t('stores.filter.showingCount', {count: displayedStores.value.length}))
 const scrollNoticeText = computed(() => displayedStores.value.length > 0
-    ? t('stores.scrollUpToShowResults', {count: displayedStores.value.length})
-    : t('stores.scrollUpNoResults'))
-const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('stores.filterMobileActive', {count: activeFilterCount.value}) : null)
+    ? t('stores.scroll.up.toShowResults', {count: displayedStores.value.length})
+    : t('stores.scroll.up.noResults'))
+const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('stores.filter.mobile.active', {count: activeFilterCount.value}) : null)
 
 /** Search is matched in the browser (DynamoDB `contains` is case-sensitive), so it needs every store loaded. */
 function searchedStores() {
@@ -326,17 +326,17 @@ onMounted(() => {
     <FilterableResourceLayout
       :active-filter-chips="activeFilterChips"
       :active-filters-aria-label="ACTIVE_FILTERS_ARIA_LABEL"
-      :active-filters-heading="t('stores.filterActiveHeading')"
-      :clear-all-label="t('stores.filterClearAll')"
-      :clear-label="t('stores.filterClear')"
+      :active-filters-heading="t('stores.filter.activeHeading')"
+      :clear-all-label="t('stores.filter.clear.all')"
+      :clear-label="t('stores.filter.clear.label')"
       :empty-state-icon="EMPTY_STATE_ICON"
       :empty-state-title="displayedEmptyTitle"
       :error-message="t('stores.loadFailed')"
       :facets="facets"
       :filter-aria-label="FILTER_ARIA_LABEL"
-      :filter-heading="t('stores.filterHeading')"
+      :filter-heading="t('stores.filter.heading')"
       :filter-mobile-active-label="mobileFilterActiveLabel"
-      :filter-mobile-toggle-label="t('stores.filterMobileToggle')"
+      :filter-mobile-toggle-label="t('stores.filter.mobile.toggle')"
       :get-item-key="storeKey"
       :has-active-filters="anyFilterActive"
       :has-loaded-once="hasLoadedOnce"
@@ -350,8 +350,8 @@ onMounted(() => {
       :result-count-text="resultCountText"
       :results-aria-label="RESULTS_ARIA_LABEL"
       :scroll-notice-text="scrollNoticeText"
-      :search-label="t('stores.searchLabel')"
-      :search-placeholder="t('stores.searchPlaceholder')"
+      :search-label="t('stores.search.label')"
+      :search-placeholder="t('stores.search.placeholder')"
       :search-query="search"
       :subtitle="t('stores.subtitle')"
       :title="t('stores.title')"
@@ -366,7 +366,7 @@ onMounted(() => {
             prepend-icon="mdi:plus"
             to="/stores/add"
         >
-          {{ t('stores.addStore') }}
+          {{ t('stores.add.store') }}
         </v-btn>
       </template>
 
@@ -377,7 +377,7 @@ onMounted(() => {
       <template #toolbar-extra>
         <BottomSheetSelect
             v-model="sortShown"
-            :aria-label="t('stores.sortBy')"
+            :aria-label="t('stores.sort.by')"
             :items="sortOptions"
             density="compact"
             hide-details
@@ -414,7 +414,7 @@ onMounted(() => {
 
     <v-btn
       v-if="user && !smAndUp"
-      :aria-label="t('stores.addStore')"
+      :aria-label="t('stores.add.store')"
       color="primary"
       icon="mdi:plus"
       location="bottom end"

@@ -25,24 +25,24 @@ watch(() => props.session.leaveDialog.value, () => {
     <v-card>
       <v-card-title class="p-6 pb-2">
         <h2 id="draft-leave-title" class="text-[22px] leading-7 font-heading whitespace-normal">
-          {{ confirmingDiscard ? t('drafts.discardSureTitle') : t('drafts.leaveChangesTitle') }}
+          {{ confirmingDiscard ? t('drafts.discard.sure.title') : t('drafts.leave.changes.title') }}
         </h2>
       </v-card-title>
       <v-card-text class="px-6 pt-0 pb-0 text-base">
-        {{ confirmingDiscard ? t('drafts.discardSureBody') : t('drafts.leaveChangesBody') }}
+        {{ confirmingDiscard ? t('drafts.discard.sure.body') : t('drafts.leave.changes.body') }}
       </v-card-text>
 
       <!-- One row from md up, where Dutch labels fit too (destructive on the left, the safe ones on the right); stacked below that, safe default on top. -->
       <div class="flex flex-col-reverse gap-3 p-6 md:flex-row md:flex-wrap md:items-center md:justify-end">
         <template v-if="!confirmingDiscard">
           <v-btn class="md:mr-auto max-md:w-full" color="error" prepend-icon="mdi:delete-outline" @click="confirmingDiscard = true">
-            {{ t('drafts.discardChanges') }}
+            {{ t('drafts.discard.changes.label') }}
           </v-btn>
           <v-btn class="max-md:w-full" prepend-icon="mdi:pencil-outline" @click="session.choose('stay')">
-            {{ t('drafts.keepEditing') }}
+            {{ t('drafts.keep.editing') }}
           </v-btn>
           <v-btn autofocus class="max-md:w-full" color="primary" prepend-icon="mdi:content-save-outline" @click="session.choose('keep')">
-            {{ t('drafts.keepDraft') }}
+            {{ t('drafts.keep.draft') }}
           </v-btn>
         </template>
         <template v-else>
@@ -50,7 +50,7 @@ watch(() => props.session.leaveDialog.value, () => {
             {{ t('drafts.back') }}
           </v-btn>
           <v-btn class="max-md:w-full" color="error" prepend-icon="mdi:delete-outline" @click="session.choose('discard')">
-            {{ t('drafts.discardYes') }}
+            {{ t('drafts.discard.yes') }}
           </v-btn>
         </template>
       </div>
@@ -66,15 +66,15 @@ watch(() => props.session.leaveDialog.value, () => {
   >
     <v-card>
       <v-card-title class="p-6 pb-2">
-        <h2 id="draft-leave-failed-title" class="text-[22px] leading-7 font-heading whitespace-normal">{{ t('drafts.leaveFailedTitle') }}</h2>
+        <h2 id="draft-leave-failed-title" class="text-[22px] leading-7 font-heading whitespace-normal">{{ t('drafts.leave.failed.title') }}</h2>
       </v-card-title>
-      <v-card-text class="px-6 pt-0 pb-0 text-base">{{ t('drafts.leaveFailedBody') }}</v-card-text>
+      <v-card-text class="px-6 pt-0 pb-0 text-base">{{ t('drafts.leave.failed.body') }}</v-card-text>
       <div class="flex flex-col-reverse gap-3 p-6 md:flex-row md:flex-wrap md:items-center md:justify-end">
         <v-btn class="md:mr-auto max-md:w-full" color="error" prepend-icon="mdi:logout" @click="session.choose('keep')">
-          {{ t('drafts.leaveAnyway') }}
+          {{ t('drafts.leave.anyway') }}
         </v-btn>
         <v-btn autofocus class="max-md:w-full" color="primary" prepend-icon="mdi:pencil-outline" @click="session.choose('stay')">
-          {{ t('drafts.keepEditing') }}
+          {{ t('drafts.keep.editing') }}
         </v-btn>
       </div>
     </v-card>

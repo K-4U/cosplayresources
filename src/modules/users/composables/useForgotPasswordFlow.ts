@@ -134,8 +134,8 @@ export function useForgotPasswordFlow() {
 
             requestState.value = 'error';
             requestError.value = isRateLimitedError(err)
-                ? t('auth.forgotPassword.columnA.errorRateLimited')
-                : t('auth.forgotPassword.columnA.errorGeneric');
+                ? t('auth.forgotPassword.columnA.error.rateLimited')
+                : t('auth.forgotPassword.columnA.error.generic');
             toast.error(requestError.value);
             return false;
         } finally {
@@ -153,18 +153,18 @@ export function useForgotPasswordFlow() {
         try {
             await resetPassword({username: targetEmail, options: {clientMetadata: {language: normalizeLanguage(locale.value)}}});
             startResendCountdown(false);
-            toast.success(t('auth.forgotPassword.columnB.codeSent'));
+            toast.success(t('auth.forgotPassword.columnB.code.sent'));
             return true;
         } catch (err: any) {
             captureHandledError(err, {context: 'useForgotPasswordFlow.resendCode'});
             if (isUserNotFoundError(err)) {
                 startResendCountdown(false);
-                toast.success(t('auth.forgotPassword.columnB.codeSent'));
+                toast.success(t('auth.forgotPassword.columnB.code.sent'));
                 return true;
             }
 
             confirmError.value = isRateLimitedError(err)
-                ? t('auth.forgotPassword.columnA.errorRateLimited')
+                ? t('auth.forgotPassword.columnA.error.rateLimited')
                 : t('auth.forgotPassword.columnB.errorGeneric');
             toast.error(confirmError.value);
             return false;
@@ -192,8 +192,8 @@ export function useForgotPasswordFlow() {
             captureHandledError(err, {context: 'useForgotPasswordFlow.confirmReset'});
             if (isInvalidResetCodeError(err)) {
                 resetField('verificationCode');
-                setFieldError('verificationCode', t('auth.forgotPassword.columnB.codeInvalid'));
-                toast.error(t('auth.forgotPassword.columnB.codeInvalid'));
+                setFieldError('verificationCode', t('auth.forgotPassword.columnB.code.invalid'));
+                toast.error(t('auth.forgotPassword.columnB.code.invalid'));
             } else if (err.name === 'InvalidPasswordException') {
                 setFieldError('password', t('auth.errors.passwordPolicy'));
             } else {

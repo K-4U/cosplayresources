@@ -51,7 +51,7 @@ export function useGlobalActions() {
   }
 
   const actions = computed<ActionDefinition[]>(() => [
-    {id: ACTIONS_DIALOG_ACTION_ID, group: 'app', labelKey: 'actions.open', icon: 'mdi:magnify', key: ['mod+k', '.'], run: () => dialog.openActions()},
+    {id: ACTIONS_DIALOG_ACTION_ID, group: 'app', labelKey: 'actions.open.label', icon: 'mdi:magnify', key: ['mod+k', '.'], run: () => dialog.openActions()},
     // `/` is the list filter on a list page (its own page action wins there); everywhere else it is the site search.
     {id: 'app.search', group: 'app', labelKey: 'search.action', keywordsKey: 'actions.keywords.search', icon: 'mdi:text-search', key: '/', run: () => openSiteSearch(router)},
     {id: 'app.shortcuts', group: 'app', labelKey: 'actions.shortcuts.title', keywordsKey: 'actions.keywords.shortcuts', icon: 'mdi:keyboard-outline', key: '?', run: () => dialog.openShortcuts()},
@@ -62,12 +62,12 @@ export function useGlobalActions() {
     {id: 'go.drafts', group: 'go', labelKey: 'drafts.my.menu', keywordsKey: 'actions.keywords.drafts', icon: 'mdi:file-document-edit-outline', permitted: () => !!user.value, run: goTo('/drafts')},
     {id: 'go.admin', group: 'go', labelKey: 'common.admin', icon: 'mdi:shield-account', permitted: () => canAccessAdmin.value, run: goTo('/admin')},
 
-    {id: 'app.privacySettings', group: 'app', labelKey: 'actions.privacySettings', icon: 'mdi:shield-check-outline', run: () => privacySettings.open()},
-    {id: 'go.privacy', group: 'go', labelKey: 'actions.privacyStatement', icon: 'mdi:file-document-outline', run: goTo('/privacy')},
+    {id: 'app.privacySettings', group: 'app', labelKey: 'actions.privacy.settings', icon: 'mdi:shield-check-outline', run: () => privacySettings.open()},
+    {id: 'go.privacy', group: 'go', labelKey: 'actions.privacy.statement', icon: 'mdi:file-document-outline', run: goTo('/privacy')},
     {id: 'go.terms', group: 'go', labelKey: 'actions.terms', icon: 'mdi:gavel', run: goTo('/terms')},
 
     {id: 'app.theme', group: 'app', labelKey: 'actions.toggleTheme', keywordsKey: 'actions.keywords.theme', icon: 'mdi:theme-light-dark', run: () => toggleTheme()},
-    {id: 'app.signOut', group: 'app', labelKey: 'common.signOut', keywordsKey: 'actions.keywords.signOut', icon: 'mdi:logout', permitted: () => !!user.value, run: goTo('/logout')},
+    {id: 'app.signOut', group: 'app', labelKey: 'common.sign.out', keywordsKey: 'actions.keywords.signOut', icon: 'mdi:logout', permitted: () => !!user.value, run: goTo('/logout')},
   ])
 
   onBeforeUnmount(useActionRegistry().register(() => actions.value))

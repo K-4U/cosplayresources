@@ -184,12 +184,12 @@ async function moveTagToCategory(tagId: string, categoryId: string | null) {
   tag.categoryId = categoryId
   try {
     await tagClient.value.update({id: tagId, categoryId}, {authMode: 'userPool'})
-    toast.success(t('admin.content.tagMoved'))
+    toast.success(t('admin.content.tag.moved'))
   } catch (err: any) {
     captureHandledError(err, { context: 'TagTreeEditor.moveTag' })
     tag.categoryId = previous
     console.error('Move tag error:', err)
-    toast.error(t('admin.content.tagMoveFailed') + ': ' + (err.message || ''))
+    toast.error(t('admin.content.tag.moveFailed') + ': ' + (err.message || ''))
   }
 }
 
@@ -203,12 +203,12 @@ async function persistCategoryOrder(newOrder: CategoryRow[]) {
     newOrder.forEach((category, index) => {
       category.sortOrder = index
     })
-    toast.success(t('admin.content.categoryReordered'))
+    toast.success(t('admin.content.category.reordered'))
   } catch (err: any) {
     captureHandledError(err, { context: 'TagTreeEditor.reorderCategories' })
     categories.value = previous
     console.error('Reorder categories error:', err)
-    toast.error(t('admin.content.categoryReorderFailed') + ': ' + (err.message || ''))
+    toast.error(t('admin.content.category.reorderFailed') + ': ' + (err.message || ''))
   }
 }
 
@@ -274,7 +274,7 @@ async function saveTagDialog() {
         color: tagDialogColor.value || undefined,
         categoryId: tagDialogCategoryId.value,
       }, {authMode: 'userPool'})
-      toast.success(t('admin.content.addTagSuccess'))
+      toast.success(t('admin.content.add.tag.success'))
     } else if (tagDialogTagId.value) {
       await tagClient.value.update({
         id: tagDialogTagId.value,
@@ -283,14 +283,14 @@ async function saveTagDialog() {
         color: tagDialogColor.value || undefined,
         categoryId: tagDialogCategoryId.value,
       }, {authMode: 'userPool'})
-      toast.success(t('admin.content.addTagSuccess'))
+      toast.success(t('admin.content.add.tag.success'))
     }
     tagDialogOpen.value = false
     await loadData()
   } catch (err: any) {
     captureHandledError(err, { context: 'TagTreeEditor.saveTag' })
     console.error('Save tag error:', err)
-    toast.error(t('admin.content.addTagFailed') + ': ' + (err.message || ''))
+    toast.error(t('admin.content.add.tag.failed') + ': ' + (err.message || ''))
   } finally {
     tagDialogSaving.value = false
   }
@@ -299,12 +299,12 @@ async function saveTagDialog() {
 async function deleteTag(tagId: string) {
   try {
     await tagClient.value.delete({id: tagId}, {authMode: 'userPool'})
-    toast.success(t('admin.content.deleteTagSuccess'))
+    toast.success(t('admin.content.delete.tag.success'))
     await loadData()
   } catch (err: any) {
     captureHandledError(err, { context: 'TagTreeEditor.deleteTag' })
     console.error('Delete tag error:', err)
-    toast.error(t('admin.content.deleteTagFailed') + ': ' + (err.message || ''))
+    toast.error(t('admin.content.delete.tag.failed') + ': ' + (err.message || ''))
   }
 }
 
@@ -341,21 +341,21 @@ async function saveCategoryDialog() {
         slug: slugify(categoryDialogName.value),
         sortOrder: categories.value.length,
       }, {authMode: 'userPool'})
-      toast.success(t('admin.content.addCategorySuccess'))
+      toast.success(t('admin.content.add.category.success'))
     } else if (categoryDialogCategoryId.value) {
       await categoryClient.value.update({
         id: categoryDialogCategoryId.value,
         name: categoryDialogName.value.trim(),
         slug: slugify(categoryDialogName.value),
       }, {authMode: 'userPool'})
-      toast.success(t('admin.content.addCategorySuccess'))
+      toast.success(t('admin.content.add.category.success'))
     }
     categoryDialogOpen.value = false
     await loadData()
   } catch (err: any) {
     captureHandledError(err, { context: 'TagTreeEditor.saveCategory' })
     console.error('Save category error:', err)
-    toast.error(t('admin.content.addCategoryFailed') + ': ' + (err.message || ''))
+    toast.error(t('admin.content.add.category.failed') + ': ' + (err.message || ''))
   } finally {
     categoryDialogSaving.value = false
   }
@@ -363,17 +363,17 @@ async function saveCategoryDialog() {
 
 async function deleteCategory(categoryId: string) {
   if (tagsForCategory(categoryId).length > 0) {
-    toast.error(t('admin.content.categoryDeleteBlocked'))
+    toast.error(t('admin.content.category.deleteBlocked'))
     return
   }
   try {
     await categoryClient.value.delete({id: categoryId}, {authMode: 'userPool'})
-    toast.success(t('admin.content.deleteCategorySuccess'))
+    toast.success(t('admin.content.delete.category.success'))
     await loadData()
   } catch (err: any) {
     captureHandledError(err, { context: 'TagTreeEditor.deleteCategory' })
     console.error('Delete category error:', err)
-    toast.error(t('admin.content.deleteCategoryFailed') + ': ' + (err.message || ''))
+    toast.error(t('admin.content.delete.category.failed') + ': ' + (err.message || ''))
   }
 }
 
@@ -396,7 +396,7 @@ onMounted(loadData)
       </v-col>
       <v-col class="sm:ml-auto mt-2 sm:mt-0" cols="12" sm="auto">
         <v-btn color="primary" prepend-icon="mdi:folder-plus-outline" @click="openAddCategoryDialog">
-          {{ t('admin.content.addCategory') }}
+          {{ t('admin.content.add.category.label') }}
         </v-btn>
       </v-col>
     </v-row>
@@ -447,19 +447,19 @@ onMounted(loadData)
     />
 
     <v-alert v-if="!loading && visibleCategories.length === 0 && !showUncategorized" type="info" variant="tonal">
-      {{ t('admin.content.noCategories') }}
+      {{ t('admin.content.no.categories') }}
     </v-alert>
 
     <!-- Add/Edit tag dialog -->
     <v-dialog v-model="tagDialogOpen" max-width="480">
       <v-card class="">
         <v-card-title class="p-4">
-          {{ tagDialogMode === 'add' ? t('admin.content.addTag') : t('admin.content.editTag') }}
+          {{ tagDialogMode === 'add' ? t('admin.content.add.tag.label') : t('admin.content.edit.tag') }}
         </v-card-title>
         <v-card-text class="flex flex-col gap-4">
           <v-text-field
               v-model="tagDialogName"
-              :label="t('admin.content.newTag')"
+              :label="t('admin.content.new.tag')"
               autofocus
               density="compact"
               hide-details
@@ -469,7 +469,7 @@ onMounted(loadData)
           <BottomSheetSelect
               v-model="tagDialogCategoryId"
               :items="[{title: t('admin.content.uncategorized'), value: null}, ...categories.map(c => ({title: c.name, value: c.id}))]"
-              :label="t('admin.content.category')"
+              :label="t('admin.content.category.label')"
               density="compact"
               hide-details
               item-title="title"
@@ -477,9 +477,9 @@ onMounted(loadData)
               variant="outlined"
           />
           <div class="flex items-center gap-2">
-            <BottomSheetMenu :close-on-content-click="false" :title="t('admin.content.tagColor')" location="bottom">
+            <BottomSheetMenu :close-on-content-click="false" :title="t('admin.content.tag.color')" location="bottom">
               <template #activator="{props: mp}">
-                <v-btn :style="{background: tagDialogColor}" :title="t('admin.content.tagColor')" icon size="small" v-bind="mp"/>
+                <v-btn :style="{background: tagDialogColor}" :title="t('admin.content.tag.color')" icon size="small" v-bind="mp"/>
               </template>
               <v-color-picker v-model="tagDialogColor" :modes="['hex']" class="mx-auto" mode="hex"/>
             </BottomSheetMenu>
@@ -500,12 +500,12 @@ onMounted(loadData)
     <v-dialog v-model="categoryDialogOpen" max-width="440">
       <v-card class="">
         <v-card-title class="p-4">
-          {{ categoryDialogMode === 'add' ? t('admin.content.addCategory') : t('admin.content.editCategory') }}
+          {{ categoryDialogMode === 'add' ? t('admin.content.add.category.label') : t('admin.content.edit.category') }}
         </v-card-title>
         <v-card-text>
           <v-text-field
               v-model="categoryDialogName"
-              :label="t('admin.content.newCategory')"
+              :label="t('admin.content.new.category')"
               autofocus
               density="compact"
               hide-details

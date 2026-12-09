@@ -73,10 +73,10 @@ const breadcrumbs = computed(() => [
 
 const headers = [
   {title: '', key: 'favicon', sortable: false, width: 48},
-  {title: t('admin.allStores.colName'), key: 'name', sortable: true},
-  {title: t('admin.allStores.colUrl'), key: 'url', sortable: false},
-  {title: t('admin.allStores.colStatus'), key: 'status', sortable: false},
-  {title: t('admin.allStores.colAdded'), key: 'createdAt', sortable: true},
+  {title: t('admin.allStores.col.name'), key: 'name', sortable: true},
+  {title: t('admin.allStores.col.url'), key: 'url', sortable: false},
+  {title: t('admin.allStores.col.status'), key: 'status', sortable: false},
+  {title: t('admin.allStores.col.added'), key: 'createdAt', sortable: true},
   {title: '', key: 'actions', sortable: false, align: 'end' as const},
 ]
 
@@ -145,7 +145,7 @@ async function hardDelete(store: StoreRow) {
     const entity = await STORE_DRAFT_TYPE.createEntity(draftDeps)
     if (await entity.load(store.id) === 'ready') await entity.remove()
     stores.value = stores.value.filter(s => s.id !== store.id)
-    toast.success(t('admin.allStores.hardDeleted'))
+    toast.success(t('admin.allStores.hard.deleted'))
   } catch (e: any) {
     captureHandledError(e, { context: 'StoresAdmin.hardDelete' })
     toast.error(e.message)
@@ -235,7 +235,7 @@ onMounted(loadData)
                 variant="tonal"
             >
               {{
-                item.deletedAt ? t('admin.allStores.statusDeleted') : (isPublished(item) ? t('admin.allStores.statusPublished') : t('admin.allStores.statusDraft'))
+                item.deletedAt ? t('admin.allStores.status.deleted') : (isPublished(item) ? t('admin.allStores.status.published') : t('admin.allStores.status.draft'))
               }}
             </v-chip>
           </div>
@@ -297,7 +297,7 @@ onMounted(loadData)
                   icon="mdi:restore"
                   @click="restore(item)"
               />
-              <ConfirmDialog :message="t('admin.allStores.hardDeleteConfirm')" @confirm="hardDelete(item)">
+              <ConfirmDialog :message="t('admin.allStores.hard.deleteConfirm')" @confirm="hardDelete(item)">
                 <template #activator="{props: dp}">
                   <v-btn variant="text"
                       color="error"

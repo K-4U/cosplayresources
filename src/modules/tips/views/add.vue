@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePage({meta: {titleKey: 'pageTitles.tipAdd', action: 'create', subject: 'Tip'}})
+definePage({meta: {titleKey: 'pageTitles.tip.add', action: 'create', subject: 'Tip'}})
 import {computed, onMounted, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
@@ -69,7 +69,7 @@ const {requestPublish, canPublish, publishing} = useDraftPageActions({
 const breadcrumbs = computed(() => [
   {title: t('breadcrumbs.home'), to: '/'},
   {title: t('tips.breadcrumb'), to: '/tips'},
-  {title: t('tips.shareBreadcrumb'), disabled: true},
+  {title: t('tips.share.breadcrumb'), disabled: true},
 ])
 
 function onWizardComplete(data: WizardData) {
@@ -144,9 +144,9 @@ onMounted(async () => {
               density="comfortable"
               @click="skipWizardExternal"
           >
-            {{ t('tips.wizard.skipWizard') }}
+            {{ t('tips.wizard.skip.wizard.label') }}
           </v-btn>
-          <p class="mt-2 mb-0 text-sm text-medium-emphasis">{{ t('tips.wizard.skipWizardHint') }}</p>
+          <p class="mt-2 mb-0 text-sm text-medium-emphasis">{{ t('tips.wizard.skip.wizard.hint') }}</p>
         </div>
       </v-col>
       <v-col class="hidden lg:flex items-end justify-center p-0" cols="4">
@@ -168,7 +168,7 @@ onMounted(async () => {
           :action-loading="actionLoading"
           :budget-impact-options="budgetImpactOptions"
           :errors="errors"
-          :card-title="t('tips.shareTitle')"
+          :card-title="t('tips.share.title')"
           :on-image-upload="handleImageUpload"
           :session="session"
           :time-required-options="timeRequiredOptions"

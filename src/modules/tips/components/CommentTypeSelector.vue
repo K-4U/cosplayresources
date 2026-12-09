@@ -9,16 +9,16 @@ const emit = defineEmits<{
 }>()
 
 const types = computed(() => [
-  {value: 'general', label: t('comments.typeGeneral'), icon: 'mdi:comment-outline'},
-  {value: 'question', label: t('comments.typeQuestion'), icon: 'mdi:help-circle-outline'},
-  {value: 'suggestion', label: t('comments.typeSuggestion'), icon: 'mdi:lightbulb-outline'},
-  {value: 'warning', label: t('comments.typeWarning'), icon: 'mdi:alert-outline'},
+  {value: 'general', label: t('comments.type.general'), icon: 'mdi:comment-outline'},
+  {value: 'question', label: t('comments.type.question'), icon: 'mdi:help-circle-outline'},
+  {value: 'suggestion', label: t('comments.type.suggestion'), icon: 'mdi:lightbulb-outline'},
+  {value: 'warning', label: t('comments.type.warning'), icon: 'mdi:alert-outline'},
 ])
 </script>
 
 <template>
   <div>
-    <div class="text-xs text-medium-emphasis mb-1">{{ t('comments.typePlaceholder') }}</div>
+    <div class="text-xs text-medium-emphasis mb-1">{{ t('comments.type.placeholder') }}</div>
     <v-chip-group :model-value="modelValue" @update:model-value="emit('update:modelValue', $event as string | null)">
       <v-chip
           v-for="type in types"

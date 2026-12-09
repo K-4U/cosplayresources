@@ -71,7 +71,7 @@ export function useChangePassword() {
                 );
 
                 if (!data?.success) {
-                    error.value = data?.reason || t('preferences.password.errorGeneric');
+                    error.value = data?.reason || t('preferences.password.error.generic');
                     toast.error(error.value);
                     return false;
                 }
@@ -95,10 +95,10 @@ export function useChangePassword() {
         } catch (err: any) {
             captureHandledError(err, {context: 'useChangePassword.updatePassword'});
             if (mode.value === 'change' && isWrongCurrentPasswordError(err)) {
-                setFieldError('currentPassword', t('preferences.password.errorWrongCurrent'));
-                toast.error(t('preferences.password.errorWrongCurrent'));
+                setFieldError('currentPassword', t('preferences.password.error.wrongCurrent'));
+                toast.error(t('preferences.password.error.wrongCurrent'));
             } else {
-                error.value = t('preferences.password.errorGeneric');
+                error.value = t('preferences.password.error.generic');
                 toast.error(error.value);
             }
             return false;

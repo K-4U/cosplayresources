@@ -23,7 +23,7 @@ async function changeLanguage(language: AppLanguage) {
     settings.language = language
   } catch (error) {
     captureHandledError(error, {context: 'LanguageSettings.changeLanguage'})
-    toast.error(t('preferences.languageSaveError'))
+    toast.error(t('preferences.language.saveError'))
   } finally {
     saving.value = false
   }
@@ -31,12 +31,12 @@ async function changeLanguage(language: AppLanguage) {
 </script>
 
 <template>
-  <SettingsGroup :hint="t('preferences.languageHint')" :title="t('preferences.language')">
+  <SettingsGroup :hint="t('preferences.language.hint')" :title="t('preferences.language.label')">
     <LanguageSelect
         :model-value="settings.language"
         :disabled="saving"
-        :aria-label="t('preferences.language')"
-        :hint="t('language.selectHint')"
+        :aria-label="t('preferences.language.label')"
+        :hint="t('language.select.hint')"
         label=""
         @update:model-value="changeLanguage"
     />

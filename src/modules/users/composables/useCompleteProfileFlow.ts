@@ -139,11 +139,11 @@ export function useCompleteProfileFlow() {
 
       if (!available) {
         if (usernameStatus.value === 'taken') {
-          setFieldError('username', t('auth.signupWizard.usernameTaken'))
+          setFieldError('username', t('auth.signupWizard.username.taken'))
         } else if (usernameStatus.value === 'invalid') {
-          setFieldError('username', t('auth.signupWizard.usernameInvalid'))
+          setFieldError('username', t('auth.signupWizard.username.invalid'))
         } else if (!usernameError.value) {
-          submitError.value = t('auth.completeProfile.usernameCheckError')
+          submitError.value = t('auth.completeProfile.username.checkError')
         }
         return
       }
@@ -189,7 +189,7 @@ export function useCompleteProfileFlow() {
         if (!claimResult?.success) {
           if (claimResult?.reason === 'username_taken') {
             step.value = 1
-            submitError.value = t('auth.signupWizard.usernameTaken')
+            submitError.value = t('auth.signupWizard.username.taken')
             setFieldError('username', submitError.value)
           } else {
             submitError.value = t('auth.completeProfile.submitError')

@@ -44,8 +44,8 @@ watch(showEmbed, async (shown) => {
 const buttonLabel = computed(() => !provider.value
   ? ''
   : props.title
-    ? t('embed.loadWithTitle', {provider: provider.value.name, title: props.title})
-    : t('embed.load', {provider: provider.value.name}))
+    ? t('embed.load.withTitle', {provider: provider.value.name, title: props.title})
+    : t('embed.load.label', {provider: provider.value.name}))
 
 function onAlways(on: boolean | null) {
   if (provider.value) setAllowed(provider.value.id, on === true)
@@ -79,7 +79,7 @@ const safeUrl = computed(() => /^https:\/\//i.test(props.url) ? props.url : null
     >
       <v-icon aria-hidden="true" class="text-medium-emphasis" size="36">{{ provider.icon }}</v-icon>
       <p v-if="title" class="m-0 font-heading text-base font-bold">{{ title }}</p>
-      <v-btn :aria-label="buttonLabel" prepend-icon="mdi:play-circle-outline" @click="loadedOnce = true">{{ t('embed.load', {provider: provider.name}) }}</v-btn>
+      <v-btn :aria-label="buttonLabel" prepend-icon="mdi:play-circle-outline" @click="loadedOnce = true">{{ t('embed.load.label', {provider: provider.name}) }}</v-btn>
       <v-checkbox
           :label="t('embed.always', {provider: provider.name})"
           :model-value="false"

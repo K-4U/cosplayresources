@@ -22,7 +22,7 @@ const draft = defineModel<AddressDraft>({required: true})
 
 const {t} = useI18n()
 
-const postcodeError = computed(() => props.showErrors && !normalisePostcode(draft.value.postcode) ? t('stores.locations.postcodeInvalid') : undefined)
+const postcodeError = computed(() => props.showErrors && !normalisePostcode(draft.value.postcode) ? t('stores.locations.postcode.invalid') : undefined)
 const numberError = computed(() => props.showErrors && houseNumberOf(draft.value) === undefined ? t('stores.locations.numberInvalid') : undefined)
 
 const lookup = useAddressLookup()
@@ -71,7 +71,7 @@ const addition = field('addition')
           v-model="postcode"
           :disabled="disabled"
           :error-messages="postcodeError"
-          :label="t('stores.locations.postcode')"
+          :label="t('stores.locations.postcode.label')"
           autocomplete="postal-code"
           class="col-span-3 sm:col-span-2"
           hide-details="auto"

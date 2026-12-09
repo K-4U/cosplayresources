@@ -10,10 +10,10 @@ const permission = {action: 'read', subject: 'News'} as const
   <Can :I="permission.action" :a="permission.subject">
     <article class="relative flex min-h-48 flex-col border-r border-b border-line bg-surface p-6">
       <v-icon class="mb-2 text-primary" size="28">mdi:newspaper-variant-outline</v-icon>
-      <h2 class="mb-2 font-heading text-[1.375rem] font-semibold text-on-surface">{{ t('home.featureNewsTitle') }}</h2>
-      <p class="mb-6 text-on-surface/60">{{ t('home.featureNewsDesc') }}</p>
+      <h2 class="mb-2 font-heading text-[1.375rem] font-semibold text-on-surface">{{ t('home.feature.news.title') }}</h2>
+      <p class="mb-6 text-on-surface/60">{{ t('home.feature.news.desc') }}</p>
       <v-btn append-icon="mdi:arrow-right" class="mt-auto self-start" color="warning" to="/news">
-        {{ t('home.featureNewsCta') }}
+        {{ t('home.feature.news.cta') }}
       </v-btn>
     </article>
   </Can>

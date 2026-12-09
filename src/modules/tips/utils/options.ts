@@ -1,14 +1,14 @@
 export const TIME_REQUIRED_OPTIONS = [
-  {value: 'short', labelKey: 'tips.timeShort', iconCount: 1},
-  {value: 'medium', labelKey: 'tips.timeMedium', iconCount: 2},
-  {value: 'long', labelKey: 'tips.timeLong', iconCount: 3},
+  {value: 'short', labelKey: 'tips.time.short', iconCount: 1},
+  {value: 'medium', labelKey: 'tips.time.medium', iconCount: 2},
+  {value: 'long', labelKey: 'tips.time.long', iconCount: 3},
 ] as const
 
 export const BUDGET_IMPACT_OPTIONS = [
-  {value: 'saves_money', labelKey: 'tips.budgetSavesMoney', icon: 'mdi:cash-plus', iconText: '€', color: 'success'},
-  {value: 'cheap', labelKey: 'tips.budgetCheap', icon: 'mdi:currency-eur-off', iconText: '€'},
-  {value: 'average', labelKey: 'tips.budgetAverage', icon: 'mdi:currency-eur', iconText: '€€'},
-  {value: 'investment', labelKey: 'tips.budgetInvestment', icon: 'mdi:trending-up', iconText: '€€€'},
+  {value: 'saves_money', labelKey: 'tips.budget.savesMoney', icon: 'mdi:cash-plus', iconText: '€', color: 'success'},
+  {value: 'cheap', labelKey: 'tips.budget.cheap', icon: 'mdi:currency-eur-off', iconText: '€'},
+  {value: 'average', labelKey: 'tips.budget.average', icon: 'mdi:currency-eur', iconText: '€€'},
+  {value: 'investment', labelKey: 'tips.budget.investment', icon: 'mdi:trending-up', iconText: '€€€'},
 ] as const
 
 type Translate = (key: string) => string

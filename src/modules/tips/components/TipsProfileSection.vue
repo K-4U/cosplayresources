@@ -17,7 +17,7 @@ async function load() {
     id: tip.id,
     to: tipPath(tip),
     title: tip.title ?? '',
-    subtitle: tip.content ?? undefined,
+    subtitle: [tip.content],
     fallbackIcon: 'mdi:lightbulb-outline',
   }))
 }

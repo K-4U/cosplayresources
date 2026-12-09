@@ -25,10 +25,10 @@ const fadeInDelay2Class = 'transition-[opacity,translate] duration-800 delay-400
               :class="fadeInClass"
               class="font-heading text-[length:clamp(2.5rem,5vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.01em] text-on-surface mb-4"
           >
-            {{ t('home.heroTitle') }} <span class="text-primary italic">{{ t('home.heroHighlight') }}</span>
+            {{ t('home.hero.title') }} <span class="text-primary italic">{{ t('home.hero.highlight') }}</span>
           </h1>
           <p :class="fadeInDelayClass" class="text-[1.125rem] text-on-surface/60 max-w-[42ch] mb-6">
-            {{ t('home.heroSubtitle') }}
+            {{ t('home.hero.subtitle') }}
           </p>
           <div
               :aria-label="t('home.primaryActions')"

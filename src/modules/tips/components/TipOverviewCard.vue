@@ -28,14 +28,14 @@ const titleOf = (options: { title: string; value: string }[], value: string | nu
 const rows = computed(() => {
   const words = props.values.content.trim() ? props.values.content.trim().split(/\s+/).length : 0
   return [
-    {label: t('tips.fieldProblem'), value: props.values.title.trim(), required: true},
-    {label: t('tips.fieldContent'), value: words ? t('tips.wordCount', words) : '', required: true},
-    {label: t('tips.fieldSkillLevel'), value: props.values.skillLevel ? t(`tips.skillLevel${props.values.skillLevel}`) : '', required: true},
-    {label: t('tips.fieldTimeRequired'), value: titleOf(props.timeRequiredOptions, props.values.timeRequired)},
-    {label: t('tips.fieldBudgetImpact'), value: titleOf(props.budgetImpactOptions, props.values.budgetImpact)},
-    {label: t('tips.fieldTags'), value: props.tipTags.filter(tag => props.values.tagIds.includes(tag.id)).map(tag => tag.name).join(', ')},
-    {label: t('tips.fieldMaterials'), value: props.values.requiredMaterials.join(', ')},
-    {label: t('tips.fieldSafetyWarnings'), value: props.values.safetyWarnings.length ? t('tips.safetyShown', props.values.safetyWarnings.length) : ''},
+    {label: t('tips.field.problem.label'), value: props.values.title.trim(), required: true},
+    {label: t('tips.field.content'), value: words ? t('tips.wordCount', words) : '', required: true},
+    {label: t('tips.field.skillLevel'), value: props.values.skillLevel ? t(`tips.skill.level${props.values.skillLevel}`) : '', required: true},
+    {label: t('tips.field.timeRequired'), value: titleOf(props.timeRequiredOptions, props.values.timeRequired)},
+    {label: t('tips.field.budgetImpact'), value: titleOf(props.budgetImpactOptions, props.values.budgetImpact)},
+    {label: t('tips.field.tags'), value: props.tipTags.filter(tag => props.values.tagIds.includes(tag.id)).map(tag => tag.name).join(', ')},
+    {label: t('tips.field.materials.label'), value: props.values.requiredMaterials.join(', ')},
+    {label: t('tips.field.safetyWarnings'), value: props.values.safetyWarnings.length ? t('tips.safety.shown', props.values.safetyWarnings.length) : ''},
   ]
 })
 </script>

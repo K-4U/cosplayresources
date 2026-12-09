@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 definePage({
   meta: {
-    titleKey: 'pageTitles.adminFeatured',
+    titleKey: 'pageTitles.admin.featured.label',
     action: 'admin',
     subject: 'Featured',
     adminCard: {
@@ -25,7 +25,7 @@ const {t} = useI18n()
 const router = useRouter()
 
 usePageActions(() => [
-  {id: 'list.add', labelKey: 'featured.admin.addPhoto', icon: 'mdi:plus', run: () => router.push('/admin/featured/add')},
+  {id: 'list.add', labelKey: 'featured.admin.add.photo', icon: 'mdi:plus', run: () => router.push('/admin/featured/add')},
 ])
 const list = useFeaturedList()
 const {entries, onHome, notShown, loading, loadFailed, announcement} = list
@@ -72,7 +72,7 @@ function cancelDelete() {
     <div class="flex items-center justify-between flex-wrap gap-3 mb-2">
       <h1 ref="heading" class="text-[28px] leading-9 font-heading font-black" tabindex="-1">{{ t('admin.featured.title') }}</h1>
       <v-btn color="primary" prepend-icon="mdi:plus" to="/admin/featured/add">
-        {{ t('featured.admin.addPhoto') }}
+        {{ t('featured.admin.add.photo') }}
       </v-btn>
     </div>
     <p class="text-sm text-medium-emphasis mb-6">{{ t('featured.admin.help') }}</p>
@@ -104,9 +104,9 @@ function cancelDelete() {
     <div v-else class="flex flex-col gap-8">
       <FeaturedAdminSection
           :all-entries="entries"
-          :empty-text="t('featured.admin.list.onHomeEmpty')"
+          :empty-text="t('featured.admin.list.on.home.empty')"
           :entries="onHome"
-          :title="t('featured.admin.list.onHomeTitle', {count: onHome.length, max: FEATURED_MAX_ACTIVE})"
+          :title="t('featured.admin.list.on.home.title', {count: onHome.length, max: FEATURED_MAX_ACTIVE})"
           heading-id="featured-on-home"
           orderable
           @delete="askDelete"
@@ -116,9 +116,9 @@ function cancelDelete() {
       />
       <FeaturedAdminSection
           :all-entries="entries"
-          :empty-text="t('featured.admin.list.notShownEmpty')"
+          :empty-text="t('featured.admin.list.not.shown.empty')"
           :entries="notShown"
-          :title="t('featured.admin.list.notShownTitle', {count: notShown.length})"
+          :title="t('featured.admin.list.not.shown.title', {count: notShown.length})"
           heading-id="featured-not-shown"
           @delete="askDelete"
           @toggle="list.setActive"

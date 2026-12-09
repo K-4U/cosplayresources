@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 definePage({
   meta: {
-    titleKey: 'pageTitles.adminFeedback',
+    titleKey: 'pageTitles.admin.feedback',
     action: 'review',
     subject: 'Feedback',
   },
@@ -89,7 +89,7 @@ onMounted(queue.load)
           <v-btn :loading="loading" prepend-icon="mdi:refresh" @click="queue.load">{{ t('feedback.review.retry') }}</v-btn>
         </template>
       </v-empty-state>
-      <v-empty-state v-else-if="!entries.length" :text="t('feedback.review.emptyText')" :title="t('feedback.review.empty')" icon="mdi:clipboard-check-outline"/>
+      <v-empty-state v-else-if="!entries.length" :text="t('feedback.review.empty.text')" :title="t('feedback.review.empty.label')" icon="mdi:clipboard-check-outline"/>
 
       <template v-else>
         <FeedbackQueueFilter
@@ -104,7 +104,7 @@ onMounted(queue.load)
         />
 
         <h2 ref="listHeading" class="m-0 mb-3 text-lg font-heading font-bold" tabindex="-1">{{ t('feedback.review.listHeading', {count: visible.length}) }}</h2>
-        <v-empty-state v-if="!visible.length" :title="t('feedback.review.emptyFiltered')" icon="mdi:filter-remove-outline">
+        <v-empty-state v-if="!visible.length" :title="t('feedback.review.empty.filtered')" icon="mdi:filter-remove-outline">
           <template #actions>
             <v-btn @click="kinds = []; modules = []">{{ t('feedback.review.showAll') }}</v-btn>
           </template>
@@ -145,7 +145,7 @@ onMounted(queue.load)
           <v-btn :loading="handled.loading.value" prepend-icon="mdi:refresh" @click="handled.load">{{ t('feedback.review.retry') }}</v-btn>
         </template>
       </v-empty-state>
-      <v-empty-state v-else-if="!handledReports.length" :text="t('feedback.handled.emptyText')" :title="t('feedback.handled.empty')" icon="mdi:history"/>
+      <v-empty-state v-else-if="!handledReports.length" :text="t('feedback.handled.empty.text')" :title="t('feedback.handled.empty.label')" icon="mdi:history"/>
       <template v-else>
         <h2 class="m-0 mb-3 text-lg font-heading font-bold">{{ t('feedback.handled.heading', {count: handledReports.length}) }}</h2>
         <ul class="m-0 flex list-none flex-col gap-3 p-0">

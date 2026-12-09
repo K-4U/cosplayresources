@@ -33,8 +33,8 @@ const breadcrumbs = computed(() => [
 ])
 const cardTitle = computed(() => t(
     mode.value === 'change'
-        ? 'preferences.password.titleChange'
-        : 'preferences.password.titleSet',
+        ? 'preferences.password.title.change'
+        : 'preferences.password.title.set',
 ))
 
 async function handleSubmit() {
@@ -46,7 +46,7 @@ async function handleSubmit() {
 usePageActions(() => [
   {
     id: 'password.save',
-    labelKey: () => (mode.value === 'change' ? 'preferences.password.titleChange' : 'preferences.password.titleSet'),
+    labelKey: () => (mode.value === 'change' ? 'preferences.password.title.change' : 'preferences.password.title.set'),
     icon: 'mdi:content-save',
     key: 'mod+s',
     claimKeyWhenDisabled: true,

@@ -24,7 +24,7 @@ const toggle = (list: string[], id: string) => list.includes(id) ? list.filter(i
 
 <template>
   <div class="flex flex-col gap-3">
-    <div v-if="props.moduleList.length > 1" :aria-label="t('feedback.review.moduleFilterLabel')" class="flex flex-wrap gap-2" role="group">
+    <div v-if="props.moduleList.length > 1" :aria-label="t('feedback.review.module.filterLabel')" class="flex flex-wrap gap-2" role="group">
       <v-chip
           v-for="module in props.moduleList"
           :key="module.id"

@@ -13,27 +13,42 @@
     "users": "Users & Security",
     "profile": "Profile",
     "admin": "Admin",
-    "signOut": "Sign Out",
-    "signIn": "Sign In",
-    "close": "Close",
+    "sign": {
+      "out": "Sign Out",
+      "in": "Sign In"
+    },
+    "close": {
+      "label": "Close",
+      "navigationMenu": "Close navigation menu"
+    },
     "cancel": "Cancel",
     "delete": "Delete",
     "edit": "Edit",
     "back": "Back",
     "next": "Next",
-    "addedBy": "Added by",
+    "added": {
+      "label": "Added",
+      "by": "Added by"
+    },
     "postedOn": "Posted on",
-    "added": "Added",
     "updated": "Updated",
     "edited": "(edited)",
     "noDescription": "No description provided.",
     "markdownHelp": "How does Markdown work?",
-    "externalImageWarning": "This image is on another site and may be deleted there at any time. Upload it with the image button instead. Readers only see an image from another site after they click it.",
-    "externalImageWarningNoUpload": "This image is on another site and may be deleted there at any time. Readers only see an image from another site after they click it.",
+    "external": {
+      "image": {
+        "warning": {
+          "label": "This image is on another site and may be deleted there at any time. Upload it with the image button instead. Readers only see an image from another site after they click it.",
+          "noUpload": "This image is on another site and may be deleted there at any time. Readers only see an image from another site after they click it."
+        }
+      }
+    },
     "orContinueWith": "or continue with",
     "write": "Write",
-    "preview": "Preview",
-    "previewEmpty": "Nothing to preview yet.",
+    "preview": {
+      "label": "Preview",
+      "empty": "Nothing to preview yet."
+    },
     "appTitle": "Cosplay Resources",
     "search": "Search...",
     "other": "Other",
@@ -45,17 +60,22 @@
     "navigation": "Navigation",
     "skipToContent": "Skip to main content",
     "overviewTitle": "Overview",
-    "pickerSearch": "Search or add",
-    "pickerAdd": "Add “{name}”",
-    "pickerSelected": "{count} selected",
+    "picker": {
+      "search": "Search or add",
+      "add": "Add “{name}”",
+      "selected": "{count} selected"
+    },
     "tagCreateFailed": "Failed to add this tag",
     "galeAlt": "Gale",
     "removeFilter": "Remove filter {label}",
     "loadingMore": "Loading more",
-    "userAvatar": "User avatar",
-    "userAvatarFor": "Avatar of {name}",
+    "user": {
+      "avatar": {
+        "label": "User avatar",
+        "for": "Avatar of {name}"
+      }
+    },
     "openNavigationMenu": "Open navigation menu",
-    "closeNavigationMenu": "Close navigation menu",
     "preferencesBanner": {
       "ariaLabel": "Preferences customisation notice",
       "message": "Your language and navigation are set to defaults — you can customise them anytime.",
@@ -64,42 +84,62 @@
     }
   },
   "home": {
-    "heroTitle": "Elevate Your",
-    "heroHighlight": "Cosplay",
-    "heroSubtitle": "Your centralised hub for tools, materials, and community wisdom. Find everything you need for your next masterpiece.",
+    "hero": {
+      "title": "Elevate Your",
+      "highlight": "Cosplay",
+      "subtitle": "Your centralised hub for tools, materials, and community wisdom. Find everything you need for your next masterpiece."
+    },
     "primaryActions": "Primary actions",
-    "modulesKicker": "What's here",
-    "modulesTitle": "Explore the hub",
+    "modules": {
+      "kicker": "What's here",
+      "title": "Explore the hub"
+    },
     "exploreStores": "Explore Stores",
     "getTips": "Get Tips",
     "createAccount": "Create account",
     "readNews": "Read News",
-    "featureStoresTitle": "Store Database",
-    "featureStoresDesc": "A curated list of stores for wigs, lenses, fabrics, and specialised tools.",
-    "featureStoresCta": "Browse stores",
-    "featureTipsTitle": "Tips & Tricks",
-    "featureTipsDesc": "Expert advice and community guides to help you overcome any crafting challenge.",
-    "featureTipsCta": "Read guides",
-    "featureNewsTitle": "Community News",
-    "featureNewsDesc": "Stay up to date with announcements, events, and highlights from the community.",
-    "featureNewsCta": "Read news",
-    "featureCommunityTitle": "Community Driven",
-    "featureCommunityDesc": "Voted and reviewed by cosplayers like you to ensure the best quality information.",
-    "featureCommunityCta": "Join community",
+    "feature": {
+      "stores": {
+        "title": "Store Database",
+        "desc": "A curated list of stores for wigs, lenses, fabrics, and specialised tools.",
+        "cta": "Browse stores"
+      },
+      "tips": {
+        "title": "Tips & Tricks",
+        "desc": "Expert advice and community guides to help you overcome any crafting challenge.",
+        "cta": "Read guides"
+      },
+      "news": {
+        "title": "Community News",
+        "desc": "Stay up to date with announcements, events, and highlights from the community.",
+        "cta": "Read news"
+      },
+      "community": {
+        "title": "Community Driven",
+        "desc": "Voted and reviewed by cosplayers like you to ensure the best quality information.",
+        "cta": "Join community"
+      }
+    },
     "dashboard": {
       "title": "Welcome back!",
       "subtitle": "Here's what's been happening lately.",
-      "recentStores": "Recent Stores",
-      "recentTips": "Recent Tips",
-      "recentComments": "Recent Comments",
-      "recentNews": "Recent News",
-      "noStores": "No stores added yet.",
-      "noTips": "No tips shared yet.",
-      "noComments": "No comments posted yet.",
-      "noNews": "No news posted yet.",
-      "onAStore": "a store",
-      "onATip": "a tip",
-      "onNews": "a news post",
+      "recent": {
+        "stores": "Recent Stores",
+        "tips": "Recent Tips",
+        "comments": "Recent Comments",
+        "news": "Recent News"
+      },
+      "empty": {
+        "stores": "No stores added yet.",
+        "tips": "No tips shared yet.",
+        "comments": "No comments posted yet.",
+        "news": "No news posted yet."
+      },
+      "contentType": {
+        "store": "a store",
+        "tip": "a tip",
+        "news": "a news post"
+      },
       "commentOn": "on",
       "readMore": "Read full article",
       "contentTruncated": "Article truncated — click to read more"
@@ -108,98 +148,182 @@
   "stores": {
     "title": "Stores",
     "subtitle": "Discover reliable stores for all your cosplay materials: from EVA foam and Worbla to wigs, patterns, contact lenses and airbrush paint.",
-    "viewStore": "View",
-    "searchPlaceholder": "Search stores or materials...",
-    "searchLabel": "Search stores",
+    "view": {
+      "store": "View",
+      "all": {
+        "stores": "View all stores",
+        "tips": "View all tips"
+      }
+    },
+    "search": {
+      "placeholder": "Search stores or materials...",
+      "label": "Search stores"
+    },
     "profileLabel": "Store profile",
     "materialsHeading": "Materials sold",
     "recommended": "Recommended",
-    "notRecommended": "Not recommended",
-    "detailsHeading": "Store details",
-    "visitDomain": "Visit {domain}",
-    "alternativesHeading": "Alternative stores",
-    "viewAllStores": "View all stores",
-    "paymentMethodsHeading": "Payment methods",
+    "not": {
+      "recommended": "Not recommended",
+      "found": "Store not found."
+    },
+    "details": {
+      "label": "Details",
+      "heading": "Store details"
+    },
+    "visit": {
+      "domain": "Visit {domain}",
+      "store": "Visit store"
+    },
+    "alternatives": {
+      "heading": "Alternative stores",
+      "empty": "No other stores sell these materials yet."
+    },
+    "payment": {
+      "methodsHeading": "Payment methods",
+      "ideal": "iDEAL",
+      "paypal": "PayPal",
+      "creditCard": "Credit card",
+      "bancontact": "Bancontact",
+      "applePay": "Apple Pay",
+      "googlePay": "Google Pay",
+      "bankTransfer": "Bank transfer",
+      "pin": "Card in the shop",
+      "cash": "Cash in the shop"
+    },
     "customerServiceLanguagesHeading": "Customer service language",
-    "paymentIdeal": "iDEAL",
-    "paymentPaypal": "PayPal",
-    "paymentCreditCard": "Credit card",
-    "paymentBancontact": "Bancontact",
-    "paymentApplePay": "Apple Pay",
-    "paymentGooglePay": "Google Pay",
-    "paymentBankTransfer": "Bank transfer",
-    "langEnglish": "English",
-    "langDutch": "Dutch",
-    "langGerman": "German",
-    "langFrench": "French",
-    "langChinese": "Chinese",
-    "validationPaymentRequired": "Please select at least one payment method.",
-    "alternativesEmpty": "No other stores sell these materials yet.",
-    "relatedTipsHeading": "Related tips",
-    "relatedTipsEmpty": "No tips use these materials yet.",
-    "viewAllTips": "View all tips",
-    "filterClear": "Clear",
-    "filterMyStores": "My Stores",
-    "filterSearchChip": "Search: {query}",
+    "lang": {
+      "english": "English",
+      "dutch": "Dutch",
+      "german": "German",
+      "french": "French",
+      "chinese": "Chinese"
+    },
+    "validation": {
+      "paymentRequired": "Please select at least one payment method.",
+      "required": "Please enter a store name.",
+      "tagRequired": "Please select at least one tag.",
+      "urlOrLocation": "Add a website or at least one shop address"
+    },
+    "related": {
+      "tips": {
+        "heading": "Related tips",
+        "empty": "No tips use these materials yet."
+      }
+    },
+    "filter": {
+      "clear": {
+        "label": "Clear",
+        "all": "Clear all filters"
+      },
+      "myStores": "My Stores",
+      "searchChip": "Search: {query}",
+      "all": "All",
+      "tagsHeading": "Tags",
+      "uncategorized": "Uncategorized",
+      "paymentMethodsHeading": "Payment methods",
+      "selectAllInCategory": "Select all in {category}",
+      "favourites": "My Favourites",
+      "quickFiltersHeading": "Quick filters",
+      "heading": "Filter",
+      "activeHeading": "Active filters:",
+      "showingCount": "Showing {count} stores",
+      "noResults": "No stores match your filters.",
+      "price": {
+        "range": {
+          "heading": "Price Range",
+          "budget": "Budget",
+          "midRange": "Mid-range",
+          "premium": "Premium"
+        }
+      },
+      "shipping": {
+        "time": {
+          "heading": "Shipping Time",
+          "sameDay": "Same day",
+          "nextDay": "Next day",
+          "months": "Months",
+          "several": {
+            "days": "Several days",
+            "weeks": "Several weeks"
+          }
+        }
+      },
+      "ship": {
+        "from": {
+          "heading": "Ships From",
+          "eu": "EU",
+          "china": "China",
+          "us": "US",
+          "canada": "Canada"
+        }
+      },
+      "mobile": {
+        "toggle": "Filter",
+        "active": "{count} active"
+      }
+    },
     "breadcrumb": "Stores",
-    "filterAll": "All",
-    "filterTagsHeading": "Tags",
-    "filterUncategorized": "Uncategorized",
-    "filterPriceRangeHeading": "Price Range",
-    "filterPriceRangeBudget": "Budget",
-    "filterPriceRangeMidRange": "Mid-range",
-    "filterPriceRangePremium": "Premium",
-    "filterShippingTimeHeading": "Shipping Time",
-    "filterShippingTimeSameDay": "Same day",
-    "filterShippingTimeNextDay": "Next day",
-    "filterShippingTimeSeveralDays": "Several days",
-    "filterShippingTimeSeveralWeeks": "Several weeks",
-    "filterShippingTimeMonths": "Months",
-    "filterShipFromHeading": "Ships From",
-    "filterPaymentMethodsHeading": "Payment methods",
-    "filterShipFromEu": "EU",
-    "filterShipFromChina": "China",
-    "filterShipFromUs": "US",
-    "filterShipFromCanada": "Canada",
     "factShipFrom": "Ships from: {values}",
-    "filterSelectAllInCategory": "Select all in {category}",
-    "filterFavourites": "My Favourites",
-    "filterQuickFiltersHeading": "Quick filters",
-    "filterHeading": "Filter",
-    "filterMobileToggle": "Filter",
-    "filterMobileActive": "{count} active",
-    "filterClearAll": "Clear all filters",
-    "filterActiveHeading": "Active filters:",
-    "filterShowingCount": "Showing {count} stores",
-    "scrollUpToShowResults": "Scroll up to show {count} results",
-    "scrollUpNoResults": "Scroll up — no stores match your filters",
-    "filterNoResults": "No stores match your filters.",
+    "scroll": {
+      "up": {
+        "toShowResults": "Scroll up to show {count} results",
+        "noResults": "Scroll up — no stores match your filters"
+      }
+    },
     "loadFailed": "Failed to load stores.",
-    "addStore": "Add Store",
-    "noStores": "No stores found.",
-    "sortBy": "Sort by",
-    "sortDefault": "Newest",
-    "sortNameAsc": "Name A–Z",
-    "sortNameDesc": "Name Z–A",
-    "sortVotesDesc": "Most Votes",
-    "sortVotesAsc": "Least Votes",
-    "details": "Details",
+    "add": {
+      "store": "Add Store",
+      "title": "Add New Store",
+      "breadcrumb": "Add Store",
+      "website": "Add a website"
+    },
+    "no": {
+      "stores": "No stores found.",
+      "website": {
+        "yet": "No website. This store is found by its shop address.",
+        "link": "No website? Add a shop address instead"
+      }
+    },
+    "sort": {
+      "by": "Sort by",
+      "default": "Newest",
+      "name": {
+        "asc": "Name A–Z",
+        "desc": "Name Z–A"
+      },
+      "votes": {
+        "desc": "Most Votes",
+        "asc": "Least Votes"
+      }
+    },
     "votes": "Votes",
     "upvote": "Upvote",
     "downvote": "Downvote",
-    "backToList": "Back to Stores",
-    "notFound": "Store not found.",
-    "deleteConfirm": "Are you sure you want to delete this store?",
-    "deleteSuccess": "Store deleted successfully",
-    "deleteFailed": "Failed to delete store",
-    "voteSuccess": "Vote recorded!",
-    "voteFailed": "Failed to vote",
-    "addTitle": "Add New Store",
-    "addBreadcrumb": "Add Store",
-    "editTitle": "Edit Store",
-    "editBreadcrumb": "Edit",
-    "stepUrl": "Enter URL",
-    "stepUrlHint": "Enter the website address of the store. We'll automatically fetch its name, description, and icon.",
+    "back": {
+      "to": {
+        "list": "Back to Stores",
+        "stores": "Back to Stores"
+      }
+    },
+    "delete": {
+      "confirm": "Are you sure you want to delete this store?",
+      "success": "Store deleted successfully",
+      "failed": "Failed to delete store"
+    },
+    "vote": {
+      "success": "Vote recorded!",
+      "failed": "Failed to vote"
+    },
+    "edit": {
+      "title": "Edit Store",
+      "breadcrumb": "Edit"
+    },
+    "step": {
+      "url": {
+        "label": "Enter URL",
+        "hint": "Enter the website address of the store. We'll automatically fetch its name, description, and icon."
+      }
+    },
     "fetchInfo": "Look Up",
     "metadataFetchFailed": "Couldn't fetch site info — you can fill in the details manually.",
     "changeUrl": "Change URL",
@@ -209,47 +333,59 @@
       "stay": "Keep going",
       "leave": "Leave without saving"
     },
-    "fieldName": "Store Name",
-    "fieldUrl": "Website URL",
-    "fieldLogistics": "Logistics",
-    "editorBasics": "Basics",
-    "editorSave": "Save",
-    "fieldMaterials": "What do they sell?",
-    "fieldMaterialsHint": "Pick every material or product type you can buy here",
-    "fieldDescription": "Description",
-    "fieldDescriptionHint": "Optional — describe what this store sells, why you recommend it, etc.",
+    "field": {
+      "name": "Store Name",
+      "url": "Website URL",
+      "logistics": "Logistics",
+      "materials": {
+        "label": "What do they sell?",
+        "hint": "Pick every material or product type you can buy here"
+      },
+      "description": {
+        "label": "Description",
+        "hint": "Optional — describe what this store sells, why you recommend it, etc."
+      }
+    },
+    "editor": {
+      "basics": "Basics",
+      "save": "Save"
+    },
     "saveStore": "Save Store",
-    "validationRequired": "Please enter a store name.",
-    "validationTagRequired": "Please select at least one tag.",
-    "urlRequired": "Please enter a URL.",
-    "urlInvalid": "Please enter a valid URL (e.g. https://example.com).",
-    "urlInvalidDomain": "Please enter a valid domain (e.g. example.com).",
-    "urlUnreachableTitle": "Website couldn't be reached",
-    "urlUnreachableText": "We couldn't fetch any info from this address. Is the URL spelled correctly?",
+    "url": {
+      "required": "Please enter a URL.",
+      "invalid": {
+        "label": "Please enter a valid URL (e.g. https://example.com).",
+        "domain": "Please enter a valid domain (e.g. example.com)."
+      },
+      "placeholder": "https://example.com",
+      "unreachable": {
+        "title": "Website couldn't be reached",
+        "text": "We couldn't fetch any info from this address. Is the URL spelled correctly?"
+      }
+    },
     "continueAnyway": "Continue anyway",
-    "backToStores": "Back to Stores",
-    "visitStore": "Visit store",
     "websitePreview": "Website preview",
     "previewUnavailable": "Preview unavailable",
     "favourite": "Add to Favourites",
     "unfavourite": "Remove from Favourites",
     "myFavourites": "My Favourites",
-    "urlPlaceholder": "https://example.com",
-    "retakeScreenshot": "Retake Screenshot",
-    "retakeScreenshotLoading": "Taking screenshot…",
-    "retakeScreenshotHint": "This may take up to 30 seconds.",
-    "retakeScreenshotSuccess": "Screenshot taken!",
-    "retakeScreenshotFailed": "Failed to retake screenshot",
+    "retake": {
+      "screenshot": {
+        "label": "Retake Screenshot",
+        "loading": "Taking screenshot…",
+        "hint": "This may take up to 30 seconds.",
+        "success": "Screenshot taken!",
+        "failed": "Failed to retake screenshot",
+        "noUrl": "This store has no URL to screenshot"
+      }
+    },
     "screenshotFailedNotice": "Taking the website screenshot failed. Use “Retake screenshot” to try again.",
-    "retakeScreenshotNoUrl": "This store has no URL to screenshot",
-    "paymentPin": "Card in the shop",
-    "paymentCash": "Cash in the shop",
-    "validationUrlOrLocation": "Add a website or at least one shop address",
-    "overviewWebsiteOrShop": "Website or shop",
-    "overviewWebsite": "Website",
-    "noWebsiteYet": "No website. This store is found by its shop address.",
-    "addWebsite": "Add a website",
-    "noWebsiteLink": "No website? Add a shop address instead",
+    "overview": {
+      "website": {
+        "label": "Website",
+        "orShop": "Website or shop"
+      }
+    },
     "feedback": {
       "title": "Feedback",
       "reasons": {
@@ -324,9 +460,11 @@
       "closedVoting": "Voting is closed because the store has closed.",
       "report": {
         "title": "Report this store",
-        "duplicateOf": "Which store is it a duplicate of?",
-        "duplicateNone": "No other store found.",
-        "duplicateLoadFailed": "The list of stores could not be loaded."
+        "duplicate": {
+          "of": "Which store is it a duplicate of?",
+          "none": "No other store found.",
+          "loadFailed": "The list of stores could not be loaded."
+        }
       },
       "related": {
         "label": "Duplicate of",
@@ -371,34 +509,48 @@
       }
     },
     "locations": {
-      "editorTitle": "Shops",
-      "editorHint": "Physical shops of this store. Add the postcode and house number, we fill in the street and city.",
-      "editorEmpty": "No shops yet. Skip this when the store only sells online.",
+      "editor": {
+        "title": "Shops",
+        "hint": "Physical shops of this store. Add the postcode and house number, we fill in the street and city.",
+        "empty": "No shops yet. Skip this when the store only sells online."
+      },
       "nameFirst": "Give the store a name first. A shop needs a store to belong to.",
-      "addHeading": "Add a shop",
-      "addButton": "Add shop",
-      "postcode": "Postcode",
+      "add": {
+        "heading": "Add a shop",
+        "button": "Add shop",
+        "label": "Give this shop its own name (optional)",
+        "shop": "Add a shop",
+        "hintManage": "Enter the address. It is listed right away."
+      },
+      "postcode": {
+        "label": "Postcode",
+        "invalid": "Use a Dutch postcode, like 1234 AB"
+      },
       "houseNumber": "House number",
       "addition": "Addition",
-      "postcodeInvalid": "Use a Dutch postcode, like 1234 AB",
       "numberInvalid": "Enter a house number",
-      "label": "Name of this shop",
-      "labelPlaceholder": "Defaults to the city",
-      "addLabel": "Give this shop its own name (optional)",
-      "removeTitle": "Remove this shop?",
-      "removeText": "{name} will no longer be listed.",
-      "remove": "Remove {name}",
+      "label": {
+        "label": "Name of this shop",
+        "placeholder": "Defaults to the city"
+      },
+      "remove": {
+        "label": "Remove {name}",
+        "title": "Remove this shop?",
+        "text": "{name} will no longer be listed."
+      },
       "report": "Report {name}",
       "openInMaps": "Open in Google Maps",
-      "cardTitle": "Shops",
-      "cardEmpty": "No shops listed yet.",
+      "card": {
+        "title": "Shops",
+        "empty": "No shops listed yet."
+      },
       "count": "{count} shop | {count} shops",
       "nearestFirst": "Nearest first",
-      "showAll": "Show all {count} shops",
-      "showFewer": "Show fewer",
-      "addShop": "Add a shop",
+      "show": {
+        "all": "Show all {count} shops",
+        "fewer": "Show fewer"
+      },
       "suggestShop": "Suggest a shop",
-      "addHintManage": "Enter the address. It is listed right away.",
       "addedApproved": "Shop added",
       "errors": {
         "ADDRESS_NOT_FOUND": "We could not find this address. Check the postcode and house number.",
@@ -425,12 +577,16 @@
     "nearMe": {
       "heading": "Near me",
       "useMyLocation": "Use my location",
-      "postcodeLabel": "Your postcode",
-      "postcodePlaceholder": "Or type your postcode",
+      "postcode": {
+        "label": "Your postcode",
+        "placeholder": "Or type your postcode"
+      },
       "go": "Go",
       "privacy": "Your location stays in this browser. It is not stored or sent anywhere.",
-      "fromLocation": "Using your location",
-      "fromPostcode": "Using your postcode area",
+      "from": {
+        "location": "Using your location",
+        "postcode": "Using your postcode area"
+      },
       "radius": "Distance",
       "stop": "Stop",
       "km": "{km} km",
@@ -456,138 +612,212 @@
     "readMore": "Read More",
     "notFound": "Tip not found.",
     "backToTips": "Back to Tips",
-    "deleteConfirm": "Are you sure you want to delete this tip?",
-    "deleteSuccess": "Tip deleted successfully",
-    "deleteFailed": "Failed to delete tip",
-    "shareTitle": "Share a Tip or Trick",
-    "editTitle": "Edit Tip",
-    "shareBreadcrumb": "Add Tip",
-    "fieldTitle": "Title",
-    "fieldContent": "Content",
-    "fieldTags": "Tags",
-    "fieldProblem": "What problem are you solving?",
-    "fieldSkillLevel": "Skill Level",
-    "skillLevel1": "Beginner",
-    "skillLevel2": "Easy",
-    "skillLevel3": "Intermediate",
-    "skillLevel4": "Advanced",
-    "skillLevel5": "Expert",
-    "skillLevelDesc1": "No experience needed",
-    "skillLevelDesc2": "A few basic skills are enough",
-    "skillLevelDesc3": "Some practice helps",
-    "skillLevelDesc4": "Needs solid experience",
-    "skillLevelDesc5": "For seasoned makers",
-    "fieldTimeRequired": "Time Required",
-    "timeShort": "Under 1 hour",
-    "timeMedium": "An afternoon to a day",
-    "timeLong": "Requires a weekend or longer",
-    "fieldBudgetImpact": "Budget Impact",
-    "budgetSavesMoney": "Will save you money",
+    "delete": {
+      "confirm": "Are you sure you want to delete this tip?",
+      "success": "Tip deleted successfully",
+      "failed": "Failed to delete tip"
+    },
+    "share": {
+      "title": "Share a Tip or Trick",
+      "breadcrumb": "Add Tip"
+    },
+    "edit": {
+      "title": "Edit Tip",
+      "tip": "Edit Tip",
+      "breadcrumb": "Edit Tip"
+    },
+    "field": {
+      "title": "Title",
+      "content": "Content",
+      "tags": "Tags",
+      "problem": {
+        "label": "What problem are you solving?",
+        "hint": "Describe in one strong sentence what a cosplayer learns, fixes or solves at the workbench."
+      },
+      "skillLevel": "Skill Level",
+      "timeRequired": "Time Required",
+      "budgetImpact": "Budget Impact",
+      "materials": {
+        "label": "Required Materials",
+        "hint": "Type to search or add materials, then press Enter"
+      },
+      "safetyWarnings": "Safety Warnings"
+    },
+    "skill": {
+      "level1": "Beginner",
+      "level2": "Easy",
+      "level3": "Intermediate",
+      "level4": "Advanced",
+      "level5": "Expert",
+      "level": {
+        "desc1": "No experience needed",
+        "desc2": "A few basic skills are enough",
+        "desc3": "Some practice helps",
+        "desc4": "Needs solid experience",
+        "desc5": "For seasoned makers"
+      }
+    },
+    "time": {
+      "short": "Under 1 hour",
+      "medium": "An afternoon to a day",
+      "long": "Requires a weekend or longer"
+    },
+    "budget": {
+      "savesMoney": "Will save you money",
+      "cheap": "Cheap",
+      "average": "Average",
+      "investment": "Investment"
+    },
     "readingTime": "{count} min read",
-    "budgetCheap": "Cheap",
-    "budgetAverage": "Average",
-    "budgetInvestment": "Investment",
-    "fieldMaterials": "Required Materials",
-    "fieldMaterialsHint": "Type to search or add materials, then press Enter",
-    "fieldSafetyWarnings": "Safety Warnings",
-    "disclaimer": "Written by a member and not checked by anyone here. Following it is at your own risk.",
-    "disclaimerLink": "Read the terms",
-    "safetyRespirator": "Respirator required",
-    "safetyVentilated": "Work in a well-ventilated area",
-    "safetySkinIrritant": "Irritating to skin",
-    "safetyFireHazard": "Fire hazard",
-    "safetyEyeSkin": "Eye/skin protection required",
-    "safetySharpTools": "Sharp tools",
-    "safetyLabel": "Safety warnings",
-    "editorBasics": "Basics",
+    "disclaimer": {
+      "label": "Written by a member and not checked by anyone here. Following it is at your own risk.",
+      "link": "Read the terms"
+    },
+    "safety": {
+      "respirator": "Respirator required",
+      "ventilated": "Work in a well-ventilated area",
+      "skinIrritant": "Irritating to skin",
+      "fireHazard": "Fire hazard",
+      "eyeSkin": "Eye/skin protection required",
+      "sharpTools": "Sharp tools",
+      "label": "Safety warnings",
+      "none": "No risks selected. This tip shows no warning.",
+      "shown": "{count} warning will be shown | {count} warnings will be shown",
+      "other": {
+        "label": "Other",
+        "inputLabel": "Describe the risk",
+        "required": "Describe the risk or switch 'Other' off"
+      }
+    },
+    "editor": {
+      "basics": "Basics",
+      "actions": "Actions",
+      "classification": "Classification",
+      "publication": "Publication",
+      "safetyHint": "Does this tip involve any of these risks? Switch on what applies."
+    },
     "requiredLabel": "required",
-    "editorActions": "Actions",
-    "publishNeeds": "A title, content and skill level are needed to publish.",
+    "publish": {
+      "label": "Publish",
+      "needs": "A title, content and skill level are needed to publish.",
+      "tip": "Publish"
+    },
     "contentRequired": "Write the content of your tip.",
-    "editorClassification": "Classification",
-    "editorPublication": "Publication",
-    "publicationStatus": "Status",
-    "publicationHintPublished": "Visible in the public overview for all cosplayers.",
-    "publicationHintDraft": "Not visible in the public overview until you publish.",
-    "fieldProblemHint": "Describe in one strong sentence what a cosplayer learns, fixes or solves at the workbench.",
+    "publication": {
+      "status": "Status",
+      "hint": {
+        "published": "Visible in the public overview for all cosplayers.",
+        "draft": "Not visible in the public overview until you publish."
+      }
+    },
     "wordCount": "{count} word | {count} words",
-    "editorSafetyHint": "Does this tip involve any of these risks? Switch on what applies.",
-    "safetyNone": "No risks selected. This tip shows no warning.",
-    "safetyShown": "{count} warning will be shown | {count} warnings will be shown",
-    "safetyOtherLabel": "Describe the risk",
-    "safetyOtherRequired": "Describe the risk or switch 'Other' off",
     "warningCount": "{count} warning | {count} warnings",
-    "safetyOther": "Other",
     "uploadImage": "Upload Image",
-    "imageTooBig": "Image must be under 5MB",
-    "imageLimitReached": "Maximum 10 images per tip",
+    "image": {
+      "tooBig": "Image must be under 5MB",
+      "limitReached": "Maximum 10 images per tip"
+    },
     "published": "Published",
-    "draft": "Draft",
-    "publishTip": "Publish",
-    "publish": "Publish",
+    "draft": {
+      "label": "Draft",
+      "saving": "Saving...",
+      "chip": "Draft",
+      "untitled": "Untitled draft"
+    },
     "saveDraft": "Save Draft",
-    "draftSaving": "Saving...",
     "savedStatus": "Saved ✓",
     "autoSaveFailed": "Auto-save failed",
-    "editTip": "Edit Tip",
-    "editBreadcrumb": "Edit Tip",
     "workedForMe": "Worked for me!",
     "didNotWork": "Didn't work",
     "favourite": "Add to Favourites",
     "unfavourite": "Remove from Favourites",
-    "filterFavourites": "My Favourites",
-    "filterMyTips": "My Tips",
-    "filterClear": "Clear",
-    "searchPlaceholder": "Search tips...",
-    "searchLabel": "Search tips",
-    "filterSearchChip": "Search: {query}",
-    "filterQuickFiltersHeading": "Quick filters",
-    "filterHeading": "Filter",
-    "filterMobileToggle": "Filter",
-    "filterMobileActive": "{count} active",
-    "filterTagsHeading": "Tags",
-    "filterUncategorized": "Uncategorized",
-    "filterSkillLevelHeading": "Skill Level",
-    "filterSkillLevelUpTo": "Up to {level}",
-    "filterTimeRequiredHeading": "Time Required",
-    "filterBudgetImpactHeading": "Budget Impact",
-    "filterSafetyWarningsHeading": "Safety Warnings",
-    "filterClearAll": "Clear all filters",
-    "filterActiveHeading": "Active filters:",
-    "filterSelectAllInCategory": "Select all in {category}",
-    "filterShowingCount": "Showing {count} tips",
-    "scrollUpToShowResults": "Scroll up to show {count} results",
-    "scrollUpNoResults": "Scroll up — no tips match your filters",
-    "filterResultsRegion": "Tip results",
-    "filterRemoveLabel": "Remove filter: {name}",
-    "filterNoResults": "No tips match your filters.",
-    "sortBy": "Sort by",
-    "sortDefault": "Newest",
-    "sortTitleAsc": "Title A–Z",
-    "sortTitleDesc": "Title Z–A",
-    "sortVotesDesc": "Most Votes",
-    "sortVotesAsc": "Least Votes",
-    "relatedStores": "Where to find materials",
-    "relatedTipsHeading": "Related tips",
-    "relatedTipsEmpty": "No related tips yet.",
-    "viewAllTips": "View all tips",
-    "viewAllStores": "View all stores",
+    "filter": {
+      "favourites": "My Favourites",
+      "myTips": "My Tips",
+      "clear": {
+        "label": "Clear",
+        "all": "Clear all filters"
+      },
+      "searchChip": "Search: {query}",
+      "quickFiltersHeading": "Quick filters",
+      "heading": "Filter",
+      "tagsHeading": "Tags",
+      "uncategorized": "Uncategorized",
+      "timeRequiredHeading": "Time Required",
+      "budgetImpactHeading": "Budget Impact",
+      "safetyWarningsHeading": "Safety Warnings",
+      "activeHeading": "Active filters:",
+      "selectAllInCategory": "Select all in {category}",
+      "showingCount": "Showing {count} tips",
+      "resultsRegion": "Tip results",
+      "removeLabel": "Remove filter: {name}",
+      "noResults": "No tips match your filters.",
+      "mobile": {
+        "toggle": "Filter",
+        "active": "{count} active"
+      },
+      "skill": {
+        "level": {
+          "heading": "Skill Level",
+          "upTo": "Up to {level}"
+        }
+      }
+    },
+    "search": {
+      "placeholder": "Search tips...",
+      "label": "Search tips"
+    },
+    "scroll": {
+      "up": {
+        "toShowResults": "Scroll up to show {count} results",
+        "noResults": "Scroll up — no tips match your filters"
+      }
+    },
+    "sort": {
+      "by": "Sort by",
+      "default": "Newest",
+      "title": {
+        "asc": "Title A–Z",
+        "desc": "Title Z–A"
+      },
+      "votes": {
+        "desc": "Most Votes",
+        "asc": "Least Votes"
+      }
+    },
+    "related": {
+      "stores": "Where to find materials",
+      "tips": {
+        "heading": "Related tips",
+        "empty": "No related tips yet."
+      }
+    },
+    "view": {
+      "all": {
+        "tips": "View all tips",
+        "stores": "View all stores"
+      }
+    },
     "signInToVote": "Sign in to vote",
     "sidebarLabel": "More about this tip",
-    "draftChip": "Draft",
-    "draftUntitled": "Untitled draft",
     "postTip": "Post Tip",
     "validationRequired": "Please fill in all fields.",
     "wizard": {
-      "skipWizard": "Go straight to editor",
-      "skipWizardHint": "Whatever you've filled in so far comes with you.",
+      "skip": {
+        "wizard": {
+          "label": "Go straight to editor",
+          "hint": "Whatever you've filled in so far comes with you."
+        }
+      },
       "required": "Required",
       "optional": "Optional",
-      "errorStep1": "Give your tip a title of at least {min} characters.",
-      "errorStep2": "Pick at least one tag.",
-      "errorStep3": "Choose a difficulty level to continue.",
-      "errorStep4": "Choose how long it takes to continue.",
-      "errorStep5": "Choose the budget impact to continue.",
+      "error": {
+        "step1": "Give your tip a title of at least {min} characters.",
+        "step2": "Pick at least one tag.",
+        "step3": "Choose a difficulty level to continue.",
+        "step4": "Choose how long it takes to continue.",
+        "step5": "Choose the budget impact to continue."
+      },
       "editRow": "Edit {field}",
       "backToSummary": "Back to summary",
       "step1Hint": "Describe in one sentence which problem your tip solves.",
@@ -605,14 +835,16 @@
       "step8Title": "Check your tip",
       "step8Subtitle": "Here's a summary of your tip. Once you start writing, it is saved automatically as a draft.",
       "startWriting": "Start writing",
-      "summaryTitle": "Title",
-      "summaryTags": "Tags",
-      "summarySkillLevel": "Difficulty",
-      "summaryTimeRequired": "Time",
-      "summaryBudget": "Budget",
-      "summarySafety": "Safety",
-      "summaryMaterials": "Materials",
-      "summarySelected": "selected",
+      "summary": {
+        "title": "Title",
+        "tags": "Tags",
+        "skillLevel": "Difficulty",
+        "timeRequired": "Time",
+        "budget": "Budget",
+        "safety": "Safety",
+        "materials": "Materials",
+        "selected": "selected"
+      },
       "noneSpecified": "None specified",
       "leave": {
         "title": "You'll lose your answers",
@@ -673,26 +905,36 @@
     "title": "News",
     "breadcrumb": "News",
     "noNews": "No news posted yet.",
-    "sortBy": "Sort by",
-    "sortNewest": "Newest",
-    "sortOldest": "Oldest",
+    "sort": {
+      "by": "Sort by",
+      "newest": "Newest",
+      "oldest": "Oldest"
+    },
     "loadFailed": "Failed to load news.",
     "readMore": "Read More",
     "notFound": "News item not found.",
     "backToNews": "Back to News",
     "published": "Published",
     "draft": "Draft",
-    "deleteConfirm": "Are you sure you want to delete this news item?",
-    "deleteSuccess": "News item deleted",
-    "deleteFailed": "Failed to delete news item",
-    "addTitle": "Write News",
-    "addBreadcrumb": "Write News",
+    "delete": {
+      "confirm": "Are you sure you want to delete this news item?",
+      "success": "News item deleted",
+      "failed": "Failed to delete news item"
+    },
+    "add": {
+      "title": "Write News",
+      "breadcrumb": "Write News"
+    },
     "editBreadcrumb": "Edit News",
-    "fieldTitle": "Title",
-    "fieldSummary": "Summary",
-    "fieldSummaryHint": "A short excerpt shown in the news list",
-    "fieldContent": "Content",
-    "fieldPublished": "Published",
+    "field": {
+      "title": "Title",
+      "summary": {
+        "label": "Summary",
+        "hint": "A short excerpt shown in the news list"
+      },
+      "content": "Content",
+      "published": "Published"
+    },
     "saveNews": "Save",
     "validationRequired": "Please fill in title and content."
   },
@@ -715,8 +957,10 @@
       "photoOnInstagram": "View this photo on Instagram (opens in new tab)"
     },
     "admin": {
-      "addPhoto": "Add featured photo",
-      "addTitle": "Add featured photo",
+      "add": {
+        "photo": "Add featured photo",
+        "title": "Add featured photo"
+      },
       "editTitle": "Edit featured photo",
       "untitled": "Untitled photo",
       "help": "Order sets the sequence; the carousel starts on a random photo.",
@@ -726,19 +970,31 @@
         "text": "This photo does not exist (any more). It may have been deleted."
       },
       "list": {
-        "onHomeTitle": "On the home page ({count} of {max})",
-        "notShownTitle": "Not shown ({count})",
-        "onHomeEmpty": "Nothing is on the home page yet. Switch a photo on to show it.",
-        "notShownEmpty": "All photos are on the home page.",
-        "credits": "Cosplayer: {cosplayer} · Photo: {photographer}",
-        "creditsCosplayerOnly": "Cosplayer: {cosplayer}",
+        "on": {
+          "home": {
+            "title": "On the home page ({count} of {max})",
+            "empty": "Nothing is on the home page yet. Switch a photo on to show it."
+          }
+        },
+        "not": {
+          "shown": {
+            "title": "Not shown ({count})",
+            "empty": "All photos are on the home page."
+          }
+        },
+        "credits": {
+          "label": "Cosplayer: {cosplayer} · Photo: {photographer}",
+          "cosplayerOnly": "Cosplayer: {cosplayer}"
+        },
         "thumbnailMissing": "No photo yet"
       },
       "visibility": {
         "shown": "Shown, position {position} of {total}",
         "switchedOff": "Hidden: switched off",
-        "processing": "Hidden: photo still processing",
-        "processingTooLong": "Processing is taking longer than expected",
+        "processing": {
+          "label": "Hidden: photo still processing",
+          "tooLong": "Processing is taking longer than expected"
+        },
         "failed": "Hidden: processing failed: {reason}",
         "noPhoto": "Hidden: no photo yet",
         "replacing": "Shown with the current photo; the new photo is still processing",
@@ -746,10 +1002,12 @@
       },
       "status": {
         "uploading": "Uploading",
-        "processing": "Processing",
+        "processing": {
+          "label": "Processing",
+          "tooLong": "Taking longer than expected"
+        },
         "ready": "Ready",
         "replacing": "Replacing",
-        "processingTooLong": "Taking longer than expected",
         "failed": "Failed"
       },
       "reasons": {
@@ -763,8 +1021,10 @@
         "disabledHint": "Cannot be shown: {reason}"
       },
       "reorder": {
-        "moveUp": "Move {name} up",
-        "moveDown": "Move {name} down",
+        "move": {
+          "up": "Move {name} up",
+          "down": "Move {name} down"
+        },
         "dragHandle": "Drag to reorder {name}",
         "moved": "Moved to position {position} of {total}"
       },
@@ -784,11 +1044,6 @@
         "failed": "{name}: processing failed, {reason}"
       },
       "form": {
-        "photoSection": "Photo",
-        "detailsSection": "Details",
-        "requiredSuffix": "(required)",
-        "creditsSection": "Credits",
-        "visibilitySection": "Visibility",
         "photo": {
           "label": "Photo",
           "hint": "JPEG, PNG or WebP, up to 15 MB and at least 1200 px wide.",
@@ -802,8 +1057,13 @@
             "size": "This file is too large. The maximum size is 15 MB.",
             "width": "This photo is too small. It must be at least 1200 px wide.",
             "unreadable": "This file could not be read as an image."
-          }
+          },
+          "section": "Photo"
         },
+        "detailsSection": "Details",
+        "requiredSuffix": "(required)",
+        "creditsSection": "Credits",
+        "visibilitySection": "Visibility",
         "altText": {
           "label": "Photo description (alt text)",
           "hint": "Describe what is visible for people who cannot see the photo: the character, pose and setting. Skip phrases like 'photo of'.",
@@ -865,8 +1125,10 @@
         "stages": {
           "uploading": "Uploading... {percent}%",
           "processing": "Processing the photo. You can leave this page; it keeps going.",
-          "ready": "Ready",
-          "readyNext": "Ready. Switch it on to show it on the home page."
+          "ready": {
+            "label": "Ready",
+            "next": "Ready. Switch it on to show it on the home page."
+          }
         },
         "uploadFailed": "The upload failed. Your changes are kept, so you can try again.",
         "processingFailed": "The photo could not be processed: {reason}. Replace the photo to try again.",
@@ -900,8 +1162,10 @@
         "deleteFailed": "Could not delete the featured photo",
         "reordered": "Order updated",
         "reorderFailed": "Could not update the order. The previous order was restored.",
-        "visibilityChanged": "Visibility updated",
-        "visibilityFailed": "Could not change visibility",
+        "visibility": {
+          "changed": "Visibility updated",
+          "failed": "Could not change visibility"
+        },
         "uploadFailed": "Photo upload failed"
       }
     }
@@ -911,30 +1175,46 @@
     "editBreadcrumb": "Edit Profile",
     "subtitle": "Update your public profile information",
     "changeAvatar": "Change Profile Picture",
-    "fieldUsername": "Username",
-    "fieldNickname": "Nickname",
-    "fieldPronouns": "Pronouns",
-    "fieldBio": "Bio",
+    "field": {
+      "username": "Username",
+      "nickname": "Nickname",
+      "pronouns": "Pronouns",
+      "bio": "Bio",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "tikTok": "TikTok",
+      "bluesky": "Bluesky",
+      "mastodon": "Mastodon",
+      "discord": "Discord"
+    },
     "bioPlaceholder": "Tell us something about yourself!",
-    "socialMedia": "Social Media",
-    "socialMediaHint": "Add your social media handles to let others find you",
-    "fieldInstagram": "Instagram",
-    "fieldFacebook": "Facebook",
-    "fieldTikTok": "TikTok",
-    "fieldBluesky": "Bluesky",
-    "fieldMastodon": "Mastodon",
-    "fieldDiscord": "Discord",
-    "saveChanges": "Save Changes",
-    "saveSuccess": "Profile updated successfully",
-    "saveFailed": "Failed to save profile",
+    "social": {
+      "media": {
+        "label": "Social Media",
+        "hint": "Add your social media handles to let others find you"
+      }
+    },
+    "save": {
+      "changes": "Save Changes",
+      "success": "Profile updated successfully",
+      "failed": "Failed to save profile"
+    },
     "loadFailed": "Failed to load profile",
-    "avatarSuccess": "Profile picture updated",
-    "avatarFailed": "Failed to upload image",
-    "cropAvatarTitle": "Adjust your picture",
-    "cropAvatarHint": "Drag to move it, scroll or pinch to zoom.",
-    "cropZoomIn": "Zoom in",
-    "cropZoomOut": "Zoom out",
-    "avatarTooLarge": "That photo is too large (max 25 MB)",
+    "avatar": {
+      "success": "Profile picture updated",
+      "failed": "Failed to upload image",
+      "tooLarge": "That photo is too large (max 25 MB)"
+    },
+    "crop": {
+      "avatar": {
+        "title": "Adjust your picture",
+        "hint": "Drag to move it, scroll or pinch to zoom."
+      },
+      "zoom": {
+        "in": "Zoom in",
+        "out": "Zoom out"
+      }
+    },
     "pronounOptions": [
       "he/him",
       "she/her",
@@ -945,8 +1225,10 @@
   "contributor": {
     "contributedBy": "Contributed by {name}",
     "sharedCount": "{count} stores & tips shared",
-    "viewAll": "See all tips & stores by {name}",
-    "viewProfile": "View profile"
+    "view": {
+      "all": "See all tips & stores by {name}",
+      "profile": "View profile"
+    }
   },
   "publicProfile": {
     "title": "Public profile",
@@ -980,29 +1262,66 @@
     }
   },
   "errors": {
-    "notFound": "Page not found",
-    "notFoundMessages": [
-      "Oops! The bobbin ran out of thread!",
-      "I swear I left this page right there!",
-      "Lost like a needle on a carpet.",
-      "Time for a supply run! (Not found)"
-    ],
-    "forbidden": "You shall not pass!",
-    "forbiddenMessages": [
-      "You don't have the ring for this one.",
-      "This area is for admins only. Begone!",
-      "Access denied. Not all who wander are welcome here.",
-      "Your cosplay isn't convincing enough to get in."
-    ],
-    "goHome": "Go to home",
-    "goBack": "Go back"
+    "not": {
+      "found": {
+        "label": "Page not found",
+        "messages": [
+          "Oops! The bobbin ran out of thread!",
+          "I swear I left this page right there!",
+          "Lost like a needle on a carpet.",
+          "Time for a supply run! (Not found)"
+        ]
+      }
+    },
+    "forbidden": {
+      "label": "You shall not pass!",
+      "messages": [
+        "You don't have the ring for this one.",
+        "This area is for admins only. Begone!",
+        "Access denied. Not all who wander are welcome here.",
+        "Your cosplay isn't convincing enough to get in."
+      ]
+    },
+    "go": {
+      "home": "Go to home",
+      "back": "Go back"
+    }
   },
   "auth": {
-    "loginRequired": "You must be signed in to do that.",
+    "login": {
+      "backHome": "Back to home",
+      "subtitle": "Sign in to your account",
+      "welcome": {
+        "subtitle": "Your account is ready 🎉",
+        "alert": "Welcome aboard! Sign in to get started."
+      },
+      "nonProdWarning": "Non-production environment",
+      "usernameOrEmail": "Username or email",
+      "password": "Password",
+      "forgotPasswordLink": "Forgot password?",
+      "resetSuccessAlert": "Your password has been updated. Sign in with your new password.",
+      "sign": {
+        "in": "Sign in",
+        "upLink": "Create an account"
+      },
+      "noAccount": "New here?",
+      "retrySocialSignIn": "Retry",
+      "socialRedirectError": "Sign-in with that provider failed. Please try again.",
+      "errorGeneric": "Something went wrong. Please try again.",
+      "continueWith": {
+        "google": "Continue with Google",
+        "facebook": "Continue with Facebook",
+        "sign_in_with_apple": "Continue with Apple",
+        "login_with_amazon": "Continue with Amazon"
+      },
+      "required": "You must be signed in to do that."
+    },
     "errors": {
       "passwordPolicy": "Your password must be at least 8 characters and contain an uppercase letter, a lowercase letter, a number and a special character.",
-      "codeMismatch": "That code is not correct. Check the code in your email and try again.",
-      "codeExpired": "That code has expired. Request a new one.",
+      "code": {
+        "mismatch": "That code is not correct. Check the code in your email and try again.",
+        "expired": "That code has expired. Request a new one."
+      },
       "invalidCredentials": "Incorrect username or password.",
       "tooManyAttempts": "Too many attempts. Wait a moment and try again."
     },
@@ -1014,59 +1333,50 @@
     "breadcrumb": "Sign In",
     "alreadySignedIn": "You are already signed in!",
     "goHome": "Go Home",
-    "login": {
-      "backHome": "Back to home",
-      "subtitle": "Sign in to your account",
-      "welcomeSubtitle": "Your account is ready 🎉",
-      "welcomeAlert": "Welcome aboard! Sign in to get started.",
-      "nonProdWarning": "Non-production environment",
-      "usernameOrEmail": "Username or email",
-      "password": "Password",
-      "forgotPasswordLink": "Forgot password?",
-      "resetSuccessAlert": "Your password has been updated. Sign in with your new password.",
-      "signIn": "Sign in",
-      "noAccount": "New here?",
-      "signUpLink": "Create an account",
-      "retrySocialSignIn": "Retry",
-      "socialRedirectError": "Sign-in with that provider failed. Please try again.",
-      "errorGeneric": "Something went wrong. Please try again.",
-      "continueWith": {
-        "google": "Continue with Google",
-        "facebook": "Continue with Facebook",
-        "sign_in_with_apple": "Continue with Apple",
-        "login_with_amazon": "Continue with Amazon"
-      }
-    },
     "forgotPassword": {
       "title": "Reset your password",
       "subtitle": "We'll help you get back into your account.",
-      "backToLogin": "Back to login",
-      "backToChoice": "Choose a different option",
+      "back": {
+        "to": {
+          "login": "Back to login",
+          "choice": "Choose a different option"
+        }
+      },
       "choice": {
-        "requestTitle": "Request a password reset",
-        "requestHint": "We'll email you a reset code",
-        "confirmTitle": "I have a password reset code",
-        "confirmHint": "Enter your code and choose a new password"
+        "request": {
+          "title": "Request a password reset",
+          "hint": "We'll email you a reset code"
+        },
+        "confirm": {
+          "title": "I have a password reset code",
+          "hint": "Enter your code and choose a new password"
+        }
       },
       "columnA": {
         "title": "Request a password reset",
         "emailLabel": "Email address",
         "submit": "Send reset code",
         "successMessage": "If an account exists for that email, we've sent a reset code.",
-        "errorGeneric": "Something went wrong. Please try again.",
-        "errorRateLimited": "You requested a reset too recently. Please wait a moment and try again.",
+        "error": {
+          "generic": "Something went wrong. Please try again.",
+          "rateLimited": "You requested a reset too recently. Please wait a moment and try again."
+        },
         "continueToConfirm": "Enter my code now"
       },
       "columnB": {
         "title": "Enter your reset code",
         "subtitle": "Enter your email, the code we sent you, and choose a new password.",
-        "emailLabel": "Email address",
-        "emailStepTitle": "Please enter your email address again",
-        "codeStepTitle": "Please enter the 6 digit code",
+        "email": {
+          "label": "Email address",
+          "stepTitle": "Please enter your email address again"
+        },
+        "code": {
+          "stepTitle": "Please enter the 6 digit code",
+          "invalid": "That code is invalid or has expired. Request a new one.",
+          "sent": "A new code has been sent."
+        },
         "passwordStepTitle": "Enter a new password",
-        "codeInvalid": "That code is invalid or has expired. Request a new one.",
         "errorGeneric": "Something went wrong. Please try again.",
-        "codeSent": "A new code has been sent.",
         "submit": "Reset password"
       }
     },
@@ -1076,13 +1386,17 @@
     },
     "completeProfile": {
       "subtitle": "One quick step left before you jump in",
-      "usernameStepTitle": "Pick your username",
-      "usernameStepSubtitle": "We suggested one based on your social profile, but you can change it.",
+      "username": {
+        "checkError": "We couldn't verify that username right now. Please try again.",
+        "step": {
+          "title": "Pick your username",
+          "subtitle": "We suggested one based on your social profile, but you can change it."
+        }
+      },
       "finish": "Complete profile",
       "successMessage": "Profile complete. Welcome to Cosplay Resources! 🎉",
       "loadError": "We couldn't load your onboarding details. Please sign in again.",
       "submitError": "We couldn't finish your profile. Please try again.",
-      "usernameCheckError": "We couldn't verify that username right now. Please try again.",
       "stepAnnounce": "Step {current} of {total}: {label}",
       "steps": {
         "username": "Username",
@@ -1099,21 +1413,29 @@
       "description": "We found an existing account with the email {email} (username {maskedUsername}). Sign in to it with one of its existing methods to link your {provider} sign-in, or cancel to start over.",
       "passwordLabel": "Password",
       "linkButton": "Link account",
-      "cancelButton": "Cancel",
-      "attemptsRemaining": "{count} attempt remaining | {count} attempts remaining",
+      "cancel": {
+        "button": "Cancel",
+        "confirm": {
+          "title": "Cancel account linking?",
+          "message": "This will delete this sign-in attempt and sign you out. You can try again from scratch."
+        }
+      },
+      "attempts": {
+        "remaining": "{count} attempt remaining | {count} attempts remaining",
+        "exhausted": "Too many incorrect attempts. We cancelled linking for safety."
+      },
       "invalidPassword": "That password is incorrect.",
-      "attemptsExhausted": "Too many incorrect attempts. We cancelled linking for safety.",
       "genericError": "Something went wrong. Please try again.",
       "successMessage": "Account linked! Sign in again later to use your linked account.",
-      "cancelConfirmTitle": "Cancel account linking?",
-      "cancelConfirmMessage": "This will delete this sign-in attempt and sign you out. You can try again from scratch.",
       "abandonedWarning": "We cancelled linking your account for safety. Please try signing in again.",
       "contactSupport": "Contact support?",
-      "verifyWithProvider": "Sign in with {provider}",
+      "verify": {
+        "withProvider": "Sign in with {provider}",
+        "mismatch": "That sign-in doesn't belong to the account we found, so nothing was linked. Please try again.",
+        "error": "We couldn't finish linking your account. You're signed in to your existing account; try connecting from Preferences."
+      },
       "orPassword": "or use your password",
       "noMethods": "We found your account, but couldn't find a method to verify it with. Contact support so we can help.",
-      "verifyMismatch": "That sign-in doesn't belong to the account we found, so nothing was linked. Please try again.",
-      "verifyError": "We couldn't finish linking your account. You're signed in to your existing account; try connecting from Preferences.",
       "reloginHint": "After verifying, you'll probably have to sign in with {provider} again to finish linking.",
       "reconnecting": "Almost done. You'll probably have to sign in with {provider} again."
     },
@@ -1135,51 +1457,63 @@
       "step3Subtitle": "Enter the 6-digit code we sent to {email}",
       "step4Title": "Set your password",
       "step4Subtitle": "Choose a strong password for your account",
-      "reqLength": "At least 8 characters",
-      "reqUpper": "Uppercase letter",
-      "reqLower": "Lowercase letter",
-      "reqNumber": "Number",
-      "reqSpecial": "Special character",
+      "req": {
+        "length": "At least 8 characters",
+        "upper": "Uppercase letter",
+        "lower": "Lowercase letter",
+        "number": "Number",
+        "special": "Special character"
+      },
       "strength1": "That's not even trying 😬",
       "strength2": "Getting warmer... barely 🐣",
       "strength3": "Not bad, not great 🤔",
       "strength4": "Solid! Your account thanks you 💪",
       "strength5": "Fort Knox vibes 🔒",
       "strengthEpic": "Are you really gonna remember that? Impressive 🧠",
-      "pwnedChecking": "Checking against known breaches...",
-      "pwnedPending": "Will check once you have 8+ characters",
-      "pwnedClean": "Not found in any known breach ✓",
-      "pwnedFound": "Seen in {count} data breaches — pick something else!",
+      "pwned": {
+        "checking": "Checking against known breaches...",
+        "pending": "Will check once you have 8+ characters",
+        "clean": "Not found in any known breach ✓",
+        "found": "Seen in {count} data breaches — pick something else!"
+      },
       "captchaVerified": "Human confirmed ✓",
       "step5Title": "Your cosplay identity",
       "step5Subtitle": "How the community will know you",
       "step6Title": "Your avatar",
       "step6Subtitle": "Add a profile picture or skip for now",
-      "emailLabel": "Email address",
+      "email": {
+        "label": "Email address",
+        "verified": "Email verified! Please sign in.",
+        "alreadyExists": "An account with this email address already exists. Please use a different email."
+      },
       "invalidEmail": "Enter a valid email address",
-      "passwordLabel": "Password",
+      "password": {
+        "label": "Password",
+        "mismatch": "Passwords do not match"
+      },
       "confirmPasswordLabel": "Confirm password",
-      "passwordMismatch": "Passwords do not match",
       "createAccount": "Create account",
       "verifyAndContinue": "Verify & continue",
       "verificationCodeLabel": "Verification code",
-      "avatarUpload": "Upload a custom avatar",
-      "avatarChange": "Change avatar",
-      "avatarHint": "Pick any photo, then move and zoom it to fit.",
-      "avatarFromProvider": "We'll use the profile picture from your social account. Upload an image to use your own instead.",
-      "avatarUseProvider": "Use my social account picture",
+      "avatar": {
+        "upload": "Upload a custom avatar",
+        "change": "Change avatar",
+        "hint": "Pick any photo, then move and zoom it to fit.",
+        "fromProvider": "We'll use the profile picture from your social account. Upload an image to use your own instead.",
+        "useProvider": "Use my social account picture"
+      },
       "finishSetup": "Finish setup",
       "skipAvatar": "I'll do this later",
       "alreadyHaveAccount": "Already have an account?",
       "signInLink": "Sign in",
       "successMessage": "Welcome to Cosplay Resources! 🎉",
-      "emailVerified": "Email verified! Please sign in.",
       "codeSent": "Verification code sent!",
       "noEmailReceived": "No email received?",
-      "resendCode": "Resend code",
-      "resendIn": "Resend in {seconds}s",
+      "resend": {
+        "code": "Resend code",
+        "in": "Resend in {seconds}s"
+      },
       "errorGeneric": "Something went wrong. Please try again.",
-      "emailAlreadyExists": "An account with this email address already exists. Please use a different email.",
       "step7Title": "Choose your language",
       "step7Subtitle": "Pick the language you want to use across Cosplay Resources",
       "step8Title": "Choose your navigation style",
@@ -1190,16 +1524,20 @@
       "title": "Welcome! Let's set up your profile",
       "celebration": "Happy to have you!",
       "subtitle": "We're thrilled to have you join our community. Let's get you set up.",
-      "usernameLabel": "Choose a username",
-      "usernameHint": "3–20 characters, letters, numbers, hyphens and underscores",
-      "usernameChecking": "Checking availability...",
-      "usernameAvailable": "Username is available!",
-      "usernameTaken": "Username is already taken",
+      "username": {
+        "label": "Choose a username",
+        "hint": "3–20 characters, letters, numbers, hyphens and underscores",
+        "checking": "Checking availability...",
+        "available": "Username is available!",
+        "taken": "Username is already taken",
+        "invalid": "Only letters, numbers, hyphens and underscores allowed (3–20 chars)"
+      },
       "trySuggestion": "How about one of these?",
-      "emailChecking": "Checking availability...",
-      "emailAvailable": "Email is available!",
-      "emailTaken": "An account with this email already exists",
-      "usernameInvalid": "Only letters, numbers, hyphens and underscores allowed (3–20 chars)",
+      "email": {
+        "checking": "Checking availability...",
+        "available": "Email is available!",
+        "taken": "An account with this email already exists"
+      },
       "nicknameLabel": "What should we call you?",
       "pronounsLabel": "Select your pronouns",
       "avatarPreview": "Avatar Preview",
@@ -1217,14 +1555,16 @@
       "title": "User Management",
       "breadcrumb": "User Management",
       "description": "Manage user roles, permissions, and activity.",
-      "columnName": "Name",
-      "columnPronouns": "Pronouns",
-      "columnLastLogin": "Last Login",
-      "columnActions": "Actions",
+      "column": {
+        "name": "Name",
+        "pronouns": "Pronouns",
+        "lastLogin": "Last Login",
+        "actions": "Actions",
+        "moderator": "Moderator"
+      },
       "neverLoggedIn": "Never",
       "banUser": "Ban User",
       "editPermissions": "Edit Permissions",
-      "columnModerator": "Moderator",
       "addedToGroup": "{label} added to {groupName}",
       "removedFromGroup": "{label} removed from {groupName}",
       "updateFailed": "Failed to update {groupName}"
@@ -1234,39 +1574,65 @@
       "breadcrumb": "Content Management",
       "description": "Manage store entries.",
       "tags": "Tags",
-      "newTag": "New Tag",
-      "newCategory": "New Category",
-      "category": "Category",
+      "new": {
+        "tag": "New Tag",
+        "category": "New Category"
+      },
+      "category": {
+        "label": "Category",
+        "deleteBlocked": "This category still has tags. Move or delete them first.",
+        "reordered": "Category order updated",
+        "reorderFailed": "Failed to update category order"
+      },
       "uncategorized": "Uncategorized",
-      "tagColor": "Tag Colour",
+      "tag": {
+        "color": "Tag Colour",
+        "moved": "Tag moved",
+        "moveFailed": "Failed to move tag"
+      },
       "sortOrder": "Sort Order",
-      "addTag": "Add",
-      "addCategory": "Add",
-      "addTagSuccess": "Tag added",
-      "addCategorySuccess": "Category saved",
-      "addTagFailed": "Failed to add tag",
-      "addCategoryFailed": "Failed to save category",
-      "deleteTagConfirm": "Are you sure you want to delete this tag?",
-      "deleteCategoryConfirm": "Are you sure you want to delete this category?",
-      "deleteTagSuccess": "Tag deleted",
-      "deleteCategorySuccess": "Category deleted",
-      "deleteTagFailed": "Failed to delete tag",
-      "deleteCategoryFailed": "Failed to delete category",
-      "noTags": "No tags yet.",
-      "noCategories": "No categories yet.",
-      "noTagsInCategory": "No tags in this category yet.",
+      "add": {
+        "tag": {
+          "label": "Add",
+          "success": "Tag added",
+          "failed": "Failed to add tag"
+        },
+        "category": {
+          "label": "Add",
+          "success": "Category saved",
+          "failed": "Failed to save category"
+        }
+      },
+      "delete": {
+        "tag": {
+          "confirm": "Are you sure you want to delete this tag?",
+          "success": "Tag deleted",
+          "failed": "Failed to delete tag"
+        },
+        "category": {
+          "confirm": "Are you sure you want to delete this category?",
+          "success": "Category deleted",
+          "failed": "Failed to delete category"
+        }
+      },
+      "no": {
+        "tags": {
+          "label": "No tags yet.",
+          "inCategory": "No tags in this category yet."
+        },
+        "categories": "No categories yet."
+      },
       "searchTags": "Search tags",
-      "editTag": "Edit tag",
-      "editCategory": "Edit category",
-      "moveToCategory": "Move to category",
-      "moveUp": "Move up",
-      "moveDown": "Move down",
-      "dragToReorder": "Drag to reorder",
-      "categoryDeleteBlocked": "This category still has tags. Move or delete them first.",
-      "tagMoved": "Tag moved",
-      "tagMoveFailed": "Failed to move tag",
-      "categoryReordered": "Category order updated",
-      "categoryReorderFailed": "Failed to update category order"
+      "edit": {
+        "tag": "Edit tag",
+        "category": "Edit category"
+      },
+      "move": {
+        "toCategory": "Move to category",
+        "up": "Move up",
+        "down": "Move down"
+      },
+      "dragToReorder": "Drag to reorder"
     },
     "tags": {
       "title": "Tag Management",
@@ -1286,42 +1652,70 @@
       "title": "Material Mappings",
       "description": "Map user-entered materials to store tags for cross-referencing.",
       "breadcrumb": "Material Mappings",
-      "materialName": "Material Name",
-      "linkedTag": "Linked Store Tag",
+      "material": {
+        "name": "Material Name",
+        "added": "Material name added",
+        "addFailed": "Failed to add material name",
+        "existsJumped": "Opened existing material row for {material}"
+      },
+      "linked": {
+        "tag": "Linked Store Tag",
+        "tagsCount": "{count} linked tags"
+      },
       "listDescription": "Search every known material name, triage unmapped rows first, and link store tags inline.",
-      "searchLabel": "Search materials",
-      "searchPlaceholder": "Find a material name",
-      "unmappedOnly": "Unmapped only",
-      "addMaterialName": "Add new material name",
-      "addMaterialDialogTitle": "Add new material name",
-      "addMaterialDialogDescription": "Create a placeholder material row so you can pre-seed mappings before any tip uses that name.",
-      "addTag": "Add tag",
-      "addTagPlaceholder": "Search store tags",
-      "addTagToMaterialAriaLabel": "Add store tags to {material}",
-      "linkedTagsCount": "{count} linked tags",
-      "noLinkedTags": "No store tags linked yet.",
+      "search": {
+        "label": "Search materials",
+        "placeholder": "Find a material name"
+      },
+      "unmapped": {
+        "label": "Unmapped Materials",
+        "only": "Unmapped only",
+        "badge": "Unmapped",
+        "description": "These materials appear in tips but haven't been mapped to a store tag yet. Click one to pre-fill the form above."
+      },
+      "add": {
+        "tag": {
+          "label": "Add tag",
+          "placeholder": "Search store tags",
+          "toMaterialAriaLabel": "Add store tags to {material}"
+        },
+        "mapping": "Add",
+        "material": {
+          "name": "Add new material name",
+          "dialog": {
+            "title": "Add new material name",
+            "description": "Create a placeholder material row so you can pre-seed mappings before any tip uses that name."
+          }
+        }
+      },
+      "no": {
+        "linkedTags": "No store tags linked yet.",
+        "results": "No materials match the current filters.",
+        "mappings": "No material mappings yet."
+      },
       "allTagsLinked": "All store tags already linked",
-      "materialAdded": "Material name added",
-      "materialAddFailed": "Failed to add material name",
-      "materialExistsJumped": "Opened existing material row for {material}",
-      "tagsAdded": "Store tags linked",
-      "tagsAddFailed": "Failed to link store tags",
-      "tagRemoved": "Store tag removed",
-      "tagRemoveFailed": "Failed to remove store tag",
-      "removeTagConfirm": "Remove {tag} from {material}?",
-      "removeTagAriaLabel": "Remove {tag} from {material}",
-      "unmappedBadge": "Unmapped",
+      "tags": {
+        "added": "Store tags linked",
+        "addFailed": "Failed to link store tags"
+      },
+      "tag": {
+        "removed": "Store tag removed",
+        "removeFailed": "Failed to remove store tag"
+      },
+      "remove": {
+        "tag": {
+          "confirm": "Remove {tag} from {material}?",
+          "ariaLabel": "Remove {tag} from {material}"
+        }
+      },
       "resultsSummary": "{count} materials shown",
-      "noResults": "No materials match the current filters.",
       "missingTag": "Missing tag",
-      "noMappings": "No material mappings yet.",
-      "addMapping": "Add",
       "deleteConfirm": "Delete this material mapping?",
-      "saveSuccess": "Mapping saved",
-      "saveFailed": "Failed to save mapping",
-      "linkTag": "Link to Store Tag",
-      "unmapped": "Unmapped Materials",
-      "unmappedDescription": "These materials appear in tips but haven't been mapped to a store tag yet. Click one to pre-fill the form above."
+      "save": {
+        "success": "Mapping saved",
+        "failed": "Failed to save mapping"
+      },
+      "linkTag": "Link to Store Tag"
     },
     "news": {
       "title": "News Management",
@@ -1336,18 +1730,22 @@
     "audit": {
       "title": "Audit Log",
       "description": "Review audit trail entries for admin and moderation changes.",
-      "filterAll": "All",
-      "filterEntityType": "Entity type",
-      "filterAction": "Action",
+      "filter": {
+        "all": "All",
+        "entityType": "Entity type",
+        "action": "Action"
+      },
       "searchLabel": "Search actor, entity, value…",
-      "columnWhen": "When",
-      "columnActor": "Actor",
-      "columnType": "Type",
-      "columnEntity": "Entity",
-      "columnAction": "Action",
-      "columnField": "Field",
-      "columnOldValue": "Old value",
-      "columnNewValue": "New value",
+      "column": {
+        "when": "When",
+        "actor": "Actor",
+        "type": "Type",
+        "entity": "Entity",
+        "action": "Action",
+        "field": "Field",
+        "oldValue": "Old value",
+        "newValue": "New value"
+      },
       "showValues": "Show old and new value",
       "noEntries": "No audit entries found",
       "loadFailed": "The audit log could not be loaded, so what you see may be incomplete.",
@@ -1379,8 +1777,10 @@
       "selectGroup": "Select a group",
       "saved": "Permission saved",
       "error": "Failed to save",
-      "lockedOn": "This permission is always enabled",
-      "lockedOff": "This permission cannot be granted to this group",
+      "locked": {
+        "on": "This permission is always enabled",
+        "off": "This permission cannot be granted to this group"
+      },
       "categories": {
         "content": "Content",
         "community": "Community",
@@ -1407,49 +1807,61 @@
       "title": "All Stores",
       "breadcrumb": "All Stores",
       "description": "Browse, moderate and manage all submitted stores.",
-      "colName": "Name",
-      "colUrl": "URL",
-      "colStatus": "Status",
-      "colAdded": "Added",
+      "col": {
+        "name": "Name",
+        "url": "URL",
+        "status": "Status",
+        "added": "Added"
+      },
       "showDeleted": "Show deleted",
       "untitled": "(Unnamed)",
-      "statusPublished": "Published",
-      "statusDraft": "Draft",
-      "statusDeleted": "Deleted",
+      "status": {
+        "published": "Published",
+        "draft": "Draft",
+        "deleted": "Deleted"
+      },
       "publish": "Publish",
       "unpublish": "Unpublish",
       "published": "Store published",
       "unpublished": "Store unpublished",
       "deleted": "Store soft-deleted",
       "restored": "Store restored",
-      "hardDeleted": "Store permanently deleted",
+      "hard": {
+        "deleted": "Store permanently deleted",
+        "deleteConfirm": "Permanently delete this store? This cannot be undone."
+      },
       "restore": "Restore",
-      "softDeleteConfirm": "Soft-delete this store? It will be hidden but not permanently removed.",
-      "hardDeleteConfirm": "Permanently delete this store? This cannot be undone."
+      "softDeleteConfirm": "Soft-delete this store? It will be hidden but not permanently removed."
     },
     "allTips": {
       "title": "All Tips",
       "breadcrumb": "All Tips",
       "description": "Browse, moderate and manage all submitted tips & tricks.",
-      "colTitle": "Title",
-      "colStatus": "Status",
-      "colSkill": "Skill",
-      "colAdded": "Added",
+      "col": {
+        "title": "Title",
+        "status": "Status",
+        "skill": "Skill",
+        "added": "Added"
+      },
       "showDeleted": "Show deleted",
       "untitled": "(Untitled)",
-      "statusPublished": "Published",
-      "statusDraft": "Draft",
-      "statusDeleted": "Deleted",
+      "status": {
+        "published": "Published",
+        "draft": "Draft",
+        "deleted": "Deleted"
+      },
       "publish": "Publish",
       "unpublish": "Unpublish",
       "published": "Tip published",
       "unpublished": "Tip unpublished",
       "deleted": "Tip soft-deleted",
       "restored": "Tip restored",
-      "hardDeleted": "Tip permanently deleted",
+      "hard": {
+        "deleted": "Tip permanently deleted",
+        "deleteConfirm": "Permanently delete this tip? This cannot be undone."
+      },
       "restore": "Restore",
-      "softDeleteConfirm": "Soft-delete this tip? It will be hidden but not permanently removed.",
-      "hardDeleteConfirm": "Permanently delete this tip? This cannot be undone."
+      "softDeleteConfirm": "Soft-delete this tip? It will be hidden but not permanently removed."
     }
   },
   "userMenu": {
@@ -1466,28 +1878,58 @@
     "saved": "Preferences saved",
     "general": "General",
     "appearance": "Appearance",
-    "themeLabel": "Colour Theme",
-    "themeAuto": "Automatic",
-    "themeAutoHint": "Follows your device",
-    "themeLight": "Light",
-    "themeDark": "Dark",
-    "defaultPage": "Default Page",
-    "defaultPageHint": "Where to land when you open the site",
-    "viewModeGrid": "Grid",
-    "viewModeGridHint": "Cards side by side, with pictures",
-    "viewModeList": "List",
-    "viewModeListHint": "One per row, more compact",
-    "tipsLayout": "Tips layout",
-    "tipsLayoutHint": "How the tips overview shows tips. Switching the layout on the overview itself changes this too.",
-    "tipsSort": "Tips order",
-    "tipsSortHint": "Which tips come first when you open the tips overview.",
-    "storesLayout": "Stores layout",
-    "storesLayoutHint": "How the store overview shows stores. Switching the layout on the overview itself changes this too.",
-    "storesSort": "Stores order",
-    "storesSortHint": "Which stores come first when you open the store overview.",
-    "language": "Language",
-    "languageHint": "Choose the language used across the app",
-    "languageSaveError": "Could not save your language. Please try again.",
+    "theme": {
+      "label": "Colour Theme",
+      "auto": {
+        "label": "Automatic",
+        "hint": "Follows your device"
+      },
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "default": {
+      "page": {
+        "label": "Default Page",
+        "hint": "Where to land when you open the site"
+      }
+    },
+    "view": {
+      "mode": {
+        "grid": {
+          "label": "Grid",
+          "hint": "Cards side by side, with pictures"
+        },
+        "list": {
+          "label": "List",
+          "hint": "One per row, more compact"
+        }
+      }
+    },
+    "tips": {
+      "layout": {
+        "label": "Tips layout",
+        "hint": "How the tips overview shows tips. Switching the layout on the overview itself changes this too."
+      },
+      "sort": {
+        "label": "Tips order",
+        "hint": "Which tips come first when you open the tips overview."
+      }
+    },
+    "stores": {
+      "layout": {
+        "label": "Stores layout",
+        "hint": "How the store overview shows stores. Switching the layout on the overview itself changes this too."
+      },
+      "sort": {
+        "label": "Stores order",
+        "hint": "Which stores come first when you open the store overview."
+      }
+    },
+    "language": {
+      "label": "Language",
+      "hint": "Choose the language used across the app",
+      "saveError": "Could not save your language. Please try again."
+    },
     "linkedAccounts": {
       "title": "Linked accounts",
       "hint": "Manage the ways you can sign in to this account.",
@@ -1495,12 +1937,14 @@
       "listAriaLabel": "Linked sign-in methods",
       "connected": "Connected",
       "notConnected": "Not connected",
-      "connect": "Connect",
+      "connect": {
+        "label": "Connect",
+        "methodAria": "Connect {method}",
+        "error": "We couldn't start account linking. Please try again.",
+        "success": "Your account is now connected."
+      },
       "managePassword": "Manage",
-      "connectMethodAria": "Connect {method}",
       "statusAriaLabel": "{method} status: {status}",
-      "connectError": "We couldn't start account linking. Please try again.",
-      "connectSuccess": "Your account is now connected.",
       "methods": {
         "password": "Password"
       }
@@ -1508,68 +1952,102 @@
     "password": {
       "breadcrumb": "Password",
       "loading": "Loading your account details…",
-      "titleChange": "Change password",
-      "titleSet": "Set password",
-      "descriptionChange": "Enter your current password to set a new one.",
-      "descriptionSet": "Your account currently signs in only via a connected provider. Set a password to also enable email + password sign-in.",
+      "title": {
+        "change": "Change password",
+        "set": "Set password"
+      },
+      "description": {
+        "change": "Enter your current password to set a new one.",
+        "set": "Your account currently signs in only via a connected provider. Set a password to also enable email + password sign-in."
+      },
       "currentPasswordLabel": "Current password",
-      "submitChange": "Update password",
-      "submitSet": "Set password",
+      "submit": {
+        "change": "Update password",
+        "set": "Set password"
+      },
       "cancel": "Back to preferences",
-      "errorWrongCurrent": "Current password is incorrect.",
-      "errorGeneric": "Something went wrong. Please try again.",
+      "error": {
+        "wrongCurrent": "Current password is incorrect.",
+        "generic": "Something went wrong. Please try again."
+      },
       "successMessage": "Your password has been updated."
     },
-    "tipCreation": "Creating tips",
-    "tipWizardLabel": "Creation wizard",
-    "tipWizardHint": "Guide me step-by-step when adding a tip",
-    "tipWizardEnabled": "Wizard enabled",
-    "tipWizardDisabled": "Always use the editor directly"
+    "tip": {
+      "creation": "Creating tips",
+      "wizard": {
+        "label": "Creation wizard",
+        "hint": "Guide me step-by-step when adding a tip",
+        "enabled": "Wizard enabled",
+        "disabled": "Always use the editor directly"
+      }
+    }
   },
   "comments": {
     "title": "Comments",
     "storeTitle": "Experiences & Reviews",
     "loginToJoin": "Sign in to join the conversation",
     "placeholder": "Add your thoughts...",
-    "post": "Post Comment",
+    "post": {
+      "label": "Post Comment",
+      "success": "Comment posted!",
+      "failed": "Failed to post comment",
+      "reply": "Post Reply"
+    },
     "noComments": "No comments yet. Be the first!",
-    "postSuccess": "Comment posted!",
-    "postFailed": "Failed to post comment",
     "anonymous": "Anonymous",
-    "deletedUser": "[deleted user]",
-    "typeGeneral": "General",
-    "typeQuestion": "Question",
-    "typeSuggestion": "Suggestion / Variation",
-    "typeWarning": "Warning / Heads-up",
-    "typePlaceholder": "Comment type (optional)",
-    "deletedMarker": "[deleted]",
-    "deletedPlaceholder": "[This comment was deleted]",
+    "deleted": {
+      "user": "[deleted user]",
+      "marker": "[deleted]",
+      "placeholder": "[This comment was deleted]"
+    },
+    "type": {
+      "general": "General",
+      "question": "Question",
+      "suggestion": "Suggestion / Variation",
+      "warning": "Warning / Heads-up",
+      "placeholder": "Comment type (optional)"
+    },
     "editPlaceholder": "Edit your comment…",
     "cancelReply": "Cancel reply",
-    "reply": "Reply",
+    "reply": {
+      "label": "Reply",
+      "placeholder": "Write a reply…"
+    },
     "quote": "Quote",
-    "deleteConfirm": "Delete this comment? This cannot be undone.",
-    "replyPlaceholder": "Write a reply…",
-    "postReply": "Post Reply",
-    "updateSuccess": "Comment updated",
-    "updateFailed": "Failed to update",
-    "deleteSuccess": "Comment deleted",
-    "deleteFailed": "Failed to delete",
-    "deleteReasonLabel": "Reason (optional)",
-    "deleteReasonHint": "Only visible to moderators",
+    "delete": {
+      "confirm": "Delete this comment? This cannot be undone.",
+      "success": "Comment deleted",
+      "failed": "Failed to delete",
+      "reason": {
+        "label": "Reason (optional)",
+        "hint": "Only visible to moderators"
+      }
+    },
+    "update": {
+      "success": "Comment updated",
+      "failed": "Failed to update"
+    },
     "mod": {
       "title": "Moderators only",
       "loadFailed": "Couldn't load the deletion record.",
-      "noRecord": "No deletion record found for this comment.",
+      "no": {
+        "record": "No deletion record found for this comment.",
+        "text": "(no text)"
+      },
       "writtenBy": "Written by",
-      "deletedByAuthor": "Deleted by the author",
-      "deletedByModerator": "Deleted by moderator {name}",
+      "deleted": {
+        "by": {
+          "author": "Deleted by the author",
+          "moderator": "Deleted by moderator {name}"
+        }
+      },
       "reason": "Reason: {reason}",
       "showOriginal": "Show original",
       "hideOriginal": "Hide original",
-      "noText": "(no text)",
-      "profileTitle": "Deleted comments (moderators only)",
-      "profileEmpty": "No deleted comments for this member."
+      "profile": {
+        "title": "Deleted comments (moderators only)",
+        "empty": "No deleted comments for this member."
+      }
     },
     "feedback": {
       "reasons": {
@@ -1591,8 +2069,10 @@
         "NO_CHANGE": "This comment was already removed."
       },
       "actions": {
-        "report": "Report",
-        "reportBy": "Report comment by {author}"
+        "report": {
+          "label": "Report",
+          "by": "Report comment by {author}"
+        }
       },
       "report": {
         "title": "Report this comment"
@@ -1615,8 +2095,10 @@
     }
   },
   "language": {
-    "selectLabel": "Language",
-    "selectHint": "Choose your preferred language",
+    "select": {
+      "label": "Language",
+      "hint": "Choose your preferred language"
+    },
     "options": {
       "en": "English",
       "nl": "Nederlands"
@@ -1629,73 +2111,115 @@
   },
   "drafts": {
     "saving": "Saving…",
-    "savedDraftAt": "Draft saved at {time}",
-    "publishSuccess": "Published",
-    "publishFailed": "Publishing failed",
-    "savedChangesAt": "Draft changes saved at {time}",
-    "saveFailed": "Saving failed. Your changes are not saved yet.",
+    "saved": {
+      "draftAt": "Draft saved at {time}",
+      "changesAt": "Draft changes saved at {time}"
+    },
+    "publish": {
+      "label": "Publish",
+      "success": "Published",
+      "failed": "Publishing failed",
+      "changes": "Publish changes"
+    },
+    "save": {
+      "failed": "Saving failed. Your changes are not saved yet.",
+      "draft": "Save draft"
+    },
     "retry": "Try again",
     "hasChanges": "Unpublished changes",
     "published": "Published",
     "draft": "Draft",
     "untitled": "Untitled",
-    "saveDraft": "Save draft",
-    "publish": "Publish",
-    "publishChanges": "Publish changes",
     "statusLabel": "Status",
-    "hintDraft": "Only you and the moderators can see this until you publish it.",
-    "hintPublished": "Visitors can see this.",
-    "hintChanges": "Visitors still see the published version. Your changes are saved as a draft.",
-    "unpublish": "Unpublish {item}",
-    "unpublishConfirm": "Unpublish this {item}? Visitors will no longer see it. Comments and votes are kept.",
-    "unpublishConfirmLabel": "Unpublish",
-    "unpublishReasonHeading": "Why does this {item} go offline?",
-    "unpublishReasonHint": "The owner sees the reason and your note.",
-    "unpublishNote": "Note for the owner (optional)",
+    "hint": {
+      "draft": "Only you and the moderators can see this until you publish it.",
+      "published": "Visitors can see this.",
+      "changes": "Visitors still see the published version. Your changes are saved as a draft."
+    },
+    "unpublish": {
+      "label": "Unpublish {item}",
+      "confirm": {
+        "message": "Unpublish this {item}? Visitors will no longer see it. Comments and votes are kept.",
+        "label": "Unpublish"
+      },
+      "note": "Note for the owner (optional)",
+      "failed": "Could not unpublish. Please try again.",
+      "reason": {
+        "heading": "Why does this {item} go offline?",
+        "hint": "The owner sees the reason and your note."
+      }
+    },
     "unpublished": "No longer published. It is a draft again.",
-    "unpublishFailed": "Could not unpublish. Please try again.",
-    "discardChanges": "Discard changes",
-    "discardChangesConfirm": "Discard your unpublished changes? The published version stays as it is.",
-    "discardDraft": "Delete draft",
-    "discardDraftConfirm": "Delete this draft? This cannot be undone.",
+    "discard": {
+      "changes": {
+        "label": "Discard changes",
+        "confirm": "Discard your unpublished changes? The published version stays as it is."
+      },
+      "draft": {
+        "label": "Delete draft",
+        "confirm": "Delete this draft? This cannot be undone."
+      },
+      "failed": "Could not discard. Please try again.",
+      "yes": "Yes, discard",
+      "sure": {
+        "title": "Discard your changes for good?",
+        "body": "This cannot be undone."
+      }
+    },
     "discarded": "Changes discarded.",
-    "discardFailed": "Could not discard. Please try again.",
-    "noticeTitle": "You are editing unpublished changes.",
-    "noticeUnpublished": "You are editing a draft. This is not published.",
-    "noticeSavedAt": "Last saved at {time}.",
+    "notice": {
+      "title": "You are editing unpublished changes.",
+      "unpublished": "You are editing a draft. This is not published.",
+      "savedAt": "Last saved at {time}."
+    },
     "viewPublished": "View published version",
-    "bannerText": "You have unpublished changes. You are viewing the published version.",
+    "banner": {
+      "text": "You have unpublished changes. You are viewing the published version.",
+      "unpublished": "This is not published and has a draft. You are viewing the saved version."
+    },
     "continueEditing": "Continue editing",
-    "leaveChangesTitle": "You have unpublished changes",
-    "leaveChangesBody": "Visitors still see the published version.",
-    "keepDraft": "Keep draft",
-    "keepEditing": "Keep editing",
-    "discardSureTitle": "Discard your changes for good?",
-    "discardSureBody": "This cannot be undone.",
-    "discardYes": "Yes, discard",
+    "leave": {
+      "anyway": "Leave without saving",
+      "changes": {
+        "title": "You have unpublished changes",
+        "body": "Visitors still see the published version."
+      },
+      "failed": {
+        "title": "Your changes are not saved",
+        "body": "Saving failed. If you leave now, your changes are lost."
+      }
+    },
+    "keep": {
+      "draft": "Keep draft",
+      "editing": "Keep editing"
+    },
     "back": "Back",
-    "leaveFailedTitle": "Your changes are not saved",
-    "leaveFailedBody": "Saving failed. If you leave now, your changes are lost.",
-    "leaveAnyway": "Leave without saving",
     "loadFailed": "Could not open this draft.",
     "my": {
       "title": "My drafts",
       "menu": "My drafts",
       "subtitle": "Everything you started but have not published, changes you have not published yet, and items you took offline.",
-      "empty": "You have no drafts.",
-      "emptyText": "Anything you start writing is saved here automatically.",
-      "badgeNew": "New",
-      "badgeChanges": "Changes",
-      "badgeOffline": "Offline",
+      "empty": {
+        "label": "You have no drafts.",
+        "text": "Anything you start writing is saved here automatically."
+      },
+      "badge": {
+        "new": "New",
+        "changes": "Changes",
+        "offline": "Offline"
+      },
       "edited": "Edited {date}",
       "loadFailed": "Could not load your drafts."
     },
     "publication": "Publication",
     "showDraft": "Show draft",
-    "previewBanner": "You are viewing the draft. Visitors still see the published version.",
-    "bannerUnpublished": "This is not published and has a draft. You are viewing the saved version.",
-    "previewBannerUnpublished": "You are viewing the draft. This is not published, so visitors see nothing.",
-    "previewBannerNew": "You are viewing a draft. It is not published yet, so visitors cannot see it.",
+    "preview": {
+      "banner": {
+        "label": "You are viewing the draft. Visitors still see the published version.",
+        "unpublished": "You are viewing the draft. This is not published, so visitors see nothing.",
+        "new": "You are viewing a draft. It is not published yet, so visitors cannot see it."
+      }
+    },
     "item": {
       "tip": "tip",
       "store": "store",
@@ -1704,38 +2228,54 @@
   },
   "actions": {
     "title": "Actions",
-    "open": "Search actions",
-    "searchLabel": "Search actions",
-    "searchPlaceholder": "What do you want to do?",
+    "open": {
+      "label": "Search actions",
+      "draft": "Open {title}"
+    },
+    "search": {
+      "label": "Search actions",
+      "placeholder": "What do you want to do?"
+    },
     "noResults": "No action matches \"{query}\".",
-    "footer": "↑ ↓ to move, Enter to run, Esc to close",
-    "footerShortcuts": "All shortcuts",
+    "footer": {
+      "label": "↑ ↓ to move, Enter to run, Esc to close",
+      "shortcuts": "All shortcuts"
+    },
     "or": "or",
     "focusSearch": "Search this list",
     "listView": "Show as list",
     "gridView": "Show as grid",
     "clearFilters": "Clear all filters",
     "unpublish": "Unpublish",
-    "publishConfirm": "Publish this {item}? Visitors will be able to see it.",
-    "publishChangesConfirm": "Publish your changes? Visitors will see the new version.",
+    "publish": {
+      "confirm": "Publish this {item}? Visitors will be able to see it.",
+      "changesConfirm": "Publish your changes? Visitors will see the new version."
+    },
     "reasons": {
       "busy": "Busy, one moment",
       "saveFailed": "Saving failed",
       "noChanges": "No changes to publish",
       "unpublishNeedsReason": "Use the Unpublish button, it asks why"
     },
-    "openDraft": "Open {title}",
     "replyTo": "Reply to {author}",
     "editCommentBy": "Edit comment by {author}",
     "deleteCommentBy": "Delete comment by {author}",
     "reportCommentBy": "Report comment by {author}",
     "writeComment": "Write a comment",
-    "goFavouriteTips": "My favourite tips",
-    "goMyTips": "My tips",
-    "goFavouriteStores": "My favourite stores",
-    "goMyStores": "My stores",
-    "filterOn": "Filter: {filter}",
-    "filterOff": "Remove filter: {filter}",
+    "go": {
+      "favourite": {
+        "tips": "My favourite tips",
+        "stores": "My favourite stores"
+      },
+      "my": {
+        "tips": "My tips",
+        "stores": "My stores"
+      }
+    },
+    "filter": {
+      "on": "Filter: {filter}",
+      "off": "Remove filter: {filter}"
+    },
     "toggleTheme": "Toggle dark mode",
     "groups": {
       "page": "This page",
@@ -1755,8 +2295,10 @@
       "back": "Back to actions",
       "note": "Single keys do not work while you are typing in a field."
     },
-    "privacySettings": "Privacy settings",
-    "privacyStatement": "Privacy statement",
+    "privacy": {
+      "settings": "Privacy settings",
+      "statement": "Privacy statement"
+    },
     "terms": "Terms & rules"
   },
   "search": {
@@ -1767,8 +2309,10 @@
     "action": "Search the site",
     "hint": "Type at least {count} characters, then press Enter.",
     "everywhere": "Search everywhere for “{query}”",
-    "idleTitle": "What are you looking for?",
-    "idleText": "Search all tips, stores, profiles and news in one go.",
+    "idle": {
+      "title": "What are you looking for?",
+      "text": "Search all tips, stores, profiles and news in one go."
+    },
     "chipsLabel": "Show results of one type",
     "all": "All",
     "types": {
@@ -1777,28 +2321,50 @@
       "profile": "Profiles",
       "news": "News"
     },
-    "showAll": "Show all {count}",
-    "showEverything": "Show all types",
+    "show": {
+      "all": "Show all {count}",
+      "everything": "Show all types"
+    },
     "capped": "Showing the first {count} results. Use more specific words to narrow it down.",
-    "resultCount": "No results for “{query}” | 1 result for “{query}” | {count} results for “{query}”",
-    "emptyTitle": "Nothing found for “{query}”",
-    "emptyText": "Check the spelling, or try fewer or different words.",
-    "emptyTypeTitle": "No {type} found",
+    "result": {
+      "count": {
+        "label": "No results for “{query}” | 1 result for “{query}” | {count} results for “{query}”",
+        "capped": "Showing the first {count} results for “{query}”"
+      }
+    },
+    "empty": {
+      "title": "Nothing found for “{query}”",
+      "text": "Check the spelling, or try fewer or different words.",
+      "typeTitle": "No {type} found"
+    },
     "status": {
       "unpublished": "Unpublished",
       "deleted": "Deleted"
     },
-    "tooShort": "Type at least {count} characters to search.",
-    "tooLong": "That is too long: use at most {count} characters.",
-    "rateLimitedTitle": "That was a lot of searches",
-    "rateLimited": "Please wait a moment and try again, in about {seconds} seconds.",
-    "retryIn": "Try again in {seconds}s",
-    "retry": "Try again",
-    "failedTitle": "The search did not work",
-    "failedText": "Something went wrong on our side. Try again in a moment.",
-    "tooShortTitle": "Type a bit more",
-    "tooLongTitle": "Shorten your search",
-    "resultCountCapped": "Showing the first {count} results for “{query}”",
+    "too": {
+      "short": {
+        "label": "Type at least {count} characters to search.",
+        "title": "Type a bit more"
+      },
+      "long": {
+        "label": "That is too long: use at most {count} characters.",
+        "title": "Shorten your search"
+      }
+    },
+    "rate": {
+      "limited": {
+        "label": "Please wait a moment and try again, in about {seconds} seconds.",
+        "title": "That was a lot of searches"
+      }
+    },
+    "retry": {
+      "label": "Try again",
+      "in": "Try again in {seconds}s"
+    },
+    "failed": {
+      "title": "The search did not work",
+      "text": "Something went wrong on our side. Try again in a moment."
+    },
     "pending": "Press Enter to search for “{text}”",
     "browse": "Browse {type}",
     "backToResults": "Back to results",
@@ -1806,51 +2372,69 @@
     "focusField": "Go to the search field"
   },
   "footer": {
-    "contribute": "Contribute",
+    "contribute": {
+      "label": "Contribute",
+      "nav": "Contribute"
+    },
     "addStore": "Add a store",
     "writeTip": "Write a tip",
     "reportBug": "Report a bug",
     "requestFeature": "Feature request?",
-    "findUs": "Find us",
+    "find": {
+      "us": {
+        "label": "Find us",
+        "nav": "Find us"
+      }
+    },
     "contact": "Contact",
     "instagram": "Instagram",
     "smallPrint": "Small print",
-    "privacy": "Privacy statement",
+    "privacy": {
+      "label": "Privacy statement",
+      "settings": "Privacy settings"
+    },
     "terms": "Terms & rules",
     "cookies": "Cookies & storage",
     "about": "About",
-    "privacySettings": "Privacy settings",
     "copyright": "© {year} Cosplay Resources",
     "opensInNewTab": "(opens in a new tab)",
     "legalNav": "Legal",
-    "contributeNav": "Contribute",
-    "findUsNav": "Find us",
     "authLegal": "Privacy statement and terms"
   },
   "privacySettings": {
     "title": "Privacy settings",
     "intro": "No advertising and no tracking across sites. Here is what this site keeps on your device, and what you decide.",
-    "storedTitle": "Kept on your device",
     "stored": {
       "session": "Your sign-in, so you stay signed in.",
       "preferences": "Your language, theme and list preferences.",
-      "embeds": "Which embedded content you chose to always load (below)."
+      "embeds": "Which embedded content you chose to always load (below).",
+      "title": "Kept on your device"
     },
-    "measuredTitle": "Measured",
-    "measured": "Page views, page speed and errors are counted with Amazon CloudWatch RUM (AWS, Frankfurt), without cookies and without anything stored on your device. Errors also go to Sentry so bugs get fixed. No advertising, no profile of you, nothing sold.",
-    "embedsTitle": "Embedded content",
-    "embedsIntro": "Tips can show videos and posts from other sites. They stay closed until you click Load, and then that site may set its own cookies. Switch a site on to load its content without asking, off to ask again.",
-    "alwaysLoad": "Always load {provider} content",
-    "alwaysLoadOn": "{provider}: always load.",
-    "alwaysLoadOff": "{provider}: ask first.",
+    "measured": {
+      "label": "Page views, page speed and errors are counted with Amazon CloudWatch RUM (AWS, Frankfurt), without cookies and without anything stored on your device. Errors also go to Sentry so bugs get fixed. No advertising, no profile of you, nothing sold.",
+      "title": "Measured"
+    },
+    "embeds": {
+      "title": "Embedded content",
+      "intro": "Tips can show videos and posts from other sites. They stay closed until you click Load, and then that site may set its own cookies. Switch a site on to load its content without asking, off to ask again."
+    },
+    "always": {
+      "load": {
+        "label": "Always load {provider} content",
+        "on": "{provider}: always load.",
+        "off": "{provider}: ask first."
+      }
+    },
     "providerPrivacy": "How {provider} uses data",
     "moreInfo": "More about this",
     "cookiesPage": "Cookies & storage",
     "privacyPage": "Privacy statement"
   },
   "embed": {
-    "load": "Load {provider} content",
-    "loadWithTitle": "Load {provider} content: {title}",
+    "load": {
+      "label": "Load {provider} content",
+      "withTitle": "Load {provider} content: {title}"
+    },
     "always": "Always load {provider} content",
     "privacy": "{provider} may set cookies when this loads. Nothing is loaded from {provider} until you click.",
     "openOn": "Open on {provider}",
@@ -1860,8 +2444,10 @@
     "image": {
       "title": "Image from another site",
       "note": "This image is on {host}. Nothing is loaded from there until you click, and it may be deleted there at any time.",
-      "load": "Load image",
-      "loadNamed": "Load image from {host}: {alt}"
+      "load": {
+        "label": "Load image",
+        "named": "Load image from {host}: {alt}"
+      }
     }
   },
   "feedback": {
@@ -1882,18 +2468,24 @@
       "removed": "removed"
     },
     "decision": {
-      "confirm": "Confirm",
+      "confirm": {
+        "label": "Confirm",
+        "action": "Confirm report",
+        "dismiss": "Dismiss report",
+        "decline": "Decline suggestion"
+      },
       "dismiss": "Dismiss",
       "accept": "Accept",
-      "decline": "Decline",
+      "decline": {
+        "label": "Decline",
+        "reason": "Why not?"
+      },
       "note": "Note (optional)",
-      "declineReason": "Why not?",
-      "confirmAction": "Confirm report",
-      "actionHeading": "What should happen?",
-      "noAction": "Nothing in the system",
-      "actionText": "New text",
-      "confirmDismiss": "Dismiss report",
-      "confirmDecline": "Decline suggestion"
+      "action": {
+        "heading": "What should happen?",
+        "text": "New text"
+      },
+      "noAction": "Nothing in the system"
     },
     "errors": {
       "INVALID_INPUT": "That did not look right. Check what you filled in.",
@@ -1946,8 +2538,10 @@
       "handledBy": "Handled by {name} on {date}",
       "moderatorNote": "Moderator's note:",
       "heading": "Handled reports ({count})",
-      "empty": "No reports handled yet",
-      "emptyText": "Reports that a moderator confirmed or dismissed show up here, with who handled them and their note.",
+      "empty": {
+        "label": "No reports handled yet",
+        "text": "Reports that a moderator confirmed or dismissed show up here, with who handled them and their note."
+      },
       "loadFailed": "The handled reports could not be loaded."
     },
     "review": {
@@ -1955,9 +2549,11 @@
       "pending": "{count} waiting",
       "cardDescription": "Reports and suggested edits waiting for a decision",
       "filterLabel": "Filter by kind",
-      "moduleFilterLabel": "Filter by module",
+      "module": {
+        "label": "Items",
+        "filterLabel": "Filter by module"
+      },
       "all": "All",
-      "module": "Items",
       "kinds": {
         "report": "Report",
         "suggestion": "Suggested edit"
@@ -1967,12 +2563,16 @@
         "suggestion": "Suggested edits"
       },
       "listHeading": "Waiting for a decision ({count})",
-      "empty": "Nothing is waiting",
-      "emptyText": "Reports and suggested edits show up here.",
-      "removed": "Already removed",
-      "removedText": "Text before it was removed",
+      "empty": {
+        "label": "Nothing is waiting",
+        "text": "Reports and suggested edits show up here.",
+        "filtered": "Nothing of this kind is waiting"
+      },
+      "removed": {
+        "label": "Already removed",
+        "text": "Text before it was removed"
+      },
       "targetText": "Text",
-      "emptyFiltered": "Nothing of this kind is waiting",
       "showAll": "Show everything",
       "loadFailed": "The review queue could not be loaded.",
       "retry": "Try again",
@@ -1994,22 +2594,32 @@
     "title": "Notifications",
     "pageTitle": "Your notifications",
     "subtitle": "What happened to your contributions, and what needs a moderator.",
-    "bell": "Notifications",
-    "bellUnread": "Notifications, {count} unread",
+    "bell": {
+      "label": "Notifications",
+      "unread": "Notifications, {count} unread"
+    },
     "unread": "Unread",
-    "empty": "No notifications",
-    "emptyHint": "When something happens to your contributions, you will see it here.",
+    "empty": {
+      "label": "No notifications",
+      "hint": "When something happens to your contributions, you will see it here."
+    },
     "seeAll": "See all notifications",
     "markAllRead": "Mark all as read",
     "nothingUnread": "Nothing unread",
-    "clearAll": "Clear all",
-    "clearConfirm": "Delete all your notifications? This cannot be undone.",
+    "clear": {
+      "all": "Clear all",
+      "confirm": "Delete all your notifications? This cannot be undone."
+    },
     "delete": "Delete notification",
     "handledBy": "handled by {name}",
-    "toastOpen": "Open",
+    "toast": {
+      "open": {
+        "label": "Open",
+        "list": "View"
+      },
+      "summary": "You have {count} unread notifications"
+    },
     "someone": "Someone",
-    "toastOpenList": "View",
-    "toastSummary": "You have {count} unread notifications",
     "loadFailed": "Notifications could not be loaded.",
     "retry": "Try again",
     "unknownType": "Something changed. Open the list for details.",
@@ -2050,25 +2660,37 @@
       "Comment": {
         "commentOnOwn": {
           "text": "Someone commented on your contribution.",
-          "store": "Someone commented on your store.",
-          "tip": "Someone commented on your tip.",
-          "news": "Someone commented on your news item.",
-          "storeTitled": "{name} commented on your store “{title}”: “{excerpt}”",
-          "tipTitled": "{name} commented on your tip “{title}”: “{excerpt}”",
-          "newsTitled": "{name} commented on your news item “{title}”: “{excerpt}”",
+          "store": {
+            "label": "Someone commented on your store.",
+            "titled": "{name} commented on your store “{title}”: “{excerpt}”"
+          },
+          "tip": {
+            "label": "Someone commented on your tip.",
+            "titled": "{name} commented on your tip “{title}”: “{excerpt}”"
+          },
+          "news": {
+            "label": "Someone commented on your news item.",
+            "titled": "{name} commented on your news item “{title}”: “{excerpt}”"
+          },
           "setting": "Someone comments on something of mine"
         },
         "replyToYours": {
           "text": "Someone replied to your comment.",
-          "store": "Someone replied to your comment on a store.",
-          "tip": "Someone replied to your comment on a tip.",
-          "news": "Someone replied to your comment on a news item.",
-          "storeQuoted": "{name} replied to your comment “{replyTo}” on the store “{title}”: “{excerpt}”",
-          "storeTitled": "{name} replied to your comment on the store “{title}”: “{excerpt}”",
-          "tipQuoted": "{name} replied to your comment “{replyTo}” on the tip “{title}”: “{excerpt}”",
-          "tipTitled": "{name} replied to your comment on the tip “{title}”: “{excerpt}”",
-          "newsQuoted": "{name} replied to your comment “{replyTo}” on the news item “{title}”: “{excerpt}”",
-          "newsTitled": "{name} replied to your comment on the news item “{title}”: “{excerpt}”",
+          "store": {
+            "label": "Someone replied to your comment on a store.",
+            "quoted": "{name} replied to your comment “{replyTo}” on the store “{title}”: “{excerpt}”",
+            "titled": "{name} replied to your comment on the store “{title}”: “{excerpt}”"
+          },
+          "tip": {
+            "label": "Someone replied to your comment on a tip.",
+            "quoted": "{name} replied to your comment “{replyTo}” on the tip “{title}”: “{excerpt}”",
+            "titled": "{name} replied to your comment on the tip “{title}”: “{excerpt}”"
+          },
+          "news": {
+            "label": "Someone replied to your comment on a news item.",
+            "quoted": "{name} replied to your comment “{replyTo}” on the news item “{title}”: “{excerpt}”",
+            "titled": "{name} replied to your comment on the news item “{title}”: “{excerpt}”"
+          },
           "setting": "Someone replies to a comment of mine"
         },
         "reportFiled": {
@@ -2172,38 +2794,56 @@
       "ding": "Ding"
     },
     "settings": {
-      "sound": "Sound",
-      "soundHint": "A short ding when a notification arrives while the site is open.",
-      "soundLabel": "Play a sound",
-      "soundChoice": "Notification sound",
-      "soundPlay": "Play this sound",
-      "staff": "Moderation alerts",
-      "staffHint": "Work that is waiting for you as a moderator.",
-      "engagement": "Activity",
-      "engagementHint": "Replies, votes and other activity on your contributions.",
+      "sound": {
+        "title": "Sound",
+        "hint": "A short ding when a notification arrives while the site is open.",
+        "label": "Play a sound",
+        "choice": "Notification sound",
+        "play": "Play this sound"
+      },
+      "staff": {
+        "label": "Moderation alerts",
+        "hint": "Work that is waiting for you as a moderator."
+      },
+      "engagement": {
+        "label": "Activity",
+        "hint": "Replies, votes and other activity on your contributions."
+      },
       "alwaysOn": "Decisions about your own contributions are always sent."
     }
   },
   "metrics": {
-    "tileMembers": "Members",
-    "tileViews": "Views, last 30 days",
-    "tileBacklog": "Open feedback",
-    "tileStorage": "Storage used",
-    "tileStale": "{count} stale",
-    "tileSignups": "{count} new in 30 days",
-    "tileEmpty": "All clear",
+    "tile": {
+      "members": "Members",
+      "views": "Views, last 30 days",
+      "backlog": "Open feedback",
+      "storage": "Storage used",
+      "stale": "{count} stale",
+      "signups": "{count} new in 30 days",
+      "empty": "All clear"
+    },
     "title": "Site metrics",
     "failed": "Could not load the metrics.",
     "retry": "Retry",
     "noComparison": "No earlier data",
     "previous": "Before: {count}",
     "window": "Last 30 days compared with the 30 before. Counted on {date}.",
-    "status": {"published": "Published", "unpublished": "Unpublished", "deleted": "Deleted"},
+    "status": {
+      "published": "Published",
+      "unpublished": "Unpublished",
+      "deleted": "Deleted"
+    },
     "community": {
       "title": "Community",
       "totalMembers": "Members",
-      "signups": "New members",
-      "active": "Active contributors",
+      "signups": {
+        "label": "New members",
+        "chart": "New members per day"
+      },
+      "active": {
+        "label": "Active contributors",
+        "note": "Active contributors published, commented or favourited. Group opt-ins are anonymous and not counted."
+      },
       "returning": "Returning contributors",
       "tips": "Tips published",
       "stores": "Stores published",
@@ -2211,21 +2851,27 @@
       "members": "Members",
       "joins": "Joined (30 days)",
       "leaves": "Left (30 days)",
-      "signupsChart": "New members per day",
-      "groupsChart": "Group opt-ins",
-      "activeNote": "Active contributors published, commented or favourited. Group opt-ins are anonymous and not counted."
+      "groupsChart": "Group opt-ins"
     },
     "engagement": {
       "title": "Engagement",
-      "views": "Views",
-      "favouriteAdds": "Favourites added",
-      "favouriteRemoves": "Favourites removed",
+      "views": {
+        "label": "Views",
+        "chart": "Views per day"
+      },
+      "favourite": {
+        "adds": "Favourites added",
+        "removes": "Favourites removed"
+      },
       "comments": "Comments",
-      "viewsChart": "Views per day",
       "favouritesChart": "Favourites added and removed per day"
     },
     "items": {
-      "types": {"Tip": "Tip", "Store": "Store", "NewsItem": "News item"},
+      "types": {
+        "Tip": "Tip",
+        "Store": "Store",
+        "NewsItem": "News item"
+      },
       "heading": "Tips, stores and news",
       "search": "Search",
       "title": "Title",
@@ -2244,7 +2890,10 @@
       "decided": "Decided (30 days)",
       "latest": "Latest decisions",
       "none": "No decisions yet.",
-      "kind": {"report": "Report", "suggestion": "Suggestion"}
+      "kind": {
+        "report": "Report",
+        "suggestion": "Suggestion"
+      }
     },
     "storage": {
       "title": "Storage usage",
@@ -2252,21 +2901,37 @@
       "counted": "Counted on {date}.",
       "total": "Total",
       "objects": "Files",
-      "unlinked": "Unlinked tip images",
-      "unlinkedFiles": "{count} files no tip refers to",
+      "unlinked": {
+        "label": "Unlinked tip images",
+        "files": "{count} files no tip refers to"
+      },
       "historyChart": "Storage over time",
-      "categoryChart": "Storage by type",
-      "category": {"profile": "Profile pictures", "tipImages": "Tip images", "featured": "Featured", "other": "Other"},
-      "perOwner": "Per member",
-      "topOwnersChart": "Biggest members",
+      "category": {
+        "profile": "Profile pictures",
+        "tipImages": "Tip images",
+        "featured": "Featured",
+        "other": "Other",
+        "chart": "Storage by type"
+      },
+      "per": {
+        "owner": "Per member",
+        "tip": "Per tip"
+      },
+      "top": {
+        "ownersChart": "Biggest members",
+        "tipsChart": "Heaviest tips"
+      },
       "owner": "Member",
       "unknownOwner": "Unknown member",
       "profile": "Profile",
       "tipImages": "Tip images",
-      "perTip": "Per tip",
-      "topTipsChart": "Heaviest tips",
       "status": "Status",
-      "tipStatus": {"published": "Published", "draft": "Draft", "unpublished": "Unpublished", "deleted": "Deleted"},
+      "tipStatus": {
+        "published": "Published",
+        "draft": "Draft",
+        "unpublished": "Unpublished",
+        "deleted": "Deleted"
+      },
       "largest": "Largest files",
       "file": "File",
       "omitted": "{count} smaller rows are not listed."
@@ -2280,23 +2945,35 @@
     "signup": "Sign up",
     "notFound": "Page not found",
     "forbidden": "No access",
-    "adminFeatured": "Featured photos",
-    "adminFeaturedEdit": "Edit featured photo",
-    "adminFeaturedAdd": "Add featured photo",
-    "adminNewsEdit": "Edit news",
-    "adminNewsAdd": "Write news",
-    "adminMaterials": "Material mappings",
+    "admin": {
+      "featured": {
+        "label": "Featured photos",
+        "edit": "Edit featured photo",
+        "add": "Add featured photo"
+      },
+      "materials": "Material mappings",
+      "feedback": "Feedback review",
+      "news": {
+        "edit": "Edit news",
+        "add": "Write news"
+      }
+    },
     "preferencesPassword": "Password",
-    "profile": "Profile",
-    "profileEdit": "Edit profile",
-    "store": "Store",
-    "storeEdit": "Edit store",
-    "storeAdd": "Add store",
-    "tip": "Tip",
-    "tipEdit": "Edit tip",
-    "tipAdd": "Add tip",
+    "profile": {
+      "title": "Profile",
+      "edit": "Edit profile"
+    },
+    "store": {
+      "title": "Store",
+      "edit": "Edit store",
+      "add": "Add store"
+    },
+    "tip": {
+      "title": "Tip",
+      "edit": "Edit tip",
+      "add": "Add tip"
+    },
     "newsItem": "News",
-    "adminFeedback": "Feedback review",
     "comment": "Comment"
   },
   "groups": {

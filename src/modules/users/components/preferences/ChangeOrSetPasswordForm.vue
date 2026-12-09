@@ -24,13 +24,13 @@ const currentPasswordField = ref<{ focus?: () => void } | null>(null)
 
 const title = computed(() => t(
     props.mode === 'change'
-        ? 'preferences.password.titleChange'
-        : 'preferences.password.titleSet',
+        ? 'preferences.password.title.change'
+        : 'preferences.password.title.set',
 ))
 const description = computed(() => t(
     props.mode === 'change'
-        ? 'preferences.password.descriptionChange'
-        : 'preferences.password.descriptionSet',
+        ? 'preferences.password.description.change'
+        : 'preferences.password.description.set',
 ))
 
 watch(() => props.errors.currentPassword, async message => {
@@ -96,7 +96,7 @@ watch(() => props.errors.currentPassword, async message => {
           color="primary"
           type="submit"
       >
-        {{ t(mode === 'change' ? 'preferences.password.submitChange' : 'preferences.password.submitSet') }}
+        {{ t(mode === 'change' ? 'preferences.password.submit.change' : 'preferences.password.submit.set') }}
       </v-btn>
     </div>
   </v-form>

@@ -98,7 +98,7 @@ onBeforeUnmount(() => {
         prepend-icon="mdi:upload"
         @click="fileInputRef?.click()"
     >
-      {{ customAvatarFile ? t('auth.signup.avatarChange') : t('auth.signup.avatarUpload') }}
+      {{ customAvatarFile ? t('auth.signup.avatar.change') : t('auth.signup.avatar.upload') }}
     </v-btn>
 
     <v-btn
@@ -108,15 +108,15 @@ onBeforeUnmount(() => {
         prepend-icon="mdi:account-reactivate"
         @click="emit('update:customAvatarFile', null)"
     >
-      {{ t('auth.signup.avatarUseProvider') }}
+      {{ t('auth.signup.avatar.useProvider') }}
     </v-btn>
 
     <p v-if="usingProviderAvatar" aria-live="polite" class="text-sm text-center mb-2">
-      {{ t('auth.signup.avatarFromProvider') }}
+      {{ t('auth.signup.avatar.fromProvider') }}
     </p>
 
     <p class="text-xs text-center text-medium-emphasis">
-      {{ t('auth.signup.avatarHint') }}
+      {{ t('auth.signup.avatar.hint') }}
     </p>
   </div>
 </template>

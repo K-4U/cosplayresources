@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {titleKey: 'pageTitles.storeEdit', action: 'update', subject: 'Store'}})
+definePage({meta: {titleKey: 'pageTitles.store.edit', action: 'update', subject: 'Store'}})
 import {subject} from '@casl/ability'
 import {computed, onMounted, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
@@ -63,7 +63,7 @@ const breadcrumbs = computed(() => [
   !entity.neverPublished.value
       ? {title: name.value || entity.title.value || '...', to: storePathBase.value}
       : {title: name.value || entity.title.value || '...', disabled: true},
-  {title: t('stores.editBreadcrumb'), disabled: true},
+  {title: t('stores.edit.breadcrumb'), disabled: true},
 ])
 
 /** First publish lands on the new store; later publishes go back to where the editor came from. */
@@ -141,7 +141,7 @@ onMounted(loadPage)
           v-model:shipping-time="shippingTime"
           v-model:tag-ids="tagIds"
           v-model:tags="tags"
-          :card-title="t('stores.editTitle')"
+          :card-title="t('stores.edit.title')"
           :disabled="publishing"
           :errors="errors"
           :has-url="!!url.trim()"
@@ -159,8 +159,8 @@ onMounted(loadPage)
         <template #url>
           <v-text-field
               v-model="url"
-              :label="t('stores.fieldUrl')"
-              :placeholder="t('stores.urlPlaceholder')"
+              :label="t('stores.field.url')"
+              :placeholder="t('stores.url.placeholder')"
               class="mb-4"
               hide-details="auto"
               prepend-inner-icon="mdi:web"

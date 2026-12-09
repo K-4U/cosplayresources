@@ -11,9 +11,9 @@ describe('form schemas', () => {
   it('uses the localized required messages for missing and invalid tip choices', () => {
     const fields = createTipFieldSchemas(t)
     for (const [schema, key] of [
-      [fields.skillLevel, 'tips.wizard.errorStep3'],
-      [fields.timeRequired, 'tips.wizard.errorStep4'],
-      [fields.budgetImpact, 'tips.wizard.errorStep5'],
+      [fields.skillLevel, 'tips.wizard.error.step3'],
+      [fields.timeRequired, 'tips.wizard.error.step4'],
+      [fields.budgetImpact, 'tips.wizard.error.step5'],
     ] as const) {
       for (const value of [null, undefined, {}]) {
         const result = schema.safeParse(value)
@@ -30,7 +30,7 @@ describe('form schemas', () => {
     if (!result.success) {
       expect(result.error.issues).toContainEqual(expect.objectContaining({
         path: ['confirmPassword'],
-        message: t('auth.signup.passwordMismatch'),
+        message: t('auth.signup.password.mismatch'),
       }))
     }
     expect(schema.safeParse({password: 'Strong123!', confirmPassword: 'Strong123!'}).success).toBe(true)
@@ -43,7 +43,7 @@ describe('form schemas', () => {
     if (!result.success) {
       expect(result.error.issues).toEqual(expect.arrayContaining([
         expect.objectContaining({path: ['email']}),
-        expect.objectContaining({path: ['confirmPassword'], message: t('auth.signup.passwordMismatch')}),
+        expect.objectContaining({path: ['confirmPassword'], message: t('auth.signup.password.mismatch')}),
       ]))
     }
   })
@@ -57,7 +57,7 @@ describe('form schemas', () => {
       const result = schema.safeParse(input)
       expect(result.success).toBe(false)
       if (!result.success) {
-        expect(result.error.issues.map(issue => issue.message)).not.toContain(t('auth.signup.passwordMismatch'))
+        expect(result.error.issues.map(issue => issue.message)).not.toContain(t('auth.signup.password.mismatch'))
       }
     }
   })

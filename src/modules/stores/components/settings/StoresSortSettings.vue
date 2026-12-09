@@ -10,20 +10,20 @@ const {t} = useI18n()
 const settings = useSettings(STORES_MODULE_KEY, STORES_SETTINGS)
 
 const sortOptions = computed(() => [
-  {title: t('stores.sortDefault'), value: 'default'},
-  {title: t('stores.sortNameAsc'), value: 'name-asc'},
-  {title: t('stores.sortNameDesc'), value: 'name-desc'},
-  {title: t('stores.sortVotesDesc'), value: 'votes-desc'},
-  {title: t('stores.sortVotesAsc'), value: 'votes-asc'},
+  {title: t('stores.sort.default'), value: 'default'},
+  {title: t('stores.sort.name.asc'), value: 'name-asc'},
+  {title: t('stores.sort.name.desc'), value: 'name-desc'},
+  {title: t('stores.sort.votes.desc'), value: 'votes-desc'},
+  {title: t('stores.sort.votes.asc'), value: 'votes-asc'},
 ])
 </script>
 
 <template>
-  <SettingsGroup :hint="t('preferences.storesSortHint')" :title="t('preferences.storesSort')">
+  <SettingsGroup :hint="t('preferences.stores.sort.hint')" :title="t('preferences.stores.sort.label')">
     <BottomSheetSelect
         v-model="settings.sortBy"
         :items="sortOptions"
-        :aria-label="t('preferences.storesSort')"
+        :aria-label="t('preferences.stores.sort.label')"
         hide-details
         prepend-inner-icon="mdi:sort"
         variant="outlined"

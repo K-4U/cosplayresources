@@ -23,15 +23,15 @@ const labelsOf = (options: ComputedRef<StoreFieldOption[]>, picked: string | str
 
 /** Name, a website or shop, materials and payment are required, so those show whether they are filled in. */
 const rows = computed(() => [
-  {label: t('stores.fieldName'), value: props.values.name.trim(), required: true},
-  {label: t('stores.fieldMaterials'), value: props.tags.filter(tag => props.values.tagIds.includes(tag.id)).map(tag => tag.name).join(', '), required: true},
-  {label: t('stores.overviewWebsiteOrShop'), value: [props.hasUrl ? t('stores.overviewWebsite') : '', props.locations ? t('stores.locations.count', {count: props.locations}) : ''].filter(Boolean).join(', '), required: true},
-  {label: t('stores.filterPriceRangeHeading'), value: labelsOf(priceRangeOptions, props.values.priceRange)},
+  {label: t('stores.field.name'), value: props.values.name.trim(), required: true},
+  {label: t('stores.field.materials.label'), value: props.tags.filter(tag => props.values.tagIds.includes(tag.id)).map(tag => tag.name).join(', '), required: true},
+  {label: t('stores.overview.website.orShop'), value: [props.hasUrl ? t('stores.overview.website.label') : '', props.locations ? t('stores.locations.count', {count: props.locations}) : ''].filter(Boolean).join(', '), required: true},
+  {label: t('stores.filter.price.range.heading'), value: labelsOf(priceRangeOptions, props.values.priceRange)},
   ...(props.hasUrl ? [
-    {label: t('stores.filterShippingTimeHeading'), value: labelsOf(shippingTimeOptions, props.values.shippingTime)},
-    {label: t('stores.filterShipFromHeading'), value: labelsOf(shipFromOptions, props.values.shipFrom)},
+    {label: t('stores.filter.shipping.time.heading'), value: labelsOf(shippingTimeOptions, props.values.shippingTime)},
+    {label: t('stores.filter.ship.from.heading'), value: labelsOf(shipFromOptions, props.values.shipFrom)},
   ] : []),
-  {label: t('stores.paymentMethodsHeading'), value: labelsOf(paymentMethodOptions, props.values.paymentMethods), required: true},
+  {label: t('stores.payment.methodsHeading'), value: labelsOf(paymentMethodOptions, props.values.paymentMethods), required: true},
   {label: t('stores.customerServiceLanguagesHeading'), value: labelsOf(customerServiceLanguageOptions, props.values.customerServiceLanguages)},
 ])
 </script>

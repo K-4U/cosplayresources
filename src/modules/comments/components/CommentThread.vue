@@ -26,10 +26,10 @@ import {usePageActions} from '@/composables/usePageActions'
 const {t} = useI18n()
 
 const COMMENT_TYPE_META: Record<string, { icon: string; color: string; labelKey: string }> = {
-  general: {icon: 'mdi:comment-outline', color: 'default', labelKey: 'comments.typeGeneral'},
-  question: {icon: 'mdi:help-circle-outline', color: 'info', labelKey: 'comments.typeQuestion'},
-  suggestion: {icon: 'mdi:lightbulb-outline', color: 'success', labelKey: 'comments.typeSuggestion'},
-  warning: {icon: 'mdi:alert-outline', color: 'warning', labelKey: 'comments.typeWarning'},
+  general: {icon: 'mdi:comment-outline', color: 'default', labelKey: 'comments.type.general'},
+  question: {icon: 'mdi:help-circle-outline', color: 'info', labelKey: 'comments.type.question'},
+  suggestion: {icon: 'mdi:lightbulb-outline', color: 'success', labelKey: 'comments.type.suggestion'},
+  warning: {icon: 'mdi:alert-outline', color: 'warning', labelKey: 'comments.type.warning'},
 }
 
 export type CommentWithMeta = Schema['Comment']['type'] & {
@@ -69,7 +69,7 @@ const authorVote = computed(() => voteByOwner.value.get(props.comment.owner ?? '
 const {profile: authorProfile, missing: authorGone} = useProfileCache(() => props.comment.owner)
 
 // An account that no longer exists leaves its comments behind, text and all, under this name.
-const authorLabel = computed(() => authorProfile.value?.nickname || authorProfile.value?.username || (authorGone.value ? t('comments.deletedUser') : t('comments.anonymous')))
+const authorLabel = computed(() => authorProfile.value?.nickname || authorProfile.value?.username || (authorGone.value ? t('comments.deleted.user') : t('comments.anonymous')))
 const commentSubject = (comment: CommentWithMeta) => subject('Comment', comment) as any
 
 const depth = props.depth ?? 0
@@ -129,10 +129,10 @@ async function saveEdit(content: string) {
     props.comment.content = content
     ;(props.comment as {updatedAt: string}).updatedAt = data?.updatedAt ?? new Date().toISOString()
     editing.value = false
-    toast.success(t('comments.updateSuccess'))
+    toast.success(t('comments.update.success'))
   } catch (err: any) {
     captureHandledError(err, { context: 'CommentThread.editComment' })
-    toast.error(`${t('comments.updateFailed')}: ${err.message || ''}`)
+    toast.error(`${t('comments.update.failed')}: ${err.message || ''}`)
   } finally {
     savingEdit.value = false
   }
@@ -207,7 +207,7 @@ usePageActions(() => [
       <div class="flex items-center mb-3" style="gap: 10px">
         <template v-if="comment.deleted">
           <v-icon color="medium-emphasis" size="32" style="flex-shrink: 0">mdi:account-off-outline</v-icon>
-          <span class="font-semibold text-sm text-medium-emphasis">{{ t('comments.deletedMarker') }}</span>
+          <span class="font-semibold text-sm text-medium-emphasis">{{ t('comments.deleted.marker') }}</span>
         </template>
         <template v-else>
           <v-icon v-if="authorGone" aria-hidden="true" color="medium-emphasis" size="32" style="flex-shrink: 0">mdi:account-off-outline</v-icon>
@@ -232,7 +232,7 @@ usePageActions(() => [
           >
             <v-icon size="13">{{ authorVote > 0 ? 'mdi:check-circle' : 'mdi:close-circle' }}</v-icon>
             {{ voteParentField === 'storeId'
-              ? t(authorVote > 0 ? 'stores.recommended' : 'stores.notRecommended')
+              ? t(authorVote > 0 ? 'stores.recommended' : 'stores.not.recommended')
               : t(authorVote > 0 ? 'tips.workedForMe' : 'tips.didNotWork') }}
           </span>
         </template>
@@ -246,7 +246,7 @@ usePageActions(() => [
 
       <!-- Deleted placeholder -->
       <template v-if="comment.deleted">
-        <p class="text-sm text-medium-emphasis italic">{{ t('comments.deletedPlaceholder') }}</p>
+        <p class="text-sm text-medium-emphasis italic">{{ t('comments.deleted.placeholder') }}</p>
         <DeletedCommentModDetail v-if="isStaff" :comment="comment"/>
       </template>
 
@@ -282,7 +282,7 @@ usePageActions(() => [
                 size="x-small"
                 @click="openReply(comment)"
             >
-              {{ activeReplyId === comment.id ? t('comments.cancelReply') : t('comments.reply') }}
+              {{ activeReplyId === comment.id ? t('comments.cancelReply') : t('comments.reply.label') }}
             </v-btn>
             <v-btn variant="text"
 
@@ -312,7 +312,7 @@ usePageActions(() => [
           <!-- Report — everyone but the author, on a comment that is still there; a guest is asked to sign in -->
           <v-btn
               v-if="canReport && reportComment"
-              :aria-label="t('comments.feedback.actions.reportBy', {author: authorLabel})"
+              :aria-label="t('comments.feedback.actions.report.by', {author: authorLabel})"
               class="ml-auto"
               density="compact"
               prepend-icon="mdi:flag-outline"
@@ -320,7 +320,7 @@ usePageActions(() => [
               variant="text"
               @click="reportComment(comment)"
           >
-            {{ t('comments.feedback.actions.report') }}
+            {{ t('comments.feedback.actions.report.label') }}
           </v-btn>
         </div>
       </template>
@@ -331,8 +331,8 @@ usePageActions(() => [
       <CommentEditor
           :initial-content="activeReplyContent"
           :loading="submittingReply"
-          :placeholder="t('comments.replyPlaceholder')"
-          :submit-label="t('comments.postReply')"
+          :placeholder="t('comments.reply.placeholder')"
+          :submit-label="t('comments.post.reply')"
           show-cancel
           start-expanded
           @cancel="activeReplyId = null; activeReplyContent = ''"

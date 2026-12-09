@@ -22,8 +22,8 @@ const {t} = useI18n()
   <div>
     <div class="mb-6 text-center">
       <v-icon class="mb-4" color="primary" icon="mdi:at" size="56"/>
-      <div class="text-2xl font-heading font-bold">{{ t('auth.completeProfile.usernameStepTitle') }}</div>
-      <div class="text-sm text-medium-emphasis mt-1">{{ t('auth.completeProfile.usernameStepSubtitle') }}</div>
+      <div class="text-2xl font-heading font-bold">{{ t('auth.completeProfile.username.step.title') }}</div>
+      <div class="text-sm text-medium-emphasis mt-1">{{ t('auth.completeProfile.username.step.subtitle') }}</div>
     </div>
 
     <UsernameField

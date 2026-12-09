@@ -12,7 +12,7 @@ const KEY = [parseBinding('mod+k')]
 
 <template>
   <button
-      :aria-label="t('actions.open')"
+      :aria-label="t('actions.open.label')"
       aria-keyshortcuts="Control+K Meta+K"
       class="inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-line-strong bg-background px-2 text-medium-emphasis transition-colors duration-150 hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
       type="button"

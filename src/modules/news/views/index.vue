@@ -24,7 +24,7 @@ const {can} = useAbility()
 
 // Writing news lives in the admin, so only those who may open it are offered it; the list itself has no button for it.
 usePageActions(() => [
-  {id: 'list.add', labelKey: 'news.addTitle', icon: 'mdi:plus', permitted: () => can('admin', 'News'), run: () => router.push('/admin/news/add')},
+  {id: 'list.add', labelKey: 'news.add.title', icon: 'mdi:plus', permitted: () => can('admin', 'News'), run: () => router.push('/admin/news/add')},
 ])
 
 const commentCounts = ref<Record<string, number>>({})
@@ -36,8 +36,8 @@ const breadcrumbs = [
 ]
 
 const sortOptions = computed(() => [
-  {title: t('news.sortNewest'), value: 'newest'},
-  {title: t('news.sortOldest'), value: 'oldest'},
+  {title: t('news.sort.newest'), value: 'newest'},
+  {title: t('news.sort.oldest'), value: 'oldest'},
 ])
 
 const {
@@ -97,7 +97,7 @@ onMounted(() => {
       <BottomSheetSelect
           v-model="sortBy"
           :items="sortOptions"
-          :label="t('news.sortBy')"
+          :label="t('news.sort.by')"
           density="compact"
           hide-details
           rounded="lg"

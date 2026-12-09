@@ -10,7 +10,7 @@ const settings = useSettings(STORES_MODULE_KEY, STORES_SETTINGS)
 </script>
 
 <template>
-  <SettingsGroup :hint="t('preferences.storesLayoutHint')" :title="t('preferences.storesLayout')">
-    <ViewModeOptions v-model="settings.viewMode" :label="t('preferences.storesLayout')"/>
+  <SettingsGroup :hint="t('preferences.stores.layout.hint')" :title="t('preferences.stores.layout.label')">
+    <ViewModeOptions v-model="settings.viewMode" :label="t('preferences.stores.layout.label')"/>
   </SettingsGroup>
 </template>

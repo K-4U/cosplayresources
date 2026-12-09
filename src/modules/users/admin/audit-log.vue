@@ -57,11 +57,11 @@ useSearchFieldAction(searchField)
 const entityTypeValues = ['', 'Store', 'Comment', 'Tip', 'Profile', 'UserGroup', 'FeaturedCosplay']
 const actionValues = ['', 'create', 'update', 'delete', 'soft_delete', 'publish', 'unpublish']
 const entityTypes = computed(() => entityTypeValues.map(value => ({
-  title: value ? t(`admin.audit.entityTypes.${value}`) : t('admin.audit.filterAll'),
+  title: value ? t(`admin.audit.entityTypes.${value}`) : t('admin.audit.filter.all'),
   value,
 })))
 const actions = computed(() => actionValues.map(value => ({
-  title: value ? t(`admin.audit.actions.${value}`) : t('admin.audit.filterAll'),
+  title: value ? t(`admin.audit.actions.${value}`) : t('admin.audit.filter.all'),
   value,
 })))
 const itemsPerPageOptions = [10, 25, 50, 100]
@@ -200,7 +200,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
             clearable
             density="compact"
             hide-details
-            :label="t('admin.audit.filterEntityType')"
+            :label="t('admin.audit.filter.entityType')"
             item-title="title"
             item-value="value"
             variant="outlined"
@@ -213,7 +213,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
             clearable
             density="compact"
             hide-details
-            :label="t('admin.audit.filterAction')"
+            :label="t('admin.audit.filter.action')"
             item-title="title"
             item-value="value"
             variant="outlined"
@@ -244,14 +244,14 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
       <v-table density="compact" fixed-header height="600">
         <thead>
         <tr>
-          <th style="width: 160px">{{ t('admin.audit.columnWhen') }}</th>
-          <th style="width: 140px">{{ t('admin.audit.columnActor') }}</th>
-          <th style="width: 100px">{{ t('admin.audit.columnType') }}</th>
-          <th style="width: 200px">{{ t('admin.audit.columnEntity') }}</th>
-          <th style="width: 100px">{{ t('admin.audit.columnAction') }}</th>
-          <th style="width: 120px">{{ t('admin.audit.columnField') }}</th>
-          <th>{{ t('admin.audit.columnOldValue') }}</th>
-          <th>{{ t('admin.audit.columnNewValue') }}</th>
+          <th style="width: 160px">{{ t('admin.audit.column.when') }}</th>
+          <th style="width: 140px">{{ t('admin.audit.column.actor') }}</th>
+          <th style="width: 100px">{{ t('admin.audit.column.type') }}</th>
+          <th style="width: 200px">{{ t('admin.audit.column.entity') }}</th>
+          <th style="width: 100px">{{ t('admin.audit.column.action') }}</th>
+          <th style="width: 120px">{{ t('admin.audit.column.field') }}</th>
+          <th>{{ t('admin.audit.column.oldValue') }}</th>
+          <th>{{ t('admin.audit.column.newValue') }}</th>
         </tr>
         </thead>
         <tbody>
@@ -340,17 +340,17 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
       <v-card v-if="detail" class="p-6">
         <h2 class="m-0 mb-4 text-[22px] leading-7 font-heading">{{ detail.entityLabel || detail.entityId }}</h2>
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <section :aria-label="t('admin.audit.columnOldValue')">
-            <h3 class="m-0 mb-2 text-base font-semibold">{{ t('admin.audit.columnOldValue') }}</h3>
+          <section :aria-label="t('admin.audit.column.oldValue')">
+            <h3 class="m-0 mb-2 text-base font-semibold">{{ t('admin.audit.column.oldValue') }}</h3>
             <pre class="m-0 max-h-[60vh] overflow-auto rounded-lg border border-line bg-background/40 p-3 text-xs whitespace-pre-wrap break-words">{{ pretty(detail.oldValue) || '—' }}</pre>
           </section>
-          <section :aria-label="t('admin.audit.columnNewValue')">
-            <h3 class="m-0 mb-2 text-base font-semibold">{{ t('admin.audit.columnNewValue') }}</h3>
+          <section :aria-label="t('admin.audit.column.newValue')">
+            <h3 class="m-0 mb-2 text-base font-semibold">{{ t('admin.audit.column.newValue') }}</h3>
             <pre class="m-0 max-h-[60vh] overflow-auto rounded-lg border border-line bg-background/40 p-3 text-xs whitespace-pre-wrap break-words">{{ pretty(detail.newValue) || '—' }}</pre>
           </section>
         </div>
         <div class="mt-4 flex justify-end">
-          <v-btn @click="detail = null">{{ t('common.close') }}</v-btn>
+          <v-btn @click="detail = null">{{ t('common.close.label') }}</v-btn>
         </div>
       </v-card>
     </v-dialog>

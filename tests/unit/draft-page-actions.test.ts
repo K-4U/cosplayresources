@@ -48,7 +48,7 @@ describe('draft publish actions', () => {
   it('uses the same confirmation and validation callback for button and global action', async () => {
     const {api, publish, action, confirmation} = setup()
     api.requestPublish()
-    expect(confirmation()).toMatchObject({message: 'actions.publishConfirm', confirmLabel: 'drafts.publish'})
+    expect(confirmation()).toMatchObject({message: 'actions.publish.confirm', confirmLabel: 'drafts.publish.label'})
     expect(publish).not.toHaveBeenCalled()
     await confirmation().onConfirm()
     expect(publish).toHaveBeenCalledTimes(1)
@@ -80,7 +80,7 @@ describe('draft publish actions', () => {
     const {api, entity, publish, reason, action, confirmation} = setup()
     entity.isPublished.value = true
     api.requestPublish()
-    expect(confirmation().message).toBe('actions.publishChangesConfirm')
+    expect(confirmation().message).toBe('actions.publish.changesConfirm')
     entity.saveState.value = 'error'
     await confirmation().onConfirm()
     expect(publish).not.toHaveBeenCalled()

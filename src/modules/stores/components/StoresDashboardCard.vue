@@ -39,7 +39,7 @@ onMounted(async () => {
       <v-card-text class="p-6 grow">
         <div class="flex items-center gap-2 mb-4">
           <v-icon color="primary">mdi:store-outline</v-icon>
-          <v-card-title class="p-0 text-[22px] leading-7 font-heading font-bold">{{ t('home.dashboard.recentStores') }}</v-card-title>
+          <v-card-title class="p-0 text-[22px] leading-7 font-heading font-bold">{{ t('home.dashboard.recent.stores') }}</v-card-title>
         </div>
         <template v-if="loading">
           <v-skeleton-loader v-for="i in 3" :key="`ss-${i}`" class="mb-3" type="list-item-two-line"/>
@@ -61,7 +61,7 @@ onMounted(async () => {
             </v-list-item>
           </v-list>
         </template>
-        <p v-else class="text-sm text-medium-emphasis italic">{{ t('home.dashboard.noStores') }}</p>
+        <p v-else class="text-sm text-medium-emphasis italic">{{ t('home.dashboard.empty.stores') }}</p>
       </v-card-text>
       <v-card-actions class="px-6 pb-4">
         <v-btn :slim="false" append-icon="mdi:arrow-right" color="primary" to="/stores">

@@ -125,7 +125,7 @@ const submit = (submitEvent?: Event) => (isSubmitting.value ? undefined : onSubm
     <FeaturedErrorSummary ref="summary" :problems="problems"/>
 
     <section aria-labelledby="featured-photo-heading" class="flex flex-col gap-3">
-      <h2 id="featured-photo-heading" class="text-[22px] leading-7 font-heading">{{ t('featured.admin.form.photoSection') }}</h2>
+      <h2 id="featured-photo-heading" class="text-[22px] leading-7 font-heading">{{ t('featured.admin.form.photo.section') }}</h2>
       <FeaturedPhotoField
           :disabled="isSubmitting"
           :entry="currentEntry"

@@ -42,11 +42,11 @@ onMounted(async () => {
 <template>
   <v-autocomplete
       v-model="selected"
-      :error-messages="failed ? t('stores.feedback.report.duplicateLoadFailed') : undefined"
+      :error-messages="failed ? t('stores.feedback.report.duplicate.loadFailed') : undefined"
       :items="options"
-      :label="`${t('stores.feedback.report.duplicateOf')} *`"
+      :label="`${t('stores.feedback.report.duplicate.of')} *`"
       :loading="loading"
-      :no-data-text="t('stores.feedback.report.duplicateNone')"
+      :no-data-text="t('stores.feedback.report.duplicate.none')"
       class="mb-3"
       clearable
       hide-details="auto"

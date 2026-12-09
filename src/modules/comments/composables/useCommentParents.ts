@@ -27,9 +27,9 @@ export function useCommentParents() {
 
     await Promise.all(comments.map(async (comment) => {
       const {storeId, tipId, newsItemId} = comment as any
-      const parent = storeId ? {model: 'Store', id: storeId, path: 'stores', fallback: 'home.dashboard.onAStore'}
-          : tipId ? {model: 'Tip', id: tipId, path: 'tips', fallback: 'home.dashboard.onATip'}
-              : newsItemId ? {model: 'NewsItem', id: newsItemId, path: 'news', fallback: 'home.dashboard.onNews'}
+      const parent = storeId ? {model: 'Store', id: storeId, path: 'stores', fallback: 'home.dashboard.contentType.store'}
+          : tipId ? {model: 'Tip', id: tipId, path: 'tips', fallback: 'home.dashboard.contentType.tip'}
+              : newsItemId ? {model: 'NewsItem', id: newsItemId, path: 'news', fallback: 'home.dashboard.contentType.news'}
                   : null
       if (!parent) return
 

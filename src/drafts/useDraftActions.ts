@@ -41,11 +41,11 @@ export function useDraftActions({session, applyPayload, listPath, context, valid
         try {
             trackEvent('draft_save_clicked', {entity: entity.type.entityType})
             if (!(await entity.saveDraft({explicit: true}))) throw entity.saveError.value ?? new Error('save failed')
-            toast.success(t('drafts.savedDraftAt', {time: session.savedAtTime.value || formatTime(new Date())}))
+            toast.success(t('drafts.saved.draftAt', {time: session.savedAtTime.value || formatTime(new Date())}))
             await options?.navigate?.()
         } catch (error) {
             captureHandledError(error, {context: `${context}.saveDraft`})
-            toast.error(t('drafts.saveFailed'))
+            toast.error(t('drafts.save.failed'))
         } finally {
             savingDraft.value = false
         }
@@ -61,11 +61,11 @@ export function useDraftActions({session, applyPayload, listPath, context, valid
         try {
             const result = await entity.publish()
             if (!result.ok) return
-            toast.success(t('drafts.publishSuccess'))
+            toast.success(t('drafts.publish.success'))
             await after(entity.entityId.value, result.created)
         } catch (error) {
             captureHandledError(error, {context: `${context}.publish`})
-            toast.error(t('drafts.publishFailed'))
+            toast.error(t('drafts.publish.failed'))
         }
     }
 
@@ -76,7 +76,7 @@ export function useDraftActions({session, applyPayload, listPath, context, valid
             toast.success(t('drafts.unpublished'))
         } catch (error) {
             captureHandledError(error, {context: `${context}.unpublish`})
-            toast.error(t('drafts.unpublishFailed'))
+            toast.error(t('drafts.unpublish.failed'))
         }
     }
 
@@ -90,7 +90,7 @@ export function useDraftActions({session, applyPayload, listPath, context, valid
             else applyPayload()
         } catch (error) {
             captureHandledError(error, {context: `${context}.discard`})
-            toast.error(t('drafts.discardFailed'))
+            toast.error(t('drafts.discard.failed'))
         }
     }
 

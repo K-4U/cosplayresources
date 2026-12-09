@@ -26,7 +26,7 @@ async function load() {
     id: comment.id,
     to: parents[comment.id].to,
     title: `${t('publicProfile.commentOn')} ${parents[comment.id].title}`,
-    subtitle: comment.content ?? undefined,
+    subtitle: [comment.content],
     fallbackIcon: 'mdi:comment-outline',
   }))
 }

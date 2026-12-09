@@ -19,12 +19,12 @@ export {normalizeStoreUrl}
 /** A usable store URL needs a hostname with at least one dot and a top-level domain of 2+ characters. */
 function urlIssue(value: string, t: Translate) {
   const problem = storeUrlProblem(value)
-  return problem === 'domain' ? t('stores.urlInvalidDomain') : problem === 'format' ? t('stores.urlInvalid') : null
+  return problem === 'domain' ? t('stores.url.invalid.domain') : problem === 'format' ? t('stores.url.invalid.label') : null
 }
 
 /** The address step has one rule of its own: a usable address. It is checked before there is a draft at all. */
 const urlSchema = (t: Translate) => z.object({
-  url: z.string().trim().min(1, t('stores.urlRequired')).superRefine((value, ctx) => {
+  url: z.string().trim().min(1, t('stores.url.required')).superRefine((value, ctx) => {
     const message = urlIssue(value, t)
     if (message) ctx.addIssue({code: z.ZodIssueCode.custom, message})
   }),

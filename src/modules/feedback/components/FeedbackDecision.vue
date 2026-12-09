@@ -79,12 +79,12 @@ defineExpose({cancel: () => { mode.value = null }})
   <div>
     <div v-if="!mode" class="flex flex-wrap gap-2">
       <template v-if="kind === 'report'">
-        <v-btn :disabled="busy" color="success" prepend-icon="mdi:check" size="small" @click="start('confirm')">{{ ft('decision.confirm') }}</v-btn>
+        <v-btn :disabled="busy" color="success" prepend-icon="mdi:check" size="small" @click="start('confirm')">{{ ft('decision.confirm.label') }}</v-btn>
         <v-btn :disabled="busy" prepend-icon="mdi:close" size="small" @click="start('dismiss')">{{ ft('decision.dismiss') }}</v-btn>
       </template>
       <template v-else>
         <v-btn :loading="busy" color="success" prepend-icon="mdi:check" size="small" @click="emit('suggestion', 'accept', undefined)">{{ ft('decision.accept') }}</v-btn>
-        <v-btn :disabled="busy" color="error" prepend-icon="mdi:close" size="small" @click="start('decline')">{{ ft('decision.decline') }}</v-btn>
+        <v-btn :disabled="busy" color="error" prepend-icon="mdi:close" size="small" @click="start('decline')">{{ ft('decision.decline.label') }}</v-btn>
       </template>
     </div>
 
@@ -92,8 +92,8 @@ defineExpose({cancel: () => { mode.value = null }})
       <template v-if="mode === 'confirm'">
         <p v-if="ownerAction" class="m-0 mb-2 text-sm">{{ ft('decision.ownerAction') }}</p>
         <template v-if="offered.length">
-          <p class="m-0 mb-1 text-sm font-bold">{{ ft('decision.actionHeading') }}</p>
-          <v-radio-group v-model="action" :aria-label="ft('decision.actionHeading')" density="compact" hide-details>
+          <p class="m-0 mb-1 text-sm font-bold">{{ ft('decision.action.heading') }}</p>
+          <v-radio-group v-model="action" :aria-label="ft('decision.action.heading')" density="compact" hide-details>
             <v-radio v-for="option in offered" :key="option.value" :label="ft(`${LABEL_GROUP}.${option.value}`)" :value="option.value"/>
             <v-radio v-if="noneAllowed" :label="ft('decision.noAction')" value=""/>
           </v-radio-group>
@@ -101,7 +101,7 @@ defineExpose({cancel: () => { mode.value = null }})
               v-if="picked?.input === 'text'"
               v-model="text"
               :counter="MAX_ACTION_TEXT_LENGTH"
-              :label="ft('decision.actionText')"
+              :label="ft('decision.action.text')"
               :maxlength="MAX_ACTION_TEXT_LENGTH"
               auto-grow
               class="mt-2"
@@ -118,8 +118,8 @@ defineExpose({cancel: () => { mode.value = null }})
       </template>
 
       <template v-else>
-        <p class="m-0 mb-1 text-sm font-bold">{{ ft('decision.declineReason') }}</p>
-        <v-radio-group v-model="declineReason" :aria-label="ft('decision.declineReason')" density="compact" hide-details>
+        <p class="m-0 mb-1 text-sm font-bold">{{ ft('decision.decline.reason') }}</p>
+        <v-radio-group v-model="declineReason" :aria-label="ft('decision.decline.reason')" density="compact" hide-details>
           <v-radio v-for="item in DECLINE_REASONS" :key="item" :label="ft(`declineReasons.${item}`)" :value="item"/>
         </v-radio-group>
       </template>
@@ -127,7 +127,7 @@ defineExpose({cancel: () => { mode.value = null }})
       <div class="mt-3 flex justify-end gap-2">
         <v-btn size="small" @click="mode = null">{{ $t('common.cancel') }}</v-btn>
         <v-btn :color="mode === 'dismiss' ? undefined : 'error'" :disabled="missingText" :loading="busy" size="small" @click="send">
-          {{ ft(`decision.${mode === 'confirm' ? 'confirmAction' : mode === 'dismiss' ? 'confirmDismiss' : 'confirmDecline'}`) }}
+          {{ ft(`decision.${mode === 'confirm' ? 'confirm.action' : mode === 'dismiss' ? 'confirm.dismiss' : 'confirm.decline'}`) }}
         </v-btn>
       </div>
     </div>

@@ -102,7 +102,7 @@ onBeforeUnmount(() => {
           <span class="text-primary">{{ appTitleParts.primary }}</span> {{ appTitleParts.rest }}
         </div>
         <div class="text-base mt-2" :class="isWelcome ? 'text-success font-medium' : 'text-medium-emphasis'">
-          {{ isWelcome ? t('auth.login.welcomeSubtitle') : t('auth.login.subtitle') }}
+          {{ isWelcome ? t('auth.login.welcome.subtitle') : t('auth.login.subtitle') }}
         </div>
         <v-chip
             v-if="isNonProd"
@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
                 type="success"
                 variant="tonal"
             >
-              {{ t('auth.login.welcomeAlert') }}
+              {{ t('auth.login.welcome.alert') }}
             </v-alert>
 
             <v-alert
@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
                   color="primary"
                   type="submit"
               >
-                {{ t('auth.login.signIn') }}
+                {{ t('auth.login.sign.in') }}
               </v-btn>
             </v-form>
 
@@ -223,7 +223,7 @@ onBeforeUnmount(() => {
       <div class="text-center mt-6 text-sm">
         <div class="mb-2">{{ t('auth.login.noAccount') }}</div>
         <v-btn block to="/signup">
-          {{ t('auth.login.signUpLink') }}
+          {{ t('auth.login.sign.upLink') }}
         </v-btn>
       </div>
     </div>

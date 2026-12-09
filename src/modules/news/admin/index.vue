@@ -33,7 +33,7 @@ const toast = useToastStore()
 const router = useRouter()
 
 usePageActions(() => [
-  {id: 'list.add', labelKey: 'news.addTitle', icon: 'mdi:plus', run: () => router.push('/admin/news/add')},
+  {id: 'list.add', labelKey: 'news.add.title', icon: 'mdi:plus', run: () => router.push('/admin/news/add')},
 ])
 
 /** `draftOnly`: never published, so it exists only as a private draft. */
@@ -89,11 +89,11 @@ async function deleteNewsItem(item: NewsRow) {
     if (await entity.load(item.id) === 'ready') await entity.remove()
     items.value = items.value.filter(entry => entry.id !== item.id)
     if (item.draftOnly) await reloadDrafts()
-    toast.success(t('news.deleteSuccess'))
+    toast.success(t('news.delete.success'))
   } catch (error: any) {
     captureHandledError(error, { context: 'NewsAdminList.delete' })
     console.error(error)
-    toast.error(`${t('news.deleteFailed')}: ${error.message || ''}`)
+    toast.error(`${t('news.delete.failed')}: ${error.message || ''}`)
   } finally {
     deletingId.value = null
   }
@@ -114,7 +114,7 @@ onMounted(loadNews)
           prepend-icon="mdi:plus"
           to="/admin/news/add"
       >
-        {{ t('news.addTitle') }}
+        {{ t('news.add.title') }}
       </v-btn>
     </div>
 
@@ -126,10 +126,10 @@ onMounted(loadNews)
       <v-table>
         <thead>
         <tr>
-          <th>{{ t('news.fieldTitle') }}</th>
-          <th>{{ t('news.fieldPublished') }}</th>
+          <th>{{ t('news.field.title') }}</th>
+          <th>{{ t('news.field.published') }}</th>
           <th>{{ t('common.postedOn') }}</th>
-          <th class="text-right">{{ t('admin.users.columnActions') }}</th>
+          <th class="text-right">{{ t('admin.users.column.actions') }}</th>
         </tr>
         </thead>
         <tbody>
@@ -154,7 +154,7 @@ onMounted(loadNews)
               >
                 {{ t('news.editBreadcrumb') }}
               </v-btn>
-              <ConfirmDialog :loading="deletingId === item.id" :message="t('news.deleteConfirm')"
+              <ConfirmDialog :loading="deletingId === item.id" :message="t('news.delete.confirm')"
                              @confirm="deleteNewsItem(item)">
                 <template #activator="{props: dialogProps}">
                   <v-btn

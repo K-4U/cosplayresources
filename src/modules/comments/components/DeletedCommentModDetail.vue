@@ -44,7 +44,7 @@ onMounted(async () => {
 
     <v-progress-linear v-if="loading" indeterminate/>
     <p v-else-if="failed" class="m-0 text-error">{{ t('comments.mod.loadFailed') }}</p>
-    <p v-else-if="!deletion" class="m-0 text-medium-emphasis">{{ t('comments.mod.noRecord') }}</p>
+    <p v-else-if="!deletion" class="m-0 text-medium-emphasis">{{ t('comments.mod.no.record') }}</p>
 
     <template v-else>
       <ul class="m-0 flex list-none flex-col gap-1 p-0">
@@ -56,8 +56,8 @@ onMounted(async () => {
           <span v-else class="font-semibold">{{ authorLabel }}</span>
         </li>
         <li>
-          <template v-if="deletedByAuthor">{{ t('comments.mod.deletedByAuthor') }}</template>
-          <template v-else>{{ t('comments.mod.deletedByModerator', {name: deletion.actorName || t('comments.anonymous')}) }}</template>
+          <template v-if="deletedByAuthor">{{ t('comments.mod.deleted.by.author') }}</template>
+          <template v-else>{{ t('comments.mod.deleted.by.moderator', {name: deletion.actorName || t('comments.anonymous')}) }}</template>
           ·
           <RelativeDate :date="deletion.createdAt"/>
         </li>

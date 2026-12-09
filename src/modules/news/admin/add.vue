@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {titleKey: 'pageTitles.adminNewsAdd', action: 'admin', subject: 'News'}})
+definePage({meta: {titleKey: 'pageTitles.admin.news.add', action: 'admin', subject: 'News'}})
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
@@ -24,7 +24,7 @@ const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},
   {title: t('admin.breadcrumb'), to: '/admin'},
   {title: t('admin.news.breadcrumb'), to: '/admin/news'},
-  {title: t('news.addBreadcrumb'), disabled: true},
+  {title: t('news.add.breadcrumb'), disabled: true},
 ]
 
 const toList = () => router.push('/admin/news')
@@ -39,7 +39,7 @@ const {requestPublish, canPublish, publishing} = useDraftPageActions({session, s
     <v-row justify="center">
       <v-col cols="12" lg="8" md="10">
         <v-card class="">
-          <v-card-title class="text-[28px] leading-9 font-heading p-6 pb-2">{{ t('news.addTitle') }}</v-card-title>
+          <v-card-title class="text-[28px] leading-9 font-heading p-6 pb-2">{{ t('news.add.title') }}</v-card-title>
           <v-card-text class="p-6 pt-4">
             <NewsForm
                 v-model:content="content"

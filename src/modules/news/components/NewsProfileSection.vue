@@ -17,7 +17,7 @@ async function load() {
     id: item.id,
     to: newsPath(item),
     title: item.title,
-    subtitle: item.summary ?? undefined,
+    subtitle: [item.summary],
     fallbackIcon: 'mdi:newspaper-variant',
   }))
 }

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-definePage({meta: {titleKey: 'pageTitles.adminFeaturedAdd', action: 'admin', subject: 'Featured'}})
+definePage({meta: {titleKey: 'pageTitles.admin.featured.add', action: 'admin', subject: 'Featured'}})
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {usePageActions} from '@/composables/usePageActions'
@@ -17,7 +17,7 @@ const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},
   {title: t('admin.breadcrumb'), to: '/admin'},
   {title: t('admin.featured.breadcrumb'), to: '/admin/featured'},
-  {title: t('featured.admin.addTitle'), disabled: true},
+  {title: t('featured.admin.add.title'), disabled: true},
 ]
 
 // The entry now exists and its photo is processing: continue on the edit page, which follows the status
@@ -35,7 +35,7 @@ function onSaved({id}: { id: string }) {
       <v-col cols="12" lg="8" md="10">
         <v-card class="">
           <v-card-title class="p-6 pb-2">
-            <h1 class="text-[28px] leading-9 font-heading">{{ t('featured.admin.addTitle') }}</h1>
+            <h1 class="text-[28px] leading-9 font-heading">{{ t('featured.admin.add.title') }}</h1>
           </v-card-title>
           <v-card-text class="p-6 pt-4">
             <FeaturedForm @saved="onSaved"/>

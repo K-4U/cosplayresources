@@ -18,7 +18,7 @@ async function load() {
     id: store.id,
     to: storePath(store),
     title: store.name ?? '',
-    subtitle: store.description ?? undefined,
+    subtitle: [store.description],
     faviconUrl: store.faviconUrl,
     fallbackIcon: 'mdi:store-outline',
   }))

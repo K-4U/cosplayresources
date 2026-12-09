@@ -14,12 +14,12 @@ const normalizedLevel = computed(() => {
   return Math.min(5, Math.max(1, Math.round(props.level)))
 })
 
-const label = computed(() => normalizedLevel.value ? t(`tips.skillLevel${normalizedLevel.value}`) : '')
+const label = computed(() => normalizedLevel.value ? t(`tips.skill.level${normalizedLevel.value}`) : '')
 </script>
 
 <template>
   <div v-if="normalizedLevel" class="flex items-center gap-1">
     <v-icon size="13">{{ skillLevelIcon(normalizedLevel) }}</v-icon>
-    <span><span class="sr-only">{{ t('tips.fieldSkillLevel') }}: </span>{{ label }}</span>
+    <span><span class="sr-only">{{ t('tips.field.skillLevel') }}: </span>{{ label }}</span>
   </div>
 </template>

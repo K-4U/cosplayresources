@@ -37,10 +37,10 @@ async function remove() {
     trackEvent('comment_deleted', {by: removesSomeoneElsesComment.value ? 'moderator' : 'author'})
     reason.value = ''
     emit('deleted')
-    toast.success(t('comments.deleteSuccess'))
+    toast.success(t('comments.delete.success'))
   } catch (err: any) {
     captureHandledError(err, {context: 'CommentDeleteAction.delete'})
-    toast.error(`${t('comments.deleteFailed')}: ${err.message || ''}`)
+    toast.error(`${t('comments.delete.failed')}: ${err.message || ''}`)
   } finally {
     deleting.value = false
   }
@@ -48,7 +48,7 @@ async function remove() {
 </script>
 
 <template>
-  <ConfirmDialog v-model="confirmOpen" :loading="deleting" :message="t('comments.deleteConfirm')" @confirm="remove">
+  <ConfirmDialog v-model="confirmOpen" :loading="deleting" :message="t('comments.delete.confirm')" @confirm="remove">
     <template #activator="{props: dialogProps}">
       <v-btn
           :loading="deleting"
@@ -67,8 +67,8 @@ async function remove() {
         v-if="removesSomeoneElsesComment"
         v-model="reason"
         :counter="MAX_REASON_LENGTH"
-        :hint="t('comments.deleteReasonHint')"
-        :label="t('comments.deleteReasonLabel')"
+        :hint="t('comments.delete.reason.hint')"
+        :label="t('comments.delete.reason.label')"
         :maxlength="MAX_REASON_LENGTH"
         auto-grow
         persistent-hint

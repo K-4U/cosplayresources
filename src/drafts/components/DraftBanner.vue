@@ -69,7 +69,7 @@ async function discard() {
     else if (previewing.value) await router.replace({query: {...route.query, [DRAFT_PREVIEW_QUERY]: undefined}})
   } catch (error) {
     captureHandledError(error, {context: 'DraftBanner.discard'})
-    toast.error(t('drafts.discardFailed'))
+    toast.error(t('drafts.discard.failed'))
   } finally {
     discarding.value = false
   }
@@ -87,10 +87,10 @@ watch(() => [props.entityId, props.owner, canEdit.value], check)
       role="status"
   >
     <p class="m-0 min-w-0 flex-1 text-sm">
-      <template v-if="!previewing">{{ published === false ? t('drafts.bannerUnpublished') : t('drafts.bannerText') }}</template>
-      <template v-else-if="neverPublished">{{ t('drafts.previewBannerNew') }}</template>
-      <template v-else-if="published === false">{{ t('drafts.previewBannerUnpublished') }}</template>
-      <template v-else>{{ t('drafts.previewBanner') }}</template>
+      <template v-if="!previewing">{{ published === false ? t('drafts.banner.unpublished') : t('drafts.banner.text') }}</template>
+      <template v-else-if="neverPublished">{{ t('drafts.preview.banner.new') }}</template>
+      <template v-else-if="published === false">{{ t('drafts.preview.banner.unpublished') }}</template>
+      <template v-else>{{ t('drafts.preview.banner.label') }}</template>
     </p>
 
     <div class="flex flex-wrap items-center gap-2">
@@ -114,14 +114,14 @@ watch(() => [props.entityId, props.owner, canEdit.value], check)
         {{ t('drafts.continueEditing') }}
       </v-btn>
       <ConfirmDialog
-          :confirm-label="neverPublished ? t('drafts.discardDraft') : t('drafts.discardChanges')"
+          :confirm-label="neverPublished ? t('drafts.discard.draft.label') : t('drafts.discard.changes.label')"
           :loading="discarding"
-          :message="neverPublished ? t('drafts.discardDraftConfirm') : t('drafts.discardChangesConfirm')"
+          :message="neverPublished ? t('drafts.discard.draft.confirm') : t('drafts.discard.changes.confirm')"
           @confirm="discard"
       >
         <template #activator="{props: activator}">
           <v-btn prepend-icon="mdi:undo-variant" size="small" v-bind="activator">
-            {{ neverPublished ? t('drafts.discardDraft') : t('drafts.discardChanges') }}
+            {{ neverPublished ? t('drafts.discard.draft.label') : t('drafts.discard.changes.label') }}
           </v-btn>
         </template>
       </ConfirmDialog>

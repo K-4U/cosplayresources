@@ -54,10 +54,10 @@ defineExpose({reset})
         v-if="showLabel"
         v-model="label"
         :disabled="busy"
-        :label="t('stores.locations.label')"
+        :label="t('stores.locations.label.label')"
         hide-details="auto"
         maxlength="60"
-        :placeholder="t('stores.locations.labelPlaceholder')"
+        :placeholder="t('stores.locations.label.placeholder')"
         variant="outlined"
     />
 
@@ -68,7 +68,7 @@ defineExpose({reset})
           type="button"
           @click="showLabel = true"
       >
-        {{ t('stores.locations.addLabel') }}
+        {{ t('stores.locations.add.label') }}
       </button>
       <span v-else/>
       <v-btn :loading="busy" color="primary" prepend-icon="mdi:map-marker-plus-outline" type="submit">{{ submitLabel }}</v-btn>

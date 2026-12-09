@@ -85,7 +85,7 @@ function expand() {
             size="small"
             @click="handleSubmit"
         >
-          {{ submitLabel ?? t('comments.post') }}
+          {{ submitLabel ?? t('comments.post.label') }}
         </v-btn>
         <v-btn prepend-icon="mdi:close"
             density="comfortable"

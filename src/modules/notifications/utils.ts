@@ -86,10 +86,11 @@ export function describeNotification(
   // The most specific sentence that exists: one that quotes the answered comment, one that names the page, then the
   // plain per-role, per-decision ones, then the type's `text`.
   const where = typeof params.where === 'string' ? params.where : undefined
+  const nestedWhere = where && ['store', 'tip', 'news'].includes(where) ? where : undefined
   const candidates = [
-    where && params.title && params.excerpt && params.replyTo ? `${where}Quoted` : undefined,
-    where && params.title && params.excerpt ? `${where}Titled` : undefined,
-    params.decision, params.outcome, where, params.role,
+    where && params.title && params.excerpt && params.replyTo ? (nestedWhere ? `${nestedWhere}.quoted` : `${where}Quoted`) : undefined,
+    where && params.title && params.excerpt ? (nestedWhere ? `${nestedWhere}.titled` : `${where}Titled`) : undefined,
+    params.decision, params.outcome, nestedWhere ? `${nestedWhere}.label` : where, params.role,
     params.count === 1 ? 'first' : undefined,
   ].filter((value): value is string => typeof value === 'string')
   const variant = candidates.find((candidate) => i18n.te(`${base}.${candidate}`))

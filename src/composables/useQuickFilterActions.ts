@@ -17,7 +17,7 @@ export function useQuickFilterActions(options: {
   const {quickFilters, labelKeys} = options
   const filterAction = (value: 'favourites' | 'mine', key: string, icon: string) => ({
     id: `list.${value}`,
-    labelKey: () => (quickFilters.selected.value.has(value) ? 'actions.filterOff' : 'actions.filterOn'),
+    labelKey: () => (quickFilters.selected.value.has(value) ? 'actions.filter.off' : 'actions.filter.on'),
     labelParams: () => ({filter: t(labelKeys[value])}),
     icon,
     key,

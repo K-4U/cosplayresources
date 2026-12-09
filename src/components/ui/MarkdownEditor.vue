@@ -174,7 +174,7 @@ watch(editorAriaLabel, () => {
         type="warning"
         variant="tonal"
     >
-      {{ allowImages ? t('common.externalImageWarning') : t('common.externalImageWarningNoUpload') }}
+      {{ allowImages ? t('common.external.image.warning.label') : t('common.external.image.warning.noUpload') }}
     </v-alert>
 
     <a

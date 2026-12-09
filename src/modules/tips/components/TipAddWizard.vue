@@ -156,7 +156,7 @@ defineExpose({collectData, isLastStep})
               v-model="title"
               :error-messages="stepError ? [stepError] : []"
               :hint="t('tips.wizard.step1Hint')"
-              :label="t('tips.fieldTitle')"
+              :label="t('tips.field.title')"
               hide-details="auto"
               persistent-hint
               variant="outlined"
@@ -171,7 +171,7 @@ defineExpose({collectData, isLastStep})
               v-model="tagIds"
               :error="stepError"
               :hint="t('tips.wizard.step2Hint')"
-              :label="t('tips.fieldTags')"
+              :label="t('tips.field.tags')"
               :options="tipTags"
               :usage="usage"
               @create="createTag"
@@ -186,8 +186,8 @@ defineExpose({collectData, isLastStep})
               <SelectableOptionCard
                   :icon="skillLevelIcon(level)"
                   :selected="skillLevel === level"
-                  :subtitle="t(`tips.skillLevelDesc${level}`)"
-                  :title="t(`tips.skillLevel${level}`)"
+                  :subtitle="t(`tips.skill.levelDesc${level}`)"
+                  :title="t(`tips.skill.level${level}`)"
                   @select="skillLevel = level"
               />
             </v-col>

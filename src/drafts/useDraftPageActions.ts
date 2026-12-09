@@ -41,8 +41,8 @@ export function useDraftPageActions({session, saveDraft, publish, unpublish, dis
   function requestPublish() {
     if (!canPublish.value) return
     confirm.ask({
-      message: entity.isPublished.value ? t('actions.publishChangesConfirm') : t('actions.publishConfirm', {item: item.value}),
-      confirmLabel: entity.isPublished.value ? t('drafts.publishChanges') : t('drafts.publish'),
+      message: entity.isPublished.value ? t('actions.publish.changesConfirm') : t('actions.publish.confirm', {item: item.value}),
+      confirmLabel: entity.isPublished.value ? t('drafts.publish.changes') : t('drafts.publish.label'),
       confirmIcon: 'mdi:publish',
       color: 'primary',
       focusConfirm: true,
@@ -61,7 +61,7 @@ export function useDraftPageActions({session, saveDraft, publish, unpublish, dis
   usePageActions(() => [
     {
       id: 'draft.save',
-      labelKey: 'drafts.saveDraft',
+      labelKey: 'drafts.save.draft',
       icon: 'mdi:content-save-outline',
       key: 'mod+s',
       claimKeyWhenDisabled: true,
@@ -82,7 +82,7 @@ export function useDraftPageActions({session, saveDraft, publish, unpublish, dis
     },
     {
       id: 'draft.publish',
-      labelKey: () => (entity.isPublished.value ? 'drafts.publishChanges' : 'drafts.publish'),
+      labelKey: () => (entity.isPublished.value ? 'drafts.publish.changes' : 'drafts.publish.label'),
       icon: 'mdi:publish',
       key: 'p',
       permitted: available,
@@ -101,8 +101,8 @@ export function useDraftPageActions({session, saveDraft, publish, unpublish, dis
       enabled: () => idle() && !unpublishNeedsReason(),
       disabledReasonKey: () => (unpublishNeedsReason() ? 'actions.reasons.unpublishNeedsReason' : 'actions.reasons.busy'),
       run: () => confirm.ask({
-        message: t('drafts.unpublishConfirm', {item: item.value}),
-        confirmLabel: t('drafts.unpublishConfirmLabel'),
+        message: t('drafts.unpublish.confirm.message', {item: item.value}),
+        confirmLabel: t('drafts.unpublish.confirm.label'),
         confirmIcon: 'mdi:eye-off-outline',
         color: 'warning',
         onConfirm: unpublish,
@@ -110,28 +110,28 @@ export function useDraftPageActions({session, saveDraft, publish, unpublish, dis
     },
     {
       id: 'draft.discardChanges',
-      labelKey: 'drafts.discardChanges',
+      labelKey: 'drafts.discard.changes.label',
       icon: 'mdi:undo-variant',
       permitted: () => available() && entity.hasUnpublishedChanges.value,
       enabled: idle,
       disabledReasonKey: 'actions.reasons.busy',
       run: () => confirm.ask({
-        message: t('drafts.discardChangesConfirm'),
-        confirmLabel: t('drafts.discardChanges'),
+        message: t('drafts.discard.changes.confirm'),
+        confirmLabel: t('drafts.discard.changes.label'),
         confirmIcon: 'mdi:undo-variant',
         onConfirm: discard,
       }),
     },
     {
       id: 'draft.discardDraft',
-      labelKey: 'drafts.discardDraft',
+      labelKey: 'drafts.discard.draft.label',
       icon: 'mdi:delete-outline',
       permitted: () => available() && entity.neverPublished.value,
       enabled: idle,
       disabledReasonKey: 'actions.reasons.busy',
       run: () => confirm.ask({
-        message: t('drafts.discardDraftConfirm'),
-        confirmLabel: t('drafts.discardDraft'),
+        message: t('drafts.discard.draft.confirm'),
+        confirmLabel: t('drafts.discard.draft.label'),
         onConfirm: discard,
       }),
     },

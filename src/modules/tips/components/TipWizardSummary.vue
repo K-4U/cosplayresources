@@ -28,11 +28,11 @@ const rows = computed(() => {
   const none = t('tips.wizard.noneSpecified')
   const {data} = props
   return [
-    {step: 1, icon: 'mdi:text-box-outline', label: t('tips.wizard.summaryTitle'), value: data.title || none},
+    {step: 1, icon: 'mdi:text-box-outline', label: t('tips.wizard.summary.title'), value: data.title || none},
     {
       step: 2,
       icon: 'mdi:tag-multiple-outline',
-      label: t('tips.wizard.summaryTags'),
+      label: t('tips.wizard.summary.tags'),
       value: data.tagIds.length
           ? data.tagIds.map(id => props.tipTags.find(tag => tag.id === id)?.name ?? id).join(', ')
           : none,
@@ -40,31 +40,31 @@ const rows = computed(() => {
     {
       step: 3,
       icon: 'mdi:gauge',
-      label: t('tips.wizard.summarySkillLevel'),
-      value: data.skillLevel ? t(`tips.skillLevel${data.skillLevel}`) : none,
+      label: t('tips.wizard.summary.skillLevel'),
+      value: data.skillLevel ? t(`tips.skill.level${data.skillLevel}`) : none,
     },
     {
       step: 4,
       icon: 'mdi:clock-outline',
-      label: t('tips.wizard.summaryTimeRequired'),
+      label: t('tips.wizard.summary.timeRequired'),
       value: optionTitle(data.timeRequired, props.timeRequiredOptions),
     },
     {
       step: 5,
       icon: 'mdi:currency-eur',
-      label: t('tips.wizard.summaryBudget'),
+      label: t('tips.wizard.summary.budget'),
       value: optionTitle(data.budgetImpact, props.budgetImpactOptions),
     },
     {
       step: 6,
       icon: 'mdi:shield-alert-outline',
-      label: t('tips.wizard.summarySafety'),
-      value: data.safetyWarnings.length ? `${data.safetyWarnings.length} ${t('tips.wizard.summarySelected')}` : none,
+      label: t('tips.wizard.summary.safety'),
+      value: data.safetyWarnings.length ? `${data.safetyWarnings.length} ${t('tips.wizard.summary.selected')}` : none,
     },
     {
       step: 7,
       icon: 'mdi:puzzle-outline',
-      label: t('tips.wizard.summaryMaterials'),
+      label: t('tips.wizard.summary.materials'),
       value: data.requiredMaterials.length ? data.requiredMaterials.join(', ') : none,
     },
   ]

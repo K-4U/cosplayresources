@@ -39,7 +39,7 @@ const props = defineProps<{
 
 const dateInfo = computed(() => wasEdited(props.store.createdAt, props.store.updatedAt)
     ? {prefix: t('common.updated'), date: props.store.updatedAt}
-    : {prefix: t('common.added'), date: props.store.createdAt})
+    : {prefix: t('common.added.label'), date: props.store.createdAt})
 
 function storeTagEntries() {
   return (props.store.tagIds ?? [])
@@ -146,7 +146,7 @@ function storeTagEntries() {
             target="_blank"
             @click.stop
           >
-            {{ t('stores.visitStore') }}
+            {{ t('stores.visit.store') }}
           </v-btn>
         </div>
       </div>
