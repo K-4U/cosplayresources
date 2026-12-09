@@ -23,6 +23,7 @@ import {useDocumentTitle} from './composables/useDocumentTitle'
 import {useUserPreferences} from './modules/users/composables/useUserPreferences'
 import {normalizeLanguage} from '@/plugins/i18n'
 import i18n from './plugins/i18n'
+import {setFeedbackTheme} from './plugins/sentry'
 import {useRouterLoadingStore} from './stores/routerLoading'
 import {useGlobalActions} from './composables/useGlobalActions'
 import {useActionShortcuts} from './composables/useActionShortcuts'
@@ -128,6 +129,7 @@ watch(isDark, (val) => {
   theme.change(val ? 'dark' : 'light')
   document.documentElement.classList.toggle('theme-dark', val)
   document.body.classList.toggle('theme-dark', val)
+  setFeedbackTheme(val)
 }, {immediate: true})
 
 let authInitialized = false
