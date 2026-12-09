@@ -17,8 +17,15 @@ const label = computed(() => store.unread > 0 ? t('notifications.bell.unread', {
 <template>
   <BottomSheetMenu :offset="[8, 0]" :title="t('notifications.title')" location="bottom end">
     <template #activator="{ props: menuProps }">
-      <v-btn :aria-label="label" class="mr-1" icon v-bind="menuProps">
-        <v-badge :content="store.unread > 99 ? '99+' : store.unread" :model-value="store.unread > 0" color="error" floating>
+      <v-btn :aria-label="label" class="mr-1 overflow-visible!" icon v-bind="menuProps">
+        <v-badge
+            :class="{'bell-badge--compact': store.unread <= 99}"
+            :content="store.unread > 99 ? '99+' : store.unread"
+            :model-value="store.unread > 0"
+            color="error"
+            floating
+            rounded="pill"
+        >
           <v-icon>mdi:bell-outline</v-icon>
         </v-badge>
       </v-btn>
@@ -43,3 +50,10 @@ const label = computed(() => store.unread > 0 ? t('notifications.bell.unread', {
     </v-card>
   </BottomSheetMenu>
 </template>
+
+<style scoped>
+/* One or two digits fit the 20px badge as a circle; "99+" keeps its pill padding. */
+.bell-badge--compact :deep(.v-badge__badge) {
+  padding-inline: 0;
+}
+</style>
