@@ -5,6 +5,9 @@ import AppearanceSettings from './components/settings/AppearanceSettings.vue'
 import DefaultPageSettings from './components/settings/DefaultPageSettings.vue'
 import LanguageSettings from './components/settings/LanguageSettings.vue'
 
+// Lazy: the panel pulls in the auth composables, which read the module list (a circular import otherwise).
+const SecurityPanel = defineAsyncComponent(() => import('./components/security/SecurityPanel.vue'))
+
 /** Users module settings: the app-wide preferences (appearance, language, default page). Stored via `useSettings(USERS_MODULE_KEY, USERS_SETTINGS)`. */
 export const USERS_MODULE_KEY = 'User' as const
 
@@ -34,7 +37,6 @@ export const USERS_SETTINGS: UsersSettings = {
 }
 
 // Lazy: it pulls in useAuth, which imports the CASL ability, which imports this module list (an import cycle).
-const LinkedAccountsSection = defineAsyncComponent(() => import('./components/preferences/LinkedAccountsSection.vue'))
 
 export const UsersModule = {
   key: USERS_MODULE_KEY,
@@ -58,14 +60,28 @@ export const UsersModule = {
   goTo: [
     {id: 'profile', labelKey: 'userMenu.yourProfile', icon: 'mdi:account-circle', to: ({username}) => (username ? `/profile/@${username}` : '/profile'), signedIn: true},
     {id: 'preferences', labelKey: 'userMenu.preferences', icon: 'mdi:cog-outline', to: '/preferences', signedIn: true},
+    {id: 'security', labelKey: 'preferences.security.breadcrumb', icon: 'mdi:shield-lock-outline', to: '/preferences/security', signedIn: true, inset: true},
   ],
   enabled: () => true,
-  settingsOrder: 0,
-  settingsTitleKey: 'preferences.general',
-  settingsComponents: [
-    {component: LanguageSettings},
-    {component: AppearanceSettings},
-    {component: DefaultPageSettings},
-    {component: LinkedAccountsSection},
+  settingsTabs: [
+    {
+      slug: 'general',
+      titleKey: 'preferences.general',
+      icon: 'mdi:cog-outline',
+      order: 0,
+      entries: [
+        {component: LanguageSettings},
+        {component: AppearanceSettings},
+        {component: DefaultPageSettings},
+      ],
+    },
+    {
+      slug: 'security',
+      titleKey: 'preferences.security.breadcrumb',
+      icon: 'mdi:shield-lock-outline',
+      order: 1,
+      keywordsKey: 'actions.keywords.security',
+      panel: SecurityPanel,
+    },
   ],
 } satisfies AppModule

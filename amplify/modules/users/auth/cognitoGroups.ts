@@ -1,5 +1,6 @@
 import {
     AdminAddUserToGroupCommand,
+    AdminGetUserCommand,
     AdminListGroupsForUserCommand,
     AdminRemoveUserFromGroupCommand,
     CognitoIdentityProviderClient,
@@ -8,6 +9,7 @@ import {
 } from '@aws-sdk/client-cognito-identity-provider';
 import {isConditionFailed} from '#shared/dynamo';
 import {publicGroupsOf} from './groups';
+import {type MfaFacts, mfaFactsOf, staffGroupsToRevoke} from './mfa';
 
 /** Cognito calls shared by the group Lambdas (`set-user-group`, `set-own-group`, `list-group-members`). */
 const cognito = new CognitoIdentityProviderClient({});
@@ -37,7 +39,7 @@ export async function listMemberIds(groupName: string): Promise<string[]> {
     return subs;
 }
 
-async function getCognitoUsername(userId: string): Promise<string> {
+export async function getCognitoUsername(userId: string): Promise<string> {
     const result = await cognito.send(new ListUsersCommand({
         UserPoolId: getUserPoolId(),
         Filter: `sub = "${userId}"`,
@@ -46,6 +48,23 @@ async function getCognitoUsername(userId: string): Promise<string> {
     const username = result.Users?.[0]?.Username;
     if (!username) throw new Error(`No Cognito user found with sub: ${userId}`);
     return username;
+}
+
+/** Who the user is for the MFA rules: Cognito username plus password/TOTP facts (see `mfa.ts`). */
+export async function describeMfa(userId: string): Promise<{ username: string; facts: MfaFacts }> {
+    const username = await getCognitoUsername(userId);
+    const user = await cognito.send(new AdminGetUserCommand({UserPoolId: getUserPoolId(), Username: username}));
+    return {username, facts: mfaFactsOf(user)};
+}
+
+/** Takes the staff roles (Admin, Moderator) away from a user who may not hold them. Returns the groups removed. */
+export async function revokeStaffRoles(username: string, facts: MfaFacts): Promise<string[]> {
+    const groups = await getGroupsOfUsername(username);
+    const revoked = staffGroupsToRevoke(facts, groups);
+    for (const groupName of revoked) {
+        await cognito.send(new AdminRemoveUserFromGroupCommand({UserPoolId: getUserPoolId(), Username: username, GroupName: groupName}));
+    }
+    return revoked;
 }
 
 /** Puts the user (by sub) in the group, or takes them out of it. Returns their Cognito username. */

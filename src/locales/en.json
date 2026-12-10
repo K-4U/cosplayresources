@@ -1323,7 +1323,16 @@
         "sign_in_with_apple": "Continue with Apple",
         "login_with_amazon": "Continue with Amazon"
       },
-      "required": "You must be signed in to do that."
+      "required": "You must be signed in to do that.",
+      "totp": {
+        "title": "Enter your code",
+        "hint": "Open your authenticator app and enter the six-digit code for CosplayResources.",
+        "label": "Six-digit code",
+        "submit": "Verify and sign in",
+        "back": "Back to sign in",
+        "wrongCode": "That code did not work. Try the next code.",
+        "codeLength": "Enter the {count} digits shown in the app."
+      }
     },
     "errors": {
       "passwordPolicy": "Your password must be at least 8 characters and contain an uppercase letter, a lowercase letter, a number and a special character.",
@@ -1576,7 +1585,16 @@
       "editPermissions": "Edit Permissions",
       "addedToGroup": "{label} added to {groupName}",
       "removedFromGroup": "{label} removed from {groupName}",
-      "updateFailed": "Failed to update {groupName}"
+      "updateFailed": "Failed to update {groupName}",
+      "mfaRequired": "{label} needs two-step verification turned on before they can be made a Moderator.",
+      "mfaReset": "Reset two-step verification for {label}",
+      "mfaResetSelf": "You cannot reset your own two-step verification",
+      "mfaResetMessage": "Reset two-step verification for {label}? They are signed out everywhere, lose any Moderator or Admin role, and get an email about it. Only do this once you are sure it is really them.",
+      "mfaResetConfirm": "Reset",
+      "mfaResetDone": "Two-step verification reset for {label}.",
+      "mfaResetNone": "{label} has no two-step verification to reset.",
+      "mfaResetFailed": "Could not reset two-step verification for {label}.",
+      "moderatorSwitch": "Moderator role for {label}"
     },
     "content": {
       "title": "Content Management",
@@ -1952,14 +1970,12 @@
         "error": "We couldn't start account linking. Please try again.",
         "success": "Your account is now connected."
       },
-      "managePassword": "Manage",
       "statusAriaLabel": "{method} status: {status}",
       "methods": {
         "password": "Password"
       }
     },
     "password": {
-      "breadcrumb": "Password",
       "loading": "Loading your account details…",
       "title": {
         "change": "Change password",
@@ -1974,7 +1990,6 @@
         "change": "Update password",
         "set": "Set password"
       },
-      "cancel": "Back to preferences",
       "error": {
         "wrongCurrent": "Current password is incorrect.",
         "generic": "Something went wrong. Please try again."
@@ -1989,7 +2004,54 @@
         "enabled": "Wizard enabled",
         "disabled": "Always use the editor directly"
       }
-    }
+    },
+    "security": {
+      "breadcrumb": "Sign-in & security",
+      "totp": {
+        "title": "Two-step verification",
+        "intro": "Besides your password, sign in with a code from an authenticator app. It keeps your account safe if your password leaks.",
+        "providerOnly": "You sign in with Google or Discord, which already protect this account with their own security. If you set a password later, you will need two-step verification for it.",
+        "checking": "Checking…",
+        "statusOn": "Two-step verification is on",
+        "statusOff": "Two-step verification is off",
+        "turnOnButton": "Turn on",
+        "turnOffButton": "Turn off",
+        "offConfirm": "Turn off",
+        "offMessage": "Turn off two-step verification? You will only need your password to sign in.",
+        "offMessageStaff": "Turn off two-step verification? This removes your Moderator or Admin role and signs you out everywhere. An administrator has to give the role back after you turn it on again.",
+        "on": "Two-step verification is on",
+        "off": "Two-step verification is off",
+        "offStaff": "Two-step verification is off and your staff role was removed",
+        "offFailed": "Could not turn off two-step verification. Try again.",
+        "staffNote": "Moderators and Admins need two-step verification for their role. If it is turned off, the role is removed until it is on again and an administrator restores it.",
+        "lostDevice": "Lost your device? Email",
+        "setupTitle": "Turn on two-step verification",
+        "step1": "1. Install an authenticator app",
+        "appsHint": "Any app that makes six-digit codes works. A few you can use:",
+        "step2": "2. Add your account to the app",
+        "preparing": "Preparing your key…",
+        "qrAlt": "QR code to add CosplayResources to your authenticator app. The same key is available as text next to it.",
+        "openInApp": "Open in your authenticator app",
+        "manualKey": "Or type this key into the app",
+        "copyKey": "Copy the key",
+        "keyCopied": "Key copied",
+        "moreDevices": "Want a backup device? Add the same key to every device you want to use before you continue.",
+        "step3": "3. Enter the six-digit code from the app",
+        "codeLabel": "Six-digit code",
+        "codeLength": "Enter the {count} digits shown in the app.",
+        "wrongCode": "That code did not work. Check the app and try the next code.",
+        "verifyFailed": "Could not turn on two-step verification. Try again.",
+        "setupFailed": "Could not start the setup. Close this and try again.",
+        "turnOn": "Verify and turn on",
+        "statusOffHint": "Your account is protected by your password only.",
+        "lostDeviceAfter": "and an administrator will reset it.",
+        "retry": "Try again",
+        "openInAppHint": "Nothing happened? Type the key below into your app instead.",
+        "opensNewTab": "(opens in a new tab)"
+      }
+    },
+    "navLabel": "Preferences sections",
+    "backToList": "All preferences"
   },
   "comments": {
     "title": "Comments",
@@ -2306,9 +2368,9 @@
       "shortcuts": "keys hotkeys keyboard help cheat sheet",
       "drafts": "concepts unpublished work in progress",
       "theme": "theme light dark appearance",
-      "password": "password change security login",
       "signOut": "log out logout leave",
-      "search": "find look up lookup"
+      "search": "find look up lookup",
+      "security": "password two-step verification authenticator 2fa mfa security google discord login"
     },
     "shortcuts": {
       "title": "Keyboard shortcuts",
@@ -2996,7 +3058,6 @@
         "add": "Write news"
       }
     },
-    "preferencesPassword": "Password",
     "profile": {
       "title": "Profile",
       "edit": "Edit profile"

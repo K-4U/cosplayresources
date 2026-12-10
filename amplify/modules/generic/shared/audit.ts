@@ -39,3 +39,27 @@ export async function writeGroupAudit(
         __typename: 'AuditLog',
     });
 }
+
+/** Writes the audit row of a TOTP change (turned off by the user, or reset by an Admin). Cognito is not a table, so no stream records it. */
+export async function writeMfaAudit(
+    dynamo: { put(table: string, item: Record<string, any>): Promise<void> },
+    table: string,
+    {actor, target, action}: { actor: { sub: string; name: string }; target: { userId: string; label?: string }; action: 'disabled' | 'reset' },
+): Promise<void> {
+    const stamp = new Date().toISOString();
+    await dynamo.put(table, {
+        id: randomUUID(),
+        actorId: actor.sub,
+        actorName: actor.name,
+        entityType: 'UserMfa',
+        entityId: target.userId,
+        ...(target.label ? {entityLabel: target.label} : {}),
+        action: 'update',
+        field: 'totp',
+        oldValue: 'enabled',
+        newValue: action,
+        createdAt: stamp,
+        updatedAt: stamp,
+        __typename: 'AuditLog',
+    });
+}

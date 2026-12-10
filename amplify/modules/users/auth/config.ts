@@ -73,6 +73,13 @@ export const authProps: Parameters<typeof defineAuth>[0] = {
       callbackUrls: OAUTH_CALLBACK_URLS,
     },
   },
+  // TOTP only (SMS costs money). OPTIONAL because Cognito cannot require MFA per group: the staff rule in
+  // `auth/mfa.ts` is enforced by `set-user-group`, `post-authentication` and the `mfa` Lambda.
+  multifactor: {
+    mode: 'OPTIONAL',
+    totp: true,
+    sms: false,
+  },
   userAttributes: {
     locale: {
       required: false,

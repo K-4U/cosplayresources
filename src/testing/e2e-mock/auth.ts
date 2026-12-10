@@ -3,6 +3,10 @@ import {getMockState, nextMockId, nextMockToken} from './state'
 
 const MOCK_CURRENT_USER_STORAGE_KEY = 'e2e-mock-current-user-id'
 
+/** The only code the mock accepts as a TOTP code, for sign-in and for setting TOTP up. */
+export const MOCK_TOTP_CODE = '123456'
+const MOCK_TOTP_SECRET = 'JBSWY3DPEHPK3PXP'
+
 type AuthErrorName =
   | 'UserNotFoundException'
   | 'UserNotConfirmedException'
@@ -164,6 +168,14 @@ export async function signIn(input: {username: string; password?: string; option
     throw createAuthError('NotAuthorizedException', 'Incorrect username or password')
   }
 
+  if (user.totpEnabled) {
+    state.auth.pendingTotpUserId = user.userId
+    return {
+      isSignedIn: false,
+      nextStep: {signInStep: 'CONFIRM_SIGN_IN_WITH_TOTP_CODE'},
+    } as const
+  }
+
   signInUser(user.userId)
   return {
     isSignedIn: true,
@@ -173,6 +185,16 @@ export async function signIn(input: {username: string; password?: string; option
 
 export async function confirmSignIn(input: {challengeResponse: string}) {
   const state = getMockState()
+  if (state.auth.pendingTotpUserId) {
+    const totpUserId = state.auth.pendingTotpUserId
+    if (input.challengeResponse !== MOCK_TOTP_CODE) {
+      throw createAuthError('CodeMismatchException', 'Invalid code')
+    }
+    state.auth.pendingTotpUserId = null
+    signInUser(totpUserId)
+    return {isSignedIn: true, nextStep: {signInStep: 'DONE'}} as const
+  }
+
   const pendingUserId = state.auth.pendingSignInChallengeUserId
   if (!pendingUserId) {
     throw createAuthError('NotAuthorizedException', 'No custom challenge pending')
@@ -331,6 +353,31 @@ export async function updatePassword(input: {oldPassword: string; newPassword: s
 
   user.password = input.newPassword
   user.passwordSetAt = new Date().toISOString()
+}
+
+export async function setUpTOTP() {
+  const user = getCurrentAuthUser()
+  return {
+    sharedSecret: MOCK_TOTP_SECRET,
+    getSetupUri: (appName: string, username?: string) =>
+      new URL(`otpauth://totp/${encodeURIComponent(appName)}:${encodeURIComponent(username ?? user.username)}?secret=${MOCK_TOTP_SECRET}&issuer=${encodeURIComponent(appName)}`),
+  }
+}
+
+export async function verifyTOTPSetup(input: {code: string}) {
+  if (input.code !== MOCK_TOTP_CODE) {
+    throw createAuthError('CodeMismatchException', 'Invalid code')
+  }
+}
+
+export async function updateMFAPreference(input: {totp?: 'ENABLED' | 'DISABLED' | 'PREFERRED' | 'NOT_PREFERRED'}) {
+  const user = getCurrentAuthUser()
+  user.totpEnabled = input.totp === 'ENABLED' || input.totp === 'PREFERRED' || (input.totp === 'NOT_PREFERRED' && user.totpEnabled === true)
+}
+
+export async function fetchMFAPreference() {
+  const user = getCurrentAuthUser()
+  return user.totpEnabled ? {enabled: ['TOTP' as const], preferred: 'TOTP' as const} : {}
 }
 
 export const __mockInternals = {

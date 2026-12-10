@@ -336,6 +336,20 @@ favourite milestones and "featured" come from the Vote, TipFavourite, StoreFavou
 explicitly named indexes `votesByTipId`, `votesByStoreId`, `tipFavouritesByTipId`, `storeFavouritesByStoreId`. A request that
 must be sent at most once carries a `dedupeKey` (row id = hash of key + recipient, instead of the event id).
 
+## Two-step verification (MFA)
+
+Spec: `brainstorms/2026-12-09-mfa.md`. TOTP only (SMS costs money); the pool is `multifactor: OPTIONAL` because Cognito cannot require
+MFA per group. The staff rule lives in ONE pure file, `amplify/modules/users/auth/mfa.ts` (`mayHoldStaffRole`, `staffGroupsToRevoke`): Admin and
+Moderator need TOTP unless the account has no password (`custom:passwordSetAt`: a Google/Discord-only account).
+
+- **Promotion**: `set-user-group` refuses a staff group with `ForbiddenError('MFA_REQUIRED')` (the admin page matches on the text).
+- **Turn-off**: the `mfa` Lambda (`disableOwnMfa`, `resetUserMfa`; Admin only, never on self) calls `AdminDeleteSoftwareToken`, revokes staff groups,
+  signs a reset or demoted user out everywhere, writes `AuditLog` rows (`UserMfa`, `UserGroup`) and emails the owner. Enrolling is done by the client
+  against Cognito directly (`useTotp`); Cognito keeps ONE authenticator per user.
+- **Backstop** (off until `STAFF_MFA_ENFORCED` in `mfa.ts` is `true`: flip it only after every current Admin/Moderator with a password has TOTP): `post-authentication` removes a staff role at sign-in when TOTP is gone (turned off through the Cognito API). It lives in the auth
+  stack and cannot reach the data tables, so `Profile.publicGroups` may lag until the next group sync.
+- A token trigger cannot do this: Amplify sends the ACCESS token to AppSync and editing it needs a paid Cognito feature plan.
+
 ## Lambda Triggers
 
 Post-authentication trigger at `amplify/modules/users/functions/post-authentication/` — updates `lastLogin` on Profile.

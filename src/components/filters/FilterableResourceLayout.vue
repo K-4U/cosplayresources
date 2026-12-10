@@ -6,6 +6,7 @@ import ResourceItemsGrid from '@/components/filters/ResourceItemsGrid.vue'
 import ScrollUpNotice from '@/components/filters/ScrollUpNotice.vue'
 import PageTitle from '@/components/layout/PageTitle.vue'
 import ViewModeToggle from '@/components/ui/ViewModeToggle.vue'
+import WashiTape from '@/components/ui/WashiTape.vue'
 import type {ActiveFilterChip, FilterFacetConfig} from '@/composables/filterFacets'
 import {useFilterDrawerDisclosure} from '@/composables/useFilterDrawerDisclosure'
 import {usePageActions} from '@/composables/usePageActions'
@@ -176,8 +177,10 @@ async function closeFilterPanel() {
   </v-btn>
 
   <div class="grid grid-cols-[1fr] min-[1145px]:grid-cols-[18rem_minmax(0,1fr)] gap-8 items-start">
+    <!-- Tape sits outside the panel, which clips its overflow. -->
+    <div v-show="mobileFilterOpen || lgAndUp" class="relative min-w-0">
+    <WashiTape :seed="`filters-${filterHeading}`"/>
     <aside
-        v-show="mobileFilterOpen || lgAndUp"
         :id="filterPanelId"
         :aria-label="filterAriaLabel"
         class="paper p-4"
@@ -231,6 +234,7 @@ async function closeFilterPanel() {
         </v-btn>
       </footer>
     </aside>
+    </div>
 
     <section ref="resultsAnchor" :aria-label="resultsAriaLabel" class="min-w-0">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">

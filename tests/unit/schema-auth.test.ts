@@ -81,6 +81,8 @@ const OPERATIONS: Record<string, Audience> = {
   setOwnGroup: 'signed-in', // the Lambda only touches groups flagged selfAssignable in groups.ts
   setInitialPassword: 'signed-in',
   notifyPasswordChanged: 'signed-in',
+  disableOwnMfa: 'signed-in', // the `mfa` Lambda only ever acts on the caller's own account
+  resetUserMfa: 'admin', // Admin only; the Lambda also refuses a reset of the caller's own account
   claimNativeUsername: 'signed-in',
   importProviderAvatar: 'signed-in',
   abandonFederatedSignup: 'signed-in',

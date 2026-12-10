@@ -30,7 +30,7 @@ export type AppGroup = 'Unauthenticated' | CognitoGroup
 /** An action, optionally scoped to the caller's own resources via the :own suffix. */
 export type ScopedAction = Action | 'create:own' | 'update:own' | 'delete:own'
 
-/** One settings component a module contributes to its card on the Preferences page. */
+/** One settings component a module contributes to a tab of the Preferences page. */
 export interface ModuleSettingsEntry {
   /** Binds to the module's values through `useSettings()`. No props; it renders its own controls. */
   readonly component: Component
@@ -40,6 +40,27 @@ export interface ModuleSettingsEntry {
     /** Defaults to the module's `key`. */
     readonly subject?: string
   }
+}
+
+/**
+ * One tab in the vertical tab list of the Preferences page (`/preferences/<slug>`). Give it `entries` (one card, the
+ * entries stacked) or a `panel` (a whole custom panel that renders its own cards, like Sign-in & security).
+ */
+export interface ModuleSettingsTab {
+  /** The URL segment. Defaults to the module's `slug`; unique over all modules (a unit test checks it). */
+  readonly slug?: string
+  /** i18n key of the tab label and the card title. Defaults to the module's `i18nKey`. */
+  readonly titleKey?: string
+  /** Defaults to the module's `icon`. */
+  readonly icon?: string
+  /** Sort position in the list (lower first, default 100). */
+  readonly order?: number
+  /** Extra i18n key with search words for the command palette entry that opens this tab. */
+  readonly keywordsKey?: string
+  /** Settings components stacked in one card. Each is filtered by its own `ability`; the tab is hidden when none passes. */
+  readonly entries?: readonly ModuleSettingsEntry[]
+  /** A whole custom panel (no props). Always shown: the page already needs a signed-in user. */
+  readonly panel?: Component
 }
 
 /** One card a module contributes to the /admin hub (see `AppModule.adminComponents`). */
@@ -115,10 +136,10 @@ export interface AppModule {
   readonly feedbackTarget?: FeedbackTarget<any>
 
   /**
-   * Settings components shown in this module's card on the Preferences page (rendered in order). Each entry is
-   * filtered by its own `ability`; the card is hidden when no entry passes. Values live in `useSettings(key, defaults)`.
+   * Tabs this module adds to the Preferences page (vertical tab list, one URL each). A module with settings has one;
+   * Users has two (General, Sign-in & security). Values live in `useSettings(key, defaults)`.
    */
-  readonly settingsComponents?: readonly ModuleSettingsEntry[]
+  readonly settingsTabs?: readonly ModuleSettingsTab[]
   /**
    * The notification types this module can send (its `notifications.ts`, pure TypeScript shared with the backend).
    * The Notifications settings, the list rendering and the typed `notify()` all read them; a module with
@@ -139,8 +160,4 @@ export interface AppModule {
    * module's `key`).
    */
   readonly adminTiles?: ModuleAdminEntry
-  /** i18n key for the settings card title. Defaults to `i18nKey`. */
-  readonly settingsTitleKey?: string
-  /** Sort position of the settings card (lower first, default 100). */
-  readonly settingsOrder?: number
 }

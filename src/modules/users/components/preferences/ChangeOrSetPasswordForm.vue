@@ -22,11 +22,6 @@ const {t} = useI18n()
 const showCurrentPassword = ref(false)
 const currentPasswordField = ref<{ focus?: () => void } | null>(null)
 
-const title = computed(() => t(
-    props.mode === 'change'
-        ? 'preferences.password.title.change'
-        : 'preferences.password.title.set',
-))
 const description = computed(() => t(
     props.mode === 'change'
         ? 'preferences.password.description.change'
@@ -42,18 +37,7 @@ watch(() => props.errors.currentPassword, async message => {
 
 <template>
   <v-form @submit.prevent="emit('submit')">
-    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-6">
-      <div>
-        <h2 class="text-[22px] leading-7 font-heading font-bold mb-2">{{ title }}</h2>
-        <p class="text-sm text-medium-emphasis">{{ description }}</p>
-      </div>
-
-      <v-btn prepend-icon="mdi:close"
-          :to="'/preferences'"
-      >
-        {{ t('preferences.password.cancel') }}
-      </v-btn>
-    </div>
+    <p class="m-0 mb-6 text-sm text-medium-emphasis">{{ description }}</p>
 
     <div class="flex flex-col gap-4">
       <v-text-field
@@ -66,7 +50,6 @@ watch(() => props.errors.currentPassword, async message => {
           :type="showCurrentPassword ? 'text' : 'password'"
           autocomplete="current-password"
           prepend-inner-icon="mdi:lock-outline"
-          rounded="xl"
           variant="outlined"
           @click:append-inner="showCurrentPassword = !showCurrentPassword"
           @update:model-value="currentPassword = String($event ?? '')"
@@ -83,7 +66,6 @@ watch(() => props.errors.currentPassword, async message => {
       <v-alert
           v-if="error"
           aria-live="assertive"
-          rounded="xl"
           type="error"
           variant="tonal"
       >
@@ -92,7 +74,7 @@ watch(() => props.errors.currentPassword, async message => {
 
       <v-btn prepend-icon="mdi:lock-check-outline"
           :loading="loading"
-          block
+          class="self-start max-sm:self-stretch"
           color="primary"
           type="submit"
       >

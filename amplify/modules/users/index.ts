@@ -15,6 +15,7 @@ import {checkAvailability} from './functions/check-availability/resource';
 import {linkFederatedAccount} from './functions/link-federated-account/resource';
 import {setInitialPassword} from './functions/set-initial-password/resource';
 import {notifyPasswordChanged} from './functions/notify-password-changed/resource';
+import {mfa} from './functions/mfa/resource';
 import {welcomeEmail} from './functions/welcome-email/resource';
 
 /**
@@ -38,5 +39,6 @@ export const usersModules: AmplifyModule[] = [
     linkFederatedAccount,
     setInitialPassword,
     notifyPasswordChanged,
+    mfa,
     welcomeEmail,
 ];

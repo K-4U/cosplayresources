@@ -18,6 +18,8 @@ declare module 'vue-router' {
     /** i18n key of the page's tab title (`null`: the site name alone, the home page). Every page sets it; a unit test enforces that. */
     titleKey?: string | null
     requiresAuth?: boolean
+    /** Remount key of the page in `App.vue` (default: the path). Pages that switch between sub-views by route param (the Preferences tabs) share one, so only the panel changes. */
+    pageKey?: string
     redirectIfAuthenticated?: boolean
     hideAppChrome?: boolean
     action?: Action

@@ -14,7 +14,15 @@ export const postAuthentication = defineModule({
             new PolicyStatement({
                 // AdminAddUserToGroup: handler.ts ensures the default `User` group on every sign-in,
                 // since federated users skip PostConfirmation entirely.
-                actions: ['cognito-idp:AdminUpdateUserAttributes', 'cognito-idp:AdminAddUserToGroup'],
+                // AdminGetUser / AdminListGroupsForUser / AdminRemoveUserFromGroup: handler.ts takes a staff role away from a
+                // user whose TOTP is gone (see `auth/mfa.ts`).
+                actions: [
+                    'cognito-idp:AdminUpdateUserAttributes',
+                    'cognito-idp:AdminAddUserToGroup',
+                    'cognito-idp:AdminGetUser',
+                    'cognito-idp:AdminListGroupsForUser',
+                    'cognito-idp:AdminRemoveUserFromGroup',
+                ],
                 resources: ['*'],
             })
         );

@@ -1323,7 +1323,16 @@
         "sign_in_with_apple": "Ga verder met Apple",
         "login_with_amazon": "Ga verder met Amazon"
       },
-      "required": "Je moet ingelogd zijn om dat te doen."
+      "required": "Je moet ingelogd zijn om dat te doen.",
+      "totp": {
+        "title": "Voer je code in",
+        "hint": "Open je authenticator-app en voer de zescijferige code voor CosplayResources in.",
+        "label": "Zescijferige code",
+        "submit": "Controleren en inloggen",
+        "back": "Terug naar inloggen",
+        "wrongCode": "Die code werkte niet. Probeer de volgende code.",
+        "codeLength": "Voer de {count} cijfers uit de app in."
+      }
     },
     "errors": {
       "passwordPolicy": "Je wachtwoord moet minimaal 8 tekens bevatten, met een hoofdletter, een kleine letter, een cijfer en een speciaal teken.",
@@ -1576,7 +1585,16 @@
       "editPermissions": "Machtigingen Bewerken",
       "addedToGroup": "{label} toegevoegd aan {groupName}",
       "removedFromGroup": "{label} verwijderd uit {groupName}",
-      "updateFailed": "{groupName} bijwerken mislukt"
+      "updateFailed": "{groupName} bijwerken mislukt",
+      "mfaRequired": "{label} moet eerst tweestapsverificatie aanzetten voordat je diegene Moderator kunt maken.",
+      "mfaReset": "Tweestapsverificatie resetten voor {label}",
+      "mfaResetSelf": "Je kunt je eigen tweestapsverificatie niet resetten",
+      "mfaResetMessage": "Tweestapsverificatie resetten voor {label}? Diegene wordt overal uitgelogd, verliest een Moderator- of Admin-rol en krijgt hierover een e-mail. Doe dit alleen als je zeker weet dat het echt diegene is.",
+      "mfaResetConfirm": "Resetten",
+      "mfaResetDone": "Tweestapsverificatie van {label} is gereset.",
+      "mfaResetNone": "{label} heeft geen tweestapsverificatie om te resetten.",
+      "mfaResetFailed": "Tweestapsverificatie resetten voor {label} is niet gelukt.",
+      "moderatorSwitch": "Moderator-rol voor {label}"
     },
     "content": {
       "title": "Inhoudsbeheer",
@@ -1952,14 +1970,12 @@
         "error": "We konden het koppelen van je account niet starten. Probeer het opnieuw.",
         "success": "Je account is nu gekoppeld."
       },
-      "managePassword": "Beheren",
       "statusAriaLabel": "Status van {method}: {status}",
       "methods": {
         "password": "Wachtwoord"
       }
     },
     "password": {
-      "breadcrumb": "Wachtwoord",
       "loading": "Je accountgegevens worden geladen…",
       "title": {
         "change": "Wachtwoord wijzigen",
@@ -1974,7 +1990,6 @@
         "change": "Wachtwoord bijwerken",
         "set": "Wachtwoord instellen"
       },
-      "cancel": "Terug naar voorkeuren",
       "error": {
         "wrongCurrent": "Huidig wachtwoord is onjuist.",
         "generic": "Er is iets misgegaan. Probeer het a.u.b. opnieuw."
@@ -1989,7 +2004,54 @@
         "enabled": "Handleiding ingeschakeld",
         "disabled": "Altijd direct de editor gebruiken"
       }
-    }
+    },
+    "security": {
+      "breadcrumb": "Inloggen & beveiliging",
+      "totp": {
+        "title": "Tweestapsverificatie",
+        "intro": "Log naast je wachtwoord in met een code uit een authenticator-app. Zo blijft je account veilig als je wachtwoord uitlekt.",
+        "providerOnly": "Je logt in met Google of Discord. Die beschermen dit account al met hun eigen beveiliging. Stel je later een wachtwoord in, dan heb je er tweestapsverificatie voor nodig.",
+        "checking": "Controleren…",
+        "statusOn": "Tweestapsverificatie staat aan",
+        "statusOff": "Tweestapsverificatie staat uit",
+        "turnOnButton": "Aanzetten",
+        "turnOffButton": "Uitzetten",
+        "offConfirm": "Uitzetten",
+        "offMessage": "Tweestapsverificatie uitzetten? Je hebt dan alleen je wachtwoord nodig om in te loggen.",
+        "offMessageStaff": "Tweestapsverificatie uitzetten? Je Moderator- of Admin-rol wordt dan verwijderd en je wordt overal uitgelogd. Een beheerder moet je de rol teruggeven nadat je het weer aanzet.",
+        "on": "Tweestapsverificatie staat aan",
+        "off": "Tweestapsverificatie staat uit",
+        "offStaff": "Tweestapsverificatie staat uit en je rol is verwijderd",
+        "offFailed": "Tweestapsverificatie uitzetten is niet gelukt. Probeer het opnieuw.",
+        "staffNote": "Moderators en Admins hebben tweestapsverificatie nodig voor hun rol. Staat het uit, dan wordt de rol verwijderd tot het weer aan staat en een beheerder de rol herstelt.",
+        "lostDevice": "Apparaat kwijt? Mail naar",
+        "setupTitle": "Tweestapsverificatie aanzetten",
+        "step1": "1. Installeer een authenticator-app",
+        "appsHint": "Elke app die zescijferige codes maakt werkt. Een paar die je kunt gebruiken:",
+        "step2": "2. Voeg je account toe aan de app",
+        "preparing": "Je sleutel wordt klaargezet…",
+        "qrAlt": "QR-code om CosplayResources aan je authenticator-app toe te voegen. Dezelfde sleutel staat ernaast als tekst.",
+        "openInApp": "Openen in je authenticator-app",
+        "manualKey": "Of typ deze sleutel in de app",
+        "copyKey": "Sleutel kopiëren",
+        "keyCopied": "Sleutel gekopieerd",
+        "moreDevices": "Wil je een reserveapparaat? Voeg dezelfde sleutel toe op elk apparaat dat je wilt gebruiken voordat je verdergaat.",
+        "step3": "3. Voer de zescijferige code uit de app in",
+        "codeLabel": "Zescijferige code",
+        "codeLength": "Voer de {count} cijfers uit de app in.",
+        "wrongCode": "Die code werkte niet. Controleer de app en probeer de volgende code.",
+        "verifyFailed": "Tweestapsverificatie aanzetten is niet gelukt. Probeer het opnieuw.",
+        "setupFailed": "De installatie kon niet starten. Sluit dit en probeer het opnieuw.",
+        "turnOn": "Controleren en aanzetten",
+        "statusOffHint": "Je account is alleen beschermd door je wachtwoord.",
+        "lostDeviceAfter": "en een beheerder reset het voor je.",
+        "retry": "Opnieuw proberen",
+        "openInAppHint": "Gebeurt er niets? Typ dan de sleutel hieronder in je app.",
+        "opensNewTab": "(opent in een nieuw tabblad)"
+      }
+    },
+    "navLabel": "Voorkeurensecties",
+    "backToList": "Alle voorkeuren"
   },
   "comments": {
     "title": "Reacties",
@@ -2306,9 +2368,9 @@
       "shortcuts": "toetsen sneltoetsen toetsenbord hulp overzicht",
       "drafts": "concepten ongepubliceerd werk in uitvoering",
       "theme": "thema licht donker uiterlijk",
-      "password": "wachtwoord wijzigen veiligheid inloggen",
       "signOut": "uitloggen afmelden vertrekken",
-      "search": "zoek vind opzoeken"
+      "search": "zoek vind opzoeken",
+      "security": "wachtwoord tweestapsverificatie authenticator 2fa mfa beveiliging google discord inloggen"
     },
     "shortcuts": {
       "title": "Sneltoetsen",
@@ -2996,7 +3058,6 @@
         "add": "Nieuws schrijven"
       }
     },
-    "preferencesPassword": "Wachtwoord",
     "profile": {
       "title": "Profiel",
       "edit": "Profiel bewerken"

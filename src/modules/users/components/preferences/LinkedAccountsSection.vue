@@ -1,9 +1,7 @@
 <!-- @level L2-Controller -->
 <script lang="ts" setup>
-import {computed, ref, useId} from 'vue'
+import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {useRouter} from 'vue-router'
-import SettingsGroup from '@/components/settings/SettingsGroup.vue'
 import {useAccountLinking} from '@/modules/users/composables/useAccountLinking'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useToastStore} from '@/stores/toast'
@@ -22,16 +20,13 @@ interface LinkedMethodRow {
   actionLabel: string
   actionAriaLabel: string
   actionDisabled: boolean
-  tooltip: string
 }
 
 const {t} = useI18n()
-const router = useRouter()
 const toast = useToastStore()
 const {user, hasPassword, loading, signInWithProvider} = useAuth()
 const {beginConnectProvider} = useAccountLinking()
 
-const idBase = `linked-accounts-${useId().replace(/:/g, '')}`
 const actionLoading = ref<LinkedMethodKey | null>(null)
 
 const linkedProviderNames = computed(() => new Set(
@@ -48,10 +43,6 @@ function getStatusLabel(connected: boolean) {
       : t('preferences.linkedAccounts.notConnected')
 }
 
-function getTooltip(_key: LinkedMethodKey) {
-  return ''
-}
-
 const methods = computed<LinkedMethodRow[]>(() => ([
   {key: 'password', label: t('preferences.linkedAccounts.methods.password'), icon: 'mdi:lock-outline', connected: hasPassword.value},
   ...getEnabledAuthProviders().map(provider => ({
@@ -65,23 +56,14 @@ const methods = computed<LinkedMethodRow[]>(() => ([
   label,
   icon,
   connected,
-  showAction: key === 'password' || !connected,
-  actionLabel: key === 'password'
-      ? t('preferences.linkedAccounts.managePassword')
-      : t('preferences.linkedAccounts.connect.label'),
-  actionAriaLabel: key === 'password'
-      ? `${t('preferences.linkedAccounts.managePassword')} ${label}`
-      : t('preferences.linkedAccounts.connect.methodAria', {method: label}),
-  actionDisabled: key === 'password' ? false : actionLoading.value !== null && actionLoading.value !== key,
-  tooltip: getTooltip(key),
+  // The password is managed in the card above on the same page, so it has no button here.
+  showAction: key !== 'password' && !connected,
+  actionLabel: t('preferences.linkedAccounts.connect.label'),
+  actionAriaLabel: t('preferences.linkedAccounts.connect.methodAria', {method: label}),
+  actionDisabled: actionLoading.value !== null && actionLoading.value !== key,
 })))
 
 async function connectMethod(key: LinkedMethodKey) {
-  if (key === 'password') {
-    await router.push('/preferences/password')
-    return
-  }
-
   actionLoading.value = key
 
   try {
@@ -107,7 +89,9 @@ async function connectMethod(key: LinkedMethodKey) {
 </script>
 
 <template>
-  <SettingsGroup :hint="t('preferences.linkedAccounts.hint')" :title="t('preferences.linkedAccounts.title')">
+  <div class="flex flex-col gap-4">
+    <!-- The card header above is the heading; this is its intro. -->
+    <p class="m-0 text-sm text-medium-emphasis">{{ t('preferences.linkedAccounts.hint') }}</p>
 
     <div
         v-if="loading && !user"
@@ -122,51 +106,38 @@ async function connectMethod(key: LinkedMethodKey) {
       <li
           v-for="method in methods"
           :key="method.key"
-          class="border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-lg"
+          class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-lg border border-line p-4"
       >
-        <div class="flex items-center gap-3 min-w-0">
-          <v-icon :icon="method.icon" color="primary" size="22"/>
+        <div class="flex min-w-40 flex-1 items-center gap-3">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-line">
+            <v-icon :icon="method.icon" color="primary" size="22"/>
+          </span>
           <div class="min-w-0">
-            <div :id="`${idBase}-${method.key}-label`" class="font-medium text-sm">
-              {{ method.label }}
-            </div>
+            <div class="text-sm font-medium">{{ method.label }}</div>
+            <div class="text-sm text-medium-emphasis">{{ getStatusLabel(method.connected) }}</div>
           </div>
         </div>
 
-        <div class="flex items-center flex-wrap justify-end gap-3">
-          <v-chip
-              :aria-label="t('preferences.linkedAccounts.statusAriaLabel', {method: method.label, status: getStatusLabel(method.connected)})"
-              :color="method.connected ? 'success' : undefined"
-              :text="getStatusLabel(method.connected)"
-              size="small"
-              variant="tonal"
-          />
-
-          <v-tooltip v-if="method.tooltip" :text="method.tooltip" location="top">
-            <template #activator="{ props: tooltipProps }">
-              <v-icon
-                  v-bind="tooltipProps"
-                  :aria-label="`${method.label}: ${method.tooltip}`"
-                  color="medium-emphasis"
-                  icon="mdi:information-outline"
-                  size="20"
-                  tabindex="0"
-              />
-            </template>
-          </v-tooltip>
-
-          <v-btn prepend-icon="mdi:link-variant"
-              v-else-if="method.showAction"
-              :aria-describedby="`${idBase}-${method.key}-label`"
-              :aria-label="method.actionAriaLabel"
-              :disabled="method.actionDisabled"
-              :loading="actionLoading === method.key"
-              @click="connectMethod(method.key)"
-          >
-            {{ method.actionLabel }}
-          </v-btn>
-        </div>
+        <!-- One fixed slot on the right: a connected method shows a check, an unconnected one its button. -->
+        <v-icon
+            v-if="method.connected"
+            :aria-label="t('preferences.linkedAccounts.statusAriaLabel', {method: method.label, status: getStatusLabel(true)})"
+            color="success"
+            icon="mdi:check-circle-outline"
+            role="img"
+            size="22"
+        />
+        <v-btn
+            v-else-if="method.showAction"
+            :aria-label="method.actionAriaLabel"
+            :disabled="method.actionDisabled"
+            :loading="actionLoading === method.key"
+            prepend-icon="mdi:link-variant"
+            @click="connectMethod(method.key)"
+        >
+          {{ method.actionLabel }}
+        </v-btn>
       </li>
     </ul>
-  </SettingsGroup>
+  </div>
 </template>

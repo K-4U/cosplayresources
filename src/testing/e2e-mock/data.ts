@@ -11,6 +11,7 @@ import {mockDashboard, mockStorage} from './metrics'
 import {softDelete as softDeleteRows} from './commentModeration'
 import {createTipAdapter} from './feedbackTip'
 import {isSelfAssignable, publicGroupsOf} from '@amplify/modules/users/auth/groups'
+import {isStaffGroup, MFA_REQUIRED, mayHoldStaffRole, staffGroupsToRevoke} from '@amplify/modules/users/auth/mfa'
 
 type GraphQLError = {message: string}
 
@@ -641,7 +642,51 @@ const defaultQueries = {
   },
 }
 
+// The staff MFA rule of the `mfa` / `set-user-group` Lambdas, on a mock user (rules: amplify/modules/users/auth/mfa.ts).
+const mockMfaFacts = (user: {passwordSetAt?: string; totpEnabled?: boolean}) => ({
+  hasPassword: Boolean(user.passwordSetAt),
+  totpEnabled: user.totpEnabled === true,
+})
+
+// Turns TOTP off like the Lambda: removes the factor, then the staff roles the user may no longer hold.
+const mockTurnOffTotp = (user: NonNullable<ReturnType<typeof requireCurrentUser>>) => {
+  if (!user.totpEnabled) return {success: false, reason: 'NO_MFA'}
+  user.totpEnabled = false
+  const revokedGroups = staffGroupsToRevoke(mockMfaFacts(user), user.groups)
+  user.groups = user.groups.filter((group) => !revokedGroups.includes(group))
+  const profile = getModelRecords('Profile').find((record) => record.userId === user.userId)
+  if (profile && revokedGroups.length > 0) profile.publicGroups = publicGroupsOf(user.groups)
+  return {success: true, revokedGroups}
+}
+
 const defaultMutations = {
+  async setUserGroup(input: {userId: string; groupName: string; inGroup: boolean}): Promise<GraphQLResult<boolean | null>> {
+    const current = requireCurrentUser()
+    if (!current?.groups.includes('Admin')) return {data: null, errors: [{message: 'Unauthorized: Admin group membership required'}]}
+    const target = getMockState().auth.usersById[input.userId]
+    if (!target) return {data: null, errors: [{message: `No Cognito user found with sub: ${input.userId}`}]}
+    if (input.inGroup && isStaffGroup(input.groupName) && !mayHoldStaffRole(mockMfaFacts(target))) {
+      return {data: null, errors: [{message: MFA_REQUIRED}]}
+    }
+    const without = target.groups.filter((group) => group !== input.groupName)
+    target.groups = input.inGroup ? [...without, input.groupName] : without
+    const profile = getModelRecords('Profile').find((record) => record.userId === target.userId)
+    if (profile) profile.publicGroups = publicGroupsOf(target.groups)
+    return {data: true}
+  },
+  async disableOwnMfa(): Promise<GraphQLResult<RecordValue | null>> {
+    const current = requireCurrentUser()
+    if (!current) return {data: null, errors: [{message: 'Unauthorized: sign in required'}]}
+    return {data: mockTurnOffTotp(current)}
+  },
+  async resetUserMfa(input: {userId: string}): Promise<GraphQLResult<RecordValue | null>> {
+    const current = requireCurrentUser()
+    if (!current?.groups.includes('Admin')) return {data: null, errors: [{message: 'Unauthorized: Admin group membership required'}]}
+    if (input.userId === current.userId) return {data: {success: false, reason: 'SELF_RESET'}}
+    const target = getMockState().auth.usersById[input.userId]
+    if (!target) return {data: null, errors: [{message: `No Cognito user found with sub: ${input.userId}`}]}
+    return {data: mockTurnOffTotp(target)}
+  },
   async setOwnGroup(input: {groupName: string; inGroup: boolean}): Promise<GraphQLResult<boolean | null>> {
     const current = requireCurrentUser()
     if (!current) return {data: null, errors: [{message: 'Unauthorized: sign in required'}]}

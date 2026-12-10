@@ -23,6 +23,8 @@ export interface MockAuthUser {
   lastSeen?: string
   passwordSetAt?: string
   identities?: JsonRecord[]
+  /** Two-step verification (TOTP) is on: the mock then asks for `MOCK_TOTP_CODE` after the password. */
+  totpEnabled?: boolean
 }
 
 export interface MockAuthState {
@@ -30,6 +32,7 @@ export interface MockAuthState {
   usersById: Record<string, MockAuthUser>
   pendingAutoSignInUserId: string | null
   pendingSignInChallengeUserId: string | null
+  pendingTotpUserId: string | null
   verificationCodesByUsername: Record<string, string>
   resetCodesByUsername: Record<string, string>
   oneTimeTokens: Record<string, string>
@@ -162,6 +165,7 @@ const createInitialState = (): MockRuntimeState => {
       currentUserId: persistedCurrentUserId && usersById[persistedCurrentUserId] ? persistedCurrentUserId : null,
       pendingAutoSignInUserId: null,
       pendingSignInChallengeUserId: null,
+      pendingTotpUserId: null,
       verificationCodesByUsername: {},
       resetCodesByUsername: {},
       oneTimeTokens: {},
@@ -552,6 +556,8 @@ if (typeof window !== 'undefined') {
       if (!username) {
         runtimeState.auth.currentUserId = null
         runtimeState.auth.pendingSignInChallengeUserId = null
+      runtimeState.auth.pendingTotpUserId = null
+        runtimeState.auth.pendingTotpUserId = null
         runtimeState.auth.pendingAutoSignInUserId = null
         window.localStorage.removeItem(MOCK_CURRENT_USER_STORAGE_KEY)
         return

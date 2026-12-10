@@ -16,11 +16,12 @@ import WashiTape from '@/components/ui/WashiTape.vue';
 import {useAuth} from '@/modules/users/composables/useAuth';
 import {useLogin} from '@/modules/users/composables/useLogin';
 import {captureHandledError} from '@/plugins/sentry'
+import {TOTP_LENGTH} from '@/modules/users/utils/totp'
 
 const {t} = useI18n();
 const router = useRouter();
 const route = useRoute();
-const {identifier, password, errors, loading, error, submitLogin} = useLogin();
+const {identifier, password, errors, loading, error, submitLogin, totpStep, totpCode, submitTotp, cancelTotp} = useLogin();
 const {signInWithProvider} = useAuth();
 
 const showPassword = ref(false);
@@ -143,13 +144,39 @@ onBeforeUnmount(() => {
               {{ t('auth.login.resetSuccessAlert') }}
             </v-alert>
 
+            <!-- Second step: the code from the authenticator app -->
+            <v-form v-if="totpStep" @submit.prevent="submitTotp">
+              <h2 class="text-xl font-heading font-bold mb-1">{{ t('auth.login.totp.title') }}</h2>
+              <p class="text-sm text-medium-emphasis mb-4">{{ t('auth.login.totp.hint') }}</p>
+              <!-- `finish` fires on the last digit, so a pasted or autofilled code signs in at once. -->
+              <v-otp-input
+                  v-model="totpCode"
+                  :aria-label="t('auth.login.totp.label')"
+                  :disabled="loading"
+                  :error="!!error"
+                  :length="TOTP_LENGTH"
+                  autofocus
+                  class="mb-4"
+                  type="number"
+                  variant="outlined"
+                  @finish="submitTotp"
+              />
+              <v-btn :loading="loading" block color="primary" prepend-icon="mdi:login" type="submit">
+                {{ t('auth.login.totp.submit') }}
+              </v-btn>
+              <v-btn block class="mt-2" prepend-icon="mdi:arrow-left" variant="text" @click="cancelTotp">
+                {{ t('auth.login.totp.back') }}
+              </v-btn>
+            </v-form>
+
             <SocialLoginButtons
+                v-if="!totpStep"
                 :loading-provider="socialLoading"
                 @select="handleSocialSignIn"
             />
 
             <!-- Login form -->
-            <v-form @submit.prevent="handleSubmitLogin">
+            <v-form v-if="!totpStep" @submit.prevent="handleSubmitLogin">
               <v-text-field
                   ref="identifierField"
                   v-model="identifier"

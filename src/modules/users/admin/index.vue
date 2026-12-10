@@ -17,6 +17,8 @@ import {useData} from '@/composables/useData'
 import {useI18n} from 'vue-i18n'
 import {useToastStore} from '@/stores/toast'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import {useAuth} from '@/modules/users/composables/useAuth'
 import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
@@ -25,6 +27,8 @@ const toast = useToastStore()
 const users = ref<Schema['Profile']['type'][]>([])
 const loading = ref(true)
 const togglingId = ref<string | null>(null)
+const resettingId = ref<string | null>(null)
+const {user: currentUser} = useAuth()
 
 // Group membership sets keyed by groupName, values are sets of userId (Cognito sub)
 const groupMembers = ref<Record<string, Set<string>>>({Moderator: new Set()})
@@ -59,10 +63,18 @@ function isInGroup(userId: string, groupName: string): boolean {
 async function setGroup(user: Schema['Profile']['type'], groupName: string, inGroup: boolean) {
   togglingId.value = `${user.userId}-${groupName}`
   try {
-    await (client as any).mutations.setUserGroup(
+    const result = await (client as any).mutations.setUserGroup(
         {userId: user.userId, groupName, inGroup},
         {authMode: 'userPool'}
     )
+    // The gateway reports a refusal and hands it back instead of throwing: a refused promotion must not look done.
+    const refusal = result?.errors?.[0]?.message as string | undefined
+    if (refusal) {
+      toast.error(refusal.includes('MFA_REQUIRED')
+          ? t('admin.users.mfaRequired', {label: user.nickname || user.username || user.userId})
+          : `${t('admin.users.updateFailed', {groupName: groupName === 'Moderator' ? t('admin.users.column.moderator') : groupName})}: ${refusal}`)
+      return
+    }
     // Update local state
     const members = groupMembers.value[groupName] ?? new Set<string>()
     if (inGroup) members.add(user.userId); else members.delete(user.userId)
@@ -80,6 +92,28 @@ async function setGroup(user: Schema['Profile']['type'], groupName: string, inGr
     toast.error(`${t('admin.users.updateFailed', {groupName: groupLabel})}: ${err.message || ''}`)
   } finally {
     togglingId.value = null
+  }
+}
+
+async function resetMfa(user: Schema['Profile']['type']) {
+  resettingId.value = user.userId
+  const label = user.nickname || user.username || user.userId
+  try {
+    const {data, errors} = await (client as any).mutations.resetUserMfa({userId: user.userId}, {authMode: 'userPool'})
+    if (errors?.length || !data) {
+      toast.error(t('admin.users.mfaResetFailed', {label}))
+    } else if (!data.success) {
+      toast.error(data.reason === 'NO_MFA' ? t('admin.users.mfaResetNone', {label}) : t('admin.users.mfaResetFailed', {label}))
+    } else {
+      // A reset takes the staff role with it (the Lambda enforces the rule): mirror that in the switch.
+      groupMembers.value.Moderator?.delete(user.userId)
+      toast.success(t('admin.users.mfaResetDone', {label}))
+    }
+  } catch (err) {
+    captureHandledError(err, {context: 'UsersAdmin.resetMfa'})
+    toast.error(t('admin.users.mfaResetFailed', {label}))
+  } finally {
+    resettingId.value = null
   }
 }
 
@@ -117,6 +151,7 @@ onMounted(fetchUsers)
                 <td>{{ user.pronouns }}</td>
                 <td>
                   <v-switch
+                      :aria-label="t('admin.users.moderatorSwitch', {label: user.nickname || user.username || user.userId})"
                       :loading="togglingId === `${user.userId}-Moderator`"
                       :model-value="isInGroup(user.userId, 'Moderator')"
                       color="primary"
@@ -126,6 +161,25 @@ onMounted(fetchUsers)
                   />
                 </td>
               <td>
+                <ConfirmDialog
+                    :confirm-label="t('admin.users.mfaResetConfirm')"
+                    :loading="resettingId === user.userId"
+                    :message="t('admin.users.mfaResetMessage', {label: user.nickname || user.username || user.userId})"
+                    color="error"
+                    confirm-icon="mdi:shield-refresh-outline"
+                    @confirm="resetMfa(user)"
+                >
+                  <template #activator="{props: activatorProps}">
+                    <v-btn
+                        v-bind="activatorProps"
+                        :aria-label="t('admin.users.mfaReset', {label: user.nickname || user.username || user.userId})"
+                        :disabled="user.userId === currentUser?.userId"
+                        :title="user.userId === currentUser?.userId ? t('admin.users.mfaResetSelf') : t('admin.users.mfaReset', {label: user.nickname || user.username || user.userId})"
+                        icon="mdi:shield-refresh-outline"
+                        variant="text"
+                    />
+                  </template>
+                </ConfirmDialog>
                 <v-btn variant="text" :title="t('admin.users.banUser')" color="error" icon="mdi:block-helper"/>
                 </td>
               </tr>

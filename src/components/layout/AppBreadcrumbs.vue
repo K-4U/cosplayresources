@@ -30,3 +30,10 @@ defineProps<{
     </template>
   </v-breadcrumbs>
 </template>
+
+<style scoped>
+/* The current page is a disabled item to Vuetify (opacity .38), which fails text contrast: keep it at full strength. */
+:deep(.v-breadcrumbs-item--disabled) {
+  opacity: 1;
+}
+</style>

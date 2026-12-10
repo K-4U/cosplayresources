@@ -58,8 +58,10 @@ export const StoreModule = {
     draftType: STORE_DRAFT_TYPE,
     feedbackTarget: STORE_FEEDBACK_TARGET,
     notifications: storeNotifications,
-    settingsComponents: [
-        {component: StoresLayoutSettings},
-        {component: StoresSortSettings},
-    ],
+    settingsTabs: [{
+        entries: [
+            {component: StoresLayoutSettings},
+            {component: StoresSortSettings},
+        ],
+    }],
 } satisfies AppModule

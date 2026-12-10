@@ -27,6 +27,7 @@ export const setUserGroup = defineModule({
                     'cognito-idp:AdminAddUserToGroup',
                     'cognito-idp:AdminRemoveUserFromGroup',
                     'cognito-idp:AdminListGroupsForUser',
+                    'cognito-idp:AdminGetUser',
                 ],
                 resources: ['*'],
             })

@@ -59,10 +59,12 @@ export const TipModule = {
   profileComponent: TipsProfileSection,
   draftType: TIP_DRAFT_TYPE,
   feedbackTarget: TIP_FEEDBACK_TARGET,
-  settingsComponents: [
-    {component: TipsLayoutSettings},
-    {component: TipsSortSettings},
-    {component: TipWizardSettings, ability: {action: 'create'}},
-  ],
+  settingsTabs: [{
+    entries: [
+      {component: TipsLayoutSettings},
+      {component: TipsSortSettings},
+      {component: TipWizardSettings, ability: {action: 'create'}},
+    ],
+  }],
   notifications: tipNotifications,
 } satisfies AppModule

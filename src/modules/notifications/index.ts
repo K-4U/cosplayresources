@@ -27,7 +27,7 @@ export const NOTIFICATION_SETTINGS: NotificationSettings = {
 }
 
 // Imports `useAuth` (to show staff alerts to staff only), which reaches CASL: async, to avoid an import cycle.
-const NotificationSettings = defineAsyncComponent(() => import('./components/settings/NotificationSettings.vue'))
+const NotificationsPanel = defineAsyncComponent(() => import('./components/settings/NotificationsPanel.vue'))
 
 export {NOTIFICATIONS_MODULE_KEY}
 
@@ -44,9 +44,6 @@ export const NotificationsModule = {
   goTo: [
     {id: 'list', labelKey: 'notifications.title', icon: 'mdi:bell', to: '/notifications', signedIn: true},
   ],
-  settingsComponents: [
-    // Everyone signed in sees it; `read` is not granted on the module (the rows are private), so check `update`.
-    {component: NotificationSettings, ability: {action: 'update'}},
-  ],
-  settingsOrder: 50,
+  // Its own panel: one card each for sound, staff alerts and activity. Preferences is for signed-in users only.
+  settingsTabs: [{order: 50, panel: NotificationsPanel}],
 } satisfies AppModule

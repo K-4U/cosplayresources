@@ -61,20 +61,19 @@ test.describe('profile', () => {
 })
 
 test.describe('preferences', () => {
-  test('Password opens the password page, where Ctrl/Cmd+S sets it like the button', async ({page}) => {
+  test('Security opens the security page, where Ctrl/Cmd+S sets the password like the button', async ({page}) => {
     await signInAsPersona(page, 'user')
     await page.goto('/preferences')
     await expect(page.getByRole('heading', {level: 1}).first()).toBeVisible()
     await openActions(page)
     await page.keyboard.type('password')
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL('/preferences/password')
+    await expect(page).toHaveURL('/preferences/security')
     await expect(dialog(page)).toBeHidden()
 
-    await expect(page.getByRole('heading', {level: 1, name: 'Password'})).toBeVisible()
+    await expect(page.getByRole('heading', {level: 2, name: 'Two-step verification'})).toBeVisible()
     await openActions(page)
     await expect(thisPage(page).getByRole('option', {name: /(Change|Set) password/})).toContainText(/Ctrl|⌘/)
-    await expect(thisPage(page).getByRole('option', {name: /Cancel/})).toBeVisible()
   })
 })
 

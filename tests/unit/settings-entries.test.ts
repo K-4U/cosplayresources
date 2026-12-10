@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest'
-import {settingsCardsFor, splitIntoColumns, visibleSettingsEntries} from '@/modules/settingsEntries'
+import {settingsTabsFor, visibleSettingsEntries} from '@/modules/settingsEntries'
+import {MODULES} from '@/modules'
 import type {AppModule} from '@/modules/types'
 
 const A = {name: 'A'}
@@ -15,77 +16,56 @@ const can = (action: string, subject: string) => subject === 'Tip' && (action ==
 
 describe('visibleSettingsEntries', () => {
   it('defaults to read on the module key', () => {
-    const tip = moduleWith({key: 'Tip', settingsComponents: [{component: A}]})
-    const featured = moduleWith({key: 'Featured', settingsComponents: [{component: A}]})
-    expect(visibleSettingsEntries(tip, can)).toHaveLength(1)
-    expect(visibleSettingsEntries(featured, can)).toHaveLength(0)
+    const tip = moduleWith({key: 'Tip'})
+    const featured = moduleWith({key: 'Featured'})
+    expect(visibleSettingsEntries(tip, [{component: A}], can)).toHaveLength(1)
+    expect(visibleSettingsEntries(featured, [{component: A}], can)).toHaveLength(0)
   })
 
   it('filters each entry by its own ability', () => {
-    const tip = moduleWith({
-      key: 'Tip',
-      settingsComponents: [
-        {component: A},
-        {component: B, ability: {action: 'create'}},
-        {component: C, ability: {action: 'delete'}},
-      ],
-    })
-    expect(visibleSettingsEntries(tip, can).map(e => e.component)).toEqual([A, B])
+    const entries = [{component: A}, {component: B, ability: {action: 'create' as const}}, {component: C, ability: {action: 'delete' as const}}]
+    expect(visibleSettingsEntries(moduleWith({key: 'Tip'}), entries, can).map(e => e.component)).toEqual([A, B])
   })
 
   it('checks an explicit subject instead of the module key', () => {
-    const store = moduleWith({key: 'Store', settingsComponents: [{component: A, ability: {action: 'read', subject: 'Tip'}}]})
-    expect(visibleSettingsEntries(store, can)).toHaveLength(1)
+    const entries = [{component: A, ability: {action: 'read' as const, subject: 'Tip'}}]
+    expect(visibleSettingsEntries(moduleWith({key: 'Store'}), entries, can)).toHaveLength(1)
   })
 
-  it('returns nothing for a module without settings', () => {
-    expect(visibleSettingsEntries(moduleWith({key: 'Tip'}), can)).toEqual([])
-  })
-})
-
-describe('settingsCardsFor', () => {
-  it('hides modules with no visible entry and disabled modules', () => {
-    const cards = settingsCardsFor([
-      moduleWith({key: 'Tip', settingsComponents: [{component: A}]}),
-      moduleWith({key: 'Featured', settingsComponents: [{component: A}]}),
-      moduleWith({key: 'Tip', slug: 'off', enabled: () => false, settingsComponents: [{component: A}]}),
-      moduleWith({key: 'Tip', slug: 'none'}),
-    ], can)
-    expect(cards.map(card => card.module.slug)).toEqual(['tip'])
-  })
-
-  it('orders cards by settingsOrder, keeping module order for ties', () => {
-    const cards = settingsCardsFor([
-      moduleWith({key: 'Tip', slug: 'tips', settingsComponents: [{component: A}]}),
-      moduleWith({key: 'Tip', slug: 'users', settingsOrder: 0, settingsComponents: [{component: A}]}),
-      moduleWith({key: 'Tip', slug: 'stores', settingsComponents: [{component: A}]}),
-    ], can)
-    expect(cards.map(card => card.module.slug)).toEqual(['users', 'tips', 'stores'])
+  it('returns nothing without entries', () => {
+    expect(visibleSettingsEntries(moduleWith({key: 'Tip'}), undefined, can)).toEqual([])
   })
 })
 
-describe('splitIntoColumns', () => {
-  const card = (slug: string, entries: number) => ({
-    module: moduleWith({key: 'Tip', slug}),
-    entries: Array.from({length: entries}, () => ({component: A})),
+describe('settingsTabsFor', () => {
+  it('hides tabs with no visible entry and disabled modules', () => {
+    const tabs = settingsTabsFor([
+      moduleWith({key: 'Tip', settingsTabs: [{entries: [{component: A}]}]}),
+      moduleWith({key: 'Featured', settingsTabs: [{entries: [{component: A}]}]}),
+      moduleWith({key: 'Tip', slug: 'off', enabled: () => false, settingsTabs: [{entries: [{component: A}]}]}),
+    ], can)
+    expect(tabs.map(tab => tab.module.slug)).toEqual(['tip'])
   })
 
-  it('cuts where the columns are closest in height and keeps the order', () => {
-    const [left, right] = splitIntoColumns([card('users', 5), card('tips', 2), card('stores', 1)])
-    expect(left.map(c => c.module.slug)).toEqual(['users'])
-    expect(right.map(c => c.module.slug)).toEqual(['tips', 'stores'])
+  it('fills slug, title and icon from the module and orders by `order`, keeping module order for ties', () => {
+    const tabs = settingsTabsFor([
+      moduleWith({key: 'Tip', slug: 'tips', i18nKey: 'common.tips', icon: 'mdi:a', settingsTabs: [{entries: [{component: A}]}]}),
+      moduleWith({key: 'Tip', slug: 'users', settingsTabs: [{slug: 'security', titleKey: 'x', order: 1, panel: B}, {slug: 'general', titleKey: 'y', order: 0, entries: [{component: A}]}]}),
+      moduleWith({key: 'Tip', slug: 'stores', settingsTabs: [{entries: [{component: A}]}]}),
+    ], can)
+    expect(tabs.map(tab => tab.slug)).toEqual(['general', 'security', 'tips', 'stores'])
+    expect(tabs[2]).toMatchObject({titleKey: 'common.tips', icon: 'mdi:a'})
   })
 
-  it('balances equal cards', () => {
-    const [left, right] = splitIntoColumns([card('a', 1), card('b', 1), card('c', 1), card('d', 1)])
-    expect(left).toHaveLength(2)
-    expect(right).toHaveLength(2)
+  it('shows a panel tab without checking abilities', () => {
+    const tabs = settingsTabsFor([moduleWith({key: 'Nope', settingsTabs: [{panel: A}]})], () => false)
+    expect(tabs).toHaveLength(1)
   })
+})
 
-  it('handles zero and one card', () => {
-    expect(splitIntoColumns([])).toEqual([[], []])
-    const [left, right] = splitIntoColumns([card('a', 1)])
-    expect(left).toHaveLength(1)
-    expect(right).toHaveLength(0)
+describe('the real modules', () => {
+  it('give every tab its own URL segment', () => {
+    const slugs = (MODULES as readonly AppModule[]).flatMap(module => (module.settingsTabs ?? []).map(tab => tab.slug ?? module.slug))
+    expect(new Set(slugs).size).toBe(slugs.length)
   })
 })

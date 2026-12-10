@@ -55,12 +55,13 @@ test.describe('mock-mode news, profile, preferences, and access flows', () => {
     await expect(page.getByText('Default Page')).toBeVisible()
   })
 
-  test('loads preferences password page for signed user', async ({page}) => {
+  test('loads the security page (password, two-step verification, connected accounts) for signed user', async ({page}) => {
     await signInAsPersona(page, 'user')
-    await page.goto('/preferences/password')
+    await page.goto('/preferences/security')
 
-    await expect(page).toHaveURL('/preferences/password')
-    await expect(page.getByRole('heading', {name: 'Password', exact: true})).toBeVisible()
+    await expect(page).toHaveURL('/preferences/security')
+    await expect(page.getByRole('heading', {level: 2, name: 'Two-step verification'})).toBeVisible()
+    await expect(page.getByText('Two-step verification', {exact: true}).first()).toBeVisible()
     await expect(page.getByRole('heading', {name: 'Change password'})).toBeVisible()
     await expect(page.getByRole('button', {name: 'Update password'})).toBeVisible()
   })

@@ -30,7 +30,7 @@ export const TipModule = {
     frontPageComponent: ...,       // dashboard card (logged-in users)
     guestFrontPageComponent: ...,  // landing card (unauthenticated)
     profileComponent: ...,         // shown on user profile page
-    settingsComponents: [...],     // cards on the Preferences page, see Module settings
+    settingsTabs: [...],           // tabs on the Preferences page, see Module settings
     adminComponents: [...],        // custom cards on the /admin hub (only when `adminCard` page meta is not enough)
 } satisfies AppModule
 ```
@@ -388,11 +388,23 @@ backend rules in the backend instructions.
 - Charts: Chart.js through `vue-chartjs`, only via `components/MetricChart.vue` (theme colours, tree-shaken registration, screen-reader table). No other chart code, no custom rendering.
 - Detail pages of tips, stores and news call `useRecordItemView()` once per page open (not for `?draft=1`, not for unpublished items).
 
+## Security page and two-step verification
+
+The `security` tab of Preferences (`/preferences/security`, `SecurityPanel.vue` in the users module, also linked from the user menu) holds two-step verification
+(`TwoStepVerificationSection`, `TotpEnrolDialog` = dialog, bottom sheet on phones, `TotpEnrolSteps`), the password form and the connected accounts.
+`useTotp()` is the only TOTP caller (enrol with `setUpTOTP` / `verifyTOTPSetup`, turn off through the `disableOwnMfa` mutation); `useLogin` handles the
+`CONFIRM_SIGN_IN_WITH_TOTP_CODE` step. The suggested authenticator apps are DATA in `src/config/authenticatorApps.ts` (outbound links only). The admin
+reset is a row action on `/admin/users`. It is a tab in the Preferences tab list like any module's. A `SectionCard` title is the ONE heading of its card: the content inside (password form, linked accounts) carries no heading of its own. The e2e mock accepts the code `123456` (`MOCK_TOTP_CODE`).
+
 ## Module settings (per-user preferences)
 
 Every per-user preference belongs to a module and lives in `ModuleSettings` (one row per user + `AppModule.key`, JSON
-`values`). The Preferences page (`/preferences`) is generic: it renders one card per module from
-`AppModule.settingsComponents`, so adding a setting or a module never touches the page, the store or the schema.
+`values`). The Preferences page is generic: a vertical tab list on the left (`SettingsTabList`), one tab and one URL
+(`/preferences/<slug>`, one route `views/preferences/[[tab]].vue`) per `AppModule.settingsTabs` entry, so adding a setting,
+a tab or a module never touches the page, the store or the schema. From md up `/preferences` (and an unknown slug) shows
+the first tab in place, no redirect (the route guard and abilities settle in several steps and a redirect loops); a phone
+shows the list first, a tab opens as its own screen with an "All preferences" button. The route shares `meta.pageKey` so
+switching tabs only swaps the panel.
 
 - **Read/write**: `useSettings(MODULE_KEY, DEFAULTS)` (`src/composables/useSettings.ts`) returns a typed reactive
   object. Assigning (`settings.viewMode = 'list'`, or `v-model`) persists on its own: localStorage cache immediately,
@@ -412,15 +424,18 @@ Every per-user preference belongs to a module and lives in `ModuleSettings` (one
   (`SelectableOptionCard`, `BottomSheetSelect`, `ViewPreferenceRow`), no inline styles.
 - **Register**: in the module's `index.ts`:
   ```ts
-  settingsComponents: [
-      {component: TipsViewSettings},                                  // visible if can('read', module.key)
-      {component: TipWizardSettings, ability: {action: 'create'}},    // own CASL check per entry
-  ],
-  settingsTitleKey: 'preferences.general',  // optional card title (default i18nKey)
-  settingsOrder: 0,                         // optional, lower first (default 100)
+  settingsTabs: [{
+      // slug, titleKey and icon default to the module's slug, i18nKey and icon; `order` lower first (default 100)
+      entries: [
+          {component: TipsViewSettings},                                  // visible if can('read', module.key)
+          {component: TipWizardSettings, ability: {action: 'create'}},    // own CASL check per entry
+      ],
+  }],
   ```
-  A card is hidden when none of its entries pass. `ModuleSettingsEntry` / `visibleSettingsEntries` live in
-  `src/modules/types.ts` and `src/modules/settingsEntries.ts`.
+  A tab with `entries` renders them stacked in one `SectionCard`, and is hidden when none pass. A tab with a `panel`
+  (a whole component that renders its own cards, no props; Users' Sign-in & security) is always shown. A module may add
+  several tabs (Users: General, Sign-in & security). Slugs are unique over all modules (unit test).
+  `ModuleSettingsTab` / `ModuleSettingsEntry` live in `src/modules/types.ts`, `settingsTabsFor` in `src/modules/settingsEntries.ts`.
 - **Boot-critical values** (theme, language, default page) are Users-module settings. The cache is read
   synchronously at boot; `readCachedSettings()` (`src/utils/moduleSettings.ts`) is the Pinia-free reader the router
   uses. `useUserPreferences()` (`src/modules/users/composables/`) adds `isDark`/`toggleTheme`.

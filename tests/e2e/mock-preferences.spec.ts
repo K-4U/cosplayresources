@@ -4,7 +4,8 @@ import {seedBrowseData} from './helpers/browse'
 import {signInAsPersona, type Persona} from './helpers/personas'
 
 /**
- * Preferences page (/preferences, signed-in only): one card per module (General = Users, Tips & Tricks, Stores).
+ * Preferences (/preferences, signed-in only): a vertical tab list, one tab and URL per module (General = Users, Tips & Tricks,
+ * Stores, ...). From md up /preferences opens the first tab.
  * Every change auto-saves: localStorage cache (`cosplay-module-settings`), a "Preferences saved" toast and the
  * module's `ModuleSettings` row in the mock backend.
  *
@@ -30,15 +31,21 @@ test.beforeEach(async ({page}) => {
   }, {handoverKey: HANDOVER_KEY, cacheKey: SETTINGS_CACHE_KEY})
 })
 
-async function openPreferencesAs(page: Page, persona: Persona) {
+async function openPreferencesAs(page: Page, persona: Persona, tab = 'general') {
   await page.goto('/')
   await signInAsPersona(page, persona)
-  await page.goto('/preferences')
+  await page.goto(`/preferences/${tab}`)
   await expect(page.getByRole('heading', {level: 1, name: 'Preferences'})).toBeVisible()
 }
 
-/** The card (section) of one module, found by its heading. */
+/** The open tab's panel, found by its name. */
 const card = (page: Page, title: string): Locator => page.getByRole('region', {name: title, exact: true})
+
+/** Opens a tab through the tab list (a `goto` would reset the preferences the fixture seeds). */
+async function openTab(page: Page, title: string) {
+  await page.getByRole('navigation', {name: 'Preferences sections'}).getByRole('link', {name: title, exact: true}).click()
+  await expect(page.getByRole('region', {name: title, exact: true})).toBeVisible()
+}
 
 /** The values the app stored in the browser for one module (`User`, `Tip`, `Store`). */
 async function cachedSettings(page: Page, moduleKey: string) {
@@ -100,6 +107,29 @@ async function chooseSortOrder(page: Page, within: Locator, option: string) {
 }
 
 test.describe('preferences page: who may open it', () => {
+  test('/preferences and an unknown tab show the first tab', async ({page}) => {
+    await page.goto('/')
+    await signInAsPersona(page, 'user')
+    for (const path of ['/preferences', '/preferences/nope']) {
+      await page.goto(path)
+      await expect(page.getByRole('region', {name: 'General', exact: true})).toBeVisible()
+    }
+  })
+
+  test('on a phone /preferences shows the tab list, a tab opens its panel and back returns', async ({page}) => {
+    await page.setViewportSize({width: 390, height: 800})
+    await page.goto('/')
+    await signInAsPersona(page, 'user')
+    await page.goto('/preferences')
+    await expect(page).toHaveURL('/preferences')
+    await expect(page.getByRole('region', {name: 'General', exact: true})).toHaveCount(0)
+    await page.getByRole('navigation', {name: 'Preferences sections'}).getByRole('link', {name: 'General', exact: true}).click()
+    await expect(page).toHaveURL('/preferences/general')
+    await expect(page.getByRole('navigation', {name: 'Preferences sections'})).toHaveCount(0)
+    await page.getByRole('link', {name: 'All preferences'}).click()
+    await expect(page).toHaveURL('/preferences')
+  })
+
   test('a guest is sent to the login page with a redirect back to /preferences @smoke', async ({page}) => {
     await page.goto('/preferences')
 
@@ -119,13 +149,15 @@ test.describe('preferences page: who may open it', () => {
 
   const members: Persona[] = ['user', 'user2', 'moderator', 'admin']
   for (const persona of members) {
-    test(`${persona} sees the General, Tips and Stores cards`, async ({page}) => {
+    test(`${persona} sees a tab for General, Tips and Stores and opens each`, async ({page}) => {
       await openPreferencesAs(page, persona)
 
-      for (const title of ['General', 'Tips & Tricks', 'Stores']) {
-        await expect(page.getByRole('heading', {level: 2, name: title, exact: true})).toBeVisible()
+      const tabList = page.getByRole('navigation', {name: 'Preferences sections'})
+      for (const title of ['General', 'Sign-in & security', 'Tips & Tricks', 'Stores']) {
+        await expect(tabList.getByRole('link', {name: title, exact: true})).toBeVisible()
       }
-      // The General card holds the app-wide settings.
+      await expect(tabList.getByRole('link', {name: 'General', exact: true})).toHaveAttribute('aria-current', 'page')
+      // The General tab holds the app-wide settings.
       const general = card(page, 'General')
       for (const group of ['Appearance', 'Language', 'Default Page']) {
         await expect(general.getByRole('heading', {level: 3, name: group})).toBeVisible()
@@ -133,10 +165,14 @@ test.describe('preferences page: who may open it', () => {
       // The group heading names the select; the select must not repeat it as a second visible label.
       await expect(general.getByRole('combobox', {name: 'Language'})).toBeVisible()
       await expect(general.getByText('Language', {exact: true})).toHaveCount(1)
-      // Tips and Stores each hold their own view preferences, so the cards are not mixed up.
+      // Tips and Stores each hold their own view preferences, so the tabs are not mixed up.
+      await openTab(page, 'Tips & Tricks')
+      await expect(page).toHaveURL('/preferences/tips')
       for (const group of ['Tips layout', 'Tips order']) {
         await expect(card(page, 'Tips & Tricks').getByRole('heading', {level: 3, name: group})).toBeVisible()
       }
+      await openTab(page, 'Stores')
+      await expect(page).toHaveURL('/preferences/stores')
       for (const group of ['Stores layout', 'Stores order']) {
         await expect(card(page, 'Stores').getByRole('heading', {level: 3, name: group})).toBeVisible()
       }
@@ -188,14 +224,15 @@ test.describe('preferences page: appearance', () => {
 
 test.describe('preferences page: tips view preferences', () => {
   test('the sort order is saved, used by the Tips list and survives a reload', async ({page}) => {
-    await openPreferencesAs(page, 'user2')
+    await openPreferencesAs(page, 'user2', 'tips')
 
     await chooseSortOrder(page, card(page, 'Tips & Tricks'), 'Title A–Z')
 
     await expect(card(page, 'Tips & Tricks').getByRole('combobox', {name: / order$/})).toHaveValue('Title A–Z')
     await expect.poll(() => cachedSettings(page, 'Tip')).toMatchObject({sortBy: 'title-asc'})
     await expect.poll(() => savedRow(page, 'Tip')).toMatchObject({sortBy: 'title-asc'})
-    // The Stores card is not touched by the Tips setting.
+    // The Stores tab is not touched by the Tips setting.
+    await openTab(page, 'Stores')
     await expect(card(page, 'Stores').getByRole('combobox', {name: / order$/})).toHaveValue('Newest')
 
     await openTipsInApp(page)
@@ -208,12 +245,13 @@ test.describe('preferences page: tips view preferences', () => {
   })
 
   test('the list view is saved, used by the Tips list and survives a reload', async ({page}) => {
-    await openPreferencesAs(page, 'user2')
+    await openPreferencesAs(page, 'user2', 'tips')
 
     await card(page, 'Tips & Tricks').getByRole('radio', {name: /^List/}).click()
 
     await expect(card(page, 'Tips & Tricks').getByRole('radio', {name: /^List/})).toHaveAttribute('aria-checked', 'true')
     await expect.poll(() => savedRow(page, 'Tip')).toMatchObject({viewMode: 'list'})
+    await openTab(page, 'Stores')
     await expect(card(page, 'Stores').getByRole('radio', {name: /^Grid/})).toHaveAttribute('aria-checked', 'true')
 
     await openTipsInApp(page)
@@ -238,7 +276,7 @@ test.describe('preferences page: tip creation wizard', () => {
   const mayCreateTips: Persona[] = ['user', 'user2', 'moderator', 'admin']
   for (const persona of mayCreateTips) {
     test(`${persona} can create tips and sees the Creation wizard switch`, async ({page}) => {
-      await openPreferencesAs(page, persona)
+      await openPreferencesAs(page, persona, 'tips')
 
       await expect(card(page, 'Tips & Tricks').getByRole('heading', {level: 3, name: 'Creating tips'})).toBeVisible()
       const wizard = card(page, 'Tips & Tricks').getByRole('switch', {name: 'Creation wizard'})
@@ -248,7 +286,7 @@ test.describe('preferences page: tip creation wizard', () => {
   }
 
   test('turning the wizard off is saved and /tips/add opens the editor directly', async ({page}) => {
-    await openPreferencesAs(page, 'user2')
+    await openPreferencesAs(page, 'user2', 'tips')
 
     await card(page, 'Tips & Tricks').getByRole('switch', {name: 'Creation wizard'}).click()
 

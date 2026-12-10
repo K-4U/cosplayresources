@@ -337,9 +337,10 @@ onMounted(async () => {
               full remount of the page component (and all its composable state) on every
               query-only navigation, such as the filter state synced into the URL by
               `useFilterUrlSync`. `path` still changes (forcing a remount/transition) when
-              navigating between distinct routes or route params, but ignores query-only changes.
+              navigating between distinct routes or route params, but ignores query-only changes. A route can
+              share one key over its params with `meta.pageKey`.
             -->
-            <component :is="Component" :key="$route.path"/>
+            <component :is="Component" :key="$route.meta.pageKey ?? $route.path"/>
           </v-fade-transition>
         </router-view>
       </v-main>

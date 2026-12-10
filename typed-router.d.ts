@@ -255,18 +255,11 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/preferences/': RouteRecordInfo<
-      '/preferences/',
-      '/preferences',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/preferences/password': RouteRecordInfo<
-      '/preferences/password',
-      '/preferences/password',
-      Record<never, never>,
-      Record<never, never>,
+    '/preferences/[[tab]]': RouteRecordInfo<
+      '/preferences/[[tab]]',
+      '/preferences/:tab?',
+      { tab?: ParamValueZeroOrOne<true> },
+      { tab?: ParamValueZeroOrOne<false> },
       | never
     >,
     '/privacy': RouteRecordInfo<
@@ -629,21 +622,13 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/modules/users/views/preferences/index.vue': {
+    'src/modules/users/views/preferences/[[tab]].vue': {
       routes:
-        | '/preferences/'
+        | '/preferences/[[tab]]'
       views:
         | never
       pathParamNames:
-        | never
-    }
-    'src/modules/users/views/preferences/password.vue': {
-      routes:
-        | '/preferences/password'
-      views:
-        | never
-      pathParamNames:
-        | never
+        | 'tab'
     }
     'src/views/privacy.vue': {
       routes:

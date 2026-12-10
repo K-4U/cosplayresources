@@ -2,6 +2,7 @@ import {a} from '@aws-amplify/backend';
 import {checkAvailability} from './functions/check-availability/resource';
 import {linkFederatedAccount} from './functions/link-federated-account/resource';
 import {notifyPasswordChanged} from './functions/notify-password-changed/resource';
+import {mfa} from './functions/mfa/resource';
 import {setInitialPassword} from './functions/set-initial-password/resource';
 import {setUserGroup} from './functions/set-user-group/resource';
 import {setOwnGroup} from './functions/set-own-group/resource';
@@ -141,6 +142,26 @@ export const usersData = {
       }))
       .handler(a.handler.function(setInitialPassword.getResource()))
       .authorization(allow => [allow.authenticated()]),
+
+  // Turning TOTP off is server-side so the staff rule, the audit row and the owner's email cannot be skipped (`mfa` Lambda).
+  disableOwnMfa: a.mutation()
+      .returns(a.customType({
+        success: a.boolean().required(),
+        reason: a.string(),
+        revokedGroups: a.string().array(),
+      }))
+      .handler(a.handler.function(mfa.getResource()))
+      .authorization(allow => [allow.authenticated()]),
+
+  resetUserMfa: a.mutation()
+      .arguments({userId: a.string().required()})
+      .returns(a.customType({
+        success: a.boolean().required(),
+        reason: a.string(),
+        revokedGroups: a.string().array(),
+      }))
+      .handler(a.handler.function(mfa.getResource()))
+      .authorization(allow => [allow.group('Admin')]),
 
   notifyPasswordChanged: a.mutation()
       .arguments({context: a.string()})
