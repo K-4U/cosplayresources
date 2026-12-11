@@ -26,6 +26,8 @@ const {t} = useI18n()
 const props = defineProps<{
   store: Store
   voteCount?: number
+  /** The signed-in user's own vote on this item: 1 up, -1 down, undefined when not voted. */
+  myVote?: number
   commentCount?: number
   tagLookup?: StoreTagLookup
   isFavourite?: boolean
@@ -112,8 +114,8 @@ function storeTagEntries() {
       </div>
 
       <div class="flex items-center gap-3 border-t border-line bg-on-surface/[0.02] px-4 py-2 text-xs text-medium-emphasis">
-        <span :class="(voteCount ?? 0) > 0 ? 'text-success' : (voteCount ?? 0) < 0 ? 'text-error' : ''" class="inline-flex items-center gap-1 font-bold">
-          <v-icon size="14">mdi:arrow-up-bold</v-icon>
+        <span :class="myVote === 1 ? 'text-green-600 dark:text-green-400' : myVote === -1 ? 'text-orange-500' : ''" class="inline-flex items-center gap-1 font-bold">
+          <v-icon :class="myVote === 1 ? 'text-green-600! dark:text-green-400!' : myVote === -1 ? 'text-orange-500!' : ''" size="14">{{ myVote === -1 ? 'mdi:arrow-down-bold' : myVote === 1 ? 'mdi:arrow-up-bold' : 'mdi:arrow-up-bold-outline' }}</v-icon>
           {{ voteCount ?? 0 }}
         </span>
         <span class="inline-flex items-center gap-1">

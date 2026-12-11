@@ -29,6 +29,8 @@ const props = defineProps<{
   draft?: boolean
   isFavourite?: boolean
   voteCount?: number
+  /** The signed-in user's own vote on this item: 1 up, -1 down, undefined when not voted. */
+  myVote?: number
   commentCount?: number
   tagLookup?: TipTagLookup
 }>()
@@ -48,11 +50,12 @@ const dateInfo = computed(() => wasEdited(props.tip.createdAt, props.tip.updated
       <div class="flex min-h-[120px] w-16 shrink-0 flex-col items-center justify-center gap-2 rounded-l-[12px] border-r border-[rgb(var(--v-border-color)/0.15)] bg-on-surface/2 py-3">
         <div class="flex flex-col items-center">
           <v-icon
-              :color="(voteCount ?? 0) > 0 ? 'success' : (voteCount ?? 0) < 0 ? 'error' : 'medium-emphasis'"
+              :class="myVote === 1 ? 'text-green-600! dark:text-green-400!' : myVote === -1 ? 'text-orange-500!' : ''"
+              :color="myVote ? undefined : 'medium-emphasis'"
               size="18"
-          >mdi:arrow-up-bold</v-icon>
+          >{{ myVote === -1 ? 'mdi:arrow-down-bold' : myVote === 1 ? 'mdi:arrow-up-bold' : 'mdi:arrow-up-bold-outline' }}</v-icon>
           <span
-              :class="(voteCount ?? 0) > 0 ? 'text-success' : (voteCount ?? 0) < 0 ? 'text-error' : 'text-medium-emphasis'"
+              :class="myVote === 1 ? 'text-green-600 dark:text-green-400' : myVote === -1 ? 'text-orange-500' : 'text-medium-emphasis'"
               class="text-sm font-black"
           >{{ voteCount ?? 0 }}</span>
         </div>

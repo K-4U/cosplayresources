@@ -42,6 +42,7 @@ export const genericData = {
   }).secondaryIndexes(index => [
     index('tipId').name('votesByTipId'),
     index('storeId').name('votesByStoreId'),
+    index('owner').name('votesByOwner').queryField('listVotesByOwner'),
   ]).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.owner().identityClaim('sub'),

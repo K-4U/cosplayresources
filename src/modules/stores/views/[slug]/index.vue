@@ -97,9 +97,7 @@ const domain = computed(() => storeDomain(store.value?.url))
 let voteRequest = 0
 async function loadStoreVotes() {
   const request = ++voteRequest
-  const all = await loadAllVotes(nextToken => client.models.Vote.list({
-    filter: {storeId: {eq: storeId.value}}, nextToken, authMode: 'apiKey',
-  }))
+  const all = await loadAllVotes(nextToken => client.models.Vote.listVoteByStoreId({storeId: storeId.value}, {nextToken, authMode: 'apiKey'}))
   if (request === voteRequest) votes.value = all
   return all
 }

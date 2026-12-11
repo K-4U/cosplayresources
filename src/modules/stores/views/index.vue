@@ -57,6 +57,8 @@ const settings = useSettings(STORES_MODULE_KEY, STORES_SETTINGS)
 
 const favouriteIds = ref<Set<string>>(new Set())
 const voteCounts = ref<Record<string, number>>({})
+/** The signed-in user's own votes by store or tip id: 1 up, -1 down. */
+const myVotes = ref<Record<string, number>>({})
 const commentCounts = ref<Record<string, number>>({})
 const sortBy = computed({
   get: () => settings.sortBy,
@@ -247,6 +249,25 @@ async function loadVotes() {
   }
 }
 
+async function loadMyVotes() {
+  const userId = user.value?.userId
+  if (!userId) {
+    myVotes.value = {}
+    return
+  }
+  try {
+    const data = await loadAllVotes(nextToken => client.models.Vote.listVotesByOwner({owner: userId}, {nextToken, authMode: 'userPool'}))
+    const mine: Record<string, number> = {}
+    for (const vote of data) {
+      if (vote.storeId && vote.value) mine[vote.storeId] = vote.value
+    }
+    myVotes.value = mine
+  } catch (error) {
+    captureHandledError(error, {context: 'StoresIndex.loadMyVotes'})
+    console.error('Failed to load own votes:', error)
+  }
+}
+
 async function loadCommentCounts() {
   try {
     commentCounts.value = await countComments(
@@ -298,7 +319,10 @@ function updateViewMode(mode: ViewMode) {
   settings.viewMode = mode
 }
 
-watch(() => user.value?.userId, () => void loadFavouriteIds())
+watch(() => user.value?.userId, () => {
+  void loadFavouriteIds()
+  void loadMyVotes()
+})
 
 // While a search is active (or the list was reset by a filter change), pull in every remaining page so
 // the in-browser search can see all stores.
@@ -314,6 +338,7 @@ watch(() => closedHidden.value && hasLoadedOnce.value && hasMore.value && displa
 onMounted(() => {
   void loadLocations()
   void loadVotes()
+  void loadMyVotes()
   void loadCommentCounts()
   void loadFavouriteIds()
 })
@@ -395,6 +420,7 @@ onMounted(() => {
           :locations="locationsByStore.get(asStore(item).id)"
           :store="asStore(item)"
           :tag-lookup="tagLookup"
+          :my-vote="myVotes[asStore(item).id]"
           :vote-count="voteCounts[asStore(item).id]"
         />
       </template>
@@ -407,6 +433,7 @@ onMounted(() => {
           :locations="locationsByStore.get(asStore(item).id)"
           :store="asStore(item)"
           :tag-lookup="tagLookup"
+          :my-vote="myVotes[asStore(item).id]"
           :vote-count="voteCounts[asStore(item).id]"
         />
       </template>

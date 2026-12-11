@@ -33,9 +33,7 @@ const myVote = computed(() => votes.value.find(v => v.owner === user.value?.user
 async function loadVotes() {
   loading.value = true
   try {
-    votes.value = await loadAllVotes(nextToken => client.models.Vote.list({
-      filter: {tipId: {eq: props.tipId}}, nextToken, authMode: 'apiKey',
-    }))
+    votes.value = await loadAllVotes(nextToken => client.models.Vote.listVoteByTipId({tipId: props.tipId}, {nextToken, authMode: 'apiKey'}))
   } catch (error) {
     captureHandledError(error, {context: 'TipVoteButtons.load'})
     console.error('Failed to load tip votes:', error)
@@ -49,9 +47,7 @@ async function vote(value: 1 | -1) {
 
   submitting.value = true
   try {
-    const currentVotes = await loadAllVotes(nextToken => client.models.Vote.list({
-      filter: {tipId: {eq: props.tipId}}, nextToken, authMode: 'apiKey',
-    }))
+    const currentVotes = await loadAllVotes(nextToken => client.models.Vote.listVoteByTipId({tipId: props.tipId}, {nextToken, authMode: 'apiKey'}))
     await changeOwnVote(currentVotes, user.value.userId, value, {
       remove: id => client.models.Vote.delete({id}, {authMode: 'userPool'}),
       update: (id, value) => client.models.Vote.update({id, value}, {authMode: 'userPool'}),
@@ -77,7 +73,9 @@ watch(() => props.tipId, loadVotes)
     <div class="flex flex-wrap gap-3">
       <v-btn
           :disabled="!user || submitting"
+          :aria-pressed="myVote?.value === 1"
           :loading="loading || (submitting && myVote?.value === 1)"
+          :variant="myVote?.value === 1 ? 'flat' : 'tonal'"
           class="grow"
           color="success"
           @click="vote(1)"
@@ -90,7 +88,9 @@ watch(() => props.tipId, loadVotes)
 
       <v-btn
           :disabled="!user || submitting"
+          :aria-pressed="myVote?.value === -1"
           :loading="loading || (submitting && myVote?.value === -1)"
+          :variant="myVote?.value === -1 ? 'flat' : 'tonal'"
           class="grow"
           color="error"
           @click="vote(-1)"

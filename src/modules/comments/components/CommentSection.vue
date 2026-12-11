@@ -168,9 +168,9 @@ async function loadVotes() {
 
   try {
     const votes = new Map<string, number>()
-    const all = await loadAllVotes(nextToken => client.models.Vote.list({
-      filter: {[field]: {eq: parentId}}, nextToken, authMode: 'apiKey',
-    }))
+    const all = await loadAllVotes(nextToken => field === 'tipId'
+      ? client.models.Vote.listVoteByTipId({tipId: parentId}, {nextToken, authMode: 'apiKey'})
+      : client.models.Vote.listVoteByStoreId({storeId: parentId}, {nextToken, authMode: 'apiKey'}))
     for (const vote of all) {
       if (vote.owner && vote.value) votes.set(vote.owner, vote.value)
     }

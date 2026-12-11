@@ -59,6 +59,8 @@ const settings = useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)
 
 const favouriteIds = ref<Set<string>>(new Set())
 const voteCounts = ref<Record<string, number>>({})
+/** The signed-in user's own votes by store or tip id: 1 up, -1 down. */
+const myVotes = ref<Record<string, number>>({})
 const commentCounts = ref<Record<string, number>>({})
 const sortBy = computed({
   get: () => settings.sortBy,
@@ -199,15 +201,32 @@ async function loadVotes() {
   try {
     const data = await loadAllVotes(nextToken => client.models.Vote.list({nextToken, authMode: 'apiKey'}))
     const counts: Record<string, number> = {}
-
-    for (const vote of data) {
-      if (vote.tipId) counts[vote.tipId] = (counts[vote.tipId] ?? 0) + (vote.value ?? 0)
+    for (const v of data) {
+      if (v.tipId) counts[v.tipId] = (counts[v.tipId] ?? 0) + (v.value ?? 0)
     }
-
     voteCounts.value = counts
   } catch (error) {
     captureHandledError(error, {context: 'TipsIndex.loadVotes'})
     console.error('Failed to load tip votes:', error)
+  }
+}
+
+async function loadMyVotes() {
+  const userId = user.value?.userId
+  if (!userId) {
+    myVotes.value = {}
+    return
+  }
+  try {
+    const data = await loadAllVotes(nextToken => client.models.Vote.listVotesByOwner({owner: userId}, {nextToken, authMode: 'userPool'}))
+    const mine: Record<string, number> = {}
+    for (const vote of data) {
+      if (vote.tipId && vote.value) mine[vote.tipId] = vote.value
+    }
+    myVotes.value = mine
+  } catch (error) {
+    captureHandledError(error, {context: 'TipsIndex.loadMyVotes'})
+    console.error('Failed to load own votes:', error)
   }
 }
 
@@ -261,7 +280,10 @@ function updateViewMode(mode: ViewMode) {
   settings.viewMode = mode
 }
 
-watch(() => user.value?.userId, () => void loadFavouriteIds())
+watch(() => user.value?.userId, () => {
+  void loadFavouriteIds()
+  void loadMyVotes()
+})
 
 // While a search is active (or the list was reset by a filter change), pull in every remaining page so
 // the in-browser search can see all tips.
@@ -271,6 +293,7 @@ watch([isSearching, listKey], ([searching]) => {
 
 onMounted(() => {
   void loadVotes()
+  void loadMyVotes()
   void loadCommentCounts()
   void loadFavouriteIds()
 })
@@ -347,7 +370,8 @@ onMounted(() => {
             :is-favourite="isFavourite"
             :tag-lookup="tagLookup"
             :tip="asTip(item)"
-            :vote-count="voteCounts[asTip(item).id]"
+          :my-vote="myVotes[asTip(item).id]"
+          :vote-count="voteCounts[asTip(item).id]"
         />
       </template>
 
@@ -358,7 +382,8 @@ onMounted(() => {
             :is-favourite="isFavourite"
             :tag-lookup="tagLookup"
             :tip="asTip(item)"
-            :vote-count="voteCounts[asTip(item).id]"
+          :my-vote="myVotes[asTip(item).id]"
+          :vote-count="voteCounts[asTip(item).id]"
         />
       </template>
     </FilterableResourceLayout>
