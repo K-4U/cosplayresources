@@ -16,7 +16,10 @@ export function useScrollToResults(options: {
         if (observer || typeof IntersectionObserver === 'undefined') return observer
 
         observer = new IntersectionObserver(([entry]) => {
-            isIntersecting.value = entry?.isIntersecting ?? true
+            if (!entry) return
+            // Only "scroll up" when the results are above the viewport; below it (e.g. a page still sliding in) there is nothing to scroll up to.
+            const isAbove = entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? 0)
+            isIntersecting.value = entry.isIntersecting || !isAbove
         }, {threshold: 0})
 
         return observer
