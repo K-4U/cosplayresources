@@ -202,7 +202,7 @@ async function addTopComment(content: string, commentType?: string | null) {
     const payload: Record<string, unknown> = {content, [props.parentField]: props.parentId}
     if (commentType) payload.commentType = commentType
 
-    const {data} = await client.models.Comment.create(payload as any, {authMode: 'userPool'})
+    const {data} = await client.models.Comment.create(payload as any)
     if (data) {
       commentRoots.value.unshift(newThreadNode(data, payload))
       totalComments.value += 1
@@ -225,7 +225,7 @@ async function submitReply(parentId: string, content: string) {
   submittingReply.value = true
   try {
     const payload = {content, [props.parentField]: props.parentId, parentCommentId: parentId}
-    const {data} = await client.models.Comment.create(payload as any, {authMode: 'userPool'})
+    const {data} = await client.models.Comment.create(payload as any)
 
     if (data) {
       insertReplyInTree(commentRoots.value, parentId, newThreadNode(data, payload))

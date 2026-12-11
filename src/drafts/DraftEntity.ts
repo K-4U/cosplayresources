@@ -15,8 +15,6 @@ import type {
     PublishResult,
 } from './types'
 
-const AUTH = {authMode: 'userPool'} as const
-
 /** Why somebody takes a published item offline. Only moderators acting on somebody else's store give a reason. */
 export interface UnpublishOptions {
     reason?: string
@@ -132,7 +130,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
      */
     protected async takeOffline(_options?: UnpublishOptions): Promise<TLive> {
         const result = assertOk(
-            await this.model.update({id: this.entityId.value, published: false}, AUTH),
+            await this.model.update({id: this.entityId.value, published: false}),
             `${this.type.entityType}.unpublish`,
         )
         return (result.data as TLive | null) ?? {...this.live.value!, published: false}
@@ -200,8 +198,8 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         }
 
         const [liveResult, rowResult] = await Promise.all([
-            this.model.get({id}, AUTH),
-            this.draftModel.get({entityType: this.type.entityType, entityId: id}, AUTH),
+            this.model.get({id}),
+            this.draftModel.get({entityType: this.type.entityType, entityId: id}),
         ])
         const live = (liveResult?.data ?? null) as TLive | null
         const row = (rowResult?.data ?? null) as DraftRow | null
@@ -299,7 +297,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
     private async createLiveRow() {
         const payload = this.normalize(this.payload.value)
         const input = {...this.toLiveInput(payload, {live: null, userId: this.deps.currentUserId()}), ...await this.slugFields(payload, null)}
-        const result = assertOk(await this.model.create({...input, published: false}, AUTH), `${this.type.entityType}.create`)
+        const result = assertOk(await this.model.create({...input, published: false}), `${this.type.entityType}.create`)
         const saved = result.data as TLive | null
         if (!saved) throw new Error(`${this.type.entityType}: create returned no record`)
         this.live.value = saved
@@ -317,13 +315,13 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         }
         if (this.hasDraftRow.value) {
             // `conflictFields` is only ever sent to clear it; left out, the row keeps what the backend wrote there.
-            assertOk(await this.draftModel.update(clearConflicts ? {...input, conflictFields: null} : input, AUTH), 'Draft.update')
+            assertOk(await this.draftModel.update(clearConflicts ? {...input, conflictFields: null} : input), 'Draft.update')
             return
         }
-        const created = await this.draftModel.create({...input, ...(owner ? {owner} : {})}, AUTH)
+        const created = await this.draftModel.create({...input, ...(owner ? {owner} : {})})
         if (created?.errors?.length) {
             // A retried create whose first attempt actually landed: the row exists, so update it.
-            assertOk(await this.draftModel.update(input, AUTH), 'Draft.update')
+            assertOk(await this.draftModel.update(input), 'Draft.update')
         }
         this.hasDraftRow.value = true
     }
@@ -346,7 +344,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
                 published: true,
             }
             const created = this.neverPublished.value
-            const result = assertOk(await this.model.update({id: this.entityId.value, ...input}, AUTH), `${this.type.entityType}.update`)
+            const result = assertOk(await this.model.update({id: this.entityId.value, ...input}), `${this.type.entityType}.update`)
             const saved = result.data as TLive | null
             if (!saved) throw new Error(`${this.type.entityType}: publish returned no record`)
 
@@ -376,7 +374,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             const live = this.live.value
             if (this.neverPublished.value) {
                 await this.deleteDraftRow()
-                if (live) assertOk(await this.model.delete({id: this.entityId.value}, AUTH), `${this.type.entityType}.delete`)
+                if (live) assertOk(await this.model.delete({id: this.entityId.value}), `${this.type.entityType}.delete`)
                 await this.removeUnreferenced(this.assetKeys.value, new Set())
                 this.assetKeys.value = []
                 this.live.value = null
@@ -410,7 +408,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         return this.exclusive('publish', async () => {
             if (!this.live.value) return
             const result = assertOk(
-                await this.model.update({id: this.entityId.value, published: true}, AUTH),
+                await this.model.update({id: this.entityId.value, published: true}),
                 `${this.type.entityType}.republish`,
             )
             this.live.value = (result.data as TLive | null) ?? {...this.live.value, published: true}
@@ -423,7 +421,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         return this.exclusive('delete', async () => {
             const live = this.live.value
             const files = [...this.assetKeys.value, ...(live ? this.collectAssetKeys(this.fromLive(live)) : [])]
-            if (live) assertOk(await this.model.delete({id: this.entityId.value}, AUTH), `${this.type.entityType}.delete`)
+            if (live) assertOk(await this.model.delete({id: this.entityId.value}), `${this.type.entityType}.delete`)
             await this.deleteDraftRow()
             await this.removeUnreferenced(files, new Set())
             this.live.value = null
@@ -473,7 +471,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         if (!this.hasDraftRow.value) return
         try {
             assertOk(
-                await this.draftModel.delete({entityType: this.type.entityType, entityId: this.entityId.value}, AUTH),
+                await this.draftModel.delete({entityType: this.type.entityType, entityId: this.entityId.value}),
                 'Draft.delete',
             )
             this.hasDraftRow.value = false

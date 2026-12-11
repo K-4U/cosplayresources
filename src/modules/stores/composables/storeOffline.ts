@@ -1,6 +1,6 @@
 import {trackEvent} from '@/plugins/sentry'
 import {useData} from '@/composables/useData'
-import {FEEDBACK_AUTH, feedbackOutcomeOf, type FeedbackOutcome} from '@/modules/feedback/feedbackOutcome'
+import {feedbackOutcomeOf, type FeedbackOutcome} from '@/modules/feedback/feedbackOutcome'
 import type {TargetFeedback} from '@/modules/feedback/composables/useTargetFeedback'
 import type {UnpublishReason} from '../storeOptions'
 
@@ -11,7 +11,7 @@ import type {UnpublishReason} from '../storeOptions'
 export function useStoreReopen(feedback: TargetFeedback) {
     const client = useData()
     return (storeId: string) => feedback.mutate(
-        () => client.mutations.reopenStore({storeId}, FEEDBACK_AUTH),
+        () => client.mutations.reopenStore({storeId}),
         outcome => trackEvent('store_reopened', {outcome: outcome.ok ? 'sent' : outcome.error.toLowerCase()}),
         true,
     )
@@ -24,6 +24,6 @@ export async function unpublishStoreWithReason(
     reason?: UnpublishReason,
     note?: string,
 ): Promise<FeedbackOutcome> {
-    const result = await client.mutations?.unpublishStore({storeId, reason, note: note?.trim() || undefined}, FEEDBACK_AUTH)
+    const result = await client.mutations?.unpublishStore({storeId, reason, note: note?.trim() || undefined})
     return feedbackOutcomeOf(result ?? {})
 }

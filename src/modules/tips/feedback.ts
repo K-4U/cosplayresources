@@ -13,7 +13,7 @@ const TIP_QUEUE: FeedbackQueue = {
     async load() {
         const client = useData()
         const tips = await listAll<TipEntity>(token => (client.models.Tip as any).list({
-            selectionSet: ['id', 'title', 'owner', 'published'], nextToken: token ?? undefined, limit: 1000, authMode: 'userPool',
+            selectionSet: ['id', 'title', 'owner', 'published'], nextToken: token ?? undefined, limit: 1000,
         }))
         if (tips.errors.length) throw new Error(tips.errors[0]?.message ?? 'Tip.list failed')
         return {entities: new Map(tips.items.map(tip => [tip.id, tip]))}

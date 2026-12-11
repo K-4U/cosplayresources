@@ -110,7 +110,7 @@ async function fetchProfile() {
     const {userId} = await getCurrentUser()
     currentUserId.value = userId
 
-    const {data} = await client.models.Profile.get({userId}, {authMode: 'userPool'})
+    const {data} = await client.models.Profile.get({userId})
 
     if (!data) {
       hasProfile.value = false
@@ -146,9 +146,9 @@ async function fetchProfile() {
 async function persistProfile() {
   const payload = buildProfilePayload()
   if (hasProfile.value) {
-    await client.models.Profile.update(payload, {authMode: 'userPool'})
+    await client.models.Profile.update(payload)
   } else {
-    await client.models.Profile.create(payload, {authMode: 'userPool'})
+    await client.models.Profile.create(payload)
     hasProfile.value = true
   }
 }

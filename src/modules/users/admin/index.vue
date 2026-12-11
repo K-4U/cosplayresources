@@ -44,7 +44,7 @@ async function fetchUsers() {
   try {
     const [{data: profiles}, moderators] = await Promise.all([
       client.models.Profile.list({}),
-      (client as any).queries.listGroupMembers({groupName: 'Moderator'}, {authMode: 'userPool'}),
+      (client as any).queries.listGroupMembers({groupName: 'Moderator'}),
     ])
     users.value = profiles
     groupMembers.value.Moderator = new Set(moderators.data ?? [])
@@ -64,8 +64,7 @@ async function setGroup(user: Schema['Profile']['type'], groupName: string, inGr
   togglingId.value = `${user.userId}-${groupName}`
   try {
     const result = await (client as any).mutations.setUserGroup(
-        {userId: user.userId, groupName, inGroup},
-        {authMode: 'userPool'}
+        {userId: user.userId, groupName, inGroup}
     )
     // The gateway reports a refusal and hands it back instead of throwing: a refused promotion must not look done.
     const refusal = result?.errors?.[0]?.message as string | undefined
@@ -99,7 +98,7 @@ async function resetMfa(user: Schema['Profile']['type']) {
   resettingId.value = user.userId
   const label = user.nickname || user.username || user.userId
   try {
-    const {data, errors} = await (client as any).mutations.resetUserMfa({userId: user.userId}, {authMode: 'userPool'})
+    const {data, errors} = await (client as any).mutations.resetUserMfa({userId: user.userId})
     if (errors?.length || !data) {
       toast.error(t('admin.users.mfaResetFailed', {label}))
     } else if (!data.success) {

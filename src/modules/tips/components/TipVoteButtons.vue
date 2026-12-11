@@ -49,9 +49,9 @@ async function vote(value: 1 | -1) {
   try {
     const currentVotes = await loadAllVotes(nextToken => client.models.Vote.listVoteByTipId({tipId: props.tipId}, {nextToken, authMode: 'apiKey'}))
     await changeOwnVote(currentVotes, user.value.userId, value, {
-      remove: id => client.models.Vote.delete({id}, {authMode: 'userPool'}),
-      update: (id, value) => client.models.Vote.update({id, value}, {authMode: 'userPool'}),
-      create: value => client.models.Vote.create({value, tipId: props.tipId}, {authMode: 'userPool'}),
+      remove: id => client.models.Vote.delete({id}),
+      update: (id, value) => client.models.Vote.update({id, value}),
+      create: value => client.models.Vote.create({value, tipId: props.tipId}),
     })
     emit('changed')
     await loadVotes()

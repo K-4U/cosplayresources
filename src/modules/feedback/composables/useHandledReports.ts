@@ -2,7 +2,6 @@ import {ref} from 'vue'
 import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
 import {listAll} from '@/utils/listAll'
-import {FEEDBACK_AUTH} from '../feedbackOutcome'
 import type {ReportRecord} from '../types'
 
 /**
@@ -20,8 +19,7 @@ export function useHandledReports(module?: string) {
         failed.value = false
         try {
             const result = await listAll<ReportRecord>(token => (client.models.Report as any).list({
-                filter: module ? {and: [{targetModule: {eq: module}}, {status: {ne: 'open'}}]} : {status: {ne: 'open'}}, nextToken: token ?? undefined, ...FEEDBACK_AUTH,
-            }))
+                filter: module ? {and: [{targetModule: {eq: module}}, {status: {ne: 'open'}}]} : {status: {ne: 'open'}}, nextToken: token ?? undefined, }))
             reports.value = result.items.sort((a, b) => (b.decidedAt ?? b.updatedAt ?? '').localeCompare(a.decidedAt ?? a.updatedAt ?? ''))
             failed.value = result.errors.length > 0
         } catch (error) {

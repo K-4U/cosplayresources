@@ -4,15 +4,13 @@ import {captureHandledError, trackEvent} from '@/plugins/sentry'
 import {listAll} from '@/utils/listAll'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {parseFeedbackValue, type SuggestionValue} from '../core'
-import {FEEDBACK_AUTH, feedbackOutcomeOf, type FeedbackError, type FeedbackOutcome} from '../feedbackOutcome'
+import {feedbackOutcomeOf, type FeedbackError, type FeedbackOutcome} from '../feedbackOutcome'
 import {getFeedbackTarget} from '../registry'
 import {isModuleEnabled} from '@/modules'
 import type {FeedbackItem, ReportDecision, ReportRecord, SuggestionRecord} from '../types'
 
 export type {FeedbackItem, ReportRecord, SuggestionRecord}
 export {feedbackOutcomeOf, parseFeedbackValue, type FeedbackError, type FeedbackOutcome}
-
-const AUTH = FEEDBACK_AUTH
 
 export interface TargetFeedbackOptions {
     /** The target's owner or a moderator: they also load the open items of this target and may decide them. */
@@ -58,9 +56,9 @@ export function useTargetFeedback(module: string, targetId: MaybeRefOrGetter<str
         loadFailed.value = false
         try {
             const [own, own2, items] = await Promise.all([
-                listAll<ReportRecord>(token => (client.models.Report as any).listReportByTargetId({targetId: id}, {...only, nextToken: token ?? undefined, ...AUTH})),
-                listAll<SuggestionRecord>(token => (client.models.Suggestion as any).listSuggestionByTargetId({targetId: id}, {...only, nextToken: token ?? undefined, ...AUTH})),
-                toValue(options.canDecide) ? client.queries.targetFeedback({targetModule: module, targetId: id}, AUTH) : Promise.resolve(null),
+                listAll<ReportRecord>(token => (client.models.Report as any).listReportByTargetId({targetId: id}, {...only, nextToken: token ?? undefined})),
+                listAll<SuggestionRecord>(token => (client.models.Suggestion as any).listSuggestionByTargetId({targetId: id}, {...only, nextToken: token ?? undefined})),
+                toValue(options.canDecide) ? client.queries.targetFeedback({targetModule: module, targetId: id}) : Promise.resolve(null),
             ])
             if (revision !== loadRevision || !enabled.value) return
             reports.value = own.items
@@ -108,7 +106,7 @@ export function useTargetFeedback(module: string, targetId: MaybeRefOrGetter<str
         const id = toValue(targetId)
         if (!id) return failed()
         return mutate(
-            () => client.mutations.reportTarget({targetModule: module, targetId: id, reason, note: note?.trim() || undefined, relatedTargetId, subTargetId}, AUTH),
+            () => client.mutations.reportTarget({targetModule: module, targetId: id, reason, note: note?.trim() || undefined, relatedTargetId, subTargetId}),
             outcome => trackEvent(`${target.eventPrefix}_reported`, {reason, outcome: label(outcome)}),
         )
     }
@@ -118,7 +116,7 @@ export function useTargetFeedback(module: string, targetId: MaybeRefOrGetter<str
         const id = toValue(targetId)
         if (!id) return failed()
         return mutate(
-            () => client.mutations.suggestEdit({targetModule: module, targetId: id, field, proposedValue: JSON.stringify(value), note: note?.trim() || undefined}, AUTH),
+            () => client.mutations.suggestEdit({targetModule: module, targetId: id, field, proposedValue: JSON.stringify(value), note: note?.trim() || undefined}),
             outcome => trackEvent(`${target.eventPrefix}_edit_suggested`, {field, outcome: label(outcome)}),
         )
     }
@@ -126,7 +124,7 @@ export function useTargetFeedback(module: string, targetId: MaybeRefOrGetter<str
     /** Confirm or dismiss a report. A confirmation carries the module's `action` (and its `text`) when it asks for one. */
     function decideReport(id: string, {decision, note, action, text}: ReportDecision, kind?: string) {
         return mutate(
-            () => client.mutations.decideReport({id, decision, note: note?.trim() || undefined, action, text}, AUTH),
+            () => client.mutations.decideReport({id, decision, note: note?.trim() || undefined, action, text}),
             outcome => trackEvent(`${target.eventPrefix}_feedback_decided`, {kind: 'report', reason: kind ?? 'unknown', decision, outcome: label(outcome)}),
             decision === 'confirm',
         )
@@ -134,7 +132,7 @@ export function useTargetFeedback(module: string, targetId: MaybeRefOrGetter<str
 
     function decideSuggestion(id: string, decision: 'accept' | 'decline', declineReason?: string, field?: string) {
         return mutate(
-            () => client.mutations.decideSuggestion({id, decision, declineReason}, AUTH),
+            () => client.mutations.decideSuggestion({id, decision, declineReason}),
             outcome => trackEvent(`${target.eventPrefix}_feedback_decided`, {kind: 'suggestion', reason: field ?? 'unknown', decision, outcome: label(outcome)}),
             decision === 'accept',
         )
@@ -142,7 +140,7 @@ export function useTargetFeedback(module: string, targetId: MaybeRefOrGetter<str
 
     /** The author clears their own report or suggestion from the page. */
     async function dismiss(kind: 'report' | 'suggestion', id: string): Promise<boolean> {
-        const result = await client.mutations.dismissFeedback({id, kind}, AUTH)
+        const result = await client.mutations.dismissFeedback({id, kind})
         const ok = !result.errors?.length && result.data === true
         if (ok) await load()
         return ok

@@ -65,7 +65,7 @@ describe('useFeedbackQueue', () => {
 
   it('asks the backend for the open items of each registered module', async () => {
     await queueOf().load()
-    expect(queries.reviewQueue).toHaveBeenCalledWith({targetModule: 'Store'}, {authMode: 'userPool'})
+    expect(queries.reviewQueue).toHaveBeenCalledWith({targetModule: 'Store'})
   })
 
   it('updates a queue rendered before its first load and subsequent submissions', async () => {
@@ -144,7 +144,7 @@ describe('useFeedbackQueue', () => {
     await queue.load()
     const calls = queries.reviewQueue.mock.calls.length
     expect(await queue.decideReport('Store', 'r1', {decision: 'dismiss', note: ' not true '})).toEqual({ok: true, id: 'r1'})
-    expect(mutations.decideReport).toHaveBeenCalledWith({id: 'r1', decision: 'dismiss', note: 'not true', action: undefined, text: undefined}, {authMode: 'userPool'})
+    expect(mutations.decideReport).toHaveBeenCalledWith({id: 'r1', decision: 'dismiss', note: 'not true', action: undefined, text: undefined})
     expect(queries.reviewQueue.mock.calls.length).toBe(calls + 1)
   })
 
@@ -153,7 +153,7 @@ describe('useFeedbackQueue', () => {
     const queue = queueOf()
     await queue.load()
     await queue.decideReport('Store', 'r1', {decision: 'confirm', action: 'scam', text: 'x'})
-    expect(mutations.decideReport).toHaveBeenCalledWith({id: 'r1', decision: 'confirm', note: undefined, action: 'scam', text: 'x'}, {authMode: 'userPool'})
+    expect(mutations.decideReport).toHaveBeenCalledWith({id: 'r1', decision: 'confirm', note: undefined, action: 'scam', text: 'x'})
   })
 
   it('reloads when somebody else decided first, and still reports the refusal', async () => {
@@ -179,8 +179,8 @@ describe('useFeedbackQueue', () => {
     const queue = queueOf()
     await queue.load()
     await queue.decideReport('Store', 'f1', {decision: 'confirm', note: ' seen it '})
-    expect(mutations.decideReport).toHaveBeenLastCalledWith({id: 'f1', decision: 'confirm', note: 'seen it', action: undefined, text: undefined}, {authMode: 'userPool'})
+    expect(mutations.decideReport).toHaveBeenLastCalledWith({id: 'f1', decision: 'confirm', note: 'seen it', action: undefined, text: undefined})
     await queue.decideReport('Store', 'f1', {decision: 'confirm', action: 'close_branch'})
-    expect(mutations.decideReport).toHaveBeenLastCalledWith({id: 'f1', decision: 'confirm', note: undefined, action: 'close_branch', text: undefined}, {authMode: 'userPool'})
+    expect(mutations.decideReport).toHaveBeenLastCalledWith({id: 'f1', decision: 'confirm', note: undefined, action: 'close_branch', text: undefined})
   })
 })

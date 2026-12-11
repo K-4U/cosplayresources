@@ -29,7 +29,7 @@ function isWrongCurrentPasswordError(error: unknown) {
 export function useChangePassword() {
     const {t} = useI18n();
     const toast = useToastStore();
-    const client = useData({authMode: 'userPool'});
+    const client = useData();
     const {hasPassword, loading: authLoading, checkStatus} = useAuth();
 
     const loading = ref(false);
@@ -66,8 +66,7 @@ export function useChangePassword() {
                 });
             } else {
                 const {data} = await client.mutations.setInitialPassword(
-                    {newPassword: password.value},
-                    {authMode: 'userPool'},
+                    {newPassword: password.value}
                 );
 
                 if (!data?.success) {
@@ -78,8 +77,7 @@ export function useChangePassword() {
             }
 
             void client.mutations.notifyPasswordChanged(
-                {context: mode.value === 'change' ? 'change' : 'set'},
-                {authMode: 'userPool'},
+                {context: mode.value === 'change' ? 'change' : 'set'}
             ).catch(err => {
                 captureHandledError(err, {context: 'useChangePassword.notify'});
                 console.error('[change-password] notifyPasswordChanged failed', err);

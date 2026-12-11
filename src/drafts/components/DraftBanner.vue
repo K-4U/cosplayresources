@@ -47,8 +47,7 @@ async function check() {
   if (!canEdit.value) return
   try {
     const {data} = await (client.models as any).Draft.get(
-        {entityType: props.type.entityType, entityId: props.entityId},
-        {authMode: 'userPool'},
+        {entityType: props.type.entityType, entityId: props.entityId}
     )
     row.value = data ?? null
   } catch (error) {

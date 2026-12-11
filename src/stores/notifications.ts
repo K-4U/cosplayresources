@@ -211,7 +211,7 @@ export const useNotificationStore = defineStore('notifications', () => {
 
       // Subscribe first, then fetch, so nothing that arrives in between is lost (rows merge by id).
       subscriptions = [
-        client.models.Notification.onCreate({authMode: 'userPool'}).subscribe({
+        client.models.Notification.onCreate().subscribe({
           next: (item) => {
             if (userId !== id) return
             const known = items.value.some(existing => existing.id === item.id)
@@ -219,15 +219,15 @@ export const useNotificationStore = defineStore('notifications', () => {
             if (!known) announceArrival(item)
           },
         }),
-        client.models.Notification.onUpdate({authMode: 'userPool'}).subscribe({next: (item) => { if (userId === id) upsert(item) }}),
-        client.models.Notification.onDelete({authMode: 'userPool'}).subscribe({
+        client.models.Notification.onUpdate().subscribe({next: (item) => { if (userId === id) upsert(item) }}),
+        client.models.Notification.onDelete().subscribe({
           next: (item) => { if (userId === id) items.value = items.value.filter(existing => existing.id !== item.id) },
         }),
       ]
 
       const {data, errors} = await client.models.Notification.listNotificationsByOwner(
         {owner: id},
-        {sortDirection: 'DESC', limit: PAGE_SIZE, authMode: 'userPool'},
+        {sortDirection: 'DESC', limit: PAGE_SIZE},
       )
       if (userId !== id) return
       if (errors?.length) throw new Error(errors.map(error => error.message).join('; '))
@@ -269,7 +269,7 @@ export const useNotificationStore = defineStore('notifications', () => {
     if (item.readAt) return
     const readAt = new Date().toISOString()
     upsert({...item, readAt})
-    await useData().models.Notification.update({id: item.id, readAt}, {authMode: 'userPool'})
+    await useData().models.Notification.update({id: item.id, readAt})
   }
 
   async function markAllRead() {
@@ -278,7 +278,7 @@ export const useNotificationStore = defineStore('notifications', () => {
 
   async function remove(item: NotificationRecord) {
     items.value = items.value.filter(existing => existing.id !== item.id)
-    await useData().models.Notification.delete({id: item.id}, {authMode: 'userPool'})
+    await useData().models.Notification.delete({id: item.id})
   }
 
   async function clearAll() {

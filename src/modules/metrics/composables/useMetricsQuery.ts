@@ -27,7 +27,7 @@ function useMetricsQuery<T>(name: 'adminMetrics' | 'storageMetrics') {
         loading.value = true
         failed.value = false
         try {
-            const response = await client.queries[name]({authMode: 'userPool'})
+            const response = await client.queries[name]()
             const parsed = parseJson(response.data)
             if (response.errors?.length || !parsed || typeof parsed !== 'object') {
                 failed.value = true

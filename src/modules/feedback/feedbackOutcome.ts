@@ -10,8 +10,6 @@ export type FeedbackError =
 
 export type FeedbackOutcome = {ok: true; id?: string} | {ok: false; error: FeedbackError; retryAfter?: number}
 
-export const FEEDBACK_AUTH = {authMode: 'userPool'} as const
-
 /** Turns a Lambda answer into an outcome. A GraphQL error is already reported by the data gateway. */
 export function feedbackOutcomeOf(result: {data?: {id?: string | null; error?: string | null; retryAfter?: number | null} | null; errors?: readonly unknown[]}): FeedbackOutcome {
     const data = result.data

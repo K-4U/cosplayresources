@@ -141,7 +141,7 @@ export function useAuth() {
 
         const {data: profileData} = await client.models.Profile.get({
           userId: currentUser.userId
-        }, {authMode: 'userPool'})
+        })
 
         if (profileData) {
           profile.value = profileData

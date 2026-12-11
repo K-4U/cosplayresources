@@ -30,7 +30,6 @@ async function loadFavourite() {
     // otherwise see all users' favourites for this tip.
     const {data} = await (client.models.TipFavourite as any).list({
       filter: {tipId: {eq: props.tipId}, owner: {eq: user.value.userId}},
-      authMode: 'userPool',
     })
     const existing = (data ?? [])[0] ?? null
     favouriteId.value = existing?.id ?? null
@@ -49,7 +48,7 @@ async function toggleFavourite() {
   submitting.value = true
   try {
     if (favouriteId.value) {
-      await (client.models.TipFavourite as any).delete({id: favouriteId.value}, {authMode: 'userPool'})
+      await (client.models.TipFavourite as any).delete({id: favouriteId.value})
       favouriteId.value = null
       isFavourited.value = false
       trackEvent('favourite_toggled', {entity: 'Tip', added: false})
@@ -57,7 +56,6 @@ async function toggleFavourite() {
       // Guard against duplicates if clicked quickly
       const {data: check} = await (client.models.TipFavourite as any).list({
         filter: {tipId: {eq: props.tipId}, owner: {eq: user.value.userId}},
-        authMode: 'userPool',
       })
       if (check?.length) {
         favouriteId.value = check[0].id
@@ -65,8 +63,7 @@ async function toggleFavourite() {
         return
       }
       const {data} = await (client.models.TipFavourite as any).create(
-          {tipId: props.tipId},
-          {authMode: 'userPool'},
+          {tipId: props.tipId}
       )
       favouriteId.value = (data as any)?.id ?? null
       isFavourited.value = !!data

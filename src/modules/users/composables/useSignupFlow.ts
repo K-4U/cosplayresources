@@ -352,7 +352,7 @@ export function useSignupFlow() {
             }
 
             await updateUserAttributes({userAttributes: {locale: language.value}});
-            const authClient = useData({authMode: 'userPool'});
+            const authClient = useData();
             await authClient.models.Profile.create({
                 userId,
                 username: normalizedUsername.value,

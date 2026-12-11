@@ -4,7 +4,6 @@ import {useData} from '@/composables/useData'
 /** The audit row `softDeleteComment` writes for every deleted comment; the only place the original author survives. */
 export type CommentDeletion = Schema['AuditLog']['type']
 
-const AUTH = {authMode: 'userPool'} as const
 const DELETIONS = {entityType: {eq: 'Comment'}, action: {eq: 'soft_delete'}} as const
 
 type Page = { data?: CommentDeletion[]; nextToken?: string | null; errors?: { message: string }[] }
@@ -32,7 +31,7 @@ export function useCommentDeletion() {
    * anonymises the row in one transaction. Throws when the mutation fails, so nothing is reported as deleted.
    */
   async function softDeleteComment(id: string, reason?: string) {
-    const result = await client.mutations.softDeleteComment({id, reason: reason?.trim() || null}, AUTH)
+    const result = await client.mutations.softDeleteComment({id, reason: reason?.trim() || null})
     if (result.errors?.length) throw new Error(result.errors.map(error => error.message).join('; '))
     if (result.data !== true) throw new Error('softDeleteComment did not confirm the delete')
   }
@@ -40,14 +39,14 @@ export function useCommentDeletion() {
   /** Moderators and admins only (AuditLog read): the audit entry of one deleted comment, if there is one. */
   async function loadDeletionOf(commentId: string): Promise<CommentDeletion | null> {
     const rows = await collect(nextToken => client.models.AuditLog.listAuditLogByEntityId(
-      {entityId: commentId}, {...AUTH, filter: DELETIONS, nextToken}))
+      {entityId: commentId}, {filter: DELETIONS, nextToken}))
     return rows.sort(newestFirst)[0] ?? null
   }
 
   /** Moderators and admins only: every comment of this user that was deleted, newest first. */
   async function loadDeletionsBy(userId: string): Promise<CommentDeletion[]> {
     const rows = await collect(nextToken => client.models.AuditLog.listAuditLogByTargetUserId(
-      {targetUserId: userId}, {...AUTH, filter: DELETIONS, nextToken}))
+      {targetUserId: userId}, {filter: DELETIONS, nextToken}))
     return rows.sort(newestFirst)
   }
 

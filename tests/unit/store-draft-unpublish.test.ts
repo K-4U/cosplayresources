@@ -33,7 +33,7 @@ describe('StoreDraft.unpublish', () => {
         await entity.load('s1')
         await entity.unpublish({reason: 'scam', note: ' fake '})
 
-        expect(unpublishStore).toHaveBeenCalledWith({storeId: 's1', reason: 'scam', note: 'fake'}, {authMode: 'userPool'})
+        expect(unpublishStore).toHaveBeenCalledWith({storeId: 's1', reason: 'scam', note: 'fake'})
         expect(models.Store.update).not.toHaveBeenCalled()
         expect(entity.live.value).toMatchObject({published: false, unpublishedReason: 'scam', unpublishedNote: 'fake'})
     })
@@ -42,14 +42,14 @@ describe('StoreDraft.unpublish', () => {
         const {entity, unpublishStore} = setup({id: 's1'})
         await entity.load('s1')
         await entity.unpublish()
-        expect(unpublishStore).toHaveBeenCalledWith({storeId: 's1', reason: undefined, note: undefined}, {authMode: 'userPool'})
+        expect(unpublishStore).toHaveBeenCalledWith({storeId: 's1', reason: undefined, note: undefined})
     })
 
     it('ignores a reason that is not one of ours', async () => {
         const {entity, unpublishStore} = setup({id: 's1'})
         await entity.load('s1')
         await entity.unpublish({reason: 'because'})
-        expect(unpublishStore).toHaveBeenCalledWith({storeId: 's1', reason: undefined, note: undefined}, {authMode: 'userPool'})
+        expect(unpublishStore).toHaveBeenCalledWith({storeId: 's1', reason: undefined, note: undefined})
     })
 
     it('throws on a refusal, so the editor shows its "could not unpublish" toast, and the store stays live', async () => {

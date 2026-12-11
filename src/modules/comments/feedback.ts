@@ -20,7 +20,7 @@ const COMMENT_QUEUE: FeedbackQueue = {
     async load() {
         const client = useData()
         const comments = await listAll<CommentEntity>(token => (client.models.Comment as any).list({
-            selectionSet: ['id', 'content', 'owner', 'deleted'], nextToken: token ?? undefined, limit: 1000, authMode: 'userPool',
+            selectionSet: ['id', 'content', 'owner', 'deleted'], nextToken: token ?? undefined, limit: 1000,
         }))
         if (comments.errors.length) throw new Error(comments.errors[0]?.message ?? 'Comment.list failed')
         return {entities: new Map(comments.items.map(comment => [comment.id, comment]))}

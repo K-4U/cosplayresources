@@ -6,8 +6,6 @@ import {nextFeaturedSortOrder} from '@/modules/featured/adminState'
 import type {FeaturedCosplayRecord, FeaturedPendingReason} from '@/modules/featured/types'
 import {createFeaturedUploadTarget, uploadFeaturedOriginal} from '@/utils/featuredUpload'
 
-const AUTH = {authMode: 'userPool'} as const
-
 export interface FeaturedCreditInput {
     userId?: string | null
     name?: string | null
@@ -85,7 +83,7 @@ export function useFeaturedAdmin() {
         const entries: FeaturedCosplayRecord[] = []
         let nextToken: string | null | undefined
         do {
-            const page = await model().list({limit: 1000, nextToken, ...AUTH})
+            const page = await model().list({limit: 1000, nextToken})
             if (page.errors?.length) throw new Error(page.errors.map(error => error.message).join('; '))
             entries.push(...page.data)
             nextToken = page.nextToken
@@ -94,7 +92,7 @@ export function useFeaturedAdmin() {
     }
 
     async function getEntry(id: string): Promise<FeaturedCosplayRecord | null> {
-        const {data, errors} = await model().get({id}, AUTH)
+        const {data, errors} = await model().get({id})
         if (errors?.length) throw new Error(errors.map(error => error.message).join('; '))
         return data
     }
@@ -122,7 +120,7 @@ export function useFeaturedAdmin() {
             emit()
         }
 
-        const options = {...AUTH, ...(id ? {filter: {id: {eq: id}}} : {})}
+        const options = {...(id ? {filter: {id: {eq: id}}} : {})}
         const subscriptions = [
             model().onCreate(options).subscribe({next: upsert, error: onError}),
             model().onUpdate(options).subscribe({next: upsert, error: onError}),
@@ -157,14 +155,14 @@ export function useFeaturedAdmin() {
         knownEntries?: readonly FeaturedCosplayRecord[],
     ): Promise<FeaturedCosplayRecord> {
         const sortOrder = nextFeaturedSortOrder(knownEntries ?? await listEntries())
-        return unwrap(await model().create({...input, active: false, sortOrder}, AUTH))
+        return unwrap(await model().create({...input, active: false, sortOrder}))
     }
 
     async function updateEntry(
         id: string,
         patch: Partial<FeaturedEntryInput> & { active?: boolean },
     ): Promise<FeaturedCosplayRecord> {
-        return unwrap(await model().update({id, ...patch}, AUTH))
+        return unwrap(await model().update({id, ...patch}))
     }
 
     /** Switches an entry on (appended to the end of the order) or off. `knownEntries`: see `createEntry`. */
@@ -175,11 +173,11 @@ export function useFeaturedAdmin() {
     ): Promise<FeaturedCosplayRecord> {
         if (!active) return updateEntry(entry.id, {active})
         const sortOrder = nextFeaturedSortOrder(knownEntries ?? await listEntries())
-        return unwrap(await model().update({id: entry.id, active, sortOrder}, AUTH))
+        return unwrap(await model().update({id: entry.id, active, sortOrder}))
     }
 
     async function writeSortOrders(updates: readonly { id: string; sortOrder: number }[]): Promise<void> {
-        await Promise.all(updates.map(async ({id, sortOrder}) => unwrap(await model().update({id, sortOrder}, AUTH))))
+        await Promise.all(updates.map(async ({id, sortOrder}) => unwrap(await model().update({id, sortOrder}))))
     }
 
     async function writePending(
@@ -191,7 +189,7 @@ export function useFeaturedAdmin() {
         unwrap(await model().update({
             id,
             pendingUpload: {...pending, state, ...(reason ? {reason} : {})},
-        }, AUTH))
+        }))
     }
 
     /**
@@ -217,7 +215,7 @@ export function useFeaturedAdmin() {
 
     /** Permanently deletes the entry, its files and CDN copies through the cleanup mutation. */
     async function removeEntry(entry: FeaturedCosplayRecord): Promise<void> {
-        const result = await client.mutations.removeFeaturedCosplay({id: entry.id}, AUTH)
+        const result = await client.mutations.removeFeaturedCosplay({id: entry.id})
         if (result.errors?.length) throw new Error(result.errors.map(error => error.message).join('; '))
         if (result.data !== true) throw new Error(t('featured.admin.delete.failed'))
     }

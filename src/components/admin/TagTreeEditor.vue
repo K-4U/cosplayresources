@@ -183,7 +183,7 @@ async function moveTagToCategory(tagId: string, categoryId: string | null) {
   const previous = tag.categoryId ?? null
   tag.categoryId = categoryId
   try {
-    await tagClient.value.update({id: tagId, categoryId}, {authMode: 'userPool'})
+    await tagClient.value.update({id: tagId, categoryId})
     toast.success(t('admin.content.tag.moved'))
   } catch (err: any) {
     captureHandledError(err, { context: 'TagTreeEditor.moveTag' })
@@ -198,7 +198,7 @@ async function persistCategoryOrder(newOrder: CategoryRow[]) {
   categories.value = newOrder
   try {
     await Promise.all(newOrder.map((category, index) =>
-        categoryClient.value.update({id: category.id, sortOrder: index}, {authMode: 'userPool'})
+        categoryClient.value.update({id: category.id, sortOrder: index})
     ))
     newOrder.forEach((category, index) => {
       category.sortOrder = index
@@ -273,7 +273,7 @@ async function saveTagDialog() {
         slug: slugify(tagDialogName.value),
         color: tagDialogColor.value || undefined,
         categoryId: tagDialogCategoryId.value,
-      }, {authMode: 'userPool'})
+      })
       toast.success(t('admin.content.add.tag.success'))
     } else if (tagDialogTagId.value) {
       await tagClient.value.update({
@@ -282,7 +282,7 @@ async function saveTagDialog() {
         slug: slugify(tagDialogName.value),
         color: tagDialogColor.value || undefined,
         categoryId: tagDialogCategoryId.value,
-      }, {authMode: 'userPool'})
+      })
       toast.success(t('admin.content.add.tag.success'))
     }
     tagDialogOpen.value = false
@@ -298,7 +298,7 @@ async function saveTagDialog() {
 
 async function deleteTag(tagId: string) {
   try {
-    await tagClient.value.delete({id: tagId}, {authMode: 'userPool'})
+    await tagClient.value.delete({id: tagId})
     toast.success(t('admin.content.delete.tag.success'))
     await loadData()
   } catch (err: any) {
@@ -340,14 +340,14 @@ async function saveCategoryDialog() {
         name: categoryDialogName.value.trim(),
         slug: slugify(categoryDialogName.value),
         sortOrder: categories.value.length,
-      }, {authMode: 'userPool'})
+      })
       toast.success(t('admin.content.add.category.success'))
     } else if (categoryDialogCategoryId.value) {
       await categoryClient.value.update({
         id: categoryDialogCategoryId.value,
         name: categoryDialogName.value.trim(),
         slug: slugify(categoryDialogName.value),
-      }, {authMode: 'userPool'})
+      })
       toast.success(t('admin.content.add.category.success'))
     }
     categoryDialogOpen.value = false
@@ -367,7 +367,7 @@ async function deleteCategory(categoryId: string) {
     return
   }
   try {
-    await categoryClient.value.delete({id: categoryId}, {authMode: 'userPool'})
+    await categoryClient.value.delete({id: categoryId})
     toast.success(t('admin.content.delete.category.success'))
     await loadData()
   } catch (err: any) {

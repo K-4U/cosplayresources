@@ -20,7 +20,7 @@ const setup = ref<TotpSetup | null>(null)
 
 /** Cognito allows ONE authenticator per user: starting a setup replaces the old secret once the new code is verified. */
 export function useTotp() {
-  const client = useData({authMode: 'userPool'})
+  const client = useData()
   const {user, checkStatus} = useAuth()
 
   const loading = ref(false)

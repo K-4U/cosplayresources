@@ -1,10 +1,8 @@
 import {ref} from 'vue'
 import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
-import {FEEDBACK_AUTH, feedbackOutcomeOf, type FeedbackOutcome} from '../feedbackOutcome'
+import {feedbackOutcomeOf, type FeedbackOutcome} from '../feedbackOutcome'
 import type {FeedbackItem, ReportDecision} from '../types'
-
-const AUTH = FEEDBACK_AUTH
 
 export interface ReviewFeedOptions {
     /**
@@ -28,7 +26,7 @@ export function useReviewFeed(module: string, options: ReviewFeedOptions = {}) {
         loading.value = true
         failed.value = false
         try {
-            const queue = await client.queries.reviewQueue({targetModule: module}, AUTH)
+            const queue = await client.queries.reviewQueue({targetModule: module})
             items.value = (queue.data ?? []) as FeedbackItem[]
             failed.value = Boolean(queue.errors?.length)
         } catch (error) {
@@ -48,11 +46,11 @@ export function useReviewFeed(module: string, options: ReviewFeedOptions = {}) {
     }
 
     async function decideReport(id: string, {decision, note, action, text}: ReportDecision) {
-        return afterDecision(feedbackOutcomeOf(await client.mutations.decideReport({id, decision, note: note?.trim() || undefined, action, text}, AUTH)))
+        return afterDecision(feedbackOutcomeOf(await client.mutations.decideReport({id, decision, note: note?.trim() || undefined, action, text})))
     }
 
     async function decideSuggestion(id: string, decision: 'accept' | 'decline', declineReason?: string) {
-        return afterDecision(feedbackOutcomeOf(await client.mutations.decideSuggestion({id, decision, declineReason}, AUTH)))
+        return afterDecision(feedbackOutcomeOf(await client.mutations.decideSuggestion({id, decision, declineReason})))
     }
 
     return {items, loading, failed, load, decideReport, decideSuggestion}

@@ -223,7 +223,7 @@ async function saveMaterialName() {
   try {
     await client.models.MaterialMapping.create({
       materialName: canonicalName,
-    }, {authMode: 'userPool'})
+    })
 
     addMaterialDialogOpen.value = false
     addMaterialName.value = ''
@@ -258,7 +258,7 @@ async function addTagsToMaterial(materialName: string, tagIds: string[]) {
         client.models.MaterialMapping.create({
           materialName: canonicalName,
           tagId,
-        }, {authMode: 'userPool'})
+        })
     ))
 
     toast.success(t('admin.materials.tags.added'))
@@ -280,7 +280,7 @@ async function deleteMapping(mappingId: string) {
   removingMappingId.value = mappingId
 
   try {
-    await client.models.MaterialMapping.delete({id: mappingId}, {authMode: 'userPool'})
+    await client.models.MaterialMapping.delete({id: mappingId})
     toast.success(t('admin.materials.tag.removed'))
     await loadData()
 

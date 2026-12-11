@@ -218,7 +218,7 @@ async function loadMyVotes() {
     return
   }
   try {
-    const data = await loadAllVotes(nextToken => client.models.Vote.listVotesByOwner({owner: userId}, {nextToken, authMode: 'userPool'}))
+    const data = await loadAllVotes(nextToken => client.models.Vote.listVotesByOwner({owner: userId}, {nextToken}))
     const mine: Record<string, number> = {}
     for (const vote of data) {
       if (vote.tipId && vote.value) mine[vote.tipId] = vote.value
@@ -250,7 +250,6 @@ async function loadFavouriteIds() {
   try {
     const {data} = await (client.models.TipFavourite as any).list({
       filter: {owner: {eq: user.value.userId}},
-      authMode: 'userPool',
     })
     favouriteIds.value = new Set((data ?? []).map((f: any) => f.tipId).filter(Boolean))
   } catch (err) {

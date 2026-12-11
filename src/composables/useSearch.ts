@@ -40,7 +40,7 @@ export function useSearch() {
     loading.value = true
     failed.value = false
     try {
-      const {data} = await client.queries.search({query, includeClosed}, {authMode: signedIn ? 'userPool' : 'apiKey'})
+      const {data} = await client.queries.search({query, includeClosed})
       if (ticket !== latest) return
       result.value = data ?? null
       failed.value = !data

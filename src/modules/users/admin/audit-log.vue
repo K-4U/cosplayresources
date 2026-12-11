@@ -87,7 +87,7 @@ async function loadLogs() {
   try {
     // `useData()` already reports a failure (console, Sentry on production, toast); the page only has to say so.
     const {items, errors} = await listAll<AuditLogEntry>(nextToken =>
-      (client as any).models.AuditLog.list({authMode: 'userPool', limit: 1000, nextToken}))
+      (client as any).models.AuditLog.list({limit: 1000, nextToken}))
     logs.value = items.sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
     loadFailed.value = errors.length > 0
   } catch {

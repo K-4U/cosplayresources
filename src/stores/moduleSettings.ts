@@ -33,14 +33,14 @@ export const useModuleSettingsStore = defineStore('moduleSettings', () => {
     }
 
     async function saveModule(userId: string, moduleKey: string) {
-        const client = useData({authMode: 'userPool'})
+        const client = useData()
         const payload = {userId, moduleKey, values: JSON.stringify(values.value[moduleKey] ?? {})}
-        const {data: existing} = await client.models.ModuleSettings.get({userId, moduleKey}, {authMode: 'userPool'})
+        const {data: existing} = await client.models.ModuleSettings.get({userId, moduleKey})
 
         if (existing) {
-            await client.models.ModuleSettings.update(payload, {authMode: 'userPool'})
+            await client.models.ModuleSettings.update(payload)
         } else {
-            await client.models.ModuleSettings.create(payload, {authMode: 'userPool'})
+            await client.models.ModuleSettings.create(payload)
         }
     }
 
@@ -82,7 +82,7 @@ export const useModuleSettingsStore = defineStore('moduleSettings', () => {
         cloudUserId = userId
 
         try {
-            const client = useData({authMode: 'userPool'})
+            const client = useData()
             // Filter on userId: the owner rule already limits rows for normal users, this keeps it correct for any other caller.
             const hydrated: SettingsByModule = {}
             let nextToken: string | null | undefined
@@ -90,7 +90,6 @@ export const useModuleSettingsStore = defineStore('moduleSettings', () => {
                 const {data, nextToken: token} = await client.models.ModuleSettings.list({
                     filter: {userId: {eq: userId}},
                     nextToken,
-                    authMode: 'userPool',
                 })
                 for (const row of data) hydrated[row.moduleKey] = parseSettingsValues(row.values)
                 nextToken = token

@@ -36,7 +36,7 @@ export async function loadDraftPreview<TPayload extends object>(
     type: DraftType<TPayload>,
     id: string,
 ): Promise<DraftPreview<TPayload> | null> {
-    const {data} = await client.models.Draft.get({entityType: type.entityType, entityId: id}, {authMode: 'userPool'})
+    const {data} = await client.models.Draft.get({entityType: type.entityType, entityId: id})
     const row = data as DraftRow | null
     if (!row) return null
     let payload: TPayload

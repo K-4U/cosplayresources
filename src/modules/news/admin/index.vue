@@ -28,7 +28,7 @@ import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
 
 const {t} = useI18n()
-const client = useData({authMode: 'userPool'})
+const client = useData()
 const toast = useToastStore()
 const router = useRouter()
 

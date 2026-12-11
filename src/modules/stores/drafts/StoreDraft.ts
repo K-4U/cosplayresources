@@ -124,7 +124,7 @@ export class StoreDraft extends DraftEntity<StorePayload, StoreLive> {
         const outcome = await unpublishStoreWithReason(this.deps.client, id, reason, options?.note)
         if (!outcome.ok) throw new Error(`Store.unpublish: ${outcome.error}`)
         // The Lambda wrote the banner fields: read the row again so the page shows them.
-        const fresh = await this.model.get({id}, {authMode: 'userPool'})
+        const fresh = await this.model.get({id})
         return (fresh?.data as StoreLive | null) ?? {...this.live.value!, published: false}
     }
 
@@ -139,7 +139,7 @@ export class StoreDraft extends DraftEntity<StorePayload, StoreLive> {
 
     private async removeLocations() {
         try {
-            await this.deps.client.mutations?.removeStoreLocations({storeId: this.entityId.value}, {authMode: 'userPool'})
+            await this.deps.client.mutations?.removeStoreLocations({storeId: this.entityId.value})
         } catch (error) {
             captureHandledError(error, {context: 'StoreDraft.removeLocations'})
         }

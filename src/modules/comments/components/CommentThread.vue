@@ -166,7 +166,7 @@ function startEdit() {
 async function saveEdit(content: string) {
   savingEdit.value = true
   try {
-    const {data} = await client.models.Comment.update({id: props.comment.id, content}, {authMode: 'userPool'})
+    const {data} = await client.models.Comment.update({id: props.comment.id, content})
     props.comment.content = content
     ;(props.comment as {updatedAt: string}).updatedAt = data?.updatedAt ?? new Date().toISOString()
     editing.value = false

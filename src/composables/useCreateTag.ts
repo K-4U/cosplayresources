@@ -13,7 +13,7 @@ export function useCreateTag<T extends { id: string }>(model: 'StoreTag' | 'TipT
 
   async function createTag(name: string) {
     try {
-      const {data} = await (client.models as any)[model].create({name, slug: slugify(name)}, {authMode: 'userPool'}) as { data: T | null }
+      const {data} = await (client.models as any)[model].create({name, slug: slugify(name)}) as { data: T | null }
       if (!data) throw new Error(t('common.tagCreateFailed'))
       tags.value = [...tags.value, data]
       tagIds.value = [...tagIds.value, data.id]

@@ -73,7 +73,7 @@ const visibleTips = computed(() => [
 async function loadData() {
   loading.value = true
   try {
-    const {data} = await client.models.Tip.list({authMode: 'userPool'})
+    const {data} = await client.models.Tip.list()
     tips.value = [...data].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
   } finally {
     loading.value = false
@@ -99,7 +99,7 @@ async function togglePublished(tip: TipRow) {
 async function softDelete(tip: TipRow) {
   try {
     const deletedAt = new Date().toISOString()
-    await client.models.Tip.update({id: tip.id, deletedAt}, {authMode: 'userPool'})
+    await client.models.Tip.update({id: tip.id, deletedAt})
     tip.deletedAt = deletedAt
     toast.success(t('admin.allTips.deleted'))
   } catch (e: any) {
@@ -110,7 +110,7 @@ async function softDelete(tip: TipRow) {
 
 async function restore(tip: TipRow) {
   try {
-    await client.models.Tip.update({id: tip.id, deletedAt: null}, {authMode: 'userPool'})
+    await client.models.Tip.update({id: tip.id, deletedAt: null})
     tip.deletedAt = null
     toast.success(t('admin.allTips.restored'))
   } catch (e: any) {

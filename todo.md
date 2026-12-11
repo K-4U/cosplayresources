@@ -60,5 +60,5 @@
  - Implement per-item view counts. CloudWatch RUM is configured for page-level analytics; decide how item counts should work and reassess privacy implications.
  - When clicking 'show all tips' there should be a filter with the materials selected
  - Maybe add OR filters to materials for that
- - Urls use slugs rather than ids. How to deal with duplicates?
+ - Add a admin/mod method to hide a store screenshot.
  

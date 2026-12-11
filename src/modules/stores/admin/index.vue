@@ -90,7 +90,7 @@ async function loadData() {
   loading.value = true
   try {
     const [storesRes, tagsRes] = await Promise.all([
-      client.models.Store.list({authMode: 'userPool'}),
+      client.models.Store.list(),
       client.models.StoreTag.list({}),
     ])
     stores.value = [...storesRes.data].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
@@ -119,7 +119,7 @@ async function togglePublished(store: StoreRow, options?: UnpublishOptions) {
 async function softDelete(store: StoreRow) {
   try {
     const deletedAt = new Date().toISOString()
-    await client.models.Store.update({id: store.id, deletedAt}, {authMode: 'userPool'})
+    await client.models.Store.update({id: store.id, deletedAt})
     store.deletedAt = deletedAt
     toast.success(t('admin.allStores.deleted'))
   } catch (e: any) {
@@ -130,7 +130,7 @@ async function softDelete(store: StoreRow) {
 
 async function restore(store: StoreRow) {
   try {
-    await client.models.Store.update({id: store.id, deletedAt: null}, {authMode: 'userPool'})
+    await client.models.Store.update({id: store.id, deletedAt: null})
     store.deletedAt = null
     toast.success(t('admin.allStores.restored'))
   } catch (e: any) {

@@ -22,7 +22,7 @@ export function useCompleteProfileFlow() {
   const {t, locale} = useI18n()
   const router = useRouter()
   const toast = useToastStore()
-  const authClient = useData({authMode: 'userPool'})
+  const authClient = useData()
   const {checkStatus} = useAuth()
   const {save: saveOwnGroups} = useOwnGroups()
 
@@ -91,7 +91,7 @@ export function useCompleteProfileFlow() {
 
     try {
       const [currentUser, attributes] = await Promise.all([getCurrentUser(), fetchUserAttributes()])
-      const {data: existingProfile} = await authClient.models.Profile.get({userId: currentUser.userId}, {authMode: 'userPool'})
+      const {data: existingProfile} = await authClient.models.Profile.get({userId: currentUser.userId})
 
       if (existingProfile || attributes['custom:passwordSetAt']) {
         await router.replace('/')
@@ -182,8 +182,7 @@ export function useCompleteProfileFlow() {
       // that case so a later avatar/Profile.create failure remains retryable.
       if (currentUser.username !== claimedUsername) {
         const {data: claimResult} = await authClient.mutations.claimNativeUsername(
-          {username: claimedUsername},
-          {authMode: 'userPool'},
+          {username: claimedUsername}
         )
 
         if (!claimResult?.success) {
@@ -235,7 +234,7 @@ export function useCompleteProfileFlow() {
         // Imported server-side (link-federated-account Lambda) from the account's Cognito
         // `picture` attribute; failures are logged there. Falls back to the default avatar.
         try {
-          const {data: importResult} = await authClient.mutations.importProviderAvatar({authMode: 'userPool'})
+          const {data: importResult} = await authClient.mutations.importProviderAvatar()
           if (importResult?.success && importResult.profilePicPath) {
             profilePicPath = importResult.profilePicPath
           } else {
@@ -264,7 +263,7 @@ export function useCompleteProfileFlow() {
         nickname: values.nickname.trim(),
         pronouns: values.pronouns,
         profilePic: profilePicPath,
-      }, {authMode: 'userPool'})
+      })
 
       if (groups.value.length && !await saveOwnGroups([], groups.value)) toast.error(t('groups.optIn.saveFailed'))
 

@@ -85,7 +85,7 @@ async function fetchMetadata() {
   fetchLoading.value = true
 
   try {
-    const {data} = await client.queries.fetchUrlMetadata({url: url.value}, {authMode: 'userPool'})
+    const {data} = await client.queries.fetchUrlMetadata({url: url.value})
 
     if (!data || (!data.title && !data.description)) {
       // Lambda couldn't reach the site — null response or no metadata retrieved

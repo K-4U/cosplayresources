@@ -89,7 +89,6 @@ export function useDraftRows(options: UseDraftRowsOptions) {
                 const result: { data?: Record<string, any>[]; nextToken?: string | null } = await (client.models as any)[type.entityType].list({
                     filter: {and: [{owner: {eq: owner}}, {published: {eq: false}}]},
                     nextToken,
-                    authMode: 'userPool',
                 })
                 for (const live of result.data ?? []) {
                     const hasDraft = drafts.some(item => item.type === type && item.entityId === live.id)
@@ -127,7 +126,6 @@ export function useDraftRows(options: UseDraftRowsOptions) {
                 const result: { data?: DraftRow[]; nextToken?: string | null } = await (client.models as any).Draft.list({
                     filter: {and: clauses},
                     nextToken,
-                    authMode: 'userPool',
                 })
                 for (const row of result.data ?? []) {
                     const type = types.find(candidate => candidate.entityType === row.entityType)

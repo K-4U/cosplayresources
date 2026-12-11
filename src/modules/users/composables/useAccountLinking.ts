@@ -50,7 +50,7 @@ export async function reauthenticateAsLinkedAccount(nativeUsername: string, link
 }
 
 export function useAccountLinking() {
-  const client = useData({authMode: 'userPool'})
+  const client = useData()
 
   const candidate = ref<LinkCandidate | null>(null)
   // Defaults to true (not false) so the very first render -- before onMounted's async
@@ -68,7 +68,7 @@ export function useAccountLinking() {
   async function findLinkCandidate(): Promise<'candidate' | 'none'> {
     checkingCandidate.value = true
     try {
-      const {data} = await client.queries.findLinkCandidate({authMode: 'userPool'})
+      const {data} = await client.queries.findLinkCandidate()
 
       if (data?.found) {
         candidate.value = {
@@ -96,7 +96,7 @@ export function useAccountLinking() {
   async function linkAccount(password: string): Promise<'success' | 'invalid_password' | 'exhausted' | 'error'> {
     linking.value = true
     try {
-      const {data} = await client.mutations.linkFederatedAccount({password}, {authMode: 'userPool'})
+      const {data} = await client.mutations.linkFederatedAccount({password})
 
       if (data?.success) {
         if (data.nativeUsername && data.linkToken) {
@@ -125,7 +125,7 @@ export function useAccountLinking() {
   async function abandonSignup(): Promise<boolean> {
     abandoning.value = true
     try {
-      const {data} = await client.mutations.abandonFederatedSignup({authMode: 'userPool'})
+      const {data} = await client.mutations.abandonFederatedSignup()
       return Boolean(data?.success)
     } catch (err) {
       captureHandledError(err, {context: 'useAccountLinking.abandonFederatedSignup'})
@@ -142,7 +142,7 @@ export function useAccountLinking() {
   // false if minting fails, in which case the caller should not proceed to signInWithRedirect.
   async function beginConnectProvider(returnTo?: string): Promise<boolean> {
     try {
-      const {data} = await client.mutations.beginConnectProvider({authMode: 'userPool'})
+      const {data} = await client.mutations.beginConnectProvider()
 
       if (!data?.success || !data.nativeUsername || !data.token) {
         return false
@@ -175,8 +175,7 @@ export function useAccountLinking() {
 
     try {
       const {data} = await client.mutations.linkAdditionalProvider(
-          {nativeUsername: pending.nativeUsername, token: pending.token},
-          {authMode: 'userPool'},
+          {nativeUsername: pending.nativeUsername, token: pending.token}
       )
 
       if (data?.success) {

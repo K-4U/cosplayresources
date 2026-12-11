@@ -7,7 +7,7 @@ export const selfAssignableGroups = allGroups.filter(isSelfAssignable)
 
 /** The groups a member joins and leaves on their own (Cosplayer, Photographer). */
 export function useOwnGroups() {
-  const client = useData({authMode: 'userPool'})
+  const client = useData()
   const {user} = useAuth()
 
   /** The self-assignable groups the user is in right now: a fresh read of their own Profile row (`publicGroups`), kept in sync by `setOwnGroup`. */
@@ -28,7 +28,7 @@ export function useOwnGroups() {
     let ok = true
     for (const {groupName, inGroup} of changes) {
       try {
-        const result = await (client as any).mutations.setOwnGroup({groupName, inGroup}, {authMode: 'userPool'})
+        const result = await (client as any).mutations.setOwnGroup({groupName, inGroup})
         if (result.errors?.length) throw new Error(result.errors.map((error: {message: string}) => error.message).join('; '))
         if (result.data !== true) throw new Error('setOwnGroup did not confirm the change')
       } catch {

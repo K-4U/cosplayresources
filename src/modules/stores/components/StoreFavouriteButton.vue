@@ -28,7 +28,6 @@ async function loadFavourite() {
   try {
     const {data} = await (client.models.StoreFavourite as any).list({
       filter: {storeId: {eq: props.storeId}, owner: {eq: user.value.userId}},
-      authMode: 'userPool',
     })
     const existing = (data ?? [])[0] ?? null
     favouriteId.value = existing?.id ?? null
@@ -47,14 +46,13 @@ async function toggleFavourite() {
   submitting.value = true
   try {
     if (favouriteId.value) {
-      await (client.models.StoreFavourite as any).delete({id: favouriteId.value}, {authMode: 'userPool'})
+      await (client.models.StoreFavourite as any).delete({id: favouriteId.value})
       favouriteId.value = null
       isFavourited.value = false
       trackEvent('favourite_toggled', {entity: 'Store', added: false})
     } else {
       const {data: check} = await (client.models.StoreFavourite as any).list({
         filter: {storeId: {eq: props.storeId}, owner: {eq: user.value.userId}},
-        authMode: 'userPool',
       })
       if (check?.length) {
         favouriteId.value = check[0].id
@@ -62,8 +60,7 @@ async function toggleFavourite() {
         return
       }
       const {data} = await (client.models.StoreFavourite as any).create(
-          {storeId: props.storeId},
-          {authMode: 'userPool'},
+          {storeId: props.storeId}
       )
       favouriteId.value = (data as any)?.id ?? null
       isFavourited.value = !!data

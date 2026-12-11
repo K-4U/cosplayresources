@@ -131,7 +131,7 @@ onMounted(async () => {
     }
 
     // Redirect away if the user already has a complete profile
-    const {data} = await client.models.Profile.get({userId}, {authMode: 'userPool'});
+    const {data} = await client.models.Profile.get({userId});
     if (data) await router.replace('/');
   } catch (err) {
     captureHandledError(err, { context: 'SignupView.getCurrentUser' })

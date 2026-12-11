@@ -216,7 +216,7 @@ function retakeScreenshot() {
     return
   }
   // Amplify resolves (not rejects) on GraphQL errors, so surface lambda failures explicitly.
-  const request = client.mutations.retakeStoreScreenshot({storeId: storeId.value}, {authMode: 'userPool'})
+  const request = client.mutations.retakeStoreScreenshot({storeId: storeId.value})
       .then(({data, errors}: {data?: boolean | null; errors?: readonly {message: string}[]}) => {
         if (errors?.length || !data) {
           const err = new Error(errors?.map(e => e.message).join('; ') || 'Screenshot lambda returned no result')
@@ -246,9 +246,9 @@ async function vote(value: 1 | -1) {
     const currentVotes = await loadStoreVotes()
     attempted = true
     await changeOwnVote(currentVotes, userId, value, {
-      remove: id => client.models.Vote.delete({id}, {authMode: 'userPool'}),
-      update: (id, value) => client.models.Vote.update({id, value}, {authMode: 'userPool'}),
-      create: value => client.models.Vote.create({value, storeId: storeId.value}, {authMode: 'userPool'}),
+      remove: id => client.models.Vote.delete({id}),
+      update: (id, value) => client.models.Vote.update({id, value}),
+      create: value => client.models.Vote.create({value, storeId: storeId.value}),
     })
   } catch (err: any) {
     captureHandledError(err, { context: 'StoreView.vote' })

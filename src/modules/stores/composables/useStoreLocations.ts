@@ -24,8 +24,6 @@ export interface NewLocation {
     label?: string
 }
 
-const AUTH = {authMode: 'userPool'} as const
-
 /** The address behind a postcode + house number, as the lookup shows it. */
 export interface FoundAddress {
     postcode: string
@@ -45,7 +43,7 @@ export function useAddressLookup() {
     return async function lookup(input: {postcode: string; houseNumber: number; addition?: string}): Promise<LookupOutcome> {
         const result = await client.queries.lookupAddress({
             postcode: input.postcode, houseNumber: input.houseNumber, addition: input.addition?.trim() || undefined,
-        }, AUTH)
+        })
         const data = result.data
         if (result.errors?.length || !data) return {ok: false, error: 'FAILED'}
         if (data.error) return {ok: false, error: data.error as LocationError, ...(data.retryAfter ? {retryAfter: data.retryAfter} : {})}
@@ -112,7 +110,7 @@ export function useStoreLocations(storeId: MaybeRefOrGetter<string | null | unde
             houseNumber: input.houseNumber,
             addition: input.addition?.trim() || undefined,
             label: input.label?.trim() || undefined,
-        }, AUTH))
+        }))
         trackEvent('location_added', {outcome: outcome.ok ? 'added' : outcome.error.toLowerCase()})
         if (outcome.ok) await load()
         return outcome
@@ -120,7 +118,7 @@ export function useStoreLocations(storeId: MaybeRefOrGetter<string | null | unde
 
     /** Soft-deletes a shop (the store's owner, a moderator). */
     async function remove(locationId: string): Promise<boolean> {
-        const result = await client.mutations.removeLocation({id: locationId}, AUTH)
+        const result = await client.mutations.removeLocation({id: locationId})
         const ok = !result.errors?.length && result.data === true
         if (ok) await load()
         return ok

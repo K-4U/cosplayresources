@@ -24,6 +24,8 @@ const fakeClient = {
     subscriptions: {},
 }
 vi.mock('aws-amplify/data', () => ({generateClient: () => fakeClient}))
+const fetchAuthSession = vi.fn()
+vi.mock('aws-amplify/auth', () => ({fetchAuthSession}))
 
 async function load(env: {production: boolean}) {
     vi.resetModules()
@@ -36,6 +38,7 @@ async function load(env: {production: boolean}) {
 }
 
 beforeEach(() => {
+    fetchAuthSession.mockReset().mockResolvedValue({tokens: undefined})
     toastError.mockReset()
     captureHandledError.mockReset()
     vi.restoreAllMocks()
@@ -116,6 +119,7 @@ describe('useData reports every kind of failure', () => {
         const callerError = vi.fn()
 
         useData().models.Comment.observeQuery().subscribe({next: vi.fn(), error: callerError})
+        await vi.waitFor(() => expect(fakeClient.models.Comment.observeQuery).toHaveBeenCalled())
         observer.error?.(new Error('socket closed'))
 
         expect(toastError).toHaveBeenCalledWith('Data error (Comment.observeQuery): socket closed')
@@ -183,5 +187,65 @@ describe('useStorage', () => {
 
         expect(toastError).toHaveBeenCalledWith('Data error (storage.upload): S3 said no')
         expect(toastError).toHaveBeenCalledWith('Data error (storage.remove): cannot remove')
+    })
+})
+
+describe('useData picks the auth mode', () => {
+    const signedIn = () => fetchAuthSession.mockResolvedValue({tokens: {idToken: {}}})
+
+    it('API key for guests, the signed-in user otherwise', async () => {
+        const {useData} = await load({production: false})
+        fakeClient.models.Comment.get.mockResolvedValue({data: null})
+
+        await useData().models.Comment.get({id: '1'})
+        expect(fakeClient.models.Comment.get).toHaveBeenLastCalledWith({id: '1'}, {authMode: 'apiKey'})
+
+        signedIn()
+        await useData().models.Comment.get({id: '1'})
+        expect(fakeClient.models.Comment.get).toHaveBeenLastCalledWith({id: '1'}, {authMode: 'userPool'})
+    })
+
+    it('keeps the other request options, and puts them where the method expects them', async () => {
+        const {useData} = await load({production: false})
+        signedIn()
+        fakeClient.models.Comment.list.mockResolvedValue({data: []})
+        fakeClient.models.Comment.listCommentByName.mockResolvedValue({data: []})
+        fakeClient.mutations.softDeleteComment.mockResolvedValue({data: null})
+
+        await useData().models.Comment.list({limit: 5})
+        await useData().models.Comment.listCommentByName({name: 'x'}, {nextToken: 't'})
+        await useData().mutations.softDeleteComment({id: '1'})
+
+        expect(fakeClient.models.Comment.list).toHaveBeenLastCalledWith({limit: 5, authMode: 'userPool'})
+        expect(fakeClient.models.Comment.listCommentByName).toHaveBeenLastCalledWith({name: 'x'}, {nextToken: 't', authMode: 'userPool'})
+        expect(fakeClient.mutations.softDeleteComment).toHaveBeenLastCalledWith({id: '1'}, {authMode: 'userPool'})
+    })
+
+    it('an explicit authMode on the call wins', async () => {
+        const {useData} = await load({production: false})
+        signedIn()
+        fakeClient.models.Comment.list.mockResolvedValue({data: []})
+
+        await useData().models.Comment.list({authMode: 'apiKey'})
+
+        expect(fakeClient.models.Comment.list).toHaveBeenLastCalledWith({authMode: 'apiKey'})
+    })
+
+    it('a subscription opens with the resolved mode, and unsubscribing early cancels it', async () => {
+        const {useData} = await load({production: false})
+        signedIn()
+        const unsubscribe = vi.fn()
+        fakeClient.models.Comment.observeQuery.mockReturnValue({subscribe: () => ({unsubscribe})})
+
+        const early = useData().models.Comment.observeQuery().subscribe({next: vi.fn()})
+        early.unsubscribe()
+        await new Promise(resolve => setTimeout(resolve))
+        expect(unsubscribe).not.toHaveBeenCalled()
+
+        const late = useData().models.Comment.observeQuery().subscribe({next: vi.fn()})
+        await vi.waitFor(() => expect(fakeClient.models.Comment.observeQuery).toHaveBeenLastCalledWith({authMode: 'userPool'}))
+        await new Promise(resolve => setTimeout(resolve))
+        late.unsubscribe()
+        expect(unsubscribe).toHaveBeenCalledOnce()
     })
 })

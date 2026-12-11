@@ -106,22 +106,22 @@ describe('useSearch', () => {
     user.value = null
   })
 
-  it('guests call with the API key, signed-in people with their token', async () => {
+  it('searches with the trimmed query, for guests and for signed-in people', async () => {
     queries.search.mockResolvedValue({data: {query: 'foam', groups: [group('tip', 1)], error: null, retryAfter: null}})
     const guest = useSearch()
     await guest.search('  foam  ')
-    expect(queries.search).toHaveBeenLastCalledWith({query: 'foam', includeClosed: false}, {authMode: 'apiKey'})
+    expect(queries.search).toHaveBeenLastCalledWith({query: 'foam', includeClosed: false})
     expect(guest.result.value?.groups[0]?.hits).toHaveLength(1)
 
     user.value = {userId: 'u1'}
     await useSearch().search('foam')
-    expect(queries.search).toHaveBeenLastCalledWith({query: 'foam', includeClosed: false}, {authMode: 'userPool'})
+    expect(queries.search).toHaveBeenLastCalledWith({query: 'foam', includeClosed: false})
   })
 
   it('asks for closed stores only when told to', async () => {
     queries.search.mockResolvedValue({data: {query: 'foam', groups: [], error: null, retryAfter: null}})
     await useSearch().search('foam', true)
-    expect(queries.search).toHaveBeenLastCalledWith({query: 'foam', includeClosed: true}, {authMode: 'apiKey'})
+    expect(queries.search).toHaveBeenLastCalledWith({query: 'foam', includeClosed: true})
   })
 
   it('does not call the backend for a query below the tier minimum', async () => {
