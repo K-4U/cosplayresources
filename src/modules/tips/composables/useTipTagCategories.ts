@@ -63,8 +63,8 @@ export function useTipTagCategories(): {
         // TipTagCategory table not yet deployed to a given environment) must not
         // wipe out the other, otherwise tags silently disappear from the filter UI.
         const [categoriesResult, tagsResult] = await Promise.allSettled([
-            client.models.TipTagCategory.list(),
-            client.models.TipTag.list(),
+            client.models.TipTagCategory.list({filter: {deletedAt: {attributeExists: false}}}),
+            client.models.TipTag.list({filter: {deletedAt: {attributeExists: false}}}),
         ])
 
         if (categoriesResult.status === 'fulfilled') {

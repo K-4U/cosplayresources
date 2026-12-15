@@ -147,7 +147,7 @@ async function loadStoreTags() {
   let nextToken: string | undefined = undefined
 
   do {
-    const result: any = await client.models.StoreTag.list({limit: 100, nextToken} as any)
+    const result: any = await client.models.StoreTag.list({limit: 100, nextToken, filter: {deletedAt: {attributeExists: false}}} as any)
     allTags.push(...(result.data ?? []))
     nextToken = result.nextToken ?? undefined
   } while (nextToken)

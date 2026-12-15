@@ -26,6 +26,8 @@ export interface UsersSettings {
     hasSeenPreferencesHint: boolean
     /** Ids of the embed providers (`src/utils/embedProviders.ts`) the person said "always load" for. Empty = ask every time. */
     embedProviders: string[]
+    /** Hostnames of other sites the person said "always load images from" for (`utils/externalImages.ts`). Empty = ask every time. */
+    imageHosts: string[]
 }
 
 export const USERS_SETTINGS: UsersSettings = {
@@ -34,6 +36,7 @@ export const USERS_SETTINGS: UsersSettings = {
     defaultPage: 'home',
     hasSeenPreferencesHint: true,
     embedProviders: [],
+    imageHosts: [],
 }
 
 // Lazy: it pulls in useAuth, which imports the CASL ability, which imports this module list (an import cycle).

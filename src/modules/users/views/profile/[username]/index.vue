@@ -82,7 +82,7 @@ async function loadProfile() {
   }
 
   try {
-    const {data: profiles} = await client.models.Profile.list({filter: {username: {eq: username}}})
+    const {data: profiles} = await client.models.Profile.listProfileByUsername({username})
     const found = profiles[0] ?? null
     profile.value = found
     if (!found) profileNotFound.value = true

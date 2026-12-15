@@ -148,6 +148,7 @@
         "review": "{count} open requests"
       },
       "commentOn": "on",
+      "allNews": "All news",
       "readMore": "Read full article",
       "contentTruncated": "Article truncated — click to read more"
     }
@@ -430,7 +431,9 @@
         "locations": "A shop that is missing"
       },
       "decision": {
-        "actionHeading": "What should happen?",
+        "action": {
+          "heading": "What should happen?"
+        },
         "targetGone": "This store has already been removed, closing the feedback.",
         "ownerAction": "Confirming takes your store offline."
       },
@@ -878,7 +881,9 @@
         "other": "Another reason"
       },
       "decision": {
-        "actionHeading": "Why does the tip go offline?",
+        "action": {
+          "heading": "Why does the tip go offline?"
+        },
         "targetGone": "This tip has already been removed, closing the feedback."
       },
       "errors": {
@@ -890,8 +895,9 @@
       },
       "banner": {
         "title": "This tip is offline",
-        "text": "A moderator took it offline after a report. Visitors cannot see it. Fix it and publish it again.",
-        "reasonLabel": "Reason"
+        "text": "A moderator took it offline. Visitors cannot see it. Fix it and publish it again.",
+        "reasonLabel": "Reason",
+        "noteLabel": "Note from the moderator"
       },
       "report": {
         "title": "Report this tip"
@@ -1853,10 +1859,6 @@
       "unpublished": "Store unpublished",
       "deleted": "Store soft-deleted",
       "restored": "Store restored",
-      "hard": {
-        "deleted": "Store permanently deleted",
-        "deleteConfirm": "Permanently delete this store? This cannot be undone."
-      },
       "restore": "Restore",
       "softDeleteConfirm": "Soft-delete this store? It will be hidden but not permanently removed."
     },
@@ -1883,10 +1885,6 @@
       "unpublished": "Tip unpublished",
       "deleted": "Tip soft-deleted",
       "restored": "Tip restored",
-      "hard": {
-        "deleted": "Tip permanently deleted",
-        "deleteConfirm": "Permanently delete this tip? This cannot be undone."
-      },
       "restore": "Restore",
       "softDeleteConfirm": "Soft-delete this tip? It will be hidden but not permanently removed."
     }
@@ -2143,7 +2141,9 @@
         "edit": "Replace the text"
       },
       "decision": {
-        "actionHeading": "What happens to the comment?",
+        "action": {
+          "heading": "What happens to the comment?"
+        },
         "targetGone": "This comment has already been removed, closing the feedback."
       },
       "errors": {
@@ -2528,7 +2528,15 @@
     "providerPrivacy": "How {provider} uses data",
     "moreInfo": "More about this",
     "cookiesPage": "Cookies & storage",
-    "privacyPage": "Privacy statement"
+    "privacyPage": "Privacy statement",
+    "images": {
+      "title": "Images",
+      "intro": "Images on other sites are held back until you click Load. Hosts you chose to always load images from are listed here; remove one to be asked again.",
+      "empty": "No sites yet.",
+      "off": "{host}: ask first.",
+      "remove": "Remove {host}: ask again",
+      "removeLabel": "Remove"
+    }
   },
   "embed": {
     "load": {
@@ -2547,7 +2555,8 @@
       "load": {
         "label": "Load image",
         "named": "Load image from {host}: {alt}"
-      }
+      },
+      "always": "Always load images from {host}"
     }
   },
   "feedback": {

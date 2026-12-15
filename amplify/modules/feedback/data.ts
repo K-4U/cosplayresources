@@ -27,6 +27,8 @@ export const feedbackData = {
     owner: a.string(),
   }).secondaryIndexes(index => [
     index('targetId'),
+    index('owner').name('reportsByOwner'),
+    index('status').name('reportsByStatus'),
   ]).disableOperations(['create', 'update', 'delete']).authorization(allow => [
     allow.owner().identityClaim('sub').to(['read']),
     allow.group('Moderator').to(['read']),
@@ -52,6 +54,8 @@ export const feedbackData = {
     owner: a.string(),
   }).secondaryIndexes(index => [
     index('targetId'),
+    index('owner').name('suggestionsByOwner'),
+    index('status').name('suggestionsByStatus'),
   ]).disableOperations(['create', 'update', 'delete']).authorization(allow => [
     allow.owner().identityClaim('sub').to(['read']),
     allow.group('Moderator').to(['read']),
@@ -121,6 +125,12 @@ export const feedbackData = {
 
   unpublishStore: a.mutation()
       .arguments({storeId: a.id().required(), reason: a.string(), note: a.string()})
+      .returns(a.ref('FeedbackResult'))
+      .handler(a.handler.function(feedbackFn))
+      .authorization(allow => [allow.authenticated()]),
+
+  unpublishTip: a.mutation()
+      .arguments({tipId: a.id().required(), reason: a.string(), note: a.string()})
       .returns(a.ref('FeedbackResult'))
       .handler(a.handler.function(feedbackFn))
       .authorization(allow => [allow.authenticated()]),

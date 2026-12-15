@@ -16,6 +16,7 @@ import {useTipEditor} from '@/modules/tips/composables/useTipEditor'
 import {useData} from '@/composables/useData'
 import {showCanonicalSlug, findBySlugParam, tipPath} from '@/utils/slugRoute'
 import {useAuth} from '@/modules/users/composables/useAuth'
+import {TIP_UNPUBLISH_REASONS} from '@/modules/tips/tipFeedbackOptions'
 import TipEditorCard from '@/modules/tips/components/TipEditorCard.vue'
 import {captureHandledError} from '@/plugins/sentry'
 
@@ -24,7 +25,7 @@ const {can} = useAbility<AppAbility>()
 const route = useRoute()
 const router = useRouter()
 const client = useData()
-const {checkStatus} = useAuth()
+const {user, checkStatus} = useAuth()
 const slugParam = String((route.params as { slug?: string }).slug ?? '')
 const tipPathBase = ref(`/tips/${encodeURIComponent(slugParam)}`)
 const fromAdmin = (route.query.from as string) === 'admin'
@@ -36,6 +37,9 @@ const {
   timeRequiredOptions, budgetImpactOptions, errors,
   open, loadTipTags, handleImageUpload, saveDraft, publish, unpublish, discardChanges,
 } = useTipEditor()
+
+/** A moderator taking somebody else's tip offline says why (the author sees it in a banner); the owner gives none (the Lambda decides the same way). */
+const needsUnpublishReason = computed(() => can('review', 'Feedback') && entity.ownerId.value !== user.value?.userId)
 
 // A tip that was never published has no detail page yet, so "back" falls back to the list.
 const {goBack: cancelEdit} = useBackNavigation(() => fromAdmin ? '/admin/tips' : !entity.neverPublished.value ? tipPathBase.value : '/tips')
@@ -53,7 +57,7 @@ const breadcrumbs = computed(() => [
 const afterPublish = (id: string, created: boolean) => created ? router.push(tipPath({id, slug: entity.live.value?.slug})) : cancelEdit()
 
 // Ctrl/Cmd+S saves and stays; `P` publishes (after a question); the same as the buttons, in the actions dialog too.
-const {requestPublish, canPublish, publishing} = useDraftPageActions({session, saveDraft: () => saveDraft(), publish: () => publish(afterPublish), unpublish, discard: discardChanges, back: cancelEdit})
+const {requestPublish, canPublish, publishing} = useDraftPageActions({session, saveDraft: () => saveDraft(), publish: () => publish(afterPublish), unpublish, discard: discardChanges, back: cancelEdit, unpublishNeedsReason: () => needsUnpublishReason.value})
 
 onMounted(async () => {
   pageLoading.value = true
@@ -117,9 +121,10 @@ onMounted(async () => {
           :on-image-upload="handleImageUpload"
           :session="session"
           :time-required-options="timeRequiredOptions"
+          :unpublish-reasons="needsUnpublishReason ? TIP_UNPUBLISH_REASONS : undefined"
           v-model:tip-tags="tipTags"
           @discard="discardChanges"
-          @unpublish="unpublish"
+          @unpublish="unpublish($event)"
       >
         <template #actions>
           <DraftActions

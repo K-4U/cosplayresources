@@ -3,6 +3,9 @@ import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
 import {listAll} from '@/utils/listAll'
 import type {ReportRecord} from '../types'
+import {REPORT_STATUSES} from '../core'
+
+const DECIDED_STATUSES = REPORT_STATUSES.filter(status => status !== 'open')
 
 /**
  * The reports of ONE module (all modules when none is named) that a moderator already decided, newest decision first: who decided, when, and the note
@@ -18,10 +21,13 @@ export function useHandledReports(module?: string) {
         loading.value = true
         failed.value = false
         try {
-            const result = await listAll<ReportRecord>(token => (client.models.Report as any).list({
-                filter: module ? {and: [{targetModule: {eq: module}}, {status: {ne: 'open'}}]} : {status: {ne: 'open'}}, nextToken: token ?? undefined, }))
-            reports.value = result.items.sort((a, b) => (b.decidedAt ?? b.updatedAt ?? '').localeCompare(a.decidedAt ?? a.updatedAt ?? ''))
-            failed.value = result.errors.length > 0
+            // "Not open" is not a key condition: one status-index query per decided status.
+            const results = await Promise.all(DECIDED_STATUSES.map(status => listAll<ReportRecord>(token => (client.models.Report as any).listReportByStatus(
+                {status},
+                {filter: module ? {targetModule: {eq: module}} : undefined, nextToken: token ?? undefined},
+            ))))
+            reports.value = results.flatMap(result => result.items).sort((a, b) => (b.decidedAt ?? b.updatedAt ?? '').localeCompare(a.decidedAt ?? a.updatedAt ?? ''))
+            failed.value = results.some(result => result.errors.length > 0)
         } catch (error) {
             failed.value = true
             captureHandledError(error, {context: 'useHandledReports.load'})

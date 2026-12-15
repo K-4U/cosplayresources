@@ -165,12 +165,14 @@ test.describe('mock-mode admin routes', () => {
 
       await expect(page).toHaveURL('/admin')
       await expect(page.getByRole('heading', {name: /Admin Dashboard/i})).toBeVisible()
-      const cards = page.locator('main a[href^="/admin/"]:not([href^="/admin/metrics"]), main a[href="/admin/metrics"]:has-text("Site metrics")')
+      // The overview row above the cards holds KPI tiles (links too: the backlog tile points at /admin/feedback); not cards.
+      const cards = page.locator('main a[href^="/admin/"]:not([href^="/admin/metrics"]):not(:has([data-testid^="admin-tile-"])), main a[href="/admin/metrics"]:has-text("Site metrics")')
       await expect(cards).toHaveCount(3)
+      await expect(page.locator('main a[href="/admin/news"]')).toHaveCount(0)
       await expect(page.getByRole('link', {name: /Site metrics/})).toBeVisible()
       await expect(page.locator('main a[href="/admin/featured"]')).toContainText('Featured Cosplay')
       await expect(page.locator('main a[href="/admin/featured"]')).toContainText('Choose which cosplay photos appear on the home page.')
-      await expect(page.locator('main a[href="/admin/feedback"]')).toContainText('Feedback review')
+      await expect(page.locator('main a[href="/admin/feedback"]').filter({hasText: 'Feedback review'})).toHaveCount(1)
     })
 
     test('moderator reaches the featured list from the hub', async ({page}) => {

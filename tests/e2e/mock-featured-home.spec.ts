@@ -79,7 +79,13 @@ test.describe('mock-mode featured showcase on the home page', () => {
       await expect(dots(page)).toHaveCount(ACTIVE_COUNT)
       // The module cards below have their own links; the intro itself carries no calls to action.
       const intro = page.locator('.dashboard-intro')
-      await expect(intro.getByRole('link')).toHaveCount(await intro.getByTestId('featured-showcase').getByRole('link').count())
+      // Besides the showcase's links the intro holds the quick actions (add a store, share a tip): shortcuts, not marketing.
+      const quickActions = intro.getByTestId('dashboard-quick-actions').getByRole('link')
+      await expect(quickActions).toHaveText(['Add a store', 'Share a tip'])
+      await expect(intro.getByRole('link')).toHaveCount(
+        (await intro.getByTestId('featured-showcase').getByRole('link').count()) + (await quickActions.count()),
+      )
+      await expect(intro.getByRole('link', {name: /Explore Stores|Get Tips|Create account/})).toHaveCount(0)
       await expect(intro.getByRole('button', {name: /Explore Stores|Get Tips/})).toHaveCount(0)
       await expect(page.getByRole('group', {name: 'Primary actions'})).toHaveCount(0)
       await expect(page.getByText('Elevate Your')).toHaveCount(0)

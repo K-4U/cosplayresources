@@ -452,7 +452,12 @@ test.describe('edit and delete a tip', () => {
         await page.goto(`/tips/${tip.id}`)
 
         await expect(tipHeading(page, tip.title as string)).toBeVisible()
-        // The menu only offers to report the tip (see mock-tip-feedback.spec.ts), never Edit or Delete.
+        // The menu only offers to report the tip (see mock-tip-feedback.spec.ts), never Edit or Delete. A guest is not
+        // offered Report either, so the page shows no menu at all.
+        if (persona === 'guest') {
+          await expect(page.getByRole('button', {name: 'More options'})).toHaveCount(0)
+          return
+        }
         await page.getByRole('button', {name: 'More options'}).click()
         await expect(page.getByText('Report this tip', {exact: true})).toBeVisible()
         await expect(tipMenuEdit(page)).toHaveCount(0)
@@ -691,10 +696,13 @@ test.describe('comments on a tip', () => {
     await page.goto(TIP_PATH)
 
     const own = commentBody(page, BY_USER2.content as string)
+    const other = commentBody(page, BY_USER.content as string)
+    await expect(own).toBeVisible()
+    await expect(other).toBeVisible()
+    // The actions render a moment after the comment text: wait until the own card has any (inline or in "More actions").
+    await expect(own.getByRole('button', {name: /^(Edit|More actions|Meer acties)$/}).first()).toBeVisible()
     expect(await hasCommentAction(own, 'Edit')).toBe(true)
     expect(await hasCommentAction(own, /^Delete/)).toBe(true)
-    const other = commentBody(page, BY_USER.content as string)
-    await expect(other).toBeVisible()
     expect(await hasCommentAction(other, 'Edit')).toBe(false)
     expect(await hasCommentAction(other, /^Delete/)).toBe(false)
   })

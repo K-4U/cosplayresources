@@ -104,6 +104,12 @@ for (const mod of featuredModules) {
     }));
 }
 
+// Production hides its schema: a guest key can no longer list every query and mutation through introspection. A sandbox keeps
+// it (tools read the schema there). Nothing in the app uses introspection.
+if (process.env.AWS_BRANCH === 'main') {
+    backend.data.resources.cfnResources.cfnGraphqlApi.introspectionConfig = 'DISABLED';
+}
+
 // The hosting app's rewrite rules live in code too. Hosted `main` only: a sandbox has no hosting app, and the rules are
 // app-wide, so another branch would replace production's link-preview proxy with its own. Lives in the link-preview
 // Lambda's stack: the rules point at its Function URL. The link-preview rules wait for LINK_PREVIEWS_ENABLED.

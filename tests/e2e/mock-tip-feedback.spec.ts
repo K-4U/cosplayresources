@@ -344,3 +344,63 @@ test.describe('the moderators\' queue', () => {
     expect((await mockRows(page, 'Report'))[0]).toMatchObject({status: 'confirmed'})
   })
 })
+
+test.describe('taking a tip offline directly', () => {
+  const unpublishButton = (page: Page) => page.getByRole('button', {name: 'Unpublish tip'}).first()
+  const reasonDialog = (page: Page) => page.getByRole('dialog', {name: 'Why does this tip go offline?'})
+  const banner = (page: Page) => page.getByRole('status').filter({hasText: 'This tip is offline'})
+
+  async function openEditor(page: Page, persona: Persona, place: {id: string; title: string}) {
+    await signInAsPersona(page, persona)
+    await gotoInApp(page, `/tips/${place.id}/edit`)
+    await expect(page.getByRole('textbox', {name: 'What problem are you solving?'})).toHaveValue(place.title)
+  }
+
+  test('a moderator unpublishing somebody else\'s tip in the editor gives a reason and a note; the author reads both', async ({page}) => {
+    await seedFeedback(page)
+    await openEditor(page, 'moderator', THEIRS)
+
+    await unpublishButton(page).click()
+    const dialog = reasonDialog(page)
+    await pick(dialog, 'Dangerous advice')
+    await dialog.getByRole('textbox', {name: 'Note for the owner (optional)'}).fill('Fix the glue step')
+    await dialog.getByRole('button', {name: 'Unpublish', exact: true}).click()
+
+    await expect(dialog).toHaveCount(0)
+    await expect.poll(async () => (await liveTip(page, THEIRS.id)).published).toBe(false)
+    expect(await liveTip(page, THEIRS.id)).toMatchObject({unpublishedReason: 'dangerous', unpublishedNote: 'Fix the glue step'})
+    expect(await notificationsOf(page, OWNER.user2, 'unpublished')).toHaveLength(1)
+
+    await switchPersonaInApp(page, 'user2', `/tips/${THEIRS.id}`)
+    await expect(banner(page)).toContainText('Reason: Dangerous advice')
+    await expect(banner(page)).toContainText('Note from the moderator: Fix the glue step')
+  })
+
+  test('an owner unpublishing their own tip gives no reason and leaves no banner', async ({page}) => {
+    await seedFeedback(page)
+    await openEditor(page, 'user', MINE)
+
+    await unpublishButton(page).click()
+    await expect(reasonDialog(page)).toHaveCount(0)
+    await page.getByRole('dialog', {name: /^Unpublish this tip\?/}).getByRole('button', {name: 'Unpublish', exact: true}).click()
+
+    await expect.poll(async () => (await liveTip(page, MINE.id)).published).toBe(false)
+    expect((await liveTip(page, MINE.id)).unpublishedReason).toBeUndefined()
+    expect(await notificationsOf(page, OWNER.user, 'unpublished')).toHaveLength(0)
+  })
+
+  test('an admin unpublishing somebody else\'s tip from the All tips list gives a reason', async ({page}) => {
+    await seedFeedback(page)
+    await signInAsPersona(page, 'admin')
+    await gotoInApp(page, '/admin/tips')
+    const row = page.getByRole('row', {name: new RegExp(THEIRS.title)})
+
+    await row.getByRole('button', {name: 'Unpublish'}).click()
+    const dialog = reasonDialog(page)
+    await pick(dialog, 'Spam or advertising')
+    await dialog.getByRole('button', {name: 'Unpublish', exact: true}).click()
+
+    await expect(row).toContainText('Draft')
+    expect(await liveTip(page, THEIRS.id)).toMatchObject({published: false, unpublishedReason: 'spam'})
+  })
+})

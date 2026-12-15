@@ -5,7 +5,11 @@ import {
     createFeedback,
     MAX_OPEN_ITEMS,
     MAX_SENDS_PER_HOUR,
+    REPORT_OWNER_INDEX,
+    REPORT_STATUS_INDEX,
     REPORT_TARGET_INDEX,
+    SUGGESTION_OWNER_INDEX,
+    SUGGESTION_STATUS_INDEX,
     SUGGESTION_TARGET_INDEX,
 } from './core';
 import {createStoreTarget} from '#modules/stores/feedback-target';
@@ -104,9 +108,12 @@ function createFakeDynamo() {
                     const storeId = values(input)[':storeId'];
                     return {Items: [...table(input.TableName).values()].filter(row => row.storeId === storeId).map(row => structuredClone(row))};
                 }
-                assert.ok([REPORT_TARGET_INDEX, SUGGESTION_TARGET_INDEX].includes(input.IndexName), `unknown index ${input.IndexName}`);
-                const targetId = values(input)[':targetId'];
-                return {Items: [...table(input.TableName).values()].filter(row => row.targetId === targetId).map(row => structuredClone(row))};
+                const known = [REPORT_TARGET_INDEX, SUGGESTION_TARGET_INDEX, REPORT_OWNER_INDEX, SUGGESTION_OWNER_INDEX, REPORT_STATUS_INDEX, SUGGESTION_STATUS_INDEX];
+                assert.ok(known.includes(input.IndexName), `unknown index ${input.IndexName}`);
+                const [, keyName, keyValue] = /^(#?\w+) = (:\w+)$/.exec(input.KeyConditionExpression)!;
+                return {Items: [...table(input.TableName).values()]
+                    .filter(row => row[nameOf(input, keyName)] === values(input)[keyValue] && (!input.FilterExpression || matches(input, row)))
+                    .map(row => structuredClone(row))};
             }
             case 'ScanCommand':
                 return {Items: [...table(input.TableName).values()].filter(row => matches(input, row)).map(row => structuredClone(row))};
@@ -649,8 +656,8 @@ describe('feedback: dismissFeedback, targetFeedback and reviewQueue', () => {
         await assert.rejects(core.targetFeedback(OWNER, {targetModule: 'Store', targetId: STORE}), ForbiddenError);
         const items = await core.targetFeedback(MOD, {targetModule: 'Store', targetId: STORE});
         const suggestionItem = items.find(item => item.id === suggestionId)!;
-        assert.deepEqual(JSON.parse(suggestionItem.proposedValue!), ['t1', 't9']);
-        assert.deepEqual(JSON.parse(suggestionItem.baseValue!), ['t1']);
+        assert.deepEqual(suggestionItem.proposedValue, ['t1', 't9']);
+        assert.deepEqual(suggestionItem.baseValue, ['t1']);
         assert.equal(suggestionItem.outdated, false);
         assert.equal((await core.targetFeedback(MOD, {targetModule: 'Store', targetId: STORE})).length, 2);
         assert.ok((await core.targetFeedback(MOD, {targetModule: 'Store', targetId: STORE})).some(item => item.id === reportId));
@@ -679,7 +686,7 @@ describe('feedback: the handler dispatch', () => {
         const generic = ['reportTarget', 'suggestEdit', 'decideReport', 'decideSuggestion', 'dismissFeedback', 'targetFeedback', 'reviewQueue'];
         const feedback: any = {
             ...Object.fromEntries(generic.map(name => [name, fake(name)])),
-            operations: {reopenStore: fake('reopenStore'), unpublishStore: fake('unpublishStore')},
+            operations: {reopenStore: fake('reopenStore'), unpublishStore: fake('unpublishStore'), unpublishTip: fake('unpublishTip')},
         };
         for (const name of OPERATION_NAMES) {
             await dispatch(feedback, {typeName: 'Mutation', fieldName: name, arguments: {n: name}, identity: STRANGER});
@@ -1071,6 +1078,43 @@ describe('feedback: reports on tips', () => {
             ['reportDecided', STRANGER.sub, {outcome: 'confirmed'}],
             ['unpublished', OWNER.sub, {reason: 'dangerous'}],
         ]);
+    });
+
+    it('confirming with a reason and a note stores the note as the banner note', async () => {
+        const {core, db} = tipSetup();
+        const {id} = await core.reportTarget(STRANGER, tipReport());
+        assert.deepEqual(await core.decideReport(MOD, {id, decision: 'confirm', action: 'spam', note: 'Ad'}), {id});
+        assert.deepEqual([db.get('Tip', TIP)!.unpublishedReason, db.get('Tip', TIP)!.unpublishedNote], ['spam', 'Ad']);
+    });
+
+    it('a moderator unpublishing someone else\'s tip must give a valid reason, and the author is told', async () => {
+        const {core, db, notes} = tipSetup();
+        const unpublishTip = core.operations.unpublishTip!;
+        assert.deepEqual(await unpublishTip(MOD, {tipId: TIP}), {error: 'INVALID_INPUT'});
+        assert.deepEqual(await unpublishTip(MOD, {tipId: TIP, reason: 'bogus'}), {error: 'INVALID_INPUT'});
+        assert.deepEqual(await unpublishTip(MOD, {tipId: TIP, reason: 'spam', note: 'x'.repeat(5000)}), {error: 'INVALID_INPUT'});
+        assert.deepEqual(await unpublishTip(MOD, {tipId: TIP, reason: 'dangerous', note: 'Fix the glue'}), {id: TIP});
+        const tip = db.get('Tip', TIP)!;
+        assert.deepEqual([tip.published, tip.unpublishedReason, tip.unpublishedNote, tip.lastModifiedBy], [false, 'dangerous', 'Fix the glue', MOD.sub]);
+        assert.ok(tip.unpublishedAt);
+        assert.deepEqual(notes.map(note => [note.type, note.to, note.params]), [['unpublished', OWNER.sub, {reason: 'dangerous'}]]);
+        const [audit] = db.rows('AuditLog');
+        assert.deepEqual([audit!.entityType, audit!.field, audit!.oldValue, audit!.newValue, audit!.reason, audit!.targetUserId], ['Tip', 'published', 'true', 'false', 'dangerous', OWNER.sub]);
+        assert.deepEqual(await unpublishTip(MOD, {tipId: TIP, reason: 'spam'}), {error: 'NO_CHANGE'});
+    });
+
+    it('an owner unpublishing their own tip gives no reason and wipes an older banner', async () => {
+        const {core, db, notes} = tipSetup({...LIVE_TIP, unpublishedReason: 'spam', unpublishedNote: 'old', unpublishedAt: 'x'});
+        assert.deepEqual(await core.operations.unpublishTip!(OWNER, {tipId: TIP, reason: 'spam', note: 'ignored'}), {id: TIP});
+        const tip = db.get('Tip', TIP)!;
+        assert.deepEqual([tip.published, tip.unpublishedReason, tip.unpublishedNote, tip.unpublishedAt], [false, undefined, undefined, undefined]);
+        assert.equal(notes.length, 0);
+    });
+
+    it('a stranger may not unpublish, an unknown or deleted tip is not found', async () => {
+        await assert.rejects(tipSetup().core.operations.unpublishTip!(STRANGER, {tipId: TIP}), ForbiddenError);
+        assert.deepEqual(await tipSetup(null).core.operations.unpublishTip!(MOD, {tipId: TIP, reason: 'spam'}), {error: 'TARGET_NOT_FOUND'});
+        assert.deepEqual(await tipSetup({...LIVE_TIP, deletedAt: 'x'}).core.operations.unpublishTip!(MOD, {tipId: TIP, reason: 'spam'}), {error: 'TARGET_NOT_FOUND'});
     });
 
     it('refuses a reason that is not one of the tip reasons', async () => {
@@ -1562,6 +1606,6 @@ describe('feedback: a suggested branch', () => {
         const {core} = branchSetup({}, [BRANCH]);
         await core.suggestEdit(STRANGER, suggestBranch('3511LX 9 a'));
         const [item] = await core.reviewQueue(MOD, {targetModule: 'Store'});
-        assert.deepEqual([item!.field, JSON.parse(item!.proposedValue!), item!.outdated], ['locations', 'Markt 9A, Utrecht', false]);
+        assert.deepEqual([item!.field, item!.proposedValue, item!.outdated], ['locations', 'Markt 9A, Utrecht', false]);
     });
 });

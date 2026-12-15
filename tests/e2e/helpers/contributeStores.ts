@@ -192,7 +192,7 @@ export async function expectOnDetail(page: Page, name: string, url: string | Reg
 export async function mockStoreNames(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const records = window.__E2E_MOCK__?.getState().data.recordsByModel.Store ?? []
-    return records.filter((record) => record.published !== false).map((record) => String(record.name))
+    return records.filter((record) => record.published !== false && !record.deletedAt).map((record) => String(record.name))
   })
 }
 

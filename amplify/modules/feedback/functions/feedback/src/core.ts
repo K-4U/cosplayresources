@@ -30,9 +30,13 @@ import type {AdapterEnv, AdapterFactory, Effects, FeedbackResult, FeedbackTarget
 export {DECLINE_REASONS, MAX_ACTION_TEXT_LENGTH, MAX_NOTE_LENGTH, MAX_OPEN_ITEMS, MAX_SENDS_PER_HOUR, MODERATOR_GROUPS, parseJson};
 export type {FeedbackResult, Item, Operation};
 
-/** Secondary indexes Amplify creates for `index('targetId')` (pluralised lower-camel model + `By` + field). */
+/** Secondary indexes of the Report and Suggestion models (`feedback/data.ts`): by target, by owner (the open-item limit) and by status (the review queue). */
 export const REPORT_TARGET_INDEX = 'reportsByTargetId';
 export const SUGGESTION_TARGET_INDEX = 'suggestionsByTargetId';
+export const REPORT_OWNER_INDEX = 'reportsByOwner';
+export const SUGGESTION_OWNER_INDEX = 'suggestionsByOwner';
+export const REPORT_STATUS_INDEX = 'reportsByStatus';
+export const SUGGESTION_STATUS_INDEX = 'suggestionsByStatus';
 
 const HOUR_SECONDS = 3600;
 /** A decision that races a draft autosave is retried this often before it gives up. */
@@ -76,8 +80,9 @@ export interface FeedbackItem {
     /** The part of the target the report is about (a store's branch). */
     subTargetId?: string;
     field?: string;
-    proposedValue?: string;
-    baseValue?: string;
+    // The value itself, not its JSON text: AppSync serialises an AWSJSON field, so JSON text would arrive wrapped a second time.
+    proposedValue?: unknown;
+    baseValue?: unknown;
     note?: string;
     outdated?: boolean;
     /** The target (or, for a report on a part of it, that part) is gone for readers: the report stays decidable. */
@@ -184,8 +189,8 @@ export function createFeedback(deps: FeedbackDeps) {
 
     async function openItemCount(sub: string): Promise<number> {
         const [reports, suggestions] = await Promise.all([
-            dynamo.scan(tables.report, {where: {owner: sub, status: 'open'}}),
-            dynamo.scan(tables.suggestion, {where: {owner: sub, status: 'open'}}),
+            dynamo.query(tables.report, {index: REPORT_OWNER_INDEX, key: {owner: sub}, where: {status: 'open'}}),
+            dynamo.query(tables.suggestion, {index: SUGGESTION_OWNER_INDEX, key: {owner: sub}, where: {status: 'open'}}),
         ]);
         return reports.length + suggestions.length;
     }
@@ -489,7 +494,7 @@ export function createFeedback(deps: FeedbackDeps) {
         const outdated = Boolean(live) && Object.hasOwn(adapter.suggestible, row.field)
             && !sameSuggestionValue(parseJson(row.baseValue), adapter.readValue(row.field, live!));
         return {
-            id: row.id, kind, targetModule: row.targetModule, targetId: row.targetId, field: row.field, proposedValue: row.proposedValue, baseValue: row.baseValue,
+            id: row.id, kind, targetModule: row.targetModule, targetId: row.targetId, field: row.field, proposedValue: parseJson(row.proposedValue), baseValue: parseJson(row.baseValue),
             note: row.note, outdated, createdAt: row.createdAt,
         };
     }
@@ -525,8 +530,8 @@ export function createFeedback(deps: FeedbackDeps) {
         const adapter = adapterFor(args?.targetModule);
         if (!adapter) throw new Error('Unknown targetModule');
         const [reports, suggestions] = await Promise.all([
-            dynamo.scan(tables.report, {where: {status: 'open', targetModule: adapter.module}}),
-            dynamo.scan(tables.suggestion, {where: {status: 'open', targetModule: adapter.module}}),
+            dynamo.query(tables.report, {index: REPORT_STATUS_INDEX, key: {status: 'open'}, where: {targetModule: adapter.module}}),
+            dynamo.query(tables.suggestion, {index: SUGGESTION_STATUS_INDEX, key: {status: 'open'}, where: {targetModule: adapter.module}}),
         ]);
         // A suggestion is compared with the live value; a report only needs the target when the module inspects its targets.
         const targets = new Map<string, Item | undefined>();

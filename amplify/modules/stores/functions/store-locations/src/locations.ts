@@ -129,10 +129,12 @@ export function createStoreLocations(deps: LocationsDeps) {
      * owned through its Draft (see `ownsEntity`). `exists` is false for an unknown or deleted store.
      */
     async function storeContext(storeId: string, sub: string | undefined) {
-        const [store, draft] = await Promise.all([
+        const [store, draftRow] = await Promise.all([
             dynamo.get(tables.store, {id: storeId}),
             dynamo.get(tables.draft, {entityType: 'Store', entityId: storeId}),
         ]);
+        // A soft-deleted draft counts as absent.
+        const draft = draftRow && !draftRow.deletedAt ? draftRow : undefined;
         const live = store && !store.deletedAt ? store : undefined;
         return {
             store,

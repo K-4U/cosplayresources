@@ -63,7 +63,7 @@ test.describe('mock-mode stores and tips flows', () => {
     await signInAsPersona(page, 'admin')
     await page.goto('/stores/store-1/edit')
 
-    await expect(page).toHaveURL('/stores/store-1/edit')
+    await expect(page).toHaveURL('/stores/foam-depot/edit')
     await expect(page.getByRole('textbox', {name: 'Store Name'})).toHaveValue('Foam Depot')
   })
 
@@ -147,7 +147,7 @@ test.describe('mock-mode stores and tips flows', () => {
     await signInAsPersona(page, 'admin')
     await page.goto('/tips/tip-1/edit')
 
-    await expect(page).toHaveURL('/tips/tip-1/edit')
+    await expect(page).toHaveURL('/tips/prime-eva-foam-before-painting/edit')
     // tip-1 is published: its changes autosave as a draft, so there is no "Save draft" button, only "Publish changes".
     await expect(page.getByRole('button', {name: 'Save Draft'})).toHaveCount(0)
     await expect(page.getByRole('button', {name: 'Publish changes'})).toBeVisible()

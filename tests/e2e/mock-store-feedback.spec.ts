@@ -148,11 +148,11 @@ test.describe('a guest and the report / suggest buttons', () => {
     })
   }
 
-  test('the same two actions are not in the "More options" menu for a guest', async ({page}) => {
+  test('a guest gets no "More options" menu: it would be empty', async ({page}) => {
     await seedFeedback(page)
     await openStoreAs(page, 'guest', SHOP)
 
-    await page.getByRole('button', {name: 'More options'}).click().catch(() => {})
+    await expect(page.getByRole('button', {name: 'More options'})).toHaveCount(0)
     for (const name of ['Report this store', 'Suggest a change']) await expect(page.getByText(name, {exact: true})).toHaveCount(0)
   })
 

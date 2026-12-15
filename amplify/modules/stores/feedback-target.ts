@@ -63,10 +63,12 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
          * is owned through its Draft (see `ownsEntity`). `live` is undefined for an unknown or deleted store.
          */
         async function context(storeId: string, sub: string | undefined): Promise<TargetContext> {
-            const [store, draft] = await Promise.all([
+            const [store, draftRow] = await Promise.all([
                 dynamo.get(tables.store, {id: storeId}),
                 dynamo.get(tables.draft, {entityType: 'Store', entityId: storeId}),
             ]);
+            // A soft-deleted draft counts as absent.
+            const draft = draftRow && !draftRow.deletedAt ? draftRow : undefined;
             return {
                 live: store && !store.deletedAt ? store : undefined,
                 known: Boolean(store || draft),
@@ -137,7 +139,7 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
                     const timestamp = now().toISOString();
                     await dynamo.update(tables.store, {id: storeId}, {set: {faviconUrl: favicon, updatedAt: timestamp}, condition: ID_EXISTS});
                     const draft = await dynamo.get(tables.draft, {entityType: 'Store', entityId: storeId});
-                    if (draft?.payload) {
+                    if (draft?.payload && !draft.deletedAt) {
                         const payload = JSON.parse(draft.payload);
                         // Only a draft that now holds the new address (it took the suggestion) takes the new icon with it.
                         if (payload.url === url) {
@@ -216,10 +218,10 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
 
         function applySuggestion(application: SuggestionApplication): Effects | Promise<Effects> {
             if (application.field === 'locations') return addBranch(application);
-            const {live, context: ctx, field, value, before, timestamp} = application;
+            const {live, context: ctx, field, value, before, timestamp, caller} = application;
             const attribute = FIELD_SPECS[field as SuggestibleField].attribute;
             const clears = value === null;
-            const set: Item = {updatedAt: timestamp, ...(clears ? {} : {[attribute]: value})};
+            const set: Item = {updatedAt: timestamp, lastModifiedBy: caller.sub, ...(clears ? {} : {[attribute]: value})};
             const remove: string[] = clears ? [attribute] : [];
             // A new website is a new chance: the "may be down" marker goes.
             if (field === 'url') remove.push('websiteDownAt');
@@ -251,7 +253,7 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
         /** The store is closed (it stays published): the state, its audit row. Telling the owner follows the commit. */
         function closeStoreSteps(caller: ReportConfirmation['caller'], live: Item, timestamp: string): TransactStep[] {
             return [
-                patchStep(tables.store, live.id, {closedAt: timestamp, updatedAt: timestamp}),
+                patchStep(tables.store, live.id, {closedAt: timestamp, updatedAt: timestamp, lastModifiedBy: caller.sub}),
                 auditRow(caller, live.id, {field: 'closedAt', oldValue: null, newValue: timestamp, targetUserId: live.owner}),
             ];
         }
@@ -290,14 +292,14 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
             if (reason === 'closed') {
                 steps.push(...closeStoreSteps(caller, live, timestamp));
             } else if (reason === 'website_dead') {
-                steps.push(patchStep(tables.store, live.id, {websiteDownAt: timestamp, updatedAt: timestamp}));
+                steps.push(patchStep(tables.store, live.id, {websiteDownAt: timestamp, updatedAt: timestamp, lastModifiedBy: caller.sub}));
                 steps.push(auditRow(caller, live.id, {field: 'websiteDownAt', oldValue: null, newValue: timestamp, targetUserId: live.owner}));
             } else if (reason === 'duplicate' || reason === 'scam') {
                 // The moderator may pick another reason than the report's; an owner confirming a report on their own store gives none.
                 const picked: UnpublishReason = isOneOf(STORE_UNPUBLISH_REASONS, action) ? action : reason;
                 unpublishReason = isStaff(caller) && !ctx.owned ? picked : undefined;
                 const {set, remove} = unpublishFields(unpublishReason, note, picked === 'duplicate' ? report.relatedTargetId : undefined);
-                steps.push(patchStep(tables.store, live.id, set, remove));
+                steps.push(patchStep(tables.store, live.id, {...set, lastModifiedBy: caller.sub}, remove));
                 steps.push(auditRow(caller, live.id, {
                     field: 'published', oldValue: live.published, newValue: false, targetUserId: live.owner, reason: unpublishReason ?? reason,
                 }));
@@ -332,7 +334,7 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
 
             const {set, remove} = unpublishFields(reason, note, undefined);
             await dynamo.transactWrite([
-                patchStep(tables.store, storeId, set, remove),
+                patchStep(tables.store, storeId, {...set, lastModifiedBy: caller.sub}, remove),
                 auditRow(caller, storeId, {field: 'published', oldValue: true, newValue: false, targetUserId: ctx.live.owner, reason}),
             ]);
             if (reason) {
@@ -352,7 +354,7 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
             if (!ctx.live.closedAt) return {error: 'NO_CHANGE'};
 
             await dynamo.transactWrite([
-                patchStep(tables.store, storeId, {updatedAt: now().toISOString()}, ['closedAt']),
+                patchStep(tables.store, storeId, {updatedAt: now().toISOString(), lastModifiedBy: caller.sub}, ['closedAt']),
                 auditRow(caller, storeId, {field: 'closedAt', oldValue: ctx.live.closedAt, newValue: null, targetUserId: ctx.live.owner}),
             ]);
             await tellOwner(ctx.live, caller, {type: 'storeReopened', target: {kind: 'store', id: storeId}});

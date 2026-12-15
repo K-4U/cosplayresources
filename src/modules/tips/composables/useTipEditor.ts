@@ -110,7 +110,7 @@ export function useTipEditor() {
     }
 
     async function loadTipTags() {
-        const {data} = await ((client.models as any).TipTag.list() as Promise<{ data: TipTagRecord[] }>)
+        const {data} = await ((client.models as any).TipTag.list({filter: {deletedAt: {attributeExists: false}}}) as Promise<{ data: TipTagRecord[] }>)
         tipTags.value = [...(data ?? [])].sort((a, b) => a.name.localeCompare(b.name))
     }
 

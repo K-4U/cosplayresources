@@ -128,7 +128,7 @@ test.describe('actions dialog: using the list', () => {
 
     // Too short to search the site: nothing to offer, so the dialog says so.
     await searchField(page).fill('z')
-    await expect(page.getByRole('status')).toContainText('No action matches "z"')
+    await expect(dialog(page).getByRole('status')).toContainText('No action matches "z"')
   })
 
   test('toggle dark mode changes the theme', async ({page}) => {

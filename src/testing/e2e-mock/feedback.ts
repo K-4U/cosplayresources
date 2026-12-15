@@ -248,7 +248,7 @@ export interface FeedbackToolkit {
   requireUser(): MockFeedbackCaller
 }
 
-export type MockFeedbackAdapterFactory = (toolkit: FeedbackToolkit) => {adapter: MockFeedbackAdapter}
+export type MockFeedbackAdapterFactory = (toolkit: FeedbackToolkit) => {adapter: MockFeedbackAdapter; operations?: Record<string, (args: Row) => FeedbackResult>}
 
 export function createMockFeedback(env: MockFeedbackEnv, options: {adapters?: MockFeedbackAdapterFactory[]} = {}) {
   const rows = (model: string) => env.records(model)
@@ -310,7 +310,12 @@ export function createMockFeedback(env: MockFeedbackEnv, options: {adapters?: Mo
   // The stores' adapter is always there; a module adds its own factory.
   const store = createStoreAdapter(toolkit)
   const adapters = new Map<string, MockFeedbackAdapter>()
-  for (const {adapter} of [{adapter: store.adapter}, ...(options.adapters ?? []).map((factory) => factory(toolkit))]) adapters.set(adapter.module, adapter)
+  const extraOperations: Record<string, (args: Row) => FeedbackResult> = {}
+  for (const {adapter, operations} of (options.adapters ?? []).map((factory) => factory(toolkit))) {
+    adapters.set(adapter.module, adapter)
+    Object.assign(extraOperations, operations)
+  }
+  adapters.set(store.adapter.module, store.adapter)
   const adapterOf = (module: unknown): MockFeedbackAdapter | undefined => typeof module === 'string' ? adapters.get(module) : undefined
 
   /** Counts this call in the caller's hourly window; seconds to wait when the budget is used up. */
@@ -608,6 +613,8 @@ export function createMockFeedback(env: MockFeedbackEnv, options: {adapters?: Mo
     reportTarget, suggestEdit, decideReport, decideSuggestion, dismissFeedback, targetFeedback, reviewQueue,
     // The stores' own operations (they take a store offline, bring a closed one back): same Lambda, store adapter.
     ...(store.operations satisfies MockStoreOperations),
+    // Operations of the other adapters (the tips').
+    unpublishTip: (args: Row): FeedbackResult => extraOperations.unpublishTip(args),
   }
 }
 

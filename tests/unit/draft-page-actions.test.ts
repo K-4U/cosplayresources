@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   ask: vi.fn(),
 }))
 
-vi.mock('vue-i18n', () => ({useI18n: () => ({t: (key: string) => key})}))
+vi.mock('vue-i18n', async importOriginal => ({...await importOriginal<typeof import('vue-i18n')>(), useI18n: () => ({t: (key: string) => key})}))
 vi.mock('@/composables/usePageActions', () => ({usePageActions: (actions: () => PageActionDefinition[]) => { mocks.actions = actions }}))
 vi.mock('@/composables/useActionConfirm', () => ({useActionConfirm: () => ({ask: mocks.ask})}))
 

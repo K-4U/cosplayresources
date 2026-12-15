@@ -9,14 +9,18 @@ import {publicRead} from '#modules/generic/publicRead';
  */
 export const newsData = {
   NewsItem: a.model({
+    // Amplify wants every required field readable by every role that appears anywhere in the model, `lastModifiedBy`'s
+    // owner and Moderator rules included. The model itself is Admin-only, so this grants nobody a read of the row.
     title: a.string().required().authorization(allow => [
       allow.owner().identityClaim('sub').to(['read']),
-      allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
+      allow.group('Moderator').to(['read']),
       allow.group('Admin'),
     ]),
     content: a.string(),
     summary: a.string(),
     published: a.boolean(),
+    // News is never deleted: the delete sets this, and the public queries leave such an item out.
+    deletedAt: a.string(),
     // The item's title in its URL; the slugs it had before stay in `previousSlugs` so old links redirect.
     slug: a.string(),
     previousSlugs: a.string().array(),
@@ -25,8 +29,8 @@ export const newsData = {
     comments: a.hasMany('Comment', 'newsItemId'),
   }).secondaryIndexes(index => [
     index('slug').name('bySlug'),
-  ]).authorization(allow => [
-    allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
+    index('owner').name('newsItemsByOwner'),
+  ]).disableOperations(['delete']).authorization(allow => [
     allow.group('Admin'),
   ]),
 

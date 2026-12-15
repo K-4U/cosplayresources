@@ -205,7 +205,7 @@ export function allows(rules: Rule[], caller: Caller['kind'], op: Op, opts: {own
     if (!rule.ops.includes(op)) return false
     switch (rule.strategy) {
       case 'publicApiKey':
-        return true // anyone holding the public API key, i.e. every caller of the site
+        return caller === 'guest' // the gateway sends every signed-in call as userPool, so only a guest uses the API key
       case 'guest':
         return caller === 'guest'
       case 'authenticated':

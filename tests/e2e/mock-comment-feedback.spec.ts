@@ -279,7 +279,7 @@ test.describe('the moderators\' queue for comments', () => {
     await switchPersonaInApp(page, 'user', `/tips/${TIP.id}`)
     await expect(page.getByText(SPAMMY.text)).toHaveCount(0)
     await expect(page.getByText('[deleted]')).toBeVisible()
-    await expect(page.getByRole('button', {name: /More actions|Meer acties/})).toHaveCount(0)
+    await expect(page.locator('.comment-body', {hasText: '[deleted]'}).getByRole('button', {name: /More actions|Meer acties/})).toHaveCount(0)
   })
 
   test('a moderator confirms with a replacement text: the text changes, says so, and the author is told', async ({page}) => {

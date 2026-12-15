@@ -23,9 +23,13 @@ export function failuresAreVisible(): boolean {
  * - Sentry, when Sentry is switched on (production builds of `main`; `captureHandledError` is a no-op elsewhere)
  * - a red toast, per `failuresAreVisible()`
  */
+/** Refusals the page answers itself with a friendly message: no raw toast, no Sentry event. */
+const EXPECTED_REFUSALS = ['MFA_REQUIRED']
+
 export function reportDataFailure(operation: string, error: unknown, extra: Record<string, unknown> = {}): void {
     const message = error instanceof Error ? error.message : String(error ?? 'Unknown error')
     console.error(`[Data] ${operation}:`, error, extra)
+    if (EXPECTED_REFUSALS.some(refusal => message.includes(refusal))) return
 
     captureHandledError(
         error instanceof Error ? error : new Error(`[Data] ${operation}: ${message}`),

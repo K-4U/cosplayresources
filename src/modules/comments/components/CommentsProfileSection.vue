@@ -17,9 +17,10 @@ const client = useData()
 const {loadCommentParents} = useCommentParents()
 
 async function load() {
-  const {data: comments} = await client.models.Comment.list({
-    filter: {owner: {contains: props.userId}, deleted: {ne: true}}
-  })
+  const {data: comments} = await client.models.Comment.listCommentByOwner(
+    {owner: props.userId},
+    {filter: {deleted: {ne: true}}},
+  )
   const parents = await loadCommentParents(comments)
 
   return comments.filter(comment => parents[comment.id]).map(comment => ({

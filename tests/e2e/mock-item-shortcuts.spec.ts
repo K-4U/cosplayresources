@@ -3,8 +3,8 @@ import {signInAsPersona} from './helpers/personas'
 
 // `E` edits and `F` favourites on a tip's and a store's detail page.
 const ITEMS = [
-  {kind: 'tip', path: '/tips/tip-1', editPath: '/tips/tip-1/edit', heart: /Favourites$/},
-  {kind: 'store', path: '/stores/store-1', editPath: '/stores/store-1/edit', heart: /Favourites$/},
+  {kind: 'tip', path: '/tips/prime-eva-foam-before-painting', editPath: '/tips/prime-eva-foam-before-painting/edit', heart: /Favourites$/},
+  {kind: 'store', path: '/stores/foam-depot', editPath: '/stores/foam-depot/edit', heart: /Favourites$/},
 ]
 
 for (const item of ITEMS) {

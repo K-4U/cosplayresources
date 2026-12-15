@@ -13,8 +13,10 @@ export const tipsData = {
     slug: a.string().required(),
     sortOrder: a.integer(),
     tags: a.hasMany('TipTag', 'categoryId'),
-  }).authorization(allow => [
+    deletedAt: a.string(),
+  }).disableOperations(['delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
+    allow.authenticated().to(['read']),
     allow.group('Admin'),
   ]),
 
@@ -24,10 +26,12 @@ export const tipsData = {
     color: a.string(),
     categoryId: a.id(),
     category: a.belongsTo('TipTagCategory', 'categoryId'),
-  }).authorization(allow => [
+    // Tags are never deleted: an admin's delete sets this, and every list leaves such a tag out.
+    deletedAt: a.string(),
+  }).disableOperations(['delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
     // Any signed-in user can add a missing tag from the tip editor; only Admins edit or delete.
-    allow.authenticated().to(['create']),
+    allow.authenticated().to(['read', 'create']),
     allow.group('Admin'),
   ]),
 
@@ -47,6 +51,8 @@ export const tipsData = {
     // Why a moderator took the tip offline after a report (written by the feedback Lambda); only counts while `published` is false.
     unpublishedReason: a.string(),
     unpublishedAt: a.string(),
+    // The moderator's note with it (written by the feedback Lambda, shown to the author with the reason).
+    unpublishedNote: a.string(),
     deletedAt: a.string(),
     // The tip's name in its URL. Set when the live row is created and refreshed on publish when the title changed;
     // the slugs it had before stay in `previousSlugs` so old links redirect.
@@ -58,7 +64,8 @@ export const tipsData = {
     votes: a.hasMany('Vote', 'tipId'),
   }).secondaryIndexes(index => [
     index('slug').name('bySlug'),
-  ]).authorization(allow => [
+    index('owner').name('tipsByOwner'),
+  ]).disableOperations(['delete']).authorization(allow => [
     allow.owner().identityClaim('sub'),
     allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
     allow.group('Admin'),
@@ -71,6 +78,7 @@ export const tipsData = {
     owner: a.string(),
   }).secondaryIndexes(index => [
     index('tipId').name('tipFavouritesByTipId'),
+    index('owner').name('tipFavouritesByOwner'),
   ]).authorization(allow => [
     allow.owner().identityClaim('sub'),
     allow.group('Admin'),

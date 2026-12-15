@@ -2,6 +2,7 @@ import {computed, ref, toValue, watch, type ComputedRef, type MaybeRefOrGetter} 
 import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
+import {listAll} from '@/utils/listAll'
 
 type Store = Schema['Store']['type']
 type Tip = Schema['Tip']['type']
@@ -34,16 +35,14 @@ export function useRelatedTips(
         if (!current || storeTagIds.size === 0) return
 
         try {
-            // Every mapping row (material name -> store tag id); the table is small, so page through it.
-            const names: string[] = []
-            let token: string | undefined
-            do {
-                const result: any = await client.models.MaterialMapping.list({limit: 100, nextToken: token} as any)
-                for (const mapping of result.data ?? []) {
-                    if (mapping.tagId && storeTagIds.has(mapping.tagId)) names.push(mapping.materialName)
-                }
-                token = result.nextToken ?? undefined
-            } while (token)
+            // The mapping rows (material name -> store tag id) of this store's tags, one tag-index query per tag.
+            const perTag = await Promise.all([...storeTagIds].map(async tagId => {
+                const {items, errors} = await listAll<{materialName: string}>(nextToken =>
+                    client.models.MaterialMapping.listMaterialMappingByTagId({tagId}, {nextToken: nextToken ?? undefined}) as any)
+                if (errors.length) throw new Error(errors[0]?.message ?? 'Failed to load material mappings')
+                return items.map(mapping => mapping.materialName)
+            }))
+            const names = perTag.flat()
 
             const uniqueNames = [...new Set(names)]
             if (uniqueNames.length === 0) return

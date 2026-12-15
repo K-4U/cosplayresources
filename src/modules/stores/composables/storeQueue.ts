@@ -16,7 +16,7 @@ export const STORE_QUEUE: FeedbackQueue = {
         const client = useData()
         const [stores, tags, locations] = await Promise.all([
             listAll<StoreRecord>(token => client.models.Store.list({nextToken: token ?? undefined, limit: 1000}) as any),
-            listAll<StoreTagRecord>(token => client.models.StoreTag.list({nextToken: token ?? undefined, limit: 1000}) as any),
+            listAll<StoreTagRecord>(token => client.models.StoreTag.list({nextToken: token ?? undefined, limit: 1000, filter: {deletedAt: {attributeExists: false}}}) as any),
             listAll<LocationRecord>(token => client.models.Location.list({nextToken: token ?? undefined, limit: 1000}) as any),
         ])
         const errors = [...stores.errors, ...tags.errors, ...locations.errors]

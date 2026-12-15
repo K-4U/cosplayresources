@@ -3,7 +3,8 @@ import {a} from '@aws-amplify/backend';
 /**
  * The ONLY way for a caller who is not the owner or staff to read a Store, Tip or NewsItem: the model itself has no public
  * read (Amplify can't express "published OR mine" per row). Guests and signed-in users get published, not deleted rows;
- * the owner also gets their own, Moderators and Admins everything. `filter` is a model-style filter object as JSON; the list comes back as JSON `{items, nextToken}`, a single row as JSON (a custom type can't `a.ref` a model, and a returned model type would hit its field-level rules, e.g. `id`).
+ * the owner also gets their own, Moderators and Admins every row but a deleted one (deleted rows are in no answer: staff reach them through the model, the admin pages). `lastModifiedBy` (the id of whoever last
+ * wrote the row) is only in the answer for staff and the row's owner. `filter` is a model-style filter object as JSON; the list comes back as JSON `{items, nextToken}`, a single row as JSON (a custom type can't `a.ref` a model, and a returned model type would hit its field-level rules, e.g. `id`).
  */
 export const publicRead = (model: string, options: {bySlug?: boolean} = {}) => ({
   [`public${model}s`]: a.query()

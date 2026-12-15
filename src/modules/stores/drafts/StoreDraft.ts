@@ -128,6 +128,10 @@ export class StoreDraft extends DraftEntity<StorePayload, StoreLive> {
         return (fresh?.data as StoreLive | null) ?? {...this.live.value!, published: false}
     }
 
+    protected override onlineFields() {
+        return {unpublishedReason: null, unpublishedNote: null, unpublishedAt: null, duplicateOfStoreId: null}
+    }
+
     /** Takes every shop with it when the store goes: a store that was never published, or a published one deleted. */
     protected override async onRemoved(): Promise<void> {
         await this.removeLocations()

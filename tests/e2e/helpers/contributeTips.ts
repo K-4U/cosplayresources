@@ -151,8 +151,11 @@ export async function hasCommentAction(card: Locator, name: string | RegExp): Pr
   if (await card.getByRole('button', {name, exact: typeof name === 'string'}).count()) return true
   const more = card.getByRole('button', {name: MORE_ACTIONS})
   if (!(await more.count())) return false
-  await more.click()
-  await expect(card.page().locator('.v-overlay--active .v-list-item').first()).toBeVisible()
+  // The first click can land while the card is still re-rendering (comments load in waves) and be swallowed: click again until the menu is open.
+  await expect(async () => {
+    if (!(await card.page().locator('.v-overlay--active .v-list-item').count())) await more.click()
+    await expect(card.page().locator('.v-overlay--active .v-list-item').first()).toBeVisible({timeout: 1000})
+  }).toPass({timeout: 10000})
   const found = (await commentMenuItem(card, name).count()) > 0
   await card.page().keyboard.press('Escape')
   await expect(card.page().locator('.v-overlay--active .v-list-item')).toHaveCount(0)

@@ -22,8 +22,8 @@ const BATCH_SIZE = 100
 
 /**
  * Models whose seed rows (and the matching S3 placeholder images) are demo content: they must only ever be
- * deployed into `ampx sandbox` environments, never into branch/production backends. The existing tag seeds are
- * real reference data and keep seeding everywhere.
+ * deployed into `ampx sandbox` environments, never into branch/production backends. Only these are seeded on deploy;
+ * the tag reference data (the other JSON files in `data/`) is seeded by hand with the `seed-data` Lambda.
  */
 const SANDBOX_ONLY_MODELS = new Set(['FeaturedCosplay'])
 
@@ -36,7 +36,7 @@ const DEPLOYMENT_TYPE_CONTEXT_KEY = 'amplify-backend-type'
 const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data')
 
 /**
- * Registers DynamoDB seed data for all JSON files found in `amplify/modules/featured/seed/data/`.
+ * Registers DynamoDB seed data for the demo models (`SANDBOX_ONLY_MODELS`) among the JSON files in `amplify/modules/featured/seed/data/`.
  *
  * File naming convention: the JSON filename (without extension) must exactly match
  * the Amplify model name as it appears in `backend.data.resources.tables`.
@@ -52,7 +52,7 @@ const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data')
  * Uses transactWriteItems (not batchWriteItem) so the table name is passed as a
  * VALUE not an object KEY — required for CDK token resolution to work correctly.
  *
- * Models listed in SANDBOX_ONLY_MODELS (currently `FeaturedCosplay`) are only seeded when the backend is deployed
+ * The models listed in SANDBOX_ONLY_MODELS (currently `FeaturedCosplay`) are the only ones seeded, and only when the backend is deployed
  * by `ampx sandbox`; the same gate controls the placeholder image deployment (see placeholder-deployment.ts).
  *
  * Call this from `amplify/backend.ts` after `defineBackend()` and all `postInit` hooks:
@@ -69,7 +69,8 @@ export function configureDataSeeding(backend: any): void {
     const isSandbox = backend.stack.node.tryGetContext(DEPLOYMENT_TYPE_CONTEXT_KEY) === 'sandbox'
     const files = fs.readdirSync(DATA_DIR)
         .filter(f => f.endsWith('.json'))
-        .filter(f => isSandbox || !SANDBOX_ONLY_MODELS.has(path.basename(f, '.json')))
+        .filter(f => SANDBOX_ONLY_MODELS.has(path.basename(f, '.json')))
+        .filter(() => isSandbox)
 
     if (files.length === 0) {
         console.warn('[seed] No JSON files found in', DATA_DIR)

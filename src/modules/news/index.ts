@@ -18,7 +18,6 @@ export const NewsModule = {
   menuItem: {to: '/news'},
   groupActions: {
     Unauthenticated: ['read'],
-    Moderator: ['create', 'update', 'delete'],
   },
   enabled: () => true,
   frontPageComponent: NewsDashboardCard,

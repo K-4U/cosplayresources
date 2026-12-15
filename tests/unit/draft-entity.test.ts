@@ -94,7 +94,9 @@ function fakeClient() {
             return {data: {}}
         },
     })
-    return {tables, calls, client: {models: {Note: model('Note'), Draft: model('Draft')}}}
+    // Nothing is hard-deleted: a deleted row stays in `tables` with `deletedAt`, and counts as gone for readers.
+    const alive = (name: string) => tables[name]!.filter(row => !row.deletedAt)
+    return {tables, alive, calls, client: {models: {Note: model('Note'), Draft: model('Draft')}}}
 }
 
 describe('DraftEntity (generic working-copy lifecycle)', () => {
@@ -132,7 +134,7 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
 
         it('autosave has nothing to do and writes nothing', async () => {
             expect(await note.saveDraft()).toBe(true)
-            expect(fake.tables.Draft).toHaveLength(0)
+            expect(fake.alive('Draft')).toHaveLength(0)
         })
     })
 
@@ -141,8 +143,8 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
             expect(await note.load(null)).toBe('ready')
             expect(note.isDirty.value).toBe(false)
             await note.saveDraft()
-            expect(fake.tables.Draft).toHaveLength(0)
-            expect(fake.tables.Note).toHaveLength(0)
+            expect(fake.alive('Draft')).toHaveLength(0)
+            expect(fake.alive('Note')).toHaveLength(0)
         })
 
         it('autosaves into the Draft row; the live row exists but stays unpublished', async () => {
@@ -173,7 +175,7 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
             note.payload.value.body = 'text only'
             const result = await note.publish()
             expect(result).toEqual({ok: false, errors: {title: 'required'}})
-            expect(fake.tables.Note).toHaveLength(0)
+            expect(fake.alive('Note')).toHaveLength(0)
         })
 
         it('the first save creates the live row unpublished (database-generated id); publishing updates it and clears the draft', async () => {
@@ -186,7 +188,7 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
             const result = await note.publish()
             expect(result.ok).toBe(true)
             expect(fake.tables.Note).toEqual([expect.objectContaining({id, title: 'Hello', published: true})])
-            expect(fake.tables.Draft).toHaveLength(0)
+            expect(fake.alive('Draft')).toHaveLength(0)
             expect(note.isPublished.value).toBe(true)
             expect(note.hasDraftRow.value).toBe(false)
             expect(note.canPublish.value).toBe(false) // identical to the published version
@@ -198,7 +200,7 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
             note.registerAsset('img/a.png')
             await note.saveDraft()
             await note.discard()
-            expect(fake.tables.Draft).toHaveLength(0)
+            expect(fake.alive('Draft')).toHaveLength(0)
             expect(removed).toEqual(['img/a.png'])
         })
     })
@@ -252,7 +254,7 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
             const result = await note.publish()
             expect(result.ok).toBe(true)
             expect(fake.tables.Note[0]).toMatchObject({title: 'Edited', published: true})
-            expect(fake.tables.Draft).toHaveLength(0)
+            expect(fake.alive('Draft')).toHaveLength(0)
             expect(note.hasUnpublishedChanges.value).toBe(false)
         })
 
@@ -281,7 +283,7 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
             await note.discard()
             expect(removed).toEqual(['img/draft-only.png'])
             expect(note.payload.value.title).toBe('Live title')
-            expect(fake.tables.Draft).toHaveLength(0)
+            expect(fake.alive('Draft')).toHaveLength(0)
             expect(fake.tables.Note[0]).toMatchObject({title: 'Live title', published: true})
             expect(note.hasUnpublishedChanges.value).toBe(false)
         })
@@ -298,8 +300,8 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
             note.registerAsset('img/draft-only.png')
             await note.saveDraft()
             await note.remove()
-            expect(fake.tables.Note).toHaveLength(0)
-            expect(fake.tables.Draft).toHaveLength(0)
+            expect(fake.alive('Note')).toHaveLength(0)
+            expect(fake.alive('Draft')).toHaveLength(0)
             expect(removed.sort()).toEqual(['img/draft-only.png', 'img/live.png'])
         })
     })

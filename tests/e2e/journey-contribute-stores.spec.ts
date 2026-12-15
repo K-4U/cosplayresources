@@ -732,14 +732,19 @@ test.describe('who can edit a store', () => {
     await expectMenuWithoutEditOrDelete(page)
   })
 
-  for (const persona of ['guest', 'user2'] as const) {
-    test(`${persona} sees no Edit or Delete on a store they did not add`, async ({page}) => {
-      await signInAs(page, persona)
-      await openStoreDetail(page, OWN_STORE.id, OWN_STORE.name)
+  test('a guest gets no menu at all on a store they did not add (nothing to offer: no Report, Edit or Delete)', async ({page}) => {
+    await signInAs(page, 'guest')
+    await openStoreDetail(page, OWN_STORE.id, OWN_STORE.name)
 
-      await expectMenuWithoutEditOrDelete(page)
-    })
-  }
+    await expect(storeMenuButton(page)).toHaveCount(0)
+  })
+
+  test('user2 sees no Edit or Delete on a store they did not add', async ({page}) => {
+    await signInAs(page, 'user2')
+    await openStoreDetail(page, OWN_STORE.id, OWN_STORE.name)
+
+    await expectMenuWithoutEditOrDelete(page)
+  })
 
   for (const persona of ['user', 'moderator', 'admin'] as const) {
     test(`${persona} sees Edit and Delete on ${persona === 'user' ? 'their own' : 'someone else\'s'} store`, async ({page}) => {

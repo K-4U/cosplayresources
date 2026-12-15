@@ -119,7 +119,7 @@ async function loadTipTags(currentTip: Tip) {
     return
   }
 
-  const {data} = await (client.models as any).TipTag.list()
+  const {data} = await (client.models as any).TipTag.list({filter: {deletedAt: {attributeExists: false}}})
   const allTags = (data ?? []) as TipTag[]
   tipTags.value = allTags.filter(tag => currentTip.tagIds?.includes(tag.id))
 }

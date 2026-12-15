@@ -31,7 +31,8 @@ const POLICY: Record<string, Policy> = {
   Feedback: {guest: [], userOther: [], userOwn: [], moderator: ['review'], admin: ALL},
   // `report` as for tips: whether a person may report their own comment is the target's `canReport`.
   Comment: {guest: ['read'], userOther: ['read', 'create', 'report'], userOwn: [...FULL_CONTENT, 'report'], moderator: [...FULL_CONTENT, 'report'], admin: ALL},
-  News: {guest: ['read'], userOther: ['read'], userOwn: ['read'], moderator: FULL_CONTENT, admin: ALL},
+  // Admin only for now (decided 2026-12-14; may change later).
+  News: {guest: ['read'], userOther: ['read'], userOwn: ['read'], moderator: ['read'], admin: ALL},
   Featured: {guest: ['read'], userOther: ['read'], userOwn: ['read'], moderator: [...FULL_CONTENT, 'admin'], admin: ALL},
   // "User" is the profile/account subject. Guests (and everyone) hold `create` because signing up is open.
   User: {guest: ['read', 'create'], userOther: ['read', 'create'], userOwn: FULL_CONTENT, moderator: ['read', 'create'], admin: ALL},

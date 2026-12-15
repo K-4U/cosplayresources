@@ -6,7 +6,7 @@
  */
 import {ref} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {useEmbedConsent} from '@/composables/usePrivacySettings'
+import {useEmbedConsent, useImageConsent} from '@/composables/usePrivacySettings'
 import {EMBED_PROVIDERS, type EmbedProvider} from '@/utils/embedProviders'
 
 const emit = defineEmits<{
@@ -15,11 +15,17 @@ const emit = defineEmits<{
 
 const {t} = useI18n()
 const {isAllowed, setAllowed} = useEmbedConsent()
+const imageConsent = useImageConsent()
 const announcement = ref('')
 
 function toggle(provider: EmbedProvider, on: boolean) {
   setAllowed(provider.id, on)
   announcement.value = t(on ? 'privacySettings.always.load.on' : 'privacySettings.always.load.off', {provider: provider.name})
+}
+
+function removeImageHost(host: string) {
+  imageConsent.setAllowed(host, false)
+  announcement.value = t('privacySettings.images.off', {host})
 }
 </script>
 
@@ -70,6 +76,22 @@ function toggle(provider: EmbedProvider, on: boolean) {
         </li>
       </ul>
       <div aria-live="polite" class="sr-only" role="status">{{ announcement }}</div>
+    </section>
+
+    <section>
+      <h3 class="m-0 mb-2 font-heading text-base font-bold">{{ t('privacySettings.images.title') }}</h3>
+      <p class="m-0 mb-3 text-sm text-medium-emphasis">{{ t('privacySettings.images.intro') }}</p>
+      <p v-if="!imageConsent.allowed.value.length" class="m-0 text-sm text-medium-emphasis">{{ t('privacySettings.images.empty') }}</p>
+      <ul v-else class="m-0 flex list-none flex-col gap-1 p-0">
+        <li
+            v-for="host in imageConsent.allowed.value"
+            :key="host"
+            class="flex items-center justify-between gap-3 rounded-lg border border-line bg-background/40 px-3 py-1"
+        >
+          <span class="min-w-0 break-all text-sm">{{ host }}</span>
+          <v-btn :aria-label="t('privacySettings.images.remove', {host})" size="small" variant="text" @click="removeImageHost(host)">{{ t('privacySettings.images.removeLabel') }}</v-btn>
+        </li>
+      </ul>
     </section>
 
     <nav :aria-label="t('privacySettings.moreInfo')" class="flex flex-wrap gap-x-6 border-t border-dashed border-line-strong pt-3">

@@ -30,7 +30,7 @@ const authorName = computed(() => authorProfile.value?.nickname || authorProfile
 async function loadCommentCount(id: string) {
   try {
     const counts = await countComments(
-      nextToken => client.models.Comment.list({filter: {newsItemId: {eq: id}}, limit: 200, nextToken, authMode: 'apiKey'}), 'newsItemId',
+      nextToken => client.models.Comment.listCommentByNewsItemId({newsItemId: id}, {limit: 200, nextToken, authMode: 'apiKey'}), 'newsItemId',
     )
     commentCount.value = counts[id] ?? 0
   } catch (error) {
@@ -65,6 +65,10 @@ onMounted(async () => {
               <v-icon color="warning">mdi:newspaper-variant-outline</v-icon>
               <v-card-title class="p-0 text-[22px] leading-7 font-heading font-bold">{{ t('home.dashboard.recent.news') }}</v-card-title>
             </div>
+            <router-link to="/news" class="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-warning hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              {{ t('home.dashboard.allNews') }}
+              <v-icon aria-hidden="true" size="16">mdi:arrow-right</v-icon>
+            </router-link>
           </div>
 
           <p v-if="!latest" class="text-sm text-medium-emphasis italic">

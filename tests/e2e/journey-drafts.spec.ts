@@ -47,7 +47,8 @@ const titleField = (page: Page) => page.getByRole('textbox', {name: 'What proble
 
 /** Rows of a model in the mock backend, for the one thing the UI cannot show: what was (not) written where. */
 const draftsOf = async (page: Page, entityType: string) =>
-  (await mockRecords(page, 'Draft')).filter((row) => row.entityType === entityType)
+  // A discarded draft is soft-deleted (kept, marked `deletedAt`): it counts as gone.
+  (await mockRecords(page, 'Draft')).filter((row) => row.entityType === entityType && !row.deletedAt)
 
 test.describe('editing a published tip', () => {
   test.beforeEach(async ({page}) => {

@@ -68,7 +68,7 @@ watch(step, async (value) => {
 
 async function fetchTags() {
   try {
-    const {data} = await client.models.StoreTag.list({})
+    const {data} = await client.models.StoreTag.list({filter: {deletedAt: {attributeExists: false}}})
     tags.value = data
   } catch (err) {
     captureHandledError(err, { context: 'StoreAdd.fetchTags' })

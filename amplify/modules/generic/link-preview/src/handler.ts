@@ -12,8 +12,8 @@ const render = createLinkPreview({
         tip: get(process.env.TIP_TABLE!),
         store: get(process.env.STORE_TABLE!),
         news: get(process.env.NEWS_TABLE!),
-        // Profile is keyed by userId; the URL has the username (no index on it, like the profile page's own lookup).
-        profile: async (username) => (await dynamo.scan(process.env.PROFILE_TABLE!, {where: {username}, limit: 1}))[0],
+        // Profile is keyed by userId; the URL has the username, so it is read through the username index (the profile page does the same).
+        profile: async (username) => (await dynamo.query(process.env.PROFILE_TABLE!, {index: 'profilesByUsername', key: {username}, limit: 1}))[0],
     },
     async fetchTemplate() {
         const response = await fetch(`${site}/index.html`, {signal: AbortSignal.timeout(3000)});

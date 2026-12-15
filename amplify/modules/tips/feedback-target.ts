@@ -1,16 +1,18 @@
 import {patchStep} from '#shared/dynamo';
 import type {TransactStep} from '#shared/dynamo';
-import {isOneOf} from '#frontend/modules/feedback/core';
+import {ForbiddenError} from '#shared/forbidden';
+import {isOneOf, MAX_NOTE_LENGTH} from '#frontend/modules/feedback/core';
 import {TIP_REPORT_REASONS, TIP_UNPUBLISH_REASONS} from '#frontend/modules/tips/tipFeedbackOptions';
 import type {TipUnpublishReason} from '#frontend/modules/tips/tipFeedbackOptions';
 import type {
-    AdapterEnv, AdapterFactory, Effects, FeedbackTargetAdapter, Item, ReportConfirmation, TargetContext,
+    AdapterEnv, AdapterFactory, Effects, FeedbackResult, FeedbackTargetAdapter, Item, ReportConfirmation, TargetContext,
 } from '#modules/feedback/functions/feedback/src/targets/adapter';
+import {cleanText, isId, isStaff, requireUser} from '#modules/feedback/functions/feedback/src/helpers';
 
 /**
  * The Tip adapter of the feedback Lambda. Tips take REPORTS only (no suggested edits), only staff decide them, and one person
  * reports a tip once at a time. Confirming a report either only records the decision (the author was contacted outside
- * the system) or takes the tip offline with a reason (`published` false, the reason on the row, an audit row, the author told).
+ * the system) or takes the tip offline with a reason (`published` false, the reason on the row, an audit row, the author told). A moderator can also take someone else's tip offline directly (`unpublishTip`), the owner unpublishes without a reason.
  */
 
 export interface TipTables {
@@ -39,12 +41,56 @@ export function createTipTarget(config: TipTargetConfig): AdapterFactory {
             return {live, known: Boolean(live), owned: Boolean(sub) && live?.owner === sub};
         }
 
-        function onReportConfirmed({caller, live, action, timestamp}: ReportConfirmation): Effects {
+        /**
+         * The tip fields of an unpublish. A moderator's carries WHY (the author's banner); an owner unpublishing their own tip
+         * carries none, and the fields of an earlier unpublish are cleared so no stale banner can come back.
+         */
+        function unpublishFields(reason: TipUnpublishReason | undefined, note: string | undefined) {
+            const timestamp = now().toISOString();
+            const set: Item = {published: false, updatedAt: timestamp};
+            const remove: string[] = [];
+            if (reason) {
+                set.unpublishedReason = reason;
+                set.unpublishedAt = timestamp;
+            } else remove.push('unpublishedReason', 'unpublishedAt');
+            if (reason && note) set.unpublishedNote = note; else remove.push('unpublishedNote');
+            return {set, remove};
+        }
+
+        /** Takes a tip offline with a reason (a moderator on someone else's tip; the reason is required) or without one (its owner). */
+        async function unpublishTip(identity: unknown, args: Item): Promise<FeedbackResult> {
+            const caller = requireUser(identity);
+            const tipId = args?.tipId;
+            const note = cleanText(args?.note, MAX_NOTE_LENGTH);
+            if (!isId(tipId) || note === null) return {error: 'INVALID_INPUT'};
+
+            const ctx = await context(tipId, caller.sub);
+            if (!isStaff(caller) && !ctx.owned) throw new ForbiddenError('Unauthorized', {reason: 'not_owner_or_moderator', targetId: tipId});
+            if (!ctx.live) return {error: 'TARGET_NOT_FOUND'};
+            if (ctx.live.published !== true) return {error: 'NO_CHANGE'};
+
+            const needsReason = isStaff(caller) && !ctx.owned;
+            if (needsReason && !isOneOf(TIP_UNPUBLISH_REASONS, args.reason)) return {error: 'INVALID_INPUT'};
+            const reason = needsReason ? args.reason as TipUnpublishReason : undefined;
+
+            const {set, remove} = unpublishFields(reason, note);
+            await dynamo.transactWrite([
+                patchStep(tables.tip, tipId, {...set, lastModifiedBy: caller.sub}, remove),
+                auditRow(caller, tipId, {field: 'published', oldValue: true, newValue: false, targetUserId: ctx.live.owner, reason}),
+            ]);
+            if (reason) {
+                await tellOwner(ctx.live, caller, {type: 'unpublished', target: {kind: 'tip', id: tipId}, params: {reason}});
+            }
+            return {id: tipId};
+        }
+
+        function onReportConfirmed({caller, live, action, note, timestamp}: ReportConfirmation): Effects {
             // No action: the decision is recorded and the reporter is told; the author was contacted outside the system.
             if (action === undefined || !isOneOf(TIP_UNPUBLISH_REASONS, action)) return {steps: []};
             const reason: TipUnpublishReason = action;
+            const {set, remove} = unpublishFields(reason, note);
             const steps: TransactStep[] = [
-                patchStep(tables.tip, live.id, {published: false, unpublishedReason: reason, unpublishedAt: timestamp, updatedAt: now().toISOString()}),
+                patchStep(tables.tip, live.id, {...set, unpublishedAt: timestamp, lastModifiedBy: caller.sub}, remove),
                 auditRow(caller, live.id, {field: 'published', oldValue: live.published, newValue: false, targetUserId: live.owner, reason}),
             ];
             return {
@@ -79,6 +125,7 @@ export function createTipTarget(config: TipTargetConfig): AdapterFactory {
             readValue: () => null,
             onReportConfirmed,
             applySuggestion: () => ({steps: []}),
+            operations: {unpublishTip},
         };
     };
 }

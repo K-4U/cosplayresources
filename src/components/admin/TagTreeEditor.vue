@@ -84,8 +84,8 @@ async function loadData() {
   loading.value = true
   try {
     const [tagsRes, categoriesRes] = await Promise.all([
-      tagClient.value.list({}),
-      categoryClient.value.list({}),
+      tagClient.value.list({filter: {deletedAt: {attributeExists: false}}}),
+      categoryClient.value.list({filter: {deletedAt: {attributeExists: false}}}),
     ])
     tags.value = [...tagsRes.data].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
     categories.value = sortCategories(categoriesRes.data)
@@ -298,7 +298,8 @@ async function saveTagDialog() {
 
 async function deleteTag(tagId: string) {
   try {
-    await tagClient.value.delete({id: tagId})
+    // Never a hard delete: the tag is marked and every list leaves it out.
+    await tagClient.value.update({id: tagId, deletedAt: new Date().toISOString()})
     toast.success(t('admin.content.delete.tag.success'))
     await loadData()
   } catch (err: any) {
@@ -367,7 +368,7 @@ async function deleteCategory(categoryId: string) {
     return
   }
   try {
-    await categoryClient.value.delete({id: categoryId})
+    await categoryClient.value.update({id: categoryId, deletedAt: new Date().toISOString()})
     toast.success(t('admin.content.delete.category.success'))
     await loadData()
   } catch (err: any) {

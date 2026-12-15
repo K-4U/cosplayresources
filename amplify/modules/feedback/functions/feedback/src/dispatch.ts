@@ -13,10 +13,10 @@ export interface AmplifyFieldEvent {
 
 /**
  * Every operation this Lambda answers. A new mutation or query of the schema needs a case here (a test checks it).
- * `reopenStore` and `unpublishStore` come from the Store adapter (`feedback.operations`), the rest are generic.
+ * `reopenStore`, `unpublishStore` and `unpublishTip` come from the Store and Tip adapters (`feedback.operations`), the rest are generic.
  */
 export const OPERATION_NAMES = [
-    'reportTarget', 'suggestEdit', 'decideReport', 'decideSuggestion', 'reopenStore', 'unpublishStore',
+    'reportTarget', 'suggestEdit', 'decideReport', 'decideSuggestion', 'reopenStore', 'unpublishStore', 'unpublishTip',
     'dismissFeedback', 'targetFeedback', 'reviewQueue',
 ] as const;
 

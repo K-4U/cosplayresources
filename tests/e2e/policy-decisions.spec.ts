@@ -33,8 +33,11 @@ test.describe('unpublished content answers 404, not a redirect and not the conte
     })
   }
 
-  test('a moderator can still open an unpublished news item (it is not deleted, just not public)', async ({page}) => {
+  test('an admin can still open an unpublished news item (it is not deleted, just not public); a moderator cannot: news is admin-only', async ({page}) => {
     await openAs(page, 'moderator', '/news/news-unpublished')
+    await expect(page.getByRole('heading', {name: 'Page not found'})).toBeVisible()
+
+    await openAs(page, 'admin', '/news/news-unpublished')
 
     await expect(page.getByText('Unannounced plans', {exact: true}).last()).toBeVisible()
     await expect(page.getByText('Secret.')).toBeVisible()

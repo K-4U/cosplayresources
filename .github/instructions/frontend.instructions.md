@@ -378,8 +378,8 @@ backend rules in the backend instructions.
   `<textKey>.feedback.review.*` (`module`, `kinds.report`, `kindsPlural.report`, `kinds.suggestion`, ...).
 - **Closed stores** (`closedAt`): hidden from the list and site search unless "show closed" (`?closed=1`) is on; always shown in My stores,
   own favourites and by direct link; voting is disabled with a reason; Near me and shop pills ignore them; `StoreClosedPill` marks them.
-- **Unpublish with a reason**: `DraftEntity.unpublish(options?)` has an overridable hook; `StoreDraft` calls `unpublishStoreWithReason`.
-  A moderator who is not the owner picks a reason (`DraftPublicationPanel` `unpublishReasons` prop); the owner gives none.
+- **Unpublish with a reason**: `DraftEntity.unpublish(options?)` has an overridable hook; `StoreDraft` calls `unpublishStoreWithReason`, `TipDraft` calls `unpublishTipWithReason` (`unpublishTip`; banner in `TipUnpublishedNotice`, reason + note).
+  A moderator who is not the owner picks a reason (`DraftPublicationPanel` `unpublishReasons` prop; the admin lists use `DraftUnpublishDialog`); the owner gives none.
 - **Mock**: `src/testing/e2e-mock/feedback.ts` (generic core) and `feedbackStore.ts` (the Store adapter) mirror the Lambda; demo seeds in `feedbackDemo.ts`; flag `forceFeedbackRateLimit`.
 
 ## Site metrics (the Metrics module)

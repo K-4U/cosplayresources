@@ -21,6 +21,7 @@ type Access = {
   admin: Op[]
 }
 const FULL: Op[] = ['create', 'read', 'update', 'delete']
+const NO_DELETE: Op[] = ['create', 'read', 'update'] // nothing is ever hard-deleted: raw delete is disabled on the model
 const SEALED: Op[] = [] // nothing
 
 const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, string>>}> = {
@@ -28,21 +29,22 @@ const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, stri
   Profile: {guest: ['read'], user: ['create', 'read'], owner: FULL, moderator: ['create', 'read'], admin: FULL},
   // Per-module user preferences: private to the owner, no Admin rule (an Admin-group list() would return everyone's rows).
   ModuleSettings: {guest: SEALED, user: ['create'], owner: FULL, moderator: ['create'], admin: ['create']},
-  StoreTag: {guest: ['read'], user: ['create', 'read'], owner: ['create', 'read'], moderator: ['create', 'read'], admin: FULL},
-  TipTag: {guest: ['read'], user: ['create', 'read'], owner: ['create', 'read'], moderator: ['create', 'read'], admin: FULL},
-  StoreTagCategory: {guest: ['read'], user: ['read'], owner: ['read'], moderator: ['read'], admin: FULL},
-  TipTagCategory: {guest: ['read'], user: ['read'], owner: ['read'], moderator: ['read'], admin: FULL},
+  StoreTag: {guest: ['read'], user: ['create', 'read'], owner: ['create', 'read'], moderator: ['create', 'read'], admin: NO_DELETE},
+  TipTag: {guest: ['read'], user: ['create', 'read'], owner: ['create', 'read'], moderator: ['create', 'read'], admin: NO_DELETE},
+  StoreTagCategory: {guest: ['read'], user: ['read'], owner: ['read'], moderator: ['read'], admin: NO_DELETE},
+  TipTagCategory: {guest: ['read'], user: ['read'], owner: ['read'], moderator: ['read'], admin: NO_DELETE},
   MaterialMapping: {guest: ['read'], user: ['read'], owner: ['read'], moderator: ['read'], admin: FULL},
   // Store / Tip / NewsItem: no public model read; guests and users read through the public<Model>(s) queries (generic/publicRead.ts)
-  Store: {guest: SEALED, user: ['create'], owner: FULL, moderator: FULL, admin: FULL},
-  Tip: {guest: SEALED, user: ['create'], owner: FULL, moderator: FULL, admin: FULL},
+  Store: {guest: SEALED, user: ['create'], owner: NO_DELETE, moderator: NO_DELETE, admin: NO_DELETE},
+  Tip: {guest: SEALED, user: ['create'], owner: NO_DELETE, moderator: NO_DELETE, admin: NO_DELETE},
   // Raw delete is disabled on the model: deleting goes through softDeleteComment (audits + anonymises atomically).
   // `deleted` and `owner` are also read-only fields, so a client can't fake or skip the delete.
   Comment: {
     guest: ['read'], user: ['create', 'read'], owner: ['create', 'read', 'update'],
     moderator: ['create', 'read', 'update'], admin: ['create', 'read', 'update'],
   },
-  NewsItem: {guest: SEALED, user: SEALED, owner: SEALED, moderator: FULL, admin: FULL},
+  // News is admin-only (decided 2026-12-14; may change later).
+  NewsItem: {guest: SEALED, user: SEALED, owner: SEALED, moderator: SEALED, admin: NO_DELETE},
   // Raw delete is disabled on the model: removal goes through the removeFeaturedCosplay mutation.
   FeaturedCosplay: {
     guest: ['read'], user: ['read'], owner: ['read'],
@@ -66,7 +68,7 @@ const MODELS: Record<string, Access & {known?: Partial<Record<keyof Access, stri
   Suggestion: {guest: SEALED, user: SEALED, owner: ['read'], moderator: ['read'], admin: ['read']},
   // Working copies of tips, stores and news (never-published items live ONLY here). Private: no public read.
   // The author, moderators and admins can read and write; everyone else can only create their own.
-  Draft: {guest: SEALED, user: ['create'], owner: FULL, moderator: FULL, admin: FULL},
+  Draft: {guest: SEALED, user: ['create'], owner: NO_DELETE, moderator: NO_DELETE, admin: NO_DELETE},
 }
 
 /** Custom queries / mutations: who may call them at all. */
@@ -99,6 +101,7 @@ const OPERATIONS: Record<string, Audience> = {
   decideSuggestion: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin through
   reopenStore: 'signed-in', // the Lambda only lets the store's owner, a Moderator or an Admin through
   unpublishStore: 'signed-in', // the Lambda: the owner (no reason) or a Moderator / Admin (a reason is required)
+  unpublishTip: 'signed-in', // the Lambda: the author (no reason) or a Moderator / Admin (a reason is required)
   dismissFeedback: 'signed-in', // the Lambda only lets the author clear their own report or suggestion
   targetFeedback: 'signed-in', // the Lambda only lets the target's owner, a Moderator or an Admin read it
   reviewQueue: 'moderator+',

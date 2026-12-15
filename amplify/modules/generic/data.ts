@@ -24,8 +24,13 @@ export const genericData = {
     // Payload keys of fields the feedback Lambda changed on the LIVE row while the draft already held its own value
     // for them: the editor says "changed by a suggestion, your draft overrides it". Gone with the row on Publish / Discard.
     conflictFields: a.string().array(),
+    // Drafts are never deleted: discarding or removing the item sets this, and every reader treats such a row as absent.
+    // The next save of the same item clears it.
+    deletedAt: a.string(),
     owner: a.string(),
-  }).identifier(['entityType', 'entityId']).authorization(allow => [
+  }).identifier(['entityType', 'entityId']).secondaryIndexes(index => [
+    index('owner').name('draftsByOwner'),
+  ]).disableOperations(['delete']).authorization(allow => [
     allow.owner().identityClaim('sub'),
     allow.group('Moderator'),
     allow.group('Admin'),
@@ -45,6 +50,7 @@ export const genericData = {
     index('owner').name('votesByOwner').queryField('listVotesByOwner'),
   ]).authorization(allow => [
     allow.publicApiKey().to(['read']),
+    allow.authenticated().to(['read']),
     allow.owner().identityClaim('sub'),
     allow.group('Admin'),
   ]),

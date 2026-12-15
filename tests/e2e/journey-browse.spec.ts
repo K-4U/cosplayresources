@@ -114,7 +114,7 @@ test.describe('home: entry points', () => {
     const entries = [
       {link: 'Get Tips', url: '/tips', heading: 'Tips & Tricks'},
       {link: 'Explore Stores', url: '/stores', heading: 'Stores'},
-      {link: 'Read News', url: '/news', heading: 'News'},
+      {link: 'All news', url: '/news', heading: 'News'},
     ]
     for (const entry of entries) {
       test(`dashboard "${entry.link}" leads to ${entry.url}`, async ({page}) => {
@@ -142,7 +142,9 @@ test.describe('home: entry points', () => {
       await page.getByRole('link', {name: 'Read full article'}).first().click()
 
       await expect(page).toHaveURL('/news/news-redesign')
-      await expect(page.getByText('The new look is live.')).toBeVisible()
+      // The dashboard and the article are both in the DOM during the route transition: wait for the article alone.
+      await expect(page.getByText('Everything got warmer.')).toHaveCount(1)
+      await expect(page.getByText('Everything got warmer.')).toBeVisible()
     })
   })
 })

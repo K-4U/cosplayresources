@@ -1,10 +1,13 @@
 import type {ComposerTranslation} from 'vue-i18n'
 import {z} from 'zod'
-import {DraftEntity} from '@/drafts/DraftEntity'
+import {DraftEntity, type UnpublishOptions} from '@/drafts/DraftEntity'
+import {isOneOf} from '@/modules/feedback/core'
 import {cleanList, trimOrNull} from '@/drafts/snapshot'
 import type {DraftDeps, LiveRecord} from '@/drafts/types'
 import {CDN_DOMAIN} from '@/utils/assetUrl'
 import {extractImageKeysFromContent} from '@/utils/memberImageUpload'
+import {unpublishTipWithReason} from '../composables/tipOffline'
+import {TIP_UNPUBLISH_REASONS} from '../tipFeedbackOptions'
 import {readingMinutes} from '../utils/readingTime'
 import {createTipFieldSchemas, isEmptyOtherWarning} from '../utils/tipFormSchema'
 import {TIP_DRAFT_TYPE, type TipPayload} from './tipDraftType'
@@ -20,6 +23,8 @@ export interface TipLive extends LiveRecord {
     safetyWarnings?: (string | null)[] | null
     imageKeys?: (string | null)[] | null
     readingMinutes?: number | null
+    unpublishedReason?: string | null
+    unpublishedNote?: string | null
 }
 
 const strings = (list: (string | null)[] | null | undefined) => (list ?? []).filter((v): v is string => v != null && v !== '')
@@ -48,6 +53,24 @@ export class TipDraft extends DraftEntity<TipPayload, TipLive> {
             requiredMaterials: strings(live.requiredMaterials),
             safetyWarnings: strings(live.safetyWarnings),
         }
+    }
+
+    /**
+     * EVERY tip unpublish goes through the `feedback` Lambda, so the banner fields can never be stale: a moderator gives a
+     * reason and a note, an owner none (and the Lambda clears an earlier banner). A refusal throws.
+     */
+    protected override async takeOffline(options?: UnpublishOptions): Promise<TipLive> {
+        const id = this.entityId.value
+        const reason = isOneOf(TIP_UNPUBLISH_REASONS, options?.reason) ? options.reason : undefined
+        const outcome = await unpublishTipWithReason(this.deps.client, id, reason, options?.note)
+        if (!outcome.ok) throw new Error(`Tip.unpublish: ${outcome.error}`)
+        // The Lambda wrote the banner fields: read the row again so the page shows them.
+        const fresh = await this.model.get({id})
+        return (fresh?.data as TipLive | null) ?? {...this.live.value!, published: false}
+    }
+
+    protected override onlineFields() {
+        return {unpublishedReason: null, unpublishedNote: null, unpublishedAt: null}
     }
 
     protected override slugSource(payload: TipPayload) {

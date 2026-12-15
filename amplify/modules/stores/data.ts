@@ -17,10 +17,12 @@ export const storesData = {
     color: a.string(),
     categoryId: a.id(),
     category: a.belongsTo('StoreTagCategory', 'categoryId'),
-  }).authorization(allow => [
+    // Tags are never deleted: an admin's delete sets this, and every list leaves such a tag out.
+    deletedAt: a.string(),
+  }).disableOperations(['delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
     // Any signed-in user can add a missing tag from the store editor; only Admins edit or delete.
-    allow.authenticated().to(['create']),
+    allow.authenticated().to(['read', 'create']),
     allow.group('Admin'),
   ]),
 
@@ -29,8 +31,10 @@ export const storesData = {
     slug: a.string().required(),
     sortOrder: a.integer(),
     tags: a.hasMany('StoreTag', 'categoryId'),
-  }).authorization(allow => [
+    deletedAt: a.string(),
+  }).disableOperations(['delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
+    allow.authenticated().to(['read']),
     allow.group('Admin'),
   ]),
 
@@ -74,7 +78,8 @@ export const storesData = {
     owner: a.string(),
   }).secondaryIndexes(index => [
     index('slug').name('bySlug'),
-  ]).authorization(allow => [
+    index('owner').name('storesByOwner'),
+  ]).disableOperations(['delete']).authorization(allow => [
     allow.owner().identityClaim('sub'),
     allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
     allow.group('Admin'),
@@ -105,6 +110,7 @@ export const storesData = {
     index('storeId'),
   ]).disableOperations(['create', 'update', 'delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
+    allow.authenticated().to(['read']),
     allow.group('Moderator').to(['read']),
     allow.group('Admin'),
   ]),
@@ -114,6 +120,7 @@ export const storesData = {
     owner: a.string(),
   }).secondaryIndexes(index => [
     index('storeId').name('storeFavouritesByStoreId'),
+    index('owner').name('storeFavouritesByOwner'),
   ]).authorization(allow => [
     allow.owner().identityClaim('sub'),
     allow.group('Admin'),
@@ -122,8 +129,12 @@ export const storesData = {
   MaterialMapping: a.model({
     materialName: a.string().required(),
     tagId: a.id(),
-  }).authorization(allow => [
+  }).secondaryIndexes(index => [
+    index('tagId').name('materialMappingsByTagId'),
+    index('materialName').name('materialMappingsByMaterialName'),
+  ]).authorization(allow => [
     allow.publicApiKey().to(['read']),
+    allow.authenticated().to(['read']),
     allow.group('Admin'),
   ]),
 

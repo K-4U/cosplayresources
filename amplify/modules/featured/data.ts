@@ -59,6 +59,7 @@ export const featuredData = {
     ...publicAuditStampField(),
   }).disableOperations(['delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
+    allow.authenticated().to(['read']),
     allow.group('Moderator').to(['read', 'create', 'update', 'delete']),
     allow.group('Admin'),
   ]),

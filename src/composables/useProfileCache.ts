@@ -15,11 +15,11 @@ function lookup(id: string): Promise<LookupResult> {
     const running = inflight.get(id)
     if (running) return running
     const client = useData()
-    const p = client.models.Profile.list({filter: {userId: {eq: id}}}).then(
+    const p = client.models.Profile.get({userId: id}).then(
         ({data, errors}): LookupResult => {
             // A GraphQL failure comes back as `errors`, not as a throw: that is not an answer either.
             if (errors?.length) return {profile: null, answered: false}
-            const profileRecord = data[0] ?? null
+            const profileRecord = data ?? null
             cache.set(id, profileRecord)
             return {profile: profileRecord, answered: true}
         },

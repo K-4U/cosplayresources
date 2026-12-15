@@ -79,6 +79,7 @@ const applyFilter = (record: RecordValue, filter: RecordValue | undefined): bool
       return value === condition
     }
 
+    if ('attributeExists' in condition) return (value !== undefined && value !== null) === condition.attributeExists
     if ('eq' in condition) return value === condition.eq
     if ('ne' in condition) return value !== condition.ne
     if ('contains' in condition) {
@@ -548,24 +549,33 @@ function answerFeedback<T>(run: () => T): GraphQLResult<T | null> {
 }
 
 /** The `public<Model>(s)` queries (amplify/modules/generic/publicRead): published rows, plus the caller's own, plus everything for staff. */
-const visibleToCaller = (record: RecordValue) => {
+const visibleToCaller = (record: RecordValue, model: string) => {
   const user = requireCurrentUser()
-  if (user && isStaff(user)) return true
-  return (record.published === true && !record.deletedAt) || (!!user && record.owner === user.userId)
+  if (record.deletedAt) return false
+  // News is Admin-only for staff: a Moderator reads it like any member.
+  if (user && (model === 'NewsItem' ? user.groups.includes('Admin') : isStaff(user))) return true
+  return record.published === true || (!!user && record.owner === user.userId)
+}
+/** `lastModifiedBy` (the last writer's id) only goes to staff and the row's owner, as in the resolvers. */
+const withoutWriter = (record: RecordValue) => {
+  const user = requireCurrentUser()
+  if (user && (isStaff(user) || record.owner === user.userId)) return record
+  const {lastModifiedBy: _writer, ...rest} = record
+  return rest
 }
 const publicReadQueries = Object.fromEntries(['Store', 'Tip', 'NewsItem'].flatMap((model) => [
   [`public${model}s`, async ({filter, limit, nextToken}: {filter?: string; limit?: number; nextToken?: string}) => {
-    const rows = getModelRecords(model).filter((record) => visibleToCaller(record) && applyFilter(record, filter ? JSON.parse(filter) : undefined))
+    const rows = getModelRecords(model).filter((record) => visibleToCaller(record, model) && applyFilter(record, filter ? JSON.parse(filter) : undefined))
     const page = paginate(rows, limit, nextToken)
-    return {data: JSON.stringify({items: clone(page.data), nextToken: page.nextToken})}
+    return {data: JSON.stringify({items: clone(page.data.map(withoutWriter)), nextToken: page.nextToken})}
   }],
   [`public${model}`, async ({id}: {id: string}) => {
-    const record = getModelRecords(model).find((record) => record.id === id && visibleToCaller(record))
-    return {data: record ? JSON.stringify(clone(record)) : null}
+    const record = getModelRecords(model).find((record) => record.id === id && visibleToCaller(record, model))
+    return {data: record ? JSON.stringify(clone(withoutWriter(record))) : null}
   }],
   [`public${model}BySlug`, async ({slug, claim}: {slug: string; claim?: boolean}) => {
-    const record = getModelRecords(model).find((record) => record.slug === slug && (claim || visibleToCaller(record)))
-    return {data: record ? JSON.stringify(clone(claim ? {id: record.id} : record)) : null}
+    const record = getModelRecords(model).find((record) => record.slug === slug && (claim || visibleToCaller(record, model)))
+    return {data: record ? JSON.stringify(clone(claim ? {id: record.id} : withoutWriter(record))) : null}
   }],
 ]))
 
@@ -869,6 +879,9 @@ const defaultMutations = {
   },
   async unpublishStore(input: {storeId: string; reason?: string | null; note?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
     return answerFeedback(() => ({...feedback.unpublishStore(input)}))
+  },
+  async unpublishTip(input: {tipId: string; reason?: string | null; note?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
+    return answerFeedback(() => ({...feedback.unpublishTip(input)}))
   },
   async dismissFeedback(input: {id: string; kind: string}): Promise<GraphQLResult<boolean | null>> {
     return answerFeedback(() => feedback.dismissFeedback(input))

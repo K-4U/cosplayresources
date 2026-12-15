@@ -8,6 +8,7 @@ import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 import TagPicker from '@/components/ui/TagPicker.vue'
 import {useCreateTag} from '@/composables/useCreateTag'
 import {useTagUsage} from '@/composables/useTagUsage'
+import type {UnpublishOptions} from '@/drafts/DraftEntity'
 import DraftPublicationPanel from '@/drafts/components/DraftPublicationPanel.vue'
 import DraftStatusLine from '@/drafts/components/DraftStatusLine.vue'
 import type {DraftSession} from '@/drafts/useDraftSession'
@@ -37,6 +38,8 @@ const props = defineProps<{
   timeRequiredOptions: ExtendedOption[]
   budgetImpactOptions: ExtendedOption[]
   onImageUpload: (file: File) => Promise<string>
+  /** Unpublishing asks WHY (a moderator taking somebody else's tip offline): the reasons to pick from. The owner passes none. */
+  unpublishReasons?: readonly string[]
 }>()
 
 const title = defineModel<string>('title', {default: ''})
@@ -55,8 +58,11 @@ const {createTag} = useCreateTag('TipTag', tipTags, tagIds)
 const wordCount = computed(() => content.value.trim() ? content.value.trim().split(/\s+/).length : 0)
 const hasErrors = computed(() => Object.keys(props.errors).length > 0)
 
+/** The words for one unpublish reason (the moderator's pick, shown to the author in a banner). */
+const unpublishReasonKey = (reason: string) => `tips.feedback.unpublishReasons.${reason}`
+
 const emit = defineEmits<{
-  unpublish: []
+  unpublish: [options?: UnpublishOptions]
   discard: []
 }>()
 </script>
@@ -162,7 +168,14 @@ const emit = defineEmits<{
           />
 
           <EditorSection :title="t('tips.editor.publication')" icon="mdi:publish">
-            <DraftPublicationPanel :session="session" allow-delete-draft @discard="emit('discard')" @unpublish="emit('unpublish')"/>
+            <DraftPublicationPanel
+                :session="session"
+                :unpublish-reason-key="unpublishReasonKey"
+                :unpublish-reasons="unpublishReasons"
+                allow-delete-draft
+                @discard="emit('discard')"
+                @unpublish="emit('unpublish', $event)"
+            />
 
             <p v-if="hasErrors" class="m-0 mt-3 text-xs text-error" role="alert">{{ t('tips.publish.needs') }}</p>
 

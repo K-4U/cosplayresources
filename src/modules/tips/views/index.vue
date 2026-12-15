@@ -10,6 +10,7 @@ import {combineFacetChips, facetConfigsToDefinitions, type ActiveFilterChip} fro
 import {useData} from '@/composables/useData'
 import {countComments} from '@/modules/comments/commentCounts'
 import {loadAllVotes} from '@/modules/comments/votes'
+import {listAll} from '@/utils/listAll'
 import {useFilterUrlSync} from '@/composables/useFilterUrlSync'
 import {useSettings} from '@/composables/useSettings'
 import {TIPS_MODULE_KEY, TIPS_SETTINGS, type TipsSortKey} from '@/modules/tips'
@@ -248,10 +249,9 @@ async function loadFavouriteIds() {
   }
 
   try {
-    const {data} = await (client.models.TipFavourite as any).list({
-      filter: {owner: {eq: user.value.userId}},
-    })
-    favouriteIds.value = new Set((data ?? []).map((f: any) => f.tipId).filter(Boolean))
+    const owner = user.value.userId
+    const {items} = await listAll<{tipId?: string | null}>(nextToken => client.models.TipFavourite.listTipFavouriteByOwner({owner}, {nextToken}) as any)
+    favouriteIds.value = new Set(items.map(favourite => favourite.tipId).filter((id): id is string => !!id))
   } catch (err) {
     captureHandledError(err, {context: 'TipsIndex.loadFavourites'})
     // silently ignore

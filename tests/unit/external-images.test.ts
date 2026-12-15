@@ -2,7 +2,7 @@
 import {beforeEach, describe, expect, it} from 'vitest'
 import MarkdownIt from 'markdown-it'
 import {sanitizeMarkdownHtml} from '@/utils/sanitizeMarkdown'
-import {findExternalImages, isExternalImage, mountExternalImages, registerOwnImageHost, resetOwnImageHosts} from '@/utils/externalImages'
+import {findExternalImages, imageHostOf, isExternalImage, mountExternalImages, normalizeImageHosts, registerOwnImageHost, resetOwnImageHosts} from '@/utils/externalImages'
 
 const md = new MarkdownIt({html: true, breaks: true, linkify: true})
 
@@ -90,5 +90,18 @@ describe('findExternalImages (the editor warning)', () => {
 
   it('finds nothing in text without images', () => {
     expect(findExternalImages('Just words and a [link](https://example.com).')).toEqual([])
+  })
+})
+
+describe('always-load image hosts', () => {
+  it('keeps only valid, lowercase, unique hostnames', () => {
+    expect(normalizeImageHosts(['Imgur.com', 'imgur.com', ' i.imgur.com ', 'not a host', '', 5, 'a/b'])).toEqual(['imgur.com', 'i.imgur.com'])
+    expect(normalizeImageHosts('imgur.com')).toEqual([])
+  })
+
+  it('reads the host of an address the author wrote', () => {
+    expect(imageHostOf('https://I.Imgur.com/x.png')).toBe('i.imgur.com')
+    expect(imageHostOf('//cdn.example/x.png')).toBe('cdn.example')
+    expect(imageHostOf('/relative.png')).toBe('')
   })
 })

@@ -18,6 +18,20 @@ const favouriteId = ref<string | null>(null)
 const loading = ref(false)
 const submitting = ref(false)
 
+/** The user's own favourite of this tip, read through the owner index (every page, since the filter applies after the page limit). */
+async function findFavourite(owner: string): Promise<{id: string} | null> {
+  let nextToken: string | null | undefined
+  do {
+    const {data, nextToken: next} = await client.models.TipFavourite.listTipFavouriteByOwner(
+      {owner},
+      {filter: {tipId: {eq: props.tipId}}, nextToken},
+    )
+    if (data?.length) return data[0]!
+    nextToken = next
+  } while (nextToken)
+  return null
+}
+
 async function loadFavourite() {
   if (!user.value?.userId) {
     isFavourited.value = false
@@ -26,12 +40,7 @@ async function loadFavourite() {
   }
   loading.value = true
   try {
-    // Always include explicit owner filter — admins bypass owner-auth and would
-    // otherwise see all users' favourites for this tip.
-    const {data} = await (client.models.TipFavourite as any).list({
-      filter: {tipId: {eq: props.tipId}, owner: {eq: user.value.userId}},
-    })
-    const existing = (data ?? [])[0] ?? null
+    const existing = await findFavourite(user.value.userId)
     favouriteId.value = existing?.id ?? null
     isFavourited.value = !!existing
   } catch (err) {
@@ -54,11 +63,9 @@ async function toggleFavourite() {
       trackEvent('favourite_toggled', {entity: 'Tip', added: false})
     } else {
       // Guard against duplicates if clicked quickly
-      const {data: check} = await (client.models.TipFavourite as any).list({
-        filter: {tipId: {eq: props.tipId}, owner: {eq: user.value.userId}},
-      })
-      if (check?.length) {
-        favouriteId.value = check[0].id
+      const check = await findFavourite(user.value.userId)
+      if (check) {
+        favouriteId.value = check.id
         isFavourited.value = true
         return
       }

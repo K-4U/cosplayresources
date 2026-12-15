@@ -4,7 +4,7 @@ import {isPublished} from '@/drafts/published'
 
 /** What an editor needs to know on a tip that a moderator took offline after a report: it is not public, and why. Words and an icon. */
 defineProps<{
-  tip: {published?: boolean | null; unpublishedReason?: string | null}
+  tip: {published?: boolean | null; unpublishedReason?: string | null; unpublishedNote?: string | null}
 }>()
 
 const {t} = useI18n()
@@ -19,6 +19,10 @@ const {t} = useI18n()
       <p class="m-0 mt-2 text-sm">
         <span class="font-bold">{{ t('tips.feedback.banner.reasonLabel') }}:</span>
         {{ t(`tips.feedback.unpublishReasons.${tip.unpublishedReason}`) }}
+      </p>
+      <p v-if="tip.unpublishedNote" class="m-0 mt-0.5 text-sm break-words whitespace-pre-wrap">
+        <span class="font-bold">{{ t('tips.feedback.banner.noteLabel') }}:</span>
+        {{ tip.unpublishedNote }}
       </p>
     </div>
   </div>

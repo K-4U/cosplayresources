@@ -15,7 +15,6 @@ import AppToastQueue from './components/toast/AppToastQueue.vue'
 import FirstLoginPreferencesBanner from './components/layout/FirstLoginPreferencesBanner.vue'
 import AppFooter from './components/layout/AppFooter.vue'
 import PrivacySettingsDialog from './components/privacy/PrivacySettingsDialog.vue'
-import {seedCategories} from './utils/seed'
 import {useModuleSettingsStore} from './stores/moduleSettings'
 import {useNotificationStore} from './stores/notifications'
 import {useUnreadIndicator} from './modules/notifications/composables/useUnreadIndicator'
@@ -166,7 +165,6 @@ onMounted(async () => {
     void moduleSettings.hydrateFromCloud(user.value.userId)
     if (isModuleEnabled('Notification')) void notifications.start(user.value.userId)
   }
-  seedCategories()
 })
 </script>
 

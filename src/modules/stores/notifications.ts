@@ -5,7 +5,8 @@ import {defineNotifications} from '../notifications/declarations'
  * What the Stores module notifies about (producer: the feedback Lambda, with the engagement streams). PURE TypeScript, see
  * `src/modules/notifications/declarations.ts`. The module key is `STORES_MODULE_KEY` ('Store'); a unit test keeps them equal.
  */
-const feedbackTypes =
+// Store owners neither file nor see feedback on their own store (only staff decide), so nobody is told one was received.
+const {reportReceived, suggestionReceived, ...feedbackTypes} =
   feedbackNotificationTypes({targetLink: (id) => `/stores/${id}`, reviewLink: '/admin/feedback'})
 
 export default defineNotifications({

@@ -34,8 +34,14 @@ export const commentsData = {
       allow.publicApiKey().to(['read']),
       allow.authenticated().to(['read']),
     ]),
-  }).disableOperations(['delete']).authorization(allow => [
+  }).secondaryIndexes(index => [
+    index('storeId').name('commentsByStoreId'),
+    index('tipId').name('commentsByTipId'),
+    index('newsItemId').name('commentsByNewsItemId'),
+    index('owner').name('commentsByOwner'),
+  ]).disableOperations(['delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
+    allow.authenticated().to(['read']),
     allow.owner().identityClaim('sub').to(['create', 'read', 'update']),
     allow.group('Moderator').to(['read', 'create', 'update']),
     allow.group('Admin').to(['read', 'create', 'update']),

@@ -17,6 +17,18 @@ export function resetOwnImageHosts(): void {
   ownImageHosts.clear()
 }
 
+/** The hostnames a person said "always load images from" for: lowercase, valid, unique, at most 200. */
+export function normalizeImageHosts(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  const hosts = value.filter((host): host is string => typeof host === 'string').map(host => host.trim().toLowerCase())
+  return [...new Set(hosts.filter(host => /^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/.test(host)))].slice(0, 200)
+}
+
+/** The hostname of an address the author wrote (`''` when it is not an address). */
+export function imageHostOf(url: string): string {
+  return foreignHost(url) ?? ''
+}
+
 /** The host of an absolute `http(s):` or protocol-relative address, or `null` for anything that is not a request to another site. */
 function foreignHost(src: string): string | null {
   const trimmed = src.trim()

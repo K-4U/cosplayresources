@@ -91,7 +91,7 @@ async function loadPage() {
       storePathBase.value = storePath(found)
       showCanonicalSlug(route, found)
     }
-    const [result, {data: tagData}] = await Promise.all([open(found?.id ?? slugParam), client.models.StoreTag.list({})])
+    const [result, {data: tagData}] = await Promise.all([open(found?.id ?? slugParam), client.models.StoreTag.list({filter: {deletedAt: {attributeExists: false}}})])
 
     if (result === 'notFound') {
       await router.replace('/stores')

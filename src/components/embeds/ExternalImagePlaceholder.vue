@@ -1,10 +1,12 @@
 <script lang="ts" setup>
 /**
  * An image a member linked from another site. Nothing is requested from that site until the reader clicks Load: the click
- * is the consent for this one image (it is not remembered). The note says why, and that such an image can disappear.
+ * is the consent for this one image. "Always load images from this site" remembers the host (Privacy settings can undo it,
+ * which puts every loaded image of that host back behind its placeholder). The note says why, and that such an image can disappear.
  */
-import {computed, nextTick, ref} from 'vue'
+import {computed, nextTick, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {useImageConsent} from '@/composables/usePrivacySettings'
 
 const props = defineProps<{
   /** The address the author wrote. */
@@ -13,7 +15,8 @@ const props = defineProps<{
 }>()
 
 const {t} = useI18n()
-const loaded = ref(false)
+const loadedOnce = ref(false)
+const {isAllowed, setAllowed} = useImageConsent()
 const image = ref<HTMLImageElement | null>(null)
 
 // Only https addresses are offered, whatever the author wrote.
@@ -26,10 +29,22 @@ const host = computed(() => {
   }
 })
 
+const allowedHost = computed(() => !!host.value && isAllowed(host.value))
+const loaded = computed(() => loadedOnce.value || allowedHost.value)
+
+// Switching the host off in Privacy settings closes its images again, also the ones loaded with one click.
+watch(allowedHost, (allowed, wasAllowed) => {
+  if (wasAllowed && !allowed) loadedOnce.value = false
+})
+
 async function load() {
-  loaded.value = true
+  loadedOnce.value = true
   await nextTick()
   image.value?.focus()
+}
+
+function onAlways(on: boolean | null) {
+  if (host.value) setAllowed(host.value, on === true)
 }
 </script>
 
@@ -51,5 +66,13 @@ async function load() {
     </span>
     <span class="text-xs text-medium-emphasis">{{ t('embed.image.note', {host}) }}</span>
     <v-btn v-if="safeUrl" :aria-label="t('embed.image.load.named', {host, alt: alt || ''})" size="small" prepend-icon="mdi:image-outline" @click="load">{{ t('embed.image.load.label') }}</v-btn>
+    <v-checkbox
+        v-if="safeUrl"
+        :label="t('embed.image.always', {host})"
+        :model-value="false"
+        density="compact"
+        hide-details
+        @update:model-value="onAlways"
+    />
   </span>
 </template>

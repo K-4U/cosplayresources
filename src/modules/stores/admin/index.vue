@@ -91,7 +91,7 @@ async function loadData() {
   try {
     const [storesRes, tagsRes] = await Promise.all([
       client.models.Store.list(),
-      client.models.StoreTag.list({}),
+      client.models.StoreTag.list({filter: {deletedAt: {attributeExists: false}}}),
     ])
     stores.value = [...storesRes.data].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
     storeTags.value = tagsRes.data
@@ -139,18 +139,6 @@ async function restore(store: StoreRow) {
   }
 }
 
-async function hardDelete(store: StoreRow) {
-  try {
-    // Through the entity, so a leftover draft goes too.
-    const entity = await STORE_DRAFT_TYPE.createEntity(draftDeps)
-    if (await entity.load(store.id) === 'ready') await entity.remove()
-    stores.value = stores.value.filter(s => s.id !== store.id)
-    toast.success(t('admin.allStores.hard.deleted'))
-  } catch (e: any) {
-    captureHandledError(e, { context: 'StoresAdmin.hardDelete' })
-    toast.error(e.message)
-  }
-}
 
 onMounted(loadData)
 </script>
@@ -264,6 +252,7 @@ onMounted(loadData)
               <template #activator="{props: dp}">
                 <v-btn variant="text"
                     :title="t('admin.allStores.unpublish')"
+                    :aria-label="t('admin.allStores.unpublish')"
                     density="compact"
                     icon="mdi:eye-off-outline"
                     v-bind="dp"
@@ -273,6 +262,7 @@ onMounted(loadData)
             <v-btn v-else-if="!item.draftOnly" variant="text"
                 :icon="isPublished(item) ? 'mdi:eye-off-outline' : 'mdi:eye-outline'"
                 :title="isPublished(item) ? t('admin.allStores.unpublish') : t('admin.allStores.publish')"
+                :aria-label="isPublished(item) ? t('admin.allStores.unpublish') : t('admin.allStores.publish')"
                 density="compact"
                 @click="togglePublished(item)"
             />
@@ -282,6 +272,8 @@ onMounted(loadData)
                 <template #activator="{props: dp}">
                   <v-btn variant="text"
                       color="warning"
+                      :aria-label="t('common.delete')"
+                      :title="t('common.delete')"
                       density="compact"
                       icon="mdi:delete-outline"
                       v-bind="dp"
@@ -292,21 +284,12 @@ onMounted(loadData)
             <template v-else>
               <v-btn variant="text"
                   :title="t('admin.allStores.restore')"
+                  :aria-label="t('admin.allStores.restore')"
                   color="success"
                   density="compact"
                   icon="mdi:restore"
                   @click="restore(item)"
               />
-              <ConfirmDialog :message="t('admin.allStores.hard.deleteConfirm')" @confirm="hardDelete(item)">
-                <template #activator="{props: dp}">
-                  <v-btn variant="text"
-                      color="error"
-                      density="compact"
-                      icon="mdi:delete-forever"
-                      v-bind="dp"
-                  />
-                </template>
-              </ConfirmDialog>
             </template>
           </div>
         </template>

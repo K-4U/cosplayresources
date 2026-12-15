@@ -38,7 +38,7 @@ export async function loadDraftPreview<TPayload extends object>(
 ): Promise<DraftPreview<TPayload> | null> {
     const {data} = await client.models.Draft.get({entityType: type.entityType, entityId: id})
     const row = data as DraftRow | null
-    if (!row) return null
+    if (!row || row.deletedAt) return null
     let payload: TPayload
     try {
         payload = JSON.parse(row.payload ?? '{}') as TPayload

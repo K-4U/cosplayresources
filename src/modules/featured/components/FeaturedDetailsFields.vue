@@ -33,7 +33,7 @@ const {t} = useI18n()
         variant="outlined"
     />
 
-    <v-row dense>
+    <v-row density="compact">
       <v-col cols="12" md="6">
         <v-text-field
             v-model="character"

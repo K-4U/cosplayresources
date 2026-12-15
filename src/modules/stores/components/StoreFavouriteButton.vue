@@ -18,6 +18,20 @@ const favouriteId = ref<string | null>(null)
 const loading = ref(false)
 const submitting = ref(false)
 
+/** The user's own favourite of this store, read through the owner index (every page, since the filter applies after the page limit). */
+async function findFavourite(owner: string): Promise<{id: string} | null> {
+  let nextToken: string | null | undefined
+  do {
+    const {data, nextToken: next} = await client.models.StoreFavourite.listStoreFavouriteByOwner(
+      {owner},
+      {filter: {storeId: {eq: props.storeId}}, nextToken},
+    )
+    if (data?.length) return data[0]!
+    nextToken = next
+  } while (nextToken)
+  return null
+}
+
 async function loadFavourite() {
   if (!user.value?.userId) {
     isFavourited.value = false
@@ -26,10 +40,7 @@ async function loadFavourite() {
   }
   loading.value = true
   try {
-    const {data} = await (client.models.StoreFavourite as any).list({
-      filter: {storeId: {eq: props.storeId}, owner: {eq: user.value.userId}},
-    })
-    const existing = (data ?? [])[0] ?? null
+    const existing = await findFavourite(user.value.userId)
     favouriteId.value = existing?.id ?? null
     isFavourited.value = !!existing
   } catch (err) {
@@ -51,11 +62,9 @@ async function toggleFavourite() {
       isFavourited.value = false
       trackEvent('favourite_toggled', {entity: 'Store', added: false})
     } else {
-      const {data: check} = await (client.models.StoreFavourite as any).list({
-        filter: {storeId: {eq: props.storeId}, owner: {eq: user.value.userId}},
-      })
-      if (check?.length) {
-        favouriteId.value = check[0].id
+      const check = await findFavourite(user.value.userId)
+      if (check) {
+        favouriteId.value = check.id
         isFavourited.value = true
         return
       }

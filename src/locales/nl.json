@@ -148,6 +148,7 @@
         "review": "{count} open verzoeken"
       },
       "commentOn": "op",
+      "allNews": "Alle nieuws",
       "readMore": "Lees het volledige artikel",
       "contentTruncated": "Artikel ingekort — klik om meer te lezen"
     }
@@ -430,7 +431,9 @@
         "locations": "Een vestiging die ontbreekt"
       },
       "decision": {
-        "actionHeading": "Wat moet er gebeuren?",
+        "action": {
+          "heading": "Wat moet er gebeuren?"
+        },
         "targetGone": "Deze winkel is al verwijderd, de feedback wordt gesloten.",
         "ownerAction": "Bevestigen zet je winkel offline."
       },
@@ -878,7 +881,9 @@
         "other": "Een andere reden"
       },
       "decision": {
-        "actionHeading": "Waarom gaat de tip offline?",
+        "action": {
+          "heading": "Waarom gaat de tip offline?"
+        },
         "targetGone": "Deze tip is al verwijderd, de feedback wordt gesloten."
       },
       "errors": {
@@ -890,8 +895,9 @@
       },
       "banner": {
         "title": "Deze tip staat offline",
-        "text": "Een moderator heeft de tip na een melding offline gehaald. Bezoekers kunnen hem niet zien. Pas hem aan en publiceer hem opnieuw.",
-        "reasonLabel": "Reden"
+        "text": "Een moderator heeft de tip offline gehaald. Bezoekers kunnen hem niet zien. Pas hem aan en publiceer hem opnieuw.",
+        "reasonLabel": "Reden",
+        "noteLabel": "Opmerking van de moderator"
       },
       "report": {
         "title": "Deze tip melden"
@@ -1853,10 +1859,6 @@
       "unpublished": "Winkelpublicatie ongedaan gemaakt",
       "deleted": "Winkel zacht verwijderd (verborgen)",
       "restored": "Winkel hersteld",
-      "hard": {
-        "deleted": "Winkel permanent verwijderd",
-        "deleteConfirm": "Deze winkel permanent verwijderen? Dit kan niet ongedaan worden gemaakt."
-      },
       "restore": "Herstellen",
       "softDeleteConfirm": "Deze winkel zacht verwijderen? Het wordt verborgen maar niet permanent verwijderd."
     },
@@ -1883,10 +1885,6 @@
       "unpublished": "Tippublicatie ongedaan gemaakt",
       "deleted": "Tip zacht verwijderd (verborgen)",
       "restored": "Tip hersteld",
-      "hard": {
-        "deleted": "Tip permanent verwijderd",
-        "deleteConfirm": "Deze tip permanent verwijderen? Dit kan niet ongedaan worden gemaakt."
-      },
       "restore": "Herstellen",
       "softDeleteConfirm": "Deze tip zacht verwijderen? Het wordt verborgen maar niet permanent verwijderd."
     }
@@ -2143,7 +2141,9 @@
         "edit": "De tekst vervangen"
       },
       "decision": {
-        "actionHeading": "Wat gebeurt er met de reactie?",
+        "action": {
+          "heading": "Wat gebeurt er met de reactie?"
+        },
         "targetGone": "Deze reactie is al verwijderd, de feedback wordt gesloten."
       },
       "errors": {
@@ -2528,7 +2528,15 @@
     "providerPrivacy": "Hoe {provider} gegevens gebruikt",
     "moreInfo": "Meer hierover",
     "cookiesPage": "Cookies & opslag",
-    "privacyPage": "Privacyverklaring"
+    "privacyPage": "Privacyverklaring",
+    "images": {
+      "title": "Afbeeldingen",
+      "intro": "Afbeeldingen van andere sites blijven dicht tot je op Laden klikt. Sites waarvan je altijd afbeeldingen wilt laden staan hier; verwijder er een om weer te worden gevraagd.",
+      "empty": "Nog geen sites.",
+      "off": "{host}: eerst vragen.",
+      "remove": "{host} verwijderen: weer vragen",
+      "removeLabel": "Verwijderen"
+    }
   },
   "embed": {
     "load": {
@@ -2547,7 +2555,8 @@
       "load": {
         "label": "Afbeelding laden",
         "named": "Afbeelding laden van {host}: {alt}"
-      }
+      },
+      "always": "Altijd afbeeldingen van {host} laden"
     }
   },
   "feedback": {

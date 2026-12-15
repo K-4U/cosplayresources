@@ -51,7 +51,9 @@ const rawHandler = async () => {
             return listed;
         }),
         dynamo.scan(process.env.TIP_TABLE!, {projection: ['id', 'title', 'owner', 'published', 'deletedAt', 'imageKeys']}),
-        dynamo.scan(process.env.DRAFT_TABLE!, {where: {entityType: 'Tip'}, projection: ['entityId', 'owner', 'assetKeys']}),
+        // A soft-deleted draft no longer holds files (they are removed with it).
+        dynamo.scan(process.env.DRAFT_TABLE!, {where: {entityType: 'Tip'}, projection: ['entityId', 'owner', 'assetKeys', 'deletedAt']})
+            .then(rows => rows.filter(row => !row.deletedAt)),
         dynamo.scan(process.env.PROFILE_TABLE!, {projection: ['userId', 'nickname', 'username', 'profilePic']}),
     ]);
     const {today, ...report} = buildStorageReport({now: new Date(), objects, tips, tipDrafts, profiles});

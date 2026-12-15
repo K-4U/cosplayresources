@@ -124,6 +124,11 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         return Object.fromEntries(result.error.issues.map(issue => [String(issue.path[0]), issue.message]))
     }
 
+    /** Fields cleared whenever the item goes (back) online, so nothing says it is offline any more (an earlier unpublish's banner). */
+    protected onlineFields(): Record<string, null> {
+        return {}
+    }
+
     /**
      * Writes `published = false` and returns the live row as it is afterwards. A subclass may send it through its own backend
      * operation instead (a store goes through a Lambda that also records WHY); it must throw when that refuses.
@@ -201,8 +206,11 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             this.model.get({id}),
             this.draftModel.get({entityType: this.type.entityType, entityId: id}),
         ])
-        const live = (liveResult?.data ?? null) as TLive | null
-        const row = (rowResult?.data ?? null) as DraftRow | null
+        // A soft-deleted row (live or draft) counts as absent.
+        const liveRow = (liveResult?.data ?? null) as (TLive & {deletedAt?: string | null}) | null
+        const live = liveRow && !liveRow.deletedAt ? liveRow as TLive : null
+        const draftRow = (rowResult?.data ?? null) as DraftRow | null
+        const row = draftRow && !draftRow.deletedAt ? draftRow : null
         if (!live && !row) return this.settle('notFound')
 
         this.entityId.value = id
@@ -312,6 +320,8 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             payload: JSON.stringify(this.normalize(this.payload.value)),
             assetKeys: [...this.assetKeys.value],
             isNew: this.neverPublished.value,
+            // A saved draft is never a deleted one: this revives a row an earlier discard soft-deleted.
+            deletedAt: null,
         }
         if (this.hasDraftRow.value) {
             // `conflictFields` is only ever sent to clear it; left out, the row keeps what the backend wrote there.
@@ -341,6 +351,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             const input = {
                 ...this.toLiveInput(payload, {live: before, userId: this.deps.currentUserId()}),
                 ...await this.slugFields(payload, before),
+                ...this.onlineFields(),
                 published: true,
             }
             const created = this.neverPublished.value
@@ -374,7 +385,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             const live = this.live.value
             if (this.neverPublished.value) {
                 await this.deleteDraftRow()
-                if (live) assertOk(await this.model.delete({id: this.entityId.value}), `${this.type.entityType}.delete`)
+                if (live) await this.softDeleteLive()
                 await this.removeUnreferenced(this.assetKeys.value, new Set())
                 this.assetKeys.value = []
                 this.live.value = null
@@ -408,7 +419,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         return this.exclusive('publish', async () => {
             if (!this.live.value) return
             const result = assertOk(
-                await this.model.update({id: this.entityId.value, published: true}),
+                await this.model.update({id: this.entityId.value, ...this.onlineFields(), published: true}),
                 `${this.type.entityType}.republish`,
             )
             this.live.value = (result.data as TLive | null) ?? {...this.live.value, published: true}
@@ -416,12 +427,12 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         })
     }
 
-    /** Deletes the item for good: the live row, the draft and every file. */
+    /** Deletes the item: the live row and the draft are soft-deleted (kept, marked `deletedAt`); the files are removed. */
     remove(): Promise<void> {
         return this.exclusive('delete', async () => {
             const live = this.live.value
             const files = [...this.assetKeys.value, ...(live ? this.collectAssetKeys(this.fromLive(live)) : [])]
-            if (live) assertOk(await this.model.delete({id: this.entityId.value}), `${this.type.entityType}.delete`)
+            if (live) await this.softDeleteLive()
             await this.deleteDraftRow()
             await this.removeUnreferenced(files, new Set())
             this.live.value = null
@@ -466,13 +477,18 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         })
     }
 
-    /** Removes the Draft row. A failure is reported but never blocks: a leftover row is harmless (it is stale, not wrong). */
+    /** Marks the live row deleted: nothing is ever hard-deleted, the public queries leave such a row out. */
+    private async softDeleteLive() {
+        assertOk(await this.model.update({id: this.entityId.value, deletedAt: new Date().toISOString()}), `${this.type.entityType}.softDelete`)
+    }
+
+    /** Soft-deletes the Draft row. A failure is reported but never blocks: a leftover row is harmless (it is stale, not wrong). */
     private async deleteDraftRow() {
         if (!this.hasDraftRow.value) return
         try {
             assertOk(
-                await this.draftModel.delete({entityType: this.type.entityType, entityId: this.entityId.value}),
-                'Draft.delete',
+                await this.draftModel.update({entityType: this.type.entityType, entityId: this.entityId.value, deletedAt: new Date().toISOString()}),
+                'Draft.softDelete',
             )
             this.hasDraftRow.value = false
             this.conflictFields.value = []

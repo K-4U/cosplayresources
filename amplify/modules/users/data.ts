@@ -39,8 +39,12 @@ export const usersData = {
       allow.owner().identityClaim('sub').to(['read']),
       allow.group('Admin').to(['read']),
     ]),
-  }).identifier(['userId']).authorization(allow => [
+  }).identifier(['userId']).secondaryIndexes(index => [
+    index('username').name('profilesByUsername'),
+  ]).authorization(allow => [
     allow.publicApiKey().to(['read']),
+    // Signed-in readers see what a guest sees (the gateway sends signed-in calls as userPool).
+    allow.authenticated().to(['read']),
     allow.owner().identityClaim('sub'),
     allow.group('Admin'),
   ]),
@@ -92,7 +96,7 @@ export const usersData = {
         emailAvailable: a.boolean().required(),
       }))
       .handler(a.handler.function(checkAvailability.getResource()))
-      .authorization(allow => [allow.publicApiKey()]),
+      .authorization(allow => [allow.publicApiKey(), allow.authenticated()]),
 
   setUserGroup: a.mutation()
       .arguments({userId: a.string().required(), groupName: a.string().required(), inGroup: a.boolean().required()})

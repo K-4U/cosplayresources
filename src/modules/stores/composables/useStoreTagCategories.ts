@@ -63,8 +63,8 @@ export function useStoreTagCategories(): {
         // StoreTagCategory table not yet deployed to a given environment) must not
         // wipe out the other, otherwise tags silently disappear from the filter UI.
         const [categoriesResult, tagsResult] = await Promise.allSettled([
-            client.models.StoreTagCategory.list(),
-            client.models.StoreTag.list(),
+            client.models.StoreTagCategory.list({filter: {deletedAt: {attributeExists: false}}}),
+            client.models.StoreTag.list({filter: {deletedAt: {attributeExists: false}}}),
         ])
 
         if (categoriesResult.status === 'fulfilled') {

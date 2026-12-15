@@ -16,7 +16,11 @@ import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import {useData} from '@/composables/useData'
 import {isPublished} from '@/drafts/published'
+import DraftUnpublishDialog from '@/drafts/components/DraftUnpublishDialog.vue'
+import type {UnpublishOptions} from '@/drafts/DraftEntity'
 import {useDraftDeps} from '@/drafts/useDraftDeps'
+import {useAuth} from '@/modules/users/composables/useAuth'
+import {TIP_UNPUBLISH_REASONS} from '@/modules/tips/tipFeedbackOptions'
 import {useDraftRows} from '@/drafts/useDraftRows'
 import {formatDate} from '@/utils/dateFormat'
 import {TIP_DRAFT_TYPE} from '@/modules/tips/drafts/tipDraftType'
@@ -27,6 +31,11 @@ const {t} = useI18n()
 const client = useData()
 const toast = useToastStore()
 const draftDeps = useDraftDeps()
+const {user} = useAuth()
+
+/** A moderator taking somebody else's tip offline says why; the owner gives none. */
+const needsReason = (tip: TipRow) => isPublished(tip) && tip.owner !== user.value?.userId
+const unpublishReasonKey = (reason: string) => `tips.feedback.unpublishReasons.${reason}`
 
 /** `draftOnly`: never published, so it exists only as a private draft (edit it, there is nothing to unpublish or delete here). */
 type TipRow = Schema['Tip']['type'] & { draftOnly?: boolean }
@@ -81,13 +90,13 @@ async function loadData() {
 }
 
 /** Takes a tip offline or puts it back, through the entity. */
-async function togglePublished(tip: TipRow) {
+async function togglePublished(tip: TipRow, options?: UnpublishOptions) {
   const next = !isPublished(tip)
   try {
     const entity = await TIP_DRAFT_TYPE.createEntity(draftDeps)
     if (await entity.load(tip.id) !== 'ready') throw new Error('Tip not found')
     if (next) await entity.republish()
-    else await entity.unpublish()
+    else await entity.unpublish(options)
     tip.published = next
     toast.success(next ? t('admin.allTips.published') : t('admin.allTips.unpublished'))
   } catch (e: any) {
@@ -103,7 +112,7 @@ async function softDelete(tip: TipRow) {
     tip.deletedAt = deletedAt
     toast.success(t('admin.allTips.deleted'))
   } catch (e: any) {
-    captureHandledError(e, {context: 'TipsAdmin.restore'})
+    captureHandledError(e, {context: 'TipsAdmin.softDelete'})
     toast.error(e.message)
   }
 }
@@ -114,20 +123,7 @@ async function restore(tip: TipRow) {
     tip.deletedAt = null
     toast.success(t('admin.allTips.restored'))
   } catch (e: any) {
-    captureHandledError(e, {context: 'TipsAdmin.hardDelete'})
-    toast.error(e.message)
-  }
-}
-
-async function hardDelete(tip: TipRow) {
-  try {
-    // Through the entity, so the draft and the tip's images go too.
-    const entity = await TIP_DRAFT_TYPE.createEntity(draftDeps)
-    if (await entity.load(tip.id) === 'ready') await entity.remove()
-    tips.value = tips.value.filter(t => t.id !== tip.id)
-    toast.success(t('admin.allTips.hard.deleted'))
-  } catch (e: any) {
-    captureHandledError(e, {context: 'TipsAdmin.approve'})
+    captureHandledError(e, {context: 'TipsAdmin.restore'})
     toast.error(e.message)
   }
 }
@@ -218,9 +214,27 @@ onMounted(loadData)
                 density="compact"
                 icon="mdi:pencil"
             />
-            <v-btn v-if="!item.draftOnly" variant="text"
+            <DraftUnpublishDialog
+                v-if="!item.draftOnly && needsReason(item)"
+                :item="t(TIP_DRAFT_TYPE.itemKey).toLowerCase()"
+                :reason-key="unpublishReasonKey"
+                :reasons="TIP_UNPUBLISH_REASONS"
+                @confirm="togglePublished(item, $event)"
+            >
+              <template #activator="{props: dp}">
+                <v-btn variant="text"
+                    :title="t('admin.allTips.unpublish')"
+                    :aria-label="t('admin.allTips.unpublish')"
+                    density="compact"
+                    icon="mdi:eye-off-outline"
+                    v-bind="dp"
+                />
+              </template>
+            </DraftUnpublishDialog>
+            <v-btn v-else-if="!item.draftOnly" variant="text"
                 :icon="isPublished(item) ? 'mdi:eye-off-outline' : 'mdi:eye-outline'"
                 :title="isPublished(item) ? t('admin.allTips.unpublish') : t('admin.allTips.publish')"
+                :aria-label="isPublished(item) ? t('admin.allTips.unpublish') : t('admin.allTips.publish')"
                 density="compact"
                 @click="togglePublished(item)"
             />
@@ -230,6 +244,8 @@ onMounted(loadData)
                 <template #activator="{props: dp}">
                   <v-btn variant="text"
                       color="warning"
+                      :aria-label="t('common.delete')"
+                      :title="t('common.delete')"
                       density="compact"
                       icon="mdi:delete-outline"
                       v-bind="dp"
@@ -240,21 +256,12 @@ onMounted(loadData)
             <template v-else>
               <v-btn variant="text"
                   :title="t('admin.allTips.restore')"
+                  :aria-label="t('admin.allTips.restore')"
                   color="success"
                   density="compact"
                   icon="mdi:restore"
                   @click="restore(item)"
               />
-              <ConfirmDialog :message="t('admin.allTips.hard.deleteConfirm')" @confirm="hardDelete(item)">
-                <template #activator="{props: dp}">
-                  <v-btn variant="text"
-                      color="error"
-                      density="compact"
-                      icon="mdi:delete-forever"
-                      v-bind="dp"
-                  />
-                </template>
-              </ConfirmDialog>
             </template>
           </div>
         </template>

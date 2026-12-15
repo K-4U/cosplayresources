@@ -94,7 +94,7 @@ Current models: `Profile`, `ModuleSettings`, `Store`, `Tip`, `NewsItem`, `Draft`
 
 - `AuditLog` is read-only for clients (Admin and Moderator read). There is no client-callable audit mutation: nothing a client sends can become an audit row.
 - Only server code writes it: the transactional Lambdas (soft-delete-comment, store-locations, feedback, comment moderation) in the same transaction as their change, `set-user-group` / `set-own-group` (entityType `UserGroup`, actor from the identity), and the `audit-stream` Lambda (`amplify/modules/audit/`), which derives rows from the DynamoDB streams of every model declaring `lastModifiedBy` and skips a change when a transactional Lambda already wrote a row for the same entity within ±30s.
-- Actor: a stream record has no caller, so every AppSync create and update of an audited model carries `lastModifiedBy`, overwritten with `ctx.identity.sub` by an APPSYNC_JS function (a VTL resolver may hold JS functions) that `amplify/modules/audit/stamp.ts` splices into the generated resolver pipelines (directly before the data resolver; CDK escape hatch via `cfnResolvers`). A value a client sends is discarded. No `lastModifiedBy` = automation (actor `system`); a delete cannot be stamped (actor `unknown`). The field is declared once, `...auditStampField()` (`audit/stampField.ts`: `lastModifiedBy` read-only for every client role), identically on every audited model. A field rule makes Amplify demand field rules on every `.required()` field of the model (see Field-level auth below).
+- Actor: a stream record has no caller, so every AppSync create and update of an audited model carries `lastModifiedBy`, overwritten with `ctx.identity.sub` by an APPSYNC_JS function (a VTL resolver may hold JS functions) that `amplify/modules/audit/stamp.ts` splices into the generated resolver pipelines (directly before the data resolver; CDK escape hatch via `cfnResolvers`). A value a client sends is discarded. No `lastModifiedBy` = automation (actor `system`); nothing is hard-deleted, so every delete is an update that is stamped (`soft_delete`, actor = the caller). The field is declared once, `...auditStampField()` (`audit/stampField.ts`: `lastModifiedBy` read-only for every client role), identically on every audited model. A field rule makes Amplify demand field rules on every `.required()` field of the model (see Field-level auth below).
 - The splice is pinned by `tests/unit/audit-stamp.test.ts` (synthesizes a real Amplify GraphQL API without deploying): an Amplify upgrade that reshapes the pipelines fails it, and `stampMutationPipelines` throws at synth. A new audited model: give it `...auditStampField()`: that one line is all, the stamp and the stream are attached to every model that declares it (found in the generated schema). The stream core is model-agnostic: it diffs every field except `AUDIT_SYSTEM_FIELDS` (`#shared/audit`), INSERT is `create`, MODIFY `update` (a `published` flip is `publish` / `unpublish`, `deletedAt` set is `soft_delete`), REMOVE `delete`.
 - Never add a client audit call; a new audited model declares `...auditStampField()` instead.
 
@@ -103,9 +103,10 @@ Current models: `Profile`, `ModuleSettings`, `Store`, `Tip`, `NewsItem`, `Draft`
 exists only as a `Draft`, so it is invisible to the API key. The live row (`Tip`, `Store`, `NewsItem`) is created on first
 publish with the same id. A new draftable entity needs **no schema change** (see "Drafts" in the frontend instructions).
 `published` on a live row is only for taking a once-live item offline; Store, Tip and NewsItem have no model-level public read: guests and users read them through `...publicRead('<Model>')`
-(`modules/generic/publicRead.ts`, queries `public<Model>s` / `public<Model>`), which returns published, non-deleted rows plus
-the caller's own; Moderator/Admin see all. The frontend reaches them via `useData()` (it routes `list`/`get`). Comment and Vote keep a public read.
+(`modules/generic/publicRead.ts`, queries `public<Model>s` / `public<Model>`), which returns published rows plus
+the caller's own; Moderator/Admin see all but deleted rows (nobody gets a deleted row from these queries: staff use the model, the admin pages). The frontend reaches them via `useData()` (it routes `list`/`get`). Comment and Vote keep a public read.
 
+**No hard deletes** (decided 2026-12-14): `Store`, `Tip`, `NewsItem`, `Draft`, the four tag/category models and `Comment` have raw `delete` disabled; deleting sets `deletedAt` (a Draft's too) and every reader treats such a row as absent (public queries, tag lists filter `deletedAt` `attributeExists: false`, Lambdas skip a deleted draft). Saving a draft again clears its `deletedAt`. Favourites, votes and notifications are toggles and stay hard-deleted. `NewsItem` is Admin-only (Moderators have no news access).
 `FeaturedCosplay` has raw `delete` disabled (`.disableOperations(['delete'])`): removal goes through the custom
 mutation `removeFeaturedCosplay(id)` (Admin + Moderator, `featured-cleanup` Lambda), which also deletes the S3 objects
 and invalidates the CDN. Images are processed by the S3/EventBridge-triggered `resize-featured-image` Lambda.
@@ -151,8 +152,8 @@ There is NO parallel review system for shops: a reported branch is a `Report` wi
 `Report` (a report on a target: for stores `closed | duplicate | scam | website_dead | branch_closed | branch_wrong_address | branch_not_a_shop | other`) and `Suggestion` (a suggested new
 value for ONE field of the target) are module-agnostic: every row names its `targetModule` (`Store`) and `targetId`. Raw
 create/update/delete are disabled and the rows are readable by their author, Moderators and Admins: every write goes through the
-`feedback` Lambda (`amplify/modules/feedback/functions/feedback/`), behind nine operations (`reportTarget(..., subTargetId)`, `suggestEdit`, `decideReport(id, decision, note, action, text)`,
-`decideSuggestion`, `reopenStore`, `unpublishStore`, `dismissFeedback` and the queries `targetFeedback(targetModule, targetId)`,
+`feedback` Lambda (`amplify/modules/feedback/functions/feedback/`), behind ten operations (`reportTarget(..., subTargetId)`, `suggestEdit`, `decideReport(id, decision, note, action, text)`,
+`decideSuggestion`, `reopenStore`, `unpublishStore`, `unpublishTip`, `dismissFeedback` and the queries `targetFeedback(targetModule, targetId)`,
 `reviewQueue(targetModule)`). Design: `brainstorms/2026-12-05-generic-feedback-design.md`; original spec for stores:
 `brainstorms/2026-12-04-store-reports-and-suggestions-spec.md`.
 
@@ -172,7 +173,8 @@ create/update/delete are disabled and the rows are readable by their author, Mod
   - `staffOnly`: only Moderator/Admin decide its reports and read `targetFeedback` (the owner is refused, and is not told about
     a report: the staff alert `reportFiled` is the whole message). Tips and comments are like this (the tip adapter is
     `amplify/modules/tips/feedback-target.ts`: reports only, reasons from `src/modules/tips/tipFeedbackOptions.ts`, confirming records the
-    decision or unpublishes with a reason: `Tip.published` false, `unpublishedReason`, `unpublishedAt`, an audit row, the author told).
+    decision or unpublishes with a reason: `Tip.published` false, `unpublishedReason`, `unpublishedNote`, `unpublishedAt`, an audit row, the author told).
+    A moderator can also unpublish someone else's tip directly through `unpublishTip` (tip-adapter operation, like `unpublishStore`: a reason from `TIP_UNPUBLISH_REASONS` + optional note; the owner gives none and the banner fields are cleared).
     The comment adapter is `amplify/modules/comments/feedback-target.ts` (reasons `spam | harassment | inappropriate | personal_info |
     other` and the actions `delete | edit` from `src/modules/comments/commentFeedbackOptions.ts`): confirming with `delete` is the soft
     delete, with `edit` (+ `text`) replaces `content` and sets `editedByModeratorAt`, both in one transaction with their audit row;
@@ -232,7 +234,7 @@ create/update/delete are disabled and the rows are readable by their author, Mod
   (`src/modules/stores/notifications.ts`). Params are codes and ids only (the client resolves names from the target id); decided
   items `markHandled()`.
 - **Search**: `search(query, includeClosed)` leaves closed stores out unless asked; hits of closed stores carry `closed: true`.
-- **Indexes**: `reportsByTargetId`, `suggestionsByTargetId` (constants in `core.ts`).
+- **Indexes**: `reportsByTargetId`, `suggestionsByTargetId`, `reportsByOwner`, `suggestionsByOwner` (the open-item limit), `reportsByStatus`, `suggestionsByStatus` (the review queue); constants in `core.ts`.
 
 Default auth mode: `apiKey` (public reads). Writes require authenticated users. Admin group has full access.
 
@@ -265,6 +267,11 @@ rule's path (no `public/*`). `tests/unit/storage-access.test.ts` guards all of t
 
 **Storage syntax:** `allow.guest` and `allow.authenticated` are PROPERTIES (no parentheses) in storage rules. In data
 rules, `allow.guest()` is a METHOD (with parentheses). Mixing causes TypeScript errors.
+
+**Public read must also grant signed-in users:** the data gateway (`useData`) sends every signed-in call as `userPool`, never as the API key.
+A model with `allow.publicApiKey().to(['read'])` therefore needs `allow.authenticated().to(['read'])` next to it, otherwise a
+signed-in reader gets "Not Authorized" on a list that a guest can read (empty tag pickers, "Anoniem" authors).
+`tests/unit/schema-auth.test.ts` (`user` column) guards it.
 
 ## Lambda errors
 
@@ -364,6 +371,7 @@ Lambdas receive runtime values as **env vars** injected in `postInit` — never 
 - `USER_POOL_ID` → `backend.auth.resources.userPool.userPoolId` (set on `setUserGroup`, `setOwnGroup`, `listGroupMembers`, `cleanupUnfinishedSignups`)
 - `PROFILE_TABLE_NAME` → `backend.data.resources.tables['Profile'].tableName` (set on `cleanupUnfinishedSignups`)
 - `PROFILE_TABLE` → `backend.data.resources.tables['Profile'].tableName` (set on `welcome-email`, `metrics`, `storage-metrics`, `audit-stream`, `link-preview`, `search`, and `setUserGroup`/`setOwnGroup` for `syncPublicGroups`, which mirrors the caller's/target's badge/pill-worthy Cognito groups onto `Profile.publicGroups` after every change — see `auth/cognitoGroups.ts`)
+- `STORE_TAG_CATEGORY_TABLE`, `STORE_TAG_TABLE`, `TIP_TAG_CATEGORY_TABLE`, `TIP_TAG_TABLE` → the matching `backend.data.resources.tables[...]` table names (set on `seedData`, the manually started seed run, see `generic/seed-data/README.md`)
 
 Add new env vars in the module's `postInit` with `lambda.addEnvironment(key, value)`. Values are CDK tokens — resolved
 at deploy time, isolated per environment automatically.

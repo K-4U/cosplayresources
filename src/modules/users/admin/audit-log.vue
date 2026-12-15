@@ -192,7 +192,7 @@ const showingEnd = computed(() => Math.min(page.value * itemsPerPage.value, filt
       <v-btn :aria-label="t('admin.audit.refresh')" :loading="loading" icon="mdi:refresh" variant="text" @click="loadLogs"/>
     </div>
 
-    <v-row class="mb-4" dense>
+    <v-row class="mb-4" density="compact">
       <v-col cols="12" md="3" sm="4">
         <BottomSheetSelect
             v-model="filterEntityType"

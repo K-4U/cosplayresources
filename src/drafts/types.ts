@@ -22,6 +22,8 @@ export interface DraftRow {
     isNew?: boolean | null
     /** Payload keys changed on the live row while the draft held its own value (see `DraftEntity.conflictFields`). */
     conflictFields?: (string | null)[] | null
+    /** Set when the draft was discarded or its item deleted; such a row counts as absent. */
+    deletedAt?: string | null
     owner?: string | null
     createdAt?: string
     updatedAt?: string

@@ -139,9 +139,12 @@ async function loadComments() {
     const all: Schema['Comment']['type'][] = []
     let token: string | null | undefined = undefined
     do {
-      const opts: Record<string, unknown> = {filter: {[props.parentField]: {eq: props.parentId}}}
-      if (token) opts.nextToken = token
-      const {data, nextToken} = await client.models.Comment.list(opts as any)
+      const options: {nextToken?: string} = {nextToken: token ?? undefined}
+      const {data, nextToken}: {data: Schema['Comment']['type'][]; nextToken?: string | null} = props.parentField === 'storeId'
+        ? await client.models.Comment.listCommentByStoreId({storeId: props.parentId}, options)
+        : props.parentField === 'tipId'
+          ? await client.models.Comment.listCommentByTipId({tipId: props.parentId}, options)
+          : await client.models.Comment.listCommentByNewsItemId({newsItemId: props.parentId}, options)
       all.push(...data)
       token = nextToken
     } while (token)

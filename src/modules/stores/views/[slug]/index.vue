@@ -134,7 +134,7 @@ async function fetchData({afterChange = false}: { afterChange?: boolean } = {}) 
 
     // Fetch the materials (tags) this store sells
     if (!afterChange) {
-      const {data: tags} = await client.models.StoreTag.list()
+      const {data: tags} = await client.models.StoreTag.list({filter: {deletedAt: {attributeExists: false}}})
       allTags.value = tags
     }
     storeTags.value = allTags.value.filter((tag: Schema['StoreTag']['type']) => store.value?.tagIds?.includes(tag.id))
@@ -376,7 +376,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
 
               <div class="flex shrink-0 items-center gap-1">
                 <StoreFavouriteButton v-if="user" ref="favouriteButton" :store-id="storeId" compact/>
-                <BottomSheetMenu v-if="canEdit || canDelete || canRetakeScreenshot || isLive" :title="t('common.moreOptions')" location="bottom end">
+                <BottomSheetMenu v-if="canEdit || canDelete || canRetakeScreenshot || canReport" :title="t('common.moreOptions')" location="bottom end">
                   <template #activator="{props: menuProps}">
                     <v-btn :aria-label="t('common.moreOptions')" variant="text" icon="mdi:dots-vertical" size="small" v-bind="menuProps"/>
                   </template>

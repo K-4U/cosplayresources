@@ -77,6 +77,7 @@ const {t} = useI18n()
 
       <v-btn variant="text"
           v-if="category"
+          :aria-label="t('admin.content.add.tag.label')"
           :title="t('admin.content.add.tag.label')"
           density="comfortable"
           icon="mdi:plus"
@@ -101,13 +102,11 @@ const {t} = useI18n()
               @click="emit('move-down')"
           />
           <v-list-item :title="t('admin.content.edit.category')" prepend-icon="mdi:pencil" @click="emit('edit-category')"/>
-          <v-list-item
-              v-if="tags.length === 0"
-              :title="t('common.delete')"
-              base-color="error"
-              prepend-icon="mdi:delete"
-              @click="emit('delete-category')"
-          />
+          <ConfirmDialog v-if="tags.length === 0" :message="t('admin.content.delete.category.confirm')" @confirm="emit('delete-category')">
+            <template #activator="{props: dp}">
+              <v-list-item :title="t('common.delete')" base-color="error" prepend-icon="mdi:delete" v-bind="dp"/>
+            </template>
+          </ConfirmDialog>
           <v-list-item
               v-else
               :subtitle="t('admin.content.category.deleteBlocked')"

@@ -34,7 +34,7 @@ const headers = computed(() => [
 
 <template>
   <div>
-    <v-row dense>
+    <v-row density="compact">
       <v-col cols="12" md="8">
         <v-text-field v-model="search" :label="t('metrics.items.search')" clearable density="compact" hide-details prepend-inner-icon="mdi:magnify"/>
       </v-col>

@@ -15,6 +15,14 @@ async function openActions(page: Page) {
   await expect(searchField(page)).toBeFocused()
 }
 
+/** Escape can be swallowed while the dialog is still opening (slow machine): press it until the dialog is gone. */
+async function closeActions(page: Page) {
+  await expect(async () => {
+    if (await dialog(page).isVisible()) await page.keyboard.press('Escape')
+    await expect(dialog(page)).toBeHidden({timeout: 1000})
+  }).toPass({timeout: 10000})
+}
+
 /** A bare key is text while a field has focus; wait until the page itself has it. */
 async function pageHasFocus(page: Page) {
   await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true)
@@ -28,8 +36,7 @@ test.describe('profile', () => {
     await pageHasFocus(page)
     await openActions(page)
     await expect(thisPage(page).getByRole('option', {name: /Edit Profile/})).toContainText('E')
-    await page.keyboard.press('Escape')
-    await expect(dialog(page)).toBeHidden()
+    await closeActions(page)
 
     await page.keyboard.press('e')
     await expect(page).toHaveURL('/profile/@cosplayer/edit')
@@ -51,8 +58,7 @@ test.describe('profile', () => {
     await openActions(page)
     await expect(thisPage(page).getByRole('option', {name: /Save Changes/})).toContainText(/Ctrl|⌘/)
     await expect(thisPage(page).getByRole('option', {name: /Cancel/})).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(dialog(page)).toBeHidden()
+    await closeActions(page)
 
     await nickname.fill('Renamed')
     await page.keyboard.press('ControlOrMeta+s')
@@ -104,8 +110,7 @@ test.describe('news', () => {
     await expect(thisPage(page).getByRole('option', {name: /Edit/})).toContainText('E')
     await expect(thisPage(page).getByRole('option', {name: /Delete/})).toBeVisible()
     await expect(thisPage(page).getByRole('option', {name: /Back to News/})).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(dialog(page)).toBeHidden()
+    await closeActions(page)
 
     await page.keyboard.press('e')
     await expect(page).toHaveURL('/admin/news/mock-runtime-enabled')
@@ -262,8 +267,7 @@ test.describe('my favourites and my items', () => {
       await openActions(page)
       await expect(thisPage(page).getByRole('option', {name: 'Filter: My Favourites'})).toContainText('F')
       await expect(thisPage(page).getByRole('option', {name: `Filter: ${mine}`})).toContainText('M')
-      await page.keyboard.press('Escape')
-      await expect(dialog(page)).toBeHidden()
+      await closeActions(page)
 
       await page.keyboard.press('f')
       await expect(page).toHaveURL(`/${list}?quick=favourites`)
@@ -273,8 +277,7 @@ test.describe('my favourites and my items', () => {
 
       await openActions(page)
       await expect(thisPage(page).getByRole('option', {name: 'Remove filter: My Favourites'})).toBeVisible()
-      await page.keyboard.press('Escape')
-      await expect(dialog(page)).toBeHidden()
+      await closeActions(page)
       await page.keyboard.press('f')
       await page.keyboard.press('m')
       await expect(page).toHaveURL(`/${list}`)
@@ -286,8 +289,7 @@ test.describe('my favourites and my items', () => {
       await pageHasFocus(page)
       await openActions(page)
       await expect(page.getByRole('option', {name: /Filter:/})).toHaveCount(0)
-      await page.keyboard.press('Escape')
-      await expect(dialog(page)).toBeHidden()
+      await closeActions(page)
       await page.keyboard.press('f')
       await expect(page).toHaveURL(`/${list}`)
     })

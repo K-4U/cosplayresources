@@ -186,7 +186,7 @@ defineExpose({collectData, isLastStep})
               <SelectableOptionCard
                   :icon="skillLevelIcon(level)"
                   :selected="skillLevel === level"
-                  :subtitle="t(`tips.skill.levelDesc${level}`)"
+                  :subtitle="t(`tips.skill.level.desc${level}`)"
                   :title="t(`tips.skill.level${level}`)"
                   @select="skillLevel = level"
               />

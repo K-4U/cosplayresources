@@ -10,6 +10,7 @@ import {combineFacetChips, facetConfigsToDefinitions, type ActiveFilterChip} fro
 import {useData} from '@/composables/useData'
 import {countComments} from '@/modules/comments/commentCounts'
 import {loadAllVotes} from '@/modules/comments/votes'
+import {listAll} from '@/utils/listAll'
 import {useFilterUrlSync} from '@/composables/useFilterUrlSync'
 import StoreGridItem from '@/modules/stores/components/StoreGridItem.vue'
 import StoreNearMeFacet from '@/modules/stores/components/StoreNearMeFacet.vue'
@@ -286,10 +287,9 @@ async function loadFavouriteIds() {
   }
 
   try {
-    const {data} = await (client.models.StoreFavourite as any).list({
-      filter: {owner: {eq: user.value.userId}},
-    })
-    favouriteIds.value = new Set((data ?? []).map((favourite: StoreFavouriteRecord) => favourite.storeId).filter(Boolean))
+    const owner = user.value.userId
+    const {items} = await listAll<StoreFavouriteRecord>(nextToken => client.models.StoreFavourite.listStoreFavouriteByOwner({owner}, {nextToken}) as any)
+    favouriteIds.value = new Set(items.map(favourite => favourite.storeId).filter(Boolean))
   } catch (err) {
     captureHandledError(err, { context: 'StoresIndex.loadFavourites' })
     favouriteIds.value = new Set()

@@ -109,7 +109,8 @@ for (const width of [320, 390, 1440]) {
   test(`signup fields stay inside the centered card at ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height: 900})
     await page.goto('/signup')
-    const checkFields = async () => {
+    // The step window slides: right after a step change the active item is still mid-transition, so retry until it settled.
+    const checkFields = () => expect(async () => {
       const bounds = await page.evaluate(() => {
         const card = document.querySelector('.v-stepper')?.closest('.v-card')
         if (!card) throw new Error('Signup card not found')
@@ -127,8 +128,7 @@ for (const width of [320, 390, 1440]) {
         expect(field.left).toBeGreaterThanOrEqual(bounds.left)
         expect(field.right).toBeLessThanOrEqual(bounds.right)
       }
-
-    }
+    }).toPass()
 
     await expect(page.getByRole('textbox', {name: 'Choose a username'})).toBeVisible()
     await checkFields()

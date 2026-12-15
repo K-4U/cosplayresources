@@ -86,10 +86,11 @@ export function useDraftRows(options: UseDraftRowsOptions) {
         for (const type of permittedTypes.value.filter(candidate => can('update', candidate.subject))) {
             let nextToken: string | null | undefined
             do {
-                const result: { data?: Record<string, any>[]; nextToken?: string | null } = await (client.models as any)[type.entityType].list({
-                    filter: {and: [{owner: {eq: owner}}, {published: {eq: false}}]},
-                    nextToken,
-                })
+                // The owner index of the live model (`listTipByOwner`, `listStoreByOwner`, `listNewsItemByOwner`): a query, not a scan.
+                const result: { data?: Record<string, any>[]; nextToken?: string | null } = await (client.models as any)[type.entityType][`list${type.entityType}ByOwner`](
+                    {owner},
+                    {filter: {published: {eq: false}}, nextToken},
+                )
                 for (const live of result.data ?? []) {
                     const hasDraft = drafts.some(item => item.type === type && item.entityId === live.id)
                     if (!hasDraft) found.push(parseLive(live, type))
@@ -110,11 +111,11 @@ export function useDraftRows(options: UseDraftRowsOptions) {
         }
 
         const clauses: Record<string, unknown>[] = [
+            {deletedAt: {attributeExists: false}},
             types.length === 1
                 ? {entityType: {eq: types[0]!.entityType}}
                 : {or: types.map(type => ({entityType: {eq: type.entityType}}))},
         ]
-        if (owner) clauses.push({owner: {eq: owner}})
         if (options.onlyNew) clauses.push({isNew: {eq: true}})
 
         loading.value = true
@@ -123,10 +124,10 @@ export function useDraftRows(options: UseDraftRowsOptions) {
             const found: DraftListItem[] = []
             let nextToken: string | null | undefined
             do {
-                const result: { data?: DraftRow[]; nextToken?: string | null } = await (client.models as any).Draft.list({
-                    filter: {and: clauses},
-                    nextToken,
-                })
+                // One person's drafts come from the owner index; the staff-wide list (no owner) has to read the whole table.
+                const result: { data?: DraftRow[]; nextToken?: string | null } = owner
+                    ? await (client.models as any).Draft.listDraftByOwner({owner}, {filter: {and: clauses}, nextToken})
+                    : await (client.models as any).Draft.list({filter: {and: clauses}, nextToken})
                 for (const row of result.data ?? []) {
                     const type = types.find(candidate => candidate.entityType === row.entityType)
                     if (type) found.push(parse(row, type))

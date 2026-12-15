@@ -26,9 +26,11 @@ test('a comment of a deleted account stays under [deleted user], one of a living
   const gone = page.locator('.comment-body', {hasText: 'Words that outlive their writer'})
   await expect(gone).toBeVisible()
   await expect(gone.getByText('[deleted user]')).toBeVisible()
-  await expect(gone.getByRole('link')).toHaveCount(0)
+  // The date is a permalink to the comment itself; what must be missing is any link to a profile.
+  await expect(gone.getByRole('link')).toHaveCount(1)
+  await expect(gone.getByRole('link')).toHaveAttribute('href', '#comment-c-gone-author')
 
   const known = page.locator('.comment-body', {hasText: 'Words from someone who is still here'})
   await expect(known.getByText('[deleted user]')).toHaveCount(0)
-  await expect(known.getByRole('link').first()).toBeVisible()
+  await expect(known.getByRole('link')).toHaveCount(2)
 })
