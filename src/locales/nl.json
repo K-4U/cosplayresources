@@ -593,7 +593,7 @@
         "placeholder": "Of typ je postcode"
       },
       "go": "Zoek",
-      "privacy": "Je locatie blijft in deze browser. Ze wordt nergens opgeslagen of verstuurd.",
+      "privacy": "Je locatie blijft in deze browser.",
       "from": {
         "location": "Je locatie wordt gebruikt",
         "postcode": "Je postcodegebied wordt gebruikt"
@@ -603,6 +603,10 @@
       "km": "{km} km",
       "under1km": "minder dan 1 km",
       "chip": "Binnen {km} km",
+      "empty": {
+        "title": "Geen winkels binnen {km} km",
+        "wider": "Binnen {km} km"
+      },
       "problem": {
         "denied": "Locatie is geblokkeerd. Typ in plaats daarvan je postcode.",
         "unavailable": "Je locatie is niet beschikbaar. Typ in plaats daarvan je postcode.",
@@ -610,6 +614,11 @@
         "unknown": "Die postcode kennen we niet."
       },
       "sortNearest": "Dichtstbij"
+    },
+    "whereToBuy": {
+      "heading": "Waar kopen",
+      "shop": "Fysieke winkel",
+      "web": "Webwinkel"
     }
   },
   "tips": {

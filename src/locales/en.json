@@ -593,7 +593,7 @@
         "placeholder": "Or type your postcode"
       },
       "go": "Go",
-      "privacy": "Your location stays in this browser. It is not stored or sent anywhere.",
+      "privacy": "Your location stays in this browser.",
       "from": {
         "location": "Using your location",
         "postcode": "Using your postcode area"
@@ -603,6 +603,10 @@
       "km": "{km} km",
       "under1km": "under 1 km",
       "chip": "Within {km} km",
+      "empty": {
+        "title": "No stores within {km} km",
+        "wider": "Within {km} km"
+      },
       "problem": {
         "denied": "Location was blocked. Type your postcode instead.",
         "unavailable": "Your location is not available. Type your postcode instead.",
@@ -610,6 +614,11 @@
         "unknown": "We do not know that postcode."
       },
       "sortNearest": "Nearest"
+    },
+    "whereToBuy": {
+      "heading": "Where to buy",
+      "shop": "Physical store",
+      "web": "Web store"
     }
   },
   "tips": {

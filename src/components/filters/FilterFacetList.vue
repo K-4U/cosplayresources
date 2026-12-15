@@ -53,6 +53,13 @@ function facetDomId(facet: FilterFacetConfig): string {
           :section-id-base="sectionProps.idBase"
       />
 
+      <slot
+          v-else-if="facet.type === 'custom'"
+          :name="`facet-${facet.id}`"
+          :collapsed="sectionProps.collapsed"
+          :panel-id="sectionProps.panelId"
+      />
+
       <FilterFacetMaxLevel
           v-else
           :collapsed="sectionProps.collapsed"

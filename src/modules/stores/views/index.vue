@@ -13,11 +13,12 @@ import {loadAllVotes} from '@/modules/comments/votes'
 import {listAll} from '@/utils/listAll'
 import {useFilterUrlSync} from '@/composables/useFilterUrlSync'
 import StoreGridItem from '@/modules/stores/components/StoreGridItem.vue'
-import StoreNearMeFacet from '@/modules/stores/components/StoreNearMeFacet.vue'
+import StoreWhereToBuyFacet from '@/modules/stores/components/StoreWhereToBuyFacet.vue'
 import StoreListItem from '@/modules/stores/components/StoreListItem.vue'
-import {useNearMe} from '@/modules/stores/composables/useNearMe'
+import {NEAR_ME_RADII, useNearMe} from '@/modules/stores/composables/useNearMe'
 import {useAllStoreLocations} from '@/modules/stores/composables/useStoreLocations'
 import {nearestBranch} from '@/modules/stores/utils/geo'
+import {matchesWhereToBuy, WHERE_SHOP, WHERE_WEB} from '@/modules/stores/utils/whereToBuy'
 import {isClosedStore, withoutHiddenClosed} from '@/modules/stores/utils/storeClosed'
 import {useStoreFilters} from '@/modules/stores/composables/useStoreFilters'
 import {useStoreList, type StoreListRecord} from '@/modules/stores/composables/useStoreList'
@@ -65,10 +66,15 @@ const sortBy = computed({
   get: () => settings.sortBy,
   set: (value: SortKey) => { settings.sortBy = value },
 })
-// While near me is on, the default order is nearest first: the select says so instead of "Newest".
+// While near me is on, the default order is nearest first, and "Newest" stays a choice next to it.
+const newestWhileNear = ref(false)
+const nearestFirst = computed(() => nearMe.value && sortBy.value === 'default' && !newestWhileNear.value)
 const sortShown = computed({
-  get: () => (nearMe.value && sortBy.value === 'default' ? 'nearest' : sortBy.value),
-  set: (value: string) => { sortBy.value = (value === 'nearest' ? 'default' : value) as SortKey },
+  get: () => (nearestFirst.value ? 'nearest' : newestWhileNear.value && nearMe.value && sortBy.value === 'default' ? 'newest' : sortBy.value),
+  set: (value: string) => {
+    newestWhileNear.value = value === 'newest'
+    sortBy.value = (value === 'nearest' || value === 'newest' ? 'default' : value) as SortKey
+  },
 })
 
 const breadcrumbs = [
@@ -79,8 +85,9 @@ const breadcrumbs = [
 const {categories: tagCategories} = useStoreTagCategories()
 
 // Every approved shop, grouped by store: the cards show them, and "near me" measures against them.
-const {byStore: locationsByStore, load: loadLocations} = useAllStoreLocations()
+const {byStore: locationsByStore, loaded: locationsLoaded, load: loadLocations} = useAllStoreLocations()
 const {position: nearPosition, radiusKm, active: nearMe, clear: nearClear} = useNearMe()
+watch(nearMe, on => { if (!on) newestWhileNear.value = false })
 const nearKm = (store: StoreListRecord): number | null => {
   // A closed store has no shops to visit: no distance, so near me leaves it out.
   if (isClosedStore(store)) return null
@@ -93,6 +100,7 @@ const {
   isViewingMine,
   closedHidden,
   quickFilters,
+  whereToBuy,
   facets,
   search,
   clearAll,
@@ -142,7 +150,9 @@ const allStores = computed<StoreListRecord[]>(() => [...ownDraftStores.value, ..
 const listedStores = computed<StoreListRecord[]>(() => withoutHiddenClosed(allStores.value, closedHidden.value))
 
 const sortOptions = computed(() => [
-  nearMe.value ? {title: t('stores.nearMe.sortNearest'), value: 'nearest'} : {title: t('stores.sort.default'), value: 'default'},
+  ...(nearMe.value
+    ? [{title: t('stores.nearMe.sortNearest'), value: 'nearest'}, {title: t('stores.sort.default'), value: 'newest'}]
+    : [{title: t('stores.sort.default'), value: 'default'}]),
   {title: t('stores.sort.name.asc'), value: 'name-asc'},
   {title: t('stores.sort.name.desc'), value: 'name-desc'},
   {title: t('stores.sort.votes.desc'), value: 'votes-desc'},
@@ -158,9 +168,18 @@ const activeFilterChips = computed<ActiveFilterChip[]>(() => {
   const nearChip: ActiveFilterChip[] = nearMe.value
       ? [{key: 'near-me', label: t('stores.nearMe.chip', {km: radiusKm.value}), icon: 'mdi:map-marker-radius-outline', remove: () => nearClear()}]
       : []
-  if (!isSearching.value) return [...nearChip, ...chips]
+  const whereChips: ActiveFilterChip[] = [WHERE_SHOP, WHERE_WEB]
+    .filter(value => whereToBuy.selected.value.has(value) && !(nearMe.value && value === WHERE_WEB))
+    .map(value => ({
+      key: `where-${value}`,
+      label: t(`stores.whereToBuy.${value}`),
+      icon: value === WHERE_SHOP ? 'mdi:map-marker-outline' : 'mdi:web',
+      remove: () => whereToBuy.toggle(value),
+    }))
+  const lead = [...whereChips, ...nearChip]
+  if (!isSearching.value) return [...lead, ...chips]
 
-  return [...nearChip, {
+  return [...lead, {
     key: 'search',
     label: t('stores.filter.searchChip', {query: searchQuery.value}),
     icon: 'mdi:magnify',
@@ -183,6 +202,15 @@ const tagLookup = computed<StoreTagLookup>(() => {
   return lookup
 })
 
+/** "Where to buy" needs the shops, which load apart from the stores. */
+const whereToBuyActive = computed(() => whereToBuy.selected.value.size > 0)
+const waitingForShops = computed(() => (whereToBuyActive.value || nearMe.value) && !locationsLoaded.value)
+
+function whereToBuyStores(items: StoreListRecord[]) {
+  if (!whereToBuyActive.value) return items
+  return items.filter(store => matchesWhereToBuy(store, locationsByStore.value.get(store.id), whereToBuy.selected.value))
+}
+
 /** Near me keeps the stores with a shop in range (a webshop has none), and "default" then means nearest first. */
 function nearbyStores(items: StoreListRecord[]) {
   if (!nearMe.value) return items
@@ -193,8 +221,9 @@ function nearbyStores(items: StoreListRecord[]) {
 }
 
 const displayedStores = computed<StoreListRecord[]>(() => {
-  const found = nearbyStores(searchedStores())
-  if (nearMe.value && sortBy.value === 'default') return [...found].sort((left, right) => (nearKm(left) ?? Infinity) - (nearKm(right) ?? Infinity))
+  if (waitingForShops.value) return []
+  const found = nearbyStores(whereToBuyStores(searchedStores()))
+  if (nearestFirst.value) return [...found].sort((left, right) => (nearKm(left) ?? Infinity) - (nearKm(right) ?? Infinity))
   return sortStores(found)
 })
 const anyFilterActive = computed(() => hasActiveFilters.value || nearMe.value)
@@ -202,9 +231,14 @@ function clearEverything() {
   clearAll()
   nearClear()
 }
-const displayedEmptyTitle = computed(() => anyFilterActive.value
-  ? t('stores.filter.noResults')
-  : t('stores.no.stores'))
+// Near me has its own empty state: it explains itself and offers a way out, instead of "no stores match".
+const nearEmpty = computed(() => nearMe.value && displayedStores.value.length === 0)
+const widerRadius = computed(() => NEAR_ME_RADII.find(radius => radius > radiusKm.value))
+const displayedEmptyTitle = computed(() => nearEmpty.value
+  ? t('stores.nearMe.empty.title', {km: radiusKm.value})
+  : anyFilterActive.value
+    ? t('stores.filter.noResults')
+    : t('stores.no.stores'))
 const resultCountText = computed(() => t('stores.filter.showingCount', {count: displayedStores.value.length}))
 const scrollNoticeText = computed(() => displayedStores.value.length > 0
     ? t('stores.scroll.up.toShowResults', {count: displayedStores.value.length})
@@ -325,8 +359,8 @@ watch(() => user.value?.userId, () => {
 
 // While a search is active (or the list was reset by a filter change), pull in every remaining page so
 // the in-browser search can see all stores.
-watch([isSearching, nearMe, listKey], ([searching, near]) => {
-  if (searching || near) void loadAll(() => isSearching.value || nearMe.value)
+watch([isSearching, nearMe, whereToBuyActive, listKey], ([searching, near, where]) => {
+  if (searching || near || where) void loadAll(() => isSearching.value || nearMe.value || whereToBuyActive.value)
 }, {immediate: true})
 
 // A first page of only closed stores would show the empty state while more pages wait: keep loading until one shows.
@@ -369,7 +403,7 @@ onMounted(() => {
       :items="displayedStores"
       :list-key="listKey"
       :load-error="loadError"
-      :loading="initialLoading"
+      :loading="initialLoading || waitingForShops"
       :on-load-more="loadMore"
       :result-count-text="resultCountText"
       :results-aria-label="RESULTS_ARIA_LABEL"
@@ -394,8 +428,20 @@ onMounted(() => {
         </v-btn>
       </template>
 
-      <template #filter-extra>
-        <StoreNearMeFacet/>
+      <template #facet-whereToBuy="{collapsed, panelId}">
+        <StoreWhereToBuyFacet
+          :collapsed="collapsed"
+          :panel-id="panelId"
+          :selected="whereToBuy.selected.value"
+          @toggle="whereToBuy.toggle"
+        />
+      </template>
+
+      <template v-if="nearEmpty" #empty-actions>
+        <v-btn v-if="widerRadius" prepend-icon="mdi:arrow-expand-horizontal" @click="radiusKm = widerRadius">
+          {{ t('stores.nearMe.empty.wider', {km: widerRadius}) }}
+        </v-btn>
+        <v-btn prepend-icon="mdi:close" @click="nearClear()">{{ t('stores.nearMe.stop') }}</v-btn>
       </template>
 
       <template #toolbar-extra>

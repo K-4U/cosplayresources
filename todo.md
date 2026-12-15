@@ -11,6 +11,14 @@
   - Found in the 2026-12-09 security audit; staff accounts are identifiable by badge, so they are the likely target.
   - Decide: optional for everyone vs required for staff, recovery flow, and the effect on the passwordless re-auth after linking a federated identity (`verify-auth-challenge-response`).
 
+### Filters: grey out options with no matches (after launch):
+
+- Every facet option that matches no item is shown greyed out, built once in the generic filter system (`src/composables/filterFacetEngine.ts`, `src/components/filters/`) for both stores and tips, not per page.
+  - Blocker: lists are filtered on the server and loaded 12 at a time, so the browser cannot know what exists. Needs `valuesOf(item)` on every facet engine (incl. the skill-level max-level facet) and one slim load of the full set.
+  - Sizes: A = greyed only, whole-dataset zero (about 6 files); B = zero and counts that follow the other active filters, lists stay server-paged (about 10-12 files, recommended); C = all filtering in the browser, one source of truth (15-20 files, rest-sync needed because the Amplify data calls change).
+  - UX agent advice: grey in place, do not move to the bottom (price, shipping and skill orderings carry meaning); count ignores the facet's own selection; a selected option is never disabled; `aria-disabled` with a described reason, 4.5:1 contrast, count as text, one polite live region; skip single-choice quick filters and Physical/Web store.
+  - Decide: order (grey in place or move to bottom), faceted or whole-dataset zero, counts yes/no, A/B/C.
+
 ### Group-gated modules (visibility boundary, future):
 
 - Later there will be modules that only members of a specific Cognito group may see (not just Moderator/Admin). Audit the current app against that boundary before the first one ships; nobody wrote this rule down before.

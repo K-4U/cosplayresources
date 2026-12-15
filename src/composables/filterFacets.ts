@@ -68,10 +68,19 @@ export interface MaxLevelFacetConfig extends FilterFacetConfigBase {
     labelForValue?: (value: number) => string
 }
 
+/**
+ * A section whose body the page draws itself (the `facet-<id>` slot of `FilterableResourceLayout`): same heading, fold and
+ * place in the list as the other facets. It has no chips of its own: the page adds them.
+ */
+export interface CustomFacetConfig extends FilterFacetConfigBase {
+    type: 'custom'
+}
+
 export type FilterFacetConfig
     = CheckboxGroupFacetConfig
     | CategorizedCheckboxGroupFacetConfig
     | MaxLevelFacetConfig
+    | CustomFacetConfig
 
 export function combineFacetChips(facets: FilterFacetDefinition[]): ComputedRef<ActiveFilterChip[]> {
     return computed(() => facets.flatMap(facet => facet.chips.value))
@@ -92,6 +101,8 @@ export function getFacetConfigChips(facet: FilterFacetConfig): ActiveFilterChip[
     if (facet.excludeFromChips) return []
 
     switch (facet.type) {
+        case 'custom':
+            return []
         case 'checkbox-group':
             return buildCheckboxFacetChips(facet, toValue(facet.options))
         case 'categorized-checkbox-group':

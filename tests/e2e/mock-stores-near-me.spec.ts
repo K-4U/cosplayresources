@@ -41,6 +41,9 @@ async function seedNearMe(page: Page) {
   })
 }
 
+const where = (page: Page) => page.getByRole('group', {name: 'Where to buy'})
+/** Near me is part of "Physical store": it shows up once that is ticked. */
+const tickShops = (page: Page) => where(page).getByLabel('Physical store').check()
 const facet = (page: Page) => page.getByRole('group', {name: 'Near me'})
 const postcodeField = (page: Page) => facet(page).getByRole('textbox', {name: 'Your postcode'})
 const results = (page: Page) => page.getByRole('region', {name: 'Store results'})
@@ -54,6 +57,7 @@ async function openStores(page: Page, persona: Persona = 'guest') {
 }
 
 async function nearPostcode(page: Page, postcode: string) {
+  await tickShops(page)
   await postcodeField(page).fill(postcode)
   await facet(page).getByRole('button', {name: 'Go'}).click()
 }
@@ -111,7 +115,8 @@ test.describe('near me with a typed postcode', () => {
 
     await facet(page).getByRole('button', {name: 'Stop'}).click()
 
-    await expect(storeCard(page, WEBSHOP)).toBeVisible()
+    // The distance is gone, "Physical store" stays: the stores out of range are back, the webshop is not.
+    await expect(storeCard(page, WEBSHOP)).toHaveCount(0)
     await expect(storeCard(page, WIGS)).toBeVisible()
     await expect(chip(page)).toHaveCount(0)
     await expect(postcodeField(page)).toBeVisible()
@@ -123,10 +128,10 @@ test.describe('near me with a typed postcode', () => {
     await nearPostcode(page, '3511 AB')
     await expect(chip(page)).toBeVisible()
 
-    await page.getByRole('group', {name: 'Active filters'}).getByRole('button', {name: 'Close'}).click()
+    await page.getByRole('group', {name: 'Active filters'}).locator('.v-chip').filter({hasText: 'Within 25 km'}).getByRole('button', {name: 'Close'}).click()
 
     await expect(chip(page)).toHaveCount(0)
-    await expect(storeCard(page, WEBSHOP)).toBeVisible()
+    await expect(storeCard(page, WIGS)).toBeVisible()
     await expect(postcodeField(page)).toBeVisible()
   })
 
@@ -153,8 +158,14 @@ test.describe('near me with a typed postcode', () => {
 
     await nearPostcode(page, '6211 CK')
 
-    await expect(page.getByText('No stores match your filters.')).toBeVisible()
+    await expect(page.getByText('No stores within 25 km')).toBeVisible()
     await expect(storeCard(page, CHAIN)).toHaveCount(0)
+
+    // The empty state offers a way out: a larger distance, or stopping.
+    await results(page).getByRole('button', {name: 'Within 50 km'}).click()
+    await expect(page.getByText('No stores within 25 km')).toHaveCount(0)
+    await results(page).getByRole('button', {name: 'Stop'}).click()
+    await expect(storeCard(page, WIGS)).toBeVisible()
   })
 
   test('a postcode that is not one, or that we do not know, is explained', async ({page}) => {
@@ -166,7 +177,7 @@ test.describe('near me with a typed postcode', () => {
     await expect(facet(page).getByRole('alert')).toContainText('We do not know that postcode.')
 
     await expect(chip(page)).toHaveCount(0)
-    await expect(storeCard(page, WEBSHOP)).toBeVisible()
+    await expect(storeCard(page, WIGS)).toBeVisible()
   })
 
   test('near me follows you to a store page: its shops show the distance, nearest first', async ({page}) => {
@@ -177,7 +188,7 @@ test.describe('near me with a typed postcode', () => {
     await storeCard(page, CHAIN).click()
 
     await expect(page.getByRole('heading', {level: 1, name: CHAIN})).toBeVisible()
-    await expect(page.getByText('Nearest first')).toBeVisible()
+    await expect(page.getByText('Nearest first', {exact: true})).toBeVisible()
     const rows = page.getByRole('list', {name: 'Shops'}).getByRole('listitem')
     await expect(rows).toHaveCount(2)
     await expect(rows.first()).toContainText('Utrecht')
@@ -207,12 +218,13 @@ test.describe('near me with the browser location', () => {
     // Nothing is granted: the browser refuses.
     await context.clearPermissions()
     await openStores(page)
+    await tickShops(page)
 
     await facet(page).getByRole('button', {name: 'Use my location'}).click()
 
     await expect(facet(page).getByRole('alert')).toContainText('Type your postcode instead.')
     await expect(chip(page)).toHaveCount(0)
-    await expect(storeCard(page, WEBSHOP)).toBeVisible()
+    await expect(storeCard(page, WIGS)).toBeVisible()
 
     await nearPostcode(page, '3511 AB')
     await expect(chip(page)).toBeVisible()
@@ -223,6 +235,7 @@ test.describe('near me with the browser location', () => {
     await context.grantPermissions(['geolocation'])
     await context.setGeolocation({latitude: 52.0882, longitude: 5.116})
     await openStores(page)
+    await tickShops(page)
 
     await facet(page).getByRole('button', {name: 'Use my location'}).click()
 
@@ -266,16 +279,73 @@ test.describe('near me leaves no trace of where you are', () => {
     // The mock backend saw nothing of it either: no row was written anywhere near this.
     expect(JSON.stringify(await mockRows(page, 'ModuleSettings'))).not.toMatch(/3511|52\.08/)
 
+    // "Physical store" is in the address (it says nothing about where you are); the distance is not.
     await page.reload()
     await expect(storeCard(page, CHAIN)).toBeVisible()
     await expect(chip(page)).toHaveCount(0)
+    await expect(where(page).getByLabel('Physical store')).toBeChecked()
     await expect(postcodeField(page)).toBeVisible()
-    await expect(storeCard(page, WEBSHOP)).toBeVisible()
+    await expect(storeCard(page, WIGS)).toBeVisible()
   })
 
   test('the facet promises it in words', async ({page}) => {
     await openStores(page)
+    await tickShops(page)
 
-    await expect(facet(page).getByText('Your location stays in this browser. It is not stored or sent anywhere.')).toBeVisible()
+    await expect(facet(page).getByText('Your location stays in this browser.')).toBeVisible()
+  })
+})
+
+test.describe('where to buy', () => {
+  test.beforeEach(async ({page}) => {
+    await seedNearMe(page)
+  })
+
+  test('near me only shows once "Physical store" is ticked, below the tags', async ({page}) => {
+    await openStores(page, 'user')
+    await expect(facet(page)).toHaveCount(0)
+    const sections = await page.getByRole('complementary', {name: 'Filter stores'}).getByRole('heading', {level: 3}).allTextContents()
+    const whereAt = sections.findIndex(name => /where to buy/i.test(name))
+    expect(whereAt).toBeGreaterThan(sections.findIndex(name => /tags/i.test(name)))
+    expect(whereAt).toBeLessThan(sections.findIndex(name => /price/i.test(name)))
+
+    await tickShops(page)
+    await expect(facet(page)).toBeVisible()
+    await where(page).getByLabel('Physical store').uncheck()
+    await expect(facet(page)).toHaveCount(0)
+  })
+
+  test('"Physical store" keeps stores with a shop; "Web store" the one without', async ({page}) => {
+    await openStores(page)
+
+    await where(page).getByLabel('Physical store').check()
+    await expect(storeCard(page, WEBSHOP)).toHaveCount(0)
+    expect((await shownStores(page)).sort()).toEqual([ATELIER, CHAIN, NAAIHOEK, WIGS].sort())
+
+    await where(page).getByLabel('Physical store').uncheck()
+    await where(page).getByLabel('Web store').check()
+    expect(await shownStores(page)).toEqual([WEBSHOP])
+    await expect(page).toHaveURL(/where=web/)
+  })
+
+  test('near me locks "Physical store" on and switches "Web store" off', async ({page}) => {
+    await openStores(page)
+    await nearPostcode(page, '3511 AB')
+
+    await expect(where(page).getByLabel('Physical store')).toBeChecked()
+    await expect(where(page).getByLabel('Physical store')).toBeDisabled()
+    await expect(where(page).getByLabel('Web store')).toBeDisabled()
+    await expect(page.getByText('Showing 2 stores')).toBeVisible()
+  })
+
+  test('while near me is on, "Newest" stays a sort choice', async ({page}) => {
+    await openStores(page)
+    await nearPostcode(page, '3511 AB')
+
+    await page.getByRole('combobox', {name: 'Sort by'}).press('ArrowDown')
+    await page.getByRole('option', {name: 'Newest'}).click()
+
+    await expect(page.getByRole('combobox', {name: 'Sort by'})).toHaveValue('Newest')
+    await expect(page.getByText('Showing 2 stores')).toBeVisible()
   })
 })

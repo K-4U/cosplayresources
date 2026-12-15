@@ -62,6 +62,8 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
     closedHidden: ComputedRef<boolean>
     /** The quick filters (`favourites`, `mine`): the page's actions toggle them. */
     quickFilters: Pick<SetFacetEngine, 'selected' | 'toggle'>
+    /** "Where to buy": `shop` and/or `web` (see `utils/whereToBuy.ts`). */
+    whereToBuy: Pick<SetFacetEngine, 'selected' | 'toggle'>
 } {
     const {t} = useI18n()
     const {priceRangeOptions, shippingTimeOptions, shipFromOptions, paymentMethodOptions} = useStoreFieldOptions()
@@ -90,10 +92,14 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
     // `?closed=1`. Closed stores are hidden in the browser (see `closedStoresHidden`), so this adds nothing to the server filter.
     const showClosedEngine = createSetFacetEngine({urlKey: 'closed', buildPayload: () => null})
 
+    // `?where=shop,web`. Needs the shops, which load apart from the stores, so the page filters in the browser (`matchesWhereToBuy`).
+    const whereToBuyEngine = createSetFacetEngine({urlKey: 'where', buildPayload: () => null})
+
     const searchEngine = createTextFacetEngine({urlKey: 'q'})
 
     const engines: FacetEngine[] = [
         searchEngine,
+        whereToBuyEngine,
         tagsEngine,
         priceRangeEngine,
         shippingTimeEngine,
@@ -159,6 +165,17 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                 onSetGroupSelected: tagsEngine.setSelected,
             })
         }
+
+        // Where the shops are (and near me) is drawn by the page: it needs the shops, which load apart from the stores.
+        nextFacets.push({
+            id: 'whereToBuy',
+            type: 'custom',
+            domId: 'where-to-buy',
+            heading: t('stores.whereToBuy.heading'),
+            headingIcon: 'mdi:storefront-outline',
+            excludeFromChips: true,
+            openOnSmallScreens: true,
+        })
 
         nextFacets.push(
             {
@@ -236,6 +253,7 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
         isViewingMine,
         closedHidden,
         quickFilters: quickFiltersEngine,
+        whereToBuy: whereToBuyEngine,
     }
 }
 

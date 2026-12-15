@@ -218,9 +218,11 @@ async function closeFilterPanel() {
           @update:model-value="emit('update:searchQuery', $event ?? '')"
       />
 
-      <slot name="filter-extra"/>
-
-      <FilterFacetList :facets="facets"/>
+      <FilterFacetList :facets="facets">
+        <template v-for="facet in facets.filter(item => item.type === 'custom')" :key="facet.id" #[`facet-${facet.id}`]="slotProps">
+          <slot :name="`facet-${facet.id}`" v-bind="slotProps"/>
+        </template>
+      </FilterFacetList>
 
       <footer class="border-t border-dashed border-line-strong pt-3">
         <v-btn prepend-icon="mdi:filter-remove-outline"
@@ -278,8 +280,9 @@ async function closeFilterPanel() {
           :title="emptyStateTitle"
       >
         <!-- The list filter only looks at this list: offer the site search for the same words. -->
-        <template v-if="searchQuery?.trim()" #actions>
-          <v-btn prepend-icon="mdi:text-search" variant="outlined" :to="searchLocation(searchQuery)">
+        <template v-if="searchQuery?.trim() || slots['empty-actions']" #actions>
+          <slot name="empty-actions"/>
+          <v-btn v-if="searchQuery?.trim()" prepend-icon="mdi:text-search" variant="outlined" :to="searchLocation(searchQuery)">
             {{ $t('search.everywhere', {query: searchQuery.trim()}) }}
           </v-btn>
         </template>
