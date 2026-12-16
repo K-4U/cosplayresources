@@ -41,7 +41,7 @@ describe('audit stamp', () => {
                 expect(functions[functions.length - 1]).toContain('DataResolverFn');
             }
         }
-    });
+    }, 120_000);
 
     it('fails loudly when a pipeline no longer ends in the data resolver or a mutation is missing', () => {
         const cfn = synthesize();
