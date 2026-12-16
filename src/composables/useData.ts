@@ -3,6 +3,7 @@ import {generateClient} from 'aws-amplify/data'
 import {fetchAuthSession} from 'aws-amplify/auth'
 import type {Schema} from '@amplify/data/resource.ts'
 import {reportDataFailure, reportGraphqlErrors} from '@/plugins/dataErrors'
+import {defaultSelectionSet} from '@/utils/defaultSelection'
 
 /** Namespaces of the Amplify Data client whose functions all talk to the backend. */
 const GUARDED_NAMESPACES = ['models', 'queries', 'mutations', 'subscriptions']
@@ -168,6 +169,29 @@ function viaPublicQueries(client: any, name: string, model: object) {
 }
 
 /**
+ * A call without its own `selectionSet` gets the default minus the fields the API hides from non-owners (see
+ * `HIDDEN_FIELDS`); queries, mutations and subscriptions of the model alike.
+ */
+function withoutHiddenFields(model: object, name: string) {
+    return new Proxy(model, {
+        get(target, prop, receiver) {
+            const value = Reflect.get(target, prop, receiver)
+            if (typeof value !== 'function' || typeof prop !== 'string') return value
+            return (...args: any[]) => {
+                const selectionSet = defaultSelectionSet((Amplify.getConfig().API?.GraphQL as any)?.modelIntrospection, name)
+                if (!selectionSet) return value.apply(target, args)
+                const index = optionsIndex('models', prop, args)
+                if (args[index]?.selectionSet) return value.apply(target, args)
+                const next = [...args]
+                while (next.length < index) next.push(undefined)
+                next[index] = {...next[index], selectionSet}
+                return value.apply(target, next)
+            }
+        },
+    })
+}
+
+/**
  * THE gateway to the backend's data: models, custom queries, mutations and subscriptions. Importing
  * `aws-amplify/data` anywhere else is forbidden (a unit test enforces it), so every failure, whether thrown, returned
  * in a GraphQL `errors` array or delivered by a subscription, ends up in `reportDataFailure` (console, Sentry on
@@ -189,7 +213,7 @@ export function useData() {
                     get(models, modelName, modelsReceiver) {
                         const model = Reflect.get(models, modelName, modelsReceiver)
                         if (typeof modelName !== 'string' || typeof model !== 'object' || model === null) return model
-                        const routed = PUBLIC_READ_MODELS.includes(modelName) ? viaPublicQueries(client, modelName, model) : model
+                        const routed = withoutHiddenFields(PUBLIC_READ_MODELS.includes(modelName) ? viaPublicQueries(client, modelName, model) : model, modelName)
                         return guardFunctions(routed, 'models', (method) => `${modelName}.${method}`)
                     },
                 })

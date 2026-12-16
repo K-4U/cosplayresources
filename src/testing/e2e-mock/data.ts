@@ -557,10 +557,8 @@ const visibleToCaller = (record: RecordValue, model: string) => {
   if (user && (model === 'NewsItem' ? user.groups.includes('Admin') : isStaff(user))) return true
   return record.published === true || (!!user && record.owner === user.userId)
 }
-/** `lastModifiedBy` (the last writer's id) only goes to staff and the row's owner, as in the resolvers. */
+/** `lastModifiedBy` (the last writer's id) goes to nobody, as in the resolvers: only Lambdas read it, in the table. */
 const withoutWriter = (record: RecordValue) => {
-  const user = requireCurrentUser()
-  if (user && (isStaff(user) || record.owner === user.userId)) return record
   const {lastModifiedBy: _writer, ...rest} = record
   return rest
 }

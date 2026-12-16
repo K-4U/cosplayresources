@@ -24,12 +24,12 @@ export function request(ctx) {
   return ddb.scan(scan)
 }
 
-// `lastModifiedBy` is the id of whoever last wrote the row (often staff): only staff and the row's owner get it (so does a store's `screenshotRemovedReason`).
+// `lastModifiedBy` (whoever last wrote the row, often staff) is for nobody: only Lambdas read it, in the table. A store's `screenshotRemovedReason` is only for staff and the row's owner.
 function visible(item, identity, staff) {
-  if (staff || (identity && identity.sub && item.owner === identity.sub)) return item
+  const privileged = staff || (identity && identity.sub && item.owner === identity.sub)
   const out = {}
   Object.keys(item).forEach(key => {
-    if (key !== 'lastModifiedBy' && key !== 'screenshotRemovedReason') out[key] = item[key]
+    if (key !== 'lastModifiedBy' && (privileged || key !== 'screenshotRemovedReason')) out[key] = item[key]
   })
   return out
 }

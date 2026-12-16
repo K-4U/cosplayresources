@@ -107,8 +107,10 @@ export const storesData = {
     label: a.string(),
     lat: a.float().required(),
     lng: a.float().required(),
-    suggestedBy: a.string(),
-    approvedBy: a.string(),
+    // Subs of the people who suggested / approved the branch: written and read by Lambdas straight in the table, never
+    // by a client (no read grant: the row is public). The frontend leaves them out (`HIDDEN_FIELDS`).
+    suggestedBy: a.string().authorization(allow => [allow.group('Admin').to(['delete'])]),
+    approvedBy: a.string().authorization(allow => [allow.group('Admin').to(['delete'])]),
     closedAt: a.string(),
     deletedAt: a.string(),
   }).secondaryIndexes(index => [

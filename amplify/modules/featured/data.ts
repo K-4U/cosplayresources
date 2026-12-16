@@ -1,6 +1,6 @@
 import {a} from '@aws-amplify/backend';
 import {featuredCleanupFn} from './functions/featured-cleanup/fn';
-import {publicAuditStampField} from '#modules/audit/stampField';
+import {auditStampField} from '#modules/audit/stampField';
 
 /**
  * Data fragment of the featured module: Featured cosplays of the front page.
@@ -56,7 +56,7 @@ export const featuredData = {
       allow.group('Admin'),
     ]),
     photographer: a.ref('FeaturedCredit'),
-    ...publicAuditStampField(),
+    ...auditStampField(),
   }).disableOperations(['delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.authenticated().to(['read']),

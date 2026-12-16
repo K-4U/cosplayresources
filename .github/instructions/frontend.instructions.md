@@ -122,6 +122,8 @@ The handler needs no help from callers: don't add a toast or `captureHandledErro
 Telemetry). `list()` returns one page (max `limit` rows plus a `nextToken`); read everything with `listAll()` from
 `src/utils/listAll.ts`, which also stops and returns `errors` when a page fails, so the page can say it is incomplete.
 
+**Hidden fields**: the generated client selects EVERY field when a call has no `selectionSet`, and AppSync fails the whole request when one is not allowed for the caller. Fields only Lambdas use (`lastModifiedBy` of every audited model, `Location.suggestedBy` / `approvedBy`) have no read grant for anybody, so `useData()` leaves them out of the default selection (`HIDDEN_FIELDS` in `src/utils/defaultSelection.ts`); a new field without a read grant needs an entry there. Nothing in the frontend reads them.
+
 Real-time subscriptions: `client.models.X.observeQuery()` — always unsubscribe in `onBeforeUnmount`.
 
 ## Component Locations

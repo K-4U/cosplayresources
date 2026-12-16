@@ -1,21 +1,17 @@
 import {a} from '@aws-amplify/backend';
 
 /**
- * The `lastModifiedBy` field of every audited model: readable by the row's owner and staff, writable by no client (`delete` is only here because Amplify refuses a model's delete unless every field grants it). Only
- * the resolver function from `stamp.ts` sets it (to the caller's sub), after the auth functions have run.
+ * The `lastModifiedBy` field of every audited model. NO client can read or write it: it only exists in the table and the
+ * schema. The resolver function from `stamp.ts` sets it (to the caller's sub, after the auth functions have run), and the
+ * audit stream and the Lambdas read it straight from DynamoDB. After an Admin's edit it holds the Admin's sub, so the API
+ * never shows it. `delete` is the only grant, and only because Amplify refuses a model's delete unless every field grants it.
+ * The frontend leaves it out of its default selection (`HIDDEN_FIELDS`, `src/utils/defaultSelection.ts`): a selected field
+ * nobody may read fails the whole request.
  */
 export const auditStampField = () => ({
   lastModifiedBy: a.string().authorization(allow => [
-    allow.owner().identityClaim('sub').to(['read', 'delete']),
-    allow.group('Moderator').to(['read', 'delete']),
-    allow.group('Admin').to(['read', 'delete']),
-  ]),
-});
-
-/** For models whose rows are public anyway: the field is as readable as the row. */
-export const publicAuditStampField = () => ({
-  lastModifiedBy: a.string().authorization(allow => [
-    allow.publicApiKey().to(['read']),
-    allow.authenticated().to(['read', 'delete']),
+    allow.owner().identityClaim('sub').to(['delete']),
+    allow.group('Moderator').to(['delete']),
+    allow.group('Admin').to(['delete']),
   ]),
 });

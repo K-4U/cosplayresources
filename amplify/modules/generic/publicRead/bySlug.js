@@ -19,13 +19,11 @@ export function response(ctx) {
   const staff = groups.some(group => group === 'Admin' || (group === 'Moderator' && !isNews(ctx)))
   const own = !!(identity && identity.sub && item.owner === identity.sub)
   if (item.deletedAt) return null
-  if (staff) return item
-  if (own) return item
-  if (item.published !== true) return null
-  // `lastModifiedBy` is the id of whoever last wrote the row (often staff): only staff and the row's owner get it (so does a store's `screenshotRemovedReason`).
+  if (item.published !== true && !staff && !own) return null
+  // `lastModifiedBy` (whoever last wrote the row, often staff) is for nobody: only Lambdas read it, in the table. A store's `screenshotRemovedReason` is only for staff and the row's owner.
   const out = {}
   Object.keys(item).forEach(key => {
-    if (key !== 'lastModifiedBy' && key !== 'screenshotRemovedReason') out[key] = item[key]
+    if (key !== 'lastModifiedBy' && (staff || own || key !== 'screenshotRemovedReason')) out[key] = item[key]
   })
   return out
 }

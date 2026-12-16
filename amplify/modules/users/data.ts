@@ -7,7 +7,7 @@ import {setInitialPassword} from './functions/set-initial-password/resource';
 import {setUserGroup} from './functions/set-user-group/resource';
 import {setOwnGroup} from './functions/set-own-group/resource';
 import {listGroupMembers} from './functions/list-group-members/resource';
-import {publicAuditStampField} from '#modules/audit/stampField';
+import {auditStampField} from '#modules/audit/stampField';
 
 /**
  * Data fragment of the users module: Profiles, per-user module settings, the audit log and everything account related (sign-in linking, groups, passwords).
@@ -28,7 +28,7 @@ export const usersData = {
     bio: a.string(),
     socialLinks: a.json(),
     profilePic: a.string(),
-    ...publicAuditStampField(),
+    ...auditStampField(),
     owner: a.string(),
     // Mirror of the user's badge/pill-worthy Cognito groups (`isPublicGroup` in `auth/groups.ts`), kept in sync by
     // `setUserGroup` / `setOwnGroup` (`syncPublicGroups`). Read-only for every client: badges and pills read this
