@@ -25,8 +25,17 @@ export const BRANCH_REPORT_REASONS = ['branch_closed', 'branch_wrong_address', '
 export type BranchReportReason = typeof BRANCH_REPORT_REASONS[number]
 
 /** Why somebody reports a store, or one of its branches. */
-export const REPORT_REASONS = ['closed', 'duplicate', 'scam', 'website_dead', ...BRANCH_REPORT_REASONS, 'other'] as const
+export const REPORT_REASONS = ['closed', 'duplicate', 'scam', 'website_dead', ...BRANCH_REPORT_REASONS, 'screenshot', 'other'] as const
 export type ReportReason = typeof REPORT_REASONS[number]
+
+/**
+ * Why staff remove a store's website screenshot (the image file is deleted and no new one is taken until staff allow it
+ * again). The same list is the choice in the store page's menu and what confirming a `screenshot` report offers.
+ */
+export const SCREENSHOT_REMOVE_REASONS = ['inappropriate', 'bad_capture', 'requested'] as const
+export type ScreenshotRemoveReason = typeof SCREENSHOT_REMOVE_REASONS[number]
+
+export const isScreenshotRemoveReason = (reason: unknown): reason is ScreenshotRemoveReason => (SCREENSHOT_REMOVE_REASONS as readonly unknown[]).includes(reason)
 
 /** What confirming a branch report can do to the branch (besides "nothing": confirmed without an action). */
 export const BRANCH_ACTIONS = ['close_branch', 'delete_branch'] as const

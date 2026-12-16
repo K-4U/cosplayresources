@@ -12,6 +12,7 @@ import {
     FIELD_SPECS,
     isBranchReason,
     REPORT_REASONS,
+    SCREENSHOT_REMOVE_REASONS,
     STORE_UNPUBLISH_REASONS,
     SUGGESTIBLE_FIELDS,
 } from '#frontend/modules/stores/storeOptions';
@@ -40,6 +41,8 @@ export interface WebsiteRefresh {
     fetchFavicon(url: string): Promise<string | undefined>;
     /** Starts taking a new screenshot (the old one stays until the new one is stored). */
     retakeScreenshot(storeId: string): Promise<void>;
+    /** Deletes the screenshot file and purges it from the CDN (the flag on the store is written by the caller's own transaction). */
+    purgeScreenshot(storeId: string): Promise<void>;
 }
 
 export interface StoreTargetConfig {
@@ -157,6 +160,15 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
                 await website.retakeScreenshot(storeId);
             } catch (error) {
                 reportError(error, {handler: 'feedback', stage: 'retake-screenshot'});
+            }
+        }
+
+        /** The file and its CDN copy go after the decision is stored; a failure is reported and never blocks the reviewer. */
+        async function purgeScreenshotFile(storeId: string) {
+            try {
+                await config.website?.purgeScreenshot(storeId);
+            } catch (error) {
+                reportError(error, {handler: 'feedback', stage: 'purge-screenshot', storeId});
             }
         }
 
@@ -289,7 +301,19 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
             const reason = report.reason as string;
             const steps: TransactStep[] = [];
             let unpublishReason: UnpublishReason | undefined;
-            if (reason === 'closed') {
+            let removedScreenshot = false;
+            if (reason === 'screenshot') {
+                // Staff pick why it goes (the same list as the store page's menu); "nothing" only records the decision.
+                if (isOneOf(SCREENSHOT_REMOVE_REASONS, action) && live.screenshotKey) {
+                    removedScreenshot = true;
+                    steps.push(patchStep(
+                        tables.store, live.id,
+                        {screenshotRemovedAt: timestamp, screenshotRemovedReason: action, updatedAt: timestamp, lastModifiedBy: caller.sub},
+                        ['screenshotKey', 'screenshotFailedAt'],
+                    ));
+                    steps.push(auditRow(caller, live.id, {field: 'screenshotRemovedAt', oldValue: null, newValue: timestamp, targetUserId: live.owner, reason: action}));
+                }
+            } else if (reason === 'closed') {
                 steps.push(...closeStoreSteps(caller, live, timestamp));
             } else if (reason === 'website_dead') {
                 steps.push(patchStep(tables.store, live.id, {websiteDownAt: timestamp, updatedAt: timestamp, lastModifiedBy: caller.sub}));
@@ -307,6 +331,7 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
             return {
                 steps,
                 afterCommit: () => Promise.all([
+                    removedScreenshot ? purgeScreenshotFile(live.id) : undefined,
                     unpublishReason ? tellOwner(live, caller, {type: 'unpublished', target: {kind: 'store', id: live.id}, params: {reason: unpublishReason}}) : undefined,
                     reason === 'closed' ? tellOwner(live, caller, {type: 'storeClosed', target: {kind: 'store', id: live.id}}) : undefined,
                 ]),
@@ -373,8 +398,8 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
             staffOnly: true,
             onePerPerson: false,
             // A duplicate or a scam can be taken offline for a reason; a branch report closes or deletes the branch.
-            confirmActions: [...STORE_UNPUBLISH_REASONS, ...BRANCH_ACTIONS],
-            confirmActionsFor: reason => isBranchReason(reason) ? BRANCH_ACTIONS_FOR[reason] : STORE_UNPUBLISH_REASONS,
+            confirmActions: [...STORE_UNPUBLISH_REASONS, ...BRANCH_ACTIONS, ...SCREENSHOT_REMOVE_REASONS],
+            confirmActionsFor: reason => isBranchReason(reason) ? BRANCH_ACTIONS_FOR[reason] : reason === 'screenshot' ? SCREENSHOT_REMOVE_REASONS : STORE_UNPUBLISH_REASONS,
             confirmsWithoutTarget: true,
             loadLive,
             removed: live => !live,
@@ -385,7 +410,8 @@ export function createStoreTarget(config: StoreTargetConfig): AdapterFactory {
             loadSubTarget,
             reportChangesNothing: (reason, live, subTarget) => (reason === 'closed' && Boolean(live.closedAt))
                 || (reason === 'website_dead' && (Boolean(live.websiteDownAt) || !live.url))
-                || (reason === 'branch_closed' && Boolean(subTarget?.closedAt)),
+                || (reason === 'branch_closed' && Boolean(subTarget?.closedAt))
+                || (reason === 'screenshot' && !live.screenshotKey),
             cleanValue,
             prepareSuggestion,
             readValue: (field, live) => readSuggestionValue(FIELD_SPECS[field as SuggestibleField], live),

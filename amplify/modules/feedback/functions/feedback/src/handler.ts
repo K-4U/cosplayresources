@@ -32,6 +32,13 @@ const website: WebsiteRefresh = {
             Payload: JSON.stringify({arguments: {storeId}}),
         }));
     },
+    async purgeScreenshot(storeId) {
+        const response = await lambda.send(new InvokeCommand({
+            FunctionName: process.env.STORE_SCREENSHOT_FUNCTION!,
+            Payload: JSON.stringify({operation: 'purge', storeId}),
+        }));
+        if (response.FunctionError) throw new Error(`purge of the screenshot of store ${storeId} failed: ${response.FunctionError}`);
+    },
 };
 
 const feedback = createFeedback({

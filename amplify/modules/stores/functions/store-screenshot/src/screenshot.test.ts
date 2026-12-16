@@ -12,19 +12,39 @@ interface Item {
     url?: string;
     screenshotKey?: string;
     screenshotFailedAt?: string;
+    screenshotRemovedAt?: string;
+    screenshotRemovedReason?: string;
+    lastModifiedBy?: string;
 }
+
+const MODERATOR = {sub: 'mod-1', groups: ['Moderator']};
+const MEMBER = {sub: 'user-1', groups: ['User']};
 
 /** In-memory S3 + DynamoDB Store table that interpret the commands the service sends. */
 class FakeAws {
     items = new Map<string, Item>();
     puts: string[] = [];
+    deletes: string[] = [];
+    invalidations: string[][] = [];
     captureError: Error | undefined;
     putError: Error | undefined;
 
     s3 = {
         send: async (command: any) => {
+            if (command.constructor.name === 'DeleteObjectCommand') {
+                this.deletes.push(command.input.Key);
+                return {};
+            }
             if (this.putError) throw this.putError;
             this.puts.push(command.input.Key);
+            return {};
+        },
+    };
+
+    cloudfront = {
+        send: async (command: any) => {
+            assert.equal(command.constructor.name, 'CreateInvalidationCommand');
+            this.invalidations.push(command.input.InvalidationBatch.Paths.Items);
             return {};
         },
     };
@@ -44,13 +64,14 @@ class FakeAws {
                         throw Object.assign(new Error('ConditionalCheckFailed'), {name: 'ConditionalCheckFailedException'});
                     }
                     const target = item ?? {id};
-                    if (input.UpdateExpression.startsWith('SET #screenshotKey')) {
-                        target.screenshotKey = input.ExpressionAttributeValues[':screenshotKey'];
-                        delete target.screenshotFailedAt;
-                    } else if (input.UpdateExpression.startsWith('SET #screenshotFailedAt')) {
-                        target.screenshotFailedAt = input.ExpressionAttributeValues[':screenshotFailedAt'];
-                    } else {
-                        throw new Error(`Unexpected UpdateExpression ${input.UpdateExpression}`);
+                    // Interprets `SET #a = :a, #b = :b REMOVE #c, #d` as the shared dynamo helper compiles it.
+                    const [setPart, removePart] = (input.UpdateExpression as string).replace(/^SET /, '').split(' REMOVE ');
+                    for (const assignment of setPart.split(', ').filter(Boolean)) {
+                        const [name, value] = assignment.split(' = ');
+                        (target as any)[input.ExpressionAttributeNames[name]] = input.ExpressionAttributeValues[value];
+                    }
+                    for (const name of (removePart ?? '').split(', ').filter(Boolean)) {
+                        delete (target as any)[input.ExpressionAttributeNames[name]];
                     }
                     this.items.set(id, target);
                     return {};
@@ -90,6 +111,8 @@ describe('store-screenshot service', () => {
             dynamo: aws.dynamo as any,
             bucketName: 'bucket',
             table: 'Store',
+            cloudfront: aws.cloudfront as any,
+            distributionId: 'DIST',
             capture: aws.capture,
         });
     });
@@ -163,10 +186,91 @@ describe('store-screenshot service', () => {
             aws.items.delete(ID);
             return Buffer.from('jpeg');
         };
-        service = createScreenshotService({s3: aws.s3 as any, dynamo: aws.dynamo as any, bucketName: 'bucket', table: 'Store', capture: aws.capture});
+        service = createScreenshotService({s3: aws.s3 as any, dynamo: aws.dynamo as any, bucketName: 'bucket', table: 'Store', cloudfront: aws.cloudfront as any, distributionId: 'DIST', capture: aws.capture});
 
         await service.handleStream(insertEvent(ID, URL_OK));
 
         assert.equal(aws.items.has(ID), false);
+    });
+
+    describe('removing a screenshot', () => {
+        beforeEach(() => {
+            aws.items.set(ID, {id: ID, url: URL_OK, screenshotKey: `screenshots/${ID}.jpg`});
+        });
+
+        it('sets the flag and the reason, deletes the file and purges the CDN', async () => {
+            assert.equal(await service.removeScreenshot(MODERATOR, ID, 'inappropriate'), true);
+
+            const store = aws.items.get(ID)!;
+            assert.ok(store.screenshotRemovedAt);
+            assert.equal(store.screenshotRemovedReason, 'inappropriate');
+            assert.equal(store.screenshotKey, undefined);
+            assert.equal(store.lastModifiedBy, MODERATOR.sub);
+            assert.deepEqual(aws.deletes, [`screenshots/${ID}.jpg`]);
+            assert.deepEqual(aws.invalidations, [[`/screenshots/${ID}.jpg`]]);
+        });
+
+        it('refuses a caller who is not staff, and an unknown reason', async () => {
+            await assert.rejects(service.removeScreenshot(MEMBER, ID, 'inappropriate'), /Unauthorized/);
+            await assert.rejects(service.removeScreenshot(undefined, ID, 'inappropriate'), /Unauthorized/);
+            await assert.rejects(service.removeScreenshot(MODERATOR, ID, 'because'), /Invalid input/);
+            await assert.rejects(service.removeScreenshot(MODERATOR, 'nope', 'bad_capture'), /not found/);
+
+            assert.equal(aws.items.get(ID)?.screenshotRemovedAt, undefined);
+            assert.deepEqual(aws.deletes, []);
+        });
+
+        it('retake and the stream refuse while removed (the retake after a website change returns false)', async () => {
+            await service.removeScreenshot(MODERATOR, ID, 'requested');
+
+            assert.equal(await service.handleAppSyncRetake(ID), false);
+            await service.handleStream(insertEvent(ID, URL_OK));
+
+            assert.deepEqual(aws.puts, []);
+            assert.equal(aws.items.get(ID)?.screenshotKey, undefined);
+        });
+
+        it('a capture already running does not put the screenshot back', async () => {
+            aws.capture = async () => {
+                await service.removeScreenshot(MODERATOR, ID, 'bad_capture');
+                return Buffer.from('jpeg');
+            };
+            service = createScreenshotService({s3: aws.s3 as any, dynamo: aws.dynamo as any, bucketName: 'bucket', table: 'Store', cloudfront: aws.cloudfront as any, distributionId: 'DIST', capture: aws.capture});
+
+            await service.handleAppSyncRetake(ID);
+
+            assert.deepEqual(aws.puts, []);
+            assert.equal(aws.items.get(ID)?.screenshotKey, undefined);
+            assert.ok(aws.items.get(ID)?.screenshotRemovedAt);
+        });
+
+        it('allowing again clears the flag and takes a new screenshot', async () => {
+            await service.removeScreenshot(MODERATOR, ID, 'inappropriate');
+
+            assert.equal(await service.allowScreenshot(MODERATOR, ID), true);
+
+            const store = aws.items.get(ID)!;
+            assert.equal(store.screenshotRemovedAt, undefined);
+            assert.equal(store.screenshotRemovedReason, undefined);
+            assert.equal(store.screenshotKey, `screenshots/${ID}.jpg`);
+        });
+
+        it('allowing a store without a website only clears the flag; members cannot allow', async () => {
+            aws.items.set('no-url', {id: 'no-url', screenshotRemovedAt: '2026-01-01T00:00:00.000Z', screenshotRemovedReason: 'requested'});
+
+            await assert.rejects(service.allowScreenshot(MEMBER, 'no-url'), /Unauthorized/);
+            assert.equal(await service.allowScreenshot(MODERATOR, 'no-url'), true);
+
+            assert.equal(aws.items.get('no-url')?.screenshotRemovedAt, undefined);
+            assert.deepEqual(aws.puts, []);
+        });
+
+        it('purgeFile (the feedback Lambda confirming a report) deletes the file and purges the CDN only', async () => {
+            await service.purgeFile(ID);
+
+            assert.deepEqual(aws.deletes, [`screenshots/${ID}.jpg`]);
+            assert.deepEqual(aws.invalidations, [[`/screenshots/${ID}.jpg`]]);
+            assert.equal(aws.items.get(ID)?.screenshotRemovedAt, undefined);
+        });
     });
 });

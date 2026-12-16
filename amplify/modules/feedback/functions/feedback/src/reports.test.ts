@@ -195,7 +195,7 @@ function setup(opts: { store?: Item | null; draft?: Item | null; at?: string; ba
     const notes: any[] = [];
     const handled: any[] = [];
     const geo = fakeGeocoder();
-    const website = {refreshed: [] as string[], screenshots: [] as string[], favicon: 'https://shop.example/new.ico' as string | undefined};
+    const website = {refreshed: [] as string[], screenshots: [] as string[], purged: [] as string[], favicon: 'https://shop.example/new.ico' as string | undefined};
     const core = createFeedback({
         dynamo: db.client as any, tables: T,
         notifier: {notify: async request => { notes.push(request); }, markHandled: async request => { handled.push(request); }},
@@ -205,6 +205,7 @@ function setup(opts: { store?: Item | null; draft?: Item | null; at?: string; ba
             website: {
                 fetchFavicon: async url => { website.refreshed.push(url); return website.favicon; },
                 retakeScreenshot: async storeId => { website.screenshots.push(storeId); },
+                purgeScreenshot: async storeId => { website.purged.push(storeId); },
             },
         }), ...(opts.extraAdapters ?? [])],
         mayContribute: async sub => !opts.banned?.includes(sub),
@@ -430,6 +431,48 @@ describe('feedback: decideReport', () => {
         const unpublished = notes.find(note => note.type === 'unpublished');
         assert.equal(unpublished.to, OWNER.sub);
         assert.deepEqual(unpublished.params, {reason: 'duplicate'});
+    });
+
+    describe('a screenshot report', () => {
+        const WITH_SCREENSHOT = {...LIVE_STORE, screenshotKey: `screenshots/${STORE}.jpg`, screenshotFailedAt: '2026-01-01T00:00:00.000Z'};
+
+        it('can only be filed on a store that has a screenshot', async () => {
+            const {core} = setup();
+            assert.deepEqual(await core.reportTarget(STRANGER, report({reason: 'screenshot'})), {error: 'NO_CHANGE'});
+        });
+
+        it('confirming with a removal reason removes the screenshot in one transaction, audits it and purges the file', async () => {
+            const {core, db, website, id} = await filed('screenshot', {}, {store: WITH_SCREENSHOT});
+
+            assert.deepEqual(await core.decideReport(MOD, {id, decision: 'confirm', action: 'bad_capture'}), {id});
+
+            const store = db.get('Store', STORE)!;
+            assert.deepEqual(
+                [store.screenshotKey, store.screenshotFailedAt, store.screenshotRemovedReason, store.lastModifiedBy],
+                [undefined, undefined, 'bad_capture', MOD.sub],
+            );
+            assert.ok(store.screenshotRemovedAt);
+            assert.deepEqual(db.rows('AuditLog').map(audit => [audit.entityId, audit.field, audit.actorId, audit.reason]), [[STORE, 'screenshotRemovedAt', MOD.sub, 'bad_capture']]);
+            assert.deepEqual(website.purged, [STORE]);
+        });
+
+        it('confirming without an action only records the decision', async () => {
+            const {core, db, website, id} = await filed('screenshot', {}, {store: WITH_SCREENSHOT});
+
+            assert.deepEqual(await core.decideReport(MOD, {id, decision: 'confirm'}), {id});
+
+            assert.equal(db.get('Store', STORE)!.screenshotKey, WITH_SCREENSHOT.screenshotKey);
+            assert.equal(db.get('Store', STORE)!.screenshotRemovedAt, undefined);
+            assert.deepEqual(website.purged, []);
+        });
+
+        it('refuses an action of another kind (an unpublish reason, a branch action)', async () => {
+            const {core, db, id} = await filed('screenshot', {}, {store: WITH_SCREENSHOT});
+
+            assert.deepEqual(await core.decideReport(MOD, {id, decision: 'confirm', action: 'scam'}), {error: 'INVALID_INPUT'});
+            assert.deepEqual(await core.decideReport(MOD, {id, decision: 'confirm', action: 'delete_branch'}), {error: 'INVALID_INPUT'});
+            assert.equal(db.get('Store', STORE)!.screenshotRemovedAt, undefined);
+        });
     });
 
     it('the moderator may pick another reason than the report\'s', async () => {

@@ -1,7 +1,9 @@
+import {CloudFrontClient} from '@aws-sdk/client-cloudfront';
 import {S3Client} from '@aws-sdk/client-s3';
-import type {AppSyncResolverEvent, DynamoDBStreamEvent} from 'aws-lambda';
+import type {DynamoDBStreamEvent} from 'aws-lambda';
 import puppeteer from 'puppeteer-core';
 import {createDocumentClient} from '../../../../generic/shared/dynamo';
+import {withForbiddenLogging} from '../../../../generic/shared/forbidden';
 import {reportError, withSentry} from '../../../../generic/shared/sentry';
 import {createScreenshotService} from './screenshot';
 
@@ -38,16 +40,41 @@ const service = createScreenshotService({
     dynamo: createDocumentClient(),
     bucketName: process.env.BUCKET_NAME!,
     table: process.env.STORE_TABLE!,
+    // CloudFront is a global service: its API endpoint lives in us-east-1.
+    cloudfront: new CloudFrontClient({region: 'us-east-1'}),
+    distributionId: process.env.CDN_DISTRIBUTION_ID!,
     capture,
 });
 
-const rawHandler = async (
-    event: DynamoDBStreamEvent | AppSyncResolverEvent<{ storeId: string }>,
-): Promise<void | boolean> => {
+/**
+ * Four callers: the Store table stream (INSERT), the AppSync mutations (`retakeStoreScreenshot`, `removeStoreScreenshot`,
+ * `allowStoreScreenshot`: Amplify hands a custom mutation's Lambda `{fieldName, arguments, identity}`), the feedback Lambda
+ * (`{arguments: {storeId}}` = a retake after a website change; `{operation: 'purge', storeId}` = delete the file and purge
+ * the CDN after a confirmed screenshot report, the flag having been written by its own transaction).
+ */
+type DirectEvent = {
+    fieldName?: string;
+    operation?: string;
+    storeId?: string;
+    identity?: unknown;
+    arguments?: { storeId?: string; reason?: string };
+};
+
+const rawHandler = async (event: DynamoDBStreamEvent | DirectEvent): Promise<void | boolean> => {
     if ('Records' in event) {
         return service.handleStream(event);
     }
-    return service.handleAppSyncRetake(event.arguments.storeId);
+    if (event.operation === 'purge' && event.storeId) {
+        await service.purgeFile(event.storeId);
+        return true;
+    }
+    if (event.fieldName === 'removeStoreScreenshot') {
+        return service.removeScreenshot(event.identity, event.arguments?.storeId, event.arguments?.reason);
+    }
+    if (event.fieldName === 'allowStoreScreenshot') {
+        return service.allowScreenshot(event.identity, event.arguments?.storeId);
+    }
+    return service.handleAppSyncRetake(event.arguments!.storeId!);
 };
 
-export const handler = withSentry(rawHandler);
+export const handler = withSentry(withForbiddenLogging('storeScreenshot', rawHandler));

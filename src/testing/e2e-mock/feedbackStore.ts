@@ -7,6 +7,7 @@ import {
   isBranchReason,
   REPORT_REASONS,
   type ReportReason,
+  SCREENSHOT_REMOVE_REASONS,
   type SuggestibleField,
   STORE_UNPUBLISH_REASONS,
   SUGGESTIBLE_FIELDS,
@@ -220,7 +221,13 @@ export function createStoreAdapter(kit: FeedbackToolkit): {adapter: MockFeedback
     const reason = report.reason as ReportReason
     let unpublishReason: UnpublishReason | undefined
 
-    if (reason === 'closed') {
+    if (reason === 'screenshot') {
+      // Staff pick why it goes; "nothing" only records the decision.
+      if (isOneOf(SCREENSHOT_REMOVE_REASONS, picked) && live.screenshotKey) {
+        updateStore(live, {screenshotRemovedAt: stamp, screenshotRemovedReason: picked, updatedAt: stamp}, ['screenshotKey', 'screenshotFailedAt'])
+        kit.audit(caller, STORE, live.id, {field: 'screenshotRemovedAt', oldValue: null, newValue: stamp, targetUserId: live.owner, reason: picked})
+      }
+    } else if (reason === 'closed') {
       closeStore(caller, live, stamp)
     } else if (reason === 'website_dead') {
       updateStore(live, {websiteDownAt: stamp, updatedAt: stamp})
@@ -270,8 +277,8 @@ export function createStoreAdapter(kit: FeedbackToolkit): {adapter: MockFeedback
     staffOnly: true,
     onePerPerson: false,
     // A duplicate or a scam can be taken offline for a reason; a branch report closes or deletes the branch.
-    confirmActions: [...STORE_UNPUBLISH_REASONS, ...BRANCH_ACTIONS],
-    confirmActionsFor: (reason) => isBranchReason(reason) ? BRANCH_ACTIONS_FOR[reason] : STORE_UNPUBLISH_REASONS,
+    confirmActions: [...STORE_UNPUBLISH_REASONS, ...BRANCH_ACTIONS, ...SCREENSHOT_REMOVE_REASONS],
+    confirmActionsFor: (reason) => isBranchReason(reason) ? BRANCH_ACTIONS_FOR[reason] : reason === 'screenshot' ? SCREENSHOT_REMOVE_REASONS : STORE_UNPUBLISH_REASONS,
     confirmsWithoutTarget: true,
     context,
     removed: (ctx) => !ctx.live,

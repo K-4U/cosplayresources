@@ -104,6 +104,16 @@ for (const mod of featuredModules) {
     }));
 }
 
+// The store-screenshot Lambda purges the CDN when staff remove a screenshot.
+{
+    const lambda = backend.storeScreenshot.resources.lambda as LambdaFunction;
+    lambda.addEnvironment('CDN_DISTRIBUTION_ID', cdnConstruct.distribution.distributionId);
+    lambda.addToRolePolicy(new PolicyStatement({
+        actions: ['cloudfront:CreateInvalidation'],
+        resources: [cdnConstruct.distribution.distributionArn],
+    }));
+}
+
 // Production hides its schema: a guest key can no longer list every query and mutation through introspection. A sandbox keeps
 // it (tools read the schema there). Nothing in the app uses introspection.
 if (process.env.AWS_BRANCH === 'main') {

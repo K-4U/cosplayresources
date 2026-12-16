@@ -404,6 +404,7 @@
         "branch_closed": "Een vestiging van deze winkel is gesloten",
         "branch_wrong_address": "Het adres van een vestiging klopt niet",
         "branch_not_a_shop": "Een vermeld adres is geen winkel",
+        "screenshot": "De websitepreview is ongepast of klopt niet",
         "other": "Iets anders"
       },
       "unpublishReasons": {
@@ -505,7 +506,10 @@
         "not_a_store": "Zet de winkel offline: geen echte winkel",
         "other": "Zet de winkel offline: een andere reden",
         "close_branch": "Markeer de vestiging als gesloten (ze blijft staan, als gesloten)",
-        "delete_branch": "Haal de vestiging van de winkelpagina"
+        "delete_branch": "Haal de vestiging van de winkelpagina",
+        "inappropriate": "Screenshot verwijderen: ongepaste inhoud",
+        "bad_capture": "Screenshot verwijderen: mislukte opname",
+        "requested": "Screenshot verwijderen: verzoek van de eigenaar of juridisch verzoek"
       },
       "branch": {
         "label": "Vestiging:",
@@ -619,6 +623,30 @@
       "heading": "Waar kopen",
       "shop": "Fysieke winkel",
       "web": "Webwinkel"
+    },
+    "screenshotRemoval": {
+      "menu": {
+        "remove": "Screenshot verwijderen",
+        "allow": "Screenshot weer toestaan"
+      },
+      "dialog": {
+        "title": "De screenshot van de website verwijderen",
+        "text": "De afbeelding wordt definitief verwijderd. Er wordt geen nieuwe screenshot genomen tot een moderator dit weer toestaat.",
+        "reasonLabel": "Reden",
+        "confirm": "Screenshot verwijderen"
+      },
+      "reasons": {
+        "inappropriate": "Ongepaste inhoud",
+        "bad_capture": "Mislukte opname (cookiebanner, foutpagina, verkeerde site)",
+        "requested": "Verzoek van de eigenaar of juridisch verzoek"
+      },
+      "toast": {
+        "removed": "Screenshot verwijderd",
+        "allowed": "Screenshot weer toegestaan",
+        "removeFailed": "Screenshot verwijderen mislukt",
+        "allowFailed": "Screenshot weer toestaan mislukt"
+      },
+      "banner": "De screenshot van de website van deze winkel is verwijderd: {reason}. Er wordt geen nieuwe genomen tot een moderator dit weer toestaat."
     }
   },
   "tips": {

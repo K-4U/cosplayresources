@@ -149,7 +149,7 @@ There is NO parallel review system for shops: a reported branch is a `Report` wi
 
 ## Reports and suggested edits (the Feedback module)
 
-`Report` (a report on a target: for stores `closed | duplicate | scam | website_dead | branch_closed | branch_wrong_address | branch_not_a_shop | other`) and `Suggestion` (a suggested new
+`Report` (a report on a target: for stores `closed | duplicate | scam | website_dead | branch_closed | branch_wrong_address | branch_not_a_shop | screenshot | other`) and `Suggestion` (a suggested new
 value for ONE field of the target) are module-agnostic: every row names its `targetModule` (`Store`) and `targetId`. Raw
 create/update/delete are disabled and the rows are readable by their author, Moderators and Admins: every write goes through the
 `feedback` Lambda (`amplify/modules/feedback/functions/feedback/`), behind ten operations (`reportTarget(..., subTargetId)`, `suggestEdit`, `decideReport(id, decision, note, action, text)`,
@@ -222,7 +222,10 @@ create/update/delete are disabled and the rows are readable by their author, Mod
 - **Status fields on `Store`**: `closedAt`, `websiteDownAt`, `unpublishedReason`, `unpublishedNote`, `unpublishedAt`, `duplicateOfStoreId` are
   plain fields, set by the Lambda. They have NO field-level auth on purpose: once any field has its own rule the generated
   create resolver only allows the named fields, so a plain owner could no longer create a store (`tests/unit/schema-auth.test.ts`
-  guards this). The store's `id` is never client-supplied: the live row is created by the first draft save and the Draft points at it. ALL store unpublishes go through `unpublishStore`
+  guards this). `screenshotRemovedAt` / `screenshotRemovedReason` (staff removed the website screenshot: the `store-screenshot` Lambda deletes
+  `screenshots/<id>.jpg`, purges the CDN and blocks every capture until `allowStoreScreenshot`; a confirmed `screenshot` report does the same
+  through the feedback Lambda, whose transaction writes the flag and which calls the Lambda's `{operation: 'purge'}`) follow the same rule; the
+  `publicRead` resolvers drop `screenshotRemovedReason` for everyone but staff and the owner. The store's `id` is never client-supplied: the live row is created by the first draft save and the Draft points at it. ALL store unpublishes go through `unpublishStore`
   (a moderator needs a reason, an owner gives none); the banner counts only while `published === false`.
 - **Limits**: 30 open items per person (owners and moderators acting on a target exempt), 30 sends per hour. `mayContribute(sub)`
   is the seam for the future ban system (always true today).

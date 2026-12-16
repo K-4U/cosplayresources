@@ -5,7 +5,7 @@ import StoreDuplicatePicker from './components/StoreDuplicatePicker.vue'
 import StoreSuggestFieldInput from './components/StoreSuggestFieldInput.vue'
 import StoreSuggestionDiff from './components/StoreSuggestionDiff.vue'
 import {cleanSuggestionValue, DECLINE_REASONS, isOneOf, readSuggestionValue} from '../feedback/core'
-import {BRANCH_ACTIONS, BRANCH_ACTIONS_FOR, BRANCH_REPORT_REASONS, FIELD_SPECS, isBranchReason, REPORT_REASONS, STORE_UNPUBLISH_REASONS, SUGGESTIBLE_FIELDS} from './storeOptions'
+import {BRANCH_ACTIONS, BRANCH_ACTIONS_FOR, BRANCH_REPORT_REASONS, FIELD_SPECS, isBranchReason, REPORT_REASONS, SCREENSHOT_REMOVE_REASONS, STORE_UNPUBLISH_REASONS, SUGGESTIBLE_FIELDS} from './storeOptions'
 import {STORE_QUEUE} from './composables/storeQueue'
 import {parseBranchAddress} from './utils/branchAddress'
 import {isClosedStore} from './utils/storeClosed'
@@ -39,12 +39,16 @@ export const STORE_FEEDBACK_TARGET = {
     reasons: REPORT_REASONS,
     relatedReason: 'duplicate',
     subTargetReasons: BRANCH_REPORT_REASONS,
-    // Staff may close or delete a branch, or confirm without changing it.
+    // Staff may close or delete a branch, remove the screenshot (with a reason), or confirm without changing anything.
     confirm: {
-        options: [...STORE_UNPUBLISH_REASONS.map(value => ({value})), ...BRANCH_ACTIONS.map(value => ({value}))],
-        optionsFor: reason => isBranchReason(reason) ? BRANCH_ACTIONS_FOR[reason] : reason === 'duplicate' || reason === 'scam' ? STORE_UNPUBLISH_REASONS : [],
-        allowNone: reason => isBranchReason(reason),
-        defaultFor: reason => isBranchReason(reason) ? BRANCH_ACTIONS_FOR[reason][0] : isOneOf(STORE_UNPUBLISH_REASONS, reason) ? reason : 'other',
+        options: [...STORE_UNPUBLISH_REASONS.map(value => ({value})), ...BRANCH_ACTIONS.map(value => ({value})), ...SCREENSHOT_REMOVE_REASONS.map(value => ({value}))],
+        optionsFor: reason => isBranchReason(reason) ? BRANCH_ACTIONS_FOR[reason]
+            : reason === 'screenshot' ? SCREENSHOT_REMOVE_REASONS
+            : reason === 'duplicate' || reason === 'scam' ? STORE_UNPUBLISH_REASONS : [],
+        allowNone: reason => isBranchReason(reason) || reason === 'screenshot',
+        defaultFor: reason => isBranchReason(reason) ? BRANCH_ACTIONS_FOR[reason][0]
+            : reason === 'screenshot' ? SCREENSHOT_REMOVE_REASONS[0]
+            : isOneOf(STORE_UNPUBLISH_REASONS, reason) ? reason : 'other',
     },
     declineReasons: DECLINE_REASONS,
     fields: FIELD_SPECS,
@@ -56,7 +60,8 @@ export const STORE_FEEDBACK_TARGET = {
     // Nothing to report about what is already known: a store that is marked closed, a website that is marked down.
     availableReasons: store => REPORT_REASONS.filter(reason =>
         !(reason === 'closed' && isClosedStore(store as never))
-        && !(reason === 'website_dead' && (!store.url || store.websiteDownAt))),
+        && !(reason === 'website_dead' && (!store.url || store.websiteDownAt))
+        && !(reason === 'screenshot' && !store.screenshotKey)),
     // A store without a website has no shipping to describe (the editor hides them too). A missing shop is suggested from the
     // store's shops card (it opens straight on that field), so it is not one of the fields to pick from.
     availableFields: store => SUGGESTIBLE_FIELDS.filter(field => field !== 'locations' && (store.url || (field !== 'shippingTime' && field !== 'shipFrom'))),

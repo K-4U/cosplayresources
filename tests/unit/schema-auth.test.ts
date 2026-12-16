@@ -109,6 +109,8 @@ const OPERATIONS: Record<string, Audience> = {
   storageMetrics: 'admin',
   recordItemView: 'public', // anonymous page-view counter; the Lambda skips staff and unpublished items and only bumps a daily counter
   retakeStoreScreenshot: 'moderator+',
+  removeStoreScreenshot: 'moderator+',
+  allowStoreScreenshot: 'moderator+',
   removeFeaturedCosplay: 'moderator+',
   setUserGroup: 'admin',
 }

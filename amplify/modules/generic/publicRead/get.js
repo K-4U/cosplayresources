@@ -21,10 +21,10 @@ export function response(ctx) {
   if (staff) return item
   if (own) return item
   if (item.published !== true) return null
-  // `lastModifiedBy` is the id of whoever last wrote the row (often staff): only staff and the row's owner get it.
+  // `lastModifiedBy` is the id of whoever last wrote the row (often staff): only staff and the row's owner get it (so does a store's `screenshotRemovedReason`).
   const out = {}
   Object.keys(item).forEach(key => {
-    if (key !== 'lastModifiedBy') out[key] = item[key]
+    if (key !== 'lastModifiedBy' && key !== 'screenshotRemovedReason') out[key] = item[key]
   })
   return out
 }

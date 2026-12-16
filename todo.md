@@ -66,5 +66,4 @@
  - Implement a storage quota system for users
  - When clicking 'show all tips' there should be a filter with the materials selected
  - Maybe add OR filters to materials for that
- - Add a admin/mod method to hide a store screenshot.
  

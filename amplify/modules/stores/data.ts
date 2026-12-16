@@ -46,6 +46,11 @@ export const storesData = {
     screenshotKey: a.string(),
     // Set by the store-screenshot lambda when taking the screenshot failed; cleared on success.
     screenshotFailedAt: a.string(),
+    // Set when staff removed the screenshot (the file is deleted; no capture runs until staff allow it again). Written only by
+    // the store-screenshot and feedback Lambdas; the reason is stripped from public answers (publicRead). NOT protected by
+    // field-level auth, like the other status fields (see the backend instructions).
+    screenshotRemovedAt: a.string(),
+    screenshotRemovedReason: a.string(),
     faviconUrl: a.string(),
     priceRange: a.string(),
     shippingTime: a.string(),
@@ -200,6 +205,19 @@ export const storesData = {
       .returns(a.boolean())
       .handler(a.handler.function(storeLocationsFn))
       .authorization(allow => [allow.authenticated()]),
+
+  // Staff only. Deletes the screenshot file and blocks every capture until `allowStoreScreenshot`, which takes a new one.
+  removeStoreScreenshot: a.mutation()
+      .arguments({storeId: a.string().required(), reason: a.string().required()})
+      .returns(a.boolean())
+      .handler(a.handler.function(storeScreenshotFn))
+      .authorization(allow => [allow.group('Admin'), allow.group('Moderator')]),
+
+  allowStoreScreenshot: a.mutation()
+      .arguments({storeId: a.string().required()})
+      .returns(a.boolean())
+      .handler(a.handler.function(storeScreenshotFn))
+      .authorization(allow => [allow.group('Admin'), allow.group('Moderator')]),
 
   retakeStoreScreenshot: a.mutation()
       .arguments({storeId: a.string().required()})

@@ -404,6 +404,7 @@
         "branch_closed": "A shop of this store has closed",
         "branch_wrong_address": "The address of a shop is wrong",
         "branch_not_a_shop": "A listed address is not a shop",
+        "screenshot": "The website preview is inappropriate or wrong",
         "other": "Something else"
       },
       "unpublishReasons": {
@@ -505,7 +506,10 @@
         "not_a_store": "Take the store offline: not a real store",
         "other": "Take the store offline: another reason",
         "close_branch": "Mark the shop as closed (it stays listed, as closed)",
-        "delete_branch": "Remove the shop from the store page"
+        "delete_branch": "Remove the shop from the store page",
+        "inappropriate": "Remove the screenshot: inappropriate content",
+        "bad_capture": "Remove the screenshot: bad capture",
+        "requested": "Remove the screenshot: requested by the owner or legally"
       },
       "branch": {
         "label": "Shop:",
@@ -619,6 +623,30 @@
       "heading": "Where to buy",
       "shop": "Physical store",
       "web": "Web store"
+    },
+    "screenshotRemoval": {
+      "menu": {
+        "remove": "Remove screenshot",
+        "allow": "Allow screenshot again"
+      },
+      "dialog": {
+        "title": "Remove the website screenshot",
+        "text": "The image is deleted for good. No new screenshot is taken until a moderator allows it again.",
+        "reasonLabel": "Reason",
+        "confirm": "Remove screenshot"
+      },
+      "reasons": {
+        "inappropriate": "Inappropriate content",
+        "bad_capture": "Bad capture (cookie banner, error page, wrong site)",
+        "requested": "Requested by the owner or legally"
+      },
+      "toast": {
+        "removed": "Screenshot removed",
+        "allowed": "Screenshot allowed again",
+        "removeFailed": "Removing the screenshot failed",
+        "allowFailed": "Allowing the screenshot again failed"
+      },
+      "banner": "The website screenshot of this store has been removed: {reason}. No new one is taken until a moderator allows it again."
     }
   },
   "tips": {

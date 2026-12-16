@@ -81,7 +81,9 @@ export const storeScreenshot = defineModule({
             resources: [streamArn],
         }));
 
+        // The CDN's distribution id and cloudfront:CreateInvalidation are added in amplify/backend.ts after CustomCdn exists.
         bucket.grantPut(lambda);
+        bucket.grantDelete(lambda);
         storeTable.grantReadWriteData(lambda);
 
         lambda.addEnvironment('BUCKET_NAME', bucket.bucketName);

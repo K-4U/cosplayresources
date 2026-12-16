@@ -10,6 +10,7 @@ import {createCommentAdapter} from './feedbackComment'
 import {mockDashboard, mockStorage} from './metrics'
 import {softDelete as softDeleteRows} from './commentModeration'
 import {createTipAdapter} from './feedbackTip'
+import {SCREENSHOT_REMOVE_REASONS} from '@/modules/stores/storeOptions'
 import {isSelfAssignable, publicGroupsOf} from '@amplify/modules/users/auth/groups'
 import {isStaffGroup, MFA_REQUIRED, mayHoldStaffRole, staffGroupsToRevoke} from '@amplify/modules/users/auth/mfa'
 
@@ -791,6 +792,36 @@ const defaultMutations = {
     return {data: {success: true}}
   },
   async retakeStoreScreenshot(): Promise<GraphQLResult<boolean>> {
+    return {data: true}
+  },
+  // Stand in for the store-screenshot Lambda: staff only, the flag blocks captures, the file (screenshotKey) goes.
+  async removeStoreScreenshot(input: {storeId: string; reason: string}): Promise<GraphQLResult<boolean>> {
+    const refuse = (message: string) => ({data: false, errors: [{message}]})
+    const current = requireCurrentUser()
+    if (!current || !isStaff(current)) return refuse('Unauthorized')
+    if (!(SCREENSHOT_REMOVE_REASONS as readonly string[]).includes(input.reason)) return refuse('Invalid input')
+    const store = getModelRecords('Store').find((record) => record.id === input.storeId)
+    if (!store) return refuse('Store not found')
+
+    const stamp = new Date().toISOString()
+    Object.assign(store, {screenshotRemovedAt: stamp, screenshotRemovedReason: input.reason, updatedAt: stamp, lastModifiedBy: current.userId})
+    delete store.screenshotKey
+    delete store.screenshotFailedAt
+    notifyModelObservers('Store')
+    return {data: true}
+  },
+  async allowStoreScreenshot(input: {storeId: string}): Promise<GraphQLResult<boolean>> {
+    const refuse = (message: string) => ({data: false, errors: [{message}]})
+    const current = requireCurrentUser()
+    if (!current || !isStaff(current)) return refuse('Unauthorized')
+    const store = getModelRecords('Store').find((record) => record.id === input.storeId)
+    if (!store) return refuse('Store not found')
+
+    delete store.screenshotRemovedAt
+    delete store.screenshotRemovedReason
+    Object.assign(store, {updatedAt: new Date().toISOString(), lastModifiedBy: current.userId})
+    if (store.url) store.screenshotKey = `screenshots/${store.id}.jpg`
+    notifyModelObservers('Store')
     return {data: true}
   },
   // Stands in for the soft-delete Lambda: same permission check, same audit row, same anonymised comment.

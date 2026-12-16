@@ -32,6 +32,9 @@ import StoreRecommendButtons from '@/modules/stores/components/StoreRecommendBut
 import StoreRelatedTipsCard from '@/modules/stores/components/StoreRelatedTipsCard.vue'
 import StoreStatusBanner from '@/modules/stores/components/StoreStatusBanner.vue'
 import StoreWebsitePreview from '@/modules/stores/components/StoreWebsitePreview.vue'
+import StoreScreenshotRemoveDialog from '@/modules/stores/components/StoreScreenshotRemoveDialog.vue'
+import StoreScreenshotRemovedNotice from '@/modules/stores/components/StoreScreenshotRemovedNotice.vue'
+import {useStoreScreenshotRemoval} from '@/modules/stores/composables/storeScreenshotRemoval'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import NotFoundPage from '@/components/ui/NotFoundPage.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
@@ -210,6 +213,11 @@ const canRetakeScreenshot = computed(() =>
     !!store.value && can('update', subject('Store', {owner: 'someone-else'}) as any)
 )
 
+/** Staff (and only they) remove the screenshot, or allow it again; the owner and staff read why in the notice. */
+const screenshotRemoval = useStoreScreenshotRemoval(() => storeId.value, () => fetchData({afterChange: true}))
+const removeScreenshotOpen = ref(false)
+const screenshotRemoved = computed(() => !!store.value?.screenshotRemovedAt)
+
 function retakeScreenshot() {
   if (!store.value?.url) {
     toast.error(t('stores.retake.screenshot.noUrl'));
@@ -320,7 +328,7 @@ usePageActions(() => [
     id: 'item.retakeScreenshot',
     labelKey: 'stores.retake.screenshot.label',
     icon: 'mdi:camera-retake',
-    permitted: () => canRetakeScreenshot.value && !!store.value?.url,
+    permitted: () => canRetakeScreenshot.value && !!store.value?.url && !screenshotRemoved.value,
     run: retakeScreenshot,
   },
   {id: 'item.back', labelKey: backLabelKey, icon: 'mdi:arrow-left', run: goBack},
@@ -384,10 +392,22 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
                     <v-list-item v-if="canEdit" :title="t('common.edit')" :to="`${storePath(store)}/edit`"
                                  aria-keyshortcuts="E" prepend-icon="mdi:pencil"/>
                     <v-list-item
-                        v-if="canRetakeScreenshot && store.url"
+                        v-if="canRetakeScreenshot && store.url && !screenshotRemoved"
                         :title="t('stores.retake.screenshot.label')"
                         prepend-icon="mdi:camera-retake"
                         @click="retakeScreenshot"
+                    />
+                    <v-list-item
+                        v-if="canRetakeScreenshot && store.screenshotKey"
+                        :title="t('stores.screenshotRemoval.menu.remove')"
+                        prepend-icon="mdi:image-remove-outline"
+                        @click="removeScreenshotOpen = true"
+                    />
+                    <v-list-item
+                        v-if="canRetakeScreenshot && screenshotRemoved"
+                        :title="t('stores.screenshotRemoval.menu.allow')"
+                        prepend-icon="mdi:image-plus-outline"
+                        @click="screenshotRemoval.allow()"
                     />
                     <v-list-item v-if="canReport" :title="t('stores.feedback.actions.suggest')" prepend-icon="mdi:pencil-outline" @click="openSuggest()"/>
                     <v-list-item v-if="canReport" :title="t('stores.feedback.actions.report')" prepend-icon="mdi:flag-outline" @click="openReport()"/>
@@ -437,6 +457,8 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
                 :text="t('stores.screenshotFailedNotice')"
             />
 
+            <StoreScreenshotRemovedNotice v-if="screenshotRemoved && canManageStore" :store="store" class="mt-8"/>
+
             <StoreWebsitePreview v-if="store.screenshotKey" :store="store" class="mt-8"/>
 
             <div class="mt-8 border-t border-line pt-6">
@@ -485,6 +507,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
     <NotFoundPage v-else/>
 
     <template v-if="store">
+      <StoreScreenshotRemoveDialog v-model="removeScreenshotOpen" :loading="screenshotRemoval.busy.value" @confirm="screenshotRemoval.remove"/>
       <FeedbackReportDialog v-model="reportOpen" :context="feedbackContext" :entity="store" :feedback="feedback" :sub-target-id="reportBranch"/>
       <FeedbackSuggestEditDialog v-model="suggestOpen" :context="feedbackContext" :entity="store" :feedback="feedback" :field="suggestField"/>
       <FeedbackSignInDialog v-model="signInOpen" :module="STORES_MODULE_KEY"/>
