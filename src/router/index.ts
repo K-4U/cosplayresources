@@ -6,6 +6,7 @@ import {canAccessAdminArea, defineAbilityFor, parseGroupsClaim} from '@/plugins/
 import {ability} from '@/plugins/casl'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {hasPendingLinkVerification} from '@/modules/users/composables/linkPendingState'
+import {hasPendingReturn, takeLoginReturn, takeLogoutReturn} from '@/modules/users/utils/returnTarget'
 import {useRouterLoadingStore} from '@/stores/routerLoading'
 import {captureHandledError} from '@/plugins/sentry'
 import {USERS_MODULE_KEY, USERS_SETTINGS} from '@/modules/users'
@@ -48,7 +49,8 @@ router.beforeEach(async (to) => {
   const routerLoading = useRouterLoadingStore()
   routerLoading.isLoading = true
 
-  if (to.path === '/') {
+  // A sign-in/out that left the app waits to send the browser back: the default page must not take that landing.
+  if (to.path === '/' && !hasPendingReturn()) {
     try {
       // Sync cache read: this guard runs before the app (and Pinia) is up.
       const {defaultPage} = readCachedSettings(USERS_MODULE_KEY, USERS_SETTINGS)
@@ -107,6 +109,12 @@ router.beforeEach(async (to) => {
     ability.update(defineAbilityFor([], '').rules)
   }
 
+  // Back from the Hosted UI logout: return to the page the person signed out on.
+  if (to.path === '/' && !isAuthenticated) {
+    const back = takeLogoutReturn()
+    if (back) return back
+  }
+
   if (to.meta.redirectIfAuthenticated && isAuthenticated) {
     const auth = useAuth()
     if (auth.user.value?.userId !== userId || auth.profile.value === null) {
@@ -137,6 +145,12 @@ router.beforeEach(async (to) => {
 
     if (!needsCompleteProfile && !resumingLinkVerification && to.path === '/complete-profile') {
       return '/'
+    }
+
+    // Back from a social sign-in (Hosted UI redirect, then maybe /complete-profile): the page it started on.
+    if (!needsCompleteProfile && !resumingLinkVerification && to.path === '/') {
+      const back = takeLoginReturn()
+      if (back) return back
     }
   }
 

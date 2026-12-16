@@ -48,6 +48,9 @@ export async function expectSignedIn(page: Page) {
 export async function signOutThroughMenu(page: Page) {
   await page.getByRole('button', {name: 'User menu'}).click()
   await page.getByRole('button', {name: 'Sign Out'}).click()
+  // Signing out leaves a page a guest may read where it is (after a full reload): wait for the guest shell, then open the login page.
+  await expect(page.getByRole('button', {name: 'User menu'})).toHaveCount(0)
+  await page.goto('/login')
   await expect(page).toHaveURL('/login')
 }
 

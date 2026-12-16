@@ -15,6 +15,7 @@ import SocialLoginButtons from '@/modules/users/components/auth/SocialLoginButto
 import WashiTape from '@/components/ui/WashiTape.vue';
 import {useAuth} from '@/modules/users/composables/useAuth';
 import {useLogin} from '@/modules/users/composables/useLogin';
+import {rememberLoginReturn} from '@/modules/users/utils/returnTarget';
 import {captureHandledError} from '@/plugins/sentry'
 import {TOTP_LENGTH} from '@/modules/users/utils/totp'
 
@@ -60,6 +61,8 @@ async function handleSocialSignIn(providerKey: string) {
   lastSocialProvider = providerKey;
   socialError.value = '';
   socialRedirectFailed.value = false;
+  // The Hosted UI round trip reloads the app: the router guard sends the browser back from this.
+  rememberLoginReturn(route.query.redirect);
 
   try {
     await signInWithProvider(providerKey);

@@ -317,7 +317,7 @@ onMounted(async () => {
                   v-else
                   class="mr-2"
                   color="primary"
-                  to="/login"
+                  :to="{path: '/login', query: route.path === '/' ? {} : {redirect: route.fullPath}}"
               >
                 {{ $t('common.sign.in') }}
               </v-btn>

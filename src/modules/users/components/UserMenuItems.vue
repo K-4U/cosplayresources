@@ -14,7 +14,7 @@ const router = useRouter()
 const profileLink = computed(() => profile.value?.username ? `/profile/@${profile.value.username}` : '/profile')
 
 function handleSignOut() {
-  void router.push('/logout')
+  void router.push({path: '/logout', query: {redirect: router.currentRoute.value.fullPath}})
 }
 </script>
 

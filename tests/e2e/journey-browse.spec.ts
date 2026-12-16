@@ -505,11 +505,11 @@ test.describe('tip detail', () => {
       await expect(page.getByRole('textbox', {name: 'Add your thoughts...'})).toHaveCount(0)
       await expect(page.getByRole('button', {name: 'Post Comment'})).toBeDisabled()
       const signIn = page.getByRole('link', {name: 'Sign in to join the conversation'})
-      await expect(signIn).toHaveAttribute('href', '/login')
+      await expect(signIn).toHaveAttribute('href', '/login?redirect=/tips/tip-prime')
 
       await signIn.click()
 
-      await expect(page).toHaveURL('/login')
+      await expect(page).toHaveURL('/login?redirect=/tips/tip-prime')
     })
 
     test('a signed-in user gets the comment box and no sign-in prompt', async ({page}) => {
@@ -533,7 +533,7 @@ test.describe('tip detail', () => {
 
       await expect(page.getByRole('button', {name: /Worked for me!/})).toBeDisabled()
       await expect(page.getByRole('button', {name: /Didn't work/})).toBeDisabled()
-      await expect(page.getByRole('link', {name: 'Sign in to vote'})).toHaveAttribute('href', '/login')
+      await expect(page.getByRole('link', {name: 'Sign in to vote'})).toHaveAttribute('href', '/login?redirect=/tips/tip-prime')
       await expect(page.getByRole('button', {name: 'Add to Favourites'})).toHaveCount(0)
     })
 
@@ -862,7 +862,7 @@ test.describe('store detail', () => {
 
       await expect(page.getByText('Fast delivery to Belgium')).toBeVisible()
       await expect(page.getByRole('textbox', {name: 'Add your thoughts...'})).toHaveCount(0)
-      await expect(page.getByRole('link', {name: 'Sign in to join the conversation'})).toHaveAttribute('href', '/login')
+      await expect(page.getByRole('link', {name: 'Sign in to join the conversation'})).toHaveAttribute('href', '/login?redirect=/stores/store-foam')
     })
 
     test('a signed-in user gets the comment box', async ({page}) => {
@@ -990,7 +990,7 @@ test.describe('news detail', () => {
 
     await expect(page.getByText('Love the new colours')).toBeVisible()
     await expect(page.getByRole('textbox', {name: 'Add your thoughts...'})).toHaveCount(0)
-    await expect(page.getByRole('link', {name: 'Sign in to join the conversation'})).toHaveAttribute('href', '/login')
+    await expect(page.getByRole('link', {name: 'Sign in to join the conversation'})).toHaveAttribute('href', '/login?redirect=/news/news-redesign')
   })
 
   test('a signed-in user gets the comment box', async ({page}) => {

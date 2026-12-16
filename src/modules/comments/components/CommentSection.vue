@@ -284,7 +284,7 @@ watch(() => props.voteVersion, () => {
         <div class="flex items-center justify-between gap-3 border-t border-line px-3 py-2">
           <router-link
               class="inline-flex items-center gap-1.5 text-xs font-medium text-medium-emphasis no-underline hover:text-primary"
-              to="/login"
+              :to="{path: '/login', query: {redirect: route.fullPath}}"
           >
             <v-icon size="14">mdi:lock-outline</v-icon>
             {{ t('comments.loginToJoin') }}

@@ -67,7 +67,7 @@ export function useGlobalActions() {
     {id: 'go.terms', group: 'go', labelKey: 'actions.terms', icon: 'mdi:gavel', run: goTo('/terms')},
 
     {id: 'app.theme', group: 'app', labelKey: 'actions.toggleTheme', keywordsKey: 'actions.keywords.theme', icon: 'mdi:theme-light-dark', run: () => toggleTheme()},
-    {id: 'app.signOut', group: 'app', labelKey: 'common.sign.out', keywordsKey: 'actions.keywords.signOut', icon: 'mdi:logout', permitted: () => !!user.value, run: goTo('/logout')},
+    {id: 'app.signOut', group: 'app', labelKey: 'common.sign.out', keywordsKey: 'actions.keywords.signOut', icon: 'mdi:logout', permitted: () => !!user.value, run: () => void router.push({path: '/logout', query: {redirect: router.currentRoute.value.fullPath}})},
   ])
 
   onBeforeUnmount(useActionRegistry().register(() => actions.value))

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {computed, onMounted, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {useRoute} from 'vue-router'
 import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
 import {useAuth} from '@/modules/users/composables/useAuth'
@@ -8,6 +9,7 @@ import {useToastStore} from '@/stores/toast'
 import {captureHandledError} from '@/plugins/sentry'
 import {changeOwnVote, loadAllVotes} from '@/modules/comments/votes'
 
+const route = useRoute()
 const props = defineProps<{ tipId: string }>()
 const emit = defineEmits<{changed: []}>()
 
@@ -105,7 +107,7 @@ watch(() => props.tipId, loadVotes)
     <router-link
         v-if="!user"
         class="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary no-underline hover:underline"
-        to="/login"
+        :to="{path: '/login', query: {redirect: route.fullPath}}"
     >
       <v-icon size="14">mdi:lock-outline</v-icon>
       {{ t('tips.signInToVote') }}
