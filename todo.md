@@ -51,7 +51,6 @@
 ### Privacy and cookies:
 
 - No site-wide consent banner at launch, per `brainstorms/2026-12-04-footer-and-cookie-notice.md`; revisit if tracking or other consent-requiring services are added.
-- Before going live: remove Sentry Session Replay (`replayIntegration` in `src/plugins/sentry.ts`) or add consent for it (Telecommunicatiewet art. 11.7a). It is on during the beta only; the feedback widget links reports to the replay, so keep or drop that with it. Also check the cookies page text.
 - The emails still load Google Fonts (`amplify/modules/users/email-builder.ts`): switch to fonts that need no request.
 
 ### Admin:
@@ -65,7 +64,6 @@
 ## Technical:
  - Track how much storage a user uses
  - Implement a storage quota system for users
- - Implement per-item view counts. CloudWatch RUM is configured for page-level analytics; decide how item counts should work and reassess privacy implications.
  - When clicking 'show all tips' there should be a filter with the materials selected
  - Maybe add OR filters to materials for that
  - Add a admin/mod method to hide a store screenshot.

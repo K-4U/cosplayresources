@@ -28,6 +28,8 @@ export function useResourceList<T>(options: {
     const hasLoadedOnce = ref(false)
     const listKey = ref(0)
     let isFetching = false
+    // Bumped by every reset(): an answer for an older filter is dropped instead of filling the list.
+    let generation = 0
     // Tracks whether a subsequent page is known to exist. Distinct from `nextToken.value === null`
     // meaning "nothing fetched yet" — this is only set once we've actually fetched the last page,
     // so a fresh `onLoad` call (e.g. from `v-infinite-scroll` mounting after our own explicit
@@ -41,6 +43,7 @@ export function useResourceList<T>(options: {
             return
         }
         isFetching = true
+        const myGeneration = generation
 
         if (loadError.value) loadError.value = false
 
@@ -50,6 +53,11 @@ export function useResourceList<T>(options: {
                 nextToken: nextToken.value,
             })
 
+            if (myGeneration !== generation) {
+                done('ok')
+                return
+            }
+
             items.value = [...items.value, ...result.data]
             nextToken.value = result.nextToken ?? null
             hasMore.value = nextToken.value !== null
@@ -58,17 +66,24 @@ export function useResourceList<T>(options: {
 
             done(hasMore.value ? 'ok' : 'empty')
         } catch (error) {
+            if (myGeneration !== generation) {
+                done('ok')
+                return
+            }
             captureHandledError(error, {context: 'useResourceList.fetch'})
             console.error('Fetch resource list error:', error)
             initialLoading.value = false
             loadError.value = true
             done('error')
         } finally {
-            isFetching = false
+            // A newer generation owns the flag now (reset() cleared it and started its own fetch).
+            if (myGeneration === generation) isFetching = false
         }
     }
 
     function reset() {
+        generation += 1
+        isFetching = false
         items.value = []
         nextToken.value = null
         initialLoading.value = true

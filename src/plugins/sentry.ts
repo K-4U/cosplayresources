@@ -89,14 +89,9 @@ export function initSentry(app: App, router: Router) {
             dsn: import.meta.env.VITE_SENTRY_DSN,
             release: import.meta.env.VITE_SENTRY_RELEASE,
             environment: 'production',
-            // Session Replay records what people do on the page, which needs consent (Telecommunicatiewet art. 11.7a); the
-            // owner handles that consent. It only buffers and is sent when an error occurs or feedback is submitted. Text and
-            // media are masked by default. No profiling.
-            replaysSessionSampleRate: 0,
-            replaysOnErrorSampleRate: 1.0,
+            // No Session Replay (needs consent, Telecommunicatiewet art. 11.7a). No profiling.
             integrations: [
-                Sentry.replayIntegration(),
-                // "Report a bug" button (bottom right); feedback is linked to the replay
+                // "Report a bug" button (bottom right)
                 Sentry.feedbackIntegration({colorScheme: 'light', ...feedbackTexts()}),
                 Sentry.browserTracingIntegration({router}),
                 // Captures failed HTTP responses (4xx/5xx) as Sentry error events
