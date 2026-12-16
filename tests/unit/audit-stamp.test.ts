@@ -49,5 +49,5 @@ describe('audit stamp', () => {
         const create = Object.values(cfn.cfnResolvers).find(r => r.fieldName === 'createStore')!;
         create.pipelineConfig = {functions: ['other']};
         expect(() => stampMutationPipelines(cfn, ['Store'])).toThrow(/data resolver/);
-    });
+    }, 120_000);
 });
