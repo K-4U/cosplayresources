@@ -19,6 +19,10 @@ export default defineConfig({
     include: ['tests/unit/**/*.test.ts'],
     environment: 'node',
     css: false,
+    // Specs that synthesize a CDK stack or the full Amplify schema take 20-30s on a busy self-hosted runner.
+    testTimeout: 60_000,
+    // Sonar still needs lcov.info when a test fails (vitest skips the coverage report on failure by default).
+    coverage: {reportOnFailure: true},
     // On GitHub Actions: inline `::error` annotations (paths made repo-relative so GitHub can attach them to the
     // file) plus a JSON report that scripts/ci-summary.mjs turns into the job summary, including the `it.fails`
     // known deviations. Vitest's own job summary is off: ci-summary.mjs writes the one summary. Locally nothing changes.
