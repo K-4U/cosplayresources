@@ -7,7 +7,8 @@
  *
  * Design decisions (locked):
  *   - Force-light: meta color-scheme=light to override dark-mode rendering in email clients
- *   - Text-only wordmark header in brand terracotta #B5502F
+ *   - Wordmark header is an image (public/email-logo.png, built on `npm install` by `npm run generate:email-logo`, not committed): Gmail and Outlook show no
+ *     web fonts, and no font is requested from a third party
  *   - Olive accent #5C6B3C for secondary elements
  *   - Simple <a> CTA button — no VML/MSO bulletproof technique (Outlook desktop not supported)
  *   - Minimal localized footer for Dutch and English
@@ -39,6 +40,8 @@ const BG_COLOR = '#F5F0EB';
 const CARD_BG = '#FFFFFF';
 const TEXT_COLOR = '#1A1A1A';
 const TEXT_MUTED = '#6B6B6B';
+/** Always the live site: the image has to load in mail opened anywhere, also for sandbox mail. 252x39 = the PNG at 1x. */
+const EMAIL_LOGO_URL = 'https://cosplayresources.nl/email-logo.png';
 const DISPLAY_FONT_STACK = "'Fraunces', 'Iowan Old Style', ui-serif, serif";
 const BODY_FONT_STACK = "'Work Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
@@ -79,11 +82,7 @@ export function buildEmail(opts: BuildEmailOptions): string {
   <meta name="supported-color-schemes" content="light"/>
   <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
   <title>${subject}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&display=swap"/>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&display=swap');
     :root { color-scheme: light only; }
     body { margin: 0; padding: 0; background-color: ${BG_COLOR}; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
     table { border-spacing: 0; }
@@ -106,9 +105,7 @@ ${preheaderHtml}
       <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;">
         <tr>
           <td align="center" style="padding-bottom: 24px;">
-            <span style="font-family:${DISPLAY_FONT_STACK};font-size:28px;font-weight:700;color:${TEXT_COLOR};letter-spacing:-0.4px;text-decoration:none;">
-              <span style="color:${BRAND_PRIMARY};">Cosplay</span><span style="color:${TEXT_COLOR};">Resources</span>
-            </span>
+            <img src="${EMAIL_LOGO_URL}" width="252" height="39" alt="CosplayResources" style="display:block;margin:0 auto;border:0;width:252px;height:39px;font-family:${DISPLAY_FONT_STACK};font-size:28px;font-weight:700;color:${TEXT_COLOR};"/>
           </td>
         </tr>
       </table>

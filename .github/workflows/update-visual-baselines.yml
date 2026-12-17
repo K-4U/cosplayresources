@@ -27,6 +27,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm run generate
       - run: cp "$AMPLIFY_OUTPUTS_STUB" amplify_outputs.json
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test -c playwright.config.ts --project=visual --update-snapshots

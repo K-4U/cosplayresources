@@ -4,6 +4,13 @@
     "ignoreFiles": [
       "dist-e2e-*/**"
     ],
-    "ignoreValues": []
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "courier new",
+        "createdAt": "2026-12-17T13:14:39.296Z",
+        "reason": "Pre-existing monospace for one-time codes and passwords in emails (email-safe, domain-appropriate); not touched by the logo change; not user-confirmed"
+      }
+    ]
   }
 }

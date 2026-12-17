@@ -34,6 +34,7 @@ jobs:
       - uses: extractions/setup-just@v3
       # --ignore-scripts: postinstall downloads a Chromium Lambda layer and builds a sharp layer (deploy-only).
       - run: npm ci --ignore-scripts
+      - run: npm run generate
       - run: cp "$AMPLIFY_OUTPUTS_STUB" amplify_outputs.json
       - run: just check-amplify
       # vue-tsc + vite exceed Node's default ~2 GB heap (same limit as amplify.yml).
@@ -52,6 +53,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm run generate
       - run: cp "$AMPLIFY_OUTPUTS_STUB" amplify_outputs.json
       # Permission policy (CASL), backend authorization rules read from amplify/data/resource.ts + amplify/modules/<module>/data.ts, and the
       # frontend-vs-backend consistency check. No browser, no AWS.
@@ -93,6 +95,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm run generate
       - run: cp "$AMPLIFY_OUTPUTS_STUB" amplify_outputs.json
       - run: npx playwright install --with-deps chromium
       # The Playwright config builds the app with VITE_E2E_MOCK=true (aliases aws-amplify/* to src/testing/e2e-mock)
@@ -128,6 +131,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm run generate
       - run: cp "$AMPLIFY_OUTPUTS_STUB" amplify_outputs.json
       - run: npx playwright install --with-deps webkit
       # Only tests tagged @smoke run on this project (see playwright.config.ts).
@@ -162,6 +166,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm run generate
       - run: cp "$AMPLIFY_OUTPUTS_STUB" amplify_outputs.json
       - run: npx playwright install --with-deps chromium
       # Compares the core pages at phone / tablet / desktop width with the committed baselines

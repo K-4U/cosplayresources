@@ -52,7 +52,6 @@
 ### Privacy and cookies:
 
 - No site-wide consent banner at launch, per `brainstorms/2026-12-04-footer-and-cookie-notice.md`; revisit if tracking or other consent-requiring services are added.
-- The emails still load Google Fonts (`amplify/modules/users/email-builder.ts`): switch to fonts that need no request.
 
 ### Admin:
   - Decide whether existing moderator unpublish and store reporting cover temporarily hiding stores pending moderation.

@@ -6,6 +6,9 @@ backend:
         # Node 20 is end-of-life: build on 22 (same as CI and the Lambda runtimes)
         - nvm install 22 && nvm use 22
         - npm ci
+        # Generated files that are not in git (icon subset, notification registry, sound list, email logo); the backend
+        # bundles some of them too. `npm ci` already runs this via postinstall, kept explicit so it cannot be skipped.
+        - npm run generate
         # The search Lambda is Python: `ampx pipeline-deploy` bundles it with `python3 -m pip` (amplify/modules/generic/search/fn.ts,
         # no Docker on the build image). Fail here, early and readable, instead of deep inside the CDK synth; a recent
         # pip is needed to pick the Linux arm64 wheels (`--platform manylinux2014_aarch64`).
@@ -18,6 +21,9 @@ frontend:
       commands:
         - nvm install 22 && nvm use 22
         - npm ci
+        # Generated files that are not in git (icon subset, notification registry, sound list, email logo); the backend
+        # bundles some of them too. `npm ci` already runs this via postinstall, kept explicit so it cannot be skipped.
+        - npm run generate
         # Inject public Turnstile site key: real key on main, test key on all other branches/sandboxes
         - |
           if [ "$AWS_BRANCH" = "main" ]; then

@@ -176,7 +176,7 @@ position, not always matching their filename suffix (steps were reordered over t
 - Icons are `set:name` strings (`mdi:home`, `circle-flags:nl`). The app draws them with `@iconify/vue/offline`, which never
   calls an Iconify API; the icons come from `src/plugins/icons.generated.ts`, a subset of the `@iconify-json/*` devDependencies.
 - **New icon, or a new icon set** (`ICON_SETS` in `scripts/icons.mjs`, plus its `@iconify-json/<set>` devDependency): write the
-  name as a complete string literal (never `` `mdi:foo-${n}` ``: use a lookup table), then run `npm run generate:icons`.
+  name as a complete string literal (never `` `mdi:foo-${n}` ``: use a lookup table), then run `npm run generate:icons` (the file is not committed: `npm run generate` rebuilds it on install, `dev` and `build`; CI and `amplify.yml` run it as a step).
   `tests/unit/icons.test.ts` fails on a missing, stale or runtime-built name.
 - A visitor's browser may only talk to the site itself (`tests/e2e/no-third-party-requests.spec.ts`): no CDN, font host, analytics
   or icon API. A new host needs a reason in that spec's allow-list and a line in the privacy statement.
@@ -265,7 +265,7 @@ One search over tips, stores, profiles and news (never comments, never drafts): 
 
 The sounds are the audio files in `public/sounds/` (`.wav`, `.mp3`, `.ogg`, `.m4a`); the file name without the extension is the
 sound's id (`ding` is the default and the fallback). **Add a sound = drop the file there and run
-`npm run generate:notification-sounds`** (`src/modules/notifications/sounds.generated.ts`; a unit test fails when it is stale).
+`npm run generate:notification-sounds`** (`src/modules/notifications/sounds.generated.ts`, not committed; a unit test fails when it is stale).
 The dropdown name is the i18n key `notifications.sounds.<id>` when it exists, else the file name made readable. The choice is
 `soundId` in the Notifications module settings; picking one plays it at once (`previewNotificationSound`), the play button repeats it,
 live arrivals ring the chosen one (`playNotificationSound`, one per 5 s burst).
