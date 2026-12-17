@@ -46,7 +46,7 @@
   - Review NL/EN wording for drafts and the add-tip wizard leave warning.
   - Known accepted gap: once-published content taken offline can still be read through the public API; never-published drafts use the private `Draft` model. See the generic draft brainstorm and `tests/e2e/KNOWN_ISSUES.md`.
 - Vuetify Sass variables pass (`brainstorms/vuetify-sass-variables-plan.md`): own branch `chore/vuetify-sass-theme`
-- SES: request production access (still sandbox); later: bounce/complaint handling, email localisation
+- SES (out of sandbox since 2026-12-17): bounce/complaint handling, email localisation
 - Later: evaluate Reka UI after the Sass pass
 
 ### Privacy and cookies:
