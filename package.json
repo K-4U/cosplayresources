@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "@aws-amplify/core": "^6.16.3",
-    "@aws-amplify/ui-vue": "^4.4.4",
+    "@aws-amplify/ui-vue": "^4.4.8",
     "@aws-crypto/sha256-js": "^5.2.0",
     "@aws-sdk/client-cognito-identity-provider": "^3.1053.0",
     "@aws-sdk/client-dynamodb": "^3.1053.0",
@@ -83,7 +83,7 @@
   },
   "devDependencies": {
     "@aws-amplify/backend": "^1.22.0",
-    "@aws-amplify/backend-cli": "^1.8.2",
+    "@aws-amplify/backend-cli": "^1.10.1",
     "@aws-sdk/client-cloudfront": "3.1173.0",
     "@aws-sdk/client-s3": "^3.1056.0",
     "@aws-sdk/util-dynamodb": "^3.996.2",
