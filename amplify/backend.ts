@@ -16,6 +16,7 @@ import {allowNotifying, notificationsModules} from './modules/notifications';
 import {feedbackModules} from './modules/feedback';
 import {metricsModules} from './modules/metrics';
 import {auditModules} from './modules/audit';
+import {limitRequestShape} from './modules/generic/requestLimits';
 
 /** Automatically sets 1-week retention on every Lambda log group in the app.
  *  Uses LogRetention (custom resource backed) instead of LogGroup so it works
@@ -113,6 +114,9 @@ for (const mod of featuredModules) {
         resources: [cdnConstruct.distribution.distributionArn],
     }));
 }
+
+// What one request may ask of the API (depth, resolvers per request, rows per list for the API key): see requestLimits.ts.
+limitRequestShape(backend.data.resources.cfnResources);
 
 // Production hides its schema: a guest key can no longer list every query and mutation through introspection. A sandbox keeps
 // it (tools read the schema there). Nothing in the app uses introspection.

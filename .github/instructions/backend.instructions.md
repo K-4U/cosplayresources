@@ -241,6 +241,12 @@ create/update/delete are disabled and the rows are readable by their author, Mod
 
 Default auth mode: `apiKey` (public reads). Writes require authenticated users. Admin group has full access.
 
+**Request-shape limits** (`amplify/modules/generic/requestLimits.ts`, wired in `backend.ts`, pinned by `tests/unit/request-limits.test.ts`): the API key is in the
+frontend bundle, so one request may not ask for too much. API-wide: `queryDepthLimit` 8 and `resolverCountLimit` 50 (300 aliases in one request are refused; a field with its
+own resolver, like a relation in a selection set, counts one per row, so select relations sparingly). API key callers only: a generated `list*` query's `limit` is lowered
+to 1000 by a JS function spliced before the data resolver (same escape hatch as the audit stamp). These do NOT limit how many requests a client sends: that needs a rate limit
+in front (WAF or Cloudflare, see `todo.md`).
+
 ## Authorization Rules — Critical Pitfalls
 
 **Field-level auth + required fields:** When ANY field has `.authorization()`, ALL `.required()` fields on that model

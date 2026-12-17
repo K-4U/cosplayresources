@@ -290,6 +290,53 @@ test.describe('add a store: the editor', () => {
   })
 })
 
+/** The steps of "add a store, then see it everywhere" that members and moderators share. */
+async function expectDetailShowsEntered(page: Page) {
+  await expect(mainArea(page).getByText(FULL_STORE.description)).toBeVisible()
+  // The website: the address in the header and the "Visit" button both point at the completed URL.
+  await expect(page.getByRole('link', {name: FULL_STORE_DOMAIN, exact: true})).toHaveAttribute('href', FULL_STORE_URL)
+  await expect(page.getByRole('link', {name: `Visit ${FULL_STORE_DOMAIN}`})).toHaveAttribute('href', FULL_STORE_URL)
+  // Tags: the existing one and the one created in the form.
+  await expect(page.getByRole('listitem').filter({hasText: /^Fabric$/})).toBeVisible()
+  await expect(page.getByRole('listitem').filter({hasText: /^Cosplay Armor$/})).toBeVisible()
+  await expectFacts(page, {
+    'Price Range': 'Premium',
+    'Shipping Time': 'Next day',
+    'Ships From': 'EU, China',
+    'Payment methods': 'iDEAL, PayPal',
+    'Customer service language': 'English, Dutch',
+  })
+}
+
+async function expectNewStoreInList(page: Page) {
+  await goToStoresList(page)
+  const card = storeCard(page, /Satin & Silk Atelier/)
+  await expect(card).toBeVisible()
+  await expect(card).toContainText(FULL_STORE_URL)
+  await expect(card).toContainText(FULL_STORE.description)
+  await expect(card).toContainText('Premium')
+  await expect(card).toContainText('Next day')
+  await expect(card).toContainText('Ships from: EU, China')
+  await expect(card).toContainText('Cosplay Armor')
+  await expect(card).toHaveAttribute('href', /\/stores\/[\w-]+$/)
+  // The other stores are still there.
+  await expect(storeCard(page, 'Foam Depot')).toBeVisible()
+}
+
+/** On the stores list: the tag created in the form finds the new store only, the existing tag finds both. Leaves the filter off. */
+async function expectNewStoreByTagFilter(page: Page) {
+  await toggleFilter(page, 'Tags', 'Cosplay Armor')
+  await expect(storeCard(page, /Satin & Silk Atelier/)).toBeVisible()
+  await expect(page.getByRole('link', {name: /Foam Depot/})).toHaveCount(0)
+  await toggleFilter(page, 'Tags', 'Cosplay Armor', false)
+
+  // The tag that already existed finds both stores.
+  await toggleFilter(page, 'Tags', 'Fabric')
+  await expect(storeCard(page, /Satin & Silk Atelier/)).toBeVisible()
+  await expect(storeCard(page, 'Foam Depot')).toBeVisible()
+  await toggleFilter(page, 'Tags', 'Fabric', false)
+}
+
 test.describe('a member adds a store', () => {
   test('a member adds a store and finds it in the stores list @smoke', async ({page}) => {
     await signInAs(page, 'user')
@@ -309,27 +356,72 @@ test.describe('a member adds a store', () => {
     await expect(storeCard(page, /Smoke Test Fabrics/)).toBeVisible()
   })
 
-  for (const persona of ['user', 'moderator'] as const) {
-    test(`the detail page shows exactly what was entered (${persona})`, async ({page}) => {
-      await signInAs(page, persona)
-      await addStoreViaUi(page, FULL_STORE)
+  // One flow, one add: the store is created once and then looked for everywhere it should show up.
+  test('a member adds a store: the detail page, the list, search, filters and the profile all show it (user)', async ({page}) => {
+    await signInAs(page, 'user')
+    await addStoreViaUi(page, FULL_STORE)
 
-      await expect(mainArea(page).getByText(FULL_STORE.description)).toBeVisible()
-      // The website: the address in the header and the "Visit" button both point at the completed URL.
-      await expect(page.getByRole('link', {name: FULL_STORE_DOMAIN, exact: true})).toHaveAttribute('href', FULL_STORE_URL)
-      await expect(page.getByRole('link', {name: `Visit ${FULL_STORE_DOMAIN}`})).toHaveAttribute('href', FULL_STORE_URL)
-      // Tags: the existing one and the one created in the form.
-      await expect(page.getByRole('listitem').filter({hasText: /^Fabric$/})).toBeVisible()
-      await expect(page.getByRole('listitem').filter({hasText: /^Cosplay Armor$/})).toBeVisible()
-      await expectFacts(page, {
-        'Price Range': 'Premium',
-        'Shipping Time': 'Next day',
-        'Ships From': 'EU, China',
-        'Payment methods': 'iDEAL, PayPal',
-        'Customer service language': 'English, Dutch',
-      })
+    await test.step('the detail page shows exactly what was entered', () => expectDetailShowsEntered(page))
+
+    await test.step('the new store is credited to its author', async () => {
+      await expect(page.getByRole('heading', {name: 'Contributed by Cosplayer'})).toBeVisible()
     })
-  }
+
+    await test.step("the new store is on its author's profile", async () => {
+      await page.getByRole('link', {name: 'See all tips & stores by Cosplayer'}).click()
+
+      await expect(page).toHaveURL(/\/profile\/(@|%40)cosplayer$/)
+      await page.getByRole('tab', {name: /^Stores/}).click()
+      await expect(page.getByRole('tab', {name: /^Stores/})).toContainText('1')
+      const entry = page.getByRole('link', {name: /Satin & Silk Atelier/})
+      await expect(entry).toBeVisible()
+      await entry.click()
+      await expect(page.getByRole('heading', {level: 1, name: FULL_STORE.name})).toBeVisible()
+    })
+
+    await test.step('the stores list shows its name, address, facts and tags', () => expectNewStoreInList(page))
+
+    await test.step('search finds it on its name and on its description, and other stores are not found', async () => {
+      const search = page.getByRole('textbox', {name: 'Search stores'})
+      await search.fill('satin & silk')
+      await expect(storeCard(page, /Satin & Silk Atelier/)).toBeVisible()
+      await expect(page.getByRole('link', {name: /Foam Depot/})).toHaveCount(0)
+
+      await search.fill('shipped fast')
+      await expect(storeCard(page, /Satin & Silk Atelier/)).toBeVisible()
+
+      await search.fill('zzz-no-such-store')
+      await expect(page.getByRole('link', {name: /Satin & Silk Atelier/})).toHaveCount(0)
+      await expect(page.getByText('No stores match your filters.')).toBeVisible()
+
+      await search.fill('')
+      await expect(storeCard(page, 'Foam Depot')).toBeVisible()
+    })
+
+    await test.step('the tag filter finds it, including a tag created in the form', () => expectNewStoreByTagFilter(page))
+
+    await test.step('the price filter finds it', async () => {
+      await toggleFilter(page, 'Price Range', 'Premium')
+      await expect(storeCard(page, /Satin & Silk Atelier/)).toBeVisible()
+      await expect(page.getByRole('link', {name: /Foam Depot/})).toHaveCount(0)
+      await toggleFilter(page, 'Price Range', 'Premium', false)
+    })
+
+    await test.step('"My Stores" lists it', async () => {
+      await toggleFilter(page, 'Quick filters', 'My Stores')
+      await expect(storeCard(page, /Satin & Silk Atelier/)).toBeVisible()
+      await expect(page.getByRole('link', {name: /Foam Depot/})).toHaveCount(0)
+    })
+  })
+
+  test('a moderator adds a store: the detail page, the list and the tag filter show it (moderator)', async ({page}) => {
+    await signInAs(page, 'moderator')
+    await addStoreViaUi(page, FULL_STORE)
+
+    await test.step('the detail page shows exactly what was entered', () => expectDetailShowsEntered(page))
+    await test.step('the stores list shows its name, address, facts and tags', () => expectNewStoreInList(page))
+    await test.step('the tag filter finds it, including a tag created in the form', () => expectNewStoreByTagFilter(page))
+  })
 
   test('optional facts that were left empty are not shown on the detail page', async ({page}) => {
     await signInAs(page, 'user')
@@ -341,113 +433,14 @@ test.describe('a member adds a store', () => {
     }
   })
 
-  test('the new store is credited to its author', async ({page}) => {
-    await signInAs(page, 'user')
-    await addStoreViaUi(page, FULL_STORE)
+  test('admin can add a store as well', async ({page}) => {
+    await signInAs(page, 'admin')
+    await addStoreViaUi(page, {url: 'staff-shop.example.org', name: 'Staff Shop', tags: ['Fabric'], payments: ['iDEAL']})
 
-    await expect(page.getByRole('heading', {name: 'Contributed by Cosplayer'})).toBeVisible()
-  })
-
-  for (const persona of ['user', 'moderator'] as const) {
-    test(`the new store appears in the stores list with its name, address, facts and tags (${persona})`, async ({page}) => {
-      await signInAs(page, persona)
-      await addStoreViaUi(page, FULL_STORE)
-      await goToStoresList(page)
-
-      const card = storeCard(page, /Satin & Silk Atelier/)
-      await expect(card).toBeVisible()
-      await expect(card).toContainText(FULL_STORE_URL)
-      await expect(card).toContainText(FULL_STORE.description)
-      await expect(card).toContainText('Premium')
-      await expect(card).toContainText('Next day')
-      await expect(card).toContainText('Ships from: EU, China')
-      await expect(card).toContainText('Cosplay Armor')
-      await expect(card).toHaveAttribute('href', /\/stores\/[\w-]+$/)
-      // The other stores are still there.
-      await expect(storeCard(page, 'Foam Depot')).toBeVisible()
-    })
-  }
-
-  test('the new store is found by search on its name and on its description, and other stores are not', async ({page}) => {
-    await signInAs(page, 'user')
-    await addStoreViaUi(page, FULL_STORE)
+    await expect(page.getByRole('heading', {level: 1, name: 'Staff Shop'})).toBeVisible()
     await goToStoresList(page)
-
-    const search = page.getByRole('textbox', {name: 'Search stores'})
-    await search.fill('satin & silk')
-    await expect(storeCard(page, /Satin & Silk Atelier/)).toBeVisible()
-    await expect(page.getByRole('link', {name: /Foam Depot/})).toHaveCount(0)
-
-    await search.fill('shipped fast')
-    await expect(storeCard(page, /Satin & Silk Atelier/)).toBeVisible()
-
-    await search.fill('zzz-no-such-store')
-    await expect(page.getByRole('link', {name: /Satin & Silk Atelier/})).toHaveCount(0)
-    await expect(page.getByText('No stores match your filters.')).toBeVisible()
+    await expect(storeCard(page, /Staff Shop/)).toBeVisible()
   })
-
-  for (const persona of ['user', 'moderator'] as const) {
-    test(`the new store is found by its tag filter, including a tag created in the form (${persona})`, async ({page}) => {
-      await signInAs(page, persona)
-      await addStoreViaUi(page, FULL_STORE)
-      await goToStoresList(page)
-
-      await toggleFilter(page, 'Tags', 'Cosplay Armor')
-      await expect(storeCard(page, /Satin & Silk Atelier/)).toBeVisible()
-      await expect(page.getByRole('link', {name: /Foam Depot/})).toHaveCount(0)
-      await toggleFilter(page, 'Tags', 'Cosplay Armor', false)
-
-      // The tag that already existed finds both stores.
-      await toggleFilter(page, 'Tags', 'Fabric')
-      await expect(storeCard(page, /Satin & Silk Atelier/)).toBeVisible()
-      await expect(storeCard(page, 'Foam Depot')).toBeVisible()
-    })
-  }
-
-  test('the new store is found by the price filter', async ({page}) => {
-    await signInAs(page, 'user')
-    await addStoreViaUi(page, FULL_STORE)
-    await goToStoresList(page)
-
-    await toggleFilter(page, 'Price Range', 'Premium')
-    await expect(storeCard(page, /Satin & Silk Atelier/)).toBeVisible()
-    await expect(page.getByRole('link', {name: /Foam Depot/})).toHaveCount(0)
-  })
-
-  test('the new store is under "My Stores" of its author', async ({page}) => {
-    await signInAs(page, 'user')
-    await addStoreViaUi(page, FULL_STORE)
-    await goToStoresList(page)
-
-    await toggleFilter(page, 'Quick filters', 'My Stores')
-    await expect(storeCard(page, /Satin & Silk Atelier/)).toBeVisible()
-    await expect(page.getByRole('link', {name: /Foam Depot/})).toHaveCount(0)
-  })
-
-  test("the new store is on its author's profile", async ({page}) => {
-    await signInAs(page, 'user')
-    await addStoreViaUi(page, FULL_STORE)
-    await page.getByRole('link', {name: 'See all tips & stores by Cosplayer'}).click()
-
-    await expect(page).toHaveURL(/\/profile\/(@|%40)cosplayer$/)
-    await page.getByRole('tab', {name: /^Stores/}).click()
-    await expect(page.getByRole('tab', {name: /^Stores/})).toContainText('1')
-    const entry = page.getByRole('link', {name: /Satin & Silk Atelier/})
-    await expect(entry).toBeVisible()
-    await entry.click()
-    await expect(page.getByRole('heading', {level: 1, name: FULL_STORE.name})).toBeVisible()
-  })
-
-  for (const persona of ['moderator', 'admin'] as const) {
-    test(`${persona} can add a store as well`, async ({page}) => {
-      await signInAs(page, persona)
-      await addStoreViaUi(page, {url: 'staff-shop.example.org', name: 'Staff Shop', tags: ['Fabric'], payments: ['iDEAL']})
-
-      await expect(page.getByRole('heading', {level: 1, name: 'Staff Shop'})).toBeVisible()
-      await goToStoresList(page)
-      await expect(storeCard(page, /Staff Shop/)).toBeVisible()
-    })
-  }
 })
 
 test.describe('who can add a store', () => {
@@ -517,11 +510,22 @@ test.describe('edit a store', () => {
     await expect(selected('Price Range', 'Premium')).toHaveAttribute('aria-selected', 'false')
   })
 
+  // One flow per persona: open the editor, see that there is nothing to publish yet, change a few things, publish, and check that
+  // what changed shows everywhere and what did not change stayed as it was.
   for (const persona of ['user', 'moderator'] as const) {
-    test(`changed values show on the detail page and in the list, and the old name is gone (${persona})`, async ({page}) => {
+    test(`editing a store: nothing to publish until something changes, then only the changed values change (${persona})`, async ({page}) => {
       await signInAs(page, persona)
       await page.goto(`/stores/${OWN_STORE.id}/edit`)
       await expect(nameField(page)).toHaveValue(OWN_STORE.name)
+
+      await test.step('nothing changed: publishing is not offered and nothing is saved', async () => {
+        // Nothing changed, so there is nothing to publish: the button waits for a change and no draft is written.
+        await expect(saveButton(page)).toBeDisabled()
+        await page.waitForTimeout(3500) // longer than the autosave delay
+        expect(await mockStoreNames(page)).toEqual(expect.arrayContaining([OWN_STORE.name]))
+        expect(await page.evaluate(() => window.__E2E_MOCK__?.getState().data.recordsByModel.Draft ?? [])).toHaveLength(0)
+      })
+
       await fillEditor(page, {
         name: 'Cosplayer Fabrics & Foam',
         description: 'Now also selling foam',
@@ -533,76 +537,38 @@ test.describe('edit a store', () => {
       await saveButton(page).click()
       await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
-      await expect(page.getByText('Published', {exact: true}).first()).toBeVisible()
-      await expectOnDetail(page, 'Cosplayer Fabrics & Foam', '/stores/cosplayer-fabrics-foam')
-      await expect(mainArea(page).getByText('Now also selling foam')).toBeVisible()
-      await expect(mainArea(page).getByText(OWN_STORE.description)).toHaveCount(0)
-      await expect(page.getByRole('listitem').filter({hasText: /^Worbla$/})).toBeVisible()
-      await expectFacts(page, {
-        'Price Range': 'Premium',
-        'Shipping Time': 'Next day',
-        'Payment methods': 'iDEAL, PayPal',
+      await test.step('the changed values show on the detail page', async () => {
+        await expect(page.getByText('Published', {exact: true}).first()).toBeVisible()
+        await expectOnDetail(page, 'Cosplayer Fabrics & Foam', '/stores/cosplayer-fabrics-foam')
+        await expect(mainArea(page).getByText('Now also selling foam')).toBeVisible()
+        await expect(mainArea(page).getByText(OWN_STORE.description)).toHaveCount(0)
+        await expect(page.getByRole('listitem').filter({hasText: /^Worbla$/})).toBeVisible()
+        await expectFacts(page, {
+          'Price Range': 'Premium',
+          'Shipping Time': 'Next day',
+          'Payment methods': 'iDEAL, PayPal',
+        })
       })
 
-      await goToStoresList(page)
-      await expect(storeCard(page, /Cosplayer Fabrics & Foam/)).toBeVisible()
-      await expect(page.getByRole('link', {name: /Cosplayer Fabrics Satin/})).toHaveCount(0)
-    })
-  }
+      await test.step('what was not changed stays as it was', async () => {
+        await expect(page.getByRole('link', {name: OWN_STORE.domain, exact: true})).toHaveAttribute('href', OWN_STORE.url)
+        await expect(page.getByRole('listitem').filter({hasText: /^Fabric$/})).toBeVisible()
+        await expectFacts(page, {'Ships From': 'EU', 'Customer service language': 'English'})
+      })
 
-  for (const persona of ['user', 'moderator'] as const) {
-    test(`what was not changed stays as it was (${persona})`, async ({page}) => {
-      await signInAs(page, persona)
-      await page.goto(`/stores/${OWN_STORE.id}/edit`)
-      await expect(nameField(page)).toHaveValue(OWN_STORE.name)
-      await fillEditor(page, {name: 'Renamed Only'})
-      await saveButton(page).click()
-      await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
-
-      await expectOnDetail(page, 'Renamed Only', '/stores/renamed-only')
-      await expect(mainArea(page).getByText(OWN_STORE.description)).toBeVisible()
-      await expect(page.getByRole('link', {name: OWN_STORE.domain, exact: true})).toHaveAttribute('href', OWN_STORE.url)
-      await expect(page.getByRole('listitem').filter({hasText: /^Fabric$/})).toBeVisible()
-      await expectFacts(page, {
-        'Price Range': 'Budget',
-        'Shipping Time': 'Several days',
-        'Ships From': 'EU',
-        'Payment methods': 'iDEAL',
-        'Customer service language': 'English',
+      await test.step('the list shows the new name and the old one is gone', async () => {
+        await goToStoresList(page)
+        await expect(storeCard(page, /Cosplayer Fabrics & Foam/)).toBeVisible()
+        await expect(page.getByRole('link', {name: /Cosplayer Fabrics Satin/})).toHaveCount(0)
       })
     })
   }
 
-  for (const persona of ['user', 'moderator'] as const) {
-    test(`publishing is not offered while nothing changed, and nothing is saved (${persona})`, async ({page}) => {
-      await signInAs(page, persona)
-      await page.goto(`/stores/${OWN_STORE.id}/edit`)
-      await expect(nameField(page)).toHaveValue(OWN_STORE.name)
-
-      // Nothing changed, so there is nothing to publish: the button waits for a change and no draft is written.
-      await expect(saveButton(page)).toBeDisabled()
-      await page.waitForTimeout(3500) // longer than the autosave delay
-      expect(await mockStoreNames(page)).toEqual(expect.arrayContaining([OWN_STORE.name]))
-      expect(await page.evaluate(() => window.__E2E_MOCK__?.getState().data.recordsByModel.Draft ?? [])).toHaveLength(0)
-    })
-  }
-
-  test('the website address can be changed and the detail page links to the new one', async ({page}) => {
+  test('the website address can be changed and an optional choice cleared, and the detail page shows both', async ({page}) => {
     await signInAs(page, 'user')
     await page.goto(`/stores/${OWN_STORE.id}/edit`)
     await expect(nameField(page)).toHaveValue(OWN_STORE.name)
     await urlField(page).fill('https://moved-shop.example.org')
-    await saveButton(page).click()
-    await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
-
-    await expect(page.getByRole('link', {name: 'moved-shop.example.org', exact: true})).toHaveAttribute('href', 'https://moved-shop.example.org')
-    await expect(page.getByRole('link', {name: OWN_STORE.domain})).toHaveCount(0)
-  })
-
-  test('an optional choice can be cleared and is then no longer shown', async ({page}) => {
-    await signInAs(page, 'user')
-    await page.goto(`/stores/${OWN_STORE.id}/edit`)
-    await expect(nameField(page)).toHaveValue(OWN_STORE.name)
     // "Ships From" is a multi-select: clicking the selected chip again deselects it. The flag icons load a moment after
     // the page opens and swap their content, which swallows a click that lands exactly then: retry until it took.
     const eu = page.getByRole('listbox', {name: 'Ships From'}).getByRole('option', {name: 'EU', exact: true})
@@ -613,6 +579,8 @@ test.describe('edit a store', () => {
     await saveButton(page).click()
     await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
+    await expect(page.getByRole('link', {name: 'moved-shop.example.org', exact: true})).toHaveAttribute('href', 'https://moved-shop.example.org')
+    await expect(page.getByRole('link', {name: OWN_STORE.domain})).toHaveCount(0)
     await expect(page.getByRole('heading', {level: 1, name: OWN_STORE.name})).toBeVisible()
     await expectNoFact(page, 'Ships From')
     await expectFacts(page, {'Price Range': 'Budget'})

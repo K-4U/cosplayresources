@@ -532,6 +532,8 @@ declare global {
       getState: () => MockRuntimeState
       setFlags: (flags: Partial<MockRuntimeState['flags']>) => void
       setCurrentUser: (username: string | null) => void
+      /** Runs one model call (`client.models.<model>.<op>`) as the current user, to prove what the schema rules refuse. Set by `data.ts`. */
+      callModel?: (model: string, op: 'list' | 'get' | 'create' | 'update' | 'delete', input?: Record<string, unknown>) => Promise<{data: unknown; errors?: Array<{message: string}>}>
       /** Promotes the pending upload of a featured entry to its live image (what the resize Lambda does). */
       simulateFeaturedProcessed: (id: string, size?: {width: number; height: number}) => void
       /** Marks the pending upload of a featured entry as failed (what the resize Lambda does for bad files). */

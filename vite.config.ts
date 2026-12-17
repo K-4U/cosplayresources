@@ -6,6 +6,26 @@ import vue from '@vitejs/plugin-vue'
 import vuetify from 'vite-plugin-vuetify'
 import VueDevTools from 'vite-plugin-vue-devtools'
 import {sentryVitePlugin} from '@sentry/vite-plugin'
+import {readSchemaAuth} from './tests/unit/helpers/schemaAuth'
+
+/**
+ * E2E mock build only: `virtual:e2e-schema-policy` is the data schema's authorization rules per model, read from
+ * `amplify/` by the same reader as `tests/unit/schema-auth.test.ts`, so the mock enforces what the API enforces.
+ */
+function e2eSchemaPolicy() {
+  const id = 'virtual:e2e-schema-policy'
+  return {
+    name: 'e2e-schema-policy',
+    resolveId: (source: string) => (source === id ? `\0${id}` : null),
+    load(source: string) {
+      if (source !== `\0${id}`) return null
+      const policy = Object.fromEntries([...readSchemaAuth().values()]
+        .filter((entry) => entry.kind === 'model')
+        .map((entry) => [entry.name, {rules: entry.rules, disabledOps: entry.disabledOps}]))
+      return `export default ${JSON.stringify(policy)}`
+    },
+  }
+}
 
 function discoverModuleRoutes() {
   const modulesDir = resolve(__dirname, 'src/modules')
@@ -87,6 +107,8 @@ export default defineConfig(({mode}) => {
     vuetify({autoImport: true, styles: {configFile: 'src/styles/settings.scss'}}),
     VueDevTools(),
   ]
+
+  if (useE2EMock) plugins.push(e2eSchemaPolicy())
 
   if (shouldUploadSourcemaps) {
     plugins.push(

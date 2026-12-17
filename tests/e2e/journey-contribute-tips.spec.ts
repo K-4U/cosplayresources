@@ -153,7 +153,7 @@ test.describe('add a tip', () => {
         await expect(page.getByText('1 min read')).toBeVisible()
       })
 
-      test(`${persona} publishes a tip through "Go straight to editor" and its detail page shows everything entered`, async ({page}) => {
+      test(`${persona} publishes a tip through "Go straight to editor": the detail page, the list, search, the tag filter and the profile show it`, async ({page}) => {
         await page.goto('/tips/add')
         await page.getByRole('button', {name: /Go straight to editor/}).click()
 
@@ -161,8 +161,63 @@ test.describe('add a tip', () => {
         await page.getByRole('button', {name: /^Publish/}).click()
         await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
 
-        await expectTipDetail(page, NEW_TIP.title)
-        await expectNewTipDetails(page)
+        await test.step('the detail page shows everything entered', async () => {
+          await expectTipDetail(page, NEW_TIP.title)
+          await expectNewTipDetails(page)
+          // The author (or a moderator) manages their tip: the menu is there.
+          await expect(page.getByRole('button', {name: 'More options'})).toBeVisible()
+        })
+        const tipPath = new URL(page.url()).pathname
+
+        await test.step('the tip is in the tips list', async () => {
+          await gotoInApp(page, '/tips')
+          await expect(tipCard(page, new RegExp(NEW_TIP.title))).toBeVisible()
+        })
+
+        await test.step('search finds it by title; an unrelated search does not', async () => {
+          const search = page.getByRole('textbox', {name: 'Search tips'})
+          await search.fill('sponge dabbing')
+          await expect(tipCard(page, new RegExp(NEW_TIP.title))).toBeVisible()
+          await expect(tipCard(page, /Cosplayer sanding trick/)).toHaveCount(0)
+          await search.fill('zzz-no-such-tip')
+          await expect(page.getByText('No tips match your filters.')).toBeVisible()
+          await expect(tipCard(page, new RegExp(NEW_TIP.title))).toHaveCount(0)
+          await search.fill('')
+        })
+
+        await test.step('its tag filter lists it and hides tips with another tag', async () => {
+          await page.getByRole('checkbox', {name: NEW_TIP.tag}).check({force: true})
+          await expect(tipCard(page, new RegExp(NEW_TIP.title))).toBeVisible()
+          await expect(tipCard(page, /Cosplayer sanding trick/)).toHaveCount(0)
+        })
+
+        await test.step("it is on the author's profile", async () => {
+          const username = {user: 'cosplayer', moderator: 'moderator'}[persona]
+          await gotoInApp(page, `/profile/@${username}`)
+          // During the route change the list and the profile are both in the DOM: wait until the list's card is gone,
+          // then the profile's own link is the only one left.
+          await expect(tipCard(page, new RegExp(NEW_TIP.title))).toHaveCount(0)
+          const entry = page.getByRole('link', {name: new RegExp(NEW_TIP.title)})
+          await expect(entry).toHaveCount(1)
+          await expect(entry).toBeVisible()
+        })
+
+        if (persona === 'user') {
+          await test.step('no other member can edit or delete it, a moderator can manage it', async () => {
+            await switchPersonaInApp(page, 'user2', tipPath)
+            await expect(tipHeading(page, NEW_TIP.title)).toBeVisible()
+            // Another member may only report it: no Edit or Delete in the menu.
+            await page.getByRole('button', {name: 'More options'}).click()
+            await expect(page.getByText('Report this tip', {exact: true})).toBeVisible()
+            await expect(tipMenuEdit(page)).toHaveCount(0)
+            await expect(tipMenuDelete(page)).toHaveCount(0)
+            await page.keyboard.press('Escape')
+
+            await switchPersonaInApp(page, 'moderator', tipPath)
+            await expect(tipHeading(page, NEW_TIP.title)).toBeVisible()
+            await expect(page.getByRole('button', {name: 'More options'})).toBeVisible()
+          })
+        }
       })
 
       test(`${persona} skipping the wizard keeps what was typed so far`, async ({page}) => {
@@ -171,35 +226,6 @@ test.describe('add a tip', () => {
         await page.getByRole('button', {name: /Go straight to editor/}).click()
 
         await expect(page.getByRole('textbox', {name: 'What problem are you solving?'})).toHaveValue(NEW_TIP.title)
-      })
-
-      test(`a tip published by ${persona} is in the tips list, found by search and by its tag, and on the author's profile`, async ({page}) => {
-        await page.goto('/')
-        await publishViaEditor(page)
-
-        // In the list
-        await gotoInApp(page, '/tips')
-        await expect(tipCard(page, new RegExp(NEW_TIP.title))).toBeVisible()
-
-        // Search finds it by title; an unrelated search does not
-        const search = page.getByRole('textbox', {name: 'Search tips'})
-        await search.fill('sponge dabbing')
-        await expect(tipCard(page, new RegExp(NEW_TIP.title))).toBeVisible()
-        await expect(tipCard(page, /Cosplayer sanding trick/)).toHaveCount(0)
-        await search.fill('zzz-no-such-tip')
-        await expect(page.getByText('No tips match your filters.')).toBeVisible()
-        await expect(tipCard(page, new RegExp(NEW_TIP.title))).toHaveCount(0)
-        await search.fill('')
-
-        // Its tag filter lists it and hides tips with another tag
-        await page.getByRole('checkbox', {name: NEW_TIP.tag}).check({force: true})
-        await expect(tipCard(page, new RegExp(NEW_TIP.title))).toBeVisible()
-        await expect(tipCard(page, /Cosplayer sanding trick/)).toHaveCount(0)
-
-        // On the author's profile
-        const username = {user: 'cosplayer', moderator: 'moderator'}[persona]
-        await gotoInApp(page, `/profile/@${username}`)
-        await expect(page.getByRole('link', {name: new RegExp(NEW_TIP.title)})).toBeVisible()
       })
     })
   }
@@ -381,6 +407,9 @@ test.describe('edit and delete a tip', () => {
         await tipMenuEdit(page).click()
 
         await expect(page).toHaveURL(`/tips/${tip.id}/edit`)
+        // Deleting lives on the detail page, like stores: the editor has no Delete.
+        await expect(page.getByRole('heading', {level: 1, name: 'Edit Tip'})).toBeVisible()
+        await expect(page.getByRole('button', {name: 'Delete'})).toHaveCount(0)
         // The editor starts from what is saved
         await expect(page.getByRole('textbox', {name: 'What problem are you solving?'})).toHaveValue(tip.title as string)
         await page.getByRole('textbox', {name: 'What problem are you solving?'}).fill(newTitle)
@@ -401,42 +430,40 @@ test.describe('edit and delete a tip', () => {
         expect(stored?.owner).toBe(tip.owner)
       })
 
-      test('deletes it after confirming: it is gone from the list and its address', async ({page}) => {
+      test('cancelling the delete confirmation keeps the tip; deleting after confirming removes it from the list and its address', async ({page}) => {
         await page.goto(`/tips/${tip.id}`)
-        await openTipMenu(page)
-        await tipMenuDelete(page).click()
-        await expect(page.getByText('Are you sure you want to delete this tip?')).toBeVisible()
-        await page.getByRole('dialog').getByRole('button', {name: 'Delete'}).click()
 
-        await expect(page).toHaveURL('/tips')
-        await expect(page.getByText('Tip deleted successfully')).toBeVisible()
-        await expect(tipCard(page, new RegExp(tip.title as string))).toHaveCount(0)
-        // The other seeded tip is untouched
-        const remaining = (tip.id === OWN_TIP.id ? OTHER_TIP : OWN_TIP).title as string
-        await expect(tipCard(page, new RegExp(remaining))).toBeVisible()
+        await test.step('cancelling the delete confirmation keeps the tip', async () => {
+          await openTipMenu(page)
+          await tipMenuDelete(page).click()
+          await page.getByRole('dialog').getByRole('button', {name: 'Cancel'}).click()
 
-        await gotoInApp(page, `/tips/${tip.id}`)
-        await expect(page.getByRole('heading', {name: 'Page not found'})).toBeVisible()
-        await expect(tipHeading(page, tip.title as string)).toHaveCount(0)
-      })
+          await expect(page.getByRole('dialog')).toHaveCount(0)
+          await expect(page).toHaveURL(`/tips/${tip.id}`)
+          await expect(tipHeading(page, tip.title as string)).toBeVisible()
+          expect((await mockRecords(page, 'Tip')).some((t) => t.id === tip.id)).toBe(true)
+          // The menu the dialog was opened from may still be open: close it, so the next click on "More options" opens it again.
+          await page.keyboard.press('Escape')
+          await expect(tipMenuDelete(page)).toBeHidden()
+        })
 
-      test('cancelling the delete confirmation keeps the tip', async ({page}) => {
-        await page.goto(`/tips/${tip.id}`)
-        await openTipMenu(page)
-        await tipMenuDelete(page).click()
-        await page.getByRole('dialog').getByRole('button', {name: 'Cancel'}).click()
+        await test.step('confirming deletes it: it is gone from the list and its address', async () => {
+          await openTipMenu(page)
+          await tipMenuDelete(page).click()
+          await expect(page.getByText('Are you sure you want to delete this tip?')).toBeVisible()
+          await page.getByRole('dialog').getByRole('button', {name: 'Delete'}).click()
 
-        await expect(page.getByRole('dialog')).toHaveCount(0)
-        await expect(page).toHaveURL(`/tips/${tip.id}`)
-        await expect(tipHeading(page, tip.title as string)).toBeVisible()
-        expect((await mockRecords(page, 'Tip')).some((t) => t.id === tip.id)).toBe(true)
-      })
+          await expect(page).toHaveURL('/tips')
+          await expect(page.getByText('Tip deleted successfully')).toBeVisible()
+          await expect(tipCard(page, new RegExp(tip.title as string))).toHaveCount(0)
+          // The other seeded tip is untouched
+          const remaining = (tip.id === OWN_TIP.id ? OTHER_TIP : OWN_TIP).title as string
+          await expect(tipCard(page, new RegExp(remaining))).toBeVisible()
 
-      test('the editor has no Delete: deleting lives on the detail page, like stores', async ({page}) => {
-        await page.goto(`/tips/${tip.id}/edit`)
-        await expect(page.getByRole('heading', {level: 1})).toBeVisible()
-
-        await expect(page.getByRole('button', {name: 'Delete'})).toHaveCount(0)
+          await gotoInApp(page, `/tips/${tip.id}`)
+          await expect(page.getByRole('heading', {name: 'Page not found'})).toBeVisible()
+          await expect(tipHeading(page, tip.title as string)).toHaveCount(0)
+        })
       })
     })
   }
@@ -448,34 +475,36 @@ test.describe('edit and delete a tip', () => {
         await signInAsPersona(page, persona)
       })
 
-      test('the detail page offers no Edit or Delete', async ({page}) => {
-        await page.goto(`/tips/${tip.id}`)
+      test('the detail page offers no Edit or Delete, and the edit address does not open the editor', async ({page}) => {
+        await test.step('the detail page offers no Edit or Delete', async () => {
+          await page.goto(`/tips/${tip.id}`)
 
-        await expect(tipHeading(page, tip.title as string)).toBeVisible()
-        // The menu only offers to report the tip (see mock-tip-feedback.spec.ts), never Edit or Delete. A guest is not
-        // offered Report either, so the page shows no menu at all.
-        if (persona === 'guest') {
-          await expect(page.getByRole('button', {name: 'More options'})).toHaveCount(0)
-          return
-        }
-        await page.getByRole('button', {name: 'More options'}).click()
-        await expect(page.getByText('Report this tip', {exact: true})).toBeVisible()
-        await expect(tipMenuEdit(page)).toHaveCount(0)
-        await expect(tipMenuDelete(page)).toHaveCount(0)
-      })
+          await expect(tipHeading(page, tip.title as string)).toBeVisible()
+          // The menu only offers to report the tip (see mock-tip-feedback.spec.ts), never Edit or Delete. A guest is not
+          // offered Report either, so the page shows no menu at all.
+          if (persona === 'guest') {
+            await expect(page.getByRole('button', {name: 'More options'})).toHaveCount(0)
+          } else {
+            await page.getByRole('button', {name: 'More options'}).click()
+            await expect(page.getByText('Report this tip', {exact: true})).toBeVisible()
+            await expect(tipMenuEdit(page)).toHaveCount(0)
+            await expect(tipMenuDelete(page)).toHaveCount(0)
+          }
+        })
 
-      test('the edit address does not open the editor', async ({page}) => {
-        await page.goto(`/tips/${tip.id}/edit`)
+        await test.step('the edit address does not open the editor', async () => {
+          await page.goto(`/tips/${tip.id}/edit`)
 
-        if (persona === 'guest') {
-          await expect(page).toHaveURL(new RegExp(`/login\\?redirect=/tips/${tip.id}/edit`))
-        } else {
-          // A member without the right is turned away: either the 403 page or back to the tip, never the editor.
-          await expect(page).not.toHaveURL(/\/edit$/)
-        }
-        await expect(page.getByRole('button', {name: /^Publish/})).toHaveCount(0)
-        await expect(page.getByRole('button', {name: 'Save Draft'})).toHaveCount(0)
-        expect((await mockRecords(page, 'Tip')).find((t) => t.id === tip.id)?.title).toBe(tip.title)
+          if (persona === 'guest') {
+            await expect(page).toHaveURL(new RegExp(`/login\\?redirect=/tips/${tip.id}/edit`))
+          } else {
+            // A member without the right is turned away: either the 403 page or back to the tip, never the editor.
+            await expect(page).not.toHaveURL(/\/edit$/)
+          }
+          await expect(page.getByRole('button', {name: /^Publish/})).toHaveCount(0)
+          await expect(page.getByRole('button', {name: 'Save Draft'})).toHaveCount(0)
+          expect((await mockRecords(page, 'Tip')).find((t) => t.id === tip.id)?.title).toBe(tip.title)
+        })
       })
     })
   }
@@ -514,28 +543,6 @@ test.describe('edit and delete a tip', () => {
 
     await expect(tipHeading(page, 'Secret unfinished draft')).toBeVisible()
     await expect(page.getByText('Draft', {exact: true}).first()).toBeVisible()
-  })
-
-  test('a tip created by the member is editable by them and by no other member (same session)', async ({page}) => {
-    await seedTips(page)
-    await signInRequiringMember(page, 'user')
-    await page.goto('/')
-    await publishViaEditor(page)
-    const tipPath = new URL(page.url()).pathname
-    await expect(page.getByRole('button', {name: 'More options'})).toBeVisible()
-
-    await switchPersonaInApp(page, 'user2', tipPath)
-    await expect(tipHeading(page, NEW_TIP.title)).toBeVisible()
-    // Another member may only report it: no Edit or Delete in the menu.
-    await page.getByRole('button', {name: 'More options'}).click()
-    await expect(page.getByText('Report this tip', {exact: true})).toBeVisible()
-    await expect(tipMenuEdit(page)).toHaveCount(0)
-    await expect(tipMenuDelete(page)).toHaveCount(0)
-    await page.keyboard.press('Escape')
-
-    await switchPersonaInApp(page, 'moderator', tipPath)
-    await expect(tipHeading(page, NEW_TIP.title)).toBeVisible()
-    await expect(page.getByRole('button', {name: 'More options'})).toBeVisible()
   })
 })
 

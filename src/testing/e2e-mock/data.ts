@@ -8,6 +8,7 @@ import {mockMarkHandled, mockNotify, type MockNotifier} from './notifications'
 import {createMockFeedback, MockRefusal} from './feedback'
 import {createCommentAdapter} from './feedbackComment'
 import {mockDashboard, mockStorage} from './metrics'
+import {mayDo, mayReadAny, notAuthorized, type AuthOp} from './authRules'
 import {softDelete as softDeleteRows} from './commentModeration'
 import {createTipAdapter} from './feedbackTip'
 import {SCREENSHOT_REMOVE_REASONS} from '@/modules/stores/storeOptions'
@@ -47,13 +48,25 @@ const matchesIdentifier = (record: RecordValue, identifier: RecordValue | undefi
  * and by staff only (the schema's auth rules). Everything else here goes through the mutation mocks.
  */
 const FEEDBACK_MODELS = ['Report', 'Suggestion']
-const readableRecords = (modelName: string, records: RecordValue[]): RecordValue[] => {
+const readableRecords = (modelName: string, allRecords: RecordValue[]): RecordValue[] => {
+  const caller = authCaller()
+  const records = allRecords.filter((record) => mayDo(modelName, 'read', caller, record))
   if (!FEEDBACK_MODELS.includes(modelName)) return records
   const user = requireCurrentUser()
   if (!user) return []
   if (user.groups.some((group) => group === 'Admin' || group === 'Moderator')) return records
   return records.filter((record) => record.owner === user.userId)
 }
+/** The signed-in user as the schema rules see them (`null` = a guest, who uses the API key). */
+const authCaller = () => {
+  const user = requireCurrentUser()
+  return user ? {userId: user.userId, groups: user.groups} : null
+}
+/** A call AppSync would refuse outright: the schema grants the caller no read on the model at all. */
+const refusedRead = (modelName: string) => (mayReadAny(modelName, authCaller()) ? null : notAuthorized('read', modelName))
+/** A write the schema rules refuse for this caller (and this row, for owner rules). */
+const refusedByRules = (modelName: string, op: AuthOp, row?: RecordValue): GraphQLResult<null> | null =>
+  mayDo(modelName, op, authCaller(), row) ? null : notAuthorized(op, modelName)
 const refusedWrite = (modelName: string): GraphQLResult<null> | null =>
   FEEDBACK_MODELS.includes(modelName) ? {data: null, errors: [{message: `Unauthorized: ${modelName} can only be written by its mutations`}]} : null
 const getModelRecords = (modelName: string): RecordValue[] => {
@@ -235,6 +248,8 @@ const createModelApi = (modelName: string) => {
       if (modelName === 'AuditLog' && getMockState().flags.forceAuditLogLoadFailure) {
         return {data: [], nextToken: null, errors: [{message: 'Mock: forced AuditLog load failure'}]}
       }
+      const denied = refusedRead(modelName)
+      if (denied) return {data: [], nextToken: null, errors: denied.errors}
       const source = readableRecords(modelName, getModelRecords(modelName))
       const filtered = source.filter((record) => applyFilter(record, options.filter))
       const sorted = sortRecords(filtered, options.sortDirection)
@@ -248,12 +263,14 @@ const createModelApi = (modelName: string) => {
       if (modelName === 'FeaturedCosplay' && getMockState().flags.forceFeaturedLoadFailure) {
         return {data: null, errors: [{message: 'Mock: forced FeaturedCosplay load failure'}]}
       }
+      const denied = refusedRead(modelName)
+      if (denied) return denied
       const source = readableRecords(modelName, getModelRecords(modelName))
       const found = source.find((record) => matchesIdentifier(record, identifier, identifierFields)) ?? null
       return {data: clone(found)}
     },
     async create(input: RecordValue): Promise<GraphQLResult<RecordValue | null>> {
-      const refused = refusedWrite(modelName)
+      const refused = refusedWrite(modelName) ?? refusedByRules(modelName, 'create')
       if (refused) return refused
       const source = getModelRecords(modelName)
       const now = new Date().toISOString()
@@ -290,6 +307,8 @@ const createModelApi = (modelName: string) => {
       }
 
       const before = source[idx]!
+      const notAllowed = refusedByRules(modelName, 'update', before)
+      if (notAllowed) return notAllowed
       source[idx] = {
         ...source[idx],
         ...clone(input),
@@ -320,6 +339,8 @@ const createModelApi = (modelName: string) => {
         return {data: null}
       }
 
+      const notAllowed = refusedByRules(modelName, 'delete', source[idx])
+      if (notAllowed) return notAllowed
       const [removed] = source.splice(idx, 1)
       auditStreamWrite(modelName, removed, undefined)
       notifyModelObservers(modelName)
@@ -930,6 +951,15 @@ const defaultMutations = {
 const buildModels = () => {
   const modelNames = Object.keys(getMockState().data.recordsByModel)
   return Object.fromEntries(modelNames.map((name) => [name, createModelApi(name)]))
+}
+
+// Test hook: one model call as the current user, through the same code the app's `useData()` reaches.
+if (typeof window !== 'undefined' && window.__E2E_MOCK__) {
+  window.__E2E_MOCK__.callModel = async (model, op, input) => {
+    const api = buildModels()[model] as unknown as Record<string, (input?: unknown) => Promise<{data: unknown; errors?: Array<{message: string}>}>> | undefined
+    if (!api) throw new Error(`Unknown model ${model}`)
+    return JSON.parse(JSON.stringify(await api[op]!(input)))
+  }
 }
 
 export function generateClient<_TSchema>(_options?: unknown): {
