@@ -10,6 +10,7 @@ import {useI18n} from 'vue-i18n'
 import {BUG_REPORT_URL, CONTACT_EMAIL, FEATURE_REQUEST_URL, INSTAGRAM_URL} from '@/config/legal'
 import {usePrivacySettings} from '@/composables/usePrivacySettings'
 import {isModuleEnabled} from '@/modules'
+import {bugReportFailed} from '@/plugins/sentryReachability'
 import FooterLink from './FooterLink.vue'
 import FooterLinkGroup from './FooterLinkGroup.vue'
 
@@ -60,7 +61,8 @@ const seamClass = 'relative z-1 border-t-2 border-dashed border-line-strong bg-s
           <li v-if="isModuleEnabled('Tip')">
             <FooterLink :label="t('footer.writeTip')" to="/tips/add"/>
           </li>
-          <li>
+          <!-- Only when Sentry's own "Report a bug" button could not send. -->
+          <li v-if="bugReportFailed">
             <FooterLink :href="BUG_REPORT_URL" :label="t('footer.reportBug')" external/>
           </li>
           <li>

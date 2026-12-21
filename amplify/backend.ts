@@ -6,7 +6,7 @@ import {Function as LambdaFunction, RuntimeFamily} from 'aws-cdk-lib/aws-lambda'
 import {LogRetention, RetentionDays} from 'aws-cdk-lib/aws-logs';
 import type {IConstruct} from 'constructs';
 import {type AmplifyModule, getModule, registerModules} from './modules/generic/AmplifyModule';
-import {CustomCdn, CustomRum, genericModules, HostingRewrites, linkPreviewRewrites, RUM_DOMAINS} from './modules/generic';
+import {bugReportRelayRewrites, CustomCdn, CustomRum, genericModules, HostingRewrites, linkPreviewRewrites, RUM_DOMAINS} from './modules/generic';
 import {LINK_PREVIEWS_ENABLED} from './modules/generic/shared/config';
 import {usersModules} from './modules/users';
 import {storesModules} from './modules/stores';
@@ -130,7 +130,7 @@ if (process.env.AWS_BRANCH === 'main') {
 if (process.env.AWS_APP_ID && process.env.AWS_BRANCH === 'main') {
     new HostingRewrites(Stack.of(backend.linkPreview.resources.lambda), 'HostingRewrites', {
         appId: process.env.AWS_APP_ID,
-        extraRules: LINK_PREVIEWS_ENABLED ? linkPreviewRewrites(backend) : [],
+        extraRules: [...bugReportRelayRewrites(backend), ...(LINK_PREVIEWS_ENABLED ? linkPreviewRewrites(backend) : [])],
     });
 }
 

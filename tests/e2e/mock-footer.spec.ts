@@ -13,14 +13,12 @@ test.describe('footer', () => {
     const footer = page.getByRole('contentinfo')
     await expect(footer).toBeVisible()
 
-    for (const name of ['Privacy statement', 'Terms & rules', 'Cookies & storage', 'About', 'Add a store', 'Write a tip', 'Contact', 'Report a bug', 'Feature request?']) {
+    for (const name of ['Privacy statement', 'Terms & rules', 'Cookies & storage', 'About', 'Add a store', 'Write a tip', 'Contact', 'Feature request?']) {
       await expect(footer.getByRole('link', {name})).toBeVisible()
     }
     await expect(footer.getByRole('link', {name: /Instagram/})).toHaveAttribute('href', 'https://www.instagram.com/cosplayresources.nl/')
     await expect(footer.getByRole('link', {name: /Instagram/})).toHaveAttribute('target', '_blank')
     await expect(footer.getByRole('link', {name: 'Contact'})).toHaveAttribute('href', 'mailto:info@cosplayresources.nl')
-    await expect(footer.getByRole('link', {name: /Report a bug/})).toHaveAttribute('href', 'https://github.com/K-4U/cosplayresources/issues/new/choose')
-    await expect(footer.getByRole('link', {name: /Report a bug/})).toHaveAttribute('target', '_blank')
     await expect(footer.getByRole('link', {name: /Feature request/})).toHaveAttribute('href', 'https://github.com/K-4U/cosplayresources/issues/new/choose')
     await expect(footer.getByRole('button', {name: 'Privacy settings'})).toBeVisible()
   })
@@ -31,6 +29,13 @@ test.describe('footer', () => {
     await expect(footer.getByRole('link', {name: /Facebook|TikTok/})).toHaveCount(0)
     await expect(footer.getByRole('switch')).toHaveCount(0)
     await expect(footer.getByRole('button', {name: /English|Nederlands/})).toHaveCount(0)
+  })
+
+  test('the footer has no bug link: the Sentry button (production only) is the place to report a bug unless it is blocked', async ({page}) => {
+    await page.goto('/')
+    const footer = page.getByRole('contentinfo')
+    await expect(footer.getByRole('link', {name: 'Feature request?'})).toBeVisible()
+    await expect(footer.getByRole('link', {name: /Report a bug/})).toHaveCount(0)
   })
 
   test('the legal links open their pages', async ({page}) => {

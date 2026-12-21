@@ -2502,11 +2502,12 @@
     "nameLabel": "Naam",
     "namePlaceholder": "Je naam",
     "emailLabel": "E-mail",
-    "emailPlaceholder": "jouw.email@voorbeeld.nl",
+    "emailPlaceholder": "jouw.email{'@'}voorbeeld.nl",
     "isRequiredLabel": "(verplicht)",
     "messageLabel": "Beschrijving",
     "messagePlaceholder": "Wat is er mis? Wat had je verwacht?",
-    "successMessageText": "Bedankt voor je melding!"
+    "successMessageText": "Bedankt voor je melding!",
+    "errorSendText": "Je melding kon niet worden verstuurd. Misschien houdt een adblocker dit tegen. Kopieer je tekst en gebruik “Bug melden” onderaan de pagina."
   },
   "footer": {
     "contribute": {

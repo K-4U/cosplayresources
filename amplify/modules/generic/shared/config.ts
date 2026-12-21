@@ -16,6 +16,9 @@ export const RUM_DOMAINS = ['cosplayresources.nl', 'www.cosplayresources.nl']
 /** Where production is served (the apex 302s here): absolute URLs in link previews. */
 export const SITE_ORIGIN = 'https://www.cosplayresources.nl'
 
+/** Path on the site that takes a bug report when the direct request to Sentry is blocked. Neutral on purpose: blockers match on words like "sentry". */
+export const BUG_REPORT_RELAY_PATH = '/api/bug-reports'
+
 /**
  * Whether Amplify Hosting proxies detail pages through the link-preview Lambda. Off while the site sits behind Amplify
  * basic auth: crawlers get a 401 anyway and the Lambda cannot fetch index.html (it answered 502). Turn on at go-live.

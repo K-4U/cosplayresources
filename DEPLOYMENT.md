@@ -81,7 +81,7 @@ Frontend Sentry is enabled fail-open and only ingests on `main` production build
 
 Required runtime/build env vars:
 
-- `VITE_SENTRY_DSN` — frontend Sentry DSN.
+- `VITE_SENTRY_DSN` — frontend Sentry DSN. Also read by the backend build (`bug-report-relay` Lambda), so set it for the whole app.
 - `VITE_SENTRY_RELEASE` — git SHA only (release tag).
 - `VITE_SENTRY_BRANCH` — must be `main` for ingest/upload.
 

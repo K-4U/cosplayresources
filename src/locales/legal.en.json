@@ -293,7 +293,7 @@
           "Instagram: [{handle}]({instagramUrl})"
         ],
         "after": [
-          "Found a bug or have an idea? Send me an email."
+          "Found a bug or have an idea? [Report it on GitHub]({issuesUrl})."
         ]
       }
     ]

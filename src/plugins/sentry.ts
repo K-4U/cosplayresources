@@ -2,6 +2,8 @@ import type {App} from 'vue'
 import type {Router} from 'vue-router'
 import * as Sentry from '@sentry/vue'
 import i18n from '@/plugins/i18n'
+import {markBugReportFailed, watchBugReports} from '@/plugins/sentryReachability'
+import {makeRelayingTransport} from '@/plugins/sentryTransport'
 
 const SENSITIVE_KEYS = new Set([
     'password',
@@ -75,6 +77,9 @@ function feedbackTexts() {
         messageLabel: text('messageLabel'),
         messagePlaceholder: text('messagePlaceholder'),
         successMessageText: text('successMessageText'),
+        errorGenericText: text('errorSendText'),
+        errorTimeoutText: text('errorSendText'),
+        errorForbiddenText: text('errorSendText'),
     }
 }
 
@@ -89,6 +94,7 @@ export function initSentry(app: App, router: Router) {
             dsn: import.meta.env.VITE_SENTRY_DSN,
             release: import.meta.env.VITE_SENTRY_RELEASE,
             environment: 'production',
+            transport: makeRelayingTransport,
             // No Session Replay (needs consent, Telecommunicatiewet art. 11.7a). No profiling.
             integrations: [
                 // "Report a bug" button (bottom right)
@@ -125,6 +131,7 @@ export function initSentry(app: App, router: Router) {
         })
 
         sentryInitialized = true
+        watchBugReports(Sentry.getClient())
 
         // Initial page load time via Navigation Timing API
         const onLoad = () => {
@@ -151,6 +158,7 @@ export function initSentry(app: App, router: Router) {
         })
     } catch (error) {
         sentryInitialized = false
+        markBugReportFailed()
         console.warn('[Sentry] init failed, continuing without telemetry', error)
     }
 }

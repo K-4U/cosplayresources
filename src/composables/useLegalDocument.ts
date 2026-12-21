@@ -1,6 +1,6 @@
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {CONTACT_EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL, OPERATOR_NAME} from '@/config/legal'
+import {CONTACT_EMAIL, FEATURE_REQUEST_URL, INSTAGRAM_HANDLE, INSTAGRAM_URL, OPERATOR_NAME} from '@/config/legal'
 
 export type LegalDocKey = 'privacy' | 'terms' | 'cookies' | 'about'
 
@@ -35,11 +35,11 @@ const asRecord = (value: unknown): Raw => (typeof value === 'object' && value !=
 
 /**
  * One legal page as plain data: reads `legal.<doc>` from `src/locales/legal.<lang>.json` and fills the facts from
- * `src/config/legal.ts` into `{operator}`, `{email}`, `{handle}` and `{instagramUrl}`.
+ * `src/config/legal.ts` into `{operator}`, `{email}`, `{handle}`, `{instagramUrl}` and `{issuesUrl}`.
  */
 export function useLegalDocument(doc: LegalDocKey) {
     const {tm, rt} = useI18n()
-    const facts = {operator: OPERATOR_NAME, email: CONTACT_EMAIL, handle: INSTAGRAM_HANDLE, instagramUrl: INSTAGRAM_URL}
+    const facts = {operator: OPERATOR_NAME, email: CONTACT_EMAIL, handle: INSTAGRAM_HANDLE, instagramUrl: INSTAGRAM_URL, issuesUrl: FEATURE_REQUEST_URL}
 
     const text = (message: unknown) => (message === undefined ? '' : rt(message as never, facts))
     const texts = (messages: unknown) => asArray(messages).map(text)
