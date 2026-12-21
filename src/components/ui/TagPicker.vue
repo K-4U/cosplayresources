@@ -41,6 +41,13 @@ function toggle(id: string) {
   query.value = ''
 }
 
+/** The chip group only knows the chips on screen, so it leaves out what the search hides: keep those selected. */
+function onGroupUpdate(visible: string[]) {
+  const onScreen = new Set(shown.value.map(option => option.id))
+  const kept = selected.value.filter(id => !onScreen.has(id) || visible.includes(id))
+  selected.value = [...kept, ...visible.filter(id => !kept.includes(id))]
+}
+
 // Enter toggles the exact or only match, and adds a new option only when nothing at all matches, so a half-typed word never creates one.
 function onEnter() {
   const match = exact.value ?? (shown.value.length === 1 ? shown.value[0] : undefined)
@@ -69,7 +76,7 @@ function onEnter() {
     />
 
     <v-chip-group
-        v-model="selected"
+        :model-value="selected"
         :aria-describedby="hint ? hintId : undefined"
         :aria-label="label"
         aria-multiselectable="true"
@@ -78,6 +85,7 @@ function onEnter() {
         column
         multiple
         role="listbox"
+        @update:model-value="onGroupUpdate"
     >
       <v-chip
           v-for="option in shown"

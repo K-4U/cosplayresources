@@ -38,6 +38,36 @@ test.describe('mock-mode CRUD and ownership behavior', () => {
     await expect(page.getByText('1 selected')).toBeVisible()
   })
 
+  test('picking a searched material keeps the ones the search hides', async ({page}) => {
+    await signInAsPersona(page, 'admin')
+    await page.goto('/stores/add')
+
+    await page.getByRole('textbox', {name: 'Website URL'}).fill('https://example.org')
+    await page.getByRole('button', {name: 'Look Up'}).click()
+
+    const search = page.getByRole('textbox', {name: 'Search or add'})
+    for (const name of ['3D printers', '3D printer nozzles']) {
+      await search.fill(name)
+      await page.getByText(`Add “${name}”`).click()
+      await expect(page.getByRole('option', {name, exact: true})).toHaveAttribute('aria-selected', 'true')
+    }
+
+    await search.fill('fabric')
+    await expect(page.getByRole('option', {name: '3D printers', exact: true})).toHaveCount(0)
+    await page.getByRole('option', {name: 'Fabric', exact: true}).click()
+    await expect(page.getByText('3 selected')).toBeVisible()
+
+    // Deselecting a search result only drops that one.
+    await search.fill('nozzles')
+    await page.getByRole('option', {name: '3D printer nozzles', exact: true}).click()
+    await expect(page.getByText('2 selected')).toBeVisible()
+
+    await search.fill('')
+    await expect(page.getByRole('option', {name: '3D printers', exact: true})).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByRole('option', {name: 'Fabric', exact: true})).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByRole('option', {name: '3D printer nozzles', exact: true})).toHaveAttribute('aria-selected', 'false')
+  })
+
   test('admin can create a tip @smoke', async ({page}) => {
     await signInAsPersona(page, 'admin')
     await page.goto('/tips/add')
