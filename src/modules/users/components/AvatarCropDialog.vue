@@ -7,6 +7,8 @@ import {useToastStore} from '@/stores/toast'
 
 const MAX_PHOTO_BYTES = 25 * 1024 * 1024
 const AVATAR_SIZE = 512
+/** Fills transparent parts of the photo, in the saved file and (`bg-white!`) in the dialog, where the cropper defaults to black. */
+const AVATAR_BACKGROUND = '#fff'
 
 /** The photo being cropped; the dialog is open while it is set. */
 const photo = defineModel<File | null>({default: null})
@@ -16,6 +18,8 @@ const {t} = useI18n()
 const toast = useToastStore()
 const cropper = ref<{ getResult: () => CropperResult; zoom: (factor: number) => void } | null>(null)
 const src = ref('')
+/** The cropper has no result to save until it has loaded the photo. */
+const ready = ref(false)
 
 function revoke() {
   if (src.value) URL.revokeObjectURL(src.value)
@@ -24,6 +28,7 @@ function revoke() {
 
 watch(photo, (next) => {
   revoke()
+  ready.value = false
   if (!next) return
   if (next.size > MAX_PHOTO_BYTES) {
     toast.error(t('profile.avatar.tooLarge'))
@@ -55,14 +60,16 @@ function save() {
 
       <Cropper
           ref="cropper"
-          :canvas="{maxWidth: AVATAR_SIZE, maxHeight: AVATAR_SIZE}"
+          :canvas="{maxWidth: AVATAR_SIZE, maxHeight: AVATAR_SIZE, fillColor: AVATAR_BACKGROUND}"
           :src="src"
           :stencil-component="CircleStencil"
-          :stencil-props="{aspectRatio: 1, movable: false, resizable: false, handlers: {}, lines: {}}"
+          :stencil-props="{aspectRatio: 1, movable: false, resizable: false, handlers: {}, lines: {}, previewClass: 'bg-white!'}"
           :stencil-size="{width: 280, height: 280}"
+          background-class="bg-white!"
           class="h-80 w-full"
           image-restriction="stencil"
           @error="photo = null"
+          @ready="ready = true"
       />
 
       <div class="mt-3 flex justify-center gap-2">
@@ -74,7 +81,7 @@ function save() {
       <div class="mt-4 flex gap-3">
         <v-btn prepend-icon="mdi:close" @click="photo = null">{{ t('common.cancel') }}</v-btn>
         <v-spacer/>
-        <v-btn color="primary" prepend-icon="mdi:check" @click="save">{{ t('common.save') }}</v-btn>
+        <v-btn :disabled="!ready" color="primary" prepend-icon="mdi:check" @click="save">{{ t('common.save') }}</v-btn>
       </div>
     </v-card>
   </v-dialog>
