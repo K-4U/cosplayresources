@@ -120,7 +120,7 @@ Requirements for custom domain on `main`:
 
 1. Request/import ACM certificate in **us-east-1** for `auth.cosplayresources.nl` (or wildcard covering it).
 2. Set `CUSTOM_DOMAINS_CERT_ARN` to that certificate ARN for deployments.
-   - The same env var is used by both Cognito (`auth.cosplayresources.nl`) and CDN (`cdn.cosplayresources.nl`).
+   - The same env var is used by Cognito (`auth.cosplayresources.nl`), the API (`api.cosplayresources.nl`) and CDN (`cdn.cosplayresources.nl`).
 3. Configure Cognito custom domain for `main` using that certificate.
 4. Add DNS `CNAME` in Cloudflare:
    - Name: `auth`
@@ -137,6 +137,27 @@ Requirements for custom domain on `main`:
 5. Update Google Cloud Console OAuth client:
    - Authorized JavaScript origins: `https://cosplayresources.nl`
    - Authorized redirect URI: `https://auth.cosplayresources.nl/oauth2/idpresponse`
+
+### 4a. API domain (main branch only)
+
+`main` serves the data API (AppSync) on `api.cosplayresources.nl`; other branches keep the default AppSync endpoint.
+Code: `amplify/modules/generic/hosting/api-domain.ts`. The frontend reads it from `custom.apiDomain` in `amplify_outputs.json`.
+
+1. **Before the first deploy**: the certificate behind `CUSTOM_DOMAINS_CERT_ARN` must cover `api.cosplayresources.nl`, or the deploy fails.
+   - Names on an issued ACM certificate cannot be changed: request a new one in **us-east-1** for `cosplayresources.nl` + `*.cosplayresources.nl` (DNS validation, record in Cloudflare as DNS only).
+   - Set `CUSTOM_DOMAINS_CERT_ARN` to the new ARN. Cognito and the CDN move to it in the same deploy; keep the old certificate until that deploy is done.
+   - Get it right the first time: another ARN later replaces the AppSync domain (see the comment in `api-domain.ts`).
+2. **During the first deploy**, once the backend phase is done, add the DNS `CNAME` in Cloudflare. Until it exists the new frontend cannot load data.
+   - Name: `api`, proxy status: **DNS only**
+   - Target:
+     ```bash
+     aws appsync get-domain-name \
+       --region "<your_api_region>" \
+       --domain-name api.cosplayresources.nl \
+       --query "domainNameConfig.appsyncDomainName" \
+       --output text
+     ```
+3. Check: `https://api.cosplayresources.nl/graphql` for queries, `wss://api.cosplayresources.nl/graphql/realtime` for live updates (notifications).
 
 ### 4b. Backend Sentry (main branch only ingest)
 
@@ -233,8 +254,9 @@ Still manual today (not fully automated in repository deploy flow):
 2. Set/verify `CUSTOM_DOMAINS_CERT_ARN` for deployment environments.
 3. Attach certificate + custom domain (`auth.cosplayresources.nl`) to Cognito for `main`.
 4. Run Cloudflare DNS upsert script with production values/API token.
-5. Update Google Cloud Console OAuth client origins/redirect URI when domain/auth settings change.
-6. Add/rotate Amplify secrets in Amplify Console (per branch), including `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+5. Add the Cloudflare CNAME for `api.cosplayresources.nl` during the first `main` deploy (4a).
+6. Update Google Cloud Console OAuth client origins/redirect URI when domain/auth settings change.
+7. Add/rotate Amplify secrets in Amplify Console (per branch), including `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 
 ## Administrative Access
 

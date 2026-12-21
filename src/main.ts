@@ -15,6 +15,7 @@ import {installPermissionsDevtools} from './plugins/devtools'
 import {initSentry} from './plugins/sentry'
 import {initRum} from './plugins/rum'
 import {AUTH_CUSTOM_DOMAIN} from '@amplify/modules/generic/shared/config'
+import {withApiDomain} from './utils/apiEndpoint'
 import {CDN_DOMAIN} from './utils/assetUrl'
 import {registerOwnImageHost} from './utils/externalImages'
 
@@ -32,7 +33,7 @@ const configuredOutputs = {
 }
 
 if (import.meta.env.VITE_E2E_MOCK !== 'true') {
-    Amplify.configure(configuredOutputs)
+    Amplify.configure(withApiDomain(configuredOutputs))
 }
 
 registerOwnImageHost(CDN_DOMAIN)

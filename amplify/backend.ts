@@ -6,7 +6,7 @@ import {Function as LambdaFunction, RuntimeFamily} from 'aws-cdk-lib/aws-lambda'
 import {LogRetention, RetentionDays} from 'aws-cdk-lib/aws-logs';
 import type {IConstruct} from 'constructs';
 import {type AmplifyModule, getModule, registerModules} from './modules/generic/AmplifyModule';
-import {bugReportRelayRewrites, CustomCdn, CustomRum, genericModules, HostingRewrites, linkPreviewRewrites, RUM_DOMAINS} from './modules/generic';
+import {ApiDomain, bugReportRelayRewrites, CustomCdn, CustomRum, genericModules, HostingRewrites, linkPreviewRewrites, RUM_DOMAINS} from './modules/generic';
 import {LINK_PREVIEWS_ENABLED} from './modules/generic/shared/config';
 import {usersModules} from './modules/users';
 import {storesModules} from './modules/stores';
@@ -124,6 +124,13 @@ if (process.env.AWS_BRANCH === 'main') {
     backend.data.resources.cfnResources.cfnGraphqlApi.introspectionConfig = 'DISABLED';
 }
 
+// The API answers on its own domain on main only, like Cognito's hosted UI. The frontend reads it from `custom.apiDomain`.
+const apiDomain = process.env.AWS_BRANCH === 'main'
+    ? new ApiDomain(Stack.of(backend.data.resources.cfnResources.cfnGraphqlApi), 'ApiDomain', {
+        apiId: backend.data.resources.cfnResources.cfnGraphqlApi.attrApiId,
+    }).domainName
+    : undefined;
+
 // The hosting app's rewrite rules live in code too. Hosted `main` only: a sandbox has no hosting app, and the rules are
 // app-wide, so another branch would replace production's link-preview proxy with its own. Lives in the link-preview
 // Lambda's stack: the rules point at its Function URL. The link-preview rules wait for LINK_PREVIEWS_ENABLED.
@@ -150,6 +157,7 @@ const rumApplicationId = process.env.AWS_BRANCH === 'main'
 backend.addOutput({
     custom: {
         cdnDomain: cdnConstruct.distributionDomainName,
+        ...(apiDomain ? {apiDomain} : {}),
         ...(rumApplicationId ? {rum: {applicationId: rumApplicationId}} : {}),
     },
 });

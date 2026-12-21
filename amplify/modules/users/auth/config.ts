@@ -1,6 +1,7 @@
 import {type defineAuth, secret} from '@aws-amplify/backend';
 import {Stack} from 'aws-cdk-lib';
 import {CfnUserPoolDomain} from 'aws-cdk-lib/aws-cognito';
+import {requireCustomDomainCertArn} from '#shared/customDomainCert';
 import {allGroups} from './groups';
 import {postAuthentication} from '../functions/post-authentication/resource';
 import {postConfirmation} from '../functions/post-confirmation/resource';
@@ -170,13 +171,7 @@ export function authPostInit(backend: any): void {
   };
 
   if (process.env.AWS_BRANCH === 'main') {
-    const certificateArn = process.env.CUSTOM_DOMAINS_CERT_ARN;
-    if (!certificateArn) {
-      throw new Error('CUSTOM_DOMAINS_CERT_ARN env var not set (required on main for Cognito custom domain)');
-    }
-    if (!certificateArn.startsWith('arn:aws:acm:us-east-1:')) {
-      throw new Error('CUSTOM_DOMAINS_CERT_ARN must be an ACM certificate ARN in us-east-1 for Cognito custom domain');
-    }
+    const certificateArn = requireCustomDomainCertArn('Cognito');
 
     new CfnUserPoolDomain(backend.auth.resources.userPool, 'MainCustomDomain', {
       domain: AUTH_CUSTOM_DOMAIN,

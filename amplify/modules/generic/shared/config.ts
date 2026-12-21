@@ -2,6 +2,9 @@
 
 export const AUTH_CUSTOM_DOMAIN = 'auth.cosplayresources.nl'
 
+/** The data API's custom domain, on `main` only (hosting/api-domain.ts). */
+export const API_CUSTOM_DOMAIN = 'api.cosplayresources.nl'
+
 export const OAUTH_CALLBACK_URLS = [
     'http://localhost:5173/',
     'https://cosplayresources.nl/',

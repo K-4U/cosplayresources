@@ -31,8 +31,8 @@
 
 ### API behind Cloudflare (parked, cheaper than AWS WAF; `brainstorms/2026-12-03-global-search.md`):
 
-- Today the app calls the AppSync default endpoint straight from `amplify_outputs.json`; search has its own rate limiting.
-- Idea: AppSync custom domain (`api.cosplayresources.nl`, ACM cert in us-east-1, main only, like the Cognito domain), proxied through Cloudflare, Amplify client pointed at it, Cloudflare rate-limiting rule (Free plan: 1 rule, 10 s window; Pro: 2 rules, up to 1 min; check which plan the zone is on).
+- `main` calls the API on `api.cosplayresources.nl` (DNS only, `DEPLOYMENT.md` 4a), other branches the AppSync default endpoint; search has its own rate limiting.
+- Idea: proxy that domain through Cloudflare, with a Cloudflare rate-limiting rule (Free plan: 1 rule, 10 s window; Pro: 2 rules, up to 1 min; check which plan the zone is on).
 - The default AppSync endpoint cannot be disabled and its URL + API key are in the frontend bundle, so a Cloudflare limit alone can be bypassed. Hard gate: Cloudflare adds a secret header (Transform rule) and Lambdas reject guest calls without it (search first).
 - Request-shape limits (depth, resolvers per request, `limit` for the API key) are in place (`amplify/modules/generic/requestLimits.ts`); what is still missing is a limit on the NUMBER of requests per client.
 - Compare with AWS WAF on the AppSync API: about $6-7/month on `main` only ($5 web ACL + $1 rule + $0.60 per million requests, eu-central-1).

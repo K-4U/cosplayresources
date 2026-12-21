@@ -6,6 +6,7 @@ import {linkPreview} from './link-preview/resource';
 import {bugReportRelay} from './bug-report-relay/resource';
 import {seedData} from './seed-data/resource';
 
+export {ApiDomain} from './hosting/api-domain';
 export {CustomCdn} from './hosting/cdn';
 export {CustomRum} from './hosting/rum';
 export {HostingRewrites} from './hosting/hosting-rewrites';
@@ -18,7 +19,7 @@ export {bugReportRelayRewrites} from './bug-report-relay/resource';
  * `amplify/data/resource.ts`; Amplify requires `defineData` to be called from that exact path), file storage, site
  * search, link previews, the bug report relay and the manual seed run. backend.ts imports this list; a new function is added here.
  *
- * The hosting constructs (CDN, RUM, hosting rewrites) are plain CDK constructs, not AmplifyModules: they are
+ * The hosting constructs (API domain, CDN, RUM, hosting rewrites) are plain CDK constructs, not AmplifyModules: they are
  * re-exported here so backend.ts has one import per module, and backend.ts instantiates them once the backend exists.
  */
 export const genericModules: AmplifyModule[] = [
