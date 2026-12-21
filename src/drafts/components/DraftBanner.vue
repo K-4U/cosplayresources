@@ -49,7 +49,8 @@ async function check() {
     const {data} = await (client.models as any).Draft.get(
         {entityType: props.type.entityType, entityId: props.entityId}
     )
-    row.value = data ?? null
+    // Publish and Discard soft-delete the row: such a draft counts as absent.
+    row.value = data && !data.deletedAt ? data : null
   } catch (error) {
     captureHandledError(error, {context: 'DraftBanner.check'})
   }

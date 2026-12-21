@@ -224,6 +224,31 @@ test.describe('a tip with a draft', () => {
   })
 })
 
+// Publish and Discard soft-delete the Draft row (it stays, marked `deletedAt`). `news-1`, `tip-1` and `store-1` are in the default seed.
+test.describe('the detail page of an item whose draft is gone', () => {
+  const BANNER = 'You have unpublished changes. You are viewing the published version.'
+
+  for (const {entityType, entityId, path, title} of [
+    {entityType: 'NewsItem', entityId: 'news-1', path: '/news/news-1', title: 'Mock runtime enabled'},
+    {entityType: 'Tip', entityId: 'tip-1', path: '/tips/tip-1', title: 'Prime EVA foam before painting'},
+    {entityType: 'Store', entityId: 'store-1', path: '/stores/store-1', title: 'Foam Depot'},
+  ]) {
+    test(`${entityType}: a published draft no longer counts as unpublished changes`, async ({page}) => {
+      const draft = draftRow({entityType, entityId, payload: '{}'})
+      await seed(page, {Draft: [draft]})
+      await signInAsPersona(page, 'admin')
+      await page.goto(path)
+      await expect(page.getByText(BANNER)).toBeVisible() // the draft is still open: this page does show the banner
+
+      await seed(page, {Draft: [{...draft, deletedAt: '2026-01-11T13:00:00.000Z'}]})
+      await page.goto(path)
+      await expect(page.getByRole('main').getByText(title).first()).toBeVisible()
+      await page.waitForTimeout(1000) // the banner asks for the draft after the page has rendered
+      await expect(page.getByText(BANNER)).toHaveCount(0)
+    })
+  }
+})
+
 test.describe('a tip that was never published', () => {
   const FRESH = {id: 'draft-tip-1', title: 'Work in progress tip'}
   const NEVER_PUBLISHED = draftRow({
