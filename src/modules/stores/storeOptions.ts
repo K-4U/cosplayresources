@@ -11,7 +11,16 @@ import type {FieldSpec} from '../feedback/core'
 
 export const PRICE_RANGE_VALUES = ['budget', 'mid-range', 'premium'] as const
 export const SHIPPING_TIME_VALUES = ['same_day', 'next_day', 'several_days', 'several_weeks', 'months'] as const
-export const SHIP_FROM_VALUES = ['eu', 'china', 'us', 'canada'] as const
+export const SHIP_FROM_VALUES = ['netherlands', 'belgium', 'eu', 'china', 'us', 'canada'] as const
+const EU_COUNTRY_VALUES: readonly string[] = ['netherlands', 'belgium']
+
+/** Shipping from an EU country means shipping from the EU: EU cannot be taken off while one of them is selected. */
+export const isEuImplied = (shipFrom: readonly string[]): boolean => shipFrom.some(value => EU_COUNTRY_VALUES.includes(value))
+
+/** The selection with EU added when a selected country implies it. */
+export const withImpliedEu = (shipFrom: readonly string[]): string[] =>
+    isEuImplied(shipFrom) && !shipFrom.includes('eu') ? [...shipFrom, 'eu'] : [...shipFrom]
+
 export const PAYMENT_METHOD_VALUES = ['ideal', 'paypal', 'credit_card', 'bancontact', 'apple_pay', 'google_pay', 'bank_transfer', 'pin', 'cash'] as const
 /** Ways to pay in a shop: only offered to a store that has one. */
 export const PHYSICAL_PAYMENT_VALUES: readonly string[] = ['pin', 'cash']

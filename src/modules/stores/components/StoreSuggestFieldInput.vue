@@ -9,6 +9,7 @@ import {FIELD_SPECS, type SuggestibleField} from '../storeOptions'
 import {storeUrlProblem} from '../utils/storeUrl'
 import StoreBranchAddressInput from './StoreBranchAddressInput.vue'
 import StoreOptionChipGroup from './StoreOptionChipGroup.vue'
+import StoreShipFromChipGroup from './StoreShipFromChipGroup.vue'
 
 /**
  * The input for the new value of ONE field, the same controls the editor uses: chips for the fixed answers, the tag picker
@@ -55,7 +56,6 @@ const urlError = computed(() => {
 const chipGroups = computed(() => ({
   priceRange: {options: options.priceRangeOptions.value, icon: 'mdi:cash-multiple', multiple: false},
   shippingTime: {options: options.shippingTimeOptions.value, icon: 'mdi:truck-delivery-outline', multiple: false},
-  shipFrom: {options: options.shipFromOptions.value, icon: 'mdi:warehouse', multiple: true},
   paymentMethods: {options: options.paymentMethodOptions.value, icon: 'mdi:credit-card-outline', multiple: true},
   languages: {options: options.customerServiceLanguageOptions.value, icon: 'mdi:translate', multiple: true},
 } as Partial<Record<SuggestibleField, { options: StoreFieldOption[]; icon: string; multiple: boolean }>>))
@@ -77,6 +77,7 @@ const chips = computed(() => chipGroups.value[props.field])
   <MarkdownEditor v-else-if="field === 'description'" v-model="text" :aria-label="label"/>
   <StoreBranchAddressInput v-else-if="field === 'locations'" v-model="text"/>
   <TagPicker v-else-if="field === 'tags'" v-model="list" :creatable="false" :label="label" :options="tagOptions"/>
+  <StoreShipFromChipGroup v-else-if="field === 'shipFrom'" v-model="list" :label="label"/>
   <StoreOptionChipGroup
       v-else-if="chips?.multiple"
       v-model="list"

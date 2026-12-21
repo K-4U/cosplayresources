@@ -8,6 +8,10 @@ const props = defineProps<{
   icon?: string
   options: StoreFieldOption[]
   multiple?: boolean
+  /** Values that cannot be toggled now; the parent keeps them in the model. */
+  locked?: string[]
+  /** Shown under the chips, e.g. why a value is locked. */
+  hint?: string
   /** Shown under the chips (e.g. for a required group with nothing selected). */
   error?: string
 }>()
@@ -26,6 +30,10 @@ function isSelected(value: string) {
   }
 
   return modelValue.value === value
+}
+
+function isLocked(value: string) {
+  return props.locked?.includes(value) ?? false
 }
 
 function clear() {
@@ -70,18 +78,23 @@ function onUpdate(value: unknown) {
     >
       <v-chip
           v-for="opt in options"
+          :aria-disabled="isLocked(opt.value) ? 'true' : undefined"
           :aria-label="opt.label"
           :aria-selected="isSelected(opt.value)"
+          :class="{'cursor-not-allowed': isLocked(opt.value)}"
           :key="opt.value"
           :role="'option'"
           :value="opt.value"
           filter
           variant="tonal"
       >
-        <v-icon size="15" start>{{ opt.icon }}</v-icon>
+        <!-- A flag is redrawn when the chip gets focus; as the press target it would lose the click. -->
+        <v-icon class="pointer-events-none" size="15" start>{{ opt.icon }}</v-icon>
         {{ opt.label }}
+        <v-icon v-if="isLocked(opt.value)" class="pointer-events-none" end size="14">mdi:lock</v-icon>
       </v-chip>
     </v-chip-group>
+    <p v-if="hint" aria-live="polite" class="m-0 mt-1 text-xs text-medium-emphasis">{{ hint }}</p>
     <p v-if="error" class="m-0 mt-1 text-xs text-error" role="alert">{{ error }}</p>
   </div>
 </template>

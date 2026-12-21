@@ -274,6 +274,35 @@ test.describe('add a store: the editor', () => {
     `)
   })
 
+  test('The Netherlands or Belgium selects EU and locks it until both are off', async ({page}) => {
+    await signInAs(page, 'user')
+    await lookUpUrl(page, 'cosplay-fabrics.example.org')
+    const option = (name: string) => page.getByRole('listbox', {name: 'Ships From'}).getByRole('option', {name, exact: true})
+    const eu = option('EU')
+
+    await option('The Netherlands').click()
+    await option('Belgium').click()
+    await expect(eu).toHaveAttribute('aria-selected', 'true')
+    await expect(eu).toHaveAttribute('aria-disabled', 'true')
+
+    // Locked: neither a click nor the keyboard takes it off.
+    await eu.click({force: true})
+    await expect(eu).toHaveAttribute('aria-selected', 'true')
+    await expect(eu).toHaveClass(/v-chip--selected/)
+    await eu.press('Enter')
+    await expect(eu).toHaveAttribute('aria-selected', 'true')
+
+    await option('The Netherlands').click()
+    await expect(eu).toHaveAttribute('aria-disabled', 'true')
+
+    // Both off: EU stays selected, but can be taken off again.
+    await option('Belgium').click()
+    await expect(eu).not.toHaveAttribute('aria-disabled')
+    await expect(eu).toHaveAttribute('aria-selected', 'true')
+    await eu.click()
+    await expect(eu).toHaveAttribute('aria-selected', 'false')
+  })
+
   test('leaving the editor with the back button returns to the list without creating a store', async ({page}) => {
     await signInAs(page, 'user')
     await lookUpUrl(page, 'cosplay-fabrics.example.org')

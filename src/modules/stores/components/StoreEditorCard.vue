@@ -14,6 +14,7 @@ import type {DraftSession} from '@/drafts/useDraftSession'
 import StoreLocationsSection from '@/modules/stores/components/StoreLocationsSection.vue'
 import StoreOverviewCard from '@/modules/stores/components/StoreOverviewCard.vue'
 import StoreOptionChipGroup from '@/modules/stores/components/StoreOptionChipGroup.vue'
+import StoreShipFromChipGroup from '@/modules/stores/components/StoreShipFromChipGroup.vue'
 import {PHYSICAL_PAYMENT_VALUES, useStoreFieldOptions} from '@/modules/stores/composables/useStoreFieldOptions'
 import type {StoreFormValues} from '@/modules/stores/composables/useStoreForm'
 import {openLocations, type LocationRecord, type NewLocation} from '@/modules/stores/composables/useStoreLocations'
@@ -49,7 +50,6 @@ const {t} = useI18n()
 const {
   priceRangeOptions,
   shippingTimeOptions,
-  shipFromOptions,
   paymentMethodOptions,
   customerServiceLanguageOptions,
 } = useStoreFieldOptions()
@@ -140,14 +140,11 @@ const {createTag} = useCreateTag('StoreTag', tags, tagIds)
                   :options="shippingTimeOptions"
                   icon="mdi:truck-delivery-outline"
               />
-              <StoreOptionChipGroup
+              <StoreShipFromChipGroup
                   v-if="hasUrl"
                   v-model="shipFrom"
                   :label="t('stores.filter.ship.from.heading')"
-                  :options="shipFromOptions"
                   class="sm:col-span-2"
-                  icon="mdi:warehouse"
-                  multiple
               />
               <StoreOptionChipGroup
                   v-model="paymentMethods"

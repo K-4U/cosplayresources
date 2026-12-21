@@ -66,12 +66,16 @@ export function useStoreFieldOptions(): {
     }
 
     const shipFromLabels: Record<string, string> = {
+        netherlands: t('stores.filter.ship.from.netherlands'),
+        belgium: t('stores.filter.ship.from.belgium'),
         eu: t('stores.filter.ship.from.eu'),
         china: t('stores.filter.ship.from.china'),
         us: t('stores.filter.ship.from.us'),
         canada: t('stores.filter.ship.from.canada'),
     }
     const shipFromIcons: Record<string, string> = {
+        netherlands: 'circle-flags:nl',
+        belgium: 'circle-flags:be',
         eu: 'circle-flags:eu',
         china: 'circle-flags:cn',
         us: 'circle-flags:us',

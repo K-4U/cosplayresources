@@ -259,6 +259,8 @@
       "ship": {
         "from": {
           "heading": "Ships From",
+          "netherlands": "The Netherlands",
+          "belgium": "Belgium",
           "eu": "EU",
           "china": "China",
           "us": "US",
@@ -344,6 +346,7 @@
     "field": {
       "name": "Store Name",
       "url": "Website URL",
+      "shipFromEuLocked": "EU stays selected while The Netherlands or Belgium is selected.",
       "logistics": "Logistics",
       "materials": {
         "label": "What do they sell?",
