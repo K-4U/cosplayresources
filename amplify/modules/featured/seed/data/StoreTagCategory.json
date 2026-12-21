@@ -2,8 +2,8 @@
   {
     "id": "storetagcat-3d-printing-hardware",
     "__typename": "StoreTagCategory",
-    "name": "3D Printing & Hardware",
-    "slug": "3d-printing-hardware",
+    "name": "3D-printen & hardware",
+    "slug": "3d-printen-hardware",
     "sortOrder": 1,
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
@@ -11,8 +11,8 @@
   {
     "id": "storetagcat-fabric-materials",
     "__typename": "StoreTagCategory",
-    "name": "Fabric & Materials",
-    "slug": "fabric-materials",
+    "name": "Stoffen & materialen",
+    "slug": "stoffen-materialen",
     "sortOrder": 2,
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
@@ -20,8 +20,8 @@
   {
     "id": "storetagcat-tools-equipment",
     "__typename": "StoreTagCategory",
-    "name": "Tools & Equipment",
-    "slug": "tools-equipment",
+    "name": "Gereedschap & apparatuur",
+    "slug": "gereedschap-apparatuur",
     "sortOrder": 3,
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
@@ -29,8 +29,8 @@
   {
     "id": "storetagcat-wigs-styling",
     "__typename": "StoreTagCategory",
-    "name": "Wigs & Styling",
-    "slug": "wigs-styling",
+    "name": "Pruiken & styling",
+    "slug": "pruiken-styling",
     "sortOrder": 4,
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
@@ -38,8 +38,8 @@
   {
     "id": "storetagcat-props-armor-supplies",
     "__typename": "StoreTagCategory",
-    "name": "Props & Armor Supplies",
-    "slug": "props-armor-supplies",
+    "name": "Materialen voor props & armor",
+    "slug": "materialen-voor-props-armor",
     "sortOrder": 5,
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
@@ -47,8 +47,8 @@
   {
     "id": "storetagcat-finishing-paint-supplies",
     "__typename": "StoreTagCategory",
-    "name": "Finishing & Paint Supplies",
-    "slug": "finishing-paint-supplies",
+    "name": "Afwerking & verf",
+    "slug": "afwerking-verf",
     "sortOrder": 6,
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
@@ -56,8 +56,8 @@
   {
     "id": "storetagcat-electronics-lighting",
     "__typename": "StoreTagCategory",
-    "name": "Electronics & Lighting",
-    "slug": "electronics-lighting",
+    "name": "Elektronica & verlichting",
+    "slug": "elektronica-verlichting",
     "sortOrder": 7,
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
