@@ -164,53 +164,78 @@ test.describe('home: entry points', () => {
   })
 
   test.describe('signed in', () => {
-    test('dashboard lists the recent tips, stores and news', async ({page}) => {
+    test('lists the newest stores, tips and comments, never a draft', async ({page}) => {
       await openAs(page, 'user', '/')
 
       await expect(page.getByRole('heading', {level: 1, name: 'Welcome back!'})).toBeVisible()
-      // Newest first, and no drafts.
-      await expect(page.getByRole('link', {name: new RegExp(`^${TIP.wigpaint}`)})).toBeVisible()
-      await expect(page.getByRole('link', {name: new RegExp(`^${TIP.prime}`)})).toBeVisible()
-      await expect(page.getByRole('link', {name: new RegExp(TIP.draft)})).toHaveCount(0)
-      await expect(page.getByRole('link', {name: new RegExp(`^${STORE.planet}`)})).toBeVisible()
-      await expect(page.getByRole('heading', {name: NEWS.redesign})).toBeVisible()
-      await expect(page.getByRole('heading', {name: NEWS.unpublished})).toHaveCount(0)
+      await expect(page.getByRole('region', {name: 'New stores'}).getByRole('heading', {level: 3})).toHaveText([STORE.planet, STORE.fabric, STORE.wigs])
+      await expect(page.getByRole('region', {name: 'New tips'}).getByRole('heading', {level: 3})).toHaveText([TIP.wigpaint, TIP.wig, TIP.worbla])
+      await expect(page.getByRole('region', {name: 'New comments'}).getByRole('link').first()).toContainText('Love the new colours')
+      await expect(page.getByRole('region', {name: 'Join in'})).toHaveCount(0)
     })
 
-    const entries = [
-      {link: 'Get Tips', url: '/tips', heading: 'Tips & Tricks'},
-      {link: 'Explore Stores', url: '/stores', heading: 'Stores'},
-      {link: 'All news', url: '/news', heading: 'News'},
-    ]
-    for (const entry of entries) {
-      test(`dashboard "${entry.link}" leads to ${entry.url}`, async ({page}) => {
+    for (const entry of [
+      {link: 'All stores', url: '/stores', heading: 'Stores'},
+      {link: 'All tips', url: '/tips', heading: 'Tips & Tricks'},
+    ]) {
+      test(`"${entry.link}" on the home page leads to ${entry.url}`, async ({page}) => {
         await openAs(page, 'user', '/')
 
         await page.getByRole('link', {name: entry.link, exact: true}).click()
 
         await expect(page).toHaveURL(entry.url)
-        await expect(page.getByRole('heading', {level: 1, name: entry.heading})).toBeVisible()
+        await expect(page.getByRole('heading', {level: 1, name: entry.heading, exact: true})).toBeVisible()
       })
     }
 
-    test('a recent tip on the dashboard opens that tip', async ({page}) => {
+    test('a new tip on the home page opens that tip', async ({page}) => {
       await openAs(page, 'user', '/')
 
-      await page.getByRole('link', {name: new RegExp(`^${TIP.wig}`)}).click()
+      await page.getByRole('region', {name: 'New tips'}).getByRole('link', {name: new RegExp(TIP.wig)}).click()
 
       await expect(page).toHaveURL('/tips/tip-wig')
       await expect(page.getByRole('heading', {level: 1, name: TIP.wig})).toBeVisible()
     })
 
-    test('the newest news item on the dashboard opens its article', async ({page}) => {
+    test('a comment on the home page opens the page it is on', async ({page}) => {
       await openAs(page, 'user', '/')
 
-      await page.getByRole('link', {name: 'Read full article'}).first().click()
+      await page.getByRole('region', {name: 'New comments'}).getByRole('link', {name: /Love the new colours/}).click()
 
-      await expect(page).toHaveURL('/news/news-redesign')
-      // The dashboard and the article are both in the DOM during the route transition: wait for the article alone.
-      await expect(page.getByText('Everything got warmer.')).toHaveCount(1)
+      await expect(page).toHaveURL(/\/news\/news-redesign/)
       await expect(page.getByText('Everything got warmer.')).toBeVisible()
+    })
+
+    test('recent news carries a "New" badge until it was opened', async ({page}) => {
+      await page.clock.setFixedTime('2026-03-12T10:00:00.000Z')
+      await openAs(page, 'user', '/')
+
+      const news = page.getByRole('region', {name: 'Latest news'})
+      await expect(news.getByText('New', {exact: true})).toBeVisible()
+      await news.getByRole('link', {name: new RegExp(NEWS.redesign)}).click()
+      await expect(page.getByText('Everything got warmer.')).toBeVisible()
+
+      await page.goto('/')
+      await expect(news.getByRole('link', {name: new RegExp(NEWS.redesign)})).toBeVisible()
+      await expect(news.getByText('New', {exact: true})).toHaveCount(0)
+    })
+
+    test('the search field opens the actions dialog', async ({page}) => {
+      await openAs(page, 'user', '/')
+
+      await page.getByTestId('dashboard-search').click()
+
+      await expect(page.getByRole('combobox', {name: 'Search actions'})).toBeFocused()
+      await expect(page).toHaveURL('/')
+    })
+
+    test('on a phone the search field goes to the search page', async ({page}) => {
+      await page.setViewportSize({width: 390, height: 844})
+      await openAs(page, 'user', '/')
+
+      await page.getByTestId('dashboard-search').click()
+
+      await expect(page).toHaveURL('/search')
     })
   })
 })

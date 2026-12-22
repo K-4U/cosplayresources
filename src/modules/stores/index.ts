@@ -1,6 +1,5 @@
 import type {ViewMode} from '@/types/viewMode'
 import type {AppModule} from '../types'
-import StoresDashboardCard from './components/StoresDashboardCard.vue'
 import LatestStores from './components/LatestStores.vue'
 import StoresProfileSection from './components/StoresProfileSection.vue'
 import StoresLayoutSettings from './components/settings/StoresLayoutSettings.vue'
@@ -52,8 +51,7 @@ export const StoreModule = {
         Moderator: ['create', 'update', 'delete'],
     },
     enabled: () => true,
-    frontPageComponent: StoresDashboardCard,
-    guestFrontPageComponent: LatestStores,
+    homeSection: LatestStores,
     profileComponent: StoresProfileSection,
     draftType: STORE_DRAFT_TYPE,
     feedbackTarget: STORE_FEEDBACK_TARGET,

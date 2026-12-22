@@ -121,7 +121,12 @@
       },
       "news": {
         "title": "Latest news",
-        "all": "All news"
+        "all": "All news",
+        "new": "New"
+      },
+      "comments": {
+        "title": "New comments",
+        "on": "on"
       }
     },
     "join": {
@@ -131,20 +136,6 @@
     "dashboard": {
       "title": "Welcome back!",
       "subtitle": "Jump right back in.",
-      "recentTitle": "Recent",
-      "newBadge": "New",
-      "recent": {
-        "stores": "Stores",
-        "tips": "Tips",
-        "comments": "Comments",
-        "news": "News"
-      },
-      "empty": {
-        "stores": "No stores added yet.",
-        "tips": "No tips shared yet.",
-        "comments": "No comments posted yet.",
-        "news": "No news posted yet."
-      },
       "contentType": {
         "store": "a store",
         "tip": "a tip",
@@ -154,11 +145,7 @@
         "addStore": "Add a store",
         "addTip": "Share a tip",
         "review": "{count} open requests"
-      },
-      "commentOn": "on",
-      "allNews": "All news",
-      "readMore": "Read full article",
-      "contentTruncated": "Article truncated — click to read more"
+      }
     }
   },
   "stores": {

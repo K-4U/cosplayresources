@@ -7,6 +7,7 @@ import {useLatestItems} from '@/composables/useLatestItems'
 import {PUBLISHED_FILTER} from '@/drafts/published'
 import {formatDate} from '@/utils/dateFormat'
 import {newsPath} from '@/utils/slugRoute'
+import {useSeenNews} from '@/modules/news/composables/useSeenNews'
 
 /** Older news makes the site look abandoned, so the home page leaves it out. */
 const MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000
@@ -20,6 +21,7 @@ const {items} = useLatestItems<Schema['NewsItem']['type']>({
   keep: item => Date.now() - new Date(item.createdAt).getTime() < MAX_AGE_MS,
 })
 const latest = computed(() => items.value[0])
+const {isNew} = useSeenNews()
 </script>
 
 <template>
@@ -33,6 +35,7 @@ const latest = computed(() => items.value[0])
         <v-icon aria-hidden="true" class="shrink-0" color="primary" size="20">mdi:newspaper-variant-outline</v-icon>
         <span class="shrink-0 text-sm text-medium-emphasis max-md:sr-only">{{ t('home.latest.news.title') }}</span>
         <span class="min-w-0 truncate font-semibold">{{ latest.title }}</span>
+        <v-chip v-if="isNew(latest)" class="shrink-0" color="success" density="comfortable" size="small" variant="flat">{{ t('home.latest.news.new') }}</v-chip>
         <time :datetime="latest.createdAt" class="shrink-0 text-sm text-medium-emphasis max-md:hidden">{{ formatDate(latest.createdAt) }}</time>
         <v-icon aria-hidden="true" class="ml-auto shrink-0 md:hidden!" color="primary" size="18">mdi:arrow-right</v-icon>
       </router-link>

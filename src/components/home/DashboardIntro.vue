@@ -16,7 +16,8 @@ const showColumn = computed(() => isModuleEnabled('Featured') && (loading.value 
 </script>
 
 <template>
-  <div class="dashboard-intro">
+  <header class="border-b-2 border-dashed border-line-strong py-8">
+    <v-container class="dashboard-intro py-0!">
     <v-row align="center">
       <v-col :lg="showColumn ? 7 : 12" cols="12">
         <h1 class="text-[28px] leading-9 font-heading font-black mb-2">{{ t('home.dashboard.title') }}</h1>
@@ -30,5 +31,6 @@ const showColumn = computed(() => isModuleEnabled('Featured') && (loading.value 
         <FeaturedShowcase v-else :initial-index="startIndex" :slides="slides" @image-error="markFailed"/>
       </v-col>
     </v-row>
-  </div>
+    </v-container>
+  </header>
 </template>

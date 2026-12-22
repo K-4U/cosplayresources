@@ -116,10 +116,8 @@ export interface AppModule {
    */
   readonly goTo?: readonly ModuleGoTo[]
 
-  /** Component rendered inside the logged-in dashboard <v-row>. Must include its own <v-col> wrapper. Null = not shown. */
-  frontPageComponent?: Component | null
-  /** Section on the guest landing page (no props), placed by `views/index.vue`. Null = not shown. */
-  guestFrontPageComponent?: Component | null
+  /** Section of the home page, for guests and members alike (no props). `views/index.vue` decides who sees it and where. */
+  homeSection?: Component | null
   /** Component shown on a user's public profile page. Receives `userId: string` prop. Null = not shown. */
   profileComponent?: Component | null
 

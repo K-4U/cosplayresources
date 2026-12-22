@@ -1,6 +1,5 @@
 import type {ViewMode} from '@/types/viewMode'
 import type {AppModule} from '../types'
-import TipsDashboardCard from './components/TipsDashboardCard.vue'
 import LatestTips from './components/LatestTips.vue'
 import TipsProfileSection from './components/TipsProfileSection.vue'
 import TipsLayoutSettings from './components/settings/TipsLayoutSettings.vue'
@@ -54,8 +53,7 @@ export const TipModule = {
     Moderator: ['create', 'update', 'delete'],
   },
   enabled: () => true,
-  frontPageComponent: TipsDashboardCard,
-  guestFrontPageComponent: LatestTips,
+  homeSection: LatestTips,
   profileComponent: TipsProfileSection,
   draftType: TIP_DRAFT_TYPE,
   feedbackTarget: TIP_FEEDBACK_TARGET,

@@ -121,7 +121,12 @@
       },
       "news": {
         "title": "Laatste nieuws",
-        "all": "Al het nieuws"
+        "all": "Al het nieuws",
+        "new": "Nieuw"
+      },
+      "comments": {
+        "title": "Nieuwe reacties",
+        "on": "op"
       }
     },
     "join": {
@@ -131,20 +136,6 @@
     "dashboard": {
       "title": "Welkom terug!",
       "subtitle": "Pak de draad weer op.",
-      "recentTitle": "Recent",
-      "newBadge": "Nieuw",
-      "recent": {
-        "stores": "Winkels",
-        "tips": "Tips",
-        "comments": "Reacties",
-        "news": "Nieuws"
-      },
-      "empty": {
-        "stores": "Nog geen winkels toegevoegd.",
-        "tips": "Nog geen tips gedeeld.",
-        "comments": "Nog geen reacties geplaatst.",
-        "news": "Nog geen nieuws geplaatst."
-      },
       "contentType": {
         "store": "een winkel",
         "tip": "een tip",
@@ -154,11 +145,7 @@
         "addStore": "Winkel toevoegen",
         "addTip": "Tip delen",
         "review": "{count} open verzoeken"
-      },
-      "commentOn": "op",
-      "allNews": "Alle nieuws",
-      "readMore": "Lees het volledige artikel",
-      "contentTruncated": "Artikel ingekort — klik om meer te lezen"
+      }
     }
   },
   "stores": {

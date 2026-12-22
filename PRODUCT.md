@@ -32,7 +32,7 @@ News and featured cosplayers are community glue around those two pillars.
 - Stores and tips are added through multi-step wizards; descriptions and comments are markdown.
 - Moderators and Admins work in an `/admin` area (news, featured photos, tags, users).
 - Featured cosplayer photos are uploaded by staff; consent from featured people is handled offline by an admin, not in-app.
-- Guests see a marketing-style home page; signed-in users see a dashboard of recent stores, tips, comments and news.
+- The home page shows the latest news, stores and tips to everybody. Guests get a hero and an invitation to join on top of that; members a greeting, shortcuts and the latest comments.
 - Navigation is a top bar on desktop (from Vuetify's `lg` breakpoint, 1145px); below that it is a hamburger with an overlay drawer.
 
 ## Capabilities and Constraints

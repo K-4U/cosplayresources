@@ -1,5 +1,5 @@
 import type {AppModule} from '../types'
-import CommentsDashboardCard from './components/CommentsDashboardCard.vue'
+import LatestComments from './components/LatestComments.vue'
 import CommentsProfileSection from './components/CommentsProfileSection.vue'
 import {COMMENT_FEEDBACK_TARGET} from './feedback'
 import commentNotifications from './notifications'
@@ -17,7 +17,7 @@ export const CommentModule = {
         Moderator: ['update', 'delete'],
     },
   enabled: () => true,
-  frontPageComponent: CommentsDashboardCard,
+  homeSection: LatestComments,
   profileComponent: CommentsProfileSection,
   feedbackTarget: COMMENT_FEEDBACK_TARGET,
   notifications: commentNotifications,
