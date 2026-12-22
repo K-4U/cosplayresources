@@ -6,10 +6,11 @@ import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
 import type {AppAbility, Subject} from '@/plugins/ability'
 import type {AppModule} from '@/modules'
-import {getEnabledModules} from '@/modules'
+import {getEnabledModules, isModuleEnabled} from '@/modules'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import DashboardIntro from '@/components/home/DashboardIntro.vue'
 import HomeHero from '@/components/home/HomeHero.vue'
+import HomeJoin from '@/components/home/HomeJoin.vue'
 
 const {t} = useI18n()
 const {user} = useAuth()
@@ -25,14 +26,11 @@ const dashboardModules = computed(() =>
 const newsModule = computed(() => dashboardModules.value.find((m) => m.key === 'News'))
 const recentModules = computed(() => dashboardModules.value.filter((m) => m.key !== 'News'))
 
-const guestModules = computed(() =>
-    getEnabledModules().filter(
-        (m): m is AppModule & {
-          guestFrontPageComponent: NonNullable<AppModule['guestFrontPageComponent']>
-        } =>
-            'guestFrontPageComponent' in m && !!m.guestFrontPageComponent,
-    ),
-)
+const guestSection = (key: string) => getEnabledModules().find(m => m.key === key)?.guestFrontPageComponent
+/** The big sections in page order: stores and tips are what visitors come for. News is a slim strip above them. */
+const GUEST_SECTIONS = ['Store', 'Tip']
+const guestSections = computed(() => GUEST_SECTIONS.map(guestSection).filter(section => !!section))
+const guestNews = computed(() => guestSection('News'))
 </script>
 
 <template>
@@ -57,16 +55,13 @@ const guestModules = computed(() =>
     <div>
       <HomeHero/>
 
-      <v-container class="pb-16">
-        <p class="font-heading italic text-on-surface/60 mt-16 mb-2">{{ t('home.modules.kicker') }}</p>
-        <section
-            aria-labelledby="module-grid-title"
-            class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 border-t border-l border-line"
-        >
-          <h2 class="sr-only" id="module-grid-title">{{ t('home.modules.title') }}</h2>
-          <component :is="m.guestFrontPageComponent" v-for="m in guestModules" :key="m.key"/>
-        </section>
-      </v-container>
+      <div class="relative">
+        <component :is="guestNews" v-if="guestNews"/>
+        <v-container class="flex flex-col gap-16 pt-24 pb-16">
+          <component :is="section" v-for="(section, index) in guestSections" :key="index"/>
+          <HomeJoin v-if="isModuleEnabled('User')"/>
+        </v-container>
+      </div>
     </div>
   </template>
 </template>

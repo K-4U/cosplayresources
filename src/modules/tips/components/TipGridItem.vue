@@ -32,6 +32,8 @@ defineProps<{
   myVote?: number
   commentCount?: number
   tagLookup?: TipTagLookup
+  /** Leaves the votes and comments out, for places that do not load them (a 0 would be wrong). */
+  hideCounts?: boolean
 }>()
 </script>
 
@@ -75,6 +77,7 @@ defineProps<{
       </div>
 
       <div class="@container flex items-center gap-3 border-t border-line bg-on-surface/[0.02] px-4 py-2 text-xs text-medium-emphasis">
+        <template v-if="!hideCounts">
         <span :class="myVote === 1 ? 'text-green-600 dark:text-green-400' : myVote === -1 ? 'text-orange-500' : ''" class="inline-flex items-center gap-1 font-bold">
           <v-icon :class="myVote === 1 ? 'text-green-600! dark:text-green-400!' : myVote === -1 ? 'text-orange-500!' : ''" size="14">{{ myVote === -1 ? 'mdi:arrow-down-bold' : myVote === 1 ? 'mdi:arrow-up-bold' : 'mdi:arrow-up-bold-outline' }}</v-icon>
           {{ voteCount ?? 0 }}
@@ -83,6 +86,7 @@ defineProps<{
           <v-icon size="14">mdi:comment-outline</v-icon>
           {{ commentCount ?? 0 }}
         </span>
+        </template>
         <!-- Created date, because that is what the "Newest" sort uses. -->
         <span class="inline-flex min-w-0 items-center gap-1 truncate">
           <v-icon size="14">mdi:calendar-outline</v-icon>

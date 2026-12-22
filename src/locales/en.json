@@ -85,40 +85,48 @@
   },
   "home": {
     "hero": {
-      "title": "Elevate Your",
-      "highlight": "Cosplay",
-      "subtitle": "Your centralised hub for tools, materials, and community wisdom. Find everything you need for your next masterpiece."
+      "headlines": {
+        "elevate": {
+          "title": "Elevate your",
+          "highlight": "cosplay"
+        },
+        "build": {
+          "title": "Build your next",
+          "highlight": "cosplay"
+        },
+        "everything": {
+          "title": "Everything for your",
+          "highlight": "cosplay"
+        },
+        "idea": {
+          "title": "From idea to",
+          "highlight": "cosplay"
+        }
+      },
+      "subtitle": "Find a shop for wigs, lenses, fabrics or tools, or learn a technique from a cosplayer who has already tried it."
     },
+    "searchPlaceholder": "Wig, EVA foam…",
     "primaryActions": "Primary actions",
-    "modules": {
-      "kicker": "What's here",
-      "title": "Explore the hub"
-    },
     "exploreStores": "Explore Stores",
     "getTips": "Get Tips",
     "createAccount": "Create account",
-    "readNews": "Read News",
-    "feature": {
+    "latest": {
       "stores": {
-        "title": "Store Database",
-        "desc": "A curated list of stores for wigs, lenses, fabrics, and specialised tools.",
-        "cta": "Browse stores"
+        "title": "New stores",
+        "all": "All stores"
       },
       "tips": {
-        "title": "Tips & Tricks",
-        "desc": "Expert advice and community guides to help you overcome any crafting challenge.",
-        "cta": "Read guides"
+        "title": "New tips",
+        "all": "All tips"
       },
       "news": {
-        "title": "Community News",
-        "desc": "Stay up to date with announcements, events, and highlights from the community.",
-        "cta": "Read news"
-      },
-      "community": {
-        "title": "Community Driven",
-        "desc": "Voted and reviewed by cosplayers like you to ensure the best quality information.",
-        "cta": "Join community"
+        "title": "Latest news",
+        "all": "All news"
       }
+    },
+    "join": {
+      "title": "Join in",
+      "text": "With an account you can vote, comment, save your favourites, and add your own stores and tips."
     },
     "dashboard": {
       "title": "Welcome back!",

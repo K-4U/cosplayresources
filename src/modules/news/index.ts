@@ -1,6 +1,6 @@
 import type {AppModule} from '../types'
 import NewsDashboardCard from './components/NewsDashboardCard.vue'
-import NewsGuestCard from './components/NewsGuestCard.vue'
+import LatestNews from './components/LatestNews.vue'
 import NewsProfileSection from './components/NewsProfileSection.vue'
 import {NEWS_DRAFT_TYPE} from './drafts/newsDraftType'
 
@@ -21,7 +21,7 @@ export const NewsModule = {
   },
   enabled: () => true,
   frontPageComponent: NewsDashboardCard,
-  guestFrontPageComponent: NewsGuestCard,
+  guestFrontPageComponent: LatestNews,
   profileComponent: NewsProfileSection,
   draftType: NEWS_DRAFT_TYPE,
 } satisfies AppModule

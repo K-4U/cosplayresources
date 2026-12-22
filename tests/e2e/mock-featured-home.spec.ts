@@ -61,13 +61,12 @@ test.describe('mock-mode featured showcase on the home page', () => {
       await page.goto('/')
 
       await expect(page.getByRole('heading', {level: 1})).toHaveCount(1)
-      await expect(page.getByRole('heading', {level: 1})).toContainText('Elevate Your')
+      await expect(page.getByRole('heading', {level: 1})).toContainText('cosplay')
       await expect(page.getByRole('link', {name: 'Explore Stores'})).toBeVisible()
       await expect(page.getByRole('link', {name: 'Get Tips'})).toBeVisible()
       await expect(page.getByRole('main').getByRole('link', {name: 'Create account'})).toHaveAttribute('href', '/signup')
       await expect(showcase(page)).toBeVisible()
       await expect(dots(page)).toHaveCount(ACTIVE_COUNT)
-      await expect(page.getByTestId('featured-fallback')).toHaveCount(0)
     })
 
     test('signed-in user sees "Welcome back!" with the carousel and no marketing actions', async ({page}) => {
@@ -88,7 +87,7 @@ test.describe('mock-mode featured showcase on the home page', () => {
       await expect(intro.getByRole('link', {name: /Explore Stores|Get Tips|Create account/})).toHaveCount(0)
       await expect(intro.getByRole('button', {name: /Explore Stores|Get Tips/})).toHaveCount(0)
       await expect(page.getByRole('group', {name: 'Primary actions'})).toHaveCount(0)
-      await expect(page.getByText('Elevate Your')).toHaveCount(0)
+      await expect(page.locator('#page-title')).toHaveCount(0)
     })
   })
 
@@ -581,23 +580,22 @@ test.describe('mock-mode featured showcase on the home page', () => {
       await expect(nextBtn(page)).toHaveCount(0)
     })
 
-    test('guest fallback frame (decorative, hidden from assistive tech) when no entry is active', async ({page}) => {
+    test('guests get no empty frame when no entry is active', async ({page}) => {
       await seedFeatured(page, [makeEntry('off', {active: false}), makeEntry('pending', {imageVersion: undefined, active: true})])
       await page.goto('/')
 
-      await expect(page.getByRole('heading', {level: 1})).toContainText('Elevate Your')
-      const fallback = page.getByTestId('featured-fallback')
-      await expect(fallback).toBeVisible()
-      await expect(fallback).toHaveAttribute('aria-hidden', 'true')
+      await expect(page.getByRole('heading', {level: 1})).toContainText('cosplay')
+      await expect(page.locator('.intro-banner-showcase')).toHaveCount(0)
       await expect(page.getByRole('region', {name: 'Featured cosplay photos'})).toHaveCount(0)
       await expect(dots(page)).toHaveCount(0)
     })
 
-    test('guest fallback frame when there are no entries at all', async ({page}) => {
+    test('guests get no empty frame when there are no entries at all', async ({page}) => {
       await seedFeatured(page, [])
       await page.goto('/')
 
-      await expect(page.getByTestId('featured-fallback')).toBeVisible()
+      await expect(page.getByRole('heading', {level: 1})).toBeVisible()
+      await expect(page.locator('.intro-banner-showcase')).toHaveCount(0)
       await expect(page.getByRole('region', {name: 'Featured cosplay photos'})).toHaveCount(0)
     })
 
@@ -607,7 +605,6 @@ test.describe('mock-mode featured showcase on the home page', () => {
 
       await expect(page.getByRole('heading', {level: 1, name: 'Welcome back!'})).toBeVisible()
       await expect(page.getByRole('region', {name: 'Featured cosplay photos'})).toHaveCount(0)
-      await expect(page.getByTestId('featured-fallback')).toHaveCount(0)
       await expect(page.locator('.dashboard-intro__showcase')).toHaveCount(0)
     })
 
@@ -616,8 +613,8 @@ test.describe('mock-mode featured showcase on the home page', () => {
       await page.goto('/')
 
       // Every image answers 404, so every slide is retried once (after a short pause) and then dropped:
-      // the guest fallback shows.
-      await expect(page.getByTestId('featured-fallback')).toBeVisible({timeout: 15_000})
+      // the photo column goes away.
+      await expect(page.locator('.intro-banner-showcase')).toHaveCount(0, {timeout: 15_000})
       await expect(page.getByRole('region', {name: 'Featured cosplay photos'})).toHaveCount(0)
     })
   })

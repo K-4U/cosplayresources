@@ -35,6 +35,8 @@ const props = defineProps<{
   locations?: LocationRecord[]
   /** An unpublished store of the signed-in user: dashed warning look, opens in the editor when never published. */
   draft?: boolean
+  /** Leaves the votes and comments out, for places that do not load them (a 0 would be wrong). */
+  hideCounts?: boolean
 }>()
 
 function storeTagEntries() {
@@ -114,6 +116,7 @@ function storeTagEntries() {
       </div>
 
       <div class="flex items-center gap-3 border-t border-line bg-on-surface/[0.02] px-4 py-2 text-xs text-medium-emphasis">
+        <template v-if="!hideCounts">
         <span :class="myVote === 1 ? 'text-green-600 dark:text-green-400' : myVote === -1 ? 'text-orange-500' : ''" class="inline-flex items-center gap-1 font-bold">
           <v-icon :class="myVote === 1 ? 'text-green-600! dark:text-green-400!' : myVote === -1 ? 'text-orange-500!' : ''" size="14">{{ myVote === -1 ? 'mdi:arrow-down-bold' : myVote === 1 ? 'mdi:arrow-up-bold' : 'mdi:arrow-up-bold-outline' }}</v-icon>
           {{ voteCount ?? 0 }}
@@ -122,6 +125,7 @@ function storeTagEntries() {
           <v-icon size="14">mdi:comment-outline</v-icon>
           {{ commentCount ?? 0 }}
         </span>
+        </template>
 
         <span class="ml-auto flex items-center gap-1">
           <v-btn variant="text"

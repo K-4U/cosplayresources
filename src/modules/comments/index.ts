@@ -1,6 +1,5 @@
 import type {AppModule} from '../types'
 import CommentsDashboardCard from './components/CommentsDashboardCard.vue'
-import CommunityGuestCard from './components/CommunityGuestCard.vue'
 import CommentsProfileSection from './components/CommentsProfileSection.vue'
 import {COMMENT_FEEDBACK_TARGET} from './feedback'
 import commentNotifications from './notifications'
@@ -19,7 +18,6 @@ export const CommentModule = {
     },
   enabled: () => true,
   frontPageComponent: CommentsDashboardCard,
-  guestFrontPageComponent: CommunityGuestCard,
   profileComponent: CommentsProfileSection,
   feedbackTarget: COMMENT_FEEDBACK_TARGET,
   notifications: commentNotifications,

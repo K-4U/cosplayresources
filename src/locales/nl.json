@@ -85,40 +85,48 @@
   },
   "home": {
     "hero": {
-      "title": "Verbeter Je",
-      "highlight": "Cosplay",
-      "subtitle": "Jouw centrale hub voor tools, materialen en community-wijsheid. Vind alles wat je nodig hebt voor je volgende meesterwerk."
+      "headlines": {
+        "elevate": {
+          "title": "Verbeter je",
+          "highlight": "cosplay"
+        },
+        "build": {
+          "title": "Bouw je volgende",
+          "highlight": "cosplay"
+        },
+        "everything": {
+          "title": "Alles voor je",
+          "highlight": "cosplay"
+        },
+        "idea": {
+          "title": "Van idee tot",
+          "highlight": "cosplay"
+        }
+      },
+      "subtitle": "Vind een winkel voor pruiken, lenzen, stoffen of gereedschap, of leer een techniek van een cosplayer die het al heeft geprobeerd."
     },
+    "searchPlaceholder": "Pruik, EVA-foam…",
     "primaryActions": "Hoofdacties",
-    "modules": {
-      "kicker": "Wat je hier vindt",
-      "title": "Ontdek de hub"
-    },
     "exploreStores": "Winkels Ontdekken",
     "getTips": "Tips Bekijken",
     "createAccount": "Account aanmaken",
-    "readNews": "Nieuws Lezen",
-    "feature": {
+    "latest": {
       "stores": {
-        "title": "Winkeldatabase",
-        "desc": "Een handige lijst met winkels voor pruiken, lenzen, stoffen en gespecialiseerd gereedschap.",
-        "cta": "Blader door winkels"
+        "title": "Nieuwe winkels",
+        "all": "Alle winkels"
       },
       "tips": {
-        "title": "Tips & Trucs",
-        "desc": "Deskundig advies en handleidingen van de community om je te helpen bij elke uitdaging.",
-        "cta": "Lees handleidingen"
+        "title": "Nieuwe tips",
+        "all": "Alle tips"
       },
       "news": {
-        "title": "Communitynieuws",
-        "desc": "Blijf op de hoogte van aankondigingen, evenementen en hoogtepunten uit de community.",
-        "cta": "Lees nieuws"
-      },
-      "community": {
-        "title": "Gedreven door de Community",
-        "desc": "Beoordeeld en gestemd door cosplayers zoals jij om de beste kwaliteit informatie te garanderen.",
-        "cta": "Word lid van de community"
+        "title": "Laatste nieuws",
+        "all": "Al het nieuws"
       }
+    },
+    "join": {
+      "title": "Doe mee",
+      "text": "Met een account kun je stemmen, reageren, favorieten bewaren en zelf winkels en tips toevoegen."
     },
     "dashboard": {
       "title": "Welkom terug!",

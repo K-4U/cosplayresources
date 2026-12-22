@@ -71,27 +71,93 @@ test.describe('home: entry points', () => {
     const entries = [
       {link: 'Explore Stores', url: '/stores', heading: 'Stores'},
       {link: 'Get Tips', url: '/tips', heading: 'Tips & Tricks'},
-      {link: 'Browse stores', url: '/stores', heading: 'Stores'},
-      {link: 'Read guides', url: '/tips', heading: 'Tips & Tricks'},
-      {link: 'Read news', url: '/news', heading: 'News'},
+      {link: 'All stores', url: '/stores', heading: 'Stores'},
+      {link: 'All tips', url: '/tips', heading: 'Tips & Tricks'},
     ]
 
     for (const entry of entries) {
       test(`"${entry.link}" leads to ${entry.url}`, async ({page}) => {
         await page.goto('/')
-        await expect(page.getByRole('heading', {level: 1, name: /Elevate Your/})).toBeVisible()
+        await expect(page.getByRole('heading', {level: 1, name: /cosplay$/})).toBeVisible()
 
         await page.getByRole('link', {name: entry.link, exact: true}).click()
 
         await expect(page).toHaveURL(entry.url)
-        await expect(page.getByRole('heading', {level: 1, name: entry.heading})).toBeVisible()
+        await expect(page.getByRole('heading', {level: 1, name: entry.heading, exact: true})).toBeVisible()
       })
     }
+
+    for (const [random, headline] of [[0, 'Elevate your cosplay'], [0.99, 'From idea to cosplay']] as const) {
+      test(`the headline can be "${headline}"`, async ({page}) => {
+        await page.addInitScript((value) => { Math.random = () => value }, random)
+        await page.goto('/')
+
+        await expect(page.getByRole('heading', {level: 1, name: headline, exact: true})).toBeVisible()
+      })
+    }
+
+    test('shows the three newest stores and tips, never a draft', async ({page}) => {
+      await page.goto('/')
+
+      const stores = page.getByRole('region', {name: 'New stores'})
+      const tips = page.getByRole('region', {name: 'New tips'})
+      await expect(stores.getByRole('heading', {level: 3})).toHaveText([STORE.planet, STORE.fabric, STORE.wigs])
+      await expect(tips.getByRole('heading', {level: 3})).toHaveText([TIP.wigpaint, TIP.wig, TIP.worbla])
+      await tips.getByRole('link', {name: new RegExp(TIP.wig)}).click()
+      await expect(page.getByRole('heading', {level: 1, name: TIP.wig})).toBeVisible()
+    })
+
+    test('shows the newest news item while it is recent', async ({page}) => {
+      await page.clock.setFixedTime('2026-04-01T10:00:00.000Z')
+      await page.goto('/')
+
+      const news = page.getByRole('region', {name: 'Latest news'})
+      await expect(news.getByRole('link', {name: 'All news', exact: true})).toHaveAttribute('href', '/news')
+      await news.getByRole('link', {name: new RegExp(NEWS.redesign)}).click()
+      await expect(page).toHaveURL('/news/news-redesign')
+      await expect(page.getByText('Everything got warmer.')).toBeVisible()
+    })
+
+    test('leaves out news older than 90 days', async ({page}) => {
+      await page.clock.setFixedTime('2026-06-20T10:00:00.000Z')
+      await page.goto('/')
+
+      await expect(page.getByRole('heading', {name: STORE.planet})).toBeVisible()
+      await expect(page.getByRole('region', {name: 'Latest news'})).toHaveCount(0)
+    })
+
+    test('sections without items are left out', async ({page}) => {
+      await seedBrowseData(page, {Store: [], Tip: [], NewsItem: []})
+      await page.goto('/')
+
+      await expect(page.getByRole('region', {name: 'Join in'})).toBeVisible()
+      for (const name of ['New stores', 'New tips', 'Latest news']) {
+        await expect(page.getByRole('region', {name})).toHaveCount(0)
+      }
+    })
+
+    test('the search field opens the results', async ({page}) => {
+      await page.goto('/')
+
+      await page.getByRole('main').getByRole('searchbox').fill('worbla')
+      await page.getByRole('main').getByRole('searchbox').press('Enter')
+
+      await expect(page).toHaveURL('/search?q=worbla')
+      await expect(page.getByRole('heading', {level: 1, name: 'Search', exact: true})).toBeVisible()
+      await expect(page.getByRole('link', {name: new RegExp(`${TIP.worbla} By`)})).toBeVisible()
+    })
+
+    test('"Create account" leads to the sign-up page', async ({page}) => {
+      await page.goto('/')
+
+      await page.getByRole('region', {name: 'Join in'}).getByRole('link', {name: 'Create account'}).click()
+      await expect(page).toHaveURL('/signup')
+    })
 
     test('guest landing page offers no signed-in dashboard', async ({page}) => {
       await page.goto('/')
 
-      await expect(page.getByRole('heading', {level: 1, name: /Elevate Your/})).toBeVisible()
+      await expect(page.getByRole('heading', {level: 1, name: /cosplay$/})).toBeVisible()
       await expect(page.getByRole('heading', {name: 'Welcome back!'})).toHaveCount(0)
       await expect(page.getByRole('heading', {name: 'Recent Tips'})).toHaveCount(0)
     })
@@ -1060,7 +1126,7 @@ test.describe('main navigation', () => {
       await nav(page).getByRole('link', {name: 'Home', exact: true}).click()
 
       await expect(page).toHaveURL('/')
-      await expect(page.getByRole('heading', {level: 1, name: persona === 'guest' ? /Elevate Your/ : 'Welcome back!'})).toBeVisible()
+      await expect(page.getByRole('heading', {level: 1, name: persona === 'guest' ? /cosplay$/ : 'Welcome back!'})).toBeVisible()
     })
   }
 })

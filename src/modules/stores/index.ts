@@ -1,7 +1,7 @@
 import type {ViewMode} from '@/types/viewMode'
 import type {AppModule} from '../types'
 import StoresDashboardCard from './components/StoresDashboardCard.vue'
-import StoresGuestCard from './components/StoresGuestCard.vue'
+import LatestStores from './components/LatestStores.vue'
 import StoresProfileSection from './components/StoresProfileSection.vue'
 import StoresLayoutSettings from './components/settings/StoresLayoutSettings.vue'
 import StoresSortSettings from './components/settings/StoresSortSettings.vue'
@@ -53,7 +53,7 @@ export const StoreModule = {
     },
     enabled: () => true,
     frontPageComponent: StoresDashboardCard,
-    guestFrontPageComponent: StoresGuestCard,
+    guestFrontPageComponent: LatestStores,
     profileComponent: StoresProfileSection,
     draftType: STORE_DRAFT_TYPE,
     feedbackTarget: STORE_FEEDBACK_TARGET,

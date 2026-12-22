@@ -28,7 +28,7 @@ export const TipModule = {
     groupActions: {...},    // drives CASL permissions per Cognito group
     enabled: () => true,
     frontPageComponent: ...,       // dashboard card (logged-in users)
-    guestFrontPageComponent: ...,  // landing card (unauthenticated)
+    guestFrontPageComponent: ...,  // section on the guest home page; placed by `src/views/index.vue`
     profileComponent: ...,         // shown on user profile page
     settingsTabs: [...],           // tabs on the Preferences page, see Module settings
     adminComponents: [...],        // custom cards on the /admin hub (only when `adminCard` page meta is not enough)
