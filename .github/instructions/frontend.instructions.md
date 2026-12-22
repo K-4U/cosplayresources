@@ -318,6 +318,8 @@ to be published (`StoreDraft.publishSchema`, fed by `StoreDraft.approvedLocation
   / `onRemoved` call `removeStoreLocations`, so a discarded draft takes its shops with it.
 - **No website** hides shipping time and ships-from (editor, overview, saved values) and shows a store-icon tile on cards. A store with a
   shop gets the payment options `pin` and `cash` (`PHYSICAL_PAYMENT_VALUES`).
+- **Ships from**: an EU country (`netherlands`, `belgium`) selects `eu` too and locks it (`withImpliedEu` in `storeOptions.ts`,
+  `StoreShipFromChipGroup`), so the EU filter finds the store.
 - **Near me** (`useNearMe`, `StoreNearMeFacet`): the visitor's position lives in memory only. Never store it, put it in the URL, a setting,
   telemetry or send it anywhere. A typed postcode becomes a position through the bundled table `data/pc4Centroids.generated.ts`
   (`npm run generate:pc4`, PDOK CBS postcode4, CC BY 4.0), and distances are computed in the browser (`utils/geo.ts`).
