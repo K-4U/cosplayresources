@@ -126,6 +126,33 @@ describe('useData reports every kind of failure', () => {
         expect(callerError).toHaveBeenCalledOnce()
     })
 
+    it('a subscription that fails with a plain object: its message, not [object Object]', async () => {
+        const {reportDataFailure} = await load({production: false})
+
+        reportDataFailure('Comment.onCreate', {errors: [{message: 'Connection failed: Token expired'}]})
+
+        expect(toastError).toHaveBeenCalledWith('Data error (Comment.onCreate): Connection failed: Token expired')
+        expect(captureHandledError.mock.calls[0][0].message).toBe('[Data] Comment.onCreate: Connection failed: Token expired')
+    })
+
+    it.each([[{}], [{errors: []}], [{errors: [null]}], [null]])('a failure without a message (%j) still reads as text', async (error) => {
+        const {reportDataFailure} = await load({production: false})
+
+        reportDataFailure('Comment.onCreate', error)
+
+        expect(toastError).toHaveBeenCalledWith('Data error (Comment.onCreate): Unknown error')
+    })
+
+    it('Sentry gets the failure before the console does, as the same Error, so it is one event with its context', async () => {
+        const {reportDataFailure} = await load({production: false})
+
+        reportDataFailure('Comment.onCreate', {errors: [{message: 'x'}]})
+
+        const consoleError = vi.mocked(console.error)
+        expect(consoleError.mock.calls[0][1]).toBe(captureHandledError.mock.calls[0][0])
+        expect(captureHandledError.mock.invocationCallOrder[0]).toBeLessThan(consoleError.mock.invocationCallOrder[0])
+    })
+
     it('stays quiet on success', async () => {
         const {useData} = await load({production: false})
         fakeClient.models.Comment.list.mockResolvedValue({data: [{id: '1'}]})

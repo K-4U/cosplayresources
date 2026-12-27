@@ -26,15 +26,24 @@ export function failuresAreVisible(): boolean {
 /** Refusals the page answers itself with a friendly message: no raw toast, no Sentry event. */
 const EXPECTED_REFUSALS = ['MFA_REQUIRED']
 
-export function reportDataFailure(operation: string, error: unknown, extra: Record<string, unknown> = {}): void {
-    const message = error instanceof Error ? error.message : String(error ?? 'Unknown error')
-    console.error(`[Data] ${operation}:`, error, extra)
-    if (EXPECTED_REFUSALS.some(refusal => message.includes(refusal))) return
+/** A failed subscription delivers a plain `{errors: [{message}]}` object instead of an Error. */
+function messageOf(error: unknown): string {
+    if (typeof error !== 'object' || error === null) return String(error ?? 'Unknown error')
+    const {message, errors} = error as {message?: unknown; errors?: Array<{message?: unknown} | null>}
+    const text = message || (Array.isArray(errors) && errors[0]?.message)
+    return typeof text === 'string' ? text : 'Unknown error'
+}
 
-    captureHandledError(
-        error instanceof Error ? error : new Error(`[Data] ${operation}: ${message}`),
-        {context: `data.${operation}`, operation, ...extra},
-    )
+export function reportDataFailure(operation: string, error: unknown, extra: Record<string, unknown> = {}): void {
+    const message = error instanceof Error ? error.message : messageOf(error)
+    const failure = error instanceof Error ? error : new Error(`[Data] ${operation}: ${message}`)
+    const expected = EXPECTED_REFUSALS.some(refusal => message.includes(refusal))
+
+    // Before the console: Sentry also captures `console.error`, and skips an Error it already has. The other way round
+    // the event would lose this context.
+    if (!expected) captureHandledError(failure, {context: `data.${operation}`, operation, ...extra})
+    console.error(`[Data] ${operation}:`, failure, extra)
+    if (expected) return
 
     if (!failuresAreVisible()) return
     try {
