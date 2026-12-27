@@ -8,6 +8,10 @@ definePage({
 
 import {getCurrentUser, signOut} from 'aws-amplify/auth';
 import {computed, defineAsyncComponent, onMounted, ref} from 'vue';
+import {BETA} from '@amplify/modules/generic/shared/config';
+import CenteredSpinner from '@/components/CenteredSpinner.vue';
+import InviteGate from '@/modules/users/components/auth/InviteGate.vue';
+import {useInvite} from '@/modules/users/composables/useInvite';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
 import SocialLoginButtons from '@/modules/users/components/auth/SocialLoginButtons.vue';
@@ -56,6 +60,11 @@ const {
   restorePendingSignup,
   resendCode,
 } = useSignupFlow();
+const {acceptedInvite, submitInvite} = useInvite();
+// Closed beta: until we know whether a sign-up is being resumed (or the invite link holds), show neither the question nor the form.
+const settling = ref(BETA);
+const inviteFromLink = String(route.query.invite ?? '');
+const needsInvite = computed(() => BETA && step.value === 1 && !acceptedInvite.value);
 const socialLoading = ref<string | null>(null);
 const isNonProd = !import.meta.env.PROD;
 const socialError = ref('');
@@ -88,6 +97,7 @@ async function handleSocialSignIn(providerKey: string) {
 
 function onEnterKey(e: KeyboardEvent) {
   if ((e.target as HTMLElement)?.tagName === 'BUTTON') return;
+  if (needsInvite.value) return;
   if (!canProceedCurrent.value || loading.value) return;
 
   if (step.value === 5) {
@@ -112,7 +122,21 @@ function skipAvatarStep() {
   void handleFinish(true);
 }
 
+/** `/signup?invite=K7MP-4XQR`: accepted without typing. The code leaves the address bar, so it is not shared by accident. */
+async function takeInviteFromLink() {
+  if (!BETA || !inviteFromLink) return;
+  const {invite: _invite, ...query} = route.query;
+  void router.replace({query});
+  await submitInvite(inviteFromLink);
+}
+
 onMounted(async () => {
+  await resumeOrStart();
+  if (step.value === 1) await takeInviteFromLink();
+  settling.value = false;
+});
+
+async function resumeOrStart() {
   // Arrived from login page because account is unconfirmed
   if (route.query.unverified === '1') {
     restorePendingSignup(true);
@@ -138,7 +162,7 @@ onMounted(async () => {
     // Not signed in — check sessionStorage for page-refresh mid-verification
     restorePendingSignup(false);
   }
-});
+}
 </script>
 
 <template>
@@ -164,6 +188,16 @@ onMounted(async () => {
               {{ t('auth.signup.nonProdWarning') }}
             </v-chip>
           </div>
+
+          <CenteredSpinner v-if="settling"/>
+
+          <InviteGate v-else-if="needsInvite" :initial-code="inviteFromLink"/>
+
+          <template v-else>
+          <p v-if="BETA && step === 1" class="mt-0 mb-4 flex items-center justify-center gap-2 text-sm text-medium-emphasis" role="status">
+            <v-icon color="success" icon="mdi:check-circle" size="small"/>
+            {{ t('auth.invite.accepted') }}
+          </p>
 
           <SocialLoginButtons
               v-if="step === 1"
@@ -295,6 +329,7 @@ onMounted(async () => {
               {{ t('auth.signup.skipAvatar') }}
             </v-btn>
           </div>
+          </template>
 
           <div class="text-center mt-6 text-sm">
             {{ t('auth.signup.alreadyHaveAccount') }}

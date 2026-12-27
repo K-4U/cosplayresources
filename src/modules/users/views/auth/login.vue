@@ -7,6 +7,7 @@ definePage({
   },
 })
 
+import {BETA} from '@amplify/modules/generic/shared/config';
 import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
 import {Hub} from 'aws-amplify/utils';
 import {useI18n} from 'vue-i18n';
@@ -251,9 +252,9 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="text-center mt-6 text-sm">
-        <div class="mb-2">{{ t('auth.login.noAccount') }}</div>
+        <div class="mb-2">{{ BETA ? t('auth.invite.betaNote') : t('auth.login.noAccount') }}</div>
         <v-btn block to="/signup">
-          {{ t('auth.login.sign.upLink') }}
+          {{ BETA ? t('auth.invite.have') : t('auth.login.sign.upLink') }}
         </v-btn>
       </div>
     </div>

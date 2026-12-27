@@ -20,7 +20,12 @@
         ],
         "table": {
           "caption": "Wat ik verzamel, wanneer, waarom en op welke grondslag",
-          "columns": ["Wat", "Wanneer", "Waarom", "Grondslag"],
+          "columns": [
+            "Wat",
+            "Wanneer",
+            "Waarom",
+            "Grondslag"
+          ],
           "rows": [
             [
               "E-mailadres, gebruikersnaam, bijnaam, voornaamwoorden en een optionele avatar. Je wachtwoord wordt als hash opgeslagen door AWS Cognito: ik krijg het nooit te zien.",
@@ -33,6 +38,12 @@
               "Wanneer je ervoor kiest om met die partijen in te loggen",
               "Om je account te beheren en je te laten inloggen",
               "Uitvoering van een overeenkomst"
+            ],
+            [
+              "Uitnodigingen tijdens de bèta: welke uitnodigingscode je gebruikte, je gebruikersnaam en wanneer. Een admin kan er een korte notitie bij hebben gezet over voor wie de uitnodiging was.",
+              "Als je je aanmeldt met een uitnodiging",
+              "Om tijdens de bèta alleen genodigden toe te laten en misbruik aan te pakken",
+              "Gerechtvaardigd belang"
             ],
             [
               "Wat je plaatst: winkels, tips, reacties, stemmen, favorieten en foto's",
@@ -111,6 +122,7 @@
         "title": "Hoe lang ik gegevens bewaar",
         "items": [
           "Accountgegevens: totdat je je account verwijdert of mij daarom vraagt.",
+          "Uitnodigingen: tot de bèta voorbij is. Daarna worden ze allemaal verwijderd.",
           "Fout- en prestatiemeldingen in Sentry: 90 dagen.",
           "Bezoekstatistieken en browserfouten in CloudWatch RUM: 30 dagen, daarna verwijdert AWS ze automatisch.",
           "Serverlogs: 7 dagen.",
@@ -197,7 +209,12 @@
         "title": "Wat er wordt opgeslagen",
         "table": {
           "caption": "Wat de site op je apparaat opslaat, waar, waarom en of daarvoor toestemming nodig is",
-          "columns": ["Wat", "Waar", "Waarom", "Toestemming nodig"],
+          "columns": [
+            "Wat",
+            "Waar",
+            "Waarom",
+            "Toestemming nodig"
+          ],
           "rows": [
             [
               "Inlogsessie (tokens van AWS Cognito en Amplify)",
@@ -221,6 +238,12 @@
               "Een eenmalige tip om je voorkeuren te controleren na het aanmelden",
               "Sessieopslag",
               "Toont de tip één keer",
+              "Nee, functioneel"
+            ],
+            [
+              "De uitnodigingscode waarmee je je aanmeldt, tijdens de bèta",
+              "Sessieopslag",
+              "Onthoudt de code terwijl je je aanmeldt, ook als je even naar Google of Discord gaat",
               "Nee, functioneel"
             ],
             [

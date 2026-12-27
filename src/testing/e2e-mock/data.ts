@@ -1,3 +1,6 @@
+import {BETA} from '@amplify/modules/generic/shared/config'
+import {parseFederatedUsername} from '@amplify/modules/users/auth/auth-providers'
+import {mockInvites} from './invites'
 import {__mockInternals, fetchAuthSession} from './auth'
 import {getMockState, nextMockId} from './state'
 import {runMockSearch} from './search'
@@ -412,6 +415,8 @@ const checkAvailability = (input: {username?: string; email?: string}) => {
   }
 }
 
+const invites = mockInvites(() => getMockState().invites)
+
 const requireCurrentUser = () => {
   const userId = getMockState().auth.currentUserId
   if (!userId) {
@@ -629,10 +634,18 @@ const defaultQueries = {
     if (!address) return {data: {error: 'ADDRESS_NOT_FOUND'}}
     return {data: {postcode: address.postcode, houseNumber: address.houseNumber, houseLetter: address.houseLetter, houseNumberAddition: address.houseNumberAddition, street: address.street, city: address.city}}
   },
+  async checkInvite(input: {code: string}): Promise<GraphQLResult<string>> {
+    return {data: invites.check(input.code)}
+  },
+  async listInvites(): Promise<GraphQLResult<RecordValue[] | null>> {
+    if (!requireCurrentUser()?.groups.includes('Admin')) return {data: null, errors: [{message: 'Unauthorized'}]}
+    return {data: clone(getMockState().invites) as unknown as RecordValue[]}
+  },
   async checkAvailability(input: {username?: string; email?: string}): Promise<GraphQLResult<RecordValue>> {
     return {data: checkAvailability(input)}
   },
   async findLinkCandidate(): Promise<GraphQLResult<RecordValue>> {
+    if (getMockState().flags.forceLinkCandidateFailure) return {data: null, errors: [{message: 'Lookup failed'}]} as unknown as GraphQLResult<RecordValue>
     const candidate = getMockState().flags.linkCandidate
 
     if (candidate) {
@@ -781,13 +794,29 @@ const defaultMutations = {
       },
     }
   },
-  async claimNativeUsername(input: {username: string}): Promise<GraphQLResult<RecordValue>> {
+  async createInvite(input: {note?: string | null}): Promise<GraphQLResult<RecordValue | null>> {
+    if (!requireCurrentUser()?.groups.includes('Admin')) return {data: null, errors: [{message: 'Unauthorized'}]}
+    return {data: clone(invites.create(input?.note)) as unknown as RecordValue}
+  },
+  async revokeInvite(input: {code: string}): Promise<GraphQLResult<boolean | null>> {
+    if (!requireCurrentUser()?.groups.includes('Admin')) return {data: null, errors: [{message: 'Unauthorized'}]}
+    return {data: invites.revoke(input.code)}
+  },
+  async claimNativeUsername(input: {username: string; inviteCode?: string | null}): Promise<GraphQLResult<RecordValue>> {
     const current = requireCurrentUser()
     if (!current) return {data: {success: false, reason: 'not_authenticated'}}
 
     const availability = checkAvailability({username: input.username})
     if (!availability.usernameAvailable && current.username !== input.username) {
       return {data: {success: false, reason: 'username_taken'}}
+    }
+
+    // Like the Lambda: a new social user pays with an invite. (`newgooglesignup` stands for a user who already did.)
+    if (BETA && parseFederatedUsername(current.username)) {
+      if (!invites.reserve(input.inviteCode, {username: input.username, email: current.email})) {
+        return {data: {success: false, reason: 'invite_invalid'}}
+      }
+      invites.redeem(input.username)
     }
 
     current.username = input.username

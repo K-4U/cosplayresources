@@ -22,4 +22,4 @@ export const MINIMUM_AGE = 16
 export const OPERATOR_NAME = 'Koen Beckers'
 
 /** ISO date (YYYY-MM-DD) of the last change to the legal pages; bump it whenever their wording or facts change. */
-export const LAST_UPDATED = '2026-12-21'
+export const LAST_UPDATED = '2026-12-27'

@@ -21,6 +21,8 @@ import {
   routerPush,
   selectPronouns,
   signOutThroughMenu,
+  SECOND_INVITE,
+  SIGNUP_WITH_INVITE,
   signUpCompletely,
   signUpUntilVerify,
   submitLogin,
@@ -248,15 +250,15 @@ test.describe('protected pages', () => {
 // ================================================================================================================
 
 test.describe('sign up: username and email', () => {
-  test('the login page leads to the sign-up wizard', async ({page}) => {
+  test('the login page leads to the sign-up page, which asks for the invite first', async ({page}) => {
     await openLogin(page)
-    await page.getByRole('link', {name: 'Create an account'}).click()
+    await page.getByRole('link', {name: 'I have an invite'}).click()
     await expect(page).toHaveURL('/signup')
-    await expect(usernameField(page)).toBeVisible()
+    await expect(page.getByRole('textbox', {name: 'Invite code'})).toBeVisible()
   })
 
   test('a free username and email are accepted and the wizard moves to the password step @smoke', async ({page}) => {
-    await page.goto('/signup')
+    await page.goto(SIGNUP_WITH_INVITE)
     await completeAccountStep(page, NEW_ACCOUNT.username, NEW_ACCOUNT.email)
 
     await expect(page.getByText('Set your password')).toBeVisible()
@@ -264,7 +266,7 @@ test.describe('sign up: username and email', () => {
   })
 
   test('social sign-in is only offered on the first signup step', async ({page}) => {
-    await page.goto('/signup')
+    await page.goto(SIGNUP_WITH_INVITE)
     const social = page.getByRole('button', {name: /Continue with/})
     await expect(social.first()).toBeVisible()
     await completeAccountStep(page, NEW_ACCOUNT.username, NEW_ACCOUNT.email)
@@ -274,13 +276,13 @@ test.describe('sign up: username and email', () => {
   })
 
   test('signup has a way back to the home page', async ({page}) => {
-    await page.goto('/signup')
+    await page.goto(SIGNUP_WITH_INVITE)
     await page.getByRole('main').getByRole('link', {name: 'Back to home'}).click()
     await expect(page).toHaveURL('/')
   })
 
   test('Next stays blocked until the person confirms their age, and the terms and privacy statement are offered', async ({page}) => {
-    await page.goto('/signup')
+    await page.goto(SIGNUP_WITH_INVITE)
     await fillAccountStep(page, NEW_ACCOUNT.username, NEW_ACCOUNT.email)
     await expect(page.getByText('Email is available!')).toBeVisible()
     await expect(nextButton(page)).toBeDisabled()
@@ -294,7 +296,7 @@ test.describe('sign up: username and email', () => {
   })
 
   test('a username that is taken is flagged, offers free suggestions, and blocks Next', async ({page}) => {
-    await page.goto('/signup')
+    await page.goto(SIGNUP_WITH_INVITE)
     await fillAccountStep(page, 'cosplayer', NEW_ACCOUNT.email)
 
     await expect(page.getByText('Username is already taken')).toBeVisible()
@@ -311,7 +313,7 @@ test.describe('sign up: username and email', () => {
   })
 
   test('a username taken in another letter case is also taken', async ({page}) => {
-    await page.goto('/signup')
+    await page.goto(SIGNUP_WITH_INVITE)
     await fillAccountStep(page, 'Admin', NEW_ACCOUNT.email)
 
     await expect(page.getByText('Username is already taken')).toBeVisible()
@@ -324,7 +326,7 @@ test.describe('sign up: username and email', () => {
     ['too long', 'a'.repeat(21)],
   ] as const) {
     test(`a username that is ${label} is refused and blocks Next`, async ({page}) => {
-      await page.goto('/signup')
+      await page.goto(SIGNUP_WITH_INVITE)
       await fillAccountStep(page, name, NEW_ACCOUNT.email)
 
       await expect(page.getByText('Only letters, numbers, hyphens and underscores allowed (3–20 chars)')).toBeVisible()
@@ -334,7 +336,7 @@ test.describe('sign up: username and email', () => {
   }
 
   test('an email address that already has an account is flagged and blocks Next', async ({page}) => {
-    await page.goto('/signup')
+    await page.goto(SIGNUP_WITH_INVITE)
     await fillAccountStep(page, NEW_ACCOUNT.username, 'cosplayer@example.com')
 
     await expect(page.getByText('An account with this email already exists')).toBeVisible()
@@ -343,7 +345,7 @@ test.describe('sign up: username and email', () => {
   })
 
   test('an email address that is not an email is flagged and blocks Next', async ({page}) => {
-    await page.goto('/signup')
+    await page.goto(SIGNUP_WITH_INVITE)
     await fillAccountStep(page, NEW_ACCOUNT.username, 'not-an-email')
 
     await expect(page.getByText('Enter a valid email address')).toBeVisible()
@@ -352,7 +354,7 @@ test.describe('sign up: username and email', () => {
   })
 
   test('Next stays blocked until both fields are filled and the age is confirmed', async ({page}) => {
-    await page.goto('/signup')
+    await page.goto(SIGNUP_WITH_INVITE)
     await expect(nextButton(page)).toBeDisabled()
 
     await usernameField(page).fill(NEW_ACCOUNT.username)
@@ -370,7 +372,7 @@ test.describe('sign up: username and email', () => {
 
 test('focused wizard fields remain fully visible after animated transitions', async ({page}) => {
   await page.setViewportSize({width: 783, height: 593})
-  await page.goto('/signup')
+  await page.goto(SIGNUP_WITH_INVITE)
   await completeAccountStep(page, NEW_ACCOUNT.username, NEW_ACCOUNT.email)
   const assertVisibleWithinWindow = async (label: string) => {
     const field = page.getByRole('textbox', {name: label, exact: true})
@@ -407,7 +409,7 @@ test('focused wizard fields remain fully visible after animated transitions', as
 
 test.describe('sign up: password', () => {
   test.beforeEach(async ({page}) => {
-    await page.goto('/signup')
+    await page.goto(SIGNUP_WITH_INVITE)
     await completeAccountStep(page, NEW_ACCOUNT.username, NEW_ACCOUNT.email)
   })
 
@@ -636,7 +638,7 @@ test.describe('sign up: finish and sign in', () => {
     await signUpCompletely(page)
 
     // back to the wizard in-app (the mock account is gone after a full page load)
-    await routerPush(page, '/signup')
+    await routerPush(page, `/signup?invite=${SECOND_INVITE}`)
     await fillAccountStep(page, NEW_ACCOUNT.username, 'second@example.com')
     await expect(page.getByText('Username is already taken')).toBeVisible()
     await expect(nextButton(page)).toBeDisabled()
@@ -645,7 +647,7 @@ test.describe('sign up: finish and sign in', () => {
   test('an email address that is already registered cannot be signed up again', async ({page}) => {
     await signUpCompletely(page)
 
-    await routerPush(page, '/signup')
+    await routerPush(page, `/signup?invite=${SECOND_INVITE}`)
     await fillAccountStep(page, 'second_account', NEW_ACCOUNT.email)
     await expect(page.getByText('An account with this email already exists')).toBeVisible()
     await expect(nextButton(page)).toBeDisabled()

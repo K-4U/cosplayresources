@@ -91,6 +91,13 @@ share the same state.
 
 Route guards in `src/router/index.ts` protect routes with `requiresAuth: true` or `action`/`subject` meta.
 
+### Closed beta: invites
+
+- `useInvite()` holds the accepted code (sessionStorage, so it survives the Google / Discord redirect); `InviteGate` asks for it on
+  `/signup` and, for a new social user, on `/complete-profile`. Never check `BETA` or a code anywhere else in the sign-up flow
+- Admin page: `/admin/users/invites` (`useInviteAdmin`). Share link: `/signup?invite=K7MP-4XQR`
+- E2e: open `SIGNUP_WITH_INVITE` (`tests/e2e/helpers/join.ts`) instead of `/signup`
+
 ## Data Access
 
 ONE gateway for everything that goes in or out of the backend. Never import `aws-amplify/data` or `aws-amplify/storage`

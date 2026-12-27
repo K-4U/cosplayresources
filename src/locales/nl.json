@@ -1604,6 +1604,36 @@
       "back": "Terug",
       "complete": "Voltooien",
       "validationRequired": "Vul a.u.b. alle velden in."
+    },
+    "invite": {
+      "title": "Je hebt een uitnodiging nodig",
+      "text": "Cosplay Resources is in bèta. Een nieuw account maken kan voorlopig alleen op uitnodiging. Alles lezen kan zonder account.",
+      "socialText": "Je bent ingelogd met {provider}, maar daar hoort hier nog geen account bij. Cosplay Resources is in bèta, dus voor een nieuw account heb je een uitnodiging nodig.",
+      "otherProvider": "een andere site",
+      "label": "Uitnodigingscode",
+      "hint": "Ziet eruit als K7MP-4XQR. De hele link plakken mag ook.",
+      "submit": "Uitnodiging gebruiken",
+      "accepted": "Uitnodiging geaccepteerd",
+      "problem": {
+        "required": "Vul je uitnodigingscode in.",
+        "unknown": "We kennen deze code niet. Kijk of er een typefout in zit.",
+        "used": "Deze uitnodiging is al gebruikt. Elke uitnodiging werkt één keer.",
+        "revoked": "Deze uitnodiging is ingetrokken. Vraag om een nieuwe.",
+        "held": "Iemand anders meldt zich al aan met deze uitnodiging. Vraag om een nieuwe.",
+        "failed": "We konden de code niet controleren. Probeer het zo nog eens."
+      },
+      "none": {
+        "title": "Geen uitnodiging?",
+        "stores": "Winkels bekijken",
+        "tips": "Tips bekijken",
+        "news": "We laten het hier weten als iedereen mee kan doen:",
+        "instagramLabel": "Instagram (opent in nieuw tabblad)"
+      },
+      "notNow": "Niet nu, verder kijken",
+      "lookupFailed": "We konden niet controleren of je al een account hebt.",
+      "retry": "Opnieuw proberen",
+      "betaNote": "We zijn in bèta: een nieuw account kan alleen op uitnodiging.",
+      "have": "Ik heb een uitnodiging"
     }
   },
   "admin": {
@@ -1922,6 +1952,45 @@
       "restored": "Tip hersteld",
       "restore": "Herstellen",
       "softDeleteConfirm": "Deze tip zacht verwijderen? Het wordt verborgen maar niet permanent verwijderd."
+    },
+    "invites": {
+      "title": "Uitnodigingen",
+      "breadcrumb": "Uitnodigingen",
+      "description": "Maak uitnodigingscodes voor de bèta en zie wie er lid werd",
+      "intro": "Met elke code kan één persoon een account maken. De code werkt tot hij gebruikt is of tot jij hem intrekt.",
+      "create": {
+        "title": "Nieuwe uitnodiging",
+        "note": "Voor wie is deze?",
+        "noteHint": "Optioneel, alleen admins zien dit. Vul geen e-mailadres in.",
+        "submit": "Uitnodiging maken",
+        "done": "Uitnodiging gemaakt"
+      },
+      "copyLink": "Link kopiëren",
+      "copyCode": "Code kopiëren",
+      "copyLinkFor": "Link kopiëren voor {code}",
+      "copyCodeFor": "Code {code} kopiëren",
+      "linkCopied": "Uitnodigingslink gekopieerd",
+      "codeCopied": "Uitnodigingscode gekopieerd",
+      "copyFailed": "Kopiëren lukte niet. Selecteer de code en kopieer hem zelf.",
+      "revoke": "Intrekken",
+      "revokeFor": "{code} intrekken",
+      "revokeMessage": "{code} intrekken? Niemand kan zich er dan nog mee aanmelden. Dit kun je niet terugdraaien.",
+      "revoked": "{code} ingetrokken",
+      "revokeUsed": "{code} is al gebruikt en kan niet meer worden ingetrokken.",
+      "failed": "Dat lukte niet. Probeer het opnieuw.",
+      "loadFailed": "De uitnodigingen konden niet worden geladen.",
+      "retry": "Opnieuw proberen",
+      "empty": "Nog geen uitnodigingen. Maak er een en deel de link.",
+      "list": "Alle uitnodigingen",
+      "created": "Gemaakt",
+      "joined": "{'@'}{username} is lid geworden",
+      "signingUp": "{'@'}{username} meldt zich aan",
+      "status": {
+        "open": "Open",
+        "reserved": "Bezig met aanmelden",
+        "used": "Gebruikt",
+        "revoked": "Ingetrokken"
+      }
     }
   },
   "userMenu": {

@@ -147,10 +147,10 @@ test.describe('home: entry points', () => {
       await expect(page.getByRole('link', {name: new RegExp(`${TIP.worbla} By`)})).toBeVisible()
     })
 
-    test('"Create account" leads to the sign-up page', async ({page}) => {
+    test('"I have an invite" leads to the sign-up page', async ({page}) => {
       await page.goto('/')
 
-      await page.getByRole('region', {name: 'Join in'}).getByRole('link', {name: 'Create account'}).click()
+      await page.getByRole('region', {name: 'Join in'}).getByRole('link', {name: 'I have an invite'}).click()
       await expect(page).toHaveURL('/signup')
     })
 

@@ -8,14 +8,18 @@ definePage({
   },
 })
 
-import {computed, onMounted, ref} from 'vue'
+import {computed, onMounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import CenteredSpinner from '@/components/CenteredSpinner.vue'
+import InviteGate from '@/modules/users/components/auth/InviteGate.vue'
 import CompleteProfileWizard from '@/modules/users/components/auth/CompleteProfileWizard.vue'
 import LinkAccountPrompt from '@/modules/users/components/auth/LinkAccountPrompt.vue'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {useAccountLinking} from '@/modules/users/composables/useAccountLinking'
+import {useInvite} from '@/modules/users/composables/useInvite'
+import {reallySignOut} from '@/modules/users/composables/useSignOut'
+import {BETA} from '@amplify/modules/generic/shared/config'
 import {consumeLinkVerification} from '@/modules/users/composables/linkPendingState'
 import {captureHandledError} from '@/plugins/sentry'
 import {findAuthProviderByKey, parseFederatedUsername} from '@amplify/modules/users/auth/auth-providers'
@@ -28,6 +32,8 @@ const {user, checkStatus, signInWithProvider} = useAuth()
 const {
   candidate,
   checkingCandidate,
+  candidateLookupFailed,
+  abandoning,
   findLinkCandidate,
   beginConnectProvider,
   hasPendingProviderLink,
@@ -41,6 +47,17 @@ const {
 const autoLinking = ref(hasPendingProviderLink())
 // Set while resuming a verified link, so the spinner can say a second sign-in is coming.
 const reconnectingProviderLabel = ref('')
+
+const {acceptedInvite} = useInvite()
+// Closed beta: a new person (still on the provider's temporary session) needs an invite first. Asked after the lookup for an
+// existing account, so members never see it. Once the account is claimed the session is native and nothing is asked again.
+const needsInvite = computed(() => BETA && !acceptedInvite.value && Boolean(user.value && parseFederatedUsername(user.value.username)))
+// Mounted once, then only hidden: an invite refused at the last step keeps what was filled in.
+const wizardOpened = ref(false)
+const leaving = ref(false)
+watch([checkingCandidate, needsInvite], () => {
+  if (!checkingCandidate.value && !needsInvite.value && !leaving.value) wizardOpened.value = true
+})
 
 const providerName = computed(() => user.value?.identities?.[0]?.providerName as string | undefined)
 
@@ -111,6 +128,14 @@ function handleLinked() {
   void checkStatus({background: true}).then(() => router.push('/'))
 }
 
+/** No invite: the temporary account is deleted and the person can browse on as a guest. */
+async function leaveWithoutInvite() {
+  leaving.value = true
+  await abandonSignup()
+  await reallySignOut()
+  void router.push('/')
+}
+
 function handleAbandoned() {
   void router.push('/login')
 }
@@ -145,5 +170,25 @@ function handleAbandoned() {
     </v-row>
   </v-container>
 
-  <CompleteProfileWizard v-else />
+  <v-container v-else-if="needsInvite && candidateLookupFailed" class="py-8">
+    <v-alert class="mx-auto max-w-[560px]" type="error" variant="tonal">
+      {{ t('auth.invite.lookupFailed') }}
+      <template #append>
+        <v-btn prepend-icon="mdi:refresh" size="small" @click="findLinkCandidate">{{ t('auth.invite.retry') }}</v-btn>
+      </template>
+    </v-alert>
+  </v-container>
+
+  <template v-else>
+    <v-container v-if="needsInvite" class="py-8">
+      <div class="mx-auto max-w-[560px]">
+        <InviteGate :provider-name="providerName ?? t('auth.invite.otherProvider')">
+          <template #without-invite>
+            <v-btn :loading="abandoning || leaving" prepend-icon="mdi:arrow-left" @click="leaveWithoutInvite">{{ t('auth.invite.notNow') }}</v-btn>
+          </template>
+        </InviteGate>
+      </div>
+    </v-container>
+    <CompleteProfileWizard v-if="wizardOpened" v-show="!needsInvite"/>
+  </template>
 </template>

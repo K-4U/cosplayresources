@@ -64,7 +64,7 @@ test.describe('mock-mode featured showcase on the home page', () => {
       await expect(page.getByRole('heading', {level: 1})).toContainText('cosplay')
       await expect(page.getByRole('link', {name: 'Explore Stores'})).toBeVisible()
       await expect(page.getByRole('link', {name: 'Get Tips'})).toBeVisible()
-      await expect(page.getByRole('main').getByRole('link', {name: 'Create account'})).toHaveAttribute('href', '/signup')
+      await expect(page.getByRole('main').getByRole('link', {name: 'I have an invite'})).toHaveAttribute('href', '/signup')
       await expect(showcase(page)).toBeVisible()
       await expect(dots(page)).toHaveCount(ACTIVE_COUNT)
     })
@@ -84,7 +84,7 @@ test.describe('mock-mode featured showcase on the home page', () => {
       await expect(intro.getByRole('link')).toHaveCount(
         (await intro.getByTestId('featured-showcase').getByRole('link').count()) + (await quickActions.count()),
       )
-      await expect(intro.getByRole('link', {name: /Explore Stores|Get Tips|Create account/})).toHaveCount(0)
+      await expect(intro.getByRole('link', {name: /Explore Stores|Get Tips|I have an invite/})).toHaveCount(0)
       await expect(intro.getByRole('button', {name: /Explore Stores|Get Tips/})).toHaveCount(0)
       await expect(page.getByRole('group', {name: 'Primary actions'})).toHaveCount(0)
       await expect(page.locator('#page-title')).toHaveCount(0)

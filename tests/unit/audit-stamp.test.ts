@@ -3,7 +3,7 @@ import {UserPool} from 'aws-cdk-lib/aws-cognito';
 import {AmplifyGraphqlApi, AmplifyGraphqlDefinition} from '@aws-amplify/graphql-api-construct';
 import {describe, expect, it} from 'vitest';
 import {schema} from '../../amplify/data/resource';
-import {auditedModels, stampMutationPipelines} from '../../amplify/modules/audit/stamp';
+import {auditedModels, STAMP_CODE, stampMutationPipelines} from '../../amplify/modules/audit/stamp';
 
 /**
  * The stamp is spliced into resolver pipelines Amplify generates (a CDK escape hatch). This synthesizes the real schema
@@ -24,7 +24,24 @@ function synthesize() {
 const names = (resolver: {stack: Stack; pipelineConfig?: unknown}) =>
     ((resolver.pipelineConfig as {functions: string[]}).functions).map(fn => JSON.stringify(resolver.stack.resolve(fn)));
 
+/** Runs the stamp's request handler as plain JS; `unauthorized()` ends a resolver, so it throws here. */
+function runStamp(identity: {sub: string; username?: string} | null) {
+    const body = STAMP_CODE.replace(/^import.*$/m, '').replaceAll('export function', 'function');
+    const ctx = {identity, args: {input: {} as Record<string, unknown>}};
+    const util = {unauthorized: () => { throw new Error('Unauthorized'); }};
+    new Function('util', 'ctx', `${body}\nrequest(ctx);`)(util, ctx);
+    return ctx.args.input;
+}
+
 describe('audit stamp', () => {
+    it('stamps a member, and refuses a guest and the temporary user of an unfinished social sign-up', () => {
+        expect(runStamp({sub: 's1', username: 'cosplayer'})).toEqual({lastModifiedBy: 's1'});
+        expect(runStamp({sub: 's1', username: 'google_fan'})).toEqual({lastModifiedBy: 's1'});
+        expect(() => runStamp(null)).toThrow('Unauthorized');
+        expect(() => runStamp({sub: 's1', username: 'google_115629384756102938475'})).toThrow('Unauthorized');
+        expect(() => runStamp({sub: 's1', username: 'discord_80351110224678912'})).toThrow('Unauthorized');
+    });
+
     it('every model declaring lastModifiedBy gets the stamp directly before the data resolver of its create and update', () => {
         const models = auditedModels(graphql);
         expect(models).toEqual(expect.arrayContaining(['Store', 'Tip', 'NewsItem', 'FeaturedCosplay', 'Profile', 'Comment']));

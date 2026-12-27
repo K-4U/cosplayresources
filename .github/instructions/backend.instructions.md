@@ -366,6 +366,15 @@ Moderator need TOTP unless the account has no password (`custom:passwordSetAt`: 
   stack and cannot reach the data tables, so `Profile.publicGroups` may lag until the next group sync.
 - A token trigger cannot do this: Amplify sends the ACCESS token to AppSync and editing it needs a paid Cognito feature plan.
 
+## Closed beta: invites
+
+- `BETA` (`amplify/modules/generic/shared/config.ts`) is the only switch: invite requirement, beta texts, `noindex`. `false` + deploy
+  opens registration; the next `cleanup-unfinished-signups` run then deletes all invite rows
+- Rules live in `amplify/modules/users/invites/`: `invite-code.ts` (format, shared with the frontend), `invite-store.ts` (reserve, redeem,
+  revoke: conditional writes only), `invites-table.ts` (table in the auth stack; triggers get access through `allowInvites()`)
+- One code = one account. `pre-signup` reserves, `post-confirmation` redeems; `claimNativeUsername` does both for Google / Discord
+- `checkInvite` is public and only informs; the Lambdas above decide. `listInvites`, `createInvite`, `revokeInvite`: Admin
+
 ## Lambda Triggers
 
 Post-authentication trigger at `amplify/modules/users/functions/post-authentication/` — updates `lastLogin` on Profile.

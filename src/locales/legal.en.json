@@ -20,7 +20,12 @@
         ],
         "table": {
           "caption": "What I collect, when, why and on what legal basis",
-          "columns": ["What", "When", "Why", "Legal basis"],
+          "columns": [
+            "What",
+            "When",
+            "Why",
+            "Legal basis"
+          ],
           "rows": [
             [
               "Email address, username, nickname, pronouns and an optional avatar. Your password is stored as a hash by AWS Cognito: I never see it.",
@@ -33,6 +38,12 @@
               "When you choose to sign in with them",
               "To run your account and let you sign in",
               "Performance of a contract"
+            ],
+            [
+              "Invites during the beta: which invite code you used, your username and when. An admin may have added a short note about who the invite was for.",
+              "When you sign up with an invite",
+              "To let only invited people join during the beta, and to act on misuse",
+              "Legitimate interest"
             ],
             [
               "What you post: stores, tips, comments, votes, favourites and photos",
@@ -111,6 +122,7 @@
         "title": "How long I keep it",
         "items": [
           "Account data: until you delete your account or ask me to.",
+          "Invites: until the beta ends. Then all of them are deleted.",
           "Error and performance reports in Sentry: 90 days.",
           "Visit statistics and browser errors in CloudWatch RUM: 30 days, after which AWS deletes them automatically.",
           "Server logs: 7 days.",
@@ -197,7 +209,12 @@
         "title": "What is stored",
         "table": {
           "caption": "What the site stores on your device, where, why and whether it needs your consent",
-          "columns": ["What", "Where", "Why", "Consent needed"],
+          "columns": [
+            "What",
+            "Where",
+            "Why",
+            "Consent needed"
+          ],
           "rows": [
             [
               "Sign-in session (tokens from AWS Cognito and Amplify)",
@@ -221,6 +238,12 @@
               "A one-time hint to check your preferences after sign-up",
               "Session storage",
               "Shows the hint once",
+              "No, functional"
+            ],
+            [
+              "The invite code you sign up with, during the beta",
+              "Session storage",
+              "Keeps the code while you sign up, also when you go to Google or Discord and back",
               "No, functional"
             ],
             [

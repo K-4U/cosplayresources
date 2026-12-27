@@ -1,6 +1,7 @@
 import {defineFunction} from '@aws-amplify/backend';
 import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
 import {defineModule} from '#modules/generic/AmplifyModule';
+import {allowInvites} from '#modules/users/invites/invites-table';
 
 export const cleanupUnfinishedSignups = defineModule({
     name: 'cleanupUnfinishedSignups',
@@ -26,5 +27,8 @@ export const cleanupUnfinishedSignups = defineModule({
             actions: ['dynamodb:DeleteItem'],
             resources: [backend.data.resources.tables['Profile'].tableArn],
         }));
+
+        // Once the beta is over, the invite rows are deleted here.
+        allowInvites(backend, lambda, 'dynamodb:Scan', 'dynamodb:DeleteItem');
     },
 });

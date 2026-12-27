@@ -1,6 +1,7 @@
 import {defineFunction} from '@aws-amplify/backend';
 import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
 import {defineModule} from '#modules/generic/AmplifyModule';
+import {allowInvites} from '#modules/users/invites/invites-table';
 
 export const linkFederatedAccount = defineModule({
     name: 'linkFederatedAccount',
@@ -15,6 +16,9 @@ export const linkFederatedAccount = defineModule({
         const bucket = backend.storage.resources.bucket;
         bucket.grantPut(lambda, 'profile-pics/*');
         lambda.addEnvironment('BUCKET_NAME', bucket.bucketName);
+
+        // claimNativeUsername takes the invite code of a new person during the closed beta.
+        allowInvites(backend, lambda, 'dynamodb:Scan', 'dynamodb:UpdateItem');
 
         lambda.addToRolePolicy(
             new PolicyStatement({

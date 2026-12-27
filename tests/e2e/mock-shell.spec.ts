@@ -1,5 +1,6 @@
 import {test, expect} from './fixtures/mock-mode'
 import {seedBrowseData, openAs} from './helpers/browse'
+import {SIGNUP_WITH_INVITE} from './helpers/join'
 
 test.describe('mock-mode shell and auth routes', () => {
   test('loads app shell for guest @smoke', async ({page}) => {
@@ -17,7 +18,7 @@ test.describe('mock-mode shell and auth routes', () => {
     // Facebook sign-in is disabled (see amplify/modules/users/auth/auth-providers.ts)
     await expect(page.getByRole('button', {name: 'Continue with Facebook'})).toHaveCount(0)
 
-    await page.goto('/signup')
+    await page.goto(SIGNUP_WITH_INVITE)
     await expect(page).toHaveURL('/signup')
     await expect(page.getByRole('button', {name: 'Continue with Google'})).toBeVisible()
   })

@@ -213,6 +213,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/admin/users/invites': RouteRecordInfo<
+      '/admin/users/invites',
+      '/admin/users/invites',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/comments/[id]': RouteRecordInfo<
       '/comments/[id]',
       '/comments/:id',
@@ -569,6 +576,14 @@ declare module 'vue-router/auto-routes' {
     'src/modules/users/admin/audit-log.vue': {
       routes:
         | '/admin/users/audit-log'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/modules/users/admin/invites.vue': {
+      routes:
+        | '/admin/users/invites'
       views:
         | never
       pathParamNames:

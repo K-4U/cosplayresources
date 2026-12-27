@@ -13,6 +13,8 @@ import {identityFields, usernameFields} from '@/modules/users/constants/authVali
 import {getDefaultAvatarUrl, suggestUsernameFromAttributes} from '@/modules/users/constants/signup'
 import {reauthenticateAsLinkedAccount} from '@/modules/users/composables/useAccountLinking'
 import {useUsernameAvailability} from '@/modules/users/composables/useUsernameAvailability'
+import {BETA} from '@amplify/modules/generic/shared/config'
+import {useInvite} from '@/modules/users/composables/useInvite'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {normalizeLanguage} from '@/plugins/i18n'
 import {useOwnGroups} from '@/modules/users/composables/useOwnGroups'
@@ -25,6 +27,7 @@ export function useCompleteProfileFlow() {
   const authClient = useData()
   const {checkStatus} = useAuth()
   const {save: saveOwnGroups} = useOwnGroups()
+  const {acceptedInvite, rejectInvite, clearInvite} = useInvite()
 
   const step = ref(1)
   const ageConfirmed = ref(false)
@@ -182,8 +185,14 @@ export function useCompleteProfileFlow() {
       // that case so a later avatar/Profile.create failure remains retryable.
       if (currentUser.username !== claimedUsername) {
         const {data: claimResult} = await authClient.mutations.claimNativeUsername(
-          {username: claimedUsername}
+          {username: claimedUsername, ...(BETA ? {inviteCode: acceptedInvite.value} : {})}
         )
+
+        if (claimResult?.reason === 'invite_invalid') {
+          // The page shows the invite question again; what was filled in here stays.
+          await rejectInvite()
+          return
+        }
 
         if (!claimResult?.success) {
           if (claimResult?.reason === 'username_taken') {
@@ -268,6 +277,8 @@ export function useCompleteProfileFlow() {
       if (groups.value.length && !await saveOwnGroups([], groups.value)) toast.error(t('groups.optIn.saveFailed'))
 
       await checkStatus()
+      // Only now: until the session is known to be the new account's, the page would ask for an invite again.
+      clearInvite()
       toast.success(t('auth.completeProfile.successMessage'))
       await router.replace('/')
     } catch (error: any) {

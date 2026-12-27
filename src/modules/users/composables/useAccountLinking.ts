@@ -58,6 +58,8 @@ export function useAccountLinking() {
   // flashing complete-profile.vue's CompleteProfileWizard fallback (its v-else-if chain treats
   // "not checking, no candidate, not auto-linking" as "brand new signup").
   const checkingCandidate = ref(true)
+  // The lookup itself failed: we do not know whether this person already has an account.
+  const candidateLookupFailed = ref(false)
   const attemptsRemaining = ref(MAX_ATTEMPTS)
   const linking = ref(false)
   const abandoning = ref(false)
@@ -67,8 +69,10 @@ export function useAccountLinking() {
   // 'none' when this is a brand-new account. Nothing is ever linked silently.
   async function findLinkCandidate(): Promise<'candidate' | 'none'> {
     checkingCandidate.value = true
+    candidateLookupFailed.value = false
     try {
-      const {data} = await client.queries.findLinkCandidate()
+      const {data, errors} = await client.queries.findLinkCandidate()
+      candidateLookupFailed.value = Boolean(errors?.length)
 
       if (data?.found) {
         candidate.value = {
@@ -86,6 +90,7 @@ export function useAccountLinking() {
     } catch (err) {
       captureHandledError(err, {context: 'useAccountLinking.findLinkCandidate'})
       console.error('[account-linking] findLinkCandidate failed', err)
+      candidateLookupFailed.value = true
       candidate.value = null
       checkingCandidate.value = false
       return 'none'
@@ -199,6 +204,7 @@ export function useAccountLinking() {
   return {
     candidate,
     checkingCandidate,
+    candidateLookupFailed,
     attemptsRemaining,
     linking,
     abandoning,

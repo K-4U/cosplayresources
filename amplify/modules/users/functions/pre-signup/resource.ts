@@ -1,6 +1,7 @@
 import {defineFunction} from '@aws-amplify/backend';
 import {PolicyStatement} from 'aws-cdk-lib/aws-iam';
 import {defineModule} from '#modules/generic/AmplifyModule';
+import {allowInvites} from '#modules/users/invites/invites-table';
 
 export const preSignUp = defineModule({
     name: 'preSignUp',
@@ -20,5 +21,7 @@ export const preSignUp = defineModule({
                 resources: ['arn:aws:ssm:*:*:parameter/turnstile/*'],
             })
         );
+        // Closed beta: holds the invite code for this sign-up.
+        allowInvites(backend, backend.preSignUp.resources.lambda, 'dynamodb:UpdateItem');
     },
 });

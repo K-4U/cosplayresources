@@ -15,11 +15,15 @@ import {
 import {PutObjectCommand, S3Client} from '@aws-sdk/client-s3';
 import {randomBytes} from 'crypto';
 import {isNativeUsername, parseFederatedUsername, parseLinkedProviders} from '#modules/users/auth/federated-provider';
+import {createInviteStore, invitesTableName} from '#modules/users/invites/invite-store';
+import {BETA} from '#shared/config';
+import {createDocumentClient, createDynamo} from '#shared/dynamo';
 import {UPLOADER_METADATA_KEY} from '#shared/member-keys';
 import {reportError, withSentry} from '#shared/sentry';
 
 const cognito = new CognitoIdentityProviderClient({});
 const s3 = new S3Client({});
+const dynamo = createDynamo(createDocumentClient());
 
 function getUserPoolId(): string {
     const id = process.env.USER_POOL_ID;
@@ -47,7 +51,13 @@ interface AppSyncIdentity {
 interface AppSyncEvent {
     typeName: string;
     fieldName: string;
-    arguments: {password?: string | null; nativeUsername?: string | null; token?: string | null; username?: string | null};
+    arguments: {
+        password?: string | null;
+        nativeUsername?: string | null;
+        token?: string | null;
+        username?: string | null;
+        inviteCode?: string | null;
+    };
     identity?: AppSyncIdentity;
 }
 
@@ -274,7 +284,7 @@ async function handleFindLinkCandidate(event: AppSyncEvent): Promise<FindLinkCan
 
 interface LinkResult {
     success: boolean;
-    reason?: 'invalid_password' | 'no_candidate' | 'username_taken' | 'error';
+    reason?: 'invalid_password' | 'no_candidate' | 'username_taken' | 'invite_invalid' | 'error';
     nativeUsername?: string;
     linkToken?: string;
 }
@@ -322,8 +332,23 @@ async function handleClaimNativeUsername(event: AppSyncEvent): Promise<LinkResul
         return {success: false, reason: 'no_candidate'};
     }
 
+    // Closed beta: hold the invite before anything is created. A failure further down keeps it held for this email address,
+    // so the person can simply try again.
+    if (BETA) {
+        try {
+            const reserved = await createInviteStore(dynamo, invitesTableName())
+                .reserve(event.arguments.inviteCode, {username: requestedUsername, email});
+            if (!reserved) return {success: false, reason: 'invite_invalid'};
+        }
+        catch (error) {
+            reportError(error, {handler: 'link-federated-account', stage: 'claimNativeUsername reserve invite failed'});
+            return {success: false, reason: 'error'};
+        }
+    }
+
+    let nativeSub: string | undefined;
     try {
-        await cognito.send(new AdminCreateUserCommand({
+        const created = await cognito.send(new AdminCreateUserCommand({
             UserPoolId: getUserPoolId(),
             Username: requestedUsername,
             UserAttributes: [
@@ -344,6 +369,7 @@ async function handleClaimNativeUsername(event: AppSyncEvent): Promise<LinkResul
             // we never intend to expose.
             MessageAction: 'SUPPRESS',
         }));
+        nativeSub = created.User?.Attributes?.find((attr) => attr.Name === 'sub')?.Value;
 
         await cognito.send(new AdminSetUserPasswordCommand({
             UserPoolId: getUserPoolId(),
@@ -383,6 +409,17 @@ async function handleClaimNativeUsername(event: AppSyncEvent): Promise<LinkResul
             reportError(cleanupError, {handler: 'link-federated-account', stage: 'claimNativeUsername cleanup failed after link error'});
         }
         return {success: false, reason: 'error'};
+    }
+
+    if (BETA) {
+        // The account exists by now, so a failure here is reported and never blocks the person.
+        try {
+            const redeemed = Boolean(nativeSub) && await createInviteStore(dynamo, invitesTableName()).redeem(requestedUsername, nativeSub!);
+            if (!redeemed) throw new Error('The reserved invite could not be redeemed');
+        }
+        catch (error) {
+            reportError(error, {handler: 'link-federated-account', stage: 'claimNativeUsername redeem invite failed'});
+        }
     }
 
     try {

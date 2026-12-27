@@ -1,9 +1,13 @@
 import {defineAsyncComponent} from 'vue'
 import {type AppLanguage, DEFAULT_APP_LANGUAGE} from '@/plugins/i18n'
+import {BETA} from '@amplify/modules/generic/shared/config'
 import type {AppModule} from '../types'
 import AppearanceSettings from './components/settings/AppearanceSettings.vue'
 import DefaultPageSettings from './components/settings/DefaultPageSettings.vue'
 import LanguageSettings from './components/settings/LanguageSettings.vue'
+
+// Lazy, like the panel below. Only during the closed beta.
+const InvitesAdminCard = defineAsyncComponent(() => import('./components/invites/InvitesAdminCard.vue'))
 
 // Lazy: the panel pulls in the auth composables, which read the module list (a circular import otherwise).
 const SecurityPanel = defineAsyncComponent(() => import('./components/security/SecurityPanel.vue'))
@@ -66,6 +70,7 @@ export const UsersModule = {
     {id: 'security', labelKey: 'preferences.security.breadcrumb', icon: 'mdi:shield-lock-outline', to: '/preferences/security', signedIn: true, inset: true},
   ],
   enabled: () => true,
+  adminComponents: BETA ? [{component: InvitesAdminCard}] : [],
   settingsTabs: [
     {
       slug: 'general',

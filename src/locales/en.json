@@ -1604,6 +1604,36 @@
       "back": "Back",
       "complete": "Complete",
       "validationRequired": "Please fill in all fields."
+    },
+    "invite": {
+      "title": "You need an invite",
+      "text": "Cosplay Resources is in beta, so new accounts are by invite for now. You can read everything without an account.",
+      "socialText": "You signed in with {provider}, but there is no account for it here yet. Cosplay Resources is in beta, so a new account needs an invite.",
+      "otherProvider": "another site",
+      "label": "Invite code",
+      "hint": "Looks like K7MP-4XQR. Pasting the whole link works too.",
+      "submit": "Use invite",
+      "accepted": "Invite accepted",
+      "problem": {
+        "required": "Enter your invite code.",
+        "unknown": "We don't know this code. Check it for typos.",
+        "used": "This invite has already been used. Each invite works once.",
+        "revoked": "This invite was withdrawn. Ask for a new one.",
+        "held": "Someone else is signing up with this invite. Ask for a new one.",
+        "failed": "We couldn't check the code. Try again in a moment."
+      },
+      "none": {
+        "title": "No invite?",
+        "stores": "Browse stores",
+        "tips": "Browse tips",
+        "news": "We'll post when everyone can join:",
+        "instagramLabel": "Instagram (opens in new tab)"
+      },
+      "notNow": "Not now, keep browsing",
+      "lookupFailed": "We couldn't check whether you already have an account.",
+      "retry": "Try again",
+      "betaNote": "We're in beta: new accounts are by invite.",
+      "have": "I have an invite"
     }
   },
   "admin": {
@@ -1922,6 +1952,45 @@
       "restored": "Tip restored",
       "restore": "Restore",
       "softDeleteConfirm": "Soft-delete this tip? It will be hidden but not permanently removed."
+    },
+    "invites": {
+      "title": "Invites",
+      "breadcrumb": "Invites",
+      "description": "Create invite codes for the beta and see who joined",
+      "intro": "Each code lets one person create an account. It works until it is used or you revoke it.",
+      "create": {
+        "title": "New invite",
+        "note": "Who is this for?",
+        "noteHint": "Optional, only admins see it. Please don't enter an email address.",
+        "submit": "Create invite",
+        "done": "Invite created"
+      },
+      "copyLink": "Copy link",
+      "copyCode": "Copy code",
+      "copyLinkFor": "Copy link for {code}",
+      "copyCodeFor": "Copy code {code}",
+      "linkCopied": "Invite link copied",
+      "codeCopied": "Invite code copied",
+      "copyFailed": "Copying didn't work. Select the code and copy it by hand.",
+      "revoke": "Revoke",
+      "revokeFor": "Revoke {code}",
+      "revokeMessage": "Revoke {code}? Nobody can sign up with it any more. This can't be undone.",
+      "revoked": "{code} revoked",
+      "revokeUsed": "{code} has already been used, so it can't be revoked.",
+      "failed": "That didn't work. Please try again.",
+      "loadFailed": "The invites could not be loaded.",
+      "retry": "Try again",
+      "empty": "No invites yet. Create one and share the link.",
+      "list": "All invites",
+      "created": "Created",
+      "joined": "{'@'}{username} joined",
+      "signingUp": "{'@'}{username} is signing up",
+      "status": {
+        "open": "Open",
+        "reserved": "Signing up",
+        "used": "Used",
+        "revoked": "Revoked"
+      }
     }
   },
   "userMenu": {

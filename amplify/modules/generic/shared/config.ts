@@ -30,3 +30,10 @@ export const LINK_PREVIEWS_ENABLED = true
 
 /** The CDN's custom domain (production images); the CloudFront distribution in hosting/cdn.ts answers on it. */
 export const CDN_CUSTOM_DOMAIN = 'cdn.cosplayresources.nl'
+
+/**
+ * The closed beta, one switch for frontend and backend. While true: registering needs an invite code, the site says it is in
+ * beta and asks search engines not to index it. Set to false and deploy to open up; the daily `cleanupUnfinishedSignups` job
+ * then deletes every invite row (never the table).
+ */
+export const BETA: boolean = true

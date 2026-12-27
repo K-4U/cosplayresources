@@ -1,5 +1,6 @@
 import type {Locator, Page} from '@playwright/test'
 import type {Persona} from './personas'
+import {SIGNUP_WITH_INVITE} from './join'
 
 /** The three widths the layout is guarded at: phone, tablet, desktop. */
 export const VIEWPORTS = {
@@ -24,7 +25,7 @@ export const CORE_PAGES: CorePage[] = [
   {name: 'store-detail', path: '/stores/store-foam', persona: 'guest', ready: (p) => p.getByText('Foam Depot').first()},
   {name: 'news-list', path: '/news', persona: 'guest', ready: (p) => p.getByText('Convention season guide').first()},
   {name: 'login', path: '/login', persona: 'guest', ready: (p) => p.getByRole('button', {name: 'Sign in'})},
-  {name: 'signup', path: '/signup', persona: 'guest', ready: (p) => p.getByRole('textbox', {name: 'Choose a username'})},
+  {name: 'signup', path: SIGNUP_WITH_INVITE, persona: 'guest', ready: (p) => p.getByRole('textbox', {name: 'Choose a username'})},
   {name: 'add-tip', path: '/tips/add', persona: 'user', ready: (p) => p.getByRole('button', {name: /Go straight to editor/})},
 ]
 

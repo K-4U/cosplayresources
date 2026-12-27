@@ -1,6 +1,7 @@
 import {demoRecords} from './locations'
 import {demoNotifications} from './notifications'
 import {demoFeedback} from './feedbackDemo'
+import {mockInvites, type MockInvite, seedInvites} from './invites'
 import {publicGroupsOf} from '@amplify/modules/users/auth/groups'
 
 type Primitive = string | number | boolean | null
@@ -67,10 +68,14 @@ export interface MockRuntimeState {
     forceSearchRateLimit: boolean
     // Makes the `search` query mock return a GraphQL error (the search page's "did not work" state and the gateway's toast).
     forceSearchFailure: boolean
+    // Makes the `findLinkCandidate` query mock return a GraphQL error (complete-profile's "could not check" state).
+    forceLinkCandidateFailure: boolean
     // Set to make the `findLinkCandidate` query mock report an existing account the signed-in
     // federated user must verify against -- see useAccountLinking.ts / LinkAccountPrompt.vue.
     linkCandidate: {maskedUsername: string; hasPassword: boolean; linkedProviders: string[]} | null
   }
+  // The invite codes of the closed beta (not a model: a plain table behind the `invites` Lambda).
+  invites: MockInvite[]
   // Every `uploadData` call of the mock (path, size, content type), for test assertions. `hasExif` says whether the
   // uploaded bytes still contain an EXIF block (only set for Blob data; text uploads such as SVG have none).
   uploads: Array<{path: string; size: number; contentType: string; hasExif?: boolean}>
@@ -144,6 +149,16 @@ const createInitialState = (): MockRuntimeState => {
       pronouns: 'he/him',
       passwordSetAt: now(),
       lastSeen: now(),
+    },
+    // A new Google user on Cognito's temporary account: needs an invite during the closed beta.
+    'mock-user-google': {
+      userId: 'mock-user-google',
+      username: 'google_115629384756102938475',
+      email: 'new.google@example.com',
+      password: null,
+      confirmed: true,
+      groups: ['User'],
+      identities: [{providerName: 'Google'}],
     },
     [shadowUserId]: {
       userId: shadowUserId,
@@ -422,8 +437,10 @@ const createInitialState = (): MockRuntimeState => {
       forceUrlMetadataFailure: false,
       forceAddressLookupFailure: false,
       forceFeedbackRateLimit: false,
+      forceLinkCandidateFailure: false,
       linkCandidate: null,
     },
+    invites: seedInvites(now()),
     uploads: [],
     feedbackSends: {},
     counters: {
@@ -534,6 +551,8 @@ declare global {
       setCurrentUser: (username: string | null) => void
       /** Runs one model call (`client.models.<model>.<op>`) as the current user, to prove what the schema rules refuse. Set by `data.ts`. */
       callModel?: (model: string, op: 'list' | 'get' | 'create' | 'update' | 'delete', input?: Record<string, unknown>) => Promise<{data: unknown; errors?: Array<{message: string}>}>
+      /** Revokes an invite code as if an Admin did it elsewhere. */
+      revokeInvite: (code: string) => void
       /** Promotes the pending upload of a featured entry to its live image (what the resize Lambda does). */
       simulateFeaturedProcessed: (id: string, size?: {width: number; height: number}) => void
       /** Marks the pending upload of a featured entry as failed (what the resize Lambda does for bad files). */
@@ -548,6 +567,7 @@ if (typeof window !== 'undefined') {
     getState: () => clone(runtimeState),
     simulateFeaturedProcessed,
     simulateFeaturedFailed,
+    revokeInvite: (code) => { mockInvites(() => runtimeState.invites).revoke(code) },
     setFlags: (flags) => {
       runtimeState.flags = {
         ...runtimeState.flags,

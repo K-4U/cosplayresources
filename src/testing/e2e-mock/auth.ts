@@ -1,3 +1,6 @@
+import {BETA} from '@amplify/modules/generic/shared/config'
+import {INVITE_INVALID} from '@amplify/modules/users/invites/invite-code'
+import {mockInvites} from './invites'
 import {Hub} from './utils'
 import {getMockState, nextMockId, nextMockToken} from './state'
 
@@ -8,6 +11,7 @@ export const MOCK_TOTP_CODE = '123456'
 const MOCK_TOTP_SECRET = 'JBSWY3DPEHPK3PXP'
 
 type AuthErrorName =
+  | 'UserLambdaValidationException'
   | 'UserNotFoundException'
   | 'UserNotConfirmedException'
   | 'UsernameExistsException'
@@ -224,12 +228,15 @@ export async function signOut() {
   emitAuthEvent('signedOut')
 }
 
+const invites = mockInvites(() => getMockState().invites)
+
 export async function signUp(input: {
   username: string
   password: string
   options?: {
     userAttributes?: Record<string, string>
     autoSignIn?: boolean
+    clientMetadata?: Record<string, string>
   }
 }) {
   const state = getMockState()
@@ -241,6 +248,11 @@ export async function signUp(input: {
   }
   if (email && findUserByEmail(email)) {
     throw createAuthError('AliasExistsException', 'Email already exists')
+  }
+
+  // The pre-signup trigger; Cognito wraps its message like this.
+  if (BETA && !invites.reserve(input.options?.clientMetadata?.inviteCode, {username, email})) {
+    throw createAuthError('UserLambdaValidationException', `PreSignUp failed with error ${INVITE_INVALID}.`)
   }
 
   const userId = nextMockId('mock-user')
@@ -274,6 +286,12 @@ export async function confirmSignUp(input: {username: string; confirmationCode: 
   const expectedCode = state.auth.verificationCodesByUsername[user.username]
   if (expectedCode !== input.confirmationCode) {
     throw createAuthError('CodeMismatchException', 'Invalid confirmation code')
+  }
+
+  // The post-confirmation trigger: without its invite the account is deleted again.
+  if (BETA && !invites.redeem(user.username)) {
+    delete state.auth.usersById[user.userId]
+    throw createAuthError('UserLambdaValidationException', `PostConfirmation failed with error ${INVITE_INVALID}.`)
   }
 
   user.confirmed = true

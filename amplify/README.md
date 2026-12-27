@@ -25,7 +25,7 @@ Two kinds of things live here, and the folder structure keeps them apart:
 
 | Folder           | What lives there |
 |------------------|------------------|
-| `users/`         | `index.ts`, `data.ts` (Profile, ModuleSettings, AuditLog, account operations), `auth/` (pool configuration, groups, social providers), `functions/` (sign-up and sign-in triggers, availability check, account linking, password and group mutations, signup cleanup), `email-builder.ts` |
+| `users/`         | `index.ts`, `data.ts` (Profile, ModuleSettings, AuditLog, account operations), `auth/` (pool configuration, groups, social providers), `functions/` (sign-up and sign-in triggers, availability check, account linking, password and group mutations, invites, signup cleanup), `invites/` (closed beta: code format, store and table), `email-builder.ts` |
 | `stores/`        | `index.ts`, `data.ts` (Store, tags, shops, favourites, material mapping), `functions/` (shop addresses, screenshots, URL metadata), `feedback-target.ts` (the Store adapter of the feedback Lambda) |
 | `comments/`      | `index.ts`, `data.ts` (Comment, softDeleteComment), `functions/` (soft delete, comment notifications) |
 | `featured/`      | `index.ts`, `data.ts` (FeaturedCosplay), `functions/` (image resize, cleanup), `seed/` (sandbox seed data and placeholder images), S3 key helpers |

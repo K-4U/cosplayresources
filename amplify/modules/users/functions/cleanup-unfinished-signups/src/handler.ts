@@ -4,6 +4,8 @@ import {
     ListUsersCommand,
     type UserType,
 } from '@aws-sdk/client-cognito-identity-provider';
+import {createInviteStore, invitesTableName} from '#modules/users/invites/invite-store';
+import {BETA} from '#shared/config';
 import {createDocumentClient, createDynamo} from '#shared/dynamo';
 import {reportError, withSentry} from '#shared/sentry';
 
@@ -24,7 +26,19 @@ function getProfileTable(): string {
     return name;
 }
 
+/** After the beta nobody needs to know who came in with which code: the privacy statement promises these rows are deleted. */
+async function deleteInvites(): Promise<void> {
+    try {
+        const deleted = await createInviteStore(dynamo, invitesTableName()).deleteAll();
+        if (deleted) console.log(`The beta is over: deleted ${deleted} invites`);
+    } catch (err) {
+        reportError(err, {handler: 'cleanup-unfinished-signups', stage: 'deleteInvites'});
+    }
+}
+
 const rawHandler = async () => {
+    if (!BETA) await deleteInvites();
+
     const cutoff = new Date(Date.now() - THIRTY_DAYS_MS);
     const userPoolId = getUserPoolId();
     const profileTable = getProfileTable();

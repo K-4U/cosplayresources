@@ -10,6 +10,11 @@ export const SEEDED_PASSWORD = 'Password123!'
 /** An account that does not exist in the mock; each test gets a fresh mock, so the names can be reused. */
 export const NEW_ACCOUNT = {username: 'fresh_cosplayer', email: 'fresh.cosplayer@example.com', password: 'Sup3r-Secret!'}
 
+/** Sign-up needs an invite during the closed beta: an open code of the mock (src/testing/e2e-mock/invites.ts), as a shared link. */
+export const SIGNUP_WITH_INVITE = '/signup?invite=K7MP-4XQR'
+/** A second open code, for a second sign-up in one test. */
+export const SECOND_INVITE = 'R4T8-W2YN'
+
 /** In-app navigation (a full page load would wipe the in-memory mock, including flags and new accounts). */
 export async function routerPush(page: Page, path: string) {
   await page.evaluate((to) => {
@@ -94,7 +99,7 @@ export async function typeCode(page: Page, code: string) {
 
 /** Sign-up wizard up to (and including) the "Verify your email" step. */
 export async function signUpUntilVerify(page: Page, account = NEW_ACCOUNT) {
-  await page.goto('/signup')
+  await page.goto(SIGNUP_WITH_INVITE)
   await completeAccountStep(page, account.username, account.email)
   await fillPasswordStep(page, account.password)
   await nextButton(page).click()

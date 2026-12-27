@@ -3,6 +3,7 @@ import {checkAvailability} from './functions/check-availability/resource';
 import {linkFederatedAccount} from './functions/link-federated-account/resource';
 import {notifyPasswordChanged} from './functions/notify-password-changed/resource';
 import {mfa} from './functions/mfa/resource';
+import {invites} from './functions/invites/resource';
 import {setInitialPassword} from './functions/set-initial-password/resource';
 import {setUserGroup} from './functions/set-user-group/resource';
 import {setOwnGroup} from './functions/set-own-group/resource';
@@ -88,6 +89,41 @@ export const usersData = {
     allow.group('Admin').to(['read']),
     allow.group('Moderator').to(['read']),
   ]),
+
+  // An invite code of the closed beta as an Admin sees it (table and rules: `invites/invite-store.ts`).
+  Invite: a.customType({
+    code: a.string().required(),
+    status: a.string().required(),
+    note: a.string(),
+    createdAt: a.string().required(),
+    username: a.string(),
+    usedAt: a.string(),
+  }),
+
+  // Closed beta. `checkInvite` is asked before an account exists and answers only valid, unknown, used or revoked.
+  checkInvite: a.query()
+      .arguments({code: a.string().required()})
+      .returns(a.string().required())
+      .handler(a.handler.function(invites.getResource()))
+      .authorization(allow => [allow.publicApiKey(), allow.authenticated()]),
+
+  listInvites: a.query()
+      .returns(a.ref('Invite').array())
+      .handler(a.handler.function(invites.getResource()))
+      .authorization(allow => [allow.group('Admin')]),
+
+  createInvite: a.mutation()
+      .arguments({note: a.string()})
+      .returns(a.ref('Invite'))
+      .handler(a.handler.function(invites.getResource()))
+      .authorization(allow => [allow.group('Admin')]),
+
+  // False when the code was already used (or never existed).
+  revokeInvite: a.mutation()
+      .arguments({code: a.string().required()})
+      .returns(a.boolean())
+      .handler(a.handler.function(invites.getResource()))
+      .authorization(allow => [allow.group('Admin')]),
 
   checkAvailability: a.query()
       .arguments({username: a.string(), email: a.string()})
@@ -182,7 +218,8 @@ export const usersData = {
   // links the provider identity onto the new native user, and mints the one-time silent re-auth
   // token the frontend uses to switch into that new account before creating Profile/ModuleSettings.
   claimNativeUsername: a.mutation()
-      .arguments({username: a.string().required()})
+      // `inviteCode` is required (and used up) while the closed beta runs.
+      .arguments({username: a.string().required(), inviteCode: a.string()})
       .returns(a.customType({
         success: a.boolean().required(),
         reason: a.string(),

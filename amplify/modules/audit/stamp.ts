@@ -1,9 +1,19 @@
 import {Stack} from 'aws-cdk-lib';
+import {AUTH_PROVIDERS} from '#modules/users/auth/auth-providers';
 import {CfnDataSource, CfnFunctionConfiguration, CfnResolver} from 'aws-cdk-lib/aws-appsync';
 
-const STAMP_CODE = `import {util} from '@aws-appsync/utils';
+/**
+ * A social sign-in that has not finished registering is signed in as Cognito's temporary user (`google_1156...`). It owns no
+ * data in the app, and in the closed beta it has no invite, so it may not write either. Its name is always longer than the 20
+ * characters a member's username can have, which keeps a member called `google_fan` out of this.
+ */
+const IS_TEMPORARY_USER = `username.length > 20 && (${AUTH_PROVIDERS.map(({key}) => `username.startsWith('${key}_')`).join(' || ')})`;
+
+export const STAMP_CODE = `import {util} from '@aws-appsync/utils';
 export function request(ctx) {
   if (!ctx.identity?.sub) util.unauthorized();
+  const username = ctx.identity.username ?? '';
+  if (${IS_TEMPORARY_USER}) util.unauthorized();
   ctx.args.input.lastModifiedBy = ctx.identity.sub;
   return {payload: null};
 }

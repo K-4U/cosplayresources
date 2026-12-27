@@ -39,6 +39,8 @@ import {
 } from '@/modules/users/constants/authValidation';
 import {validateOnceFlagged} from '@/utils/formValidation';
 import {getDefaultAvatarUrl} from '@/modules/users/constants/signup';
+import {BETA} from '@amplify/modules/generic/shared/config';
+import {isInviteRefusal, useInvite} from '@/modules/users/composables/useInvite';
 import {useOwnGroups} from '@/modules/users/composables/useOwnGroups';
 import type {CognitoGroup} from '@amplify/modules/users/auth/groups';
 import {useResendCooldown} from '@/modules/users/composables/useResendCooldown';
@@ -71,6 +73,7 @@ export function useSignupFlow() {
     const moduleSettings = useModuleSettingsStore();
     const router = useRouter();
     const pendingVerification = usePendingVerificationStore();
+    const {acceptedInvite, rejectInvite, clearInvite} = useInvite();
 
     const step = ref(1);
     const loading = ref(false);
@@ -169,6 +172,15 @@ export function useSignupFlow() {
         toast.error(message);
     }
 
+    /** Closed beta: the invite was lost to somebody else or revoked. Back to the start, where the page asks for another one. */
+    async function returnToInvite() {
+        sessionStorage.removeItem(PENDING_SIGNUP_KEY);
+        turnstileToken.value = '';
+        verificationCode.value = '';
+        step.value = 1;
+        await rejectInvite();
+    }
+
     /** Step 2: collect real password then call signUp — no temp password ever created */
     async function submitPasswordAndSignupStep() {
         loading.value = true;
@@ -185,7 +197,11 @@ export function useSignupFlow() {
                         'custom:passwordSetAt': new Date().toISOString(),
                     },
                     autoSignIn: true,
-                    clientMetadata: {turnstileToken: turnstileToken.value, language: language.value},
+                    clientMetadata: {
+                        turnstileToken: turnstileToken.value,
+                        language: language.value,
+                        ...(BETA ? {inviteCode: acceptedInvite.value} : {}),
+                    },
                 },
             });
             turnstileToken.value = '';
@@ -196,6 +212,10 @@ export function useSignupFlow() {
             startResendCountdown(false);
             step.value = 3;
         } catch (err: any) {
+            if (isInviteRefusal(err)) {
+                await returnToInvite();
+                return;
+            }
             captureHandledError(err, {context: 'useSignupFlow.signUp'});
             const isEmailConflict = err.name === 'AliasExistsException' || (err.message && /email/i.test(err.message));
             const isUsernameTaken = err.name === 'UsernameExistsException';
@@ -248,6 +268,7 @@ export function useSignupFlow() {
                 confirmationCode: verificationCode.value,
             });
             sessionStorage.removeItem(PENDING_SIGNUP_KEY);
+            clearInvite();
 
             if (pendingVerification.password) {
                 // Arrived via login redirect (UserNotConfirmedException) — sign in with stored credentials
@@ -271,6 +292,11 @@ export function useSignupFlow() {
             if (!nickname.value) nickname.value = normalizedUsername.value;
             step.value = 4;
         } catch (err: any) {
+            if (isInviteRefusal(err)) {
+                pendingVerification.clear();
+                await returnToInvite();
+                return;
+            }
             captureHandledError(err, {context: 'useSignupFlow.confirmSignUp'});
             rejectField('verificationCode', authErrorMessage(err, t, t('auth.signup.errorGeneric')));
         } finally {

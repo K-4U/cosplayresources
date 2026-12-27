@@ -1,12 +1,13 @@
 import {expect, test} from './fixtures/mock-mode'
 import {signInAsPersona} from './helpers/personas'
+import {SIGNUP_WITH_INVITE} from './helpers/join'
 
 test.describe('mock-mode extended auth and recovery flows', () => {
   test('shows non-prod badge on auth pages', async ({page}) => {
     await page.goto('/login')
     await expect(page.getByText('Non-production environment')).toBeVisible()
 
-    await page.goto('/signup')
+    await page.goto(SIGNUP_WITH_INVITE)
     await expect(page.getByText('Non-production environment')).toBeVisible()
   })
 

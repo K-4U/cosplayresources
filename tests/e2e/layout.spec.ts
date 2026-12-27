@@ -2,7 +2,7 @@ import type {Page} from '@playwright/test'
 import {expect, test} from './fixtures/visual-mode'
 import {CORE_PAGES, VIEWPORTS, waitUntilSettled} from './helpers/corePages'
 import {openAs, seedBrowseData} from './helpers/browse'
-import {completeAccountStep, fillPasswordStep, NEW_ACCOUNT, nextButton, SIGNUP_CODE, typeCode} from './helpers/join'
+import {completeAccountStep, fillPasswordStep, NEW_ACCOUNT, nextButton, SIGNUP_CODE, SIGNUP_WITH_INVITE, typeCode} from './helpers/join'
 
 /**
  * STRUCTURAL layout guards on the core pages at phone / tablet / desktop width. No baselines and no pixels: these
@@ -108,7 +108,7 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
 for (const width of [320, 390, 1440]) {
   test(`signup fields stay inside the centered card at ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height: 900})
-    await page.goto('/signup')
+    await page.goto(SIGNUP_WITH_INVITE)
     // The step window slides: right after a step change the active item is still mid-transition, so retry until it settled.
     const checkFields = () => expect(async () => {
       const bounds = await page.evaluate(() => {
@@ -143,7 +143,7 @@ for (const width of [320, 390, 1440]) {
 }
 
 test('signup focus and error outlines stay inside the field borders', async ({page}) => {
-  await page.goto('/signup')
+  await page.goto(SIGNUP_WITH_INVITE)
   const username = page.getByRole('textbox', {name: 'Choose a username'})
   const email = page.getByRole('textbox', {name: 'Email address'})
   const expectInsetOutline = async (input: typeof username) => {

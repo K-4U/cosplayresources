@@ -6,6 +6,7 @@ import vue from '@vitejs/plugin-vue'
 import vuetify from 'vite-plugin-vuetify'
 import VueDevTools from 'vite-plugin-vue-devtools'
 import {sentryVitePlugin} from '@sentry/vite-plugin'
+import {BETA} from './amplify/modules/generic/shared/config'
 import {readSchemaAuth} from './tests/unit/helpers/schemaAuth'
 
 /**
@@ -24,6 +25,14 @@ function e2eSchemaPolicy() {
         .map((entry) => [entry.name, {rules: entry.rules, disabledOps: entry.disabledOps}]))
       return `export default ${JSON.stringify(policy)}`
     },
+  }
+}
+
+/** Closed beta: search engines may fetch a page but not list it. A meta tag, so crawlers of shared links still get their preview. */
+function betaNoindex() {
+  return {
+    name: 'beta-noindex',
+    transformIndexHtml: () => (BETA ? [{tag: 'meta', attrs: {name: 'robots', content: 'noindex'}, injectTo: 'head-prepend' as const}] : []),
   }
 }
 
@@ -106,6 +115,7 @@ export default defineConfig(({mode}) => {
     vue(),
     vuetify({autoImport: true, styles: {configFile: 'src/styles/settings.scss'}}),
     VueDevTools(),
+    betaNoindex(),
   ]
 
   if (useE2EMock) plugins.push(e2eSchemaPolicy())

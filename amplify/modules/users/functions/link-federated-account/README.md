@@ -1,7 +1,17 @@
 # link-federated-account
 
-- **Called by** the frontend through the `findLinkCandidate`, `linkFederatedAccount`, `claimNativeUsername`, `importProviderAvatar`, `abandonFederatedSignup`, `beginConnectProvider` and `linkAdditionalProvider` operations.
-- **Sending data to** Cognito (link, delete the shadow user, set a one-time link token) and S3 (`profile-pics/` for an imported social avatar).
+- **Called by**
+  - the frontend, through `findLinkCandidate`
+  - the frontend, through `linkFederatedAccount`
+  - the frontend, through `claimNativeUsername`
+  - the frontend, through `importProviderAvatar`
+  - the frontend, through `abandonFederatedSignup`
+  - the frontend, through `beginConnectProvider`
+  - the frontend, through `linkAdditionalProvider`
+- **Sending data to**
+  - Cognito: link, delete the shadow user, set a one-time link token
+  - S3: `profile-pics/` for an imported social avatar
+  - the invite table, closed beta only (`BETA`): `claimNativeUsername` holds and uses up the invite code of a new person. Linking to an existing account needs none
 - **Why:** lets a social sign-in join an existing native account after the person confirms it; the token then drives the custom-auth triggers.
 
 ## IAM permissions
@@ -18,4 +28,11 @@ Granted in `resource.ts` (`addToRolePolicy`, `bucket.grantPut`), on top of the C
 | `cognito-idp:AdminLinkProviderForUser` | `*` | links the social identity to the native account |
 | `cognito-idp:AdminUpdateUserAttributes` | `*` | sets/clears the one-time link token and related custom attributes |
 | `cognito-idp:AdminDeleteUser` | `*` | deletes the federated shadow user after linking, or an abandoned federated sign-up |
-| `s3:PutObject`, `s3:PutObjectLegalHold`, `s3:PutObjectRetention`, `s3:PutObjectTagging`, `s3:PutObjectVersionTagging`, `s3:Abort*` | storage bucket (`BUCKET_NAME`), objects under `profile-pics/*` | `importProviderAvatar` uploads the social avatar (`PutObjectCommand`) to `profile-pics/{sub}/`; list is what CDK `grantPut` emits, the handler only needs `s3:PutObject` |
+| `s3:PutObject` (`grantPut`) | storage bucket (`BUCKET_NAME`), objects under `profile-pics/*` | `importProviderAvatar` uploads the social avatar (`PutObjectCommand`) to `profile-pics/{sub}/` |
+| `s3:PutObjectLegalHold` (`grantPut`) | storage bucket (`BUCKET_NAME`), objects under `profile-pics/*` | Part of `grantPut`; the handler does not call it |
+| `s3:PutObjectRetention` (`grantPut`) | storage bucket (`BUCKET_NAME`), objects under `profile-pics/*` | Part of `grantPut`; the handler does not call it |
+| `s3:PutObjectTagging` (`grantPut`) | storage bucket (`BUCKET_NAME`), objects under `profile-pics/*` | Part of `grantPut`; the handler does not call it |
+| `s3:PutObjectVersionTagging` (`grantPut`) | storage bucket (`BUCKET_NAME`), objects under `profile-pics/*` | Part of `grantPut`; the handler does not call it |
+| `s3:Abort*` (`grantPut`) | storage bucket (`BUCKET_NAME`), objects under `profile-pics/*` | Part of `grantPut`; the handler does not call it |
+| `dynamodb:Scan` | invite table (`INVITES_TABLE`) | `claimNativeUsername` finds the held invite again by username |
+| `dynamodb:UpdateItem` | invite table (`INVITES_TABLE`) | `claimNativeUsername` holds the invite and marks it used |
