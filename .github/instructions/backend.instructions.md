@@ -74,6 +74,8 @@ resource has an `index.ts` that lists its AmplifyModules and is the ONLY thing `
 **Adding a function: put it in its module and list it in that module's `index.ts`. Adding a module: create the folder in
 `modules/` with an `index.ts` and add ONE import line (plus one spread) to `backend.ts`.** Layout, the Lambda anatomy
 (`resource.ts`, `fn.ts`, `README.md` at the top, ALL source in `src/`) and the steps: `amplify/README.md`.
+A Lambda's `README.md` starts with `**Called by**` and `**Sending data to**`, each always a sublist (one entry per line, also when there is only one; never "Also sending data to").
+IAM table in a Lambda's `README.md`: exactly ONE action per row, never two, also not for a CDK grant that gives several.
 
 Lambdas reach DynamoDB through `amplify/modules/generic/shared/dynamo.ts` (the shared DocumentClient service: `get`, `put`,
 `update`, `delete`, `query`, `count`, `scan`, `transactWrite` with the step builders, `isConditionFailed`,

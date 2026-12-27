@@ -1,7 +1,9 @@
 # audit-stream
 
-- **Called by** the DynamoDB streams (NEW_AND_OLD_IMAGES) of every model declaring `lastModifiedBy`: the tables the browser writes directly through AppSync.
-- **Sending data to** the AuditLog table (PutItem, `attribute_not_exists(id)`).
+- **Called by**
+  - the DynamoDB streams (NEW_AND_OLD_IMAGES) of every model declaring `lastModifiedBy`: the tables the browser writes directly through AppSync
+- **Sending data to**
+  - the AuditLog table (PutItem, `attribute_not_exists(id)`)
 - **Why:** the audit trail is complete and server side: no client can write `AuditLog` (read-only for Moderator and Admin, no audit mutation exists). Every row is derived from the stream record, never from anything a client sent.
 - **Pure core:** `src/audit.ts` (`deriveAudit` maps a record to 0..n rows, `createAuditStream` dedupes and writes), tested in `src/audit.test.ts`.
 
@@ -29,10 +31,16 @@ The core knows no model: `__typename` is the entity type, the key (`id`, or what
 
 | IAM action | Resource | Why |
 | --- | --- | --- |
-| `dynamodb:PutItem` (+ `BatchWriteItem`, `UpdateItem`, `DeleteItem`, `DescribeTable` from `grantWriteData`) | AuditLog table and its indexes | Writes the derived audit rows (only `PutItem` is called). |
+| `dynamodb:PutItem` (`grantWriteData`) | AuditLog table and its indexes | Writes the derived audit rows. |
+| `dynamodb:BatchWriteItem` (`grantWriteData`) | AuditLog table and its indexes | Part of `grantWriteData`; the handler does not call it |
+| `dynamodb:UpdateItem` (`grantWriteData`) | AuditLog table and its indexes | Part of `grantWriteData`; the handler does not call it |
+| `dynamodb:DeleteItem` (`grantWriteData`) | AuditLog table and its indexes | Part of `grantWriteData`; the handler does not call it |
+| `dynamodb:DescribeTable` (`grantWriteData`) | AuditLog table and its indexes | Part of `grantWriteData`; the handler does not call it |
 | `dynamodb:GetItem` | Profile table | Looks up the actor's nickname. |
 | `dynamodb:Query` | AuditLog table and `/index/*` | Finds the rows a transactional Lambda already wrote for the entity. |
-| `dynamodb:DescribeStream`, `GetRecords`, `GetShardIterator` | table streams of every model declaring `lastModifiedBy` | `DynamoEventSource`: Lambda polls the streams. |
+| `dynamodb:DescribeStream` | table streams of every model declaring `lastModifiedBy` | `DynamoEventSource`: Lambda polls the streams. |
+| `dynamodb:GetRecords` | table streams of every model declaring `lastModifiedBy` | `DynamoEventSource`: Lambda polls the streams. |
+| `dynamodb:GetShardIterator` | table streams of every model declaring `lastModifiedBy` | `DynamoEventSource`: Lambda polls the streams. |
 | `dynamodb:ListStreams` | `*` | Added by `DynamoEventSource`; no resource-level scope. |
 
 Env: `AUDIT_TABLE`, `PROFILE_TABLE`.

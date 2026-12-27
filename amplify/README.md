@@ -47,11 +47,16 @@ Every Lambda is a folder `amplify/modules/<module>/functions/<lambda>/`: infrast
 <lambda>/
   resource.ts   the AmplifyModule: IAM grants, env vars, triggers (postInit)
   fn.ts         the bare defineFunction, only when resource.ts and the handler would otherwise import each other
-  README.md     max 5 lines, starts with "Called by <x>." and "Sending data to <y>."
+  README.md     short; starts with the sublists "Called by" and "Sending data to" (see below)
   package.json  only when the Lambda bundles its own dependencies
   src/          handler.ts (entry), the logic and its *.test.ts
 ```
 
+- The README starts with `- **Called by**` and `- **Sending data to**`. Each is ALWAYS a sublist, also with one entry: one caller (or one
+  operation) and one destination per line, nothing behind the bold label. Never "Also sending data to". Then short bullets such as `**Why:**`.
+- The README ends with `## IAM permissions`: a table `| IAM action | Resource | Why |` with exactly ONE action per row, written in full
+  (`dynamodb:GetItem`). Never two actions in one row, also not when one CDK grant (`grantReadData`) gives them all: then every action
+  gets its own row and the ones the handler does not call say so. `tests/unit/lambda-readmes.test.ts` fails otherwise.
 - `defineFunction` always sets `entry: './src/handler.ts'` (the default would be `./handler.ts`).
 - Never rename a function's `name`: it is part of the deployed logical id.
 - Tests sit next to the code in `src/` and run with `npm run test:lambda`.
