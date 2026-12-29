@@ -162,7 +162,7 @@ Real-time subscriptions: `client.models.X.observeQuery()` — always unsubscribe
 | `UserMenu`           | Popover user dropdown in the app bar (slide-in panel on mobile)  | —                                                       |
 | `UserMenuItems`      | Shared menu contents (Profile/Preferences/Sign out) rendered inside `UserMenuPanel` | — |
 | `TurnstileWidget`    | Cloudflare Turnstile CAPTCHA                      | `siteKey`                                              |
-| `ContributorCard`    | "Contributed by" card on store/tip/news detail    | `profile`                                              |
+| `ContributorCard`    | "Contributed by" card on store/tip/news detail; `embedded` = without its own card, inside a news item | `profile`, `embedded?`, `headingTag?`                                        |
 | `ProfileInfoCard`    | Left-sidebar card on the profile page only (`components/profile/`) | `profile`                     |
 | `ProfileAvatarUpload`| Avatar + "change picture" upload button on the profile edit page (`components/profile/`) | `userId`, `v-model` (storage path), `v-model:uploading` |
 | `ProfileBioCard`     | "About me" card with the bio rendered as markdown | `profile`                                              |

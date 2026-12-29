@@ -1037,9 +1037,11 @@ test.describe('news list', () => {
     const row = page.getByRole('button', {name: NEWS.community, exact: true})
     const article = page.getByText('We met, we sewed, we laughed.')
 
+    await expect(page.getByText('Contributed by Admin')).toBeVisible()
     await row.click()
     await expect(row).toHaveAttribute('aria-expanded', 'true')
     await expect(article).toBeVisible()
+    await expect(page.getByText('Contributed by Moderator')).toBeVisible()
     await expect(page).toHaveURL('/news')
 
     await row.press('Enter')

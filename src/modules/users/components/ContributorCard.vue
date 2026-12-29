@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {computed} from 'vue'
+import {VCard} from 'vuetify/components'
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import GroupPills from '@/modules/users/components/groups/GroupPills.vue'
@@ -9,6 +10,10 @@ import {useContributorStats} from '@/modules/users/composables/useContributorSta
 const props = defineProps<{
   /** The person who added the store (or tip). */
   profile: Schema['Profile']['type']
+  /** For a card that sits below a deeper heading than the page's own. */
+  headingTag?: 'h2' | 'h4'
+  /** Without a card of its own, for use inside the card of the item it belongs to. */
+  embedded?: boolean
 }>()
 
 const {t} = useI18n()
@@ -19,11 +24,11 @@ const displayName = computed(() => props.profile.nickname || username.value)
 </script>
 
 <template>
-  <v-card class="flex flex-col gap-4 p-6">
+  <component :is="embedded ? 'div' : VCard" :class="embedded ? '' : 'p-6'" class="flex flex-col gap-4">
     <div class="flex items-center gap-3.5">
       <UserAvatar :user-id="profile.userId" class="shrink-0" size="48"/>
       <div class="min-w-0 flex-1">
-        <h2 class="m-0 truncate text-sm font-heading font-bold">{{ t('contributor.contributedBy', {name: displayName}) }}</h2>
+        <component :is="headingTag ?? 'h2'" class="m-0 text-sm font-heading font-bold" :class="embedded ? 'break-words' : 'truncate'">{{ t('contributor.contributedBy', {name: displayName}) }}</component>
         <p v-if="profile.pronouns || sharedCount" class="m-0 mt-0.5 text-[11px] text-medium-emphasis">
           <template v-if="profile.pronouns">{{ profile.pronouns }}</template>
           <template v-if="profile.pronouns && sharedCount"> • </template>
@@ -39,5 +44,5 @@ const displayName = computed(() => props.profile.nickname || username.value)
         <v-icon size="14">mdi:arrow-right</v-icon>
       </router-link>
     </div>
-  </v-card>
+  </component>
 </template>

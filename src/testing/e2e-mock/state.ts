@@ -1,6 +1,7 @@
 import {demoRecords} from './locations'
 import {demoNotifications} from './notifications'
 import {demoFeedback} from './feedbackDemo'
+import {demoNews} from './newsDemo'
 import {mockInvites, type MockInvite, seedInvites} from './invites'
 import {publicGroupsOf} from '@amplify/modules/users/auth/groups'
 
@@ -460,6 +461,10 @@ const createInitialState = (): MockRuntimeState => {
     for (const [modelName, records] of Object.entries(feedback)) {
       initial.data.recordsByModel[modelName] = [...(initial.data.recordsByModel[modelName] ?? []), ...records]
     }
+    // The seeded news item is dated "now" and would always be the newest: the demo news replaces it.
+    const news = demoNews({admin: adminUserId, moderator: moderatorUserId}, now())
+    initial.data.recordsByModel.NewsItem = news.NewsItem
+    initial.data.recordsByModel.Comment = [...(initial.data.recordsByModel.Comment ?? []), ...news.Comment]
     initial.data.recordsByModel.Notification = demoNotifications({admin: adminUserId, moderator: moderatorUserId, cosplayer: editorUserId}, now())
   }
 

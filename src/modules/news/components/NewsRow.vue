@@ -4,7 +4,7 @@ import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer.vue'
 import {excerptOf} from '@/modules/comments/excerpt'
-import NewsByline from '@/modules/news/components/NewsByline.vue'
+import NewsAuthor from '@/modules/news/components/NewsAuthor.vue'
 import NewsCommentsLink from '@/modules/news/components/NewsCommentsLink.vue'
 import {formatDayMonth} from '@/utils/dateFormat'
 
@@ -64,12 +64,14 @@ function toggle() {
 
     <v-expand-transition>
       <div v-show="expanded" :id="panelId">
-        <div v-if="opened" class="px-6 pt-2 pb-6">
-          <MarkdownRenderer :content="item.content ?? ''" :heading-offset="2" class="max-w-[70ch] text-base"/>
-          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <NewsByline :item="item"/>
-            <NewsCommentsLink :comment-count="commentCount" :item="item"/>
+        <div v-if="opened" class="grid gap-x-8 gap-y-6 px-6 pt-2 pb-6 md:grid-cols-[minmax(0,1fr)_17rem]">
+          <div class="min-w-0 max-w-[70ch]">
+            <MarkdownRenderer :content="item.content ?? ''" :heading-offset="2" class="text-base"/>
+            <div class="mt-5">
+              <NewsCommentsLink :comment-count="commentCount" :item="item"/>
+            </div>
           </div>
+          <NewsAuthor :item="item" heading-tag="h4"/>
         </div>
       </div>
     </v-expand-transition>
