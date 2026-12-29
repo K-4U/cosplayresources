@@ -12,6 +12,8 @@ test.describe('mock-mode news, profile, preferences, and access flows', () => {
     await page.getByRole('heading', {name: 'Mock runtime enabled'}).click()
     await expect(page).toHaveURL('/news/mock-runtime-enabled')
     await expect(page.getByRole('link', {name: 'Back to News'})).toBeVisible()
+    // The list shows this article in full too; during the route transition both views are in the DOM.
+    await expect(page.getByText('This is seeded mock content.')).toHaveCount(1)
     await expect(page.getByText('This is seeded mock content.')).toBeVisible()
   })
 

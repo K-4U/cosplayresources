@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 definePage({meta: {titleKey: 'news.title', action: 'read', subject: 'News'}})
-import {computed, onMounted, ref} from 'vue'
+import {computed, onMounted, ref, shallowRef} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useAbility} from '@casl/vue'
@@ -9,67 +9,63 @@ import type {Schema} from '@amplify/data/resource'
 import AppBreadcrumbs from '@/components/layout/AppBreadcrumbs.vue'
 import PageTitle from '@/components/layout/PageTitle.vue'
 import {useData} from '@/composables/useData'
+import {PUBLISHED_FILTER} from '@/drafts/published'
 import {countComments} from '@/modules/comments/commentCounts'
-import {useResourceList} from '@/composables/useResourceList'
 import {captureHandledError} from '@/plugins/sentry'
-import NewsListItem from '@/modules/news/components/NewsListItem.vue'
-import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
-
-type NewsSortKey = 'newest' | 'oldest'
+import NewsArchive from '@/modules/news/components/NewsArchive.vue'
+import NewsLeadArticle from '@/modules/news/components/NewsLeadArticle.vue'
+import {useNewsRead} from '@/modules/news/composables/useNewsRead'
+import {useSeenNews} from '@/modules/news/composables/useSeenNews'
+import {listAll} from '@/utils/listAll'
 
 const {t} = useI18n()
 const client = useData()
 const router = useRouter()
 const {can} = useAbility()
+const {isNew} = useSeenNews()
+const markRead = useNewsRead()
 
 // Writing news lives in the admin, so only those who may open it are offered it; the list itself has no button for it.
 usePageActions(() => [
   {id: 'list.add', labelKey: 'news.add.title', icon: 'mdi:plus', permitted: () => can('admin', 'News'), run: () => router.push('/admin/news/add')},
 ])
 
-const commentCounts = ref<Record<string, number>>({})
-const sortBy = ref<NewsSortKey>('newest')
-
 const breadcrumbs = [
   {title: t('breadcrumbs.home'), to: '/'},
   {title: t('news.breadcrumb'), disabled: true},
 ]
 
-const sortOptions = computed(() => [
-  {title: t('news.sort.newest'), value: 'newest'},
-  {title: t('news.sort.oldest'), value: 'oldest'},
-])
+const items = shallowRef<Schema['NewsItem']['type'][]>([])
+const loading = ref(true)
+const loadError = ref(false)
+/** Undefined until every count is known, so a card never claims "no comments" too early. */
+const commentCounts = ref<Record<string, number>>()
+/** Fixed when the news arrives: reading an item here must not make its badge vanish under the reader's eyes. */
+const newIds = shallowRef<ReadonlySet<string>>(new Set())
 
-const {
-  items,
-  initialLoading,
-  loadError,
-  hasLoadedOnce,
-  listKey,
-  loadMore,
-} = useResourceList<Schema['NewsItem']['type']>({
-  filterPayload: computed(() => ({sortBy: sortBy.value})),
-  pageSize: 24,
-  fetchPage: async ({limit, nextToken}) => {
-    const result: { data?: Schema['NewsItem']['type'][]; nextToken?: string | null } = await (client.models.NewsItem as any).list({
-      limit,
-      nextToken: nextToken ?? undefined,
-      filter: {published: {eq: true}},
-      sortDirection: sortBy.value === 'oldest' ? 'ASC' : 'DESC',
-    })
+const lead = computed(() => items.value[0])
+const older = computed(() => items.value.slice(1))
 
-    return {
-      data: (result.data ?? []) as Schema['NewsItem']['type'][],
-      nextToken: result.nextToken ?? null,
-    }
-  },
-})
-
-const displayedItems = computed(() => [...items.value].sort((left, right) => {
-  const leftDate = new Date(left.createdAt).getTime()
-  const rightDate = new Date(right.createdAt).getTime()
-  return sortBy.value === 'oldest' ? leftDate - rightDate : rightDate - leftDate
-}))
+async function loadNews() {
+  loading.value = true
+  loadError.value = false
+  try {
+    // Every page is read: the backend does not return rows by date.
+    const {items: all, errors} = await listAll<Schema['NewsItem']['type']>(
+      nextToken => client.models.NewsItem.list({filter: PUBLISHED_FILTER, nextToken}),
+    )
+    loadError.value = errors.length > 0
+    items.value = all.sort((left, right) => (right.createdAt ?? '').localeCompare(left.createdAt ?? ''))
+    newIds.value = new Set(items.value.filter(isNew).map(item => item.id))
+    // The newest item is on the page in full, so showing it is reading it.
+    if (lead.value) markRead(lead.value.id)
+  } catch (error) {
+    captureHandledError(error, {context: 'NewsIndex.load'})
+    loadError.value = true
+  } finally {
+    loading.value = false
+  }
+}
 
 async function loadCommentCounts() {
   try {
@@ -83,6 +79,7 @@ async function loadCommentCounts() {
 }
 
 onMounted(() => {
+  void loadNews()
   void loadCommentCounts()
 })
 </script>
@@ -91,60 +88,37 @@ onMounted(() => {
   <v-container class="py-4">
     <AppBreadcrumbs :items="breadcrumbs"/>
 
-    <div class="flex items-center mb-6 flex-wrap gap-3">
+    <header class="mb-8 border-b border-line pb-5">
       <PageTitle :title="t('news.title')"/>
-      <v-spacer/>
-      <BottomSheetSelect
-          v-model="sortBy"
-          :items="sortOptions"
-          :label="t('news.sort.by')"
-          density="compact"
-          hide-details
-          rounded="lg"
-          style="min-width: 180px"
-          variant="outlined"
-      />
-    </div>
+      <p class="mt-1.5 mb-0 max-w-[650px] text-sm text-medium-emphasis">{{ t('news.subtitle') }}</p>
+    </header>
 
-    <template v-if="initialLoading">
-      <div class="flex flex-col gap-4">
-        <v-skeleton-loader v-for="index in 4" :key="`news-skeleton-${index}`" type="list-item-two-line"/>
+    <v-skeleton-loader v-if="loading" type="article, paragraph"/>
+
+    <template v-else>
+      <v-alert v-if="loadError" class="mb-8" type="error" variant="tonal">
+        {{ t('news.loadFailed') }}
+        <template #append>
+          <v-btn size="small" @click="loadNews">{{ t('news.retry') }}</v-btn>
+        </template>
+      </v-alert>
+
+      <v-empty-state v-else-if="!lead" :title="t('news.noNews')" icon="mdi:newspaper-variant-outline"/>
+
+      <div v-if="lead" class="flex flex-col gap-10">
+        <NewsLeadArticle
+            :comment-count="commentCounts && (commentCounts[lead.id] ?? 0)"
+            :is-new="newIds.has(lead.id)"
+            :item="lead"
+        />
+        <NewsArchive
+            v-if="older.length"
+            :comment-counts="commentCounts"
+            :items="older"
+            :new-ids="newIds"
+            @open="markRead"
+        />
       </div>
     </template>
-
-    <v-alert v-else-if="loadError && displayedItems.length === 0" type="error" variant="tonal">
-      {{ t('news.loadFailed') }}
-    </v-alert>
-
-    <v-empty-state
-      v-else-if="hasLoadedOnce && displayedItems.length === 0"
-      :title="t('news.noNews')"
-      icon="mdi:newspaper-variant-outline"
-    />
-
-    <v-infinite-scroll v-else :key="listKey" :items="displayedItems" :onLoad="loadMore" empty-text="">
-      <template #default>
-        <div class="flex flex-col gap-4">
-          <NewsListItem
-              v-for="item in displayedItems"
-              :key="item.id"
-              :comment-count="commentCounts[item.id] ?? 0"
-              :item="item"
-          />
-        </div>
-      </template>
-
-      <template #loading>
-        <div class="flex flex-col gap-4">
-          <v-skeleton-loader v-for="index in 3" :key="`news-loading-${index}`" type="list-item-two-line"/>
-        </div>
-      </template>
-
-      <template #error>
-        <v-alert class="mt-4" type="error" variant="tonal">
-          {{ t('news.loadFailed') }}
-        </v-alert>
-      </template>
-    </v-infinite-scroll>
   </v-container>
 </template>

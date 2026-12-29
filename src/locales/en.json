@@ -32,6 +32,7 @@
     },
     "postedOn": "Posted on",
     "updated": "Updated",
+    "justNow": "just now",
     "edited": "(edited)",
     "noDescription": "No description provided.",
     "markdownHelp": "How does Markdown work?",
@@ -953,14 +954,15 @@
   },
   "news": {
     "title": "News",
+    "subtitle": "What is new on the site and in the community.",
     "breadcrumb": "News",
     "noNews": "No news posted yet.",
-    "sort": {
-      "by": "Sort by",
-      "newest": "Newest",
-      "oldest": "Oldest"
+    "comments": {
+      "all": "Comments",
+      "count": "Write a comment | {count} comment | {count} comments"
     },
     "loadFailed": "Failed to load news.",
+    "retry": "Try again",
     "readMore": "Read More",
     "notFound": "News item not found.",
     "backToNews": "Back to News",

@@ -1005,7 +1005,7 @@ test.describe('store detail', () => {
 
 test.describe('news list', () => {
   const newsOrder = async (page: Page) =>
-    (await page.getByRole('heading', {level: 2}).allInnerTexts()).filter((text) => Object.values(NEWS).includes(text))
+    (await page.getByRole('heading').allInnerTexts()).filter((text) => Object.values(NEWS).includes(text))
 
   test('shows published news, newest first, without unpublished items', async ({page}) => {
     await page.goto('/news')
@@ -1020,15 +1020,31 @@ test.describe('news list', () => {
 
     await expect(page.getByText('The new look is live.')).toBeVisible()
     await expect(page.getByText('Which events are worth a trip this year.')).toBeVisible()
+    await expect(page.getByRole('link', {name: `1 comment: ${NEWS.redesign}`})).toBeVisible()
   })
 
-  test('sorting by oldest reverses the order', async ({page}) => {
+  test('the newest item can be read in full without opening it; older ones are closed rows under their month', async ({page}) => {
     await page.goto('/news')
-    await expect.poll(() => newsOrder(page)).toEqual([NEWS.redesign, NEWS.community, NEWS.convention])
 
-    await chooseSort(page, 'Oldest')
+    await expect(page.getByText('Everything got warmer.')).toBeVisible()
+    await expect(page.getByRole('button', {name: NEWS.redesign, exact: true})).toHaveCount(0)
+    await expect(page.getByRole('region', {name: /^[A-Z][a-z]+ \d{4}$/}).getByRole('button', {name: NEWS.community, exact: true})).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.getByText('We met, we sewed, we laughed.')).toHaveCount(0)
+  })
 
-    await expect.poll(() => newsOrder(page)).toEqual([NEWS.convention, NEWS.community, NEWS.redesign])
+  test('an older item opens and closes in place, with the keyboard too', async ({page}) => {
+    await page.goto('/news')
+    const row = page.getByRole('button', {name: NEWS.community, exact: true})
+    const article = page.getByText('We met, we sewed, we laughed.')
+
+    await row.click()
+    await expect(row).toHaveAttribute('aria-expanded', 'true')
+    await expect(article).toBeVisible()
+    await expect(page).toHaveURL('/news')
+
+    await row.press('Enter')
+    await expect(row).toHaveAttribute('aria-expanded', 'false')
+    await expect(article).toBeHidden()
   })
 
   test('a signed-in user sees the same news', async ({page}) => {
@@ -1037,12 +1053,23 @@ test.describe('news list', () => {
     await expect.poll(() => newsOrder(page)).toEqual([NEWS.redesign, NEWS.community, NEWS.convention])
   })
 
-  test('opening an item goes to its article', async ({page}) => {
+  test('the title of the newest item goes to its article', async ({page}) => {
     await page.goto('/news')
 
-    await page.getByRole('heading', {level: 2, name: NEWS.community}).click()
+    await page.getByRole('link', {name: NEWS.redesign, exact: true}).click()
+
+    await expect(page).toHaveURL('/news/news-redesign')
+    await expect(page.getByRole('heading', {level: 1, name: NEWS.redesign})).toBeVisible()
+  })
+
+  test('the comments button of an opened item goes to its article', async ({page}) => {
+    await page.goto('/news')
+    await page.getByRole('button', {name: NEWS.community, exact: true}).click()
+
+    await page.getByRole('link', {name: `Write a comment: ${NEWS.community}`}).click()
 
     await expect(page).toHaveURL('/news/news-community')
+    await expect(page.getByText('We met, we sewed, we laughed.')).toHaveCount(1)
     await expect(page.getByText('We met, we sewed, we laughed.')).toBeVisible()
   })
 

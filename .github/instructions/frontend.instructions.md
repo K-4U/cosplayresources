@@ -396,7 +396,7 @@ backend rules in the backend instructions.
 
 - `src/modules/metrics/`: `/admin/metrics` (action `review`: Moderator + Admin) and `/admin/metrics/storage` (action `admin`: Admin only). Queries via `useDashboardMetrics` / `useStorageMetrics` (`JSON.parse` of the Lambda's string).
 - Charts: Chart.js through `vue-chartjs`, only via `components/MetricChart.vue` (theme colours, tree-shaken registration, screen-reader table). No other chart code, no custom rendering.
-- Detail pages of tips, stores and news call `useRecordItemView()` once per page open (not for `?draft=1`, not for unpublished items).
+- Detail pages of tips, stores and news call `useRecordItemView()` once per page open (not for `?draft=1`, not for unpublished items). News read on `/news` itself (the newest item, or an opened row) counts too, through `useNewsRead()`.
 
 ## Security page and two-step verification
 

@@ -27,6 +27,20 @@ export function formatDate(value: string | Date | null | undefined, appLocale?: 
   return date.toLocaleDateString(dateLocale(appLocale), {day: '2-digit', month: 'short', year: 'numeric'})
 }
 
+/** "21 Jul", for a date under a heading that already gives the year. */
+export function formatDayMonth(value: string | Date | null | undefined, appLocale?: string): string {
+  const date = toDate(value)
+  if (!date) return '—'
+  return date.toLocaleDateString(dateLocale(appLocale), {day: 'numeric', month: 'short'})
+}
+
+/** "July 2026" ("juli 2026"). */
+export function formatMonthYear(value: string | Date | null | undefined, appLocale?: string): string {
+  const date = toDate(value)
+  if (!date) return '—'
+  return date.toLocaleDateString(dateLocale(appLocale), {month: 'long', year: 'numeric'})
+}
+
 /** "14:26", always on the 24-hour clock. */
 export function formatTime(value: string | Date | null | undefined, appLocale?: string): string {
   const date = toDate(value)
@@ -44,22 +58,27 @@ export function formatDateTime(value: string | Date | null | undefined, options:
   })
 }
 
+const MINUTE_MS = 1000 * 60
+
 const RELATIVE_UNITS: {unit: Intl.RelativeTimeFormatUnit; ms: number}[] = [
   {unit: 'year', ms: 1000 * 60 * 60 * 24 * 365},
   {unit: 'month', ms: 1000 * 60 * 60 * 24 * 30},
   {unit: 'week', ms: 1000 * 60 * 60 * 24 * 7},
   {unit: 'day', ms: 1000 * 60 * 60 * 24},
   {unit: 'hour', ms: 1000 * 60 * 60},
-  {unit: 'minute', ms: 1000 * 60},
+  {unit: 'minute', ms: MINUTE_MS},
 ]
 
-/** Formats an ISO date string as a relative time, e.g. "3 days ago", "in 2 hours" ("3d ago" with `style: 'narrow'`). */
+/** Formats an ISO date string as a relative time, e.g. "3 days ago", "in 2 hours", "just now" under a minute ("3d ago" with `style: 'narrow'`). */
 export function formatRelativeDate(iso: string | null | undefined, locale?: string, style: Intl.RelativeTimeFormatStyle = 'long'): string {
   if (!iso) return ''
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ''
 
   const diffMs = date.getTime() - Date.now()
+  // Intl's own words for "0 minutes" are "this minute" and, in Dutch, "binnen een minuut" (within a minute): wrong for the past.
+  if (Math.abs(diffMs) < MINUTE_MS) return i18n.global.t('common.justNow', {}, {locale: dateLocale(locale) === 'nl-NL' ? 'nl' : 'en'})
+
   const rtf = new Intl.RelativeTimeFormat(dateLocale(locale), {numeric: 'auto', style})
 
   for (const {unit, ms} of RELATIVE_UNITS) {

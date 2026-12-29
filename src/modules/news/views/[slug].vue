@@ -161,7 +161,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
         <v-col cols="12" md="9">
           <v-card class="h-full">
             <v-card-item class="px-6 pt-4 pb-0">
-              <v-card-title class="text-[28px] leading-9 font-heading font-black break-words px-0 py-0 text-wrap">{{
+              <v-card-title tag="h1" class="text-3xl font-heading font-bold break-words px-0 py-0 text-wrap">{{
                   newsItem.title
                 }}
               </v-card-title>

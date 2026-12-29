@@ -32,6 +32,7 @@
     },
     "postedOn": "Geplaatst op",
     "updated": "Bijgewerkt",
+    "justNow": "zojuist",
     "edited": "(bewerkt)",
     "noDescription": "Geen beschrijving opgegeven.",
     "markdownHelp": "Hoe werkt Markdown?",
@@ -953,14 +954,15 @@
   },
   "news": {
     "title": "Nieuws",
+    "subtitle": "Wat er nieuw is op de site en in de community.",
     "breadcrumb": "Nieuws",
     "noNews": "Nog geen nieuws geplaatst.",
-    "sort": {
-      "by": "Sorteren op",
-      "newest": "Nieuwste",
-      "oldest": "Oudste"
+    "comments": {
+      "all": "Reacties",
+      "count": "Schrijf een reactie | {count} reactie | {count} reacties"
     },
     "loadFailed": "Nieuws laden mislukt.",
+    "retry": "Opnieuw proberen",
     "readMore": "Lees Meer",
     "notFound": "Nieuwsbericht niet gevonden.",
     "backToNews": "Terug naar Nieuws",
