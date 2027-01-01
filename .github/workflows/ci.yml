@@ -23,7 +23,7 @@ jobs:
     # Skip the build on Dependabot PRs to save runner minutes. `pull_request.user` is the PR author, so a
     # re-run or a push by someone else to a Dependabot branch behaves the same; on push to main it is empty and this runs.
     if: github.event.pull_request.user.login != 'dependabot[bot]'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +44,7 @@ jobs:
 
   unit:
     name: Unit tests
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -82,7 +82,7 @@ jobs:
   e2e:
     name: E2E shard ${{ matrix.shard }}/4
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -122,7 +122,7 @@ jobs:
   e2e-webkit:
     name: E2E smoke (iPhone WebKit)
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -157,7 +157,7 @@ jobs:
   e2e-visual:
     name: Visual snapshots
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -198,7 +198,7 @@ jobs:
     name: Test report
     if: always() && github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     needs: [e2e, e2e-webkit, e2e-visual]
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -239,7 +239,7 @@ jobs:
     name: E2E gate
     if: always()
     needs: [e2e, e2e-webkit, e2e-visual]
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - name: All e2e jobs passed
         run: |
