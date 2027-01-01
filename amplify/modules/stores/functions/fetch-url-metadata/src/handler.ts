@@ -1,4 +1,5 @@
 import type {AppSyncResolverHandler} from 'aws-lambda';
+import {decodeHTML, decodeHTMLAttribute} from 'entities';
 import {reportError, withSentry} from '#shared/sentry';
 
 interface Arguments {
@@ -15,44 +16,43 @@ function escapeRegex(s: string): string {
     return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function decodeHTML(s: string): string {
-    return s
-        .replace(/&amp;/g, '&')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'")
-        .replace(/&nbsp;/g, ' ')
-        .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+/** Entities out, no-break spaces as normal ones. Trimmed last: a site can write its spaces as entities too. */
+function toPlainText(s: string, decode: (s: string) => string): string {
+    return decode(s).replace(/\u00a0/g, ' ').trim();
 }
+
+/** A quoted attribute value, up to the quote that opened it: "Let's craft" holds an apostrophe. Two groups, one is filled. */
+const QUOTED = `(?:"([^"]+)"|'([^']+)')`;
 
 function extractMeta(html: string, name: string): string | null {
     const escaped = escapeRegex(name);
     const patterns = [
-        new RegExp(`<meta[^>]+(?:property|name)=["']${escaped}["'][^>]+content=["']([^"']+)["']`, 'i'),
-        new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${escaped}["']`, 'i'),
+        new RegExp(`<meta[^>]+(?:property|name)=["']${escaped}["'][^>]+content=${QUOTED}`, 'i'),
+        new RegExp(`<meta[^>]+content=${QUOTED}[^>]+(?:property|name)=["']${escaped}["']`, 'i'),
     ];
     for (const pattern of patterns) {
         const match = html.match(pattern);
-        if (match?.[1]) return decodeHTML(match[1].trim());
+        const value = match?.[1] ?? match?.[2];
+        if (value) return toPlainText(value, decodeHTMLAttribute);
     }
     return null;
 }
 
 function extractTitle(html: string): string | null {
     const match = html.match(/<title[^>]*>([^<]+)<\/title>/i);
-    return match?.[1] ? decodeHTML(match[1].trim()) : null;
+    return match?.[1] ? toPlainText(match[1], decodeHTML) : null;
 }
 
 function extractFavicon(html: string, origin: string): string {
     const patterns = [
-        /<link[^>]+rel=["'][^"']*(?:shortcut )?icon[^"']*["'][^>]+href=["']([^"']+)["']/i,
-        /<link[^>]+href=["']([^"']+)["'][^>]+rel=["'][^"']*(?:shortcut )?icon[^"']*["']/i,
+        new RegExp(`<link[^>]+rel=["'][^"']*(?:shortcut )?icon[^"']*["'][^>]+href=${QUOTED}`, 'i'),
+        new RegExp(`<link[^>]+href=${QUOTED}[^>]+rel=["'][^"']*(?:shortcut )?icon[^"']*["']`, 'i'),
     ];
     for (const pattern of patterns) {
         const match = html.match(pattern);
-        if (match?.[1]) {
-            const href = match[1];
+        const value = match?.[1] ?? match?.[2];
+        if (value) {
+            const href = decodeHTMLAttribute(value).trim();
             if (href.startsWith('http')) return href;
             if (href.startsWith('//')) return `https:${href}`;
             if (href.startsWith('/')) return `${origin}${href}`;
