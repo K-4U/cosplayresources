@@ -201,7 +201,7 @@ Extract anything repeated or longer than ~20 lines into a component (see `fronte
   darker than card borders to clear 3:1, focus = primary border + 2px inset primary outline, error = error border +
   inset outline, disabled = dashed. Use `variant="outlined"`; never restyle fields per page.
 - Selection groups use chips (`StoreOptionChipGroup`) or option cards (`SelectableOptionCard`), tags use
-  `TagPicker`. Markdown fields use `MarkdownEditor`.
+  `TagPicker` (tips: `TipTagPicker`, by name and then category). Markdown fields use `MarkdownEditor`.
 - Switches are the flat pill-track toggle from global CSS; don't use Vuetify defaults.
 - Fields in a card on a phone are 44px tall, 40px otherwise.
 

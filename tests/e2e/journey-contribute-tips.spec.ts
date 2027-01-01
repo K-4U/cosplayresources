@@ -52,7 +52,7 @@ async function expectTipDetail(page: Page, title: string) {
 async function answerWizardSteps(page: Page, upTo: number) {
   const next = () => page.getByRole('button', {name: 'Next'}).click()
   if (upTo > 1) { await page.getByRole('textbox', {name: 'Title'}).fill(NEW_TIP.title); await next() }
-  if (upTo > 2) { await page.getByRole('option', {name: NEW_TIP.tag}).click(); await next() }
+  if (upTo > 2) { await page.getByRole('button', {name: NEW_TIP.tag, exact: true}).click(); await next() }
   if (upTo > 3) { await page.getByRole('radio', {name: new RegExp(NEW_TIP.skill)}).click(); await next() }
   if (upTo > 4) { await page.getByRole('radio', {name: new RegExp(NEW_TIP.time)}).click(); await next() }
   if (upTo > 5) { await page.getByRole('radio', {name: new RegExp(NEW_TIP.budget)}).click(); await next() }
@@ -95,7 +95,7 @@ async function chooseFromSelect(page: Page, label: string, option: string) {
 async function fillEditor(page: Page, overrides: Partial<typeof NEW_TIP> = {}) {
   const tip = {...NEW_TIP, ...overrides}
   await page.getByRole('textbox', {name: 'What problem are you solving?'}).fill(tip.title)
-  await page.getByRole('option', {name: tip.tag}).click()
+  await page.getByRole('button', {name: tip.tag, exact: true}).click()
   await page.getByRole('textbox', {name: 'Content'}).fill(tip.content)
   await page.getByRole('radio', {name: tip.skill}).check({force: true})
   await chooseFromSelect(page, 'Time Required', tip.time)

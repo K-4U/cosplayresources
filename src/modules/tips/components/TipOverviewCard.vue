@@ -3,6 +3,7 @@ import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
 import OverviewCard from '@/components/ui/OverviewCard.vue'
+import {createTipTagLookup, tipTagLabels} from '../utils/tipTags'
 
 const props = defineProps<{
   values: {
@@ -16,6 +17,7 @@ const props = defineProps<{
     safetyWarnings: string[]
   }
   tipTags: Schema['TipTag']['type'][]
+  tipTagCategories: Schema['TipTagCategory']['type'][]
   timeRequiredOptions: { title: string; value: string }[]
   budgetImpactOptions: { title: string; value: string }[]
 }>()
@@ -33,7 +35,7 @@ const rows = computed(() => {
     {label: t('tips.field.skillLevel'), value: props.values.skillLevel ? t(`tips.skill.level${props.values.skillLevel}`) : '', required: true},
     {label: t('tips.field.timeRequired'), value: titleOf(props.timeRequiredOptions, props.values.timeRequired)},
     {label: t('tips.field.budgetImpact'), value: titleOf(props.budgetImpactOptions, props.values.budgetImpact)},
-    {label: t('tips.field.tags'), value: props.tipTags.filter(tag => props.values.tagIds.includes(tag.id)).map(tag => tag.name).join(', ')},
+    {label: t('tips.field.tags'), value: tipTagLabels(props.values.tagIds, createTipTagLookup(props.tipTags, props.tipTagCategories)).map(tag => tag.label).join(', ')},
     {label: t('tips.field.materials.label'), value: props.values.requiredMaterials.join(', ')},
     {label: t('tips.field.safetyWarnings'), value: props.values.safetyWarnings.length ? t('tips.safety.shown', props.values.safetyWarnings.length) : ''},
   ]

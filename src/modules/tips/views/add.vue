@@ -26,10 +26,10 @@ const settings = useSettings(TIPS_MODULE_KEY, TIPS_SETTINGS)
 
 const {
   entity, session,
-  title, content, tagIds, skillLevel, timeRequired, budgetImpact,
-  requiredMaterials, safetyWarnings, tipTags, actionLoading,
+  title, content, tagIds, unansweredTags, skillLevel, timeRequired, budgetImpact,
+  requiredMaterials, safetyWarnings, tipTags, tipTagCategories, actionLoading,
   readyForAutoSave, timeRequiredOptions, budgetImpactOptions, errors,
-  loadTipTags, handleImageUpload, saveDraft, publish, unpublish, discardChanges,
+  handleImageUpload, saveDraft, publish, unpublish, discardChanges,
 } = useTipEditor()
 
 // A refresh after the first autosave lands on the edit page (which opens the draft), not on a blank add page.
@@ -107,7 +107,6 @@ function skipWizardExternal() {
 
 onMounted(async () => {
   await checkStatus({background: true})
-  await loadTipTags()
   // Auto-save starts only after wizard completes (or immediately if wizard is disabled)
   if (settings.wizardDisabled) {
     readyForAutoSave.value = true
@@ -135,6 +134,7 @@ onMounted(async () => {
             :budget-impact-options="budgetImpactOptions"
             :time-required-options="timeRequiredOptions"
             v-model:tip-tags="tipTags"
+            :tip-tag-categories="tipTagCategories"
             @complete="onWizardComplete"
         />
         <!-- The summary is the last step: nothing left to skip. -->
@@ -165,6 +165,7 @@ onMounted(async () => {
           v-model:tag-ids="tagIds"
           v-model:time-required="timeRequired"
           v-model:title="title"
+          v-model:unanswered-tags="unansweredTags"
           :action-loading="actionLoading"
           :budget-impact-options="budgetImpactOptions"
           :errors="errors"
@@ -173,6 +174,7 @@ onMounted(async () => {
           :session="session"
           :time-required-options="timeRequiredOptions"
           v-model:tip-tags="tipTags"
+          :tip-tag-categories="tipTagCategories"
           @discard="discardChanges"
           @unpublish="unpublish"
       >

@@ -5,9 +5,6 @@ import {useI18n} from 'vue-i18n'
 import type {SaveAction, TipEditorErrors} from '../composables/useTipEditor'
 import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
-import TagPicker from '@/components/ui/TagPicker.vue'
-import {useCreateTag} from '@/composables/useCreateTag'
-import {useTagUsage} from '@/composables/useTagUsage'
 import type {UnpublishOptions} from '@/drafts/DraftEntity'
 import DraftPublicationPanel from '@/drafts/components/DraftPublicationPanel.vue'
 import DraftStatusLine from '@/drafts/components/DraftStatusLine.vue'
@@ -17,6 +14,7 @@ import SafetyWarningsInput from './SafetyWarningsInput.vue'
 import SkillLevelInput from './SkillLevelInput.vue'
 import EditorSection from '@/components/ui/EditorSection.vue'
 import TipOverviewCard from './TipOverviewCard.vue'
+import TipTagPicker from './TipTagPicker.vue'
 
 type TipTagRecord = Schema['TipTag']['type']
 
@@ -35,6 +33,7 @@ const props = defineProps<{
   session: DraftSession
   actionLoading: SaveAction
   errors: TipEditorErrors
+  tipTagCategories: Schema['TipTagCategory']['type'][]
   timeRequiredOptions: ExtendedOption[]
   budgetImpactOptions: ExtendedOption[]
   onImageUpload: (file: File) => Promise<string>
@@ -46,14 +45,12 @@ const title = defineModel<string>('title', {default: ''})
 const content = defineModel<string>('content', {default: ''})
 const tipTags = defineModel<TipTagRecord[]>('tipTags', {required: true})
 const tagIds = defineModel<string[]>('tagIds', {default: () => []})
+const unansweredTags = defineModel<string[]>('unansweredTags', {default: () => []})
 const skillLevel = defineModel<number | null>('skillLevel', {default: null})
 const timeRequired = defineModel<string | null>('timeRequired', {default: null})
 const budgetImpact = defineModel<string | null>('budgetImpact', {default: null})
 const requiredMaterials = defineModel<string[]>('requiredMaterials', {default: () => []})
 const safetyWarnings = defineModel<string[]>('safetyWarnings', {default: () => []})
-
-const {usage} = useTagUsage('Tip')
-const {createTag} = useCreateTag('TipTag', tipTags, tagIds)
 
 const wordCount = computed(() => content.value.trim() ? content.value.trim().split(/\s+/).length : 0)
 const hasErrors = computed(() => Object.keys(props.errors).length > 0)
@@ -92,13 +89,14 @@ const emit = defineEmits<{
             </p>
 
             <h3 class="mt-6 mb-1 text-base font-semibold">{{ t('tips.field.tags') }}</h3>
-            <TagPicker
+            <TipTagPicker
                 v-model="tagIds"
+                v-model:unanswered="unansweredTags"
+                :error="errors.tagIds"
                 :hint="t('tips.wizard.step2Hint')"
                 :label="t('tips.field.tags')"
-                :options="tipTags"
-                :usage="usage"
-                @create="createTag"
+                :categories="tipTagCategories"
+                v-model:tags="tipTags"
             />
           </EditorSection>
 
@@ -164,6 +162,7 @@ const emit = defineEmits<{
               :budget-impact-options="budgetImpactOptions"
               :time-required-options="timeRequiredOptions"
               :tip-tags="tipTags"
+              :tip-tag-categories="tipTagCategories"
               :values="{title, content, tagIds, skillLevel, timeRequired, budgetImpact, requiredMaterials, safetyWarnings}"
           />
 

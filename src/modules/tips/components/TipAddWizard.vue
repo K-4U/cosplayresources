@@ -4,11 +4,9 @@ import {useI18n} from 'vue-i18n'
 import SafetyWarningsInput from './SafetyWarningsInput.vue'
 import MaterialsInput from './MaterialsInput.vue'
 import SelectableOptionCard from '@/components/ui/SelectableOptionCard.vue'
-import TagPicker from '@/components/ui/TagPicker.vue'
 import WashiTape from '@/components/ui/WashiTape.vue'
-import {useCreateTag} from '@/composables/useCreateTag'
-import {useTagUsage} from '@/composables/useTagUsage'
 import TipWizardStepHeading from './TipWizardStepHeading.vue'
+import TipTagPicker from './TipTagPicker.vue'
 import TipWizardSummary from './TipWizardSummary.vue'
 import type {Schema} from '@amplify/data/resource'
 import {skillLevelIcon} from '../utils/skillLevel'
@@ -20,6 +18,7 @@ const CHOICE_ERROR_ID = 'wizard-step-error'
 type TipTagRecord = Schema['TipTag']['type']
 
 defineProps<{
+  tipTagCategories: Schema['TipTagCategory']['type'][]
   timeRequiredOptions: { title: string; value: string; iconCount?: number }[]
   budgetImpactOptions: { title: string; value: string; iconText?: string; color?: string }[]
 }>()
@@ -39,12 +38,15 @@ const {
   stepError, validate, collectData,
 } = useTipWizardForm(step)
 
-const {usage} = useTagUsage('Tip')
-const {createTag} = useCreateTag('TipTag', tipTags, tagIds)
-
 const titleField = ref<{ focus?: () => void } | null>(null)
 const root = ref<{ $el: HTMLElement } | null>(null)
 const returnToSummary = ref(false)
+/** Names picked in the tag picker that still need a category: Next waits for them. */
+const unansweredTags = ref<string[]>([])
+const tagsFlagged = ref(false)
+const tagError = computed(() => tagsFlagged.value && unansweredTags.value.length
+    ? t('tips.tagPicker.unanswered', {names: unansweredTags.value.join(', ')})
+    : stepError.value)
 
 const stepIcons = [
   'mdi:text',
@@ -104,7 +106,10 @@ watch(step, (value) => {
 }, {immediate: true})
 
 async function next() {
-  if (!(await validate()).valid) {
+  tagsFlagged.value = false
+  const {valid} = await validate()
+  tagsFlagged.value = step.value === 2 && unansweredTags.value.length > 0
+  if (!valid || tagsFlagged.value) {
     void focusFirstInvalid()
     return
   }
@@ -167,14 +172,14 @@ defineExpose({collectData, isLastStep})
         <!-- Step 2: Tags -->
         <v-stepper-window-item :value="2" class="p-4 md:p-6">
           <TipWizardStepHeading :question="t('tips.wizard.step2Question')" :requirement="requirement(2)" :step="2" :total="TOTAL_STEPS"/>
-          <TagPicker
+          <TipTagPicker
               v-model="tagIds"
-              :error="stepError"
+              v-model:unanswered="unansweredTags"
+              :error="tagError"
               :hint="t('tips.wizard.step2Hint')"
               :label="t('tips.field.tags')"
-              :options="tipTags"
-              :usage="usage"
-              @create="createTag"
+              :categories="tipTagCategories"
+              v-model:tags="tipTags"
           />
         </v-stepper-window-item>
 
@@ -252,6 +257,7 @@ defineExpose({collectData, isLastStep})
               :data="collectData()"
               :time-required-options="timeRequiredOptions"
               :tip-tags="tipTags"
+              :tip-tag-categories="tipTagCategories"
               @edit="editFromSummary"
           />
         </v-stepper-window-item>

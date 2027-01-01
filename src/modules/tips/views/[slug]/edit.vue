@@ -32,10 +32,10 @@ const fromAdmin = (route.query.from as string) === 'admin'
 
 const {
   entity, session,
-  title, content, tagIds, skillLevel, timeRequired, budgetImpact,
-  requiredMaterials, safetyWarnings, tipTags, actionLoading, readyForAutoSave,
+  title, content, tagIds, unansweredTags, skillLevel, timeRequired, budgetImpact,
+  requiredMaterials, safetyWarnings, tipTags, tipTagCategories, actionLoading, readyForAutoSave,
   timeRequiredOptions, budgetImpactOptions, errors,
-  open, loadTipTags, handleImageUpload, saveDraft, publish, unpublish, discardChanges,
+  open, handleImageUpload, saveDraft, publish, unpublish, discardChanges,
 } = useTipEditor()
 
 /** A moderator taking somebody else's tip offline says why (the author sees it in a banner); the owner gives none (the Lambda decides the same way). */
@@ -63,7 +63,6 @@ onMounted(async () => {
   pageLoading.value = true
   try {
     await checkStatus({background: true})
-    await loadTipTags()
 
     // The draft, when there is one, opens by default: editing never starts from a stale published version.
     const found = await findBySlugParam<{ id: string; slug?: string | null }>(client, 'Tip', slugParam)
@@ -114,6 +113,7 @@ onMounted(async () => {
           v-model:tag-ids="tagIds"
           v-model:time-required="timeRequired"
           v-model:title="title"
+          v-model:unanswered-tags="unansweredTags"
           :action-loading="actionLoading"
           :budget-impact-options="budgetImpactOptions"
           :errors="errors"
@@ -123,6 +123,7 @@ onMounted(async () => {
           :time-required-options="timeRequiredOptions"
           :unpublish-reasons="needsUnpublishReason ? TIP_UNPUBLISH_REASONS : undefined"
           v-model:tip-tags="tipTags"
+          :tip-tag-categories="tipTagCategories"
           @discard="discardChanges"
           @unpublish="unpublish($event)"
       >

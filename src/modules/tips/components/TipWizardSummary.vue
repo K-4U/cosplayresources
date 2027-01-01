@@ -3,12 +3,14 @@ import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
 import type {WizardData} from '../composables/useTipWizardForm'
+import {createTipTagLookup, tipTagLabels} from '../utils/tipTags'
 
 type TipTagRecord = Schema['TipTag']['type']
 
 const props = defineProps<{
   data: WizardData
   tipTags: TipTagRecord[]
+  tipTagCategories: Schema['TipTagCategory']['type'][]
   timeRequiredOptions: { title: string; value: string }[]
   budgetImpactOptions: { title: string; value: string }[]
 }>()
@@ -33,9 +35,7 @@ const rows = computed(() => {
       step: 2,
       icon: 'mdi:tag-multiple-outline',
       label: t('tips.wizard.summary.tags'),
-      value: data.tagIds.length
-          ? data.tagIds.map(id => props.tipTags.find(tag => tag.id === id)?.name ?? id).join(', ')
-          : none,
+      value: tipTagLabels(data.tagIds, createTipTagLookup(props.tipTags, props.tipTagCategories)).map(tag => tag.label).join(', ') || none,
     },
     {
       step: 3,
