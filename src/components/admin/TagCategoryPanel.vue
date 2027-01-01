@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import ColorChip from '@/components/ui/ColorChip.vue'
 import {useI18n} from 'vue-i18n'
 import BottomSheetMenu from '@/components/ui/BottomSheetMenu.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
@@ -7,7 +8,6 @@ interface TagRow {
   id: string
   name: string
   slug: string
-  color?: string | null
   categoryId?: string | null
 }
 
@@ -18,10 +18,12 @@ interface CategoryOption {
 
 defineProps<{
   /** null represents the fixed "Uncategorized" bucket, which can't be renamed/deleted/reordered */
-  category: {id: string; name: string} | null
+  category: {id: string; name: string; color?: string | null} | null
   tags: TagRow[]
   /** Other real categories a tag can be moved to via the fallback (non-drag) menu */
   categoryOptions: CategoryOption[]
+  /** Tags here always have a category, so "Uncategorized" is no place to move one to. */
+  categoryRequired?: boolean
   isDropTarget: boolean
   canMoveUp: boolean
   canMoveDown: boolean
@@ -40,6 +42,7 @@ const emit = defineEmits<{
   'move-up': []
   'move-down': []
   'edit-tag': [tagId: string]
+  'merge-tag': [tagId: string]
   'delete-tag': [tagId: string]
   'move-tag-to-category': [tagId: string, categoryId: string | null]
 }>()
@@ -131,9 +134,9 @@ const {t} = useI18n()
             @dragend="emit('drag-end')"
             @dragstart="emit('tag-drag-start', tag.id, $event)"
         >
-          <v-chip :color="tag.color || 'primary'" class="cursor-grab" size="small" variant="tonal">
+          <ColorChip :fill="category?.color" class="cursor-grab" size="small">
             {{ tag.name }}
-          </v-chip>
+          </ColorChip>
           <BottomSheetMenu :title="tag.name">
             <template #activator="{props: mp}">
               <v-btn :aria-label="t('common.moreOptions')" variant="text" density="compact" icon="mdi:dots-vertical" size="small" v-bind="mp"/>
@@ -142,7 +145,7 @@ const {t} = useI18n()
               <v-list-item :title="t('admin.content.edit.tag')" prepend-icon="mdi:pencil" @click="emit('edit-tag', tag.id)"/>
               <v-list-subheader>{{ t('admin.content.move.toCategory') }}</v-list-subheader>
               <v-list-item
-                  v-if="category !== null"
+                  v-if="category !== null && !categoryRequired"
                   :title="t('admin.content.uncategorized')"
                   prepend-icon="mdi:folder-move-outline"
                   @click="emit('move-tag-to-category', tag.id, null)"
@@ -155,11 +158,8 @@ const {t} = useI18n()
                   @click="emit('move-tag-to-category', tag.id, option.id)"
               />
               <v-divider/>
-              <ConfirmDialog :message="t('admin.content.delete.tag.confirm')" @confirm="emit('delete-tag', tag.id)">
-                <template #activator="{props: dp}">
-                  <v-list-item :title="t('common.delete')" base-color="error" prepend-icon="mdi:delete" v-bind="dp"/>
-                </template>
-              </ConfirmDialog>
+              <v-list-item :title="t('admin.content.merge.menu')" prepend-icon="mdi:merge" @click="emit('merge-tag', tag.id)"/>
+              <v-list-item :title="t('common.delete')" base-color="error" prepend-icon="mdi:delete" @click="emit('delete-tag', tag.id)"/>
             </v-list>
           </BottomSheetMenu>
         </div>

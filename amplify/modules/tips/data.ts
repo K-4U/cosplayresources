@@ -12,6 +12,8 @@ export const tipsData = {
     name: a.string().required(),
     slug: a.string().required(),
     sortOrder: a.integer(),
+    // One color for every tag in the category.
+    color: a.string(),
     tags: a.hasMany('TipTag', 'categoryId'),
     deletedAt: a.string(),
     ...tagAuditStampField(),
@@ -24,7 +26,6 @@ export const tipsData = {
   TipTag: a.model({
     name: a.string().required(),
     slug: a.string().required(),
-    color: a.string(),
     categoryId: a.id(),
     category: a.belongsTo('TipTagCategory', 'categoryId'),
     // Tags are never deleted: an admin's delete sets this, and every list leaves such a tag out.

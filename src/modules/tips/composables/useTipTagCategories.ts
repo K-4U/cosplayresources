@@ -1,6 +1,7 @@
 import {computed, ref, type ComputedRef, type Ref} from 'vue'
 import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
+import {createTipTagLookup, sortTipTagCategories, type TipTagLookup} from '@/modules/tips/utils/tipTags'
 
 export type TipTagRecord = Schema['TipTag']['type']
 export type TipTagCategoryRecord = Schema['TipTagCategory']['type']
@@ -8,6 +9,7 @@ export type TipTagCategoryRecord = Schema['TipTagCategory']['type']
 export type TipTagCategoryGroup = {
     id: string | null
     name: string
+    color?: string | null
     sortOrder: number
     tags: TipTagRecord[]
 }
@@ -18,6 +20,11 @@ export type TipTagCategoryGroup = {
  */
 export function useTipTagCategories(): {
     categories: ComputedRef<TipTagCategoryGroup[]>
+    /** The same as loaded, without the grouping. `tags` can be written to: a tag somebody just made joins the list. */
+    categoryRecords: Ref<TipTagCategoryRecord[]>
+    tagRecords: Ref<TipTagRecord[]>
+    /** For the words on a tag chip: `tipTagLabels()`. */
+    lookup: ComputedRef<TipTagLookup>
     loading: Ref<boolean>
     refresh: () => Promise<void>
 } {
@@ -27,23 +34,17 @@ export function useTipTagCategories(): {
     const tagRecords = ref<TipTagRecord[]>([])
 
     const categories = computed<TipTagCategoryGroup[]>(() => {
-        const sortedCategories = [...categoryRecords.value].sort((left, right) => {
-            const leftOrder = left.sortOrder ?? Number.MAX_SAFE_INTEGER
-            const rightOrder = right.sortOrder ?? Number.MAX_SAFE_INTEGER
-
-            if (leftOrder !== rightOrder) return leftOrder - rightOrder
-            return (left.name ?? '').localeCompare(right.name ?? '')
-        })
-
+        const sortedCategories = sortTipTagCategories(categoryRecords.value)
         const sortedTags = [...tagRecords.value].sort((left, right) => (left.name ?? '').localeCompare(right.name ?? ''))
         const groups: TipTagCategoryGroup[] = sortedCategories.map(category => ({
             id: category.id,
             name: category.name ?? '',
+            color: category.color,
             sortOrder: category.sortOrder ?? Number.MAX_SAFE_INTEGER,
             tags: sortedTags.filter(tag => tag.categoryId === category.id),
         }))
 
-        const uncategorizedTags = sortedTags.filter(tag => !tag.categoryId)
+        const uncategorizedTags = sortedTags.filter(tag => !sortedCategories.some(category => category.id === tag.categoryId))
         if (uncategorizedTags.length > 0) {
             groups.push({
                 id: null,
@@ -55,6 +56,8 @@ export function useTipTagCategories(): {
 
         return groups
     })
+
+    const lookup = computed(() => createTipTagLookup(tagRecords.value, categoryRecords.value))
 
     async function refresh() {
         loading.value = true
@@ -88,6 +91,9 @@ export function useTipTagCategories(): {
 
     return {
         categories,
+        categoryRecords,
+        tagRecords,
+        lookup,
         loading,
         refresh,
     }

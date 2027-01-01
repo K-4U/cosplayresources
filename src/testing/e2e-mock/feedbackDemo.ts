@@ -32,7 +32,7 @@ export function demoFeedback(ids: {admin: string; moderator: string; cosplayer: 
 
   return {
     StoreTag: [
-      {id: 'st-demo-foam', name: 'Foam', slug: 'foam', color: '#5c6b3c', categoryId: 'stc-fabrics', ...base},
+      {id: 'st-demo-foam', name: 'Foam', slug: 'foam', categoryId: 'stc-fabrics', ...base},
     ],
     Store: [
       {

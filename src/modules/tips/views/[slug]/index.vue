@@ -44,6 +44,8 @@ import FeedbackOpenCard from '@/modules/feedback/components/FeedbackOpenCard.vue
 import FeedbackReportDialog from '@/modules/feedback/components/FeedbackReportDialog.vue'
 import FeedbackSignInDialog from '@/modules/feedback/components/FeedbackSignInDialog.vue'
 import TipRelatedStores from '@/modules/tips/components/TipRelatedStores.vue'
+import {useTipTagCategories} from '@/modules/tips/composables/useTipTagCategories'
+import TipTagChips from '@/modules/tips/components/TipTagChips.vue'
 import TipRelatedTipsCard from '@/modules/tips/components/TipRelatedTipsCard.vue'
 import TipVoteButtons from '@/modules/tips/components/TipVoteButtons.vue'
 import BottomSheetMenu from '@/components/ui/BottomSheetMenu.vue'
@@ -63,13 +65,6 @@ type Tip = Schema['Tip']['type'] & {
   safetyWarnings?: string[] | null
   published?: boolean | null
   owner?: string | null
-}
-
-type TipTag = {
-  id: string
-  name: string
-  slug: string
-  color?: string | null
 }
 
 const {t} = useI18n()
@@ -92,7 +87,7 @@ const tip = ref<Tip | null>(null)
 const voteVersion = ref(0)
 usePageTitle(() => tip.value?.title)
 const {profile: authorProfile} = useProfileCache(() => tip.value?.owner ?? null)
-const tipTags = ref<TipTag[]>([])
+const {lookup: tagLookup} = useTipTagCategories()
 const loading = ref(true)
 const deleting = ref(false)
 
@@ -112,17 +107,6 @@ const {canReport, canDecide, feedback, reportOpen, signInOpen, openReport} = use
 const EDITED_AFTER_MS = 60 * 60 * 1000
 const edited = computed(() => !!tip.value && wasEdited(tip.value.createdAt, tip.value.updatedAt, EDITED_AFTER_MS))
 
-
-async function loadTipTags(currentTip: Tip) {
-  if (!currentTip.tagIds?.length) {
-    tipTags.value = []
-    return
-  }
-
-  const {data} = await (client.models as any).TipTag.list({filter: {deletedAt: {attributeExists: false}}})
-  const allTags = (data ?? []) as TipTag[]
-  tipTags.value = allTags.filter(tag => currentTip.tagIds?.includes(tag.id))
-}
 
 async function fetchData() {
   loading.value = true
@@ -158,7 +142,6 @@ async function fetchData() {
     trackEvent('item_viewed', {entity: 'Tip', preview: DRAFT_PREVIEW_QUERY in route.query, published: isPublished(loadedTip)})
     breadcrumbs.value[2].title = loadedTip.title ?? '...'
 
-    await loadTipTags(loadedTip)
   } catch (error) {
     captureHandledError(error, {context: 'TipView.load'})
     console.error('Failed to load tip:', error)
@@ -301,11 +284,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
               </template>
             </div>
 
-            <ul v-if="tipTags.length" :aria-label="t('tips.field.tags')" class="m-0 mt-5 flex list-none flex-wrap gap-2 p-0">
-              <li v-for="tag in tipTags" :key="tag.id">
-                <v-chip :color="tag.color || undefined" size="small" variant="tonal">{{ tag.name }}</v-chip>
-              </li>
-            </ul>
+            <TipTagChips :lookup="tagLookup" :tip="tip" class="mt-5! gap-2!" size="small"/>
 
             <div
                 v-if="tip.safetyWarnings?.length"
@@ -357,7 +336,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], fetchData)
         </v-card>
 
         <TipRelatedStores v-if="tip.requiredMaterials?.length" :materials="tip.requiredMaterials"/>
-        <TipRelatedTipsCard :tags="tipTags" :tip="tip"/>
+        <TipRelatedTipsCard :tag-lookup="tagLookup" :tip="tip"/>
       </aside>
     </div>
 

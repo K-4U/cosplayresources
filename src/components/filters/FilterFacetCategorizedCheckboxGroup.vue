@@ -13,6 +13,9 @@ const props = defineProps<{
   collapsed: boolean
 }>()
 
+/** The browser can't color the outline of its own checkbox, so an empty one is drawn here. Ticked, it is the browser's again. */
+const COLORED_OUTLINE = 'not-checked:not-indeterminate:appearance-none not-checked:not-indeterminate:rounded-[3px] not-checked:not-indeterminate:border-2 not-checked:not-indeterminate:border-solid'
+
 const {isCollapsed: isGroupCollapsed, toggle: toggleGroupCollapsed} = useCollapsibleSections()
 
 const groups = computed(() => toValue(props.facet.groups))
@@ -72,6 +75,8 @@ function applyIndeterminate(el: Element | null, group: CategorizedFilterFacetOpt
           <input
               :ref="(el) => applyIndeterminate(el as Element | null, group)"
               :checked="groupSelectionState(group) === 'all'"
+              :style="{accentColor: group.color, borderColor: group.color}"
+              :class="{[COLORED_OUTLINE]: group.color}"
               class="size-3.5 cursor-pointer accent-primary"
               type="checkbox"
               @change="toggleGroupSelection(group)"
@@ -95,6 +100,8 @@ function applyIndeterminate(el: Element | null, group: CategorizedFilterFacetOpt
         >
           <input
               :checked="selected.has(option.value)"
+              :style="{accentColor: option.color, borderColor: option.color}"
+              :class="{[COLORED_OUTLINE]: option.color}"
               class="size-3.5 shrink-0 cursor-pointer accent-primary"
               type="checkbox"
               @change="facet.onToggle(option.value)"

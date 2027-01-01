@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StoreCardMaterials, {type StoreTagLookup} from '@/modules/stores/components/StoreCardMaterials.vue'
 import {storePath} from '@/utils/slugRoute'
 import type {Schema} from '@amplify/data/resource'
 import {computed} from 'vue'
@@ -14,8 +15,6 @@ import StorePriceRangeFact from '@/modules/stores/components/StorePriceRangeFact
 import StoreShippingTimeFact from '@/modules/stores/components/StoreShippingTimeFact.vue'
 import StoreShipFromFact from '@/modules/stores/components/StoreShipFromFact.vue'
 import {isClosedStore} from '@/modules/stores/utils/storeClosed'
-
-export type StoreTagLookup = Map<string, {name: string; color?: string | null}>
 
 type Store = Schema['Store']['type'] & {
   /** Never published: comes from a Draft and opens in the editor. */
@@ -42,13 +41,6 @@ const props = defineProps<{
 const dateInfo = computed(() => wasEdited(props.store.createdAt, props.store.updatedAt)
     ? {prefix: t('common.updated'), date: props.store.updatedAt}
     : {prefix: t('common.added.label'), date: props.store.createdAt})
-
-function storeTagEntries() {
-  return (props.store.tagIds ?? [])
-    .filter((tagId): tagId is string => Boolean(tagId))
-    .map(tagId => ({id: tagId, meta: props.tagLookup?.get(tagId)}))
-    .filter(entry => Boolean(entry.meta))
-}
 </script>
 
 <template>
@@ -129,16 +121,8 @@ function storeTagEntries() {
         </div>
 
         <div class="flex flex-wrap items-end gap-2 mt-2">
-          <div v-if="storeTagEntries().length" class="flex flex-wrap gap-1 grow">
-            <v-chip
-              v-for="tag in storeTagEntries()"
-              :key="tag.id"
-              :color="tag.meta?.color || undefined"
-              size="x-small"
-              variant="tonal"
-            >{{ tag.meta?.name }}</v-chip>
-          </div>
-          <v-spacer v-else/>
+          <StoreCardMaterials :lookup="tagLookup" :store="store"/>
+          <v-spacer/>
           <v-btn
             v-if="store.url"
             :href="store.url"

@@ -82,6 +82,7 @@ const {profile: storeOwnerProfile} = useProfileCache(storeOwnerId)
 const storeTags = ref<Schema['StoreTag']['type'][]>([])
 /** Every store tag: a suggested tag change picks from them and a diff names them. */
 const allTags = ref<Schema['StoreTag']['type'][]>([])
+const tagCategories = ref<Schema['StoreTagCategory']['type'][]>([])
 const votes = ref<Schema['Vote']['type'][]>([])
 const myVote = computed(() => votes.value.find(vote => vote.owner === user.value?.userId) ?? null)
 const voteVersion = ref(0)
@@ -137,8 +138,12 @@ async function fetchData({afterChange = false}: { afterChange?: boolean } = {}) 
 
     // Fetch the materials (tags) this store sells
     if (!afterChange) {
-      const {data: tags} = await client.models.StoreTag.list({filter: {deletedAt: {attributeExists: false}}})
+      const [{data: tags}, {data: categories}] = await Promise.all([
+        client.models.StoreTag.list({filter: {deletedAt: {attributeExists: false}}}),
+        client.models.StoreTagCategory.list({filter: {deletedAt: {attributeExists: false}}}),
+      ])
       allTags.value = tags
+      tagCategories.value = categories
     }
     storeTags.value = allTags.value.filter((tag: Schema['StoreTag']['type']) => store.value?.tagIds?.includes(tag.id))
 
@@ -442,7 +447,7 @@ watch(() => route.query[DRAFT_PREVIEW_QUERY], () => fetchData())
               </template>
             </div>
 
-            <StoreMaterialChips v-if="storeTags.length" :tags="storeTags" class="mt-5"/>
+            <StoreMaterialChips v-if="storeTags.length" :categories="tagCategories" :tags="storeTags" class="mt-5"/>
 
             <template v-if="store.description">
               <div class="my-6 border-t-2 border-dashed border-line"/>

@@ -2,45 +2,50 @@
   {
     "id": "tiptagcat-fabric-sewing",
     "__typename": "TipTagCategory",
-    "name": "Stof & naaien",
-    "slug": "stof-naaien",
+    "name": "Kleding",
+    "slug": "kleding",
     "sortOrder": 1,
+    "color": "#43A047",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
   },
   {
     "id": "tiptagcat-armor-props",
     "__typename": "TipTagCategory",
-    "name": "Armor & props",
-    "slug": "armor-props",
+    "name": "Armor",
+    "slug": "armor",
     "sortOrder": 2,
+    "color": "#F57C00",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptagcat-props",
+    "__typename": "TipTagCategory",
+    "name": "Props",
+    "slug": "props",
+    "sortOrder": 3,
+    "color": "#1E88E5",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
   },
   {
     "id": "tiptagcat-wigs-styling",
     "__typename": "TipTagCategory",
-    "name": "Pruiken & styling",
-    "slug": "pruiken-styling",
-    "sortOrder": 3,
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "tiptagcat-finishing-paint",
-    "__typename": "TipTagCategory",
-    "name": "Afwerking & verf",
-    "slug": "afwerking-verf",
+    "name": "Pruiken",
+    "slug": "pruiken",
     "sortOrder": 4,
+    "color": "#D81B60",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
   },
   {
     "id": "tiptagcat-makeup-sfx",
     "__typename": "TipTagCategory",
-    "name": "Make-up & SFX",
-    "slug": "make-up-sfx",
+    "name": "Grime",
+    "slug": "grime",
     "sortOrder": 5,
+    "color": "#8E24AA",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
   },
@@ -50,15 +55,27 @@
     "name": "Conventies",
     "slug": "conventies",
     "sortOrder": 6,
+    "color": "#00897B",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "tiptagcat-maintenance",
+    "__typename": "TipTagCategory",
+    "name": "Onderhoud",
+    "slug": "onderhoud",
+    "sortOrder": 7,
+    "color": "#8D6E63",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
   },
   {
     "id": "tiptagcat-photo-posing",
     "__typename": "TipTagCategory",
-    "name": "Fotografie & poseren",
-    "slug": "fotografie-poseren",
-    "sortOrder": 7,
+    "name": "Fotograferen",
+    "slug": "fotograferen",
+    "sortOrder": 8,
+    "color": "#5C6BC0",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
   }

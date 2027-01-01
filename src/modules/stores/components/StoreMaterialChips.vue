@@ -1,13 +1,16 @@
 <script setup lang="ts">
+import ColorChip from '@/components/ui/ColorChip.vue'
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 
-defineProps<{
+const props = defineProps<{
   /** The materials this store sells. */
   tags: Schema['StoreTag']['type'][]
+  categories: Schema['StoreTagCategory']['type'][]
 }>()
 
 const {t} = useI18n()
+const colorOf = (tag: Schema['StoreTag']['type']) => props.categories.find(category => category.id === tag.categoryId)?.color
 </script>
 
 <template>
@@ -18,7 +21,7 @@ const {t} = useI18n()
     </p>
     <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
       <li v-for="tag in tags" :key="tag.id">
-        <v-chip size="small">{{ tag.name }}</v-chip>
+        <ColorChip :fill="colorOf(tag)" size="small">{{ tag.name }}</ColorChip>
       </li>
     </ul>
   </div>

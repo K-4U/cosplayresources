@@ -2,6 +2,7 @@ import {computed, ref, toValue, watch, type ComputedRef, type MaybeRefOrGetter} 
 import type {Schema} from '@amplify/data/resource'
 import {useData} from '@/composables/useData'
 import {captureHandledError} from '@/plugins/sentry'
+import {tipTagLabels, type TipTagLookup} from '@/modules/tips/utils/tipTags'
 
 type Tip = Schema['Tip']['type'] & {
     tagIds?: (string | null)[] | null
@@ -22,8 +23,8 @@ const present = (values: (string | null)[] | null | undefined) => (values ?? [])
  */
 export function useSimilarTips(
     tip: MaybeRefOrGetter<Tip | null>,
-    /** The tags of `tip`, to turn shared tag ids into names. */
-    tags: MaybeRefOrGetter<{id: string; name: string}[]>,
+    /** To turn shared tag ids into words. */
+    tagLookup: MaybeRefOrGetter<TipTagLookup>,
     limit = 3,
 ): { similarTips: ComputedRef<SimilarTip[]> } {
     const client = useData()
@@ -63,7 +64,6 @@ export function useSimilarTips(
         const current = toValue(tip)
         if (!current) return []
 
-        const tagNames = new Map(toValue(tags).map(tag => [tag.id, tag.name]))
         const tagIds = new Set(present(current.tagIds))
         const materials = new Set(present(current.requiredMaterials).map(name => name.toLowerCase()))
 
@@ -81,7 +81,7 @@ export function useSimilarTips(
             .slice(0, limit)
             .map(entry => ({
                 tip: entry.tip,
-                shared: [...entry.sharedTagIds.map(id => tagNames.get(id) ?? id), ...entry.sharedMaterials],
+                shared: [...tipTagLabels(entry.sharedTagIds, toValue(tagLookup)).map(tag => tag.label), ...entry.sharedMaterials],
             }))
     })
 

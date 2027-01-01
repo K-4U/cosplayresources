@@ -253,16 +253,16 @@ const createInitialState = (): MockRuntimeState => {
           {userId: otherUserId, moduleKey: 'User', values: JSON.stringify({language: 'en',  hasSeenPreferencesHint: true}), owner: otherUserId, createdAt: now(), updatedAt: now()},
         ],
         StoreTagCategory: [
-          {id: 'stc-fabrics', name: 'Fabrics', slug: 'fabrics', sortOrder: 1, createdAt: now(), updatedAt: now()},
+          {id: 'stc-fabrics', name: 'Fabrics', slug: 'fabrics', color: '#b5502f', sortOrder: 1, createdAt: now(), updatedAt: now()},
         ],
         StoreTag: [
-          {id: 'st-fabric', name: 'Fabric', slug: 'fabric', color: '#b5502f', categoryId: 'stc-fabrics', createdAt: now(), updatedAt: now()},
+          {id: 'st-fabric', name: 'Fabric', slug: 'fabric', categoryId: 'stc-fabrics', createdAt: now(), updatedAt: now()},
         ],
         TipTagCategory: [
-          {id: 'ttc-techniques', name: 'Techniques', slug: 'techniques', sortOrder: 1, createdAt: now(), updatedAt: now()},
+          {id: 'ttc-techniques', name: 'Techniques', slug: 'techniques', color: '#5c6b3c', sortOrder: 1, createdAt: now(), updatedAt: now()},
         ],
         TipTag: [
-          {id: 'tt-paint', name: 'Painting', slug: 'painting', color: '#5c6b3c', categoryId: 'ttc-techniques', createdAt: now(), updatedAt: now()},
+          {id: 'tt-paint', name: 'Painting', slug: 'painting', categoryId: 'ttc-techniques', createdAt: now(), updatedAt: now()},
         ],
         Store: [
           {

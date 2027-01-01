@@ -28,7 +28,6 @@ interface MaterialRowTag {
   mappingId: string
   tagId: string | null
   name: string
-  color?: string | null
   missing?: boolean
 }
 
@@ -47,6 +46,7 @@ const materialNames = useMaterialNames()
 
 const mappings = ref<Schema['MaterialMapping']['type'][]>([])
 const storeTags = ref<Schema['StoreTag']['type'][]>([])
+const storeTagCategories = ref<Schema['StoreTagCategory']['type'][]>([])
 const loading = ref(false)
 const search = ref('')
 const searchField = useTemplateRef<{ focus: () => void }>('searchField')
@@ -96,7 +96,6 @@ const materialRows = computed<MaterialRow[]>(() => {
                 mappingId: mapping.id,
                 tagId: mapping.tagId ?? null,
                 name: linkedTag?.name ?? t('admin.materials.missingTag'),
-                color: linkedTag?.color,
                 missing: !linkedTag,
               }
             })
@@ -155,12 +154,18 @@ async function loadStoreTags() {
   storeTags.value = allTags.sort((a, b) => a.name.localeCompare(b.name))
 }
 
+async function loadStoreTagCategories() {
+  const {data} = await client.models.StoreTagCategory.list({filter: {deletedAt: {attributeExists: false}}})
+  storeTagCategories.value = data
+}
+
 async function loadData() {
   loading.value = true
   try {
     await Promise.all([
       loadMappings(),
       loadStoreTags(),
+      loadStoreTagCategories(),
       materialNames.load(),
     ])
   } finally {
@@ -371,6 +376,7 @@ onBeforeUnmount(() => {
               :loading="savingTagsForMaterial === row.lower"
               :removing-mapping-id="removingMappingId"
               :row="row"
+              :store-tag-categories="storeTagCategories"
               :store-tags="storeTags"
               @add-tags="addTagsToMaterial"
               @remove-tag="deleteMapping"

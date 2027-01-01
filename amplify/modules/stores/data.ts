@@ -14,7 +14,6 @@ export const storesData = {
   StoreTag: a.model({
     name: a.string().required(),
     slug: a.string().required(),
-    color: a.string(),
     categoryId: a.id(),
     category: a.belongsTo('StoreTagCategory', 'categoryId'),
     // Tags are never deleted: an admin's delete sets this, and every list leaves such a tag out.
@@ -31,6 +30,8 @@ export const storesData = {
     name: a.string().required(),
     slug: a.string().required(),
     sortOrder: a.integer(),
+    // One color for every material in the category.
+    color: a.string(),
     tags: a.hasMany('StoreTag', 'categoryId'),
     deletedAt: a.string(),
     ...tagAuditStampField(),

@@ -4,27 +4,33 @@
     "__typename": "TipTag",
     "name": "Patronen",
     "slug": "patronen",
-    "color": "#4CAF50",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "tiptagcat-fabric-sewing"
-  },
-  {
-    "id": "tiptag-foam",
-    "__typename": "TipTag",
-    "name": "Foam",
-    "slug": "foam",
-    "color": "#FF9800",
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "tiptagcat-armor-props"
   },
   {
     "id": "tiptag-sewing",
     "__typename": "TipTag",
     "name": "Naaien",
     "slug": "naaien",
-    "color": "#8BC34A",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-fabric-sewing"
+  },
+  {
+    "id": "tiptag-clothing-hand-sewing",
+    "__typename": "TipTag",
+    "name": "Handnaaien",
+    "slug": "handnaaien",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-fabric-sewing"
+  },
+  {
+    "id": "tiptag-clothing-embroidery",
+    "__typename": "TipTag",
+    "name": "Borduren",
+    "slug": "borduren",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "tiptagcat-fabric-sewing"
@@ -34,87 +40,204 @@
     "__typename": "TipTag",
     "name": "Tailoring",
     "slug": "tailoring",
-    "color": "#2E7D32",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "tiptagcat-fabric-sewing"
   },
   {
-    "id": "tiptag-3d-printing",
+    "id": "tiptag-clothing-leather",
     "__typename": "TipTag",
-    "name": "3D-printen",
-    "slug": "3d-printen",
-    "color": "#00BCD4",
+    "name": "Leer",
+    "slug": "leer",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "tiptagcat-armor-props"
-  },
-  {
-    "id": "tiptag-wigs",
-    "__typename": "TipTag",
-    "name": "Pruiken",
-    "slug": "pruiken",
-    "color": "#E91E63",
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "tiptagcat-wigs-styling"
-  },
-  {
-    "id": "tiptag-electronics",
-    "__typename": "TipTag",
-    "name": "Elektronica",
-    "slug": "elektronica",
-    "color": "#2196F3",
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "tiptagcat-armor-props"
-  },
-  {
-    "id": "tiptag-code",
-    "__typename": "TipTag",
-    "name": "Code",
-    "slug": "code",
-    "color": "#1E88E5",
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "tiptagcat-armor-props"
+    "categoryId": "tiptagcat-fabric-sewing"
   },
   {
     "id": "tiptag-finishing",
     "__typename": "TipTag",
     "name": "Afwerking",
     "slug": "afwerking",
-    "color": "#607D8B",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "tiptagcat-finishing-paint"
+    "categoryId": "tiptagcat-fabric-sewing"
+  },
+  {
+    "id": "tiptag-armor-patterns",
+    "__typename": "TipTag",
+    "name": "Patronen",
+    "slug": "patronen",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-armor-props"
+  },
+  {
+    "id": "tiptag-foam",
+    "__typename": "TipTag",
+    "name": "Foam",
+    "slug": "foam",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-armor-props"
+  },
+  {
+    "id": "tiptag-armor-leather",
+    "__typename": "TipTag",
+    "name": "Leer",
+    "slug": "leer",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-armor-props"
+  },
+  {
+    "id": "tiptag-armor-3d-models",
+    "__typename": "TipTag",
+    "name": "3D-modellen",
+    "slug": "3d-modellen",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-armor-props"
+  },
+  {
+    "id": "tiptag-3d-printing",
+    "__typename": "TipTag",
+    "name": "3D-printen",
+    "slug": "3d-printen",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-armor-props"
+  },
+  {
+    "id": "tiptag-electronics",
+    "__typename": "TipTag",
+    "name": "Elektronica",
+    "slug": "elektronica",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-armor-props"
   },
   {
     "id": "tiptag-painting",
     "__typename": "TipTag",
     "name": "Schilderen",
     "slug": "schilderen",
-    "color": "#FFEB3B",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "tiptagcat-finishing-paint"
+    "categoryId": "tiptagcat-armor-props"
   },
   {
     "id": "tiptag-weathering",
     "__typename": "TipTag",
     "name": "Weathering",
     "slug": "weathering",
-    "color": "#795548",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "tiptagcat-finishing-paint"
+    "categoryId": "tiptagcat-armor-props"
+  },
+  {
+    "id": "tiptag-armor-finishing",
+    "__typename": "TipTag",
+    "name": "Afwerking",
+    "slug": "afwerking",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-armor-props"
+  },
+  {
+    "id": "tiptag-props-foam",
+    "__typename": "TipTag",
+    "name": "Foam",
+    "slug": "foam",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-props"
+  },
+  {
+    "id": "tiptag-props-3d-models",
+    "__typename": "TipTag",
+    "name": "3D-modellen",
+    "slug": "3d-modellen",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-props"
+  },
+  {
+    "id": "tiptag-props-3d-printing",
+    "__typename": "TipTag",
+    "name": "3D-printen",
+    "slug": "3d-printen",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-props"
+  },
+  {
+    "id": "tiptag-props-electronics",
+    "__typename": "TipTag",
+    "name": "Elektronica",
+    "slug": "elektronica",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-props"
+  },
+  {
+    "id": "tiptag-code",
+    "__typename": "TipTag",
+    "name": "Code",
+    "slug": "code",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-props"
+  },
+  {
+    "id": "tiptag-props-painting",
+    "__typename": "TipTag",
+    "name": "Schilderen",
+    "slug": "schilderen",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-props"
+  },
+  {
+    "id": "tiptag-props-weathering",
+    "__typename": "TipTag",
+    "name": "Weathering",
+    "slug": "weathering",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-props"
+  },
+  {
+    "id": "tiptag-props-finishing",
+    "__typename": "TipTag",
+    "name": "Afwerking",
+    "slug": "afwerking",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-props"
+  },
+  {
+    "id": "tiptag-wigs",
+    "__typename": "TipTag",
+    "name": "Styling",
+    "slug": "styling",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-wigs-styling"
+  },
+  {
+    "id": "tiptag-wigs-finishing",
+    "__typename": "TipTag",
+    "name": "Afwerking",
+    "slug": "afwerking",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-wigs-styling"
   },
   {
     "id": "tiptag-makeup",
     "__typename": "TipTag",
     "name": "Make-up",
     "slug": "make-up",
-    "color": "#9C27B0",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "tiptagcat-makeup-sfx"
@@ -124,7 +247,6 @@
     "__typename": "TipTag",
     "name": "SFX",
     "slug": "sfx",
-    "color": "#BA68C8",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "tiptagcat-makeup-sfx"
@@ -134,27 +256,6 @@
     "__typename": "TipTag",
     "name": "Con-survival",
     "slug": "con-survival",
-    "color": "#00E676",
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "tiptagcat-con-prep"
-  },
-  {
-    "id": "tiptag-cosplay-repair",
-    "__typename": "TipTag",
-    "name": "Cosplayreparatie",
-    "slug": "cosplayreparatie",
-    "color": "#F44336",
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "tiptagcat-con-prep"
-  },
-  {
-    "id": "tiptag-storage",
-    "__typename": "TipTag",
-    "name": "Opbergen",
-    "slug": "opbergen",
-    "color": "#3F51B5",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "tiptagcat-con-prep"
@@ -164,17 +265,42 @@
     "__typename": "TipTag",
     "name": "Vervoer",
     "slug": "vervoer",
-    "color": "#5C6BC0",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "tiptagcat-con-prep"
   },
   {
+    "id": "tiptag-cosplay-repair",
+    "__typename": "TipTag",
+    "name": "Cosplayreparatie",
+    "slug": "cosplayreparatie",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-maintenance"
+  },
+  {
+    "id": "tiptag-storage",
+    "__typename": "TipTag",
+    "name": "Opbergen",
+    "slug": "opbergen",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-maintenance"
+  },
+  {
     "id": "tiptag-photography",
     "__typename": "TipTag",
-    "name": "Fotografie",
-    "slug": "fotografie",
-    "color": "#009688",
+    "name": "Camera",
+    "slug": "camera",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "tiptagcat-photo-posing"
+  },
+  {
+    "id": "tiptag-photo-light",
+    "__typename": "TipTag",
+    "name": "Licht",
+    "slug": "licht",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "tiptagcat-photo-posing"
@@ -184,7 +310,6 @@
     "__typename": "TipTag",
     "name": "Poseren",
     "slug": "poseren",
-    "color": "#00E5FF",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "tiptagcat-photo-posing"

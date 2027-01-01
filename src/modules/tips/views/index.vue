@@ -23,7 +23,6 @@ import {useDraftRows} from '@/drafts/useDraftRows'
 import {TIP_DRAFT_TYPE} from '@/modules/tips/drafts/tipDraftType'
 import {useTipTagCategories} from '@/modules/tips/composables/useTipTagCategories'
 import {matchesSearch} from '@/utils/textSearch'
-import type {TipTagLookup} from '@/modules/tips/utils/tipTags'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {usePageActions} from '@/composables/usePageActions'
 import {useQuickFilterActions} from '@/composables/useQuickFilterActions'
@@ -73,7 +72,7 @@ const breadcrumbs = [
   {title: t('tips.breadcrumb'), disabled: true},
 ]
 
-const {categories: tagCategories} = useTipTagCategories()
+const {categories: tagCategories, lookup: tagLookup} = useTipTagCategories()
 
 const {
   isViewingMine,
@@ -130,22 +129,6 @@ const sortOptions = computed(() => [
   {title: t('tips.sort.votes.desc'), value: 'votes-desc'},
   {title: t('tips.sort.votes.asc'), value: 'votes-asc'},
 ])
-
-const tagLookup = computed<TipTagLookup>(() => {
-  const lookup: TipTagLookup = new Map()
-
-  for (const category of tagCategories.value) {
-    for (const tag of category.tags) {
-      if (!tag.id) continue
-      lookup.set(tag.id, {
-        name: tag.name ?? tag.id,
-        color: tag.color ?? undefined,
-      })
-    }
-  }
-
-  return lookup
-})
 
 const searchQuery = computed(() => search.value.trim())
 const isSearching = computed(() => searchQuery.value.length > 0)

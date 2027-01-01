@@ -5,11 +5,12 @@ import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import RelativeDate from '@/components/ui/RelativeDate.vue'
 import {wasEdited} from '@/utils/dateFormat'
-import {tipTagEntries, type TipTagLookup} from '@/modules/tips/utils/tipTags'
+import type {TipTagLookup} from '@/modules/tips/utils/tipTags'
 import FactPills from '@/components/ui/FactPills.vue'
 import SkillLevelDisplay from './SkillLevelDisplay.vue'
 import TipBudgetFact from './TipBudgetFact.vue'
 import TipReadingTimeFact from './TipReadingTimeFact.vue'
+import TipTagChips from './TipTagChips.vue'
 import TipTimeFact from './TipTimeFact.vue'
 
 type Tip = Schema['Tip']['type'] & {
@@ -90,16 +91,9 @@ const dateInfo = computed(() => wasEdited(props.tip.createdAt, props.tip.updated
         </div>
 
         <div class="flex flex-wrap items-end gap-2 mt-2">
-          <div v-if="tipTagEntries(tip, tagLookup).length" class="flex flex-wrap gap-1 grow">
-            <v-chip
-              v-for="tag in tipTagEntries(tip, tagLookup)"
-              :key="tag.id"
-              :color="tag.meta?.color || undefined"
-              size="x-small"
-              variant="tonal"
-            >{{ tag.meta?.name }}</v-chip>
+          <div class="min-w-0 grow">
+            <TipTagChips :lookup="tagLookup" :max="3" :tip="tip"/>
           </div>
-          <v-spacer v-else/>
           <v-btn append-icon="mdi:arrow-right" class="shrink-0" color="primary" size="small">
             {{ t('tips.readMore') }}
           </v-btn>

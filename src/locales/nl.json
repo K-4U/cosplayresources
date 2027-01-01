@@ -165,6 +165,7 @@
     },
     "profileLabel": "Winkelprofiel",
     "materialsHeading": "Verkochte materialen",
+    "moreMaterials": "Nog {count} materiaal | Nog {count} materialen",
     "recommended": "Aanbevolen",
     "not": {
       "recommended": "Niet aanbevolen",
@@ -789,7 +790,7 @@
       "searchChip": "Zoeken: {query}",
       "quickFiltersHeading": "Snelfilters",
       "heading": "Filter",
-      "tagsHeading": "Tags",
+      "tagsHeading": "Onderwerpen",
       "uncategorized": "Niet-gecategoriseerd",
       "timeRequiredHeading": "Benodigde Tijd",
       "budgetImpactHeading": "Budget Impact",
@@ -951,6 +952,14 @@
           "report": "Meldingen over tips"
         }
       }
+    },
+    "tagPicker": {
+      "question": "Waar is “{name}” voor?",
+      "unanswered": "Kies waar {names} voor is, of haal het weg.",
+      "added": "{name} toegevoegd voor {categories}.",
+      "remove": "{name} verwijderen",
+      "newCategory": "Bij welke categorie hoort “{name}”?",
+      "more": "Nog {count} tag | Nog {count} tags"
     }
   },
   "news": {
@@ -1683,11 +1692,11 @@
         "label": "Categorie",
         "deleteBlocked": "Deze categorie bevat nog tags. Verplaats of verwijder deze eerst.",
         "reordered": "Categorievolgorde bijgewerkt",
-        "reorderFailed": "Categorievolgorde bijwerken mislukt"
+        "reorderFailed": "Categorievolgorde bijwerken mislukt",
+        "color": "Kleur van de categorie"
       },
       "uncategorized": "Ongecategoriseerd",
       "tag": {
-        "color": "Tag Kleur",
         "moved": "Tag verplaatst",
         "moveFailed": "Tag verplaatsen mislukt"
       },
@@ -1706,9 +1715,11 @@
       },
       "delete": {
         "tag": {
-          "confirm": "Weet je zeker dat je deze tag wilt verwijderen?",
           "success": "Tag verwijderd",
-          "failed": "Tag verwijderen mislukt"
+          "failed": "Tag verwijderen mislukt",
+          "title": "“{name}” verwijderen",
+          "used": "Deze tag wordt gebruikt bij {usage}. Verwijderen haalt de tag overal weg.",
+          "unused": "Deze tag wordt nergens gebruikt."
         },
         "category": {
           "confirm": "Weet je zeker dat je deze categorie wilt verwijderen?",
@@ -1733,7 +1744,33 @@
         "up": "Omhoog verplaatsen",
         "down": "Omlaag verplaatsen"
       },
-      "dragToReorder": "Sleep om te herordenen"
+      "dragToReorder": "Sleep om te herordenen",
+      "usage": {
+        "tips": "geen tips | {count} tip | {count} tips",
+        "stores": "geen winkels | {count} winkel | {count} winkels",
+        "materials": "{count} materiaal | {count} materialen",
+        "withMaterials": "{items} en {materials}",
+        "failed": "Kon niet nagaan waar deze tag gebruikt wordt"
+      },
+      "merge": {
+        "label": "Liever samenvoegen",
+        "menu": "Samenvoegen met…",
+        "title": "“{name}” samenvoegen",
+        "target": "Samenvoegen met",
+        "summary": "“{target}” vervangt “{source}” bij {usage}. Daarna wordt “{source}” verwijderd. Dit kan niet ongedaan worden gemaakt.",
+        "summaryUnused": "“{source}” wordt nergens gebruikt. De tag wordt verwijderd en “{target}” blijft zoals die is.",
+        "confirm": "Samenvoegen en {name} verwijderen",
+        "success": "Tags samengevoegd",
+        "failed": "Het samenvoegen is niet afgerond. Probeer het opnieuw om het af te maken."
+      },
+      "rules": {
+        "nameRequired": "Vul een naam in",
+        "categoryRequired": "Kies een categorie",
+        "duplicate": "Deze categorie heeft al “{name}”",
+        "duplicateAnywhere": "Er is al een tag die “{name}” heet",
+        "sameAsCategory": "Een tag mag niet dezelfde naam hebben als de categorie",
+        "sameAsTag": "Een tag in deze categorie heeft deze naam al"
+      }
     },
     "tags": {
       "title": "Tagbeheer",

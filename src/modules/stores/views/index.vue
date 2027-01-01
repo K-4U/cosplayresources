@@ -12,6 +12,7 @@ import {countComments} from '@/modules/comments/commentCounts'
 import {loadAllVotes} from '@/modules/comments/votes'
 import {listAll} from '@/utils/listAll'
 import {useFilterUrlSync} from '@/composables/useFilterUrlSync'
+import type {StoreTagLookup} from '@/modules/stores/components/StoreCardMaterials.vue'
 import StoreGridItem from '@/modules/stores/components/StoreGridItem.vue'
 import StoreWhereToBuyFacet from '@/modules/stores/components/StoreWhereToBuyFacet.vue'
 import StoreListItem from '@/modules/stores/components/StoreListItem.vue'
@@ -38,7 +39,6 @@ import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
 
 type SortKey = StoresSortKey
 type StoreFavouriteRecord = Schema['StoreFavourite']['type']
-type StoreTagLookup = Map<string, {name: string; color?: string | null}>
 
 const FILTER_ARIA_LABEL = 'Filter stores'
 const RESULTS_ARIA_LABEL = 'Store results'
@@ -194,7 +194,7 @@ const tagLookup = computed<StoreTagLookup>(() => {
       if (!tag.id) continue
       lookup.set(tag.id, {
         name: tag.name ?? tag.id,
-        color: tag.color ?? undefined,
+        color: category.color,
       })
     }
   }

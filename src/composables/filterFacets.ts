@@ -4,6 +4,7 @@ export type ActiveFilterChip = {
     key: string
     label: string
     icon?: string
+    color?: string
     remove: () => void
 }
 
@@ -17,6 +18,10 @@ export interface FilterFacetOption {
     value: string
     label: string
     icon?: string
+    /** Words on the active-filter chip, where the group around the option is not visible. */
+    chipLabel?: string
+    /** Fills the whole active-filter chip, and colors the option's checkbox. */
+    color?: string
 }
 
 export interface CategorizedFilterFacetOptionGroup {
@@ -24,6 +29,8 @@ export interface CategorizedFilterFacetOptionGroup {
     name: string
     options: FilterFacetOption[]
     selectAllLabel?: string
+    /** Color of the "select all" checkbox. */
+    color?: string
 }
 
 interface FilterFacetConfigBase {
@@ -132,8 +139,9 @@ function buildCheckboxFacetChips(
     // An option's own icon (as shown in the filter panel) wins over the section's heading icon.
     return [...selected].map(value => ({
         key: `${facet.id}-${value}`,
-        label: optionsByValue.get(value)?.label ?? value,
+        label: optionsByValue.get(value)?.chipLabel ?? optionsByValue.get(value)?.label ?? value,
         icon: optionsByValue.get(value)?.icon ?? facet.headingIcon,
+        color: optionsByValue.get(value)?.color,
         remove: () => facet.onToggle(value),
     }))
 }

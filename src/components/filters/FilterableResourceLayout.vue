@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ColorChip from '@/components/ui/ColorChip.vue'
 import {computed, nextTick, ref, useId, useSlots, useTemplateRef} from 'vue'
 import {useDisplay} from 'vuetify'
 import FilterFacetList from '@/components/filters/FilterFacetList.vue'
@@ -250,17 +251,17 @@ async function closeFilterPanel() {
               role="group"
           >
             <span class="text-xs text-medium-emphasis">{{ activeFiltersHeading }}</span>
-            <v-chip
+            <ColorChip
                 v-for="chip in activeFilterChips"
                 :key="chip.key"
+                :fill="chip.color"
                 closable
                 size="small"
-                variant="tonal"
                 @click:close="chip.remove()"
             >
               <v-icon v-if="chip.icon" size="14" start>{{ chip.icon }}</v-icon>
               {{ chip.label }}
-            </v-chip>
+            </ColorChip>
             <v-btn prepend-icon="mdi:filter-remove-outline" size="x-small" @click="emit('clear-all')">{{ clearAllLabel }}</v-btn>
           </div>
         </div>

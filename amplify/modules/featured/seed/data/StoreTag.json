@@ -1,40 +1,81 @@
 [
   {
-    "id": "storetag-3d-printers",
+    "id": "storetag-fabric",
     "__typename": "StoreTag",
-    "name": "3D-printers",
-    "slug": "3d-printers",
-    "color": "#00BCD4",
+    "name": "Stoffen",
+    "slug": "stoffen",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "storetagcat-3d-printing-hardware"
+    "categoryId": "storetagcat-fabric-materials"
   },
   {
-    "id": "storetag-filament",
+    "id": "storetag-vinyl",
     "__typename": "StoreTag",
-    "name": "Filament",
-    "slug": "filament",
-    "color": "#009688",
+    "name": "Vinyl",
+    "slug": "vinyl",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "storetagcat-3d-printing-hardware"
+    "categoryId": "storetagcat-fabric-materials"
   },
   {
-    "id": "storetag-3d-printer-nozzles",
+    "id": "storetag-leather",
     "__typename": "StoreTag",
-    "name": "Nozzles voor 3D-printers",
-    "slug": "nozzles-voor-3d-printers",
-    "color": "#4DB6AC",
+    "name": "Leer",
+    "slug": "leer",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "storetagcat-3d-printing-hardware"
+    "categoryId": "storetagcat-fabric-materials"
+  },
+  {
+    "id": "storetag-pleather",
+    "__typename": "StoreTag",
+    "name": "Kunstleer",
+    "slug": "kunstleer",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-fabric-materials"
+  },
+  {
+    "id": "storetag-patterns",
+    "__typename": "StoreTag",
+    "name": "Patronen",
+    "slug": "patronen",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-fabric-materials"
+  },
+  {
+    "id": "storetag-thread",
+    "__typename": "StoreTag",
+    "name": "Garen",
+    "slug": "garen",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-fabric-materials"
+  },
+  {
+    "id": "storetag-zippers",
+    "__typename": "StoreTag",
+    "name": "Ritsen",
+    "slug": "ritsen",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-fabric-materials"
+  },
+  {
+    "id": "storetag-buttons",
+    "__typename": "StoreTag",
+    "name": "Knopen",
+    "slug": "knopen",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-fabric-materials"
   },
   {
     "id": "storetag-eva-foam-rolls",
     "__typename": "StoreTag",
-    "name": "EVA-foam op rol",
-    "slug": "eva-foam-op-rol",
-    "color": "#FF9800",
+    "name": "EVA-foam",
+    "slug": "eva-foam",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "storetagcat-props-armor-supplies"
@@ -44,7 +85,6 @@
     "__typename": "StoreTag",
     "name": "Foam clay",
     "slug": "foam-clay",
-    "color": "#FFB74D",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "storetagcat-props-armor-supplies"
@@ -54,57 +94,159 @@
     "__typename": "StoreTag",
     "name": "Worbla",
     "slug": "worbla",
-    "color": "#FF5722",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "storetagcat-props-armor-supplies"
   },
   {
-    "id": "storetag-fabric",
+    "id": "storetag-glues-adhesives",
     "__typename": "StoreTag",
-    "name": "Stoffen",
-    "slug": "stoffen",
-    "color": "#4CAF50",
+    "name": "Lijm",
+    "slug": "lijm",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "storetagcat-fabric-materials"
+    "categoryId": "storetagcat-props-armor-supplies"
   },
   {
-    "id": "storetag-sewing-essentials",
+    "id": "storetag-3d-printers",
     "__typename": "StoreTag",
-    "name": "Naaibenodigdheden",
-    "slug": "naaibenodigdheden",
-    "color": "#009688",
+    "name": "3D-printers",
+    "slug": "3d-printers",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-3d-printing-hardware"
+  },
+  {
+    "id": "storetag-filament",
+    "__typename": "StoreTag",
+    "name": "Filament",
+    "slug": "filament",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-3d-printing-hardware"
+  },
+  {
+    "id": "storetag-resin",
+    "__typename": "StoreTag",
+    "name": "Resin",
+    "slug": "resin",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-3d-printing-hardware"
+  },
+  {
+    "id": "storetag-3d-printer-nozzles",
+    "__typename": "StoreTag",
+    "name": "Nozzles",
+    "slug": "nozzles",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-3d-printing-hardware"
+  },
+  {
+    "id": "storetag-acrylic-paint",
+    "__typename": "StoreTag",
+    "name": "Acrylverf",
+    "slug": "acrylverf",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-finishing-paint-supplies"
+  },
+  {
+    "id": "storetag-spray-paint",
+    "__typename": "StoreTag",
+    "name": "Spuitverf",
+    "slug": "spuitverf",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-finishing-paint-supplies"
+  },
+  {
+    "id": "storetag-airbrush-supplies",
+    "__typename": "StoreTag",
+    "name": "Airbrush",
+    "slug": "airbrush",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-finishing-paint-supplies"
+  },
+  {
+    "id": "storetag-primer",
+    "__typename": "StoreTag",
+    "name": "Primer",
+    "slug": "primer",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-finishing-paint-supplies"
+  },
+  {
+    "id": "storetag-varnish",
+    "__typename": "StoreTag",
+    "name": "Vernis",
+    "slug": "vernis",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-finishing-paint-supplies"
+  },
+  {
+    "id": "storetag-hand-tools",
+    "__typename": "StoreTag",
+    "name": "Handgereedschap",
+    "slug": "handgereedschap",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "storetagcat-tools-equipment"
   },
   {
-    "id": "storetag-patterns",
+    "id": "storetag-power-tools",
     "__typename": "StoreTag",
-    "name": "Patronen",
-    "slug": "patronen",
-    "color": "#2E7D32",
+    "name": "Elektrisch gereedschap",
+    "slug": "elektrisch-gereedschap",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "storetagcat-fabric-materials"
+    "categoryId": "storetagcat-tools-equipment"
   },
   {
-    "id": "storetag-vinyl-pleather",
+    "id": "storetag-cutting-tools",
     "__typename": "StoreTag",
-    "name": "Vinyl & kunstleer",
-    "slug": "vinyl-kunstleer",
-    "color": "#2E7D32",
+    "name": "Snijgereedschap",
+    "slug": "snijgereedschap",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "storetagcat-fabric-materials"
+    "categoryId": "storetagcat-tools-equipment"
+  },
+  {
+    "id": "storetag-lighting",
+    "__typename": "StoreTag",
+    "name": "Verlichting",
+    "slug": "verlichting",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-electronics-lighting"
+  },
+  {
+    "id": "storetag-microcontrollers",
+    "__typename": "StoreTag",
+    "name": "Microcontrollers",
+    "slug": "microcontrollers",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-electronics-lighting"
+  },
+  {
+    "id": "storetag-batteries",
+    "__typename": "StoreTag",
+    "name": "Batterijen",
+    "slug": "batterijen",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "categoryId": "storetagcat-electronics-lighting"
   },
   {
     "id": "storetag-wigs",
     "__typename": "StoreTag",
     "name": "Pruiken",
     "slug": "pruiken",
-    "color": "#E91E63",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "storetagcat-wigs-styling"
@@ -114,7 +256,6 @@
     "__typename": "StoreTag",
     "name": "Lenzen",
     "slug": "lenzen",
-    "color": "#9C27B0",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "storetagcat-wigs-styling"
@@ -124,59 +265,8 @@
     "__typename": "StoreTag",
     "name": "SFX-make-up",
     "slug": "sfx-make-up",
-    "color": "#BA68C8",
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z",
     "categoryId": "storetagcat-wigs-styling"
-  },
-  {
-    "id": "storetag-electronics",
-    "__typename": "StoreTag",
-    "name": "Elektronica",
-    "slug": "elektronica",
-    "color": "#1E88E5",
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "storetagcat-electronics-lighting"
-  },
-  {
-    "id": "storetag-tools",
-    "__typename": "StoreTag",
-    "name": "Gereedschap",
-    "slug": "gereedschap",
-    "color": "#607D8B",
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "storetagcat-tools-equipment"
-  },
-  {
-    "id": "storetag-airbrush-supplies",
-    "__typename": "StoreTag",
-    "name": "Airbrushbenodigdheden",
-    "slug": "airbrushbenodigdheden",
-    "color": "#00E676",
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "storetagcat-finishing-paint-supplies"
-  },
-  {
-    "id": "storetag-glues-adhesives",
-    "__typename": "StoreTag",
-    "name": "Lijm & kleefstoffen",
-    "slug": "lijm-kleefstoffen",
-    "color": "#795548",
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "storetagcat-props-armor-supplies"
-  },
-  {
-    "id": "storetag-paint",
-    "__typename": "StoreTag",
-    "name": "Verf",
-    "slug": "verf",
-    "color": "#FFEB3B",
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z",
-    "categoryId": "storetagcat-finishing-paint-supplies"
   }
 ]

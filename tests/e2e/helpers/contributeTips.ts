@@ -37,8 +37,8 @@ export function commentRecord(overrides: Rec & {id: string; content: string; own
 
 /** Two tags so a tag filter can tell tips apart (the default seed has only "Painting"). */
 export const TAGS: Rec[] = [
-  {id: 'tt-paint', name: 'Painting', slug: 'painting', color: '#5c6b3c', categoryId: 'ttc-techniques', createdAt: stamp(0), updatedAt: stamp(0)},
-  {id: 'tt-sand', name: 'Sanding', slug: 'sanding', color: '#b5502f', categoryId: 'ttc-techniques', createdAt: stamp(0), updatedAt: stamp(0)},
+  {id: 'tt-paint', name: 'Painting', slug: 'painting', categoryId: 'ttc-techniques', createdAt: stamp(0), updatedAt: stamp(0)},
+  {id: 'tt-sand', name: 'Sanding', slug: 'sanding', categoryId: 'ttc-techniques', createdAt: stamp(0), updatedAt: stamp(0)},
 ]
 
 /** The tips the twins work on: one by `user`, one by `user2`. */

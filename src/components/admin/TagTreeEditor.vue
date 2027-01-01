@@ -6,14 +6,16 @@ import {captureHandledError} from '@/plugins/sentry'
 import {useToastStore} from '@/stores/toast'
 import {slugify} from '@/utils/slugify'
 import TagCategoryPanel from '@/components/admin/TagCategoryPanel.vue'
-import BottomSheetMenu from '@/components/ui/BottomSheetMenu.vue'
-import BottomSheetSelect from '@/components/ui/BottomSheetSelect.vue'
+import TagCategoryEditDialog, {type CategoryFormValues} from '@/components/admin/TagCategoryEditDialog.vue'
+import TagDeleteDialog from '@/components/admin/TagDeleteDialog.vue'
+import TagEditDialog, {type TagFormValues} from '@/components/admin/TagEditDialog.vue'
+import TagMergeDialog from '@/components/admin/TagMergeDialog.vue'
+import {tagNameProblem, type TagRuleTag} from '@/utils/tagRules'
 
 interface TagRow {
   id: string
   name: string
   slug: string
-  color?: string | null
   categoryId?: string | null
 }
 
@@ -21,14 +23,17 @@ interface CategoryRow {
   id: string
   name: string
   slug: string
+  color?: string | null
   sortOrder?: number | null
 }
 
 /**
  * Generic tags+categories treelist editor, shared by the Tip and Store admin pages.
- * Both model pairs (StoreTag/StoreTagCategory and TipTag/TipTagCategory) share an identical
- * shape (name/slug/color/categoryId for tags, name/slug/sortOrder for categories), so a single
- * component driven by the model name is used instead of duplicating the page twice.
+ * Both model pairs (StoreTag/StoreTagCategory and TipTag/TipTagCategory) share nearly the same
+ * shape (name/slug/categoryId for tags, name/slug/sortOrder for categories), so a single
+ * component driven by the model name is used instead of duplicating the page twice. The difference:
+ * a tip tag always has a category and its name can return in another one; a store tag can do without a
+ * category and its name exists once, because its chip shows only the name.
  */
 const props = defineProps<{
   tagModelName: 'StoreTag' | 'TipTag'
@@ -36,6 +41,8 @@ const props = defineProps<{
 }>()
 
 const {t} = useI18n()
+const categoryRequired = computed(() => props.tagModelName === 'TipTag')
+const uniqueNames = computed(() => props.tagModelName === 'StoreTag')
 const client = useData()
 const toast = useToastStore()
 
@@ -48,20 +55,6 @@ const tags = ref<TagRow[]>([])
 const categories = ref<CategoryRow[]>([])
 const loading = ref(false)
 const search = ref('')
-
-function randomColor(): string {
-  const hue = Math.floor(Math.random() * 360)
-  return hslToHex(hue, 65, 55)
-}
-
-function hslToHex(h: number, s: number, l: number): string {
-  s /= 100
-  l /= 100
-  const k = (n: number) => (n + h / 30) % 12
-  const a = s * Math.min(l, 1 - l)
-  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))
-  return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('')
-}
 
 function sortCategories(items: CategoryRow[]) {
   return [...items].sort((a, b) => {
@@ -113,7 +106,8 @@ const visibleCategories = computed(() => {
   return categories.value.filter(category => tagsForCategory(category.id).length > 0)
 })
 
-const showUncategorized = computed(() => !search.value.trim() || uncategorizedTags.value.length > 0)
+// A tip tag belongs in a category, so there the bucket only shows while something still has to be sorted.
+const showUncategorized = computed(() => uncategorizedTags.value.length > 0 || (!categoryRequired.value && !search.value.trim()))
 
 const categoryOptionsFor = (excludeCategoryId: string | null) =>
     categories.value
@@ -154,7 +148,8 @@ function onDragEnd() {
 function onPanelDragOver(categoryId: string | null, event: DragEvent) {
   if (!dragging.value) return
   // Categories can't be dropped onto the fixed Uncategorized bucket to reorder -- only tags can.
-  if (dragging.value.type === 'category' && categoryId === null) return
+  // Tip tags cannot go there either: they always have a category.
+  if (categoryId === null && (dragging.value.type === 'category' || categoryRequired.value)) return
   event.preventDefault()
   dragOverKey.value = keyFor(categoryId)
 }
@@ -179,6 +174,13 @@ async function onPanelDrop(categoryId: string | null) {
 async function moveTagToCategory(tagId: string, categoryId: string | null) {
   const tag = tags.value.find(t => t.id === tagId)
   if (!tag || (tag.categoryId ?? null) === categoryId) return
+
+  const problem = tagNameProblem({id: tag.id, name: tag.name, categoryId}, tags.value, categories.value, {uniqueNames: uniqueNames.value})
+  if (problem?.kind === 'duplicate') return openMergeDialog(tag, problem.tag)
+  if (problem) {
+    toast.error(t('admin.content.rules.sameAsCategory'))
+    return
+  }
 
   const previous = tag.categoryId ?? null
   tag.categoryId = categoryId
@@ -234,57 +236,30 @@ async function moveCategoryStep(category: CategoryRow, direction: -1 | 1) {
   await persistCategoryOrder(current)
 }
 
-// --- Tag add/edit dialog ------------------------------------------------------------------
+// --- Tag dialogs ----------------------------------------------------------------------------
 const tagDialogOpen = ref(false)
-const tagDialogMode = ref<'add' | 'edit'>('add')
-const tagDialogTagId = ref<string | null>(null)
-const tagDialogName = ref('')
-const tagDialogColor = ref(randomColor())
-const tagDialogCategoryId = ref<string | null>(null)
+const editedTag = ref<TagRow | null>(null)
+const newTagCategoryId = ref<string | null>(null)
 const tagDialogSaving = ref(false)
 
 function openAddTagDialog(categoryId: string | null) {
-  tagDialogMode.value = 'add'
-  tagDialogTagId.value = null
-  tagDialogName.value = ''
-  tagDialogColor.value = randomColor()
-  tagDialogCategoryId.value = categoryId
+  editedTag.value = null
+  newTagCategoryId.value = categoryId
   tagDialogOpen.value = true
 }
 
 function openEditTagDialog(tagId: string) {
-  const tag = tags.value.find(t => t.id === tagId)
-  if (!tag) return
-  tagDialogMode.value = 'edit'
-  tagDialogTagId.value = tag.id
-  tagDialogName.value = tag.name
-  tagDialogColor.value = tag.color || randomColor()
-  tagDialogCategoryId.value = tag.categoryId ?? null
-  tagDialogOpen.value = true
+  editedTag.value = tags.value.find(t => t.id === tagId) ?? null
+  tagDialogOpen.value = !!editedTag.value
 }
 
-async function saveTagDialog() {
-  if (!tagDialogName.value.trim()) return
+async function saveTag(values: TagFormValues) {
   tagDialogSaving.value = true
   try {
-    if (tagDialogMode.value === 'add') {
-      await tagClient.value.create({
-        name: tagDialogName.value.trim(),
-        slug: slugify(tagDialogName.value),
-        color: tagDialogColor.value || undefined,
-        categoryId: tagDialogCategoryId.value,
-      })
-      toast.success(t('admin.content.add.tag.success'))
-    } else if (tagDialogTagId.value) {
-      await tagClient.value.update({
-        id: tagDialogTagId.value,
-        name: tagDialogName.value.trim(),
-        slug: slugify(tagDialogName.value),
-        color: tagDialogColor.value || undefined,
-        categoryId: tagDialogCategoryId.value,
-      })
-      toast.success(t('admin.content.add.tag.success'))
-    }
+    const fields = {...values, slug: slugify(values.name)}
+    if (editedTag.value) await tagClient.value.update({id: editedTag.value.id, ...fields})
+    else await tagClient.value.create(fields)
+    toast.success(t('admin.content.add.tag.success'))
     tagDialogOpen.value = false
     await loadData()
   } catch (err: any) {
@@ -296,61 +271,49 @@ async function saveTagDialog() {
   }
 }
 
-async function deleteTag(tagId: string) {
-  try {
-    // Never a hard delete: the tag is marked and every list leaves it out.
-    await tagClient.value.update({id: tagId, deletedAt: new Date().toISOString()})
-    toast.success(t('admin.content.delete.tag.success'))
-    await loadData()
-  } catch (err: any) {
-    captureHandledError(err, { context: 'TagTreeEditor.deleteTag' })
-    console.error('Delete tag error:', err)
-    toast.error(t('admin.content.delete.tag.failed') + ': ' + (err.message || ''))
-  }
+const mergeDialogOpen = ref(false)
+const mergeSource = ref<TagRuleTag | null>(null)
+const mergeTarget = ref<TagRuleTag | null>(null)
+
+/** Moving or renaming a tag onto a name its category already has ends here too, with both tags filled in. */
+function openMergeDialog(source: TagRuleTag | null | undefined, target: TagRuleTag | null = null) {
+  if (!source) return
+  tagDialogOpen.value = false
+  mergeSource.value = source
+  mergeTarget.value = target
+  mergeDialogOpen.value = true
+}
+
+const deleteDialogOpen = ref(false)
+const deletedTag = ref<TagRow | null>(null)
+
+function openDeleteDialog(tagId: string) {
+  deletedTag.value = tags.value.find(t => t.id === tagId) ?? null
+  deleteDialogOpen.value = !!deletedTag.value
 }
 
 // --- Category add/edit dialog --------------------------------------------------------------
 const categoryDialogOpen = ref(false)
-const categoryDialogMode = ref<'add' | 'edit'>('add')
-const categoryDialogCategoryId = ref<string | null>(null)
-const categoryDialogName = ref('')
+const editedCategory = ref<CategoryRow | null>(null)
 const categoryDialogSaving = ref(false)
 
 function openAddCategoryDialog() {
-  categoryDialogMode.value = 'add'
-  categoryDialogCategoryId.value = null
-  categoryDialogName.value = ''
+  editedCategory.value = null
   categoryDialogOpen.value = true
 }
 
 function openEditCategoryDialog(categoryId: string) {
-  const category = categories.value.find(c => c.id === categoryId)
-  if (!category) return
-  categoryDialogMode.value = 'edit'
-  categoryDialogCategoryId.value = category.id
-  categoryDialogName.value = category.name
-  categoryDialogOpen.value = true
+  editedCategory.value = categories.value.find(c => c.id === categoryId) ?? null
+  categoryDialogOpen.value = !!editedCategory.value
 }
 
-async function saveCategoryDialog() {
-  if (!categoryDialogName.value.trim()) return
+async function saveCategory(values: CategoryFormValues) {
   categoryDialogSaving.value = true
   try {
-    if (categoryDialogMode.value === 'add') {
-      await categoryClient.value.create({
-        name: categoryDialogName.value.trim(),
-        slug: slugify(categoryDialogName.value),
-        sortOrder: categories.value.length,
-      })
-      toast.success(t('admin.content.add.category.success'))
-    } else if (categoryDialogCategoryId.value) {
-      await categoryClient.value.update({
-        id: categoryDialogCategoryId.value,
-        name: categoryDialogName.value.trim(),
-        slug: slugify(categoryDialogName.value),
-      })
-      toast.success(t('admin.content.add.category.success'))
-    }
+    const fields = {...values, slug: slugify(values.name)}
+    if (editedCategory.value) await categoryClient.value.update({id: editedCategory.value.id, ...fields})
+    else await categoryClient.value.create({...fields, sortOrder: categories.value.length})
+    toast.success(t('admin.content.add.category.success'))
     categoryDialogOpen.value = false
     await loadData()
   } catch (err: any) {
@@ -363,7 +326,7 @@ async function saveCategoryDialog() {
 }
 
 async function deleteCategory(categoryId: string) {
-  if (tagsForCategory(categoryId).length > 0) {
+  if (tags.value.some(tag => tag.categoryId === categoryId)) {
     toast.error(t('admin.content.category.deleteBlocked'))
     return
   }
@@ -410,13 +373,15 @@ onMounted(loadData)
         :can-move-down="index < visibleCategories.length - 1"
         :can-move-up="index > 0"
         :category="category"
+        :category-required="categoryRequired"
         :category-options="categoryOptionsFor(category.id)"
         :is-drop-target="dragOverKey === keyFor(category.id)"
         :tags="tagsForCategory(category.id)"
         @add-tag="openAddTagDialog(category.id)"
         @category-drag-start="onCategoryDragStart(category.id, $event)"
         @delete-category="deleteCategory(category.id)"
-        @delete-tag="deleteTag"
+        @delete-tag="openDeleteDialog"
+        @merge-tag="openMergeDialog(tags.find(tag => tag.id === $event))"
         @drag-end="onDragEnd"
         @edit-category="openEditCategoryDialog(category.id)"
         @edit-tag="openEditTagDialog"
@@ -434,10 +399,12 @@ onMounted(loadData)
         :can-move-down="false"
         :can-move-up="false"
         :category="null"
+        :category-required="categoryRequired"
         :category-options="categoryOptionsFor(null)"
         :is-drop-target="dragOverKey === keyFor(null)"
         :tags="uncategorizedTags"
-        @delete-tag="deleteTag"
+        @delete-tag="openDeleteDialog"
+        @merge-tag="openMergeDialog(tags.find(tag => tag.id === $event))"
         @drag-end="onDragEnd"
         @edit-tag="openEditTagDialog"
         @move-tag-to-category="moveTagToCategory"
@@ -451,77 +418,40 @@ onMounted(loadData)
       {{ t('admin.content.no.categories') }}
     </v-alert>
 
-    <!-- Add/Edit tag dialog -->
-    <v-dialog v-model="tagDialogOpen" max-width="480">
-      <v-card class="">
-        <v-card-title class="p-4">
-          {{ tagDialogMode === 'add' ? t('admin.content.add.tag.label') : t('admin.content.edit.tag') }}
-        </v-card-title>
-        <v-card-text class="flex flex-col gap-4">
-          <v-text-field
-              v-model="tagDialogName"
-              :label="t('admin.content.new.tag')"
-              autofocus
-              density="compact"
-              hide-details
-              variant="outlined"
-              @keyup.enter="saveTagDialog"
-          />
-          <BottomSheetSelect
-              v-model="tagDialogCategoryId"
-              :items="[{title: t('admin.content.uncategorized'), value: null}, ...categories.map(c => ({title: c.name, value: c.id}))]"
-              :label="t('admin.content.category.label')"
-              density="compact"
-              hide-details
-              item-title="title"
-              item-value="value"
-              variant="outlined"
-          />
-          <div class="flex items-center gap-2">
-            <BottomSheetMenu :close-on-content-click="false" :title="t('admin.content.tag.color')" location="bottom">
-              <template #activator="{props: mp}">
-                <v-btn :style="{background: tagDialogColor}" :title="t('admin.content.tag.color')" icon size="small" v-bind="mp"/>
-              </template>
-              <v-color-picker v-model="tagDialogColor" :modes="['hex']" class="mx-auto" mode="hex"/>
-            </BottomSheetMenu>
-            <span class="text-xs text-medium-emphasis uppercase">{{ tagDialogColor }}</span>
-          </div>
-        </v-card-text>
-        <v-card-actions class="p-4 pt-0">
-          <v-spacer/>
-          <v-btn prepend-icon="mdi:close" @click="tagDialogOpen = false">{{ t('common.cancel') }}</v-btn>
-          <v-btn prepend-icon="mdi:content-save-outline" :loading="tagDialogSaving" color="primary" @click="saveTagDialog">
-            {{ t('common.save') }}
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-
-    <!-- Add/Edit category dialog -->
-    <v-dialog v-model="categoryDialogOpen" max-width="440">
-      <v-card class="">
-        <v-card-title class="p-4">
-          {{ categoryDialogMode === 'add' ? t('admin.content.add.category.label') : t('admin.content.edit.category') }}
-        </v-card-title>
-        <v-card-text>
-          <v-text-field
-              v-model="categoryDialogName"
-              :label="t('admin.content.new.category')"
-              autofocus
-              density="compact"
-              hide-details
-              variant="outlined"
-              @keyup.enter="saveCategoryDialog"
-          />
-        </v-card-text>
-        <v-card-actions class="p-4 pt-0">
-          <v-spacer/>
-          <v-btn prepend-icon="mdi:close" @click="categoryDialogOpen = false">{{ t('common.cancel') }}</v-btn>
-          <v-btn prepend-icon="mdi:content-save-outline" :loading="categoryDialogSaving" color="primary" @click="saveCategoryDialog">
-            {{ t('common.save') }}
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+    <TagEditDialog
+        v-model="tagDialogOpen"
+        :categories="categories"
+        :category-id="newTagCategoryId"
+        :category-required="categoryRequired"
+        :saving="tagDialogSaving"
+        :tag="editedTag"
+        :tags="tags"
+        :unique-names="uniqueNames"
+        @clash="openMergeDialog(editedTag, $event)"
+        @save="saveTag"
+    />
+    <TagMergeDialog
+        v-model="mergeDialogOpen"
+        :categories="categories"
+        :model="tagModelName"
+        :source="mergeSource"
+        :tags="tags"
+        :target="mergeTarget"
+        @merged="loadData"
+    />
+    <TagDeleteDialog
+        v-model="deleteDialogOpen"
+        :model="tagModelName"
+        :tag="deletedTag"
+        @deleted="loadData"
+        @merge="openMergeDialog(deletedTag)"
+    />
+    <TagCategoryEditDialog
+        v-model="categoryDialogOpen"
+        :category="editedCategory"
+        :saving="categoryDialogSaving"
+        :tags="tags"
+        @save="saveCategory"
+    />
   </div>
 </template>

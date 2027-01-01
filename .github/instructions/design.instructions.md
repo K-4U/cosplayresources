@@ -186,7 +186,12 @@ Extract anything repeated or longer than ~20 lines into a component (see `fronte
 - Use `size="small"` / `"x-small"` for dense places (card footers, filter panel); `block` for a card's single CTA.
 - **Chips** are pill-shaped with a `line-strong` border on a `surface` fill, `hover:border-primary`. A selected/flat
   chip is a primary-tinted fill (`primary/15`) with primary border and `primary-darken-1` text. Tag chips use
-  `variant="tonal"`, `size="x-small"` in grid cards, `size="small"` in detail.
+  `variant="tonal"`, `size="x-small"` in grid cards, `size="small"` in detail. A chip for a tag with a color is filled
+  with it completely (`ColorChip`, black or white text), never a dot or a colored icon.
+  Its filter checkbox takes the same color, as outline and when ticked (`color` on the facet option).
+  The color is the category's, for tips and stores; a tag without a category stays neutral. A tip chip says
+  "Category: Tag" (`TipTagChips`, three on a card), a store chip only the material (`StoreCardMaterials`, five on a card),
+  then "+N"; the detail page shows all.
 - **Fact pills** (price, shipping, skill level…): small rounded-full `bg-background` pills with
   `text-medium-emphasis`, icon at 13px.
 

@@ -1,63 +1,70 @@
 [
   {
-    "id": "storetagcat-3d-printing-hardware",
-    "__typename": "StoreTagCategory",
-    "name": "3D-printen & hardware",
-    "slug": "3d-printen-hardware",
-    "sortOrder": 1,
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
-  },
-  {
     "id": "storetagcat-fabric-materials",
     "__typename": "StoreTagCategory",
-    "name": "Stoffen & materialen",
-    "slug": "stoffen-materialen",
-    "sortOrder": 2,
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "storetagcat-tools-equipment",
-    "__typename": "StoreTagCategory",
-    "name": "Gereedschap & apparatuur",
-    "slug": "gereedschap-apparatuur",
-    "sortOrder": 3,
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
-  },
-  {
-    "id": "storetagcat-wigs-styling",
-    "__typename": "StoreTagCategory",
-    "name": "Pruiken & styling",
-    "slug": "pruiken-styling",
-    "sortOrder": 4,
+    "name": "Textiel",
+    "slug": "textiel",
+    "color": "#43A047",
+    "sortOrder": 1,
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
   },
   {
     "id": "storetagcat-props-armor-supplies",
     "__typename": "StoreTagCategory",
-    "name": "Materialen voor props & armor",
-    "slug": "materialen-voor-props-armor",
-    "sortOrder": 5,
+    "name": "Bouwmateriaal",
+    "slug": "bouwmateriaal",
+    "color": "#F57C00",
+    "sortOrder": 2,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetagcat-3d-printing-hardware",
+    "__typename": "StoreTagCategory",
+    "name": "3D-printen",
+    "slug": "3d-printen",
+    "color": "#1E88E5",
+    "sortOrder": 3,
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
   },
   {
     "id": "storetagcat-finishing-paint-supplies",
     "__typename": "StoreTagCategory",
-    "name": "Afwerking & verf",
-    "slug": "afwerking-verf",
-    "sortOrder": 6,
+    "name": "Afwerking",
+    "slug": "afwerking",
+    "color": "#D81B60",
+    "sortOrder": 4,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetagcat-tools-equipment",
+    "__typename": "StoreTagCategory",
+    "name": "Gereedschap",
+    "slug": "gereedschap",
+    "color": "#8D6E63",
+    "sortOrder": 5,
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"
   },
   {
     "id": "storetagcat-electronics-lighting",
     "__typename": "StoreTagCategory",
-    "name": "Elektronica & verlichting",
-    "slug": "elektronica-verlichting",
+    "name": "Elektronica",
+    "slug": "elektronica",
+    "color": "#00897B",
+    "sortOrder": 6,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "storetagcat-wigs-styling",
+    "__typename": "StoreTagCategory",
+    "name": "Uiterlijk",
+    "slug": "uiterlijk",
+    "color": "#8E24AA",
     "sortOrder": 7,
     "createdAt": "2026-01-01T00:00:00.000Z",
     "updatedAt": "2026-01-01T00:00:00.000Z"

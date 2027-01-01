@@ -5,10 +5,11 @@ import WashiTape from '@/components/ui/WashiTape.vue'
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import RelativeDate from '@/components/ui/RelativeDate.vue'
-import {tipTagEntries, type TipTagLookup} from '@/modules/tips/utils/tipTags'
+import type {TipTagLookup} from '@/modules/tips/utils/tipTags'
 import SkillLevelDisplay from './SkillLevelDisplay.vue'
 import TipBudgetFact from './TipBudgetFact.vue'
 import TipReadingTimeFact from './TipReadingTimeFact.vue'
+import TipTagChips from './TipTagChips.vue'
 import TipTimeFact from './TipTimeFact.vue'
 
 type Tip = Schema['Tip']['type'] & {
@@ -65,15 +66,7 @@ defineProps<{
 
         <p class="m-0 line-clamp-3 text-sm text-medium-emphasis">{{ tip.content ?? '' }}</p>
 
-        <div v-if="tipTagEntries(tip, tagLookup).length" class="flex flex-wrap gap-1">
-          <v-chip
-            v-for="tag in tipTagEntries(tip, tagLookup)"
-            :key="tag.id"
-            :color="tag.meta?.color || undefined"
-            size="x-small"
-            variant="tonal"
-          >{{ tag.meta?.name }}</v-chip>
-        </div>
+        <TipTagChips :lookup="tagLookup" :max="3" :tip="tip"/>
       </div>
 
       <div class="@container flex items-center gap-3 border-t border-line bg-on-surface/[0.02] px-4 py-2 text-xs text-medium-emphasis">

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import ColorChip from '@/components/ui/ColorChip.vue'
 import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import type {Schema} from '@amplify/data/resource'
@@ -8,7 +9,6 @@ interface MaterialRowTag {
   mappingId: string
   tagId: string | null
   name: string
-  color?: string | null
   missing?: boolean
 }
 
@@ -23,6 +23,7 @@ interface MaterialRow {
 const props = defineProps<{
   row: MaterialRow
   storeTags: Schema['StoreTag']['type'][]
+  storeTagCategories: Schema['StoreTagCategory']['type'][]
   loading?: boolean
   removingMappingId?: string | null
   highlighted?: boolean
@@ -39,6 +40,11 @@ const pendingTagIds = ref<string[]>([])
 const validTags = computed(() => props.row.tags.filter(tag => !tag.missing))
 const mappedTagIds = computed(() => new Set(props.row.tags.map(tag => tag.tagId).filter((tagId): tagId is string => Boolean(tagId))))
 const availableTags = computed(() => props.storeTags.filter(tag => !mappedTagIds.value.has(tag.id)))
+
+function colorOf(tagId: string | null) {
+  const categoryId = props.storeTags.find(tag => tag.id === tagId)?.categoryId
+  return props.storeTagCategories.find(category => category.id === categoryId)?.color
+}
 
 function updatePendingTagIds(value: string[]) {
   const newTagIds = value.filter(tagId => !mappedTagIds.value.has(tagId))
@@ -73,13 +79,13 @@ function updatePendingTagIds(value: string[]) {
       </div>
 
       <div v-if="row.tags.length" class="flex flex-wrap items-center gap-2">
-        <v-chip
+        <ColorChip
             v-for="tag in row.tags"
             :key="tag.mappingId"
-            :color="tag.color || (tag.missing ? 'error' : 'primary')"
+            :color="tag.missing ? 'error' : undefined"
+            :fill="colorOf(tag.tagId)"
             class="[&_.v-chip__append]:ms-1"
             size="small"
-            variant="tonal"
         >
           {{ tag.name }}
           <template #append>
@@ -102,7 +108,7 @@ function updatePendingTagIds(value: string[]) {
               </template>
             </ConfirmDialog>
           </template>
-        </v-chip>
+        </ColorChip>
       </div>
 
       <v-autocomplete
@@ -124,22 +130,11 @@ function updatePendingTagIds(value: string[]) {
           @update:model-value="updatePendingTagIds($event as string[])"
       >
         <template #chip="{props: chipProps, item}">
-          <v-chip
-              :color="item.color || 'primary'"
-              v-bind="chipProps"
-              variant="tonal"
-          >
-            {{ item.name }}
-          </v-chip>
+          <ColorChip :fill="colorOf(item.id)" v-bind="chipProps">{{ item.name }}</ColorChip>
         </template>
         <template #item="{props: itemProps, item}">
-          <v-list-item v-bind="itemProps">
-            <template #prepend>
-              <span
-                  :style="item.color ? {background: item.color} : {}"
-                  class="mr-3 inline-block size-2.5 shrink-0 rounded-full bg-primary"
-              />
-            </template>
+          <v-list-item v-bind="itemProps" :title="undefined">
+            <ColorChip :fill="colorOf(item.id)" size="small">{{ item.name }}</ColorChip>
           </v-list-item>
         </template>
       </v-autocomplete>

@@ -145,8 +145,11 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
                     options: category.tags.map(tag => ({
                         value: tag.id,
                         label: tag.name ?? tag.id,
+                        chipLabel: category.id === null ? undefined : `${category.name}: ${tag.name}`,
+                        color: category.color ?? undefined,
                     })),
                     selectAllLabel: t('tips.filter.selectAllInCategory', {category: category.name}),
+                    color: category.color ?? undefined,
                 })),
                 selected: tagsEngine.selected,
                 onToggle: tagsEngine.toggle,

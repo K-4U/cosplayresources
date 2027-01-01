@@ -5,6 +5,7 @@ import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
 import RelatedItemsCard from '@/components/ui/RelatedItemsCard.vue'
 import {useSimilarTips} from '@/modules/tips/composables/useSimilarTips'
+import type {TipTagLookup} from '@/modules/tips/utils/tipTags'
 import {useTipLabels} from '@/modules/tips/composables/useTipLabels'
 
 const props = defineProps<{
@@ -12,13 +13,13 @@ const props = defineProps<{
     tagIds?: (string | null)[] | null
     requiredMaterials?: (string | null)[] | null
   }
-  /** The tags of `tip`. */
-  tags: {id: string; name: string}[]
+  /** For the words on the tags it shares with other tips. */
+  tagLookup: TipTagLookup
 }>()
 
 const {t} = useI18n()
 const {timeLabel} = useTipLabels()
-const {similarTips} = useSimilarTips(() => props.tip, () => props.tags)
+const {similarTips} = useSimilarTips(() => props.tip, () => props.tagLookup)
 
 const items = computed(() => similarTips.value.map(({tip, shared}) => ({
   id: tip.id,

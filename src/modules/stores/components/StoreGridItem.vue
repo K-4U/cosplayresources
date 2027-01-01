@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StoreCardMaterials, {type StoreTagLookup} from '@/modules/stores/components/StoreCardMaterials.vue'
 import {storePath} from '@/utils/slugRoute'
 import type {Schema} from '@amplify/data/resource'
 import {useI18n} from 'vue-i18n'
@@ -13,8 +14,6 @@ import StoreShippingTimeFact from '@/modules/stores/components/StoreShippingTime
 import StoreShipFromFact from '@/modules/stores/components/StoreShipFromFact.vue'
 import {isClosedStore} from '@/modules/stores/utils/storeClosed'
 
-export type StoreTagLookup = Map<string, {name: string; color?: string | null}>
-
 type Store = Schema['Store']['type'] & {
   /** Never published: comes from a Draft and opens in the editor. */
   draftOnly?: boolean
@@ -23,7 +22,7 @@ type Store = Schema['Store']['type'] & {
 
 const {t} = useI18n()
 
-const props = defineProps<{
+defineProps<{
   store: Store
   voteCount?: number
   /** The signed-in user's own vote on this item: 1 up, -1 down, undefined when not voted. */
@@ -38,13 +37,6 @@ const props = defineProps<{
   /** Leaves the votes and comments out, for places that do not load them (a 0 would be wrong). */
   hideCounts?: boolean
 }>()
-
-function storeTagEntries() {
-  return (props.store.tagIds ?? [])
-    .filter((tagId): tagId is string => Boolean(tagId))
-    .map(tagId => ({id: tagId, meta: props.tagLookup?.get(tagId)}))
-    .filter(entry => Boolean(entry.meta))
-}
 </script>
 
 <template>
@@ -104,15 +96,7 @@ function storeTagEntries() {
 
         <p class="m-0 line-clamp-3 text-sm text-medium-emphasis">{{ store.description || t('common.noDescription') }}</p>
 
-        <div v-if="storeTagEntries().length" class="flex flex-wrap gap-1">
-          <v-chip
-            v-for="tag in storeTagEntries()"
-            :key="tag.id"
-            :color="tag.meta?.color || undefined"
-            size="x-small"
-            variant="tonal"
-          >{{ tag.meta?.name }}</v-chip>
-        </div>
+        <StoreCardMaterials :lookup="tagLookup" :store="store"/>
       </div>
 
       <div class="flex items-center gap-3 border-t border-line bg-on-surface/[0.02] px-4 py-2 text-xs text-medium-emphasis">

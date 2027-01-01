@@ -8,6 +8,7 @@ export type StoreTagCategoryRecord = Schema['StoreTagCategory']['type']
 export type StoreTagCategoryGroup = {
     id: string | null
     name: string
+    color?: string | null
     sortOrder: number
     tags: StoreTagRecord[]
 }
@@ -39,6 +40,7 @@ export function useStoreTagCategories(): {
         const groups: StoreTagCategoryGroup[] = sortedCategories.map(category => ({
             id: category.id,
             name: category.name ?? '',
+            color: category.color,
             sortOrder: category.sortOrder ?? Number.MAX_SAFE_INTEGER,
             tags: sortedTags.filter(tag => tag.categoryId === category.id),
         }))

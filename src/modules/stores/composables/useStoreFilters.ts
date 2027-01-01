@@ -156,8 +156,10 @@ export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
                         options: category.tags.map(tag => ({
                             value: tag.id,
                             label: tag.name ?? tag.id,
+                            color: category.color ?? undefined,
                         })),
                         selectAllLabel: t('stores.filter.selectAllInCategory', {category: categoryName}),
+                        color: category.color ?? undefined,
                     }
                 }),
                 selected: tagsEngine.selected,
