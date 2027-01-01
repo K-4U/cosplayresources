@@ -15,6 +15,12 @@ backend:
         - python3 --version
         - (python3 -m pip --version || python3 -m ensurepip --user) && python3 -m pip install --user --upgrade pip
         - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
+        # Data migrations, right after the backend: a failure stops the build here, so the new frontend is not published.
+        # Skipped while there are no migrations: the build role needs table access first (DEPLOYMENT.md, "Data migrations").
+        - |
+          if ls amplify/modules/generic/migrations/versions/* >/dev/null 2>&1; then
+            node --import tsx node_modules/.bin/ddb-migrate -C amplify/modules/generic/migrations up --stage "$AWS_BRANCH" --force --lock-owner "build-$AWS_JOB_ID"
+          fi
 frontend:
   phases:
     preBuild:

@@ -76,13 +76,14 @@ test('does not send if the profile username belongs to another account', async (
     assert.equal(sent, false);
 });
 
-test('only profile inserts trigger welcome mail and failed records are retried', async () => {
+test('only profile inserts, not those of a data migration, trigger welcome mail and failed records are retried', async () => {
     const sent: string[] = [];
     const errors: unknown[] = [];
     const result = await processWelcomeRecords({Records: [
         {eventName: 'MODIFY', dynamodb: {NewImage: {userId: {S: 'modified'}}, SequenceNumber: '1'}},
         {eventName: 'INSERT', dynamodb: {NewImage: {userId: {S: 'failed'}}, SequenceNumber: '2'}},
         {eventName: 'INSERT', dynamodb: {NewImage: {userId: {S: 'created'}}, SequenceNumber: '3'}},
+        {eventName: 'INSERT', dynamodb: {NewImage: {userId: {S: 'migrated'}, _migrationMark: {S: 'm1'}}, SequenceNumber: '4'}},
     ]}, async userId => {
         if (userId === 'failed') throw new Error('failed');
         sent.push(userId);

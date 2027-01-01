@@ -34,7 +34,7 @@ Two kinds of things live here, and the folder structure keeps them apart:
 | `feedback/`      | `index.ts`, `data.ts` (Report, Suggestion and their operations), `functions/feedback/`: the generic report and suggested-edit Lambda; modules register an adapter |
 | `tips/`          | `data.ts` (Tip, tags, favourites) |
 | `news/`          | `data.ts` (NewsItem) |
-| `generic/`       | What no single module owns: `index.ts` (data API, storage, search), `data.ts` (Draft, Vote, site search), `AmplifyModule.ts`, `shared/` (caller, notify, sentry, audit, the shared DynamoDB service `dynamo.ts`, ...), `storage/` (the bucket's configuration), `hosting/` (CDN, rewrites, RUM), `layers/` (Lambda layers, gitignored), `search/` (the Python search Lambda), `link-preview/` (per-page social link-preview tags, main only), `bug-report-relay/` (passes blocked bug reports on to Sentry, main only) |
+| `generic/`       | What no single module owns: `index.ts` (data API, storage, search), `data.ts` (Draft, Vote, site search), `AmplifyModule.ts`, `shared/` (caller, notify, sentry, audit, the shared DynamoDB service `dynamo.ts`, ...), `storage/` (the bucket's configuration), `hosting/` (CDN, rewrites, RUM), `layers/` (Lambda layers, gitignored), `search/` (the Python search Lambda), `link-preview/` (per-page social link-preview tags, main only), `bug-report-relay/` (passes blocked bug reports on to Sentry, main only), `migrations/` (versioned data migrations, run by `amplify.yml`) |
 
 A thing belongs in a module when one module owns its behaviour. It belongs in `generic` only when several modules use it
 and it knows nothing about any of them. When in doubt, put it in the module that uses it most.

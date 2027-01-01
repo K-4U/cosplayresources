@@ -116,6 +116,19 @@ describe('favourite milestones', () => {
     });
 });
 
+describe('data migrations', () => {
+    it('never notify, and a real change of a migrated row still does', async () => {
+        const {run, sent} = setup({owners: {'tips/t1': 'owner'}, counts: {[`${VOTES_BY_TIP_INDEX}/t1`]: 1, [`${TIP_FAVOURITES_INDEX}/t1`]: 1}});
+        const vote = {tipId: 't1', owner: 'v'};
+        const featured = {id: 'f1', cosplayer: {userId: 'c'}};
+        assert.equal(await run({source: 'vote', eventName: 'MODIFY', before: {...vote, value: 'up'}, now: {...vote, value: 1, _migrationMark: 'm1'}}), 0);
+        assert.equal(await run({source: 'tipFavourite', eventName: 'INSERT', now: {...vote, _migrationMark: 'm1'}}), 0);
+        assert.equal(await run({source: 'featured', eventName: 'MODIFY', before: {...featured, enabled: true}, now: {...featured, active: true, _migrationMark: 'm1'}}), 0);
+        assert.equal(sent.length, 0);
+        assert.equal(await run({source: 'vote', eventName: 'MODIFY', before: {...vote, value: -1, _migrationMark: 'm1'}, now: {...vote, value: 1, _migrationMark: 'm1'}}), 1);
+    });
+});
+
 describe('featured', () => {
     const entry = {id: 'f1', active: true, cosplayer: {userId: 'c', name: 'C'}, photographer: {userId: 'p'}};
 

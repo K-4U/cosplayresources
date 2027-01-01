@@ -1,4 +1,5 @@
 import {randomUUID} from 'crypto';
+import {MIGRATION_MARK} from './migrated';
 
 /**
  * Longest old/new value an audit row keeps. Values hold a whole item (a tip's text, a deleted comment) so the cap is
@@ -13,7 +14,7 @@ export const MAX_AUDIT_VALUE_LENGTH = 100_000;
 export const AUDIT_SYSTEM_FIELDS: ReadonlySet<string> = new Set([
     'id', 'createdAt', 'updatedAt', '__typename', 'owner', 'lastModifiedBy',
     'screenshotKey', 'screenshotFailedAt', 'faviconUrl', 'websiteDownAt',
-    'imageVersion', 'imageWidth', 'imageHeight', 'pendingUpload',
+    'imageVersion', 'imageWidth', 'imageHeight', 'pendingUpload', MIGRATION_MARK,
 ]);
 
 /** Writes the audit row of a group membership change (Cognito is not a table, so there is no stream to derive it from). Throws when the write fails: a change nobody can see afterwards must not pass silently. */

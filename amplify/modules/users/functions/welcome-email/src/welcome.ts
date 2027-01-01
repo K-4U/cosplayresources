@@ -1,4 +1,5 @@
 import {buildEmail, emailLanguage} from '#modules/users/email-builder';
+import {MIGRATION_MARK} from '#shared/migrated';
 import type {DynamoDBBatchResponse, DynamoDBStreamEvent} from 'aws-lambda';
 
 function escapeHtml(value: string) {
@@ -75,7 +76,7 @@ export async function processWelcomeRecords(
     const batchItemFailures: DynamoDBBatchResponse['batchItemFailures'] = [];
     for (const record of event.Records) {
         try {
-            if (record.eventName !== 'INSERT') continue;
+            if (record.eventName !== 'INSERT' || record.dynamodb?.NewImage?.[MIGRATION_MARK]) continue;
             const userId = record.dynamodb?.NewImage?.userId?.S;
             if (!userId) throw new Error('Profile stream record has no userId');
             await sendWelcome(userId);

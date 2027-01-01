@@ -19,6 +19,7 @@ The core knows no model: `__typename` is the entity type, the key (`id`, or what
 
 - A stream record has no caller, so the actor is the row's `lastModifiedBy`. Every AppSync create and update of those models passes through a function that overwrites it with the caller's `ctx.identity.sub` (`amplify/modules/audit/stamp.ts`, spliced into the generated resolver pipelines as an APPSYNC_JS function), so no client can choose it. Its name is the actor's Profile nickname (one `GetItem`), else `unknown`.
 - A row without `lastModifiedBy` was written by automation: actor `system`. A delete cannot be stamped (the row is gone): actor `unknown`.
+- A row a data migration wrote (`_migrationMark` changed, `#shared/migrated`): actor `migration`, without an `actorName`.
 - `targetUserId` is the row's `owner` when the actor is someone else.
 - Not covered: a Lambda that rewrites an audited field of a row keeps the last client's stamp. The ones that do (feedback, soft delete) write their own AuditLog row in the same transaction, which this Lambda then skips.
 

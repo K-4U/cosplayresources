@@ -40,6 +40,16 @@ describe('deriveAudit', () => {
         assert.deepEqual(JSON.parse(row!.newValue!), {title: 'T'});
     });
 
+    it('a migration is its own actor, whoever edited the row last; the next edit is that person\'s again', () => {
+        const before = {__typename: 'Tip', title: 'A', owner: 'u1', lastModifiedBy: 'u1', _migrationMark: 'm1'};
+        const migrated = deriveAudit('MODIFY', 't', before, {...before, title: 'B', _migrationMark: 'm2'});
+        assert.deepEqual(migrated.map(r => [r.actorId, r.targetUserId, r.field, r.newValue]), [['migration', 'u1', 'title', 'B']]);
+        const edited = deriveAudit('MODIFY', 't', before, {...before, title: 'B'});
+        assert.deepEqual(edited.map(r => [r.actorId, r.field]), [['u1', 'title']]);
+        const [created] = deriveAudit('INSERT', 't', undefined, before);
+        assert.deepEqual([created!.actorId, created!.newValue], ['migration', '{"title":"A"}']);
+    });
+
     it('a published flip is publish / unpublish and a deletedAt that gets set is a soft_delete', () => {
         const live = {__typename: 'Store', name: 'Foam', published: true};
         const soft = deriveAudit('MODIFY', 's1', live, {...live, deletedAt: 'now'});
@@ -136,6 +146,15 @@ describe('createAuditStream', () => {
         const stale = {...lambdaRow, createdAt: new Date(TIME - 60_000).toISOString()};
         assert.equal(await setup([stale]).handle(record()), 1);
         assert.equal(await setup([{...lambdaRow, entityType: 'Store'}]).handle(record()), 1);
+    });
+
+    it('a migrated row gets no actor name (the page would link it to a profile), and is never taken for a Lambda\'s change', async () => {
+        const lambdaRow = {id: 'u', entityType: 'Tip', entityId: 't1', action: 'update', createdAt: new Date(TIME - 5000).toISOString()};
+        const {handle, puts} = setup([lambdaRow]);
+        const row = {__typename: 'Tip', id: 't1', title: 'A', lastModifiedBy: 'u9'};
+        assert.equal(await handle(record({oldImage: image(row), newImage: image({...row, title: 'B', _migrationMark: 'm1'})})), 1);
+        assert.equal(puts[0]!.actorId, 'migration');
+        assert.ok(!('actorName' in puts[0]!));
     });
 
     it('an earlier row of this Lambda never hides a later edit', async () => {

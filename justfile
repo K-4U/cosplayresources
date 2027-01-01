@@ -25,6 +25,20 @@ test-search:
     node_modules/.cache/search-venv/bin/pip install --quiet -r amplify/modules/generic/search/requirements-dev.txt
     node_modules/.cache/search-venv/bin/python -m pytest amplify/modules/generic/search -q
 
+ddb_migrate := "node --import tsx node_modules/.bin/ddb-migrate -C amplify/modules/generic/migrations"
+
+# New data migration file, e.g. `just migration-new tip tags to ids`
+migration-new +name:
+    {{ ddb_migrate }} create --flat {{ name }}
+
+# Applied and pending data migrations of your sandbox
+migrate-status:
+    {{ ddb_migrate }} status --stage sandbox
+
+# Run the pending data migrations on your sandbox (add --dry-run to only log the writes). Branches: amplify.yml does it
+migrate *args="":
+    {{ ddb_migrate }} up --stage sandbox --lock-owner "$USER" {{ args }}
+
 # Type-check the Vue frontend application
 check-frontend:
     npx vue-tsc -b --noEmit

@@ -8,6 +8,7 @@
 - **Sending data to**
   - the notification bus (EventBridge) through `notify()`: upvote and favourite milestones and 'you were featured'
 - **Why:** the browser writes those rows through AppSync, so the streams see every one. Only reads tables.
+- Rows written by a data migration (`#shared/migrated`) never notify.
 
 ## IAM permissions
 

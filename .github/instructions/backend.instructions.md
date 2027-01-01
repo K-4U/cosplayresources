@@ -63,6 +63,14 @@ elsewhere in `amplify/`.
 - Never change a model's key schema, add/rename/remove a `secondaryIndexes` entry, or rename a model/table without asking the
   user first; these are the changes that can replace a table.
 
+## Data migrations
+
+- A change to the shape or meaning of stored data ships with a migration: `amplify/modules/generic/migrations/versions/`, made with
+  `just migration-new <name>`. Read `amplify/modules/generic/migrations/README.md` first: rules, deploy order (everything but a new optional
+  field takes two deploys) and what the table streams do with migrated rows.
+- `amplify.yml` runs the pending ones right after the backend deploy. Applied ones are in the ledger table with a checksum: never edit,
+  rename or remove them.
+
 ## Folder layout
 
 `amplify/` has two parts. The **Amplify-mandated entry points** `backend.ts`, `auth/resource.ts`, `storage/resource.ts` and

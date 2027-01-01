@@ -2,6 +2,7 @@ import type {AttributeValue} from '@aws-sdk/client-dynamodb';
 import {unmarshall} from '@aws-sdk/util-dynamodb';
 import {createDynamo} from '#shared/dynamo';
 import type {DocumentSender} from '#shared/dynamo';
+import {isMigrated} from '#shared/migrated';
 import {featuredRequests, milestoneRequest} from '#frontend/modules/notifications/engagement';
 import type {MilestoneParent, MilestoneSignal} from '#frontend/modules/notifications/engagement';
 import type {NotificationRequest} from '#frontend/modules/notifications/registry';
@@ -67,7 +68,7 @@ export function createEngagementNotifier(deps: EngagementNotifierDeps) {
     }): Promise<number> {
         const now = record.newImage ? unmarshall(record.newImage) as Record<string, unknown> : undefined;
         const before = record.oldImage ? unmarshall(record.oldImage) as Record<string, unknown> : undefined;
-        if (!now || record.eventName === 'REMOVE') return 0;
+        if (!now || record.eventName === 'REMOVE' || isMigrated(before, now)) return 0;
 
         switch (record.source) {
             case 'vote': {

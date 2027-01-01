@@ -24,13 +24,14 @@ npx ampx sandbox   # Deploy backend sandbox (separate terminal) (Don't ever run 
 just check-amplify # Type-check amplify/ backend only
 just test-search   # Search Lambda (Python + tantivy) pytest; CI runs it only when amplify/modules/generic/search/ changes
 just check         # Type-check frontend + backend
+just migration-new <name> # New data migration; `just migrate-status` / `just migrate [--dry-run]` for your sandbox
 ```
 
 ## Rules
 
-- **Production does not exist yet** — the site is not live and ALL data (sandbox, dev) is volatile. No backfills, data
-  migrations, legacy/"existing rows" handling or compatibility clauses, and no todo for them. The user says when they go
-  live and when to start thinking about prod data; until then nothing needs preserving.
+- **Production is live, old data is migrated** — app code only knows the current data shape: no legacy/"existing rows" handling
+  or compatibility clauses. A change to the shape or meaning of stored data ships with a data migration in the same change
+  (`just migration-new <name>`, rules and deploy order: `amplify/modules/generic/migrations/README.md`). Never edit an applied one.
 - **Never assume, always ask** — ambiguous request, unrequested side effect (files, DNS, infra), or request that
   conflicts with a constraint: stop, explain, offer options via `ask_user`. Assume only when the user says to assume.
 - **NEVER commit** — user commits manually. No exceptions. No `git add`, no `git commit`, no `git push`. Ever.

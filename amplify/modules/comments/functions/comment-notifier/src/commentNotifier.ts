@@ -2,6 +2,7 @@ import type {AttributeValue} from '@aws-sdk/client-dynamodb';
 import {unmarshall} from '@aws-sdk/util-dynamodb';
 import {createDynamo} from '#shared/dynamo';
 import type {DocumentSender} from '#shared/dynamo';
+import {isMigrated} from '#shared/migrated';
 import {COMMENT_PARENTS, commentNotificationRequests} from '#frontend/modules/comments/notificationRequests';
 import type {CommentParentField} from '#frontend/modules/comments/notificationRequests';
 import type {NotificationRequest} from '#frontend/modules/notifications/registry';
@@ -39,6 +40,7 @@ export function createCommentNotifier(deps: CommentNotifierDeps) {
     return async function handleNewComment(newImage: Record<string, AttributeValue> | undefined): Promise<number> {
         if (!newImage) return 0;
         const comment = unmarshall(newImage) as Record<string, unknown>;
+        if (isMigrated(undefined, comment)) return 0;
         const id = typeof comment.id === 'string' ? comment.id : undefined;
         const author = typeof comment.owner === 'string' ? comment.owner : undefined;
         // No author means an anonymised (deleted) row, nobody to credit or exclude: nothing to say.

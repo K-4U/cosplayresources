@@ -6,7 +6,7 @@ import {Function as LambdaFunction, RuntimeFamily} from 'aws-cdk-lib/aws-lambda'
 import {LogRetention, RetentionDays} from 'aws-cdk-lib/aws-logs';
 import type {IConstruct} from 'constructs';
 import {type AmplifyModule, getModule, registerModules} from './modules/generic/AmplifyModule';
-import {ApiDomain, bugReportRelayRewrites, CustomCdn, CustomRum, genericModules, HostingRewrites, linkPreviewRewrites, RUM_DOMAINS} from './modules/generic';
+import {ApiDomain, bugReportRelayRewrites, CustomCdn, CustomRum, genericModules, HostingRewrites, linkPreviewRewrites, MigrationLedger, RUM_DOMAINS} from './modules/generic';
 import {LINK_PREVIEWS_ENABLED} from './modules/generic/shared/config';
 import {usersModules} from './modules/users';
 import {storesModules} from './modules/stores';
@@ -174,6 +174,10 @@ for (const table of Object.values(backend.data.resources.cfnResources.amplifyDyn
     table.pointInTimeRecoveryEnabled = true;
     table.applyRemovalPolicy(RemovalPolicy.RETAIN);
 }
+
+// The ledger and table names of the data migrations, which amplify.yml runs after every deploy
+// (amplify/modules/generic/migrations/README.md).
+new MigrationLedger(backend.createStack('migrations'), 'MigrationLedger', backend.data.resources.tables);
 
 configureDataSeeding(backend);
 

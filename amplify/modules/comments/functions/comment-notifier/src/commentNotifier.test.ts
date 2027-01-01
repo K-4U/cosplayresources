@@ -74,6 +74,12 @@ describe('comment notifications', () => {
         assert.equal(sent.length, 0);
     });
 
+    it('says nothing for a comment a data migration created', async () => {
+        const {handle, reads} = setup({tips: {t1: {owner: 'owner'}}});
+        assert.equal(await handle(image({id: 'c', owner: 'a', tipId: 't1', _migrationMark: 'm1'})), 0);
+        assert.deepEqual(reads, []);
+    });
+
     it('says nothing for a row without an author, a deleted row, a row without a page, or a missing page owner', async () => {
         const {handle, sent, reads} = setup({tips: {t1: {}}});
         assert.equal(await handle(undefined), 0);

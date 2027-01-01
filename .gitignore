@@ -27,6 +27,9 @@ dist-ssr
 .amplify
 amplify_outputs.json
 
+# Holds personal API keys
+.mcp.json
+
 # Chromium layer zip — downloaded automatically by postinstall, not committed
 amplify/modules/generic/layers/*.zip
 

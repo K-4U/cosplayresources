@@ -5,6 +5,7 @@ import {AUDIT_SYSTEM_FIELDS, MAX_AUDIT_VALUE_LENGTH} from '#shared/audit';
 import {createDynamo, ID_MISSING, isConditionFailed} from '#shared/dynamo';
 import type {DocumentSender, Item} from '#shared/dynamo';
 import {AUDIT_BY_ENTITY_INDEX} from '#modules/comments/comment-moderation';
+import {isMigrated} from '#shared/migrated';
 
 /**
  * Pure core of the audit-stream Lambda: one DynamoDB stream record of an audited table in, zero or more `AuditLog` rows out.
@@ -13,7 +14,7 @@ import {AUDIT_BY_ENTITY_INDEX} from '#modules/comments/comment-moderation';
  * WHO did it: a stream record has no caller, so the actor is the `lastModifiedBy` the row carries. Every AppSync create
  * and update of an audited model passes through a resolver function (`amplify/modules/audit/stamp.ts`) that overwrites it
  * with the caller's sub, so no client can choose it. A row without it was written by automation: actor 'system'. A delete
- * cannot be stamped (the row is gone), so its actor is 'unknown'. The row's owner goes in `targetUserId` when the actor is
+ * cannot be stamped (the row is gone), so its actor is 'unknown'. A data migration marks what it writes: actor 'migration'. The row's owner goes in `targetUserId` when the actor is
  * someone else.
  */
 
@@ -22,6 +23,7 @@ const STREAM_ID_PREFIX = 'stream-';
 
 const SYSTEM_ACTOR = 'system';
 const UNKNOWN_ACTOR = 'unknown';
+const MIGRATION_ACTOR = 'migration';
 
 /** A transactional Lambda audits its own change in the same transaction as the row; a stream record within this window of such a row is that change. */
 const DEDUPE_WINDOW_MS = 30_000;
@@ -52,9 +54,11 @@ function snapshot(row: Item): string {
     return json(Object.fromEntries(Object.entries(row).filter(([key, value]) => !AUDIT_SYSTEM_FIELDS.has(key) && !empty(value))));
 }
 
-function actorOf(eventName: string, row: Item): Pick<DerivedAudit, 'actorId' | 'targetUserId'> {
-    const owner = str(row.owner);
-    const actorId = eventName === 'REMOVE' ? UNKNOWN_ACTOR : str(row.lastModifiedBy) ?? SYSTEM_ACTOR;
+function actorOf(oldRow: Item | undefined, newRow: Item | undefined): Pick<DerivedAudit, 'actorId' | 'targetUserId'> {
+    const owner = str((newRow ?? oldRow)?.owner);
+    const actorId = !newRow ? UNKNOWN_ACTOR
+        : isMigrated(oldRow, newRow) ? MIGRATION_ACTOR
+        : str(newRow.lastModifiedBy) ?? SYSTEM_ACTOR;
     return {actorId, ...(owner && owner !== actorId ? {targetUserId: owner} : {})};
 }
 
@@ -69,7 +73,7 @@ export function deriveAudit(
     const entityType = str(row.__typename);
     if (!entityType || !entityId) return [];
     const label = LABEL_FIELDS.map(field => str(row[field])).find(Boolean);
-    const base = {entityType, entityId, ...(label ? {entityLabel: label} : {}), ...actorOf(eventName, row)} as const;
+    const base = {entityType, entityId, ...(label ? {entityLabel: label} : {}), ...actorOf(oldRow, newRow)} as const;
 
     if (eventName === 'INSERT') return [{...base, action: 'create', newValue: snapshot(row)}];
     if (eventName === 'REMOVE') return [{...base, action: 'delete', oldValue: snapshot(row)}];
@@ -104,7 +108,7 @@ export function deriveAudit(
 
 /** True when a row a transactional Lambda wrote (not this one) already records the change this stream record is about. */
 function isAlreadyAudited(derived: DerivedAudit, existing: Item[], recordTimeMs: number): boolean {
-    return existing.some(row =>
+    return derived.actorId !== MIGRATION_ACTOR && existing.some(row =>
         !String(row.id).startsWith(STREAM_ID_PREFIX)
         && row.entityType === derived.entityType
         && Math.abs(Date.parse(row.createdAt) - recordTimeMs) <= DEDUPE_WINDOW_MS);
@@ -133,7 +137,9 @@ export function createAuditStream(deps: AuditStreamDeps) {
     const now = deps.now ?? (() => new Date());
 
     /** Returns the number of audit rows written. A failed read or write throws, so the stream retries the record. */
-    const nameOf = async (actorId: string): Promise<string> => {
+    const nameOf = async (actorId: string): Promise<string | undefined> => {
+        // No name: the audit page links a name to a profile, and shows the id when there is none.
+        if (actorId === MIGRATION_ACTOR) return undefined;
         if (actorId === SYSTEM_ACTOR || actorId === UNKNOWN_ACTOR) return actorId;
         const profile = await dynamo.get(deps.profileTable, {userId: actorId});
         return str(profile?.nickname) ?? str(profile?.username) ?? UNKNOWN_ACTOR;

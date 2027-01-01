@@ -246,6 +246,43 @@ account's password to confirm the link (see `LinkAccountPrompt.vue` and
 No additional deployment steps are needed beyond a normal `ampx sandbox`/branch deploy —
 these permissions are provisioned automatically.
 
+## Data migrations
+
+`amplify.yml` runs the pending data migrations right after the backend deploy
+(`amplify/modules/generic/migrations/README.md`). While there are none, it does nothing and needs no permissions.
+
+**Once, before the first migration is deployed**, give the Amplify app's service role (App settings > IAM roles) access:
+
+1. Deploy once, so the ledger table and the SSM parameter exist.
+2. Look up the table names:
+   ```bash
+   aws ssm get-parameter --name /cosplayresources/migrations/<app-id>/main --query Parameter.Value --output text
+   ```
+3. Add an inline policy, with the ledger table's name and the API id from the model tables (`<Model>-<api-id>-NONE`):
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Action": "ssm:GetParameter",
+         "Resource": "arn:aws:ssm:<region>:<account>:parameter/cosplayresources/migrations/*"
+       },
+       {
+         "Effect": "Allow",
+         "Action": ["dynamodb:DescribeTable", "dynamodb:Scan", "dynamodb:Query", "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem"],
+         "Resource": [
+           "arn:aws:dynamodb:<region>:<account>:table/<ledger-table>",
+           "arn:aws:dynamodb:<region>:<account>:table/*-<api-id>-NONE",
+           "arn:aws:dynamodb:<region>:<account>:table/*-<api-id>-NONE/index/*"
+         ]
+       }
+     ]
+   }
+   ```
+
+Every other branch with its own backend needs its own table names in that policy.
+
 ## Manual Steps Checklist
 
 Still manual today (not fully automated in repository deploy flow):
@@ -257,6 +294,7 @@ Still manual today (not fully automated in repository deploy flow):
 5. Add the Cloudflare CNAME for `api.cosplayresources.nl` during the first `main` deploy (4a).
 6. Update Google Cloud Console OAuth client origins/redirect URI when domain/auth settings change.
 7. Add/rotate Amplify secrets in Amplify Console (per branch), including `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+8. Give the Amplify service role access to the tables before the first data migration (see "Data migrations").
 
 ## Administrative Access
 
