@@ -76,6 +76,8 @@ function fakeClient() {
         },
         async create(input: any) {
             calls.push(`${name}.create`)
+            // Like DynamoDB: a create on a key that exists is refused, also when that row is soft-deleted.
+            if (name === 'Draft' && tables[name]!.some(idOf(name, input))) return {data: null, errors: [{message: 'The conditional request failed'}]}
             const row = name === 'Draft' ? {...input} : {id: crypto.randomUUID(), ...input}
             tables[name]!.push(row)
             return {data: {...row}}
@@ -288,6 +290,27 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
             expect(note.hasUnpublishedChanges.value).toBe(false)
         })
 
+        it.each(['publish', 'discard'] as const)('a new edit after %s updates the soft-deleted draft row instead of creating it again', async (action) => {
+            note.payload.value.title = 'Edited'
+            await note.saveDraft()
+            await note[action]()
+
+            const again = new NoteDraft({client: fake.client, removeFiles: async () => {}, currentUserId: () => 'u', t: k => k})
+            await again.load(id)
+            expect(again.hasDraftRow.value).toBe(false)
+
+            // Both the editor that stayed open and a freshly opened one.
+            for (const [editor, title] of [[note, 'Same editor'], [again, 'Reopened']] as const) {
+                fake.calls.length = 0
+                editor.payload.value.title = title
+                expect(await editor.saveDraft()).toBe(true)
+                expect(fake.calls).toEqual(['Draft.update'])
+                expect(editor.hasDraftRow.value).toBe(true)
+                expect(fake.alive('Draft')).toHaveLength(1)
+                expect(JSON.parse(fake.tables.Draft[0].payload).title).toBe(title)
+            }
+        })
+
         it('unpublish takes the live row offline without touching its content', async () => {
             await note.unpublish()
             expect(fake.tables.Note[0]).toMatchObject({title: 'Live title', published: false})
@@ -401,6 +424,18 @@ describe('DraftEntity (generic working-copy lifecycle)', () => {
             fake.tables.Draft.push({entityType: 'Note', entityId: 'n1', payload: JSON.stringify({title: 'Mine', body: ''}), assetKeys: [], conflictFields: ['title']})
             await note.load('n1')
             await note.discard()
+            expect(note.conflictFields.value).toEqual([])
+        })
+
+        it.each(['publish', 'discard'] as const)('the notice does not come back on a new draft after %s', async (action) => {
+            fake.tables.Draft.push({entityType: 'Note', entityId: 'n1', payload: JSON.stringify({title: 'Mine', body: ''}), assetKeys: [], conflictFields: ['title']})
+            await note.load('n1')
+            await note[action]()
+            note.payload.value.title = 'A new edit'
+            await note.saveDraft()
+
+            await note.load('n1')
+            expect(note.hasDraftRow.value).toBe(true)
             expect(note.conflictFields.value).toEqual([])
         })
     })

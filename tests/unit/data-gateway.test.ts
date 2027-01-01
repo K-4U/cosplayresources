@@ -78,6 +78,7 @@ describe('useData reports every kind of failure', () => {
         expect(toastError).toHaveBeenCalledWith('Data error (Comment.list): Unauthorized')
         expect(captureHandledError).toHaveBeenCalledOnce()
         expect(captureHandledError.mock.calls[0][1]).toMatchObject({context: 'data.Comment.list'})
+        expect(captureHandledError.mock.calls[0][2]).toBe('Comment.list') // one Sentry issue per operation
     })
 
     it('an exception, which is rethrown to the caller', async () => {
@@ -88,7 +89,7 @@ describe('useData reports every kind of failure', () => {
         await expect(useData().models.Comment.get({id: '1'})).rejects.toBe(boom)
 
         expect(toastError).toHaveBeenCalledWith('Data error (Comment.get): network down')
-        expect(captureHandledError).toHaveBeenCalledWith(boom, expect.objectContaining({context: 'data.Comment.get'}))
+        expect(captureHandledError).toHaveBeenCalledWith(boom, expect.objectContaining({context: 'data.Comment.get'}), 'Comment.get')
     })
 
     it('secondary-index queries on a model, not only list/get/create/update/delete', async () => {

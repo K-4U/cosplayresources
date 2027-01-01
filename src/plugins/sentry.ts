@@ -184,7 +184,8 @@ export function trackEvent(name: string, attributes?: MetricAttributes) {
     }
 }
 
-export function captureHandledError(error: unknown, context?: Record<string, unknown>) {
+/** `groupBy` splits Sentry issues further: errors with a different value never share an issue, even when thrown from the same line. */
+export function captureHandledError(error: unknown, context?: Record<string, unknown>, groupBy?: string) {
     if (!sentryInitialized) {
         return
     }
@@ -198,6 +199,8 @@ export function captureHandledError(error: unknown, context?: Record<string, unk
     if (typeof context?.context === 'string') trackEvent('handled_error', {context: context.context})
 
     Sentry.withScope(scope => {
+        if (groupBy) scope.setFingerprint(['{{ default }}', groupBy])
+
         if (context) {
             scope.setContext('handledErrorContext', scrubEvent(context))
         }

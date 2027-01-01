@@ -63,12 +63,14 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
      * (a suggested edit that was accepted; written to the row by the backend). The editor says "your draft overrides it".
      *
      * When it goes away: the row is deleted (Publish, Discard), or the owner presses "Save draft" (`saveDraft({explicit: true})`),
-     * which writes `conflictFields: null`. Autosave NEVER sends the field, so a row keeps it while the owner merely types:
+     * which writes `conflictFields: null`. Autosave of an existing draft NEVER sends the field, so a row keeps it while the owner merely types:
      * the notice cannot disappear before the owner has had the chance to read it.
      */
     readonly conflictFields = ref<string[]>([])
     private readonly draftOwner = ref<string | null>(null)
     private readonly persisted = ref('')
+    /** The table holds a row for `entityId`, possibly a soft-deleted one (`hasDraftRow` is false then): a save must update it, a create is refused. */
+    private draftRowStored = false
     private chain: Promise<unknown> = Promise.resolve()
 
     protected constructor(readonly type: DraftType<TPayload>, protected readonly deps: DraftDeps) {}
@@ -195,6 +197,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             this.neverPublished.value = true
             this.live.value = null
             this.hasDraftRow.value = false
+            this.draftRowStored = false
             this.draftOwner.value = null
             this.conflictFields.value = []
             this.assetKeys.value = []
@@ -217,6 +220,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         this.live.value = live
         this.neverPublished.value = !live || row?.isNew === true
         this.hasDraftRow.value = !!row
+        this.draftRowStored = !!draftRow
         this.draftOwner.value = row?.owner ?? null
         this.conflictFields.value = (row?.conflictFields ?? []).filter((k): k is string => !!k)
         this.assetKeys.value = (row?.assetKeys ?? []).filter((k): k is string => !!k)
@@ -310,6 +314,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
         if (!saved) throw new Error(`${this.type.entityType}: create returned no record`)
         this.live.value = saved
         this.entityId.value = saved.id
+        this.draftRowStored = false // a new id: nothing is stored under it yet
     }
 
     private async writeDraftRow(clearConflicts = false) {
@@ -323,9 +328,12 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             // A saved draft is never a deleted one: this revives a row an earlier discard soft-deleted.
             deletedAt: null,
         }
-        if (this.hasDraftRow.value) {
+        if (this.draftRowStored) {
             // `conflictFields` is only ever sent to clear it; left out, the row keeps what the backend wrote there.
-            assertOk(await this.draftModel.update(clearConflicts ? {...input, conflictFields: null} : input), 'Draft.update')
+            // A revived row is a new draft: conflicts of the one that was published or discarded are not its own.
+            const clear = clearConflicts || !this.hasDraftRow.value
+            assertOk(await this.draftModel.update(clear ? {...input, conflictFields: null} : input), 'Draft.update')
+            this.hasDraftRow.value = true
             return
         }
         const created = await this.draftModel.create({...input, ...(owner ? {owner} : {})})
@@ -333,6 +341,7 @@ export abstract class DraftEntity<TPayload extends object, TLive extends LiveRec
             // A retried create whose first attempt actually landed: the row exists, so update it.
             assertOk(await this.draftModel.update(input), 'Draft.update')
         }
+        this.draftRowStored = true
         this.hasDraftRow.value = true
     }
 

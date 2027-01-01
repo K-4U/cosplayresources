@@ -41,7 +41,7 @@ export function reportDataFailure(operation: string, error: unknown, extra: Reco
 
     // Before the console: Sentry also captures `console.error`, and skips an Error it already has. The other way round
     // the event would lose this context.
-    if (!expected) captureHandledError(failure, {context: `data.${operation}`, operation, ...extra})
+    if (!expected) captureHandledError(failure, {context: `data.${operation}`, operation, ...extra}, operation)
     console.error(`[Data] ${operation}:`, failure, extra)
     if (expected) return
 
