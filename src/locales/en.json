@@ -205,7 +205,7 @@
     "validation": {
       "paymentRequired": "Please select at least one payment method.",
       "required": "Please enter a store name.",
-      "tagRequired": "Please select at least one tag.",
+      "tagRequired": "Please select at least one material.",
       "urlOrLocation": "Add a website or at least one shop address"
     },
     "related": {
@@ -222,7 +222,7 @@
       "myStores": "My Stores",
       "searchChip": "Search: {query}",
       "all": "All",
-      "tagsHeading": "Tags",
+      "tagsHeading": "Materials",
       "uncategorized": "Uncategorized",
       "paymentMethodsHeading": "Payment methods",
       "selectAllInCategory": "Select all in {category}",
@@ -646,7 +646,8 @@
         "allowFailed": "Allowing the screenshot again failed"
       },
       "banner": "The website screenshot of this store has been removed: {reason}. No new one is taken until a moderator allows it again."
-    }
+    },
+    "materialCreateFailed": "Failed to add this material"
   },
   "tips": {
     "title": "Tips & Tricks",

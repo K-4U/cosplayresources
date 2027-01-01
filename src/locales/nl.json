@@ -205,7 +205,7 @@
     "validation": {
       "paymentRequired": "Selecteer minstens één betaalmethode.",
       "required": "Voer een winkelnaam in.",
-      "tagRequired": "Selecteer minimaal één tag.",
+      "tagRequired": "Selecteer minimaal één materiaal.",
       "urlOrLocation": "Voeg een website of minstens één winkeladres toe"
     },
     "related": {
@@ -222,7 +222,7 @@
       "myStores": "Mijn Winkels",
       "searchChip": "Zoeken: {query}",
       "all": "Alles",
-      "tagsHeading": "Tags",
+      "tagsHeading": "Materialen",
       "uncategorized": "Niet-gecategoriseerd",
       "paymentMethodsHeading": "Betaalmethoden",
       "selectAllInCategory": "Alles selecteren in {category}",
@@ -646,7 +646,8 @@
         "allowFailed": "Screenshot weer toestaan mislukt"
       },
       "banner": "De screenshot van de website van deze winkel is verwijderd: {reason}. Er wordt geen nieuwe genomen tot een moderator dit weer toestaat."
-    }
+    },
+    "materialCreateFailed": "Materiaal toevoegen mislukt"
   },
   "tips": {
     "title": "Tips & Trucs",

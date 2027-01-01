@@ -301,12 +301,12 @@ test.describe('where to buy', () => {
     await seedNearMe(page)
   })
 
-  test('near me only shows once "Physical store" is ticked, below the tags', async ({page}) => {
+  test('near me only shows once "Physical store" is ticked, below the materials', async ({page}) => {
     await openStores(page, 'user')
     await expect(facet(page)).toHaveCount(0)
     const sections = await page.getByRole('complementary', {name: 'Filter stores'}).getByRole('heading', {level: 3}).allTextContents()
     const whereAt = sections.findIndex(name => /where to buy/i.test(name))
-    expect(whereAt).toBeGreaterThan(sections.findIndex(name => /tags/i.test(name)))
+    expect(whereAt).toBeGreaterThan(sections.findIndex(name => /materials/i.test(name)))
     expect(whereAt).toBeLessThan(sections.findIndex(name => /price/i.test(name)))
 
     await tickShops(page)

@@ -208,7 +208,7 @@ test.describe('add a store: the editor', () => {
     {
       title: 'a tag',
       prepare: (page: Page) => fillEditor(page, {payments: ['iDEAL']}),
-      message: 'Please select at least one tag.',
+      message: 'Please select at least one material.',
     },
     {
       title: 'a payment method',
@@ -236,10 +236,10 @@ test.describe('add a store: the editor', () => {
     await fillEditor(page, {payments: ['iDEAL']})
     await saveButton(page).click()
     await page.getByRole('dialog', {name: /Publish/}).getByRole('button', {name: /^Publish/}).click()
-    await expect(page.getByText('Please select at least one tag.')).toBeVisible()
+    await expect(page.getByText('Please select at least one material.')).toBeVisible()
 
     await fillEditor(page, {tags: ['Fabric']})
-    await expect(page.getByText('Please select at least one tag.')).toHaveCount(0)
+    await expect(page.getByText('Please select at least one material.')).toHaveCount(0)
   })
 
   test('a missing tag is created from the form, selected, and saved on the store', async ({page}) => {
@@ -354,16 +354,16 @@ async function expectNewStoreInList(page: Page) {
 
 /** On the stores list: the tag created in the form finds the new store only, the existing tag finds both. Leaves the filter off. */
 async function expectNewStoreByTagFilter(page: Page) {
-  await toggleFilter(page, 'Tags', 'Cosplay Armor')
+  await toggleFilter(page, 'Materials', 'Cosplay Armor')
   await expect(storeCard(page, /Satin & Silk Atelier/)).toBeVisible()
   await expect(page.getByRole('link', {name: /Foam Depot/})).toHaveCount(0)
-  await toggleFilter(page, 'Tags', 'Cosplay Armor', false)
+  await toggleFilter(page, 'Materials', 'Cosplay Armor', false)
 
   // The tag that already existed finds both stores.
-  await toggleFilter(page, 'Tags', 'Fabric')
+  await toggleFilter(page, 'Materials', 'Fabric')
   await expect(storeCard(page, /Satin & Silk Atelier/)).toBeVisible()
   await expect(storeCard(page, 'Foam Depot')).toBeVisible()
-  await toggleFilter(page, 'Tags', 'Fabric', false)
+  await toggleFilter(page, 'Materials', 'Fabric', false)
 }
 
 test.describe('a member adds a store', () => {
@@ -620,7 +620,7 @@ test.describe('edit a store', () => {
     {
       title: 'no tag left',
       change: (page: Page) => page.getByRole('option', {name: 'Fabric', exact: true}).click(),
-      message: 'Please select at least one tag.',
+      message: 'Please select at least one material.',
     },
     {
       title: 'no payment method left',
