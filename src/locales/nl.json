@@ -1860,7 +1860,11 @@
         "NewsItem": "Nieuwsbericht",
         "Profile": "Profiel",
         "UserGroup": "Gebruikersgroep",
-        "FeaturedCosplay": "Uitgelichte cosplay"
+        "FeaturedCosplay": "Uitgelichte cosplay",
+        "StoreTag": "Winkeltag",
+        "StoreTagCategory": "Winkeltagcategorie",
+        "TipTag": "Tiptag",
+        "TipTagCategory": "Tiptagcategorie"
       },
       "actions": {
         "create": "Aanmaken",

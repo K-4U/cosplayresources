@@ -15,6 +15,7 @@ import {mayDo, mayReadAny, notAuthorized, type AuthOp} from './authRules'
 import {softDelete as softDeleteRows} from './commentModeration'
 import {createTipAdapter} from './feedbackTip'
 import {SCREENSHOT_REMOVE_REASONS} from '@/modules/stores/storeOptions'
+import {createTagAdminMock} from './tagAdmin'
 import {isSelfAssignable, publicGroupsOf} from '@amplify/modules/users/auth/groups'
 import {isStaffGroup, MFA_REQUIRED, mayHoldStaffRole, staffGroupsToRevoke} from '@amplify/modules/users/auth/mfa'
 
@@ -604,8 +605,11 @@ const publicReadQueries = Object.fromEntries(['Store', 'Tip', 'NewsItem'].flatMa
   }],
 ]))
 
+const tagAdmin = createTagAdminMock(getModelRecords, () => !!requireCurrentUser()?.groups.includes('Admin'), (model) => notifyModelObservers(model))
+
 const defaultQueries = {
   ...publicReadQueries,
+  ...tagAdmin.queries,
   // Site metrics (the `metrics` Lambda): fixed figures, JSON strings like `a.json()`. Staff only; the storage page is Admin only.
   async adminMetrics(): Promise<GraphQLResult<string | null>> {
     const groups = requireCurrentUser()?.groups ?? []
@@ -703,6 +707,7 @@ const mockTurnOffTotp = (user: NonNullable<ReturnType<typeof requireCurrentUser>
 }
 
 const defaultMutations = {
+  ...tagAdmin.mutations,
   async setUserGroup(input: {userId: string; groupName: string; inGroup: boolean}): Promise<GraphQLResult<boolean | null>> {
     const current = requireCurrentUser()
     if (!current?.groups.includes('Admin')) return {data: null, errors: [{message: 'Unauthorized: Admin group membership required'}]}

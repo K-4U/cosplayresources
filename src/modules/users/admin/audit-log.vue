@@ -54,7 +54,7 @@ const filterSearch = ref<string>('')
 const searchField = useTemplateRef<{ focus: () => void }>('searchField')
 useSearchFieldAction(searchField)
 
-const entityTypeValues = ['', 'Store', 'Comment', 'Tip', 'Profile', 'UserGroup', 'FeaturedCosplay']
+const entityTypeValues = ['', 'Store', 'Comment', 'Tip', 'Profile', 'UserGroup', 'FeaturedCosplay', 'StoreTag', 'StoreTagCategory', 'TipTag', 'TipTagCategory']
 const actionValues = ['', 'create', 'update', 'delete', 'soft_delete', 'publish', 'unpublish']
 const entityTypes = computed(() => entityTypeValues.map(value => ({
   title: value ? t(`admin.audit.entityTypes.${value}`) : t('admin.audit.filter.all'),

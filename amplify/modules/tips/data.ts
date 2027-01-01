@@ -1,5 +1,5 @@
 import {a} from '@aws-amplify/backend';
-import {auditStampField} from '#modules/audit/stampField';
+import {auditStampField, tagAuditStampField} from '#modules/audit/stampField';
 import {publicRead} from '#modules/generic/publicRead';
 
 /**
@@ -14,6 +14,7 @@ export const tipsData = {
     sortOrder: a.integer(),
     tags: a.hasMany('TipTag', 'categoryId'),
     deletedAt: a.string(),
+    ...tagAuditStampField(),
   }).disableOperations(['delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.authenticated().to(['read']),
@@ -28,6 +29,7 @@ export const tipsData = {
     category: a.belongsTo('TipTagCategory', 'categoryId'),
     // Tags are never deleted: an admin's delete sets this, and every list leaves such a tag out.
     deletedAt: a.string(),
+    ...tagAuditStampField(),
   }).disableOperations(['delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
     // Any signed-in user can add a missing tag from the tip editor; only Admins edit or delete.

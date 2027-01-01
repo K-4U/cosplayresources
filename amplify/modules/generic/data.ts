@@ -1,5 +1,6 @@
 import {a} from '@aws-amplify/backend';
 import {searchFn} from './search/fn';
+import {tagAdminFn} from './tag-admin/fn';
 
 /**
  * Data fragment of the generic module: What belongs to no single module: working copies (Draft), votes (a store AND a tip target) and site search.
@@ -103,4 +104,32 @@ export const genericData = {
       .returns(a.ref('SearchResult'))
       .handler(a.handler.function(searchFn))
       .authorization(allow => [allow.publicApiKey(), allow.authenticated()]),
+
+  // Where a store or tip tag is used. `model` is StoreTag or TipTag.
+  TagUsage: a.customType({
+    // Stores or tips, drafts included.
+    items: a.integer().required(),
+    // Materials linked to a store tag.
+    materials: a.integer().required(),
+  }),
+
+  tagUsage: a.query()
+      .arguments({model: a.string().required(), tagId: a.id().required()})
+      .returns(a.ref('TagUsage'))
+      .handler(a.handler.function(tagAdminFn))
+      .authorization(allow => [allow.group('Admin')]),
+
+  // Replaces the tag by the target everywhere, then marks it deleted. Answers what used the tag before.
+  mergeTags: a.mutation()
+      .arguments({model: a.string().required(), tagId: a.id().required(), targetId: a.id().required()})
+      .returns(a.ref('TagUsage'))
+      .handler(a.handler.function(tagAdminFn))
+      .authorization(allow => [allow.group('Admin')]),
+
+  // Takes the tag out of everything that uses it, then marks it deleted.
+  deleteTag: a.mutation()
+      .arguments({model: a.string().required(), tagId: a.id().required()})
+      .returns(a.ref('TagUsage'))
+      .handler(a.handler.function(tagAdminFn))
+      .authorization(allow => [allow.group('Admin')]),
 };

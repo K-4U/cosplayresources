@@ -41,7 +41,7 @@
 
 - User-created tags + admin tag management (`brainstorms/2026-11-20-user-created-tags-and-admin-tag-management.md`): tag creation in store and tip pickers exists, but currently writes directly to the model.
   - Replace direct creation with a validating, slug-deduplicating `createTag` Lambda; create pending tags on form submit.
-  - Add server-side `mergeTags`, `deleteTagForce` and `tagUsage`, plus merge / force-delete dialogs, audit entries and Moderator access.
+  - Give Moderators access to merging and deleting tags (Admins have it: `amplify/modules/generic/tag-admin`).
 - Extend the generic draft system to profile changes; tips, stores and news already use it (`brainstorms/2026-12-01-generic-draft-system.md`).
   - Review NL/EN wording for drafts and the add-tip wizard leave warning.
   - Known accepted gap: once-published content taken offline can still be read through the public API; never-published drafts use the private `Draft` model. See the generic draft brainstorm and `tests/e2e/KNOWN_ISSUES.md`.

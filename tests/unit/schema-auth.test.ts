@@ -79,6 +79,10 @@ const OPERATIONS: Record<string, Audience> = {
   listInvites: 'admin', // the Lambda checks Admin again
   createInvite: 'admin',
   revokeInvite: 'admin',
+  // Store and tip tags: what uses one, merging and deleting; the Lambda checks Admin again.
+  tagUsage: 'admin',
+  mergeTags: 'admin',
+  deleteTag: 'admin',
   listGroupMembers: 'admin', // badges/pills read `Profile.publicGroups` instead (mirrored by setUserGroup/setOwnGroup); kept as Admin-only tooling
   search: 'public', // site-wide search; guests get stricter limits inside the Lambda
   fetchUrlMetadata: 'signed-in',

@@ -1860,7 +1860,11 @@
         "NewsItem": "News item",
         "Profile": "Profile",
         "UserGroup": "User group",
-        "FeaturedCosplay": "Featured cosplay"
+        "FeaturedCosplay": "Featured cosplay",
+        "StoreTag": "Store tag",
+        "StoreTagCategory": "Store tag category",
+        "TipTag": "Tip tag",
+        "TipTagCategory": "Tip tag category"
       },
       "actions": {
         "create": "Create",

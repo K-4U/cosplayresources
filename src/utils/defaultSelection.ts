@@ -10,7 +10,11 @@ export const HIDDEN_FIELDS: Record<string, readonly string[]> = {
     NewsItem: ['lastModifiedBy'],
     Profile: ['lastModifiedBy'],
     Store: ['lastModifiedBy'],
+    StoreTag: ['lastModifiedBy'],
+    StoreTagCategory: ['lastModifiedBy'],
     Tip: ['lastModifiedBy'],
+    TipTag: ['lastModifiedBy'],
+    TipTagCategory: ['lastModifiedBy'],
     Location: ['suggestedBy', 'approvedBy'],
 }
 

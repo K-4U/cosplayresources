@@ -2,7 +2,7 @@ import {a} from '@aws-amplify/backend';
 import {fetchUrlMetadataFn} from './functions/fetch-url-metadata/resource';
 import {storeLocationsFn} from './functions/store-locations/fn';
 import {storeScreenshotFn} from './functions/store-screenshot/fn';
-import {auditStampField} from '#modules/audit/stampField';
+import {auditStampField, tagAuditStampField} from '#modules/audit/stampField';
 import {publicRead} from '#modules/generic/publicRead';
 
 /**
@@ -19,6 +19,7 @@ export const storesData = {
     category: a.belongsTo('StoreTagCategory', 'categoryId'),
     // Tags are never deleted: an admin's delete sets this, and every list leaves such a tag out.
     deletedAt: a.string(),
+    ...tagAuditStampField(),
   }).disableOperations(['delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
     // Any signed-in user can add a missing tag from the store editor; only Admins edit or delete.
@@ -32,6 +33,7 @@ export const storesData = {
     sortOrder: a.integer(),
     tags: a.hasMany('StoreTag', 'categoryId'),
     deletedAt: a.string(),
+    ...tagAuditStampField(),
   }).disableOperations(['delete']).authorization(allow => [
     allow.publicApiKey().to(['read']),
     allow.authenticated().to(['read']),

@@ -44,7 +44,7 @@ describe('audit stamp', () => {
 
     it('every model declaring lastModifiedBy gets the stamp directly before the data resolver of its create and update', () => {
         const models = auditedModels(graphql);
-        expect(models).toEqual(expect.arrayContaining(['Store', 'Tip', 'NewsItem', 'FeaturedCosplay', 'Profile', 'Comment']));
+        expect(models).toEqual(expect.arrayContaining(['Store', 'Tip', 'NewsItem', 'FeaturedCosplay', 'Profile', 'Comment', 'StoreTag', 'StoreTagCategory', 'TipTag', 'TipTagCategory']));
         expect(models).not.toContain('AuditLog');
         const cfn = synthesize();
         stampMutationPipelines(cfn, models);

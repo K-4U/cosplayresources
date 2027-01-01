@@ -15,3 +15,10 @@ export const auditStampField = () => ({
     allow.group('Admin').to(['delete']),
   ]),
 });
+
+/** The same field for the tag and category models. They have no owner, and an owner rule would add an `owner` field to them. */
+export const tagAuditStampField = () => ({
+  lastModifiedBy: a.string().authorization(allow => [
+    allow.group('Admin').to(['delete']),
+  ]),
+});
