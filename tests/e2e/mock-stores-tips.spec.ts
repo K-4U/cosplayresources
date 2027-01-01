@@ -78,7 +78,7 @@ test.describe('mock-mode stores and tips flows', () => {
   test('tip detail route opens', async ({page}) => {
     await page.goto('/tips/tip-1')
 
-    await expect(page).toHaveURL('/tips/tip-1')
+    await expect(page).toHaveURL('/tips/prime-eva-foam-before-painting')
     await expect(page.getByRole('button', {name: 'Back to Tips'})).toBeVisible()
     await expect(page.getByText('Use flexible primer in thin coats.')).toBeVisible()
     await expect(page.getByText('Required Materials')).toBeVisible()
