@@ -58,7 +58,7 @@ export function useTipFilters(options: UseTipFiltersOptions = {}): {
     /** The quick filters (`favourites`, `mine`): the page's actions toggle them. */
     quickFilters: Pick<SetFacetEngine, 'selected' | 'toggle'>
     facets: ComputedRef<FilterFacetConfig[]>
-    /** Free-text search, matched in the browser (see `tipMatchesSearch`). */
+    /** Free-text search, matched in the browser (see `searchedTips` on the list page). */
     search: Ref<string>
     clearAll: () => void
     hasActiveFilters: ComputedRef<boolean>

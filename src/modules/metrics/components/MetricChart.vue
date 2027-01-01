@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
+import {useTheme} from 'vuetify'
 import {
   ArcElement,
   BarElement,
@@ -15,7 +16,6 @@ import {
   type ChartOptions,
 } from 'chart.js'
 import {Bar, Doughnut, Line} from 'vue-chartjs'
-import {useChartColors} from '../composables/useChartColors'
 
 ChartJS.register(ArcElement, BarElement, CategoryScale, Filler, Legend, LinearScale, LineElement, PointElement, Tooltip)
 
@@ -37,7 +37,17 @@ const props = withDefaults(defineProps<{
   height?: number
 }>(), {horizontal: false, height: 260, format: undefined})
 
-const colors = useChartColors()
+const theme = useTheme()
+/** Series colours from the active Vuetify theme, so the charts follow light / dark mode. */
+const colors = computed(() => {
+  const c = theme.current.value.colors
+  return {
+    tones: {primary: c.primary, secondary: c.secondary, success: c.success, error: c.error, warning: c.warning, info: c.info},
+    series: [c.primary, c.secondary, c.success, c.warning, c.info, c.error],
+    text: c['on-surface'],
+    grid: `${c['on-surface']}22`,
+  }
+})
 const fmt = (value: number) => (props.format ? props.format(value) : String(value))
 
 const data = computed<ChartData<any>>(() => ({

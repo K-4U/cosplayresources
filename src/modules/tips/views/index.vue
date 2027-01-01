@@ -22,7 +22,7 @@ import {useTipList, type TipListRecord} from '@/modules/tips/composables/useTipL
 import {useDraftRows} from '@/drafts/useDraftRows'
 import {TIP_DRAFT_TYPE} from '@/modules/tips/drafts/tipDraftType'
 import {useTipTagCategories} from '@/modules/tips/composables/useTipTagCategories'
-import {tipMatchesSearch} from '@/modules/tips/utils/tipSearch'
+import {matchesSearch} from '@/utils/textSearch'
 import type {TipTagLookup} from '@/modules/tips/utils/tipTags'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {usePageActions} from '@/composables/usePageActions'
@@ -177,7 +177,7 @@ const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('
 function searchedTips() {
   if (!isSearching.value) return allTips.value
 
-  return allTips.value.filter(tip => tipMatchesSearch(tip, searchQuery.value, tagNamesOf(tip)))
+  return allTips.value.filter(tip => matchesSearch(searchQuery.value, [tip.title, tip.content, ...tagNamesOf(tip)]))
 }
 
 function tagNamesOf(tip: TipListRecord): string[] {

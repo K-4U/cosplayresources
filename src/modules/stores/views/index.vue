@@ -25,7 +25,7 @@ import {useStoreList, type StoreListRecord} from '@/modules/stores/composables/u
 import {useDraftRows} from '@/drafts/useDraftRows'
 import {STORE_DRAFT_TYPE} from '@/modules/stores/drafts/storeDraftType'
 import {useStoreTagCategories} from '@/modules/stores/composables/useStoreTagCategories'
-import {storeMatchesSearch} from '@/modules/stores/utils/storeSearch'
+import {matchesSearch} from '@/utils/textSearch'
 import {useAuth} from '@/modules/users/composables/useAuth'
 import {usePageActions} from '@/composables/usePageActions'
 import {useQuickFilterActions} from '@/composables/useQuickFilterActions'
@@ -249,7 +249,7 @@ const mobileFilterActiveLabel = computed(() => activeFilterCount.value > 0 ? t('
 function searchedStores() {
   if (!isSearching.value) return listedStores.value
 
-  return listedStores.value.filter(store => storeMatchesSearch(store, searchQuery.value, tagNamesOf(store)))
+  return listedStores.value.filter(store => matchesSearch(searchQuery.value, [store.name, store.description, store.url, ...tagNamesOf(store)]))
 }
 
 function tagNamesOf(store: StoreListRecord): string[] {

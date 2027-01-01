@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, nextTick, useId, useSlots, useTemplateRef} from 'vue'
+import {computed, nextTick, ref, useId, useSlots, useTemplateRef} from 'vue'
 import {useDisplay} from 'vuetify'
 import FilterFacetList from '@/components/filters/FilterFacetList.vue'
 import ResourceItemsGrid from '@/components/filters/ResourceItemsGrid.vue'
@@ -8,7 +8,6 @@ import PageTitle from '@/components/layout/PageTitle.vue'
 import ViewModeToggle from '@/components/ui/ViewModeToggle.vue'
 import WashiTape from '@/components/ui/WashiTape.vue'
 import type {ActiveFilterChip, FilterFacetConfig} from '@/composables/filterFacets'
-import {useFilterDrawerDisclosure} from '@/composables/useFilterDrawerDisclosure'
 import {usePageActions} from '@/composables/usePageActions'
 import {searchLocation} from '@/composables/useSiteSearch'
 import type {ViewMode} from '@/types/viewMode'
@@ -88,7 +87,7 @@ const slots = useSlots()
 // The page container is 1000px wide from `lg` (the shared width, see `v-container`), so the item grid has 3 columns
 // beside the sidebar and 4 from `xl`.
 const {mdAndUp, lgAndUp} = useDisplay()
-const {isOpen: mobileFilterOpen, toggle: toggleMobileFilter, close: closeMobileFilter} = useFilterDrawerDisclosure()
+const mobileFilterOpen = ref(false)
 const filterPanelId = useId()
 const filterToggle = useTemplateRef<{ $el: HTMLElement }>('filterToggle')
 const resultsAnchor = useTemplateRef<HTMLElement>('resultsAnchor')
@@ -147,7 +146,7 @@ usePageActions(() => [
 
 /** Escape inside the panel folds it and hands focus back to the toggle. */
 async function closeFilterPanel() {
-  closeMobileFilter()
+  mobileFilterOpen.value = false
   await nextTick()
   filterToggle.value?.$el.focus()
 }
@@ -170,7 +169,7 @@ async function closeFilterPanel() {
       :aria-expanded="mobileFilterOpen"
       class="min-[1145px]:hidden mb-4"
       prepend-icon="mdi:filter-variant"
-      @click="toggleMobileFilter"
+      @click="mobileFilterOpen = !mobileFilterOpen"
   >
     {{ filterMobileToggleLabel }}
     <span v-if="filterMobileActiveLabel">&nbsp;({{ filterMobileActiveLabel }})</span>

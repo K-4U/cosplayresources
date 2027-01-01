@@ -49,7 +49,7 @@ export interface UseStoreFiltersOptions {
  */
 export function useStoreFilters(options: UseStoreFiltersOptions = {}): {
     facets: ComputedRef<FilterFacetConfig[]>
-    /** Free-text search, matched in the browser (see `storeMatchesSearch`). */
+    /** Free-text search, matched in the browser (see `searchedStores` on the list page). */
     search: Ref<string>
     clearAll: () => void
     hasActiveFilters: ComputedRef<boolean>
