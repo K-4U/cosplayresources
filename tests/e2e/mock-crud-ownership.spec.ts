@@ -74,7 +74,7 @@ test.describe('mock-mode CRUD and ownership behavior', () => {
 
     await page.getByRole('button', {name: /Go straight to editor/}).click()
     await page.getByRole('textbox', {name: 'What problem are you solving?'}).fill('Seal foam edges cleanly')
-    await page.getByRole('option', {name: 'Painting'}).click()
+    await page.getByRole('button', {name: 'Painting', exact: true}).click()
     await page.getByRole('radio', {name: 'Intermediate'}).check({force: true})
     await page.getByRole('textbox', {name: 'Content'}).fill('Use heat sealing first, then a thin filler pass.')
     await page.getByRole('button', {name: /^Publish/}).click()
